@@ -1,5 +1,5 @@
 use crate::tac_cpp::CppAttribute;
-use crate::yon::route_access::RouteAccess;
+use dyckr::route_access::RouteAccess;
 
 pub(crate) struct CppYonAccess;
 

@@ -131,7 +131,7 @@ mod tests {
             return_shape: Shape::Any,
             error_responses: Vec::new(),
             dispatcher: false,
-            access: crate::yon::route_access::RouteAccess::Public,
+            access: dyckr::route_access::RouteAccess::Public,
         }
     }
 

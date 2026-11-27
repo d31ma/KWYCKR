@@ -7,7 +7,7 @@ use crate::Failure;
 use dyckr::portable_path::PortablePath;
 use dyckr::failure::{diagnostic, source_span};
 use crate::handler::HandlerSource;
-use crate::yon::route_access::RouteAccess;
+use dyckr::route_access::RouteAccess;
 use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::path::Path;

@@ -2,7 +2,7 @@ use super::{
     Dispatch, EventStream, ForwardedHeaders, RouteGuard, ServerResponse, TopicAdmission,
     TopicFailure, TopicHub, TopicRecord, TopicReplay, TopicState,
 };
-use crate::yon::route_access::RouteAccess;
+use dyckr::route_access::RouteAccess;
 use axum::body::Body;
 use axum::http::{HeaderMap, Request, Response, StatusCode, Uri};
 use std::sync::Arc;

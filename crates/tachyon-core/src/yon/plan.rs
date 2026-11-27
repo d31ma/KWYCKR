@@ -107,7 +107,7 @@ pub(crate) struct Route {
     #[serde(skip)]
     pub dispatcher: bool,
     #[serde(skip)]
-    pub access: super::route_access::RouteAccess,
+    pub access: dyckr::route_access::RouteAccess,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

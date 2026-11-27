@@ -2,7 +2,7 @@ use crate::Failure;
 use crate::annotation_rules::Realm;
 use dyckr::failure::{diagnostic, source_span};
 use crate::topic_access::TopicAccess;
-use crate::yon::route_access::RouteAccess;
+use dyckr::route_access::RouteAccess;
 use std::ops::Range;
 use std::path::{Component, Path};
 
@@ -269,7 +269,7 @@ impl Topics {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::Topics;
-    use crate::yon::route_access::RouteAccess;
+    use dyckr::route_access::RouteAccess;
     use std::path::Path;
 
     fn declared(names: &[&str]) -> Vec<String> {

@@ -216,7 +216,7 @@ impl MappedRoutes {
             return_shape: crate::route_types::Shape::Any,
             error_responses: Vec::new(),
             dispatcher: false,
-            access: crate::yon::route_access::RouteAccess::Missing,
+            access: dyckr::route_access::RouteAccess::Missing,
         })
     }
 

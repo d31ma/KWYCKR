@@ -1,5 +1,5 @@
 use crate::behavior::literal::class_reference;
-use crate::yon::route_access::RouteAccess;
+use dyckr::route_access::RouteAccess;
 use std::ops::Range;
 
 pub(crate) struct TopicAccess;

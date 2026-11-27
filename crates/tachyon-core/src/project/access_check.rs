@@ -3,7 +3,7 @@ use crate::handler::HandlerSource;
 use crate::routing::RoutePath;
 use crate::topic_table::TopicTable;
 use crate::yon::plan::{ParameterSource, Route};
-use crate::yon::route_access::RouteAccess;
+use dyckr::route_access::RouteAccess;
 use cap_std::fs::Dir;
 use std::collections::BTreeMap;
 use std::path::Path;

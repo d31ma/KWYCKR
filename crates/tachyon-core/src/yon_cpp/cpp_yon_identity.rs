@@ -2,7 +2,7 @@ use super::{CppYonController, CppYonRoute};
 use crate::Failure;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure, CppMember, CppMemberKind};
 use crate::yon::plan::Route;
-use crate::yon::route_access::RouteAccess;
+use dyckr::route_access::RouteAccess;
 use std::path::Path;
 
 pub(crate) struct CppYonIdentity;

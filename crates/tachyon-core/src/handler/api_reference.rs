@@ -1,6 +1,6 @@
 use crate::server::RouteGuard;
 use dyckr::sorted_json::SortedJson;
-use crate::yon::route_access::RouteAccess;
+use dyckr::route_access::RouteAccess;
 use crate::{Failure, RouteGraph};
 use serde_json::{Map, Value};
 use std::path::PathBuf;

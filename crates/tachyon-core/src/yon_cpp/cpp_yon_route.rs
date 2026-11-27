@@ -3,7 +3,7 @@ use crate::Failure;
 use crate::routing::RoutePath;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure, CppMember};
 use crate::yon::plan::{ParameterSource, Route};
-use crate::yon::route_access::RouteAccess;
+use dyckr::route_access::RouteAccess;
 use std::path::Path;
 
 pub(crate) struct CppYonRoute<'a> {

@@ -1,6 +1,6 @@
 use super::parse;
 use crate::yon::plan::Route;
-use crate::yon::route_access::RouteAccess;
+use dyckr::route_access::RouteAccess;
 use std::path::Path;
 
 fn routes(file: &str, source: &str) -> Vec<Route> {

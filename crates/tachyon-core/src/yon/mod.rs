@@ -13,7 +13,6 @@ pub(crate) use manual_helpers::ManualHelpers;
 pub(crate) mod parser;
 pub(crate) mod plan;
 mod required_args;
-pub(crate) mod route_access;
 pub(crate) mod route_calls;
 mod worker_root;
 pub(crate) use worker_root::WorkerRoot;

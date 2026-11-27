@@ -1,7 +1,7 @@
 use super::{Annotation, Declaration, Input, declared_type};
 use crate::Failure;
 use crate::behavior::literal::class_reference;
-use crate::yon::route_access::RouteAccess;
+use dyckr::route_access::RouteAccess;
 
 pub(super) struct AccessMarker;
 

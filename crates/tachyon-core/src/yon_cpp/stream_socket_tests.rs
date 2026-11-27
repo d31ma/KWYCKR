@@ -1,6 +1,6 @@
 use super::{CppYon, CppYonController};
 use crate::yon::plan::{ParameterSource, SocketMethod};
-use crate::yon::route_access::RouteAccess;
+use dyckr::route_access::RouteAccess;
 use std::path::Path;
 
 struct Samples;
