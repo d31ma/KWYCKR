@@ -61,7 +61,7 @@ impl LuaSource {
     pub(crate) fn is_lua(source: &Path) -> bool {
         source
             .extension()
-            .is_some_and(|extension| extension.eq_ignore_ascii_case(Self::EXTENSION))
+            .is_some_and(|extension| extension.eq_ignore_ascii_case(dyckr::lua_syntax::EXTENSION))
     }
 
     pub(crate) fn syntax(extension: &str) -> &str {
@@ -81,8 +81,8 @@ impl LuaSource {
     }
 
     fn syntax_of(extension: &str) -> &str {
-        if extension == Self::EXTENSION {
-            return Self::SYNTAX;
+        if extension == dyckr::lua_syntax::EXTENSION {
+            return "rb";
         }
         extension
     }

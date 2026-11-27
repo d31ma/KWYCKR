@@ -161,7 +161,7 @@ impl ModelParser {
                 "cs",
                 crate::fsharp_source::FsharpShadow::of(source).text(),
             ))
-        } else if extension == crate::lua_source::LuaSource::EXTENSION {
+        } else if extension == dyckr::lua_syntax::EXTENSION {
             Some(Self::models(
                 "rb",
                 crate::lua_source::LuaShadow::joined(source).text(),
