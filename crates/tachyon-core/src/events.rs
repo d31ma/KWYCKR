@@ -1,6 +1,7 @@
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
-use crate::route_types::{ModelTable, RouteTypes, Shape, TypeText};
+use crate::route_types::{ModelTable, RouteTypes, TypeText};
+use dyckr::shape::Shape;
 use serde::Serialize;
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet};

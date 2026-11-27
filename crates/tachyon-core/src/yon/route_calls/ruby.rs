@@ -1,5 +1,6 @@
 use super::RouteCalls;
-use crate::route_types::{Shape, TypeText};
+use crate::route_types::{TypeText};
+use dyckr::shape::Shape;
 use crate::yon::built_in_errors::BuiltInErrors;
 use crate::yon::plan::{ParameterSource, Plan, Route};
 use std::fmt::Write as _;

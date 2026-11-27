@@ -1,5 +1,6 @@
 use super::plan::{Plan, Route};
-use crate::route_types::{Shape, TypeText};
+use crate::route_types::{TypeText};
+use dyckr::shape::Shape;
 
 mod csharp;
 mod dart;

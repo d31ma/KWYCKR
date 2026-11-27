@@ -103,7 +103,7 @@ impl RubyWebServices {
             .map_err(|message| Self::failure(&message))?;
         let mut described = serde_json::Map::new();
         for name in table.record_names() {
-            table.shape_description(&crate::route_types::Shape::Model(name), &mut described);
+            table.shape_description(&dyckr::shape::Shape::Model(name), &mut described);
         }
         Ok(SortedJson::text(&serde_json::Value::Object(described)))
     }

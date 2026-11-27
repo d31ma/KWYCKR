@@ -5,7 +5,8 @@ use super::known_model::KnownModel;
 use super::realm_models::RealmModels;
 use super::{FileChange, ManualStep};
 use crate::annotation_layout::InlineModelCheck;
-use crate::route_types::{Model, Shape};
+use crate::route_types::{Model};
+use dyckr::shape::Shape;
 use std::collections::BTreeSet;
 use std::path::Path;
 

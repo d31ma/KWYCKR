@@ -1,5 +1,6 @@
 use super::{Rejection, RouteArguments, RouteRequest};
-use crate::route_types::{ModelTable, Shape};
+use crate::route_types::{ModelTable};
+use dyckr::shape::Shape;
 use crate::yon::plan::{ParameterSource, Route, RouteParameter};
 use axum::http::header::{AUTHORIZATION, COOKIE};
 use axum::http::{HeaderMap, HeaderName, HeaderValue};

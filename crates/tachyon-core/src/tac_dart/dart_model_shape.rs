@@ -1,4 +1,5 @@
-use crate::route_types::{DartValues, Shape, TypeText};
+use crate::route_types::{DartValues, TypeText};
+use dyckr::shape::Shape;
 
 pub(super) struct DartModelShape;
 

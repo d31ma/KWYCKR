@@ -1,5 +1,6 @@
 use crate::yon::plan::{ParameterSource, Route};
 use serde::Serialize;
+use dyckr::shape::Shape;
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -41,46 +42,6 @@ pub(crate) use type_text::TypeText;
 pub(crate) use web_event_models::WebEventModels;
 pub(crate) use web_event_sender::WebEventSender;
 pub(crate) use web_event_sources::WebEventSources;
-
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub(crate) enum Shape {
-    #[default]
-    Any,
-    Text,
-    Integer,
-    Number,
-    Boolean,
-    List(Box<Shape>),
-    Optional(Box<Shape>),
-    Model(String),
-}
-
-impl Shape {
-    pub(crate) fn is_optional(&self) -> bool {
-        matches!(self, Self::Optional(_))
-    }
-
-    fn inner(&self) -> &Self {
-        match self {
-            Self::Optional(inner) => inner,
-            _ => self,
-        }
-    }
-
-    fn plain_name(&self) -> String {
-        match self {
-            Self::Any => String::from("any JSON value"),
-            Self::Text => String::from("text"),
-            Self::Integer => String::from("a whole number"),
-            Self::Number => String::from("a number"),
-            Self::Boolean => String::from("true or false"),
-            Self::List(item) => format!("a list of {}", item.plain_name()),
-            Self::Optional(inner) => format!("{} or null", inner.plain_name()),
-            Self::Model(name) => format!("a {name} object"),
-        }
-    }
-}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct ModelField {

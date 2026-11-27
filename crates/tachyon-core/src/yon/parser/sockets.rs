@@ -135,7 +135,7 @@ impl SocketMarker {
             name: code_name.clone(),
             code_name,
             type_text,
-            shape: crate::route_types::Shape::Any,
+            shape: dyckr::shape::Shape::Any,
         })
     }
 

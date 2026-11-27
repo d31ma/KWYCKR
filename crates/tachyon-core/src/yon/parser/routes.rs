@@ -213,7 +213,7 @@ impl MappedRoutes {
             parameters,
             returns,
             documentation,
-            return_shape: crate::route_types::Shape::Any,
+            return_shape: dyckr::shape::Shape::Any,
             error_responses: Vec::new(),
             dispatcher: false,
             access: dyckr::route_access::RouteAccess::Missing,
@@ -317,7 +317,7 @@ impl MappedRoutes {
             name,
             code_name: annotated.name,
             type_text: annotated.type_text,
-            shape: crate::route_types::Shape::Any,
+            shape: dyckr::shape::Shape::Any,
         };
         Ok((parameter, Vec::from(annotated.erased)))
     }
@@ -350,7 +350,7 @@ impl MappedRoutes {
             name,
             code_name,
             type_text,
-            shape: crate::route_types::Shape::Any,
+            shape: dyckr::shape::Shape::Any,
         };
         Ok((parameter, erased))
     }

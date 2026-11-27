@@ -40,7 +40,7 @@ pub(crate) struct ErrorResponse {
     pub returns: String,
     #[serde(skip)]
     pub documentation: String,
-    pub return_shape: crate::route_types::Shape,
+    pub return_shape: dyckr::shape::Shape,
 }
 
 impl From<&ErrorMethod> for ErrorResponse {
@@ -50,7 +50,7 @@ impl From<&ErrorMethod> for ErrorResponse {
             status: method.status,
             returns: method.returns.clone(),
             documentation: method.documentation.clone(),
-            return_shape: crate::route_types::Shape::Any,
+            return_shape: dyckr::shape::Shape::Any,
         }
     }
 }
@@ -102,7 +102,7 @@ pub(crate) struct Route {
     pub returns: String,
     #[serde(skip)]
     pub documentation: String,
-    pub return_shape: crate::route_types::Shape,
+    pub return_shape: dyckr::shape::Shape,
     pub error_responses: Vec<ErrorResponse>,
     #[serde(skip)]
     pub dispatcher: bool,
@@ -116,7 +116,7 @@ pub(crate) struct RouteParameter {
     pub name: String,
     pub code_name: String,
     pub type_text: String,
-    pub shape: crate::route_types::Shape,
+    pub shape: dyckr::shape::Shape,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

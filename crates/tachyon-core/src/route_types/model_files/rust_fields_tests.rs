@@ -1,6 +1,7 @@
 use super::Members;
 use super::rust_fields::RustFields;
-use crate::route_types::{Model, ModelTable, Record, Shape};
+use crate::route_types::{Model, ModelTable, Record};
+use dyckr::shape::Shape;
 
 struct RustFieldsTests;
 

@@ -1,4 +1,5 @@
-use crate::route_types::{ModelField, Record, Shape};
+use crate::route_types::{ModelField, Record};
+use dyckr::shape::Shape;
 
 pub(crate) struct LuaModels;
 

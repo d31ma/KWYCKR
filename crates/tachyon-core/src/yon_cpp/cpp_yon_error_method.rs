@@ -44,7 +44,7 @@ impl CppYonErrorMethod {
             status: self.status,
             returns: self.returns.clone(),
             documentation: String::new(),
-            return_shape: crate::route_types::Shape::Any,
+            return_shape: dyckr::shape::Shape::Any,
         }
     }
 

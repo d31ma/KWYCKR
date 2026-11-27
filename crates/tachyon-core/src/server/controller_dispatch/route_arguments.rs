@@ -1,5 +1,6 @@
 use super::{Rejection, RouteRequest};
-use crate::route_types::{ModelTable, Shape, TextValue};
+use crate::route_types::{ModelTable, TextValue};
+use dyckr::shape::Shape;
 use dyckr::sorted_json::SortedJson;
 use crate::yon::plan::{ParameterSource, Route, RouteParameter};
 use axum::http::HeaderMap;

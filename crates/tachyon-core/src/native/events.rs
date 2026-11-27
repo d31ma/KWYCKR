@@ -847,7 +847,7 @@ fn rust_conversion(kind: &str, value: &str) -> Option<String> {
 fn is_model_type(language: &str, kind: &str) -> bool {
     matches!(
         crate::route_types::TypeText::shape(language, kind),
-        Ok(crate::route_types::Shape::Model(_))
+        Ok(dyckr::shape::Shape::Model(_))
     )
 }
 

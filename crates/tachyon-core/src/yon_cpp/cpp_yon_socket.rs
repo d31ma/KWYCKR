@@ -138,7 +138,7 @@ impl<'a> CppYonSocket<'a> {
                 name: parameter.name.clone(),
                 code_name: parameter.name.clone(),
                 type_text,
-                shape: crate::route_types::Shape::Any,
+                shape: dyckr::shape::Shape::Any,
             })
             .ok_or_else(|| self.failure(member.name_at, &message))
     }

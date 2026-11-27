@@ -1,4 +1,5 @@
-use crate::route_types::{Shape, TypeText};
+use crate::route_types::{TypeText};
+use dyckr::shape::Shape;
 
 pub(crate) struct Publications<'a> {
     language: &'a str,

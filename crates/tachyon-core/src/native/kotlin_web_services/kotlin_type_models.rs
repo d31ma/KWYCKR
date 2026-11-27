@@ -1,7 +1,8 @@
 use super::kotlin_type_values::KotlinTypeValues;
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
-use crate::route_types::{Model, ModelTable, Shape};
+use crate::route_types::{Model, ModelTable};
+use dyckr::shape::Shape;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 

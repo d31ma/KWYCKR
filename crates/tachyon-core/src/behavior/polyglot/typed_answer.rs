@@ -1,5 +1,6 @@
 use super::{Method, Module};
-use crate::route_types::{Shape, TypeText};
+use crate::route_types::{TypeText};
+use dyckr::shape::Shape;
 use serde_json::{Map, Value};
 
 pub(super) struct TypedAnswer;

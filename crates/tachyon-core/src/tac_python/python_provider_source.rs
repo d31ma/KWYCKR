@@ -331,7 +331,7 @@ impl PythonProviderSource {
 
     fn require_model(
         &self,
-        shape: &crate::route_types::Shape,
+        shape: &dyckr::shape::Shape,
         models: &ModelTable,
     ) -> Result<(), Failure> {
         models.check_names(shape).map_err(|message| {
