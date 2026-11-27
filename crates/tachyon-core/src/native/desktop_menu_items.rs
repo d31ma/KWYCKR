@@ -112,7 +112,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::DesktopMenuItems;
-    use crate::native::native_menu_config::NativeMenuConfig;
+    use dyckr::native_menu_config::NativeMenuConfig;
     use serde_json::json;
 
     fn menus() -> NativeMenuConfig {

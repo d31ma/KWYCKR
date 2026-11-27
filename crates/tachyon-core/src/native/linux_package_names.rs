@@ -110,7 +110,7 @@ mod tests {
 
     fn application(version: &str) -> NativeApplication {
         let mut application = crate::native::linux_host_tests::LinuxHostTests::application(
-            crate::native::native_menu_config::NativeMenuConfig::default(),
+            dyckr::native_menu_config::NativeMenuConfig::default(),
         );
         application.name = String::from("Linux Gate");
         application.executable_name = String::from("LinuxGate");
