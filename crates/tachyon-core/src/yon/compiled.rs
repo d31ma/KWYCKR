@@ -953,7 +953,7 @@ fn rust_resolver(
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
-    use super::dyckr::plan::{Role, Route};
+    use dyckr::plan::{Role, Route};
     use super::*;
 
     fn provider(name: &str, role: Role, scope: Scope, dependencies: &[&str]) -> Provider {
@@ -1205,11 +1205,11 @@ mod tests {
     fn a_go_container_assigns_injected_fields_and_answers_route_results() {
         let mut plan = plan();
         plan.providers[0].injections = vec![
-            super::dyckr::plan::Injection {
+            dyckr::plan::Injection {
                 field: "store".into(),
                 pointer: true,
             },
-            super::dyckr::plan::Injection {
+            dyckr::plan::Injection {
                 field: "fresh".into(),
                 pointer: false,
             },
