@@ -1,4 +1,4 @@
-use super::LuaTypes;
+use dyckr::lua_types::LuaTypes;
 use dyckr::ascii_name::AsciiName;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
