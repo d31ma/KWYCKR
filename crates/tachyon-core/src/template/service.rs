@@ -571,9 +571,9 @@ fn add_service_file(
         "py" => Some(&mut definition.python),
         "rb" => Some(&mut definition.ruby),
         "java" => Some(&mut definition.java),
-        crate::lua_source::LuaSource::EXTENSION => Some(&mut definition.lua),
+        dyckr::lua_syntax::EXTENSION => Some(&mut definition.lua),
         "hpp" => Some(&mut definition.cpp),
-        crate::fsharp_source::FsharpSource::EXTENSION => Some(&mut definition.fsharp),
+        dyckr::fsharp_syntax::EXTENSION => Some(&mut definition.fsharp),
         _ => None,
     };
     if let Some(file) = source_file {

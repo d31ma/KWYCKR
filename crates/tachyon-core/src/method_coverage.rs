@@ -96,7 +96,7 @@ impl PublicMethods {
         if language == "rb" {
             return ruby_methods(source, masked);
         }
-        if language == crate::lua_source::LuaSource::EXTENSION {
+        if language == dyckr::lua_syntax::EXTENSION {
             return LuaBody::methods(masked);
         }
         let mut found = Vec::new();

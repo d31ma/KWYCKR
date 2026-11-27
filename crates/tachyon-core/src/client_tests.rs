@@ -152,11 +152,11 @@ pub fn run_with(
     if extension == "dart" {
         return run_dart(project, relative, &source, &portable);
     }
-    if extension == crate::fsharp_source::FsharpSource::EXTENSION {
+    if extension == dyckr::fsharp_syntax::EXTENSION {
         let printed = fsharp_unit::FsharpUnit::run(project, relative, &source, &portable)?;
         return checked(&printed, &portable);
     }
-    if extension == crate::lua_source::LuaSource::EXTENSION {
+    if extension == dyckr::lua_syntax::EXTENSION {
         let program = crate::tac_lua::LuaClientUnit::program(project, relative, &source)?;
         return run_lua(&program, &portable);
     }
