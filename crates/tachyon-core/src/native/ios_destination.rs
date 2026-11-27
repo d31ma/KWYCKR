@@ -1,5 +1,5 @@
 use super::compiler::NativeBuildOptions;
-use super::system_version::SystemVersion;
+use dyckr::system_version::SystemVersion;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) struct IosDestination {

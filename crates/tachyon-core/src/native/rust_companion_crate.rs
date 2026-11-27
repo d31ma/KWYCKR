@@ -1,4 +1,4 @@
-use super::rust_dependency::RustDependency;
+use dyckr::rust_dependency::RustDependency;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;

@@ -214,7 +214,6 @@ mod native_menu_config_tests;
 mod native_menu_entry;
 #[cfg(test)]
 mod native_menu_host_tests;
-mod native_menu_shortcut;
 #[cfg(test)]
 mod native_packaged_utility_tests;
 #[cfg(test)]
@@ -298,7 +297,6 @@ mod rust;
 mod rust_companion_crate;
 mod rust_companion_output;
 mod rust_crate_build;
-mod rust_dependency;
 #[cfg(test)]
 mod rust_filename_tests;
 mod rust_held_services;
@@ -332,7 +330,6 @@ mod swift_streams;
 mod swift_web_services;
 mod swift_yon_http;
 mod system_floor;
-mod system_version;
 mod target_floor;
 mod target_reach;
 mod target_support;

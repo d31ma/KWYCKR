@@ -94,7 +94,7 @@ impl NativeMenuConfig {
         let shortcuts = self
             .items()
             .filter_map(|item| item.shortcut.as_ref())
-            .map(super::native_menu_shortcut::NativeMenuShortcut::identity)
+            .map(dyckr::native_menu_shortcut::NativeMenuShortcut::identity)
             .collect::<Vec<_>>();
         let unique = shortcuts.iter().collect::<std::collections::BTreeSet<_>>();
         (unique.len() == shortcuts.len())

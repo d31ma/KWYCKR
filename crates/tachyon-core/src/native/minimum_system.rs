@@ -1,4 +1,4 @@
-use super::system_version::SystemVersion;
+use dyckr::system_version::SystemVersion;
 use serde::Deserialize;
 use tachyon_contracts::NativeTarget;
 

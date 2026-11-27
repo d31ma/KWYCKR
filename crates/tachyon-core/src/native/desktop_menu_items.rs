@@ -1,6 +1,6 @@
 use super::native_menu_config::NativeMenuConfig;
 use super::native_menu_entry::NativeMenuEntry;
-use super::native_menu_shortcut::NativeMenuShortcut;
+use dyckr::native_menu_shortcut::NativeMenuShortcut;
 
 pub(super) struct DesktopMenuItems;
 

@@ -14,7 +14,7 @@ use super::native_reproducibility::NativeReproducibility;
 use super::routes::NativeRouteIndex;
 use super::rust::RustCompanionOutput;
 use super::swift_compile_inputs::SwiftCompileInputs;
-use super::system_version::SystemVersion;
+use dyckr::system_version::SystemVersion;
 use crate::Failure;
 use std::path::{Path, PathBuf};
 use tachyon_contracts::NativeTarget;
