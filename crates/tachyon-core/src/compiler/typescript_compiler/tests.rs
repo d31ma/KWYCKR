@@ -28,7 +28,7 @@ fn a_project_with_only_a_cmd_shim_runs_the_native_compiler_of_its_typescript_pac
     TypeScriptProgramFixture::file(&node_modules.join("typescript/package.json"));
     let native = TypeScriptProgramFixture::native_compiler(&node_modules);
 
-    assert_eq!(TypeScriptCompiler::program(project.path()), native);
+    assert_eq!(dyckr::typescript_program::TypeScriptProgram::program(project.path()), native);
 }
 
 #[test]
