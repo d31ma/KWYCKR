@@ -33,38 +33,11 @@ impl ModelSchema {
         ]
         .contains(&false);
         unsupported
-            .then(|| Self::client_failure(path, source))
+            .then(|| dyckr::model_schema::client_failure(path, source))
             .map_or(Ok(()), Err)
     }
 
-    fn client_failure(path: &Path, source: &str) -> Failure {
-        let at = Self::marker_offset(path, source).unwrap_or(0);
-        Failure::one(dyckr::failure::diagnostic(
-            1310, "This client model schema needs its Tac metadata adapter",
-            Some("Plain client models remain supported. Tac reads schema models in JavaScript, TypeScript, Python, Java, C#, F#, Rust, Swift, Kotlin, Go, Dart, Ruby and Lua (ADR0092).".to_owned()),
-            dyckr::failure::source_span(&path.to_string_lossy(), at, at + 1),
-        ))
-    }
 
-    fn marker_offset(path: &Path, source: &str) -> Option<usize> {
-        let code = dyckr::source_mask::masked_source(path, source).ok()?;
-        Self::NAMES
-            .iter()
-            .flat_map(|name| {
-                [
-                    format!("@{name}"),
-                    format!("[{name}"),
-                    format!("[<{name}"),
-                    format!("@{}", name.to_lowercase()),
-                    format!("@yon::{name}"),
-                    format!("@tac::{name}"),
-                    format!("[yon::{name}"),
-                    format!("[tac::{name}"),
-                ]
-            })
-            .filter_map(|marker| code.find(&marker))
-            .min()
-    }
 
     fn lua_plain(
         view: &crate::lua_source::LuaView,
