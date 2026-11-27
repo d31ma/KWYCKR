@@ -511,7 +511,7 @@ impl RouteTypes {
         }
         models.check_all()?;
         let extension = dyckr::groovy_source::GroovySource::syntax(extension);
-        let extension = crate::fsharp_source::FsharpSource::syntax(extension);
+        let extension = dyckr::fsharp_syntax::syntax(extension);
         let extension = crate::lua_source::LuaSource::syntax(extension);
         for route in routes.iter_mut() {
             Self::resolve_route(extension, &models, route)?;

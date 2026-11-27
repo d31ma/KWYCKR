@@ -156,7 +156,7 @@ impl ModelParser {
     }
 
     fn shadowed_models(extension: &str, source: &str) -> Option<Vec<(String, Model)>> {
-        if extension == crate::fsharp_source::FsharpSource::EXTENSION {
+        if extension == dyckr::fsharp_syntax::EXTENSION {
             Some(Self::models(
                 "cs",
                 crate::fsharp_source::FsharpShadow::of(source).text(),

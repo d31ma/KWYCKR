@@ -88,7 +88,7 @@ pub(crate) struct FsharpSource;
 
 impl FsharpSource {
     pub(crate) const EXTENSION: &'static str = "fs";
-    const SYNTAX: [(&'static str, &'static str); 1] = [(Self::EXTENSION, "cs")];
+    const SYNTAX: [(&'static str, &'static str); 1] = [(dyckr::fsharp_syntax::EXTENSION, "cs")];
     const GENERATED_PART: &'static str = "\n//__YON_CSHARP__\n";
     const WEB_PART: &'static str = "\n//__TAC_FSHARP__\n";
     const RUNTIME_PART: &'static str = "\n//__FSHARP_BEHAVIOR_RUNTIME__\n";
@@ -97,7 +97,7 @@ impl FsharpSource {
     pub(crate) fn is_fsharp(source: &Path) -> bool {
         source
             .extension()
-            .is_some_and(|extension| extension.eq_ignore_ascii_case(Self::EXTENSION))
+            .is_some_and(|extension| extension.eq_ignore_ascii_case(dyckr::fsharp_syntax::EXTENSION))
     }
 
 
