@@ -27,9 +27,8 @@ mod rust_model_type;
 
 pub(crate) use dyckr::csharp_model_type::CsharpModelType;
 use dyckr::rust_collaborators::RustCollaborators;
-mod rust_graph;
 use dyckr::rust_construction::RustConstruction;
-pub(crate) use rust_graph::RustGraph;
+pub(crate) use dyckr::rust_graph::RustGraph;
 pub(crate) use dyckr::rust_model_type::{rust_read, rust_write};
 pub(crate) use rust_model_type::{RustModelType, RustModelTypeExt};
 use dyckr::rust_task_member::RustTaskMember;
