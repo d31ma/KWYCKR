@@ -1,4 +1,4 @@
-use super::rust_held_fields::RustHeldFields;
+use dyckr::rust_held_fields::RustHeldFields;
 use super::{
     RustCollaborators, RustConstruction, block_named, blocks, declared_service, rust_owner_table,
     rust_struct_fields, unnamed_service,
