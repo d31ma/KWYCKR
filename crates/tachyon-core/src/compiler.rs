@@ -693,6 +693,7 @@ mod model_script_tests;
 mod tests {
     #![allow(clippy::expect_used)]
 
+    use crate::behavior::ServiceRolesExt;
     use super::build_stage::BuildStage;
     use super::component_script::ComponentScript;
     use super::page_state::PageState;

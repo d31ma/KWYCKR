@@ -123,6 +123,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::ServiceRoles;
+    use super::ServiceRolesExt;
     use std::path::Path;
 
     fn read(file: &str, source: &str) -> ServiceRoles {

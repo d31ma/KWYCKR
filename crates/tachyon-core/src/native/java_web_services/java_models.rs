@@ -142,6 +142,7 @@ impl JavaModels {
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
+    use crate::behavior::ServiceRolesExt;
     use super::JavaModels;
     use std::path::Path;
 
