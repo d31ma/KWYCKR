@@ -1,4 +1,5 @@
-use super::gateway::{GatewayDeclaration, GatewayMethod, policy};
+use dyckr::gateway::{GatewayDeclaration, GatewayMethod};
+use super::gateway::policy;
 use dyckr::behavior_input::Input;
 use dyckr::behavior_marker::Marker;
 use crate::Failure;

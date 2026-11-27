@@ -23,8 +23,8 @@ mod gateway;
 mod http_client;
 mod written_gateway;
 use dyckr::gateway_limits::GatewayLimits;
+pub(crate) use dyckr::gateway::{GatewayDeclaration, GatewayTarget, TargetSignature};
 pub(crate) use gateway::{
-    GatewayDeclaration, GatewayTarget, TargetSignature,
     declarations as gateway_declarations, target_failure as gateway_target_failure,
     target_signature as gateway_target_signature,
 };
@@ -1856,7 +1856,7 @@ fn gateway_method_policy(
         .extension()
         .and_then(|value| value.to_str())
         .unwrap_or("");
-    let declaration = gateway::GatewayMethod {
+    let declaration = dyckr::gateway::GatewayMethod {
         owner,
         name: &method.name,
         language,
@@ -1907,7 +1907,7 @@ fn javascript_target_signature(
     source: &str,
     class: &str,
     method_name: &str,
-) -> Result<Option<gateway::TargetSignature>, Failure> {
+) -> Result<Option<dyckr::gateway::TargetSignature>, Failure> {
     let input = javascript_input(path, source);
     let registrations = classes(&input)?;
     let Some(registration) = registrations.iter().find(|item| item.name == class) else {
@@ -1929,7 +1929,7 @@ fn javascript_target_signature(
         .into_iter()
         .map(str::to_owned)
         .collect();
-    Ok(Some(gateway::TargetSignature {
+    Ok(Some(dyckr::gateway::TargetSignature {
         parameter_types,
         result_type: javascript_result_type(&input, &method).to_owned(),
         is_static: method.is_static,
