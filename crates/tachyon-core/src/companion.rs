@@ -567,48 +567,8 @@ impl Member {
     }
 }
 
-struct Modifiers;
+use dyckr::modifiers::Modifiers;
 
-impl Modifiers {
-    const CLASS: [&str; 11] = [
-        "public",
-        "private",
-        "internal",
-        "final",
-        "open",
-        "abstract",
-        "sealed",
-        "static",
-        "pub",
-        "pub(crate)",
-        "data",
-    ];
-
-    const CSHARP_READABLE: [&str; 2] = ["public ", "internal "];
-
-    const TYPE_FIRST: [(&str, bool); 10] = [
-        ("public ", false),
-        ("virtual ", false),
-        ("override ", false),
-        ("async ", false),
-        ("required ", false),
-        ("internal ", false),
-        ("static ", false),
-        ("final ", true),
-        ("readonly ", true),
-        ("const ", true),
-    ];
-
-    const CSHARP_TASKS: [(&str, &str); 4] = [
-        (
-            "System.Threading.Tasks.Task<BehaviorJSON>",
-            "Task<BehaviorJSON>",
-        ),
-        ("Task<BehaviorJSON>", "Task<BehaviorJSON>"),
-        ("System.Threading.Tasks.Task", "Task"),
-        ("Task", "Task"),
-    ];
-}
 
 use dyckr::declares_table::declares_table;
 
