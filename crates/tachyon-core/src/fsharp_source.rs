@@ -1,4 +1,3 @@
-mod attribute_line;
 mod behavior_body;
 mod field_needs;
 mod fsharp_answer;
@@ -37,7 +36,7 @@ mod type_form;
 mod type_header;
 mod type_name;
 
-use attribute_line::AttributeLine;
+use dyckr::fsharp_attribute_line::AttributeLine;
 use behavior_body::BehaviorBody;
 use dyckr::fsharp_block_kind::BlockKind;
 use dyckr::fsharp_field_need::FieldNeed;
