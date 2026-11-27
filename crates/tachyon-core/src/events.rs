@@ -506,7 +506,7 @@ fn reject_retired_annotation(path: &Path, marker: &Marker) -> Result<(), Failure
 }
 
 fn retired_resource_name(arguments: &str) -> String {
-    let parsed = crate::behavior::literal::parse(arguments).ok();
+    let parsed = dyckr::behavior_literal::parse(arguments).ok();
     let name_value = parsed.as_ref().and_then(|value| value.get("name"));
     let name = name_value.and_then(Value::as_str).unwrap_or("<resource>");
     let current_name = EventResource::new_name(name).unwrap_or(name);
@@ -1122,7 +1122,7 @@ fn listener_object(path: &Path, arguments: &str, at: usize) -> Result<Map<String
 }
 
 fn metadata_object(path: &Path, arguments: &str, at: usize) -> Result<Map<String, Value>, Failure> {
-    let Ok(value) = crate::behavior::literal::parse(arguments) else {
+    let Ok(value) = dyckr::behavior_literal::parse(arguments) else {
         return Err(failure(
             path,
             at,

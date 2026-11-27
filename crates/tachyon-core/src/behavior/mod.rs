@@ -35,7 +35,6 @@ pub(crate) use written_gateway::WrittenGateway;
 #[cfg(test)]
 mod extensions_tests;
 mod jsdoc_signature;
-pub(crate) mod literal;
 mod mapper;
 mod model_mapping;
 mod mutations;
@@ -1524,7 +1523,7 @@ fn client_options(input: &Input<'_>, marker: &Marker) -> Result<Map<String, Valu
     if marker.arguments.trim().is_empty() {
         return Ok(Map::new());
     }
-    let value: Value = literal::parse(&marker.arguments).map_err(|_| {
+    let value: Value = dyckr::behavior_literal::parse(&marker.arguments).map_err(|_| {
         input.failure(
             marker.span.start,
             "Behavior configuration must be a strict JSON object, never an executable expression",
@@ -2073,7 +2072,7 @@ fn object(
     marker: &Marker,
     keys: &[&str],
 ) -> Result<Map<String, Value>, Failure> {
-    let value: Value = literal::parse(&marker.arguments).map_err(|_| {
+    let value: Value = dyckr::behavior_literal::parse(&marker.arguments).map_err(|_| {
         input.failure(
             marker.span.start,
             "Behavior configuration must be a strict JSON object, never an executable expression",
@@ -2151,7 +2150,7 @@ fn cache_config(input: &Input<'_>, marker: &Marker) -> Result<Value, Failure> {
 }
 
 fn entity(input: &Input<'_>, marker: &Marker) -> Result<Value, Failure> {
-    let written = literal::parse(&marker.arguments).ok();
+    let written = dyckr::behavior_literal::parse(&marker.arguments).ok();
     if written
         .as_ref()
         .is_some_and(|value| value.get("id").is_some())

@@ -126,7 +126,7 @@ impl ContractDeclaration {
     }
 
     fn entity(form: ContractForm, arguments: &str) -> String {
-        let (reference, _) = crate::behavior::literal::reference_and_options(arguments);
+        let (reference, _) = dyckr::behavior_literal::reference_and_options(arguments);
         dyckr::identifier::class_reference(form.language, reference)
             .unwrap_or_default()
             .to_owned()

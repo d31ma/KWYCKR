@@ -342,7 +342,7 @@ impl<'a> ConverterModels<'a> {
         if written.is_empty() {
             return Ok(Map::new());
         }
-        crate::behavior::literal::parse(written)
+        dyckr::behavior_literal::parse(written)
             .ok()
             .and_then(|value| value.as_object().cloned())
             .ok_or_else(Self::broken_options)
