@@ -27,7 +27,7 @@ type HeldSocket = Result<Result<(), Failure>, JoinError>;
 pub(in crate::server) struct SocketSession {
     supervisor: Arc<HandlerSupervisor>,
     handler: HandlerSource,
-    mapping: Arc<crate::yon::plan::Route>,
+    mapping: Arc<dyckr::plan::Route>,
     request: HandlerRequest,
     seat: SocketSeat,
     cancellation: CancellationToken,

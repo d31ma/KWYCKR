@@ -1,4 +1,4 @@
-use super::plan::{Plan, Route};
+use dyckr::plan::{Plan, Route};
 use crate::route_types::{TypeText};
 use dyckr::shape::Shape;
 

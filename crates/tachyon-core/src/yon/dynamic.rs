@@ -1,4 +1,4 @@
-use super::plan::{Plan, Provider, Route, Scope, SocketMethod, SocketMethods};
+use dyckr::plan::{Plan, Provider, Route, Scope, SocketMethod, SocketMethods};
 use dyckr::sorted_json::SortedJson;
 use std::fmt::Write;
 
@@ -702,7 +702,7 @@ impl RubyLowering {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::*;
-    use crate::yon::plan::{Role, Route};
+    use dyckr::plan::{Role, Route};
 
     fn plan() -> Plan {
         Plan {

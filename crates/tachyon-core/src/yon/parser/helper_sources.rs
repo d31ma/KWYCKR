@@ -5,7 +5,7 @@ use super::{
 use crate::Failure;
 use dyckr::failure::diagnostic;
 use crate::yon::manual_helpers::HelperSource;
-use crate::yon::plan::{Provider, Role, Scope};
+use dyckr::plan::{Provider, Role, Scope};
 use std::collections::BTreeSet;
 use std::ops::Range;
 use std::path::Path;

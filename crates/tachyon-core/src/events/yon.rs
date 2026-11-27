@@ -1,5 +1,5 @@
 use super::{EventMethod, EventModule};
-use crate::yon::plan::{Plan, Scope};
+use dyckr::plan::{Plan, Scope};
 use std::fmt::Write;
 use std::path::Path;
 

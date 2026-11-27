@@ -2,7 +2,7 @@ use super::{HandlerNode, ViewKind, ViewSource};
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
 use dyckr::routing::{RouteMethod, RoutePath};
-use crate::yon::plan::Route;
+use dyckr::plan::Route;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use tachyon_contracts::{HttpMethod, RouteContext, RouteEntry, RouteKind};

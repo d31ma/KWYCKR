@@ -1,6 +1,6 @@
 use super::built_in_error::BuiltInError;
 use super::error_calls::ErrorCalls;
-use super::plan::{ErrorMethod, Plan};
+use dyckr::plan::{ErrorMethod, Plan};
 
 pub(crate) struct BuiltInErrors;
 

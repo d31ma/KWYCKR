@@ -1,5 +1,5 @@
 use dyckr::routing::RouteMethod;
-use crate::yon::plan::Route;
+use dyckr::plan::Route;
 use tachyon_contracts::HttpMethod;
 
 pub(in crate::server) struct RouteVerbs;

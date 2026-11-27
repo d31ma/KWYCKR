@@ -4,7 +4,7 @@ use super::{
 };
 use crate::Failure;
 use dyckr::routing::RoutePath;
-use crate::yon::plan::{ParameterSource, Route, RouteParameter, SocketMethod, SocketMethods};
+use dyckr::plan::{ParameterSource, Route, RouteParameter, SocketMethod, SocketMethods};
 
 pub(super) struct SocketMarker;
 

@@ -1,7 +1,7 @@
 use super::{LuaModels, LuaSource};
 use crate::events::{EventListener, EventModule, EventType};
 use crate::route_types::TypeText;
-use crate::yon::plan::Plan;
+use dyckr::plan::Plan;
 use crate::yon::route_calls::RouteCalls;
 use std::fmt::Write as _;
 

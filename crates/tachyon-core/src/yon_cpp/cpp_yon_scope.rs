@@ -1,7 +1,7 @@
 use super::CppYonController;
 use crate::Failure;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure};
-use crate::yon::plan::Scope;
+use dyckr::plan::Scope;
 use serde_json::Value;
 use std::path::Path;
 

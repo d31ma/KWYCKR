@@ -4,7 +4,7 @@ use super::{
 };
 use crate::Failure;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure, CppFile, CppMarkerCheck, CppSetup};
-use crate::yon::plan::Route;
+use dyckr::plan::Route;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 

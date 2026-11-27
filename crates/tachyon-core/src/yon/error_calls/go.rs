@@ -2,7 +2,7 @@ use super::{ErrorCalls, Plan, RouteCalls};
 use crate::go_source::GoFile;
 use crate::yon::GoImports;
 use crate::yon::go_container::{GoContainer, GoRouteResult};
-use crate::yon::plan::ErrorMethod;
+use dyckr::plan::ErrorMethod;
 use std::fmt::Write as _;
 
 pub(super) fn functions(plan: &Plan, stripped: &str) -> Result<String, String> {

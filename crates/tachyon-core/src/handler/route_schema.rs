@@ -1,7 +1,7 @@
 use crate::route_types::{ModelTable};
 use dyckr::shape::Shape;
 use dyckr::routing::RoutePath;
-use crate::yon::plan::{ParameterSource, Route};
+use dyckr::plan::{ParameterSource, Route};
 use serde_json::{Map, Value, json};
 
 pub(crate) struct RouteSchema;
@@ -116,7 +116,7 @@ mod tests {
     use super::RouteSchema;
     use crate::route_types::{ModelTable};
 use dyckr::shape::Shape;
-    use crate::yon::plan::Route;
+    use dyckr::plan::Route;
 
     fn route(streaming: bool) -> Route {
         Route {
@@ -153,7 +153,7 @@ use dyckr::shape::Shape;
     fn a_socket_route_is_marked_as_a_socket() {
         let table = ModelTable::default();
         let mut socket = route(false);
-        socket.socket = Some(crate::yon::plan::SocketMethods::default());
+        socket.socket = Some(dyckr::plan::SocketMethods::default());
         let schema = RouteSchema::api_route("/chat", &[], &[(&socket, &table)]);
         assert_eq!(schema["methods"]["GET"]["socket"], true);
         let plain = route(false);
@@ -165,8 +165,8 @@ use dyckr::shape::Shape;
     fn an_identity_parameter_is_not_part_of_the_described_request() {
         let table = ModelTable::default();
         let mut me = route(false);
-        me.parameters = vec![crate::yon::plan::RouteParameter {
-            source: crate::yon::plan::ParameterSource::Identity,
+        me.parameters = vec![dyckr::plan::RouteParameter {
+            source: dyckr::plan::ParameterSource::Identity,
             name: String::from("caller"),
             code_name: String::from("caller"),
             type_text: String::from("Identity"),

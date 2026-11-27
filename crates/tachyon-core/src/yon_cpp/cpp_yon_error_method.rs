@@ -2,7 +2,7 @@ use super::{CppYonController, CppYonParameter, CppYonStatus};
 use crate::Failure;
 use crate::tac_cpp::{CppFailure, CppMember, CppMemberKind, CppTypeText};
 use crate::yon::built_in_error::BuiltInError;
-use crate::yon::plan::ErrorResponse;
+use dyckr::plan::ErrorResponse;
 use std::path::{Path, PathBuf};
 
 pub(crate) struct CppYonErrorMethod {

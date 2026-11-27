@@ -4,7 +4,7 @@ use super::{
 };
 use crate::Failure;
 use crate::tac_cpp::{CppBehaviors, CppFile, CppLifetime, CppLowering, CppProgram, CppService};
-use crate::yon::plan::Scope;
+use dyckr::plan::Scope;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

@@ -7,7 +7,7 @@ use crate::events::EventModule;
 use dyckr::failure::{diagnostic, source_span};
 use crate::yon::Lowered;
 use crate::yon::parser::Parsed;
-use crate::yon::plan::{Plan, Route};
+use dyckr::plan::{Plan, Route};
 use std::path::Path;
 
 type Lowering = fn(&LuaInput<'_>) -> Result<Option<Lowered>, Failure>;

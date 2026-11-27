@@ -1,4 +1,4 @@
-use super::plan::Plan;
+use dyckr::plan::Plan;
 use super::route_calls::RouteCalls;
 use std::fmt::Write as _;
 

@@ -1,7 +1,7 @@
 use super::{CppYon, CppYonController, CppYonModels};
 use crate::route_types::{Model, TypeText};
 use dyckr::shape::Shape;
-use crate::yon::plan::ParameterSource;
+use dyckr::plan::ParameterSource;
 use dyckr::route_access::RouteAccess;
 use std::path::Path;
 

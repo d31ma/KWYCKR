@@ -11,7 +11,6 @@ pub(crate) use go_stream_result::GoStreamResult;
 mod manual_helpers;
 pub(crate) use manual_helpers::ManualHelpers;
 pub(crate) mod parser;
-pub(crate) mod plan;
 mod required_args;
 pub(crate) mod route_calls;
 mod worker_root;
@@ -27,7 +26,7 @@ use std::path::Path;
 
 pub(crate) struct Lowered {
     pub source: String,
-    pub routes: Vec<plan::Route>,
+    pub routes: Vec<dyckr::plan::Route>,
     pub topics: crate::events::TopicUse,
 }
 
@@ -185,7 +184,7 @@ fn lower_plan(
     source: &Path,
     extension: &str,
     stripped: &str,
-    plan: &plan::Plan,
+    plan: &dyckr::plan::Plan,
     events: Option<&crate::events::EventModule>,
 ) -> Result<String, String> {
     if let Some(events) = events {

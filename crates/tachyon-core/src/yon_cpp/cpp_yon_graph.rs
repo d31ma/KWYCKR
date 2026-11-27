@@ -7,7 +7,7 @@ use crate::behavior::GatewayDeclaration;
 use crate::tac_cpp::{
     CppClass, CppFailure, CppFile, CppFolder, CppLifetime, CppProgram, CppService, CppServiceGraph,
 };
-use crate::yon::plan::Scope;
+use dyckr::plan::Scope;
 use std::path::Path;
 
 pub(crate) struct CppYonGraph {

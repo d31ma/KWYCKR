@@ -1,5 +1,5 @@
 use super::dynamic::SocketCalls;
-use super::plan::{Injection, Plan, Provider, Route, Scope, SocketMethods};
+use dyckr::plan::{Injection, Plan, Provider, Route, Scope, SocketMethods};
 use super::route_calls::RouteCalls;
 use crate::go_source::GoFile;
 use std::fmt::Write as _;

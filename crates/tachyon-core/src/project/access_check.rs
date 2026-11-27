@@ -2,7 +2,7 @@ use dyckr::failure::{diagnostic, source_span};
 use crate::handler::HandlerSource;
 use dyckr::routing::RoutePath;
 use dyckr::topic_table::TopicTable;
-use crate::yon::plan::{ParameterSource, Route};
+use dyckr::plan::{ParameterSource, Route};
 use dyckr::route_access::RouteAccess;
 use cap_std::fs::Dir;
 use std::collections::BTreeMap;

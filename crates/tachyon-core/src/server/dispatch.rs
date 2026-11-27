@@ -398,7 +398,7 @@ impl Dispatch {
         matched: RouteMatch,
         request: Request<Body>,
     ) -> Response<Body> {
-        let mappings: Vec<&crate::yon::plan::Route> =
+        let mappings: Vec<&dyckr::plan::Route> =
             entries.iter().map(|entry| entry.mapping.as_ref()).collect();
         let verbs = RouteVerbs::allowed(&mappings);
         let serves_page = self.page_routes.contains(&matched.route);
@@ -461,7 +461,7 @@ impl Dispatch {
     }
 
     fn options_for(entries: &[&DispatchRoute], route: &str) -> Response<Body> {
-        let mappings: Vec<&crate::yon::plan::Route> =
+        let mappings: Vec<&dyckr::plan::Route> =
             entries.iter().map(|entry| entry.mapping.as_ref()).collect();
         let typed: Vec<_> = entries
             .iter()
@@ -708,7 +708,7 @@ impl Dispatch {
     fn answer_or_mismatch(
         problem: Option<String>,
         response: HandlerResponse,
-        mapping: &crate::yon::plan::Route,
+        mapping: &dyckr::plan::Route,
         request_id: &str,
     ) -> Response<Body> {
         match problem {

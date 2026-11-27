@@ -2,7 +2,7 @@ use super::{CppYonAccess, CppYonController, CppYonParameter, CppYonPath, CppYonS
 use crate::Failure;
 use dyckr::routing::RoutePath;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure, CppMember};
-use crate::yon::plan::{ParameterSource, Route};
+use dyckr::plan::{ParameterSource, Route};
 use dyckr::route_access::RouteAccess;
 use std::path::Path;
 

@@ -358,7 +358,7 @@ pub struct HandlerSource {
     absolute_path: PathBuf,
     execution_relative_path: PathBuf,
     streaming_methods: BTreeSet<String>,
-    routes: Arc<[crate::yon::plan::Route]>,
+    routes: Arc<[dyckr::plan::Route]>,
     models: Arc<crate::route_types::ModelTable>,
     language: HandlerLanguage,
     interpreter: Vec<String>,
@@ -740,7 +740,7 @@ impl HandlerSource {
         &self.interpreter
     }
 
-    pub(crate) fn routes(&self) -> &[crate::yon::plan::Route] {
+    pub(crate) fn routes(&self) -> &[dyckr::plan::Route] {
         &self.routes
     }
 
@@ -855,7 +855,7 @@ fn with_models(
 
 type LoweredEntry = (
     Option<String>,
-    Vec<crate::yon::plan::Route>,
+    Vec<dyckr::plan::Route>,
     crate::events::TopicUse,
 );
 
@@ -863,7 +863,7 @@ fn with_route_converters(
     lowered: Option<String>,
     root: &Path,
     relative_source: &Path,
-    routes: &[crate::yon::plan::Route],
+    routes: &[dyckr::plan::Route],
 ) -> Result<Option<String>, Failure> {
     let Some(program) = lowered else {
         return Ok(None);
@@ -884,7 +884,7 @@ fn route_models(
     root: &Path,
     relative_source: &Path,
     contents: &str,
-    routes: &mut [crate::yon::plan::Route],
+    routes: &mut [dyckr::plan::Route],
 ) -> Result<crate::route_types::ModelTable, Failure> {
     if routes.is_empty() {
         return Ok(crate::route_types::ModelTable::default());

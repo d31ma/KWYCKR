@@ -1,4 +1,4 @@
-use super::plan::{Injection, Plan, Provider, Role, Route, Scope};
+use dyckr::plan::{Injection, Plan, Provider, Role, Route, Scope};
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;

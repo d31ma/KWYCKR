@@ -2,7 +2,7 @@ use super::{CppYonAccess, CppYonController, CppYonPath};
 use crate::Failure;
 use dyckr::routing::RoutePath;
 use crate::tac_cpp::{CppAttribute, CppClass, CppFailure, CppMember, CppTypeText};
-use crate::yon::plan::{ParameterSource, Route, RouteParameter, SocketMethod, SocketMethods};
+use dyckr::plan::{ParameterSource, Route, RouteParameter, SocketMethod, SocketMethods};
 use std::path::Path;
 
 pub(crate) struct CppYonSocket<'a> {

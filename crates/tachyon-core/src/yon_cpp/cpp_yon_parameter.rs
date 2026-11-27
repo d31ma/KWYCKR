@@ -3,7 +3,7 @@ use crate::Failure;
 use dyckr::shape::Shape;
 use dyckr::routing::RoutePath;
 use crate::tac_cpp::{CppAttribute, CppParameter, CppTypeText};
-use crate::yon::plan::{ParameterSource, RouteParameter};
+use dyckr::plan::{ParameterSource, RouteParameter};
 
 pub(crate) struct CppYonParameter;
 

@@ -5,7 +5,7 @@ use super::{
 use crate::Failure;
 use dyckr::python_parameters::PythonAnnotated;
 use dyckr::routing::RoutePath;
-use crate::yon::plan::{ParameterSource, Route, RouteParameter};
+use dyckr::plan::{ParameterSource, Route, RouteParameter};
 use std::collections::BTreeSet;
 use std::ops::Range;
 
@@ -1170,7 +1170,7 @@ impl ParameterMarker {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::MethodMarkers;
-    use crate::yon::plan::{ParameterSource, Route};
+    use dyckr::plan::{ParameterSource, Route};
     use std::path::Path;
 
     struct Sample;

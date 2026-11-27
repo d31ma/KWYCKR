@@ -1,4 +1,4 @@
-use crate::yon::plan::RouteParameter;
+use dyckr::plan::RouteParameter;
 
 pub(crate) struct PhpDoc;
 

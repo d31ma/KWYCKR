@@ -1,5 +1,5 @@
 use super::{CppYon, CppYonController};
-use crate::yon::plan::{ParameterSource, SocketMethod};
+use dyckr::plan::{ParameterSource, SocketMethod};
 use dyckr::route_access::RouteAccess;
 use std::path::Path;
 

@@ -3,7 +3,7 @@ use crate::go_source::GoFile;
 use crate::yon::built_in_errors::BuiltInErrors;
 use crate::yon::error_calls::ErrorCalls;
 use crate::yon::go_container::{GoContainer, GoRouteResult};
-use crate::yon::plan::{ParameterSource, Plan, Route};
+use dyckr::plan::{ParameterSource, Plan, Route};
 use crate::yon::{GoImports, GoStreamResult};
 use std::fmt::Write as _;
 

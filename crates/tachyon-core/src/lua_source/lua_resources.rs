@@ -1,4 +1,4 @@
-use crate::yon::plan::Plan;
+use dyckr::plan::Plan;
 use std::path::Path;
 
 pub(super) struct LuaResources;
