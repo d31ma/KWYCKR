@@ -157,7 +157,7 @@ fn lower_methods(
             });
             continue;
         }
-        let mut prefix = validation_prefix(method)?;
+        let mut prefix = dyckr::csharp::validation_prefix(method)?;
         if let Some(policy) = method.metadata.get("pageable") {
             prefix.push_str(&dyckr::csharp::pageable_line(method, policy)?);
         }
@@ -228,21 +228,6 @@ fn invocation_body(
 }
 
 
-fn validation_prefix(method: &Method) -> Result<String, String> {
-    let Some(policy) = method.metadata.get("valid") else {
-        return Ok(String::new());
-    };
-    let parameter = dyckr::csharp::parameter_at(method, policy, "Check")?;
-    if !dyckr::csharp::is_json(&parameter.type_source) {
-        return Err("C# Check parameters require BehaviorJSON".to_owned());
-    }
-    Ok(format!(
-        "{} = Behaviors.CheckSchema(BehaviorJSON.Parse({}), {});\n",
-        parameter.name,
-        dyckr::csharp::quote(&SortedJson::text(&policy["schema"])),
-        parameter.name
-    ))
-}
 
 
 fn declared_exchange(
