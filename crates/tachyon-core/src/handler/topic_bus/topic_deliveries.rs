@@ -107,7 +107,7 @@ impl TopicDeliveries {
         listeners: &[String],
     ) -> HandlerRequest {
         let mut request = HandlerRequest::route(
-            crate::ttid::generate(),
+            dyckr::ttid::generate(),
             format!("/{}", source.relative_path()),
             HttpMethod::Post,
         );

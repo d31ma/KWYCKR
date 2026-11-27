@@ -466,7 +466,7 @@ impl Member {
     }
 
     fn is_resource_type(name: &str) -> bool {
-        name == "BehaviorContext" || crate::web_api_clients::WebApiClients::is_client_type(name)
+        name == "BehaviorContext" || dyckr::web_api_clients::WebApiClients::is_client_type(name)
     }
 
     const BEHAVIOR_JSON: &'static str = "BehaviorJSON";
@@ -793,7 +793,7 @@ fn rust_field(line: &str) -> Option<Member> {
         || declared.contains(['&', '\''])
         || (declared.contains('<') && !RustModelType::is_model(declared))
         || RustModelType::is_runtime(declared)
-        || crate::web_api_clients::WebApiClients::is_client_type(declared)
+        || dyckr::web_api_clients::WebApiClients::is_client_type(declared)
         || !RustModelType::crosses(declared)
     {
         return None;
@@ -1138,7 +1138,7 @@ fn type_first(line: &str) -> Option<Member> {
     let after = rest[name.len()..].trim_start();
     let method = after.starts_with('(');
     let hidden_type = CsharpModelType::is_runtime(&declared_type)
-        || crate::web_api_clients::WebApiClients::is_client_type(&declared_type);
+        || dyckr::web_api_clients::WebApiClients::is_client_type(&declared_type);
     if !method && hidden_type {
         return None;
     }

@@ -123,7 +123,7 @@ impl ServiceDefinition {
         if script {
             return BTreeSet::new();
         }
-        crate::web_api_clients::WebApiClients::browser_resources()
+        dyckr::web_api_clients::WebApiClients::browser_resources()
     }
 
     fn inject_native_capabilities(&mut self) {
@@ -147,7 +147,7 @@ impl ServiceDefinition {
     }
 
     fn classify_native_capabilities(&self, path: &Path, source: &str) -> Vec<String> {
-        let types = crate::web_api_clients::WebApiClients::native_capabilities();
+        let types = dyckr::web_api_clients::WebApiClients::native_capabilities();
         let fields = RequiredFields::injected_fields(path, source, &self.class, &types);
         self.required
             .iter()
@@ -418,7 +418,7 @@ impl ServiceRegistry {
             return crate::annotation_modules::Module::declared_type(project_root, path);
         }
         Ok(Some(
-            crate::class_name_from_file::ClassNameFromFile::class_of(path),
+            dyckr::class_name_from_file::ClassNameFromFile::class_of(path),
         ))
     }
 

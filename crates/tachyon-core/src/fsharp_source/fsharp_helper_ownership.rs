@@ -1,6 +1,6 @@
 use super::{AttributeLine, FsharpConstructorProps, FsharpView, LineKind, TypeHeader};
 use crate::Failure;
-use crate::helper_new_call::HelperNewCall;
+use dyckr::helper_new_call::HelperNewCall;
 use std::ops::Range;
 use std::path::Path;
 

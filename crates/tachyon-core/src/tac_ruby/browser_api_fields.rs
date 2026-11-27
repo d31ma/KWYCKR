@@ -1,5 +1,5 @@
 use crate::declared_contract::DeclaredContract;
-use crate::web_api_clients::WebApiClients;
+use dyckr::web_api_clients::WebApiClients;
 use std::path::Path;
 
 pub(crate) struct BrowserApiFields;

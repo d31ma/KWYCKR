@@ -239,7 +239,7 @@ const transport = (text) => lua.invoke(text)
             .filter_map(|line| line.trim().strip_prefix(Self::TYPE_ANNOTATION))
             .map(|declared| declared.trim().trim_end_matches('?'))
             .find(|declared| {
-                crate::web_api_clients::WebApiClients::NATIVE_CAPABILITIES.contains(declared)
+                dyckr::web_api_clients::WebApiClients::NATIVE_CAPABILITIES.contains(declared)
             });
         capability.map_or(Ok(()), |name| {
             Err(Self::failure(

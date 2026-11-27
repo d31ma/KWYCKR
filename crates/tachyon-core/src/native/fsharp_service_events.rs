@@ -159,7 +159,7 @@ impl FsharpServiceEvents {
         let checks = [
             needs_all,
             !type_name.ends_with(Self::COLLABORATOR_SUFFIX),
-            !crate::web_api_clients::WebApiClients::is_client_type(type_name),
+            !dyckr::web_api_clients::WebApiClients::is_client_type(type_name),
             !CsharpModelType::is_runtime(type_name),
         ];
         let given = format!("{}(\"{}\")", Self::PROP_READER, parameter.name);

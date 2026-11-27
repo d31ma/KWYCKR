@@ -40,7 +40,7 @@ impl Middleware {
     }
 
     fn request(uri: &Uri, method: HttpMethod) -> HandlerRequest {
-        let mut request = HandlerRequest::route(crate::ttid::generate(), uri.path(), method);
+        let mut request = HandlerRequest::route(dyckr::ttid::generate(), uri.path(), method);
         request.target = ProtocolRequest::target(uri);
         request
     }

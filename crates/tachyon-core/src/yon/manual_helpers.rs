@@ -128,7 +128,7 @@ impl ManualHelpers {
             "rb" => Self::ruby_call,
             "go" => Self::go_call,
             "py" | "kt" | "dart" => Self::direct_call,
-            _ => crate::helper_new_call::HelperNewCall::matches,
+            _ => dyckr::helper_new_call::HelperNewCall::matches,
         };
         check(word, after.trim_start())
     }

@@ -29,7 +29,7 @@ impl ManagedNativeCapabilities {
         source: &str,
         class: &str,
     ) -> (String, Vec<String>) {
-        let kinds = crate::web_api_clients::WebApiClients::NATIVE_CAPABILITIES;
+        let kinds = dyckr::web_api_clients::WebApiClients::NATIVE_CAPABILITIES;
         Self::rewritten(language, path, source, class, &kinds)
     }
 

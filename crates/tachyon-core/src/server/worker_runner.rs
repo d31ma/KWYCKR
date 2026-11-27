@@ -71,7 +71,7 @@ impl WorkerRunner {
 
     async fn invoke(&self) -> bool {
         let mut request = HandlerRequest::route(
-            crate::ttid::generate(),
+            dyckr::ttid::generate(),
             format!("/{}", self.relative),
             HttpMethod::Post,
         );

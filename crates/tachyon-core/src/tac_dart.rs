@@ -1298,7 +1298,7 @@ fn constructor_argument(
             Bridge::PUBLISHER
         ));
     }
-    if crate::web_api_clients::WebApiClients::is_client_type(type_name) {
+    if dyckr::web_api_clients::WebApiClients::is_client_type(type_name) {
         return Ok(format!("const {type_name}()"));
     }
     let is_class = classes.iter().any(|candidate| candidate.name == type_name);

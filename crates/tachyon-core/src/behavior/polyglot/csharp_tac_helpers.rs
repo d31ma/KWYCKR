@@ -1,7 +1,7 @@
 use super::super::{Input, Marker};
 use super::{Field, Type};
 use crate::Failure;
-use crate::helper_new_call::HelperNewCall;
+use dyckr::helper_new_call::HelperNewCall;
 use std::collections::BTreeSet;
 use std::path::Path;
 

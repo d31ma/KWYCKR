@@ -2,7 +2,7 @@ use super::backend_tests::PythonPage;
 use super::python_browser_apis::PythonBrowserApis;
 use super::python_provider_source::PythonProviderSource;
 use crate::route_types::ModelTable;
-use crate::web_api_clients::WebApiClients;
+use dyckr::web_api_clients::WebApiClients;
 use serde_json::json;
 use std::collections::BTreeSet;
 use std::path::Path;

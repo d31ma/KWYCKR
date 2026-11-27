@@ -80,7 +80,7 @@ impl NativeWebApis {
         if !Self::PRELUDE_CLIENTS.contains(&extension) {
             return Vec::new();
         }
-        crate::web_api_clients::WebApiClients::TYPE_NAMES
+        dyckr::web_api_clients::WebApiClients::TYPE_NAMES
             .into_iter()
             .filter(|name| !matches!(extension, "cs" | "kt" | "rs") || *name != "WindowControls")
             .map(String::from)

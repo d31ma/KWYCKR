@@ -10,7 +10,7 @@ impl IdentityMismatch {
     const EVENT: &'static str = "route.identity_mismatch";
 
     pub(in crate::server) fn response(route: &str) -> Response<Body> {
-        let request_id = crate::ttid::generate();
+        let request_id = dyckr::ttid::generate();
         eprintln!("{}", Self::event(&request_id, route));
         let message = format!("Handler execution failed. Reference: {request_id}.");
         let mut response = ServerResponse::text(StatusCode::INTERNAL_SERVER_ERROR, &message);

@@ -59,7 +59,7 @@ impl JavaComposedTypes {
             path,
             source,
             class,
-            &crate::web_api_clients::WebApiClients::browser_resources(),
+            &dyckr::web_api_clients::WebApiClients::browser_resources(),
         );
         let members = JavaClassReader::new(&shown, &plain)
             .members_without_fields(class, &values, &injected)?;
@@ -78,7 +78,7 @@ impl JavaComposedTypes {
             path,
             source,
             class,
-            &crate::web_api_clients::WebApiClients::browser_resources(),
+            &dyckr::web_api_clients::WebApiClients::browser_resources(),
         )
     }
 }

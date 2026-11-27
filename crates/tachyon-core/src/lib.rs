@@ -5,7 +5,6 @@ mod application;
 mod behavior;
 pub mod cache;
 mod check_rejection;
-mod class_name_from_file;
 pub mod client_tests;
 mod companion;
 mod compiler;
@@ -24,7 +23,6 @@ mod go_source;
 mod groovy_home;
 mod groovy_source;
 mod handler;
-mod helper_new_call;
 mod hot_update;
 mod kotlin_home;
 mod lexical;
@@ -66,10 +64,8 @@ pub mod tool_setup;
 mod topic_access;
 mod topic_table;
 mod topics;
-mod ttid;
 mod wasm_release_note;
 mod wasm_release_step;
-mod web_api_clients;
 mod web_runtime;
 mod yon;
 mod yon_cpp;
@@ -112,7 +108,7 @@ pub use server::{
     PreviewServerOptions, RouteInvocation, ServerKind,
 };
 pub use tool_restart::ToolRestart;
-pub use ttid::{created_at_milliseconds as ttid_created_at, generate as generate_ttid};
+pub use dyckr::ttid::{created_at_milliseconds as ttid_created_at, generate as generate_ttid};
 
 pub(crate) fn without_bom(source: &str) -> &str {
     source.strip_prefix('\u{feff}').unwrap_or(source)

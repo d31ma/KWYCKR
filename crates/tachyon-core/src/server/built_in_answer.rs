@@ -82,7 +82,7 @@ impl BuiltInAnswer {
             .headers()
             .get(HeaderNames::REQUEST_ID)
             .and_then(|value| value.to_str().ok())
-            .map_or_else(crate::ttid::generate, String::from)
+            .map_or_else(dyckr::ttid::generate, String::from)
     }
 
     fn accepted(

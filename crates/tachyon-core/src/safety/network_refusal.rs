@@ -11,7 +11,7 @@ impl NetworkRefusal {
 
     pub(crate) fn diagnostic(path: &Path, source: &str, used: Range<usize>) -> Diagnostic {
         let portable = SafetyUtils::portable(path);
-        let class = crate::class_name_from_file::ClassNameFromFile::class_of(path);
+        let class = dyckr::class_name_from_file::ClassNameFromFile::class_of(path);
         let call = source.get(used.clone()).unwrap_or_default();
         let line = SafetyUtils::line_at(source, used.start);
         diagnostic(

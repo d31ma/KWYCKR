@@ -112,7 +112,7 @@ impl NativeApplicationCapture {
     fn page_provider(name: &str) -> bool {
         [
             name == "ApplicationEventPublisher",
-            crate::web_api_clients::WebApiClients::is_client_type(name),
+            dyckr::web_api_clients::WebApiClients::is_client_type(name),
         ]
         .contains(&true)
     }
