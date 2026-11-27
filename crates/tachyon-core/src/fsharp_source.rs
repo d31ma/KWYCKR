@@ -30,7 +30,6 @@ mod member_words;
 mod open_block;
 mod shadow_writer;
 mod source_line;
-mod type_header;
 
 use dyckr::fsharp_attribute_line::AttributeLine;
 use behavior_body::BehaviorBody;
@@ -69,7 +68,7 @@ use dyckr::fsharp_record_fields::RecordFields;
 use shadow_writer::ShadowWriter;
 use source_line::SourceLine;
 use dyckr::fsharp_type_form::TypeForm;
-use type_header::TypeHeader;
+use dyckr::fsharp_type_header::TypeHeader;
 use dyckr::fsharp_type_name::TypeName;
 
 use std::path::{Path, PathBuf};
