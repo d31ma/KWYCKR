@@ -18,7 +18,7 @@ pub trait HttpClientSourceExt {
             .map(|client| client.path))
     }
 
-    fn classes_in(path: &Path, source: &str) -> Result<Vec<ClientClass>, Failure> {
+    fn classes_in(path: &Path, source: &str) -> Result<Vec<dyckr::http_client_source::ClientClass>, Failure> {
         let code = HttpClientSource::code(path, source);
         let input = SourceText::of(path, source, &code);
         input.classes(&input.marker_lines())
@@ -115,32 +115,6 @@ struct MarkerLine {
     next_code: usize,
 }
 
-struct ClientClass {
-    name: String,
-    marker: Range<usize>,
-    body: Range<usize>,
-    path: String,
-    adapter: String,
-    has_other_role: bool,
-}
-
-impl ClientClass {
-    fn replacement(&self, extension: &str, streams: bool) -> String {
-        if self.has_other_role {
-            return String::new();
-        }
-        let mut options = Map::new();
-        if streams {
-            options.insert(String::from("streams"), json!(true));
-        }
-        let arguments = if options.is_empty() {
-            String::new()
-        } else {
-            SortedJson::text(&Value::Object(options))
-        };
-        HttpClientSource::marker_text(extension, "Client", &arguments)
-    }
-}
 
 
 
@@ -233,7 +207,7 @@ impl<'a> SourceText<'a> {
         None
     }
 
-    fn classes(&self, lines: &[MarkerLine]) -> Result<Vec<ClientClass>, Failure> {
+    fn classes(&self, lines: &[MarkerLine]) -> Result<Vec<dyckr::http_client_source::ClientClass>, Failure> {
         let mut classes = Vec::new();
         for line in lines {
             if HttpClientSource::normalized(&line.name) != dyckr::http_client_source::CLASS {
@@ -244,7 +218,7 @@ impl<'a> SourceText<'a> {
         Ok(classes)
     }
 
-    fn class(&self, line: &MarkerLine, lines: &[MarkerLine]) -> Result<ClientClass, Failure> {
+    fn class(&self, line: &MarkerLine, lines: &[MarkerLine]) -> Result<dyckr::http_client_source::ClientClass, Failure> {
         let Some((start, declaration)) = self.declaration_after(line.next_code) else {
             return Err(self.failure(line.span.start, "@HTTPClient must be followed by a class"));
         };
@@ -258,7 +232,7 @@ impl<'a> SourceText<'a> {
         };
         let (path, adapter) = self.class_arguments(line, &name)?;
         let has_other_role = self.block_roles(line, lines, start);
-        Ok(ClientClass {
+        Ok(dyckr::http_client_source::ClientClass {
             name,
             marker: line.span.clone(),
             body: self.class_body(start),
@@ -403,7 +377,7 @@ impl<'a> SourceText<'a> {
         declaration..self.code.len()
     }
 
-    fn owner<'c>(&self, method: usize, classes: &'c [ClientClass]) -> Option<&'c ClientClass> {
+    fn owner<'c>(&self, method: usize, classes: &'c [dyckr::http_client_source::ClientClass]) -> Option<&'c dyckr::http_client_source::ClientClass> {
         if self.extension == "go" {
             let receiver = dyckr::go_source::method_at(self.code, method)?.receiver_type;
             return classes.iter().find(|class| class.name == receiver);
@@ -434,7 +408,7 @@ impl<'a> SourceText<'a> {
         false
     }
 
-    fn stream(&self, line: &MarkerLine, classes: &[ClientClass]) -> Result<String, Failure> {
+    fn stream(&self, line: &MarkerLine, classes: &[dyckr::http_client_source::ClientClass]) -> Result<String, Failure> {
         let Some((method, _)) = self.declaration_after(line.next_code) else {
             return Err(self.failure(
                 line.span.start,
@@ -458,7 +432,7 @@ impl<'a> SourceText<'a> {
         line: &MarkerLine,
         verb: &str,
         written: &str,
-        classes: &[ClientClass],
+        classes: &[dyckr::http_client_source::ClientClass],
     ) -> Result<dyckr::http_client_source::RequestEdit, Failure> {
         let Some((method, _)) = self.declaration_after(line.next_code) else {
             return Err(self.failure(
