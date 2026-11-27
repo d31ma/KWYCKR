@@ -44,19 +44,9 @@ pub(crate) use rust_graph::RustGraph;
 pub(crate) use dyckr::rust_model_type::{rust_read, rust_write};
 pub(crate) use rust_model_type::{RustModelType, RustModelTypeExt};
 use rust_task_member::RustTaskMember;
+use dyckr::owner_name::owner_name;
 
-pub(crate) fn owner_name(
-    language: CompanionLanguage,
-    source: &str,
-    source_path: &str,
-) -> Option<String> {
-    let wanted = declared_service(source_path, source);
-    if language == CompanionLanguage::Rust {
-        block_named(source, "struct", wanted.as_deref()).map(|(name, _)| name)
-    } else {
-        class_body_named(source, wanted.as_deref()).map(|(name, _)| name)
-    }
-}
+
 
 
 
