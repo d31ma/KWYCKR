@@ -4,7 +4,6 @@ pub(crate) use dyckr::java_runtime_section::JavaRuntimeSection;
 #[allow(clippy::expect_used)]
 mod tests {
     use super::JavaRuntimeSection;
-    use super::JavaRuntimeSection;
 
     fn section(entries: &[(&str, &str)]) -> JavaRuntimeSection {
         let mut section = JavaRuntimeSection::default();
