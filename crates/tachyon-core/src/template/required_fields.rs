@@ -84,7 +84,7 @@ impl RequiredFields {
         injectable: &BTreeSet<String>,
     ) -> (Vec<String>, Vec<String>) {
         let readers = [Self::written_injected_and_props, Self::cpp_props];
-        let cpp = crate::tac_cpp::CppSource::is_cpp(path);
+        let cpp = dyckr::cpp_source::CppSource::is_cpp(path);
         readers[usize::from(cpp)](path, source, class, injectable)
     }
 

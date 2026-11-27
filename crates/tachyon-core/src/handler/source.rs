@@ -531,7 +531,7 @@ impl HandlerSource {
         }
         let go = GoHandler::is_go(relative_source);
         let annotation_entry = !middleware && crate::convention::is_yon_language(relative_source);
-        let assembled = if annotation_entry && !crate::tac_cpp::CppSource::is_cpp(relative_source) {
+        let assembled = if annotation_entry && !dyckr::cpp_source::CppSource::is_cpp(relative_source) {
             crate::annotation_modules::assemble(
                 source_root.path(),
                 relative_source,
@@ -927,7 +927,7 @@ fn lower_annotated_source(
         crate::fsharp_source::FsharpYon::lower(relative_source, contents, Some(models_root))?
     } else if crate::lua_source::LuaSource::is_lua(relative_source) {
         crate::lua_source::LuaYon::lower(relative_source, contents, Some(models_root))?
-    } else if crate::tac_cpp::CppSource::is_cpp(relative_source) {
+    } else if dyckr::cpp_source::CppSource::is_cpp(relative_source) {
         Some(crate::yon_cpp::CppYon::lower(
             relative_source,
             contents,

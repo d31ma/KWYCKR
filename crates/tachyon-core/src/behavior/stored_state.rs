@@ -25,7 +25,7 @@ impl StoredState {
     }
 
     pub(crate) fn fields(path: &Path, source: &str) -> Result<BTreeMap<String, String>, Failure> {
-        crate::tac_cpp::CppSource::either(
+        dyckr::cpp_source::CppSource::either(
             path,
             source,
             crate::tac_cpp::CppRoles::stored,

@@ -29,7 +29,7 @@ impl RoleClass {
     }
 
     fn reader(relative: &Path) -> fn(&Path, &str) -> Result<Option<Self>, Failure> {
-        if crate::tac_cpp::CppSource::is_cpp(relative) {
+        if dyckr::cpp_source::CppSource::is_cpp(relative) {
             return Self::cpp;
         }
         Self::annotated

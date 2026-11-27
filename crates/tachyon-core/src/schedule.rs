@@ -14,7 +14,7 @@ impl Schedule {
     const KEYS: [&str; 2] = ["fixedDelaySeconds", "initialDelaySeconds"];
 
     pub(crate) fn declared(relative: &str, source: &str) -> Result<Option<Self>, Failure> {
-        let cpp = crate::tac_cpp::CppSource::is_cpp(std::path::Path::new(relative));
+        let cpp = dyckr::cpp_source::CppSource::is_cpp(std::path::Path::new(relative));
         Self::routed(cpp, relative, source)
     }
 
