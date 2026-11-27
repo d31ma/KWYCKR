@@ -159,7 +159,7 @@ fn lower_methods(
         }
         let mut prefix = validation_prefix(method)?;
         if let Some(policy) = method.metadata.get("pageable") {
-            prefix.push_str(&pageable_line(method, policy)?);
+            prefix.push_str(&dyckr::csharp::pageable_line(method, policy)?);
         }
         let body = &module.source[method.body.clone()];
         let replacement = method_body(type_declaration, method, &prefix, body)?;
@@ -227,18 +227,6 @@ fn invocation_body(
     ))
 }
 
-fn pageable_line(method: &Method, policy: &Value) -> Result<String, String> {
-    let parameter = dyckr::csharp::parameter_at(method, policy, "Pageable")?;
-    if !dyckr::csharp::is_json(&parameter.type_source) {
-        return Err("C# Pageable parameters must have type BehaviorJSON".to_owned());
-    }
-    Ok(format!(
-        "{} = BehaviorPage.Normalize({}, BehaviorJSON.Parse({}));\n",
-        parameter.name,
-        parameter.name,
-        dyckr::csharp::quote(&SortedJson::text(policy))
-    ))
-}
 
 fn validation_prefix(method: &Method) -> Result<String, String> {
     let Some(policy) = method.metadata.get("valid") else {
