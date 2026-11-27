@@ -522,33 +522,9 @@ use dyckr::companion_syntax::*;
 use dyckr::companion_failures::{exposes_nothing, missing_type, unnamed_service};
 pub(crate) use dyckr::companion_names::camel_case;
 
+use dyckr::declared_service::declared_service;
 
-fn declared_service(source_path: &str, source: &str) -> Option<String> {
-    let path = source_path.replace('\\', "/");
-    let (parent, file) = path.rsplit_once('/')?;
-    let role_parent = parent == "client/services"
-        || parent.starts_with("client/services/")
-        || parent.ends_with("/client/services")
-        || parent.contains("/client/services/");
-    if !role_parent {
-        return None;
-    }
-    let stem = match file.rsplit_once('.') {
-        Some((stem, _)) => stem,
-        None => file,
-    };
-    if ![stem.ends_with("Service"), file.ends_with("_service.rs")].contains(&true) {
-        return None;
-    }
-    Some(
-        crate::annotation_layout::ClassFileName::matching_declaration(
-            std::path::Path::new(&path),
-            source,
-        )
-        .filter(|name| name.ends_with("Service"))
-        .unwrap_or_else(|| stem.to_owned()),
-    )
-}
+
 
 
 
