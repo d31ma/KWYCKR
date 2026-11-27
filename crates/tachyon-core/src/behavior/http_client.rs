@@ -12,19 +12,6 @@ pub trait HttpClientSourceExt {
     const CLASS: &'static str = "httpclient";
     const STREAM: &'static str = "streamrequest";
     const SOCKET: &'static str = "socketrequest";
-    const REQUESTS: [(&'static str, &'static str, &'static str); 5] = [
-        ("getrequest", "GET", "GetRequest"),
-        ("postrequest", "POST", "PostRequest"),
-        ("putrequest", "PUT", "PutRequest"),
-        ("patchrequest", "PATCH", "PatchRequest"),
-        ("deleterequest", "DELETE", "DeleteRequest"),
-    ];
-    const PARAMETERS: [(&'static str, &'static str, &'static str); 4] = [
-        ("pathvariable", "pathVariables", "PathVariable"),
-        ("requestparam", "query", "RequestParam"),
-        ("requestbody", "body", "RequestBody"),
-        ("requestheader", "headers", "RequestHeader"),
-    ];
     const CACHE_OPTION_REFUSAL: &'static str = "@HTTPClient no longer takes \"cache\": its IndexedDB fetch cache was removed (ADR 0087). Mark the class @CacheSettings and each read method @Cached, like Spring's @Cacheable. For reads that work offline, add a rule for the path to tac.cache in client/manifest.json";
     const OTHER_ROLES: [&'static str; 9] = [
         "service",
@@ -37,14 +24,13 @@ pub trait HttpClientSourceExt {
         "controller",
         "requestroute",
     ];
-    const ROLE_SUFFIXES: [&'static str; 4] = ["Client", "Service", "Store", "Delegate"];
 
     fn is_name(name: &str) -> bool {
         let name = HttpClientSource::normalized(name);
         name == Self::CLASS
             || name == Self::STREAM
             || name == Self::SOCKET
-            || Self::request(&name).is_some()
+            || HttpClientSource::request(&name).is_some()
     }
 
     fn class_path(
@@ -114,7 +100,7 @@ pub trait HttpClientSourceExt {
             ));
         }
         for line in &lines {
-            let Some((verb, written)) = Self::request(&HttpClientSource::normalized(&line.name)) else {
+            let Some((verb, written)) = HttpClientSource::request(&HttpClientSource::normalized(&line.name)) else {
                 continue;
             };
             let request = input.request(line, verb, written, &classes)?;
@@ -140,64 +126,10 @@ pub trait HttpClientSourceExt {
 
 
 
-    fn request(name: &str) -> Option<(&'static str, &'static str)> {
-        for (marker, verb, written) in Self::REQUESTS {
-            if marker == name {
-                return Some((verb, written));
-            }
-        }
-        None
-    }
 
-    fn parameter(name: &str) -> Option<(&'static str, &'static str)> {
-        let name = HttpClientSource::normalized(name);
-        for (marker, key, written) in Self::PARAMETERS {
-            if marker == name {
-                return Some((key, written));
-            }
-        }
-        None
-    }
 
-    fn prefix(extension: &str) -> &'static str {
-        match extension {
-            "rs" | "php" | "rb" => "#[",
-            "cs" => "[",
-            _ => "@",
-        }
-    }
 
-    fn marker_text(extension: &str, name: &str, arguments: &str) -> String {
-        let written = if extension == "py" {
-            crate::behavior::RoutingRename::snake_case(name)
-        } else {
-            name.to_owned()
-        };
-        let call = if arguments.is_empty() {
-            written
-        } else {
-            format!("{written}({arguments})")
-        };
-        match Self::prefix(extension) {
-            "@" => format!("@{call}"),
-            opening => format!("{opening}{call}]"),
-        }
-    }
 
-    fn adapter_name(class: &str) -> String {
-        let mut stem = class;
-        for suffix in Self::ROLE_SUFFIXES {
-            if let Some(rest) = class.strip_suffix(suffix)
-                && !rest.is_empty()
-            {
-                stem = rest;
-                break;
-            }
-        }
-        let mut characters = stem.chars();
-        let first = characters.next().unwrap_or_default().to_ascii_lowercase();
-        format!("{first}{}", characters.as_str())
-    }
 }
 
 impl HttpClientSourceExt for dyckr::http_client_source::HttpClientSource {}
