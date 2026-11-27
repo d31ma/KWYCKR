@@ -4,6 +4,8 @@ use crate::route_types::{ModelTable, RouteTypes, TypeText};
 use dyckr::shape::Shape;
 use serde::Serialize;
 pub(crate) use dyckr::event_stream::EventStream;
+pub(crate) use dyckr::event_type::{EventType, failure};
+pub(crate) use dyckr::event_timer::EventTimer;
 pub(crate) use dyckr::event_listener::EventListener;
 pub(crate) use dyckr::event_resource::EventResource;
 use serde_json::{Map, Value};
@@ -17,7 +19,6 @@ mod app_model_name_tests;
 mod browser_streams;
 mod built_in_name_clash;
 pub(crate) mod condition;
-mod event_timer;
 #[cfg(test)]
 mod event_timer_tests;
 mod held_streams;
@@ -29,24 +30,11 @@ mod stream_arguments;
 pub(crate) mod yon;
 pub(crate) use browser_streams::BrowserStreams;
 use built_in_name_clash::BuiltInNameClash;
-pub(crate) use event_timer::EventTimer;
 pub(crate) use held_streams::HeldStreams;
 pub(crate) use stream_arguments::StreamArguments;
 mod stream_options;
 pub(crate) use stream_options::StreamOptions;
 
-#[derive(Clone, Debug, Default, Serialize)]
-pub(crate) struct EventType {
-    pub name: String,
-    pub post_construct: Option<String>,
-    pub pre_destroy: Option<String>,
-    pub listeners: Vec<EventListener>,
-    pub resources: Vec<EventResource>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub streams: Vec<EventStream>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub timers: Vec<EventTimer>,
-}
 #[derive(Clone, Debug, Default)]
 pub(crate) struct TopicUse {
     pub topics: Vec<String>,
@@ -226,11 +214,6 @@ struct SourceContext<'a> {
     language: &'a str,
 }
 
-fn failure(path: &Path, at: usize, message: impl Into<String>) -> Failure {
-    let help = "Use own-line OnEvent, OnStart and OnStop annotations on named instance members, and @Needs on a field named after the resource it takes.";
-    let span = source_span(&path.to_string_lossy(), at, at.saturating_add(1));
-    Failure::one(diagnostic(1308, message, Some(help.into()), span))
-}
 
 fn add_client_web_events(models: &mut ModelTable, realm: &str) -> Vec<String> {
     if realm != "client" {
