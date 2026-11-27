@@ -142,10 +142,7 @@ impl ClientClass {
     }
 }
 
-struct RequestEdit {
-    marker: String,
-    blanks: Vec<(Range<usize>, String)>,
-}
+
 
 struct SourceText<'a> {
     path: &'a Path,
@@ -462,7 +459,7 @@ impl<'a> SourceText<'a> {
         verb: &str,
         written: &str,
         classes: &[ClientClass],
-    ) -> Result<RequestEdit, Failure> {
+    ) -> Result<dyckr::http_client_source::RequestEdit, Failure> {
         let Some((method, _)) = self.declaration_after(line.next_code) else {
             return Err(self.failure(
                 line.span.start,
@@ -488,7 +485,7 @@ impl<'a> SourceText<'a> {
             "WebCall",
             &SortedJson::text(&Value::Object(policy)),
         );
-        Ok(RequestEdit { marker, blanks })
+        Ok(dyckr::http_client_source::RequestEdit { marker, blanks })
     }
 
     fn request_path(
