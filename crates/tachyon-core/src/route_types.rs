@@ -1,6 +1,7 @@
 use crate::yon::plan::{ParameterSource, Route};
 use serde::Serialize;
 use dyckr::shape::Shape;
+pub(crate) use dyckr::model::{Model, ModelField, Record};
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -16,7 +17,6 @@ mod rust_tac_models;
 mod rust_tac_models_tests;
 use rust_tac_models::RustTacModels;
 mod php_doc;
-mod type_text;
 mod web_event_models;
 mod web_event_sender;
 mod web_event_sources;
@@ -38,31 +38,11 @@ pub(crate) use converters::{Converters, DartValues};
 pub(crate) use mapping_models::MappingModels;
 pub(crate) use model_files::RustField;
 pub(crate) use php_doc::PhpDoc;
-pub(crate) use type_text::TypeText;
+pub(crate) use dyckr::type_text::TypeText;
 pub(crate) use web_event_models::WebEventModels;
 pub(crate) use web_event_sender::WebEventSender;
 pub(crate) use web_event_sources::WebEventSources;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct ModelField {
-    pub name: String,
-    pub shape: Shape,
-    pub required: bool,
-}
-
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub(crate) struct Record {
-    pub fields: Vec<ModelField>,
-    pub bases: Vec<String>,
-    pub open: bool,
-    pub unreadable: Option<String>,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) enum Model {
-    Record(Record),
-    Alias(Shape),
-}
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct ModelTable {

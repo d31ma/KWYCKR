@@ -280,40 +280,6 @@ impl ModelParser {
     }
 }
 
-impl Record {
-    fn add(&mut self, extension: &str, name: &str, type_text: &str, required: bool) {
-        let shape = TypeText::shape(extension, type_text).ok();
-        self.open |= shape.is_none();
-        self.fields
-            .extend(shape.map(|shape| Self::field(name, shape, required)));
-    }
-
-    fn add_each(
-        &mut self,
-        extension: &str,
-        fields: impl IntoIterator<Item = (String, String, bool)>,
-    ) {
-        for (name, type_text, required) in fields {
-            self.add(extension, &name, &type_text, required);
-        }
-    }
-
-    fn field(name: &str, shape: Shape, required: bool) -> ModelField {
-        let required = required && !shape.is_optional();
-        ModelField {
-            name: name.to_owned(),
-            shape,
-            required,
-        }
-    }
-
-    fn extend(&mut self, other: Self) {
-        self.fields.extend(other.fields);
-        self.bases.extend(other.bases);
-        self.open |= other.open;
-        self.unreadable = self.unreadable.take().or(other.unreadable);
-    }
-}
 
 #[derive(Default)]
 struct Quotes {
