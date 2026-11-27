@@ -1,4 +1,4 @@
-use super::csharp_task_shape::CsharpTaskShape;
+use dyckr::csharp_task_shape::CsharpTaskShape;
 use dyckr::csharp_task_answer::CsharpTaskAnswer;
 use crate::route_types::ModelTable;
 
@@ -105,7 +105,7 @@ impl CsharpTaskResult {
         }
         models.check_all()?;
         let schema = models.event_models(name)?;
-        CsharpTaskShape::validate(name, &schema)?;
+        dyckr::csharp_task_shape::CsharpTaskShape::validate(name, &schema)?;
         Ok(dyckr::csharp_task_answer::CsharpTaskAnswer::record(name, schema))
     }
 }
