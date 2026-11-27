@@ -13,7 +13,7 @@ pub(super) struct StoredFieldEdits {
 impl StoredFieldEdits {
     pub(super) fn plan(relative: &str, source: &str) -> Self {
         let path = Path::new(relative);
-        let fields = StoredState::sigil_fields(path, source);
+        let fields = dyckr::stored_state::StoredState::sigil_fields(path, source);
         let extension = path
             .extension()
             .and_then(|value| value.to_str())
