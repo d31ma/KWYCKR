@@ -83,7 +83,7 @@ impl ModelSchema {
         let input = Input {
             path,
             source,
-            code: super::super::visible_code(source, &mask.code),
+            code: dyckr::visible_code::visible_code(source, &mask.code),
         };
         crate::annotation_layout::SchemaMarkers::contains(path, source)?
             .then(|| Self::script_marked(&input))

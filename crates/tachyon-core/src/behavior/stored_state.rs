@@ -32,7 +32,7 @@ impl StoredState {
         let input = Input {
             path,
             source,
-            code: super::visible_code(source, &mask.code),
+            code: dyckr::visible_code::visible_code(source, &mask.code),
         };
         let markers = if matches!(language, "js" | "ts") {
             super::markers(&input)?
@@ -67,7 +67,7 @@ impl StoredState {
             return fields;
         }
         let mask = dyckr::lexical::code_mask(language, source);
-        let code = super::visible_code(source, &mask.code);
+        let code = dyckr::visible_code::visible_code(source, &mask.code);
         let mut depth = 0_usize;
         let mut in_class = false;
         let mut offset = 0;
