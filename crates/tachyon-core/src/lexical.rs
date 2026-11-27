@@ -25,7 +25,7 @@ pub(crate) fn code_mask(extension: &str, source: &str) -> LexicalMask {
         return crate::lua_source::LuaLexer::code_mask(source);
     }
     if extension == crate::fsharp_source::FsharpSource::EXTENSION {
-        return crate::fsharp_source::FsharpLexer::code_mask(source);
+        return dyckr::fsharp_lexer::FsharpLexer::code_mask(source);
     }
     let length = source.len();
     let mut code = vec![true; length];
