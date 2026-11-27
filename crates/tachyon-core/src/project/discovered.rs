@@ -88,7 +88,7 @@ impl Discovered {
         }
         let extension = relative.extension().and_then(OsStr::to_str).unwrap_or("");
         let declared = crate::route_types::ModelTable::declared_names(extension, text);
-        crate::topics::Topics::rules(relative, text, &declared)
+        dyckr::topics::Topics::rules(relative, text, &declared)
     }
 
     fn cpp_rule(relative: &Path, text: &str) -> Vec<(String, RouteAccess)> {

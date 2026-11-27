@@ -39,7 +39,7 @@ impl KotlinTypeModels {
     }
 
     fn add_file(&mut self, path: &Path, source: &str) -> Result<(), Failure> {
-        let source = &crate::topics::Topics::blanked(source);
+        let source = &dyckr::topics::Topics::blanked(source);
         crate::model_layout::validate(path, source)?;
         let schema = crate::behavior::ModelSchema::plain(path, source)?;
         crate::behavior::ModelSchema::require_realm(path, source, schema.is_some())?;

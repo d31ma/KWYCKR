@@ -331,7 +331,7 @@ impl FolderReader<'_> {
             .map_err(|_| read_failure(relative, "a models file must be UTF-8"))?;
         let source = crate::without_bom(&source).to_owned();
         crate::annotation_layout::validate(relative, &source)?;
-        let source = crate::topics::Topics::blanked(&source);
+        let source = dyckr::topics::Topics::blanked(&source);
         let schema = crate::behavior::ModelSchema::plain(relative, &source)?;
         crate::behavior::ModelSchema::require_realm(relative, &source, schema.is_some())?;
         let marked = schema.is_some();

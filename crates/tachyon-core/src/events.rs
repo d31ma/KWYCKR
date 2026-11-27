@@ -120,7 +120,7 @@ impl EventModule {
                 let Some(model) = listener.events.first() else {
                     continue;
                 };
-                let Some(slug) = crate::topics::Topics::slug(model) else {
+                let Some(slug) = dyckr::topics::Topics::slug(model) else {
                     continue;
                 };
                 let path = format!("/.tachyon/topics/{slug}");

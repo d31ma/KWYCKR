@@ -43,7 +43,7 @@ impl TopicStreams {
     }
 
     fn entry(name: &str) -> Option<(String, Value)> {
-        let slug = crate::topics::Topics::slug(name)?;
+        let slug = dyckr::topics::Topics::slug(name)?;
         let path = format!("{}{slug}", Self::TOPIC_PATH);
         Some((name.to_owned(), Value::String(path)))
     }

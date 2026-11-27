@@ -1,4 +1,4 @@
-use crate::topics::Topics;
+use dyckr::topics::Topics;
 use dyckr::route_access::RouteAccess;
 use std::collections::BTreeMap;
 

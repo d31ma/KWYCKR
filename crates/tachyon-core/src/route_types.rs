@@ -130,13 +130,13 @@ impl ModelTable {
     fn from_files(files: &[(String, String)]) -> Self {
         let mut table = Self::default();
         for (path, source) in files {
-            let blanked = crate::topics::Topics::blanked(source);
+            let blanked = dyckr::topics::Topics::blanked(source);
             let language = model_files::ModelFolder::language(path);
             let models = model_files::ModelParser::models(language, &blanked);
             let declared: Vec<String> = models.iter().map(|(name, _)| name.clone()).collect();
             table
                 .topics
-                .extend(crate::topics::Topics::named(source, &declared));
+                .extend(dyckr::topics::Topics::named(source, &declared));
             for (name, model) in models {
                 table.paths.insert(name.clone(), path.clone());
                 table.models.insert(name, model);
@@ -185,7 +185,7 @@ impl ModelTable {
         let models = model_files::ModelParser::jsdoc_models(source);
         let declared: Vec<String> = models.iter().map(|(name, _)| name.clone()).collect();
         self.topics
-            .extend(crate::topics::Topics::named(source, &declared));
+            .extend(dyckr::topics::Topics::named(source, &declared));
         for (name, model) in models {
             self.models.insert(name, model);
         }
@@ -219,7 +219,7 @@ impl ModelTable {
     }
 
     pub(crate) fn declared_models(extension: &str, source: &str) -> Vec<(String, Model)> {
-        let blanked = crate::topics::Topics::blanked(source);
+        let blanked = dyckr::topics::Topics::blanked(source);
         model_files::ModelParser::models(extension, &blanked)
     }
 

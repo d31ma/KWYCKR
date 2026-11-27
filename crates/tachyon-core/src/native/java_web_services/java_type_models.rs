@@ -79,7 +79,7 @@ impl JavaTypeModels {
     }
 
     fn read_file(path: &Path, source: &str) -> Result<Vec<JavaModel>, Failure> {
-        let source = &crate::topics::Topics::blanked(source);
+        let source = &dyckr::topics::Topics::blanked(source);
         crate::model_layout::validate(path, source)?;
         let plain = crate::model_layout::JavaModelSchema::blanked(path, source)?;
         let compiled = JavaEnclosure::model_source(&plain);

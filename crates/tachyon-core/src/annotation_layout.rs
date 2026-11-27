@@ -123,7 +123,7 @@ pub(crate) fn validate_transformed(path: &Path, source: &str) -> Result<(), Fail
 }
 
 fn check_topics(path: &Path, source: &str) -> Result<(), Failure> {
-    if crate::topics::Topics::markers(source).is_empty() {
+    if dyckr::topics::Topics::markers(source).is_empty() {
         return Ok(());
     }
     let extension = path
@@ -131,7 +131,7 @@ fn check_topics(path: &Path, source: &str) -> Result<(), Failure> {
         .and_then(|value| value.to_str())
         .unwrap_or("");
     let declared = crate::route_types::ModelTable::declared_names(extension, source);
-    crate::topics::Topics::check(path, source, &declared)
+    crate::topic_checks::check(path, source, &declared)
 }
 
 pub(crate) fn reject_renamed_annotations(path: &Path, source: &str) -> Result<(), Failure> {
@@ -490,7 +490,7 @@ impl<'a> Input<'a> {
         }
         typed_members::TypedMembers::check(path, source)?;
         check_topics(path, source)?;
-        let blanked = crate::topics::Topics::blanked(source);
+        let blanked = dyckr::topics::Topics::blanked(source);
         let source = &blanked;
         if is_error_source(path) {
             crate::yon_cpp::CppYonErrorTypes::either(

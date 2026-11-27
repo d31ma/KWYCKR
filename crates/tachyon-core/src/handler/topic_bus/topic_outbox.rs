@@ -1,7 +1,7 @@
 use super::{TopicBus, TopicDelivery};
 use crate::handler::source::HandlerSource;
 use dyckr::sorted_json::SortedJson;
-use crate::topics::Topics;
+use dyckr::topics::Topics;
 use serde_json::Value;
 use std::sync::Arc;
 use tachyon_contracts::HandlerRequest;

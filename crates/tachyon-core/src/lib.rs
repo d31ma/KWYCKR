@@ -52,7 +52,7 @@ mod template;
 mod tool_restart;
 pub mod tool_setup;
 mod topic_table;
-mod topics;
+mod topic_checks;
 mod wasm_release_note;
 mod wasm_release_step;
 mod web_runtime;
