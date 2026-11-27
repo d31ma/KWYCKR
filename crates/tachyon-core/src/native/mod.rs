@@ -210,7 +210,6 @@ mod native_menu_action_tests;
 mod native_menu_config;
 #[cfg(test)]
 mod native_menu_config_tests;
-mod native_menu_entry;
 #[cfg(test)]
 mod native_menu_host_tests;
 #[cfg(test)]

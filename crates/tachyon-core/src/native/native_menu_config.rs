@@ -1,4 +1,4 @@
-use super::native_menu_entry::NativeMenuEntry;
+use dyckr::native_menu_entry::NativeMenuEntry;
 use super::routes::NativeRouteIndex;
 use crate::Failure;
 use serde::Deserialize;

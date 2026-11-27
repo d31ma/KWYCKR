@@ -1,3 +1,4 @@
+use dyckr::valid_route::valid_route;
 use dyckr::config_failure::config_failure;
 use super::site::{RawCacheRule, SiteMetadata, SitemapValues};
 use crate::Failure;
@@ -825,17 +826,6 @@ fn valid_application_id(value: &str) -> bool {
     value.split('.').all(valid_application_id_segment)
 }
 
-pub(super) fn valid_route(value: &str) -> bool {
-    if !value.starts_with('/') || value.len() > 2_048 {
-        return false;
-    }
-    if value.contains('\\') || value.contains("//") {
-        return false;
-    }
-    !value
-        .split('/')
-        .any(|segment| matches!(segment, "." | ".."))
-}
 
 
 #[cfg(test)]

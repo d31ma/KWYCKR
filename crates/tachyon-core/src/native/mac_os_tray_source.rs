@@ -1,6 +1,6 @@
 use super::config::NativeApplication;
 use dyckr::quoted_string_escape::quoted_string_escape;
-use super::native_menu_entry::NativeMenuEntry;
+use dyckr::native_menu_entry::NativeMenuEntry;
 use super::native_tray::NativeTray;
 
 pub(super) struct MacOsTraySource;

@@ -1,4 +1,5 @@
-use super::config::{manifest_head, read_manifest, valid_route};
+use super::config::{manifest_head, read_manifest};
+use dyckr::valid_route::valid_route;
 use crate::Failure;
 use serde::Deserialize;
 use std::collections::BTreeMap;
