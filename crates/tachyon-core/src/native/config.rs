@@ -538,7 +538,7 @@ pub(crate) struct TacMember {
     #[serde(default)]
     pub(super) styles: Vec<String>,
     #[serde(default, rename = "styleSources")]
-    pub(super) style_sources: BTreeMap<String, super::style_source::StyleSource>,
+    pub(super) style_sources: BTreeMap<String, dyckr::style_source::StyleSource>,
     #[serde(default, rename = "scriptSources")]
     pub(super) script_sources: BTreeMap<String, dyckr::vendor_provenance::VendorProvenance>,
     #[serde(default)]

@@ -334,7 +334,6 @@ mod site_tests;
 mod storage_member;
 #[cfg(test)]
 mod storage_tests;
-mod style_source;
 mod swift_compile_inputs;
 #[cfg(test)]
 mod swift_held_client_tests;
@@ -424,7 +423,7 @@ pub(crate) use sibling_folder::SiblingFolder;
 pub(crate) use site::{CacheRule, PageMetadata, SiteSettings};
 pub(crate) use site_association::SiteAssociation;
 pub(crate) use site_map::SiteMap;
-pub(crate) use style_source::StyleSource;
+pub(crate) use dyckr::style_source::StyleSource;
 pub(crate) use swift_web_services::SwiftWebServices;
 pub use target_support::TargetSupport;
 pub(crate) use windows::web_dotnet;

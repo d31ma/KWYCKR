@@ -9,7 +9,7 @@ pub(crate) struct SiteSettings {
     pub(crate) scripts: Vec<String>,
     pub(crate) blocking_scripts: Vec<String>,
     pub(crate) styles: Vec<String>,
-    pub(crate) style_sources: BTreeMap<String, super::style_source::StyleSource>,
+    pub(crate) style_sources: BTreeMap<String, dyckr::style_source::StyleSource>,
     pub(crate) script_sources: BTreeMap<String, dyckr::vendor_provenance::VendorProvenance>,
     pub(crate) cache_rules: Vec<CacheRule>,
     pub(crate) metadata: SiteMetadata,
