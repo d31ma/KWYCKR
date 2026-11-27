@@ -20,8 +20,9 @@ pub(crate) use event_frontend::event_target;
 mod gateway;
 mod http_client;
 mod written_gateway;
+use dyckr::gateway_limits::GatewayLimits;
 pub(crate) use gateway::{
-    GatewayDeclaration, GatewayLimits, GatewayTarget, TargetSignature,
+    GatewayDeclaration, GatewayTarget, TargetSignature,
     declarations as gateway_declarations, target_failure as gateway_target_failure,
     target_signature as gateway_target_signature,
 };
