@@ -90,7 +90,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::SystemFloor;
-    use crate::native::minimum_system::MinimumSystem;
+    use dyckr::minimum_system::MinimumSystem;
     use dyckr::system_version::SystemVersion;
     use std::collections::BTreeSet;
     use tachyon_contracts::NativeTarget;
