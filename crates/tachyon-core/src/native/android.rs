@@ -78,7 +78,7 @@ impl AndroidHostGenerator {
             companions,
             stage,
             application,
-            super::rust::Linkage::Shared,
+            dyckr::linkage::Linkage::Shared,
         )?;
         let rust_services = Self::rust_services(companions);
         write_project(

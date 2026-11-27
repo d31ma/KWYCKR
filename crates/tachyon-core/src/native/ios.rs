@@ -54,7 +54,7 @@ impl IosHostGenerator {
             companions,
             stage,
             application,
-            super::rust::Linkage::Static,
+            dyckr::linkage::Linkage::Static,
         )?;
         let call = super::macos::companion_call(companion.as_deref(), rust_companion.as_deref());
         let swift_path = stage.join("project").join("TachyonHost.swift");

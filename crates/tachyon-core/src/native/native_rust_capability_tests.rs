@@ -115,7 +115,7 @@ fn main() {
         let root = tempfile::tempdir().expect("project");
         let staged = Self::stage(root.path());
         let library = root.path().join("companion.a");
-        super::rust::compile(&staged, super::rust::Linkage::Static, None, &library)
+        super::rust::compile(&staged, dyckr::linkage::Linkage::Static, None, &library)
             .await
             .expect("Rust static library");
         let mut application =
@@ -172,7 +172,7 @@ fn main() {
         let staged = Self::stage(root.path());
         super::rust::compile(
             &staged,
-            super::rust::Linkage::Web(crate::BuildProfile::Development),
+            dyckr::linkage::Linkage::Web(crate::BuildProfile::Development),
             Some("wasm32-unknown-unknown"),
             &root.path().join("companion.wasm"),
         )

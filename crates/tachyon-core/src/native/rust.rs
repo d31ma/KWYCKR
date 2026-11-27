@@ -1,3 +1,4 @@
+use dyckr::linkage::Linkage;
 use super::host::{run_tool, write};
 use super::native_reproducibility::NativeReproducibility;
 pub(super) use dyckr::rust_companion_output::RustCompanionOutput;
@@ -117,30 +118,6 @@ impl RustCompanion {
 #[cfg(test)]
 pub(crate) const fn companion_prelude() -> &'static str {
     RustCompanion::PRELUDE
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum Linkage {
-    Static,
-    Shared,
-    Web(crate::BuildProfile),
-}
-
-impl Linkage {
-    const fn crate_type(self) -> &'static str {
-        match self {
-            Self::Static => "staticlib",
-            Self::Shared | Self::Web(_) => "cdylib",
-        }
-    }
-
-    const fn profile_arguments(self) -> &'static [&'static str] {
-        match self {
-            Self::Static | Self::Shared => &[],
-            Self::Web(crate::BuildProfile::Release) => &RustWebModule::RELEASE_ARGUMENTS,
-            Self::Web(crate::BuildProfile::Development) => &RustWebModule::DEVELOPMENT_ARGUMENTS,
-        }
-    }
 }
 
 pub(super) fn stage(

@@ -1,5 +1,6 @@
 use super::host::{native_io, write};
-use super::rust::{Linkage, RustCompanionOutput};
+use super::rust::RustCompanionOutput;
+use dyckr::linkage::Linkage;
 use dyckr::rust_companion_crate::RustCompanionCrate;
 use dyckr::rust_native_libraries::RustNativeLibraries;
 use crate::Failure;

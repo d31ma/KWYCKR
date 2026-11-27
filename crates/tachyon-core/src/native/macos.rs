@@ -51,7 +51,7 @@ impl MacOsHostGenerator {
             companions,
             stage,
             application,
-            super::rust::Linkage::Static,
+            dyckr::linkage::Linkage::Static,
         )?;
         let swift_path = stage.join("project").join("TachyonHost.swift");
         let call = companion_call(companion.as_deref(), rust_companion.as_deref());
