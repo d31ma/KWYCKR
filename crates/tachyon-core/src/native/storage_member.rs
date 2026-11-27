@@ -1,4 +1,4 @@
-use super::blob_limits::BlobLimits;
+use dyckr::blob_limits::BlobLimits;
 use crate::Failure;
 use serde::Deserialize;
 

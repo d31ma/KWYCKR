@@ -56,7 +56,7 @@ impl SiteSettings {
         Self::validate_source_paths(tac.style_sources.keys())?;
         Self::validate_source_paths(tac.script_sources.keys())?;
         let cache_rules = compile_cache_rules(tac.cache)?;
-        let browser_apis = super::browser_api_grants::BrowserApiGrants::checked(tac.browser_apis)?;
+        let browser_apis = dyckr::browser_api_grants::BrowserApiGrants::checked(tac.browser_apis)?;
         let outgoing_hosts = Self::upload_hosts(&browser_apis, tac.outgoing.as_ref())?;
         let peers = super::peers_member::PeersMember::checked(
             tac.peers,

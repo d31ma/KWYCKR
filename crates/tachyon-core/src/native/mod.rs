@@ -22,9 +22,7 @@ mod apple_icons;
 mod apple_team;
 #[cfg(test)]
 mod application_state_tests;
-mod blob_limits;
 mod browser_api_bridge;
-mod browser_api_grants;
 #[cfg(test)]
 mod browser_api_permission_build_tests;
 mod browser_api_permissions;
@@ -394,8 +392,8 @@ mod yon_reach_tests;
 
 pub use android_architecture::AndroidArchitecture;
 pub(crate) use android_ndk::AndroidNdk;
-pub(crate) use blob_limits::BlobLimits;
-pub(crate) use browser_api_grants::BrowserApiGrants;
+pub(crate) use dyckr::blob_limits::BlobLimits;
+pub(crate) use dyckr::browser_api_grants::BrowserApiGrants;
 pub use compiler::{
     NativeBuildOptions, NativeBuildResult, NativeCompiler,
 };
