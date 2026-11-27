@@ -243,7 +243,7 @@ impl<'a> Tokens<'a> {
 
     pub(super) fn has_framework_marker(&self) -> bool {
         let marked = self.has_marker(|name| {
-            dyckr::framework_marker::is_framework_marker(name) || super::Role::named(name).is_some()
+            dyckr::framework_marker::is_framework_marker(name) || dyckr::role::Role::named(name).is_some()
         });
         marked || self.has_parameter_marker()
     }
@@ -267,7 +267,7 @@ impl<'a> Tokens<'a> {
     }
 
     pub(super) fn has_role_marker(&self, marker: &str) -> bool {
-        self.has_marker(|name| super::Role::named(name).is_some_and(|role| role.marker == marker))
+        self.has_marker(|name| dyckr::role::Role::named(name).is_some_and(|role| role.marker == marker))
     }
 
     pub(super) fn has_test_marker(&self) -> bool {
