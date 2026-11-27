@@ -888,7 +888,8 @@ impl<'a> SourceText<'a> {
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
-    use super::HttpClientSource;
+    use dyckr::http_client_source::HttpClientSource;
+    use super::HttpClientSourceExt;
     use std::path::Path;
 
     struct Sample;

@@ -422,6 +422,7 @@ fn property_list(unit: &Unit) -> String {
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
+    use crate::behavior::HttpClientSourceExt;
     fn emit(fixture: &str) -> Option<String> {
         let found = std::process::Command::new("dart")
             .arg("--version")
