@@ -13,7 +13,7 @@ impl TopicStreams {
 
     pub(crate) fn read(snapshot_root: &Path, extension: &str) -> Result<Value, Failure> {
         let readers = [Self::topic_names, Self::cpp_topic_names];
-        let cpp = extension == crate::tac_cpp::CppSource::EXTENSION;
+        let cpp = extension == "hpp";
         let names = readers[usize::from(cpp)](snapshot_root, extension)?;
         Ok(Self::paths(&names))
     }

@@ -160,7 +160,7 @@ pub fn run_with(
         let program = crate::tac_lua::LuaClientUnit::program(project, relative, &source)?;
         return run_lua(&program, &portable);
     }
-    if extension == crate::tac_cpp::CppSource::EXTENSION {
+    if extension == "hpp" {
         let printed = crate::tac_cpp::CppClientUnit::run(project, relative, &source)?;
         return checked(&printed, &portable);
     }

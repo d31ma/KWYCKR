@@ -166,7 +166,7 @@ impl ModelParser {
                 "rb",
                 crate::lua_source::LuaShadow::joined(source).text(),
             ))
-        } else if extension == crate::tac_cpp::CppSource::EXTENSION {
+        } else if extension == "hpp" {
             Some(crate::yon_cpp::CppYonModels::read(source))
         } else {
             None

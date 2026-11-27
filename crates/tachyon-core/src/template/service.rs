@@ -572,7 +572,7 @@ fn add_service_file(
         "rb" => Some(&mut definition.ruby),
         "java" => Some(&mut definition.java),
         crate::lua_source::LuaSource::EXTENSION => Some(&mut definition.lua),
-        crate::tac_cpp::CppSource::EXTENSION => Some(&mut definition.cpp),
+        "hpp" => Some(&mut definition.cpp),
         crate::fsharp_source::FsharpSource::EXTENSION => Some(&mut definition.fsharp),
         _ => None,
     };

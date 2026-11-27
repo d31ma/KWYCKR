@@ -63,7 +63,7 @@ impl RoleClass {
         Ok(Self {
             file: relative.to_string_lossy().replace('\\', "/"),
             realm: Self::text(relative.iter().next()),
-            language: String::from(crate::tac_cpp::CppSource::EXTENSION),
+            language: String::from("hpp"),
             type_name: coverage.class,
             masked: crate::annotation_layout::masked_source(relative, source)?,
             methods,

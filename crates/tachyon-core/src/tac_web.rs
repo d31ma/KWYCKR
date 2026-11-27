@@ -58,7 +58,7 @@ impl WebLanguage {
             Self::Go => "go",
             Self::Kotlin => "kt",
             Self::Swift => "swift",
-            Self::Cpp => crate::tac_cpp::CppSource::EXTENSION,
+            Self::Cpp => "hpp",
             Self::Java => "java",
             Self::Ruby => "rb",
             Self::Lua => "lua",
