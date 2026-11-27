@@ -176,6 +176,7 @@ impl FsharpView {
 #[cfg(test)]
 mod tests {
     use super::FsharpView;
+    use crate::annotation_rules::AnnotationRulesExt;
     use crate::Failure;
     use dyckr::failure::{diagnostic, source_span};
     use std::path::Path;
