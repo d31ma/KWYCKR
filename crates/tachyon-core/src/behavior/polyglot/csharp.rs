@@ -17,7 +17,7 @@ pub(super) fn lower(module: &Module) -> Result<String, String> {
             configurations.push_str(&dyckr::csharp::configuration_line(type_declaration));
         }
         if let Some(entity) = &type_declaration.entity {
-            entities.push_str(&entity_line(type_declaration, entity));
+            entities.push_str(&dyckr::csharp::entity_line(type_declaration, entity));
         }
         if let Some(fields) = &type_declaration.constructor {
             edits.push(constructor_edit(type_declaration, fields)?);
@@ -108,31 +108,8 @@ fn policy_line(type_declaration: &Type) -> String {
 }
 
 
-fn entity_line(type_declaration: &Type, entity: &Value) -> String {
-    let mapping = entity_mapping(type_declaration, entity);
-    format!(
-        "if (entity == typeof({})) return BehaviorJSON.Parse({});\n",
-        type_declaration.name,
-        dyckr::csharp::quote(&SortedJson::text(&mapping))
-    )
-}
 
-pub(super) fn entity_mapping(type_declaration: &Type, entity: &Value) -> Value {
-    let mut mapping = serde_json::json!({
-        "entity": type_declaration.name,
-        "adapter": entity["adapter"],
-        "idField": entity["id"],
-        "table": type_declaration.table
-    });
-    add_partition(entity, &mut mapping);
-    mapping
-}
 
-fn add_partition(entity: &Value, mapping: &mut Value) {
-    if let Some(partition) = entity.get("partition") {
-        mapping["partition"] = partition.clone();
-    }
-}
 
 fn constructor_edit(type_declaration: &Type, fields: &[String]) -> Result<Edit, String> {
     let parameters = constructor_parameters(type_declaration, fields)?;

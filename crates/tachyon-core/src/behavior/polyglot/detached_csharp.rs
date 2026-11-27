@@ -64,7 +64,7 @@ pub(crate) trait DetachedCsharpExt where Self: Sized {
 
     fn entity_line(type_declaration: &Type) -> Option<String> {
         let entity = type_declaration.entity.as_ref()?;
-        let mapping = csharp::entity_mapping(type_declaration, entity);
+        let mapping = dyckr::csharp::entity_mapping(type_declaration, entity);
         Some(dyckr::detached_csharp::named_line("entity", &type_declaration.name, &mapping))
     }
 
