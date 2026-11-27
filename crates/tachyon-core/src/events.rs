@@ -1,7 +1,7 @@
 use crate::behavior::HttpClientSourceExt;
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
-use crate::route_types::{ModelTable, RouteTypes, TypeText};
+use dyckr::route_types::{ModelTable, RouteTypes, TypeText};
 use dyckr::shape::Shape;
 use serde::Serialize;
 pub(crate) use dyckr::event_stream::EventStream;
