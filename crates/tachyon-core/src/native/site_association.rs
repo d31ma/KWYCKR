@@ -125,7 +125,7 @@ mod tests {
     use super::SiteAssociation;
     use crate::native::android_signing_certificate::AndroidSigningCertificate;
     use crate::native::apple_team::AppleTeam;
-    use crate::dyckr::native_config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use dyckr::native_links::NativeLinks;
     use crate::native::windows_package_family::WindowsPackageFamily;
 

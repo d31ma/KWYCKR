@@ -35,7 +35,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::AppleIcons;
-    use crate::dyckr::native_config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use std::fs;
     use tachyon_contracts::NativeTarget;
 

@@ -413,9 +413,9 @@ mod tests {
 
     #[test]
     fn the_shim_gives_the_page_runtime_only_the_granted_window_controls() {
-        let window = crate::dyckr::native_config::WindowConfiguration {
+        let window = dyckr::native_config::WindowConfiguration {
             controls: vec![String::from("minimize"), String::from("title")],
-            ..crate::dyckr::native_config::WindowConfiguration::default()
+            ..dyckr::native_config::WindowConfiguration::default()
         };
         let shim = native_shim(&window, tachyon_contracts::NativeTarget::Linux);
         assert!(
@@ -429,7 +429,7 @@ mod tests {
             "the Linux host bridges Crypto but hands no frame keys, so SFrame stays unsupported: {shim}"
         );
         let nothing = native_shim(
-            &crate::dyckr::native_config::WindowConfiguration::default(),
+            &dyckr::native_config::WindowConfiguration::default(),
             tachyon_contracts::NativeTarget::Ios,
         );
         assert!(

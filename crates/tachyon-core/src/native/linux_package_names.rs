@@ -106,7 +106,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::LinuxPackageNames;
-    use crate::dyckr::native_config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
 
     fn application(version: &str) -> NativeApplication {
         let mut application = crate::native::linux_host_tests::LinuxHostTests::application(

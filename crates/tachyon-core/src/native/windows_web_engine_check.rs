@@ -15,7 +15,7 @@ impl WindowsWebEngineCheck {
 #[cfg(test)]
 mod tests {
     use super::WindowsWebEngineCheck;
-    use crate::dyckr::native_config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use dyckr::system_version::SystemVersion;
     use tachyon_contracts::NativeTarget;
 

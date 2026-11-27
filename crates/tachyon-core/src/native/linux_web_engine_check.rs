@@ -17,7 +17,7 @@ impl LinuxWebEngineCheck {
 #[cfg(test)]
 mod tests {
     use super::LinuxWebEngineCheck;
-    use crate::dyckr::native_config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use dyckr::system_version::SystemVersion;
     use tachyon_contracts::NativeTarget;
 

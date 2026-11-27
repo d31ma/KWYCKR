@@ -1436,7 +1436,7 @@ mod tests {
         AndroidArchitecture, AndroidFilePicker, AndroidHostGenerator, AndroidShrinking,
         android_manifest, app_gradle, java_package, java_source,
     };
-    use crate::dyckr::native_config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
 
     fn application() -> NativeApplication {
         NativeApplication {
@@ -1447,7 +1447,7 @@ mod tests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: crate::dyckr::native_config::WindowConfiguration::default(),
+            window: dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
             menus: dyckr::native_menu_config::NativeMenuConfig::default(),
             rust: dyckr::native_rust_project::NativeRustProject::default(),

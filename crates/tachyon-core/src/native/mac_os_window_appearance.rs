@@ -47,7 +47,7 @@ impl MacOsWindowAppearance {
 #[cfg(test)]
 mod tests {
     use super::MacOsWindowAppearance;
-    use crate::dyckr::native_config::WindowConfiguration;
+    use dyckr::native_config::WindowConfiguration;
     use dyckr::native_display::NativeDisplay;
     use dyckr::native_theme_color::NativeThemeColor;
     use dyckr::native_title_bar::NativeTitleBar;

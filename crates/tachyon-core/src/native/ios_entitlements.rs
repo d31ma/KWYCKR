@@ -116,7 +116,7 @@ mod tests {
 
     use super::IosEntitlements;
     use crate::native::apple_team::AppleTeam;
-    use crate::dyckr::native_config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use dyckr::native_links::NativeLinks;
 
     fn application(hosts: &[&str]) -> NativeApplication {

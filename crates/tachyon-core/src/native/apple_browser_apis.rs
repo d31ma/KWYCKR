@@ -33,7 +33,7 @@ mod tests {
 
     use super::AppleBrowserApis;
     use dyckr::browser_api_permissions::BrowserApiPermissions;
-    use crate::dyckr::native_config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use dyckr::native_route_index::NativeRouteIndex;
 
     fn hosts(manifest: &str) -> [String; 2] {

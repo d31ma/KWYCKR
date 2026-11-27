@@ -176,7 +176,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::MacOsAssociatedDomains;
-    use crate::dyckr::native_config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use crate::native::ios_provisioning_profile::IosProvisioningProfile;
     use dyckr::native_links::NativeLinks;
 

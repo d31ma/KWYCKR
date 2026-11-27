@@ -62,7 +62,7 @@ END
 mod tests {
     #![allow(clippy::expect_used)]
 
-    use super::dyckr::native_config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use super::WindowsVersionResource;
 
     fn application(name: &str, version: &str, build: u32) -> NativeApplication {

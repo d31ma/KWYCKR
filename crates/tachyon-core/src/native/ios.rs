@@ -908,7 +908,7 @@ private func tachyonDisposeCompanions() {
 #[cfg(test)]
 mod tests {
     use super::{SystemVersion, info_plist, swift_source};
-    use crate::dyckr::native_config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use crate::native::ios_destination::IosDestination;
     use tachyon_contracts::NativeTarget;
 
@@ -921,7 +921,7 @@ mod tests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: crate::dyckr::native_config::WindowConfiguration::default(),
+            window: dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
             menus: dyckr::native_menu_config::NativeMenuConfig::default(),
             rust: dyckr::native_rust_project::NativeRustProject::default(),

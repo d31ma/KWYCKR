@@ -160,7 +160,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::LinuxPackageFiles;
-    use crate::dyckr::native_config::NativeApplication;
+    use dyckr::native_config::NativeApplication;
     use crate::native::linux_package_names::LinuxPackageNames;
 
     fn application() -> NativeApplication {
