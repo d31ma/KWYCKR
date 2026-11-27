@@ -3,6 +3,9 @@ use dyckr::failure::{diagnostic, source_span};
 use crate::route_types::{ModelTable, RouteTypes, TypeText};
 use dyckr::shape::Shape;
 use serde::Serialize;
+pub(crate) use dyckr::event_stream::EventStream;
+pub(crate) use dyckr::event_listener::EventListener;
+pub(crate) use dyckr::event_resource::EventResource;
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
@@ -43,37 +46,6 @@ pub(crate) struct EventType {
     pub streams: Vec<EventStream>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub timers: Vec<EventTimer>,
-}
-#[derive(Clone, Debug, Serialize)]
-pub(crate) struct EventStream {
-    pub method: String,
-    pub path: String,
-    pub event: String,
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub socket: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub models: Option<Value>,
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub topic: bool,
-}
-#[derive(Clone, Debug, Serialize)]
-pub(crate) struct EventListener {
-    pub method: String,
-    pub events: Vec<String>,
-    pub replay: bool,
-    pub condition: Option<Value>,
-    pub id: Option<String>,
-    pub order: i64,
-    pub asynchronous: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub models: Option<Value>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub returns: Option<String>,
-}
-#[derive(Clone, Debug, Serialize)]
-pub(crate) struct EventResource {
-    pub field: String,
-    pub name: String,
 }
 #[derive(Clone, Debug, Default)]
 pub(crate) struct TopicUse {
@@ -224,73 +196,7 @@ pub(crate) fn describe(
     Ok(())
 }
 
-impl EventListener {
-    const MAX_ID_BYTES: usize = 64;
-    const MAX_ORDER: i64 = 1_000_000;
-    const OPTION_KEYS: [&str; 3] = ["replay", "condition", "id"];
-    const NAMED_EVENT_REFUSAL: &str = "OnEvent takes no event names: the model type of the payload parameter is the event (ADR 0055). Write @OnEvent and give the parameter a model type, for example placed(OrderPlaced order). `ty migrate fix --write` converts a listener whose event name matches a model";
-}
 
-impl EventResource {
-    const TAC_NAMES: [&str; 30] = [
-        "view",
-        "lifecycle",
-        "resourceLoader",
-        "taskScheduler",
-        "applicationEventPublisher",
-        "clock",
-        "secureRandom",
-        "connectivity",
-        "pageVisibility",
-        "preferences",
-        "preferenceStrings",
-        "documentTitle",
-        "clipboard",
-        "share",
-        "notifications",
-        "geolocation",
-        "windowControls",
-        "focus",
-        "push",
-        "storageSpace",
-        "passkeys",
-        "peers",
-        "media",
-        "recorder",
-        "codeScanner",
-        "crypto",
-        "blobs",
-        "locks",
-        "filePicker",
-        "files",
-    ];
-    const RENAMED_NAMES: [(&str, &str); 4] = [
-        ("element", "view"),
-        ("signal", "lifecycle"),
-        ("renderScheduler", "taskScheduler"),
-        ("redis", "redisTemplate"),
-    ];
-    const FIELD_MODIFIERS: [&str; 6] = [
-        "private ",
-        "protected ",
-        "public ",
-        "readonly ",
-        "declare ",
-        "override ",
-    ];
-    const PUBLISHER: &str = "applicationEventPublisher";
-    const REMOVED_CACHE_MANAGER: &str = "cacheManager";
-    const CACHE_MANAGER_REFUSAL: &str = "The cacheManager resource was removed with the IndexedDB fetch cache (ADR 0087). Mark the HTTPClient method that changes the data @ClearCache or @UpdateCache, like Spring's @CacheEvict and @CachePut";
-
-    fn new_name(old_name: &str) -> Option<&'static str> {
-        for (old, new) in Self::RENAMED_NAMES {
-            if old == old_name {
-                return Some(new);
-            }
-        }
-        None
-    }
-}
 
 struct Marker {
     span: Range<usize>,
