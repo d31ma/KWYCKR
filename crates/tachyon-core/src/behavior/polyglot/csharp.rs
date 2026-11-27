@@ -228,7 +228,7 @@ fn uses_invocation(method: &Method) -> bool {
 }
 
 fn validation_only_body(method: &Method, prefix: &str, body: &str) -> Result<String, String> {
-    if !returns_json_or_task_json(method) {
+    if !dyckr::csharp::returns_json_or_task_json(method) {
         return Err("C# Check methods require BehaviorJSON or async Task<BehaviorJSON>".to_owned());
     }
     Ok(format!("\n{prefix}{body}\n"))
@@ -240,7 +240,7 @@ fn invocation_body(
     prefix: &str,
     body: &str,
 ) -> Result<String, String> {
-    if !method.asynchronous || !is_task_json(&method.return_type) {
+    if !method.asynchronous || !dyckr::csharp::is_task_json(&method.return_type) {
         return Err("C# asynchronous behavior methods require async Task<BehaviorJSON>".to_owned());
     }
     let arguments = dyckr::csharp::json_arguments(method);
@@ -253,7 +253,7 @@ fn invocation_body(
 
 fn pageable_line(method: &Method, policy: &Value) -> Result<String, String> {
     let parameter = parameter_at(method, policy, "Pageable")?;
-    if !is_json(&parameter.type_source) {
+    if !dyckr::csharp::is_json(&parameter.type_source) {
         return Err("C# Pageable parameters must have type BehaviorJSON".to_owned());
     }
     Ok(format!(
@@ -269,7 +269,7 @@ fn validation_prefix(method: &Method) -> Result<String, String> {
         return Ok(String::new());
     };
     let parameter = parameter_at(method, policy, "Check")?;
-    if !is_json(&parameter.type_source) {
+    if !dyckr::csharp::is_json(&parameter.type_source) {
         return Err("C# Check parameters require BehaviorJSON".to_owned());
     }
     Ok(format!(
@@ -300,7 +300,7 @@ fn declared_exchange(
     method: &Method,
     prefix: &str,
 ) -> Result<String, String> {
-    if !method.asynchronous || !is_task_json(&method.return_type) {
+    if !method.asynchronous || !dyckr::csharp::is_task_json(&method.return_type) {
         return Err("C# declared WebCall methods require async Task<BehaviorJSON>".to_owned());
     }
     let arguments = dyckr::csharp::json_arguments(method);
@@ -350,7 +350,7 @@ fn gateway_body(method: &Method, policy: &Value) -> String {
 
 fn mapping_body(method: &Method, policy: &Value) -> Result<String, String> {
     let result = policy.get("result").and_then(Value::as_str);
-    if result.is_none() && !returns_json_or_task_json(method) {
+    if result.is_none() && !dyckr::csharp::returns_json_or_task_json(method) {
         return Err(
             "C# mapping methods require BehaviorJSON or async Task<BehaviorJSON>".to_owned(),
         );
@@ -380,7 +380,7 @@ fn mapping_body(method: &Method, policy: &Value) -> Result<String, String> {
 }
 
 fn query_body(method: &Method, query: &Value) -> Result<String, String> {
-    if !method.asynchronous || !is_task_json(&method.return_type) {
+    if !method.asynchronous || !dyckr::csharp::is_task_json(&method.return_type) {
         return Err("C# query methods require async Task<BehaviorJSON>".to_owned());
     }
     let arguments = dyckr::csharp::json_arguments(method);
@@ -392,21 +392,8 @@ fn query_body(method: &Method, query: &Value) -> Result<String, String> {
 
 
 
-fn is_json(value: &str) -> bool {
-    value.trim() == "BehaviorJSON"
-}
 
-fn is_task_json(value: &str) -> bool {
-    let without_spaces = value.split_whitespace().collect::<String>();
-    matches!(
-        without_spaces.as_str(),
-        "Task<BehaviorJSON>" | "System.Threading.Tasks.Task<BehaviorJSON>"
-    )
-}
 
-fn returns_json_or_task_json(method: &Method) -> bool {
-    is_json(&method.return_type) || (method.asynchronous && is_task_json(&method.return_type))
-}
 
 fn test_members(unit: &Unit, environment: &str) -> String {
     let (report, answer) = if environment == "tac" {
