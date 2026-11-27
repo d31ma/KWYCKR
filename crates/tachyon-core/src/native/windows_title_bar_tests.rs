@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::config::NativeApplication, WindowConfiguration
+use super::config::{NativeApplication, WindowConfiguration};
 use super::native_title_bar::NativeTitleBar;
 use super::native_title_bar_button_inset::NativeTitleBarButtonInset;
 use std::process::Command;
