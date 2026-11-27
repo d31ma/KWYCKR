@@ -132,7 +132,7 @@ pub(crate) fn parse_test_prepared(
         .unwrap_or_default();
     let name = names
         .iter()
-        .find(|name| crate::annotation_layout::ClassFileName::matches(path, name))
+        .find(|name| dyckr::class_file_name::class_file_matches(path, name))
         .map_or_else(
             || {
                 path.file_stem()
