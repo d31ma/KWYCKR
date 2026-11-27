@@ -38,7 +38,7 @@ mod tests {
 
     #[test]
     fn a_datasource_without_the_setting_keeps_five_seconds() {
-        let timeout = OperationTimeout::from_settings(&json!({"driver": "fylo"})).ok();
+        let timeout = OperationTimeout::from_settings(&json!({"driver": "byckr"})).ok();
         assert_eq!(timeout, Some(Duration::from_secs(5)));
     }
 

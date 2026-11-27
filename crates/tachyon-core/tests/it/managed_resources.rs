@@ -415,7 +415,7 @@ impl SlowStore {
         let fylo_root = std::fs::canonicalize(fylo_root).expect("canonical FYLO root");
         let url = format!("{}", fylo_root.display());
         let datasource =
-            serde_json::json!({"datasource": {"driver": "fylo", "url": url, "timeout": 10_000}});
+            serde_json::json!({"datasource": {"driver": "byckr", "url": url, "timeout": 10_000}});
         std::fs::create_dir_all(project.join("server")).expect("server");
         std::fs::write(
             project.join("server/application.json"),

@@ -42,7 +42,7 @@ class WritesController:
 
     fn new(settings: &serde_json::Value) -> Self {
         let project = Self::empty();
-        let mut datasource = serde_json::json!({"driver": "fylo", "url": project.root_url()});
+        let mut datasource = serde_json::json!({"driver": "byckr", "url": project.root_url()});
         for (key, value) in settings.as_object().expect("datasource settings") {
             datasource[key] = value.clone();
         }

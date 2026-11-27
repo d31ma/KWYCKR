@@ -48,7 +48,7 @@ mod tests {
     #[test]
     fn the_allowance_is_twenty_seconds_unless_set() {
         let default =
-            StartupAllowance::from_configuration(&json!({"datasource": {"driver": "fylo"}}));
+            StartupAllowance::from_configuration(&json!({"datasource": {"driver": "byckr"}}));
         assert_eq!(default.ok(), Some(Duration::from_secs(20)));
         let set = StartupAllowance::from_configuration(&json!({"datasource": {"startup": 45_000}}));
         assert_eq!(set.ok(), Some(Duration::from_secs(45)));
@@ -67,8 +67,8 @@ mod tests {
 
     #[test]
     fn the_drivers_never_see_the_setting() {
-        let datasource = json!({"driver": "fylo", "startup": 30_000});
+        let datasource = json!({"driver": "byckr", "startup": 30_000});
         let stripped = StartupAllowance::without_its_setting(Some(datasource));
-        assert_eq!(stripped, Some(json!({"driver": "fylo"})));
+        assert_eq!(stripped, Some(json!({"driver": "byckr"})));
     }
 }

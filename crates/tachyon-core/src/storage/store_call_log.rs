@@ -107,7 +107,7 @@ mod tests {
 
     #[test]
     fn calls_of_one_second_or_more_are_slow_by_default() {
-        let log = log(&json!({"driver": "fylo"}));
+        let log = log(&json!({"driver": "byckr"}));
         assert!(!log.is_slow(Duration::from_millis(999)));
         assert!(log.is_slow(Duration::from_secs(1)));
         assert!(!log.logs_every_call());
@@ -137,7 +137,7 @@ mod tests {
 
     #[test]
     fn the_datasource_is_named_by_its_known_driver_or_redis() {
-        let log = log(&json!({"driver": "fylo"}));
+        let log = log(&json!({"driver": "byckr"}));
         assert_eq!(log.datasource_of(&json!({"operation": "save"})), "fylo");
         assert_eq!(log.datasource_of(&json!({"operation": "redis"})), "redis");
         let unknown = log_without_datasource();
@@ -151,11 +151,11 @@ mod tests {
     #[test]
     fn the_drivers_never_see_the_log_settings() {
         let datasource =
-            json!({"driver": "fylo", "url": "/data", "slowcall": 5, "logcalls": true});
+            json!({"driver": "byckr", "url": "/data", "slowcall": 5, "logcalls": true});
         let stripped = StoreCallLog::without_its_settings(Some(datasource));
         assert_eq!(
             stripped,
-            Some(json!({"driver": "fylo", "url": "/data"}))
+            Some(json!({"driver": "byckr", "url": "/data"}))
         );
         assert_eq!(StoreCallLog::without_its_settings(None), None);
     }

@@ -256,7 +256,7 @@ impl KnownToolchains {
     }
 
     fn uses_fylo(root: &Path) -> bool {
-        Self::datasource_driver(root).is_some_and(|driver| driver == "fylo")
+        Self::datasource_driver(root).is_some_and(|driver| driver == "byckr")
     }
 
     fn datasource_driver(root: &Path) -> Option<serde_json::Value> {

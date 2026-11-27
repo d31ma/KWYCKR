@@ -183,7 +183,7 @@ async fn open_transactions_are_bounded_by_count_and_by_the_connections_there_are
 #[tokio::test]
 async fn the_fylo_datasource_refuses_a_transaction_instead_of_pretending() {
     let store = ManagedStorage::connect(
-        &json!({"yon":{"datasource":{"driver":"fylo","url":"/tmp/tachyon-fylo-absent"}}}),
+        &json!({"yon":{"datasource":{"driver":"byckr","url":"/tmp/tachyon-fylo-absent"}}}),
     )
     .await;
     let Ok(store) = store else {
@@ -393,7 +393,7 @@ fn fylo_url(root: &std::path::Path) -> String {
 }
 
 async fn fylo_store(root: &std::path::Path) -> ManagedStorage {
-    let configuration = json!({"yon":{"datasource":{"driver":"fylo","url":fylo_url(root)}}});
+    let configuration = json!({"yon":{"datasource":{"driver":"byckr","url":fylo_url(root)}}});
     ManagedStorage::connect_with_deadline_factor(&configuration, 6)
         .await
         .unwrap_or_else(|error| panic!("{error}"))

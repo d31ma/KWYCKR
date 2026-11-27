@@ -62,7 +62,7 @@ fn canonical_root(directory: &tempfile::TempDir) -> PathBuf {
 }
 
 async fn store_with_one_second(root: &Path) -> ManagedStorage {
-    let datasource = json!({"driver": "fylo", "url": fylo_url(root), "timeout": 1000});
+    let datasource = json!({"driver": "byckr", "url": fylo_url(root), "timeout": 1000});
     ManagedStorage::connect_with_deadline_factor(&json!({"yon": {"datasource": datasource}}), 1)
         .await
         .expect("store")

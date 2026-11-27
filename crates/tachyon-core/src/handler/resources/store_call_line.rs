@@ -126,7 +126,7 @@ mod tests {
             None,
             None,
         ));
-        let event = line.event(&log(&json!({"driver": "fylo"})), &Err(failure));
+        let event = line.event(&log(&json!({"driver": "byckr"})), &Err(failure));
         assert_eq!(
             event,
             Some(json!({
@@ -158,10 +158,10 @@ mod tests {
             Duration::ZERO,
             Duration::from_millis(3),
         );
-        let quiet = line.event(&log(&json!({"driver": "fylo"})), &Ok(json!({})));
+        let quiet = line.event(&log(&json!({"driver": "byckr"})), &Ok(json!({})));
         assert_eq!(quiet, None);
         let every = line.event(
-            &log(&json!({"driver": "fylo", "logcalls": true})),
+            &log(&json!({"driver": "byckr", "logcalls": true})),
             &Ok(json!({})),
         );
         let every = every.unwrap_or_default();

@@ -222,7 +222,7 @@ class EventsController:
         let url = root.display().to_string().replace('\\', "/");
         let url = url.strip_prefix("//?/").unwrap_or(&url);
         let mut datasource = serde_json::json!(
-            {"driver": "fylo", "url": format!("/{}", url.trim_start_matches('/'))}
+            {"driver": "byckr", "url": format!("/{}", url.trim_start_matches('/'))}
         );
         for (key, value) in extra.as_object().expect("datasource settings") {
             datasource[key] = value.clone();
