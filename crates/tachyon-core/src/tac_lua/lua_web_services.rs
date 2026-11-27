@@ -141,7 +141,7 @@ const transport = (text) => lua.invoke(text)
     ) -> Result<(String, bool), Failure> {
         let text = std::fs::read_to_string(source)
             .map_err(|error| Self::failure(source, "", &format!("Cannot read it: {error}")))?;
-        let text = crate::without_bom(&text);
+        let text = dyckr::without_bom::without_bom(&text);
         let identity = PathBuf::from(format!("client/services/{class}.lua"));
         let relative = source.strip_prefix(snapshot_root).unwrap_or(&identity);
         Self::refuse_capabilities(relative, text)?;

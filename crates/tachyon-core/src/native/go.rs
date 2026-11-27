@@ -551,7 +551,7 @@ struct ServiceInput<'a> {
 
 fn read_service(source: &Path) -> Result<String, Failure> {
     let text = native_io(std::fs::read_to_string(source), source)?;
-    Ok(String::from(crate::without_bom(&text)))
+    Ok(String::from(dyckr::without_bom::without_bom(&text)))
 }
 
 type ServiceParts = (String, Vec<GoFile>, Vec<String>, GoEvents);

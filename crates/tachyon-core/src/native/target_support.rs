@@ -145,7 +145,7 @@ impl TargetSupport {
     fn manifest(project_root: &Path) -> Value {
         std::fs::read_to_string(project_root.join(super::config::WebAppManifest::SOURCE_PATH))
             .ok()
-            .and_then(|source| serde_json::from_str(crate::without_bom(&source)).ok())
+            .and_then(|source| serde_json::from_str(dyckr::without_bom::without_bom(&source)).ok())
             .unwrap_or(Value::Null)
     }
 

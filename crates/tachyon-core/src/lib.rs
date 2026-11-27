@@ -99,6 +99,3 @@ pub use server::{
 pub use tool_restart::ToolRestart;
 pub use dyckr::ttid::{created_at_milliseconds as ttid_created_at, generate as generate_ttid};
 
-pub(crate) fn without_bom(source: &str) -> &str {
-    source.strip_prefix('\u{feff}').unwrap_or(source)
-}

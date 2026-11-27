@@ -23,7 +23,7 @@ impl PageUpgrade {
     }
 
     pub(crate) fn split_styles(source: &str) -> Option<SplitStyles> {
-        let body = crate::without_bom(source);
+        let body = dyckr::without_bom::without_bom(source);
         let offset = source.len() - body.len();
         let tokens = CssTokens::read(body).ok()?;
         let rules = CssRules::read(&tokens).ok()?;

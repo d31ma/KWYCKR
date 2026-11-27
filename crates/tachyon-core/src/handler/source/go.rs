@@ -107,7 +107,7 @@ impl GoHandler {
         if code.split_whitespace().next() == Some("package") {
             return Ok(authored.to_owned());
         }
-        Ok(format!("package main; {}", crate::without_bom(authored)))
+        Ok(format!("package main; {}", dyckr::without_bom::without_bom(authored)))
     }
 
     fn program_files(
@@ -408,7 +408,7 @@ impl GoSharedCode {
                 format!("'{portable}' must be UTF-8."),
             ));
         };
-        let source = crate::without_bom(&source);
+        let source = dyckr::without_bom::without_bom(&source);
         if crate::annotation_layout::has_framework_annotation(relative, source)? {
             return Err(Self::failure(
                 &portable,

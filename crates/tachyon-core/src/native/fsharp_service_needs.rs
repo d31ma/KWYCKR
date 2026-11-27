@@ -108,7 +108,7 @@ impl FsharpServiceNeeds {
         let assembled = crate::annotation_modules::assemble(
             &item.snapshot_root,
             Path::new(relative),
-            crate::without_bom(source),
+            dyckr::without_bom::without_bom(source),
             Self::TAC,
         );
         let assembled = assembled.ok().flatten();

@@ -72,7 +72,7 @@ impl<'a> StyleSources<'a> {
         )?;
         let source = std::str::from_utf8(&bytes)
             .map_err(|_| Self::failure(path, 0, "Stylesheets must be UTF-8."))?;
-        let tokens = CssTokens::read(crate::without_bom(source))
+        let tokens = CssTokens::read(dyckr::without_bom::without_bom(source))
             .map_err(|detail| Self::failure(path, 0, detail))?;
         self.validate_source(path, &bytes, &tokens)?;
         let imports = CssImports::read(&tokens).map_err(|detail| Self::failure(path, 0, detail))?;

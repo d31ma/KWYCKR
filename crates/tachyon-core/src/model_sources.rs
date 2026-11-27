@@ -329,7 +329,7 @@ impl FolderReader<'_> {
         }
         let source = String::from_utf8(bytes)
             .map_err(|_| read_failure(relative, "a models file must be UTF-8"))?;
-        let source = crate::without_bom(&source).to_owned();
+        let source = dyckr::without_bom::without_bom(&source).to_owned();
         crate::annotation_layout::validate(relative, &source)?;
         let source = dyckr::topics::Topics::blanked(&source);
         let schema = crate::behavior::ModelSchema::plain(relative, &source)?;

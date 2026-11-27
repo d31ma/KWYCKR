@@ -151,7 +151,7 @@ impl LuaHelperFields {
         Some((
             name,
             relative.to_owned(),
-            crate::without_bom(&text).to_owned(),
+            dyckr::without_bom::without_bom(&text).to_owned(),
         ))
     }
 }

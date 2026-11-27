@@ -117,7 +117,7 @@ impl RubyWebServices {
             let text = std::fs::read_to_string(&path).map_err(|error| {
                 Self::failure(&format!("Cannot read {}: {error}", path.display()))
             })?;
-            models.push(String::from(crate::without_bom(&text)));
+            models.push(String::from(dyckr::without_bom::without_bom(&text)));
         }
         Ok(models)
     }
@@ -148,7 +148,7 @@ impl RubyWebServices {
         let text = std::fs::read_to_string(source).map_err(|error| {
             Self::failure(&format!("Cannot read {}: {error}", source.display()))
         })?;
-        let text = crate::without_bom(&text);
+        let text = dyckr::without_bom::without_bom(&text);
         let identity = PathBuf::from(format!("client/services/{class}.rb"));
         let relative = source.strip_prefix(snapshot_root).unwrap_or(&identity);
         NeededServices::RUBY.refuse(snapshot_root, relative, text)?;

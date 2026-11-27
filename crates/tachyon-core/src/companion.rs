@@ -140,7 +140,7 @@ pub(crate) fn owner_table(
     extra: &str,
     needs_all: bool,
 ) -> Result<String, Failure> {
-    let source = crate::without_bom(source);
+    let source = dyckr::without_bom::without_bom(source);
     if declares_table(language, source) {
         return Err(authored_table(source_path));
     }
@@ -156,7 +156,7 @@ pub(crate) fn with_required_constructor(
     source_path: &str,
     needs_all: bool,
 ) -> String {
-    let source = crate::without_bom(source);
+    let source = dyckr::without_bom::without_bom(source);
     let wanted = declared_service(source_path, source);
     let Some((name, body)) = class_body_named(source, wanted.as_deref()) else {
         return source.to_owned();

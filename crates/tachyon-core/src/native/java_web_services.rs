@@ -454,7 +454,7 @@ impl JavaWebServices {
                 &format!("Cannot read the Java web service: {error}"),
             )
         })?;
-        Ok(crate::without_bom(&text).to_owned())
+        Ok(dyckr::without_bom::without_bom(&text).to_owned())
     }
 
     fn prelude(

@@ -86,7 +86,7 @@ impl DevelopmentOrigin {
 
     fn read(path: &Path) -> Result<Value, Failure> {
         match fs::read_to_string(path) {
-            Ok(source) => serde_json::from_str(crate::without_bom(&source)).map_err(|error| {
+            Ok(source) => serde_json::from_str(dyckr::without_bom::without_bom(&source)).map_err(|error| {
                 config_failure(&format!(
                     "{} is invalid: {error}",
                     WebAppManifest::SOURCE_PATH
