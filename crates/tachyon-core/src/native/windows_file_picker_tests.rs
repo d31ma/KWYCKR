@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 
 struct WindowsFilePickerTests;
 
@@ -18,7 +18,7 @@ impl WindowsFilePickerTests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration::default(),
+            window: dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: grants.iter().copied().map(String::from).collect(),
             menus: dyckr::native_menu_config::NativeMenuConfig::default(),
             rust: dyckr::native_rust_project::NativeRustProject::default(),

@@ -119,7 +119,7 @@ fn main() {
             .await
             .expect("Rust static library");
         let mut application =
-            super::config::NativeApplication::discover(root.path()).expect("application");
+            dyckr::native_config::NativeApplication::discover(root.path()).expect("application");
         application.window.controls = vec![String::from("title"), String::from("resize")];
         let index = dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,

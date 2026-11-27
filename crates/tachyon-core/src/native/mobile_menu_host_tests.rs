@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use serde_json::json;
 
 struct MobileMenuHostTests;

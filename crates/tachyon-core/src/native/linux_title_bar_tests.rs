@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::config::WindowConfiguration;
+use dyckr::native_config::WindowConfiguration;
 use dyckr::native_title_bar::NativeTitleBar;
 use dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset;
 
@@ -20,7 +20,7 @@ impl LinuxTitleBarTests {
         top: 14,
     };
 
-    fn application() -> super::config::NativeApplication {
+    fn application() -> dyckr::native_config::NativeApplication {
         let mut application = super::linux_host_tests::LinuxHostTests::application(
             dyckr::native_menu_config::NativeMenuConfig::default(),
         );
@@ -38,7 +38,7 @@ impl LinuxTitleBarTests {
     }
 
     #[cfg(target_os = "linux")]
-    async fn run(application: &super::config::NativeApplication, fixture: &str) -> String {
+    async fn run(application: &dyckr::native_config::NativeApplication, fixture: &str) -> String {
         let root = tempfile::tempdir().expect("fixture");
         let source =
             super::linux_window_appearance_tests::LinuxWindowAppearanceTests::stage(root.path());

@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::config::WindowConfiguration;
+use dyckr::native_config::WindowConfiguration;
 use dyckr::native_display::NativeDisplay;
 use dyckr::native_theme_color::NativeThemeColor;
 use std::path::{Path, PathBuf};
@@ -70,7 +70,7 @@ impl WindowAppearanceHostTests {
     }
 
     fn host(variant: &WindowAppearanceVariant) -> String {
-        let application = super::config::NativeApplication {
+        let application = dyckr::native_config::NativeApplication {
             name: String::from("Appearance Check"),
             executable_name: String::from("AppearanceCheck"),
             application_id: String::from("org.tachyon.window-appearance-check"),

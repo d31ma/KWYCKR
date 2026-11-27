@@ -60,7 +60,7 @@ document.getElementById('action').addEventListener('click', () => { globalThis._
     }
 
     fn host(variant: &TitleBarVariant) -> String {
-        let application = super::config::NativeApplication {
+        let application = dyckr::native_config::NativeApplication {
             name: String::from("Title Bar Check"),
             executable_name: String::from("TitleBarCheck"),
             application_id: String::from("org.tachyon.title-bar-check"),
@@ -68,12 +68,12 @@ document.getElementById('action').addEventListener('click', () => { globalThis._
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration {
+            window: dyckr::native_config::WindowConfiguration {
                 width: 900,
                 height: 560,
                 title_bar: dyckr::native_title_bar::NativeTitleBar::Integrated,
                 title_bar_button_inset: variant.button_inset,
-                ..super::config::WindowConfiguration::default()
+                ..dyckr::native_config::WindowConfiguration::default()
             },
             native_capabilities: Vec::new(),
             menus: dyckr::native_menu_config::NativeMenuConfig::default(),

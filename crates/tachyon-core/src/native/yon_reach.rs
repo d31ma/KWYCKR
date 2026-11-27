@@ -1,4 +1,4 @@
-use super::config::{WebAppManifest, read_manifest};
+use dyckr::native_config::{WebAppManifest, read_manifest};
 use crate::{Failure, Project};
 use std::path::Path;
 use tachyon_contracts::NativeTarget;

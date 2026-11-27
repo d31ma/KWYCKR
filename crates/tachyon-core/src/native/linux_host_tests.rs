@@ -21,16 +21,16 @@ impl LinuxHostTests {
         .expect("menu declarations")
     }
 
-    pub(super) fn window() -> super::config::WindowConfiguration {
-        super::config::WindowConfiguration {
+    pub(super) fn window() -> dyckr::native_config::WindowConfiguration {
+        dyckr::native_config::WindowConfiguration {
             width: 800,
             height: 560,
-            ..super::config::WindowConfiguration::default()
+            ..dyckr::native_config::WindowConfiguration::default()
         }
     }
 
-    pub(super) fn application(menus: NativeMenuConfig) -> super::config::NativeApplication {
-        super::config::NativeApplication {
+    pub(super) fn application(menus: NativeMenuConfig) -> dyckr::native_config::NativeApplication {
+        dyckr::native_config::NativeApplication {
             name: String::from("Linux Host Check"),
             executable_name: String::from("LinuxHostCheck"),
             application_id: String::from("org.tachyon.linux-host-check"),
@@ -108,7 +108,7 @@ impl LinuxHostTests {
     pub(super) async fn compile_application(
         root: &std::path::Path,
         source: &std::path::Path,
-        application: &super::config::NativeApplication,
+        application: &dyckr::native_config::NativeApplication,
         fixture: &str,
     ) -> std::path::PathBuf {
         let bundle = root.join("LinuxHostCheck");

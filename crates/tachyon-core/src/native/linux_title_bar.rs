@@ -1,4 +1,4 @@
-use super::config::WindowConfiguration;
+use dyckr::native_config::WindowConfiguration;
 use dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset;
 
 pub(super) struct LinuxTitleBar;
@@ -34,7 +34,7 @@ impl LinuxTitleBar {
 #[cfg(test)]
 mod tests {
     use super::LinuxTitleBar;
-    use crate::native::config::WindowConfiguration;
+    use crate::dyckr::native_config::WindowConfiguration;
     use dyckr::native_title_bar::NativeTitleBar;
     use dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset;
 

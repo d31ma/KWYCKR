@@ -1,4 +1,4 @@
-use super::config::WindowConfiguration;
+use dyckr::native_config::WindowConfiguration;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct MacOsTitleBarSource;
@@ -43,7 +43,7 @@ impl MacOsTitleBarSource {
 #[cfg(test)]
 mod tests {
     use super::MacOsTitleBarSource;
-    use crate::native::config::{NativeApplication, WindowConfiguration};
+    use crate::dyckr::native_config::{NativeApplication, WindowConfiguration};
     use dyckr::native_title_bar::NativeTitleBar;
     use dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset;
 

@@ -14,7 +14,7 @@ impl ApplicationHostTests {
     }
 
     fn host() -> String {
-        let application = super::config::NativeApplication {
+        let application = dyckr::native_config::NativeApplication {
             name: String::from("Application Lifetime Check"),
             executable_name: String::from("ApplicationCheck"),
             application_id: String::from("org.tachyon.application-check"),
@@ -22,7 +22,7 @@ impl ApplicationHostTests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration::default(),
+            window: dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
             outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
             menus: dyckr::native_menu_config::NativeMenuConfig::default(),

@@ -254,7 +254,7 @@ fn main() {
             manifest.to_string(),
         )
         .expect("manifest");
-        super::config::NativeApplication::discover(root.path())
+        dyckr::native_config::NativeApplication::discover(root.path())
             .expect_err("invalid menu declaration")
             .to_string()
     }

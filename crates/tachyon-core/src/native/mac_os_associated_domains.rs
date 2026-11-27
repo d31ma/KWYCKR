@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::{native_io, run_tool};
 use dyckr::xml_escape::xml_escape;
 use super::ios_provisioning_profile::IosProvisioningProfile;
@@ -176,7 +176,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::MacOsAssociatedDomains;
-    use crate::native::config::NativeApplication;
+    use crate::dyckr::native_config::NativeApplication;
     use crate::native::ios_provisioning_profile::IosProvisioningProfile;
     use dyckr::native_links::NativeLinks;
 

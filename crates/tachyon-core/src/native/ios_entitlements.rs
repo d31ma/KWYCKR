@@ -1,5 +1,5 @@
 use super::apple_team::AppleTeam;
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::{run_tool, write};
 use dyckr::xml_escape::xml_escape;
 use crate::Failure;
@@ -116,7 +116,7 @@ mod tests {
 
     use super::IosEntitlements;
     use crate::native::apple_team::AppleTeam;
-    use crate::native::config::NativeApplication;
+    use crate::dyckr::native_config::NativeApplication;
     use dyckr::native_links::NativeLinks;
 
     fn application(hosts: &[&str]) -> NativeApplication {

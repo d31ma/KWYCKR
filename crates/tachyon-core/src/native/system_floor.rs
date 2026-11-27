@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use dyckr::minimum_system::MinimumSystem;
 use dyckr::target_floor::TargetFloor;
 use crate::Failure;

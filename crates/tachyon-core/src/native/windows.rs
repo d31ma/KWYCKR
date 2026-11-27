@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::csharp_browser_bindings::CsharpBrowserBindings;
 use super::csharp_web_apis::CsharpWebApis;
 use super::dotnet_web_environment::DotnetWebEnvironment;
@@ -1818,7 +1818,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::{application_manifest, c_source, compiler_path, stage_companion, windows_compiler};
-    use crate::native::config::NativeApplication;
+    use crate::dyckr::native_config::NativeApplication;
     use std::path::Path;
 
     fn native_companion_source() -> String {
@@ -1944,7 +1944,7 @@ mod tests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: crate::native::config::WindowConfiguration::default(),
+            window: crate::dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
             menus: dyckr::native_menu_config::NativeMenuConfig::default(),
             rust: dyckr::native_rust_project::NativeRustProject::default(),

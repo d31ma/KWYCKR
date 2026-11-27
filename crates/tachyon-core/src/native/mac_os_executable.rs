@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::{first_line, native_io, run_tool};
 use super::mac_os_architecture::MacOsArchitecture;
 use super::mac_os_built_slice::MacOsBuiltSlice;

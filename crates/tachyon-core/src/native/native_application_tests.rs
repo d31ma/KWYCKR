@@ -593,7 +593,7 @@ fn main() {
 
 #[test]
 fn native_application_lifetime_host_startup_and_shutdown_are_not_page_operations() {
-    let application = super::config::NativeApplication {
+    let application = dyckr::native_config::NativeApplication {
         name: String::from("Lifecycle"),
         executable_name: String::from("Lifecycle"),
         application_id: String::from("org.tachyon.lifecycle"),
@@ -601,7 +601,7 @@ fn native_application_lifetime_host_startup_and_shutdown_are_not_page_operations
         build: 1,
         entry_route: String::from("/"),
         icons: Vec::new(),
-        window: super::config::WindowConfiguration::default(),
+        window: dyckr::native_config::WindowConfiguration::default(),
         native_capabilities: Vec::new(),
         menus: dyckr::native_menu_config::NativeMenuConfig::default(),
         rust: dyckr::native_rust_project::NativeRustProject::default(),

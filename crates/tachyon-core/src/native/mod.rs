@@ -28,7 +28,6 @@ mod browser_api_permission_build_tests;
 #[cfg(test)]
 mod browser_task_tests;
 mod compiler;
-mod config;
 mod cpp_web_services;
 mod csharp_web_apis;
 mod desktop_host_source;
@@ -303,7 +302,6 @@ mod rust_standard_library;
 mod rust_web_module;
 mod service_companions;
 mod sibling_folder;
-mod site;
 mod site_association;
 mod site_map;
 #[cfg(test)]
@@ -372,7 +370,7 @@ pub(crate) use dyckr::browser_api_grants::BrowserApiGrants;
 pub use compiler::{
     NativeBuildOptions, NativeBuildResult, NativeCompiler,
 };
-pub(crate) use config::{TacMember, WebAppManifest};
+pub(crate) use dyckr::native_config::{TacMember, WebAppManifest};
 pub(crate) use cpp_web_services::CppWebServices;
 pub(crate) use csharp_web_apis::CsharpWebApis;
 pub use development_origin::DevelopmentOrigin;
@@ -393,7 +391,7 @@ pub use release_packaging::ReleasePackaging;
 pub(crate) use rust::companion_prelude;
 pub(crate) use rust::{RustCompanion, tac_value_source, web_assembly};
 pub(crate) use sibling_folder::SiblingFolder;
-pub(crate) use site::{CacheRule, PageMetadata, SiteSettings};
+pub(crate) use dyckr::native_site::{CacheRule, PageMetadata, SiteSettings};
 pub(crate) use site_association::SiteAssociation;
 pub(crate) use site_map::SiteMap;
 pub(crate) use dyckr::style_source::StyleSource;

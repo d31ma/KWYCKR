@@ -1,7 +1,7 @@
 use super::android::{AndroidHostGenerator, java_source, linked_java_source};
 use super::android_architecture::AndroidArchitecture;
 use super::android_rust_libraries::AndroidRustLibraries;
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use std::path::Path;
 
 struct AndroidRustLibraryCheck;
@@ -39,7 +39,7 @@ impl AndroidRustLibraryCheck {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration::default(),
+            window: dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
             menus: dyckr::native_menu_config::NativeMenuConfig::default(),
             rust: dyckr::native_rust_project::NativeRustProject::default(),

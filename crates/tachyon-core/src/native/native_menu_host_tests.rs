@@ -19,7 +19,7 @@ impl MenuHostTests {
     }
 
     fn host() -> String {
-        let application = super::config::NativeApplication {
+        let application = dyckr::native_config::NativeApplication {
             name: String::from("Menu Action Check"),
             executable_name: String::from("MenuActionCheck"),
             application_id: String::from("org.tachyon.menu-action-check"),
@@ -27,7 +27,7 @@ impl MenuHostTests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration::default(),
+            window: dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
             menus: MenuActionFixture::menus(),
             rust: dyckr::native_rust_project::NativeRustProject::default(),

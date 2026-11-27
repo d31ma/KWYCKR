@@ -1,4 +1,4 @@
-use super::config::WindowConfiguration;
+use dyckr::native_config::WindowConfiguration;
 use super::host::write;
 use dyckr::native_theme_color::NativeThemeColor;
 use crate::Failure;

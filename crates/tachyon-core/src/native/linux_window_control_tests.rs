@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::config::WindowConfiguration;
+use dyckr::native_config::WindowConfiguration;
 use super::registry::NativeCompanionInput;
 use dyckr::native_companion::NativeCompanion;
 use std::path::{Path, PathBuf};

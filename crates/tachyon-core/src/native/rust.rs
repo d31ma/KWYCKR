@@ -161,7 +161,7 @@ impl RustCompanion {
     pub(super) fn stage_for_host(
         companions: &[super::registry::NativeCompanionInput],
         stage_folder: &Path,
-        application: &super::config::NativeApplication,
+        application: &dyckr::native_config::NativeApplication,
         linkage: Linkage,
     ) -> Result<Option<PathBuf>, Failure> {
         let reach = (
@@ -183,7 +183,7 @@ impl RustCompanion {
     }
 
     pub(super) async fn compile_companion(
-        application: &super::config::NativeApplication,
+        application: &dyckr::native_config::NativeApplication,
         source: &Path,
         linkage: Linkage,
         target_triple: Option<&str>,
@@ -195,7 +195,7 @@ impl RustCompanion {
     }
 
     pub(super) async fn compile_for_android(
-        application: &super::config::NativeApplication,
+        application: &dyckr::native_config::NativeApplication,
         source: &Path,
         (triple, linker): (&str, &Path),
         library: &Path,
@@ -232,7 +232,7 @@ impl RustCompanion {
     }
 
     fn stage_crate(
-        application: &super::config::NativeApplication,
+        application: &dyckr::native_config::NativeApplication,
         source: Option<&Path>,
         linkage: Linkage,
     ) -> Result<(), Failure> {
@@ -250,7 +250,7 @@ impl RustCompanion {
     }
 
     fn require_distinct_executables(
-        application: &super::config::NativeApplication,
+        application: &dyckr::native_config::NativeApplication,
     ) -> Result<(), Failure> {
         let main = &application.executable_name;
         application

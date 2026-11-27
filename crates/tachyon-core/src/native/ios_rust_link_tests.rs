@@ -45,7 +45,7 @@ impl IosRustLinkCheck {
         let root = tempfile::tempdir().expect("project");
         Self::stage(root.path());
         let application =
-            super::config::NativeApplication::discover(root.path()).expect("application");
+            dyckr::native_config::NativeApplication::discover(root.path()).expect("application");
         super::ios::swift_source(&application, call, &Self::index())
     }
 
@@ -62,7 +62,7 @@ impl IosRustLinkCheck {
         let root = tempfile::tempdir().expect("project");
         let staged = Self::stage(root.path());
         let application =
-            super::config::NativeApplication::discover(root.path()).expect("application");
+            dyckr::native_config::NativeApplication::discover(root.path()).expect("application");
         let project = root.path().join("project");
         let library = super::ios_rust_library::IosRustLibrary::compile(
             &application,

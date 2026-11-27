@@ -1,5 +1,5 @@
 use super::compiler::NativeBuildOptions;
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::{
     GeneratedHost, c_string_escape, first_line, run_tool, stage_application,
     write, write_host_source,
@@ -905,7 +905,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::{c_source, desktop_entry, gtk_application_id};
-    use crate::native::config::NativeApplication;
+    use crate::dyckr::native_config::NativeApplication;
 
     fn application() -> NativeApplication {
         NativeApplication {
@@ -916,7 +916,7 @@ mod tests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: crate::native::config::WindowConfiguration::default(),
+            window: crate::dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
             menus: dyckr::native_menu_config::NativeMenuConfig::default(),
             rust: dyckr::native_rust_project::NativeRustProject::default(),

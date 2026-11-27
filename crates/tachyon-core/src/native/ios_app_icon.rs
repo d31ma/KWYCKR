@@ -1,4 +1,4 @@
-use super::config::{NativeApplication, WindowConfiguration};
+use dyckr::native_config::{NativeApplication, WindowConfiguration};
 use super::host::{native_io, run_tool, write};
 use super::ios_launch_screen::IosLaunchScreen;
 use dyckr::system_version::SystemVersion;

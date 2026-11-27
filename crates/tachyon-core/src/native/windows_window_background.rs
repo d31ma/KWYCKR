@@ -1,4 +1,4 @@
-use super::config::WindowConfiguration;
+use dyckr::native_config::WindowConfiguration;
 use dyckr::native_theme_color::NativeThemeColor;
 
 pub(super) struct WindowsWindowBackground;
@@ -59,7 +59,7 @@ impl WindowsWindowBackground {
 #[cfg(test)]
 mod tests {
     use super::WindowsWindowBackground;
-    use crate::native::config::WindowConfiguration;
+    use crate::dyckr::native_config::WindowConfiguration;
     use dyckr::native_theme_color::NativeThemeColor;
     use dyckr::native_title_bar::NativeTitleBar;
 

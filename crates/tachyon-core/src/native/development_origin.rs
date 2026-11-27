@@ -1,4 +1,4 @@
-use super::config::WebAppManifest;
+use dyckr::native_config::WebAppManifest;
 use crate::Failure;
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};

@@ -38,7 +38,7 @@ impl NativeUiHostFixture {
 
     fn original(&self, companion: &Path) -> String {
         self.fixture.write("client/manifest.json", br#"{"name":"Native Live Host","tac":{"application":{"id":"org.example.live","version":"1"}}}"#);
-        let application = super::config::NativeApplication::discover(self.fixture.root())
+        let application = dyckr::native_config::NativeApplication::discover(self.fixture.root())
             .expect("normal generated host configuration");
         super::macos::swift_source(
             &application,

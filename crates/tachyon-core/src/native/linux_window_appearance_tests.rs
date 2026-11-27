@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::config::WindowConfiguration;
+use dyckr::native_config::WindowConfiguration;
 use dyckr::native_display::NativeDisplay;
 use dyckr::native_theme_color::NativeThemeColor;
 

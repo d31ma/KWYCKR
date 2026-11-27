@@ -77,10 +77,10 @@ int main(void) {
     fn parts(
         menus: NativeMenuConfig,
     ) -> (
-        super::config::NativeApplication,
+        dyckr::native_config::NativeApplication,
         dyckr::native_route_index::NativeRouteIndex,
     ) {
-        let application = super::config::NativeApplication {
+        let application = dyckr::native_config::NativeApplication {
             name: String::from("Windows Host Check"),
             executable_name: String::from("WindowsHostCheck"),
             application_id: String::from("org.tachyon.windows-host-check"),
@@ -88,7 +88,7 @@ int main(void) {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration::default(),
+            window: dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
             menus,
             rust: dyckr::native_rust_project::NativeRustProject::default(),

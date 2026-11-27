@@ -18,9 +18,9 @@ impl BrowserApiHostTests {
         path
     }
 
-    pub(super) fn application(granted: &[&str]) -> super::config::NativeApplication {
+    pub(super) fn application(granted: &[&str]) -> dyckr::native_config::NativeApplication {
         let granted: Vec<String> = granted.iter().map(|api| String::from(*api)).collect();
-        super::config::NativeApplication {
+        dyckr::native_config::NativeApplication {
             name: String::from("Browser API Check"),
             executable_name: String::from("BrowserApiCheck"),
             application_id: String::from("org.tachyon.browser-api-check"),
@@ -28,7 +28,7 @@ impl BrowserApiHostTests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration::default(),
+            window: dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
             menus: dyckr::native_menu_config::NativeMenuConfig::default(),
             rust: dyckr::native_rust_project::NativeRustProject::default(),

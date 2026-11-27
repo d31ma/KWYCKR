@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use crate::Failure;
 use tachyon_contracts::NativeTarget;
 

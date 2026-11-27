@@ -69,7 +69,7 @@ int main(void) {
 "#;
 
     fn host() -> String {
-        let application = super::config::NativeApplication {
+        let application = dyckr::native_config::NativeApplication {
             name: String::from("Windows Task Check"),
             executable_name: String::from("WindowsTaskCheck"),
             application_id: String::from("org.tachyon.windows-task-check"),
@@ -77,7 +77,7 @@ int main(void) {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: super::config::WindowConfiguration::default(),
+            window: dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
             menus: dyckr::native_menu_config::NativeMenuConfig::default(),
             rust: dyckr::native_rust_project::NativeRustProject::default(),

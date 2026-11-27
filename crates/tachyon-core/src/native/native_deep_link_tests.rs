@@ -237,7 +237,7 @@ exit(failures == 0 ? 0 : 1)
         );
     }
 
-    fn linked_application() -> super::config::NativeApplication {
+    fn linked_application() -> dyckr::native_config::NativeApplication {
         let mut application = super::linux_host_tests::LinuxHostTests::application(
             dyckr::native_menu_config::NativeMenuConfig::default(),
         );

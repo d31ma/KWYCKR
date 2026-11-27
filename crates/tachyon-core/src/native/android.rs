@@ -6,7 +6,7 @@ use super::android_rust_libraries::AndroidRustLibraries;
 use super::android_shrinking::AndroidShrinking;
 use super::android_window_settings::AndroidWindowSettings;
 use super::compiler::NativeBuildOptions;
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::file_picker_sources::FilePickerSources;
 use dyckr::xml_escape::xml_escape;
 use dyckr::quoted_string_escape::quoted_string_escape;
@@ -1436,7 +1436,7 @@ mod tests {
         AndroidArchitecture, AndroidFilePicker, AndroidHostGenerator, AndroidShrinking,
         android_manifest, app_gradle, java_package, java_source,
     };
-    use crate::native::config::NativeApplication;
+    use crate::dyckr::native_config::NativeApplication;
 
     fn application() -> NativeApplication {
         NativeApplication {
@@ -1447,7 +1447,7 @@ mod tests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: crate::native::config::WindowConfiguration::default(),
+            window: crate::dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
             menus: dyckr::native_menu_config::NativeMenuConfig::default(),
             rust: dyckr::native_rust_project::NativeRustProject::default(),

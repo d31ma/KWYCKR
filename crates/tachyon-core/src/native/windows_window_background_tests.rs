@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::config::WindowConfiguration;
+use dyckr::native_config::WindowConfiguration;
 use dyckr::native_theme_color::NativeThemeColor;
 use dyckr::native_title_bar::NativeTitleBar;
 use super::windows_title_bar_tests::WindowsTitleBarTests;

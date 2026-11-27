@@ -123,7 +123,7 @@ impl NativeMenuActionCheck {
     }
 
     fn failure(message: &str) -> Failure {
-        let file_name = super::config::WebAppManifest::SOURCE_PATH;
+        let file_name = dyckr::native_config::WebAppManifest::SOURCE_PATH;
         Failure::one(dyckr::failure::diagnostic(
             Self::CODE,
             message,

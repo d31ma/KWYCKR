@@ -1,5 +1,5 @@
 use super::compiler::NativeBuildOptions;
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::{native_io, run_tool, write};
 use super::ios_app_icon::IosAppIcon;
 use super::ios_destination::IosDestination;

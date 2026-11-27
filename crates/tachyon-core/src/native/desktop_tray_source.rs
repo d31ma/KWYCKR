@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::desktop_menu_items::DesktopMenuItems;
 use dyckr::native_tray::NativeTray;
 

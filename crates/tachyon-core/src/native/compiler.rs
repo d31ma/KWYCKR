@@ -1,7 +1,7 @@
 use super::android::AndroidHostGenerator;
 use super::android_architecture::AndroidArchitecture;
 use super::apple_icons::AppleIcons;
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::GeneratedHost;
 use super::ios::IosHostGenerator;
 use super::linux::LinuxHostGenerator;

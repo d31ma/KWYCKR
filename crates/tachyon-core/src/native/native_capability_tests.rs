@@ -121,7 +121,7 @@ impl NativeCapabilityCheck {
         )
         .expect("actual manifest grant");
         let application =
-            super::config::NativeApplication::discover(root.path()).expect("application");
+            dyckr::native_config::NativeApplication::discover(root.path()).expect("application");
         let index = dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),

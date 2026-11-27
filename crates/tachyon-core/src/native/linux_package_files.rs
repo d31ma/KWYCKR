@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use dyckr::xml_escape::xml_escape;
 use super::linux_package_names::LinuxPackageNames;
 use tachyon_contracts::NativeTarget;
@@ -160,7 +160,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::LinuxPackageFiles;
-    use crate::native::config::NativeApplication;
+    use crate::dyckr::native_config::NativeApplication;
     use crate::native::linux_package_names::LinuxPackageNames;
 
     fn application() -> NativeApplication {

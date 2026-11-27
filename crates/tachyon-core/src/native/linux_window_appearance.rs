@@ -1,4 +1,4 @@
-use super::config::WindowConfiguration;
+use dyckr::native_config::WindowConfiguration;
 use dyckr::native_theme_color::NativeThemeColor;
 
 pub(super) struct LinuxWindowAppearance;
@@ -82,7 +82,7 @@ impl LinuxWindowAppearance {
 #[cfg(test)]
 mod tests {
     use super::LinuxWindowAppearance;
-    use crate::native::config::WindowConfiguration;
+    use crate::dyckr::native_config::WindowConfiguration;
     use dyckr::native_display::NativeDisplay;
     use dyckr::native_theme_color::NativeThemeColor;
 

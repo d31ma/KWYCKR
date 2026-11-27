@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::ios_destination::IosDestination;
 use super::rust::{RustCompanion, RustCompanionOutput};
 use dyckr::linkage::Linkage;

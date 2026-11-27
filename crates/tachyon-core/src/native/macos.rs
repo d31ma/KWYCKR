@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::{
     GeneratedHost, native_io, run_tool,
     stage_application, write, write_host_source,
@@ -278,7 +278,7 @@ fn info_plist(application: &NativeApplication, icon: Option<&str>) -> String {
     )
 }
 
-fn window_controls(window: &super::config::WindowConfiguration) -> String {
+fn window_controls(window: &dyckr::native_config::WindowConfiguration) -> String {
     let granted = serde_json::to_string(&window.controls).unwrap_or_else(|_| String::from("[]"));
     let mut arms = format!(
         "        case \"window.granted\":\n            let request = tachyonParseJSONRequest(payload) ?? [:]\n            let granted: [String] = {granted}\n            let control = request[\"control\"] as? String ?? \"\"\n            return granted.contains(control) ? \"{{\\\"granted\\\":true}}\" : \"{{\\\"granted\\\":false}}\"\n"
@@ -305,7 +305,7 @@ fn window_controls(window: &super::config::WindowConfiguration) -> String {
     arms
 }
 
-fn with_window_settings(host: &str, window: &super::config::WindowConfiguration) -> String {
+fn with_window_settings(host: &str, window: &dyckr::native_config::WindowConfiguration) -> String {
     host.replace("__WINDOW_WIDTH__", &window.width.to_string())
         .replace("__WINDOW_HEIGHT__", &window.height.to_string())
         .replace(
@@ -1144,7 +1144,7 @@ private struct __APP_TYPE__ {
 #[cfg(test)]
 mod tests {
     use super::{companion_call, info_plist, swift_source};
-    use crate::native::config::NativeApplication;
+    use crate::dyckr::native_config::NativeApplication;
 
     fn application() -> NativeApplication {
         NativeApplication {
@@ -1155,7 +1155,7 @@ mod tests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: crate::native::config::WindowConfiguration::default(),
+            window: crate::dyckr::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
             menus: dyckr::native_menu_config::NativeMenuConfig::default(),
             rust: dyckr::native_rust_project::NativeRustProject::default(),

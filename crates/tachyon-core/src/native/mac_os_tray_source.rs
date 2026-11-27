@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use dyckr::quoted_string_escape::quoted_string_escape;
 use dyckr::native_menu_entry::NativeMenuEntry;
 use dyckr::native_tray::NativeTray;

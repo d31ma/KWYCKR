@@ -1,4 +1,4 @@
-use super::config::NativeApplication;
+use dyckr::native_config::NativeApplication;
 use super::host::c_string_escape;
 use dyckr::native_route_index::NativeRouteIndex;
 
