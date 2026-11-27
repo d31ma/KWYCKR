@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::go_source::{self, GoField, GoMethod, GoTypeKind};
+use dyckr::go_source::{self, GoField, GoMethod, GoTypeKind};
 use std::fmt::Write as _;
 use std::path::Path;
 

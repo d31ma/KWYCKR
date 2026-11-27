@@ -19,7 +19,6 @@ mod file_picker_page_tests;
 mod fsharp_source;
 #[cfg(feature = "fuzzing")]
 pub mod fuzzing;
-mod go_source;
 mod groovy_home;
 mod handler;
 mod hot_update;

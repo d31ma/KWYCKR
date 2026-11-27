@@ -80,7 +80,7 @@ impl ManualHelpers {
 
     fn go_results(code: &str, extension: &str) -> Vec<std::ops::Range<usize>> {
         if extension == "go" {
-            crate::go_source::GoFunctionResults::read(code)
+            dyckr::go_source::GoFunctionResults::read(code)
         } else {
             Vec::new()
         }

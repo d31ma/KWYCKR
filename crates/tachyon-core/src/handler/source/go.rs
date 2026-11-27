@@ -8,7 +8,7 @@ use super::{
     write_model_files,
 };
 use dyckr::failure::{diagnostic, source_span};
-use crate::go_source::{GoFile, GoMethod};
+use dyckr::go_source::{GoFile, GoMethod};
 use crate::yon::go_container::GoRouteResult;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -217,7 +217,7 @@ impl GoHandler {
         portable: &str,
     ) -> Result<String, Failure> {
         let name = &method.name;
-        let parameters = crate::go_source::parameters(&code[method.parameters.clone()]);
+        let parameters = dyckr::go_source::parameters(&code[method.parameters.clone()]);
         let argument = match parameters.first() {
             None => "",
             Some(parameter) if parameter.type_source == Self::NATIVE_REQUEST => {
@@ -273,7 +273,7 @@ impl GoHandler {
             EntryClass::Middleware => "Middleware",
         };
         let mut methods = BTreeMap::new();
-        for method in crate::go_source::methods(code) {
+        for method in dyckr::go_source::methods(code) {
             if method.receiver_type == type_name {
                 methods.insert(method.name.clone(), method);
             }

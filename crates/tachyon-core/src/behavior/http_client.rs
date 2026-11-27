@@ -535,7 +535,7 @@ impl<'a> SourceText<'a> {
 
     fn owner<'c>(&self, method: usize, classes: &'c [ClientClass]) -> Option<&'c ClientClass> {
         if self.extension == "go" {
-            let receiver = crate::go_source::method_at(self.code, method)?.receiver_type;
+            let receiver = dyckr::go_source::method_at(self.code, method)?.receiver_type;
             return classes.iter().find(|class| class.name == receiver);
         }
         if self.extension == "rs" {

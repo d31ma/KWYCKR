@@ -3,7 +3,7 @@ use crate::companion::go::{GoResults, masked_code, parameter_types};
 use crate::events::{EventListener,EventStream, EventType, HeldStreams};
 use dyckr::event_module::EventModule;
 use dyckr::event_method::{EventMethod, EventParameter};
-use crate::go_source::{self, GoMethod};
+use dyckr::go_source::{self, GoMethod};
 use dyckr::sorted_json::SortedJson;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;

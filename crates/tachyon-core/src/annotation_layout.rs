@@ -134,7 +134,7 @@ pub(crate) fn reject_renamed_annotations(path: &Path, source: &str) -> Result<()
     let input = Input::new(path, source);
     let code = input.masked_code()?;
     if input.extension == "go" {
-        crate::go_source::validate_markers(path, source, &code)?;
+        dyckr::go_source::validate_markers(path, source, &code)?;
     }
     if input.extension == "rb" {
         crate::ruby_source::RubyMarkers::validate(path, source, &code)?;

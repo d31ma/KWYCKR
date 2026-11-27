@@ -164,7 +164,7 @@ fn declaration_prefix(prefix: &str, language: &str) -> bool {
 
 fn query_name(language: &str, name: &str) -> String {
     if language == "go" {
-        return crate::go_source::lower_first(name);
+        return dyckr::go_source::lower_first(name);
     }
     name.to_owned()
 }

@@ -293,7 +293,7 @@ fn lower_unit(
     };
     let lowered = lowered.map_err(|failure| {
         if extension == "go" {
-            return crate::go_source::GoFile::locate(&failure, assembled);
+            return dyckr::go_source::GoFile::locate(&failure, assembled);
         }
         failure
     })?;
@@ -397,8 +397,8 @@ fn unit_name(source: &str, portable: &str) -> Result<String, Failure> {
 
 fn go_unit_name(source: &str, portable: &str) -> Result<String, Failure> {
     let code = crate::companion::go::masked_code(source, portable)?;
-    for declared in crate::go_source::types(&code) {
-        if declared.kind == crate::go_source::GoTypeKind::Struct {
+    for declared in dyckr::go_source::types(&code) {
+        if declared.kind == dyckr::go_source::GoTypeKind::Struct {
             return Ok(declared.name);
         }
     }
@@ -470,7 +470,7 @@ fn run_lua(program: &str, portable: &str) -> Result<TestReport, Failure> {
 }
 
 fn go_unit_files(lowered: &str, name: &str, models: &ModelSources) -> Vec<(PathBuf, String)> {
-    let mut parts = crate::go_source::GoFile::split(lowered);
+    let mut parts = dyckr::go_source::GoFile::split(lowered);
     let entry = parts.remove(0);
     let mut files = vec![
         (PathBuf::from("go.mod"), crate::native::go_module_file()),
