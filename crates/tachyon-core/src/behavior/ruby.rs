@@ -1,4 +1,4 @@
-use super::Input;
+use dyckr::behavior_input::Input;
 use crate::Failure;
 use dyckr::ascii_name::AsciiName;
 use dyckr::event_method::{EventMethod, EventParameter};
