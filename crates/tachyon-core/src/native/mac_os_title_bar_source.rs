@@ -71,7 +71,7 @@ mod tests {
     }
 
     fn host(window: WindowConfiguration) -> String {
-        let index = crate::dyckr::native_route_index::NativeRouteIndex {
+        let index = dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
