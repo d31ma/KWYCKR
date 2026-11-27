@@ -259,7 +259,7 @@ impl<'a> Tokens<'a> {
                 _ => continue,
             };
             let (name, _) = self.marker_path(name_at);
-            if crate::behavior::is_parameter_marker(&name) {
+            if dyckr::parameter_markers::is_parameter_marker(&name) {
                 return true;
             }
         }
