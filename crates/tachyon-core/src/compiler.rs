@@ -681,7 +681,7 @@ pub(crate) fn resolve_output_path(root: &Path, path: &Path) -> Result<PathBuf, F
 }
 
 pub(crate) fn publish(stage: tempfile::TempDir, destination: &Path) -> io::Result<()> {
-    BuildStage::publish(stage, destination)
+    dyckr::publish::Publish::publish(stage, destination)
 }
 
 #[cfg(test)]

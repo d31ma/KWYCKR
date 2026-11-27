@@ -451,7 +451,7 @@ impl<'a> SiteBuild<'a> {
             &output_directory,
         )?;
         BuildStage::output_io(
-            BuildStage::publish(stage, &output_directory),
+            dyckr::publish::Publish::publish(stage, &output_directory),
             &output_directory,
         )?;
         self.finish_phase("output");
