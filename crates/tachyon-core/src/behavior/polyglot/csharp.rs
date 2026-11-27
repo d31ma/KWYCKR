@@ -243,7 +243,7 @@ fn invocation_body(
     if !method.asynchronous || !is_task_json(&method.return_type) {
         return Err("C# asynchronous behavior methods require async Task<BehaviorJSON>".to_owned());
     }
-    let arguments = json_arguments(method);
+    let arguments = dyckr::csharp::json_arguments(method);
     Ok(format!(
         "\n{prefix}return await this.behaviors.Invoke({}, {}, new BehaviorJSON[] {{ {arguments} }}, async () => {{ {body} }});\n",
         dyckr::csharp::quote(&type_declaration.name),
@@ -303,7 +303,7 @@ fn declared_exchange(
     if !method.asynchronous || !is_task_json(&method.return_type) {
         return Err("C# declared WebCall methods require async Task<BehaviorJSON>".to_owned());
     }
-    let arguments = json_arguments(method);
+    let arguments = dyckr::csharp::json_arguments(method);
     Ok(format!(
         "\n{prefix}return await this.behaviors.Invoke({}, {}, new BehaviorJSON[] {{ {arguments} }}, () => System.Threading.Tasks.Task.FromResult(BehaviorJSON.Parse(\"null\")));\n",
         dyckr::csharp::quote(&type_declaration.name),
@@ -383,20 +383,13 @@ fn query_body(method: &Method, query: &Value) -> Result<String, String> {
     if !method.asynchronous || !is_task_json(&method.return_type) {
         return Err("C# query methods require async Task<BehaviorJSON>".to_owned());
     }
-    let arguments = json_arguments(method);
+    let arguments = dyckr::csharp::json_arguments(method);
     Ok(format!(
         "\nreturn await this.behaviors.Query(BehaviorJSON.Parse({}), new BehaviorJSON[] {{ {arguments} }});\n",
         dyckr::csharp::quote(&SortedJson::text(query))
     ))
 }
 
-pub(super) fn json_arguments(method: &Method) -> String {
-    let mut arguments = Vec::new();
-    for parameter in &method.parameters {
-        arguments.push(format!("BehaviorJSON.From({})", parameter.name));
-    }
-    arguments.join(", ")
-}
 
 
 fn is_json(value: &str) -> bool {
