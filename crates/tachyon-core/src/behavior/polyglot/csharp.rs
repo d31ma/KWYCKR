@@ -228,7 +228,7 @@ fn invocation_body(
 }
 
 fn pageable_line(method: &Method, policy: &Value) -> Result<String, String> {
-    let parameter = parameter_at(method, policy, "Pageable")?;
+    let parameter = dyckr::csharp::parameter_at(method, policy, "Pageable")?;
     if !dyckr::csharp::is_json(&parameter.type_source) {
         return Err("C# Pageable parameters must have type BehaviorJSON".to_owned());
     }
@@ -244,7 +244,7 @@ fn validation_prefix(method: &Method) -> Result<String, String> {
     let Some(policy) = method.metadata.get("valid") else {
         return Ok(String::new());
     };
-    let parameter = parameter_at(method, policy, "Check")?;
+    let parameter = dyckr::csharp::parameter_at(method, policy, "Check")?;
     if !dyckr::csharp::is_json(&parameter.type_source) {
         return Err("C# Check parameters require BehaviorJSON".to_owned());
     }
@@ -256,20 +256,6 @@ fn validation_prefix(method: &Method) -> Result<String, String> {
     ))
 }
 
-fn parameter_at<'a>(
-    method: &'a Method,
-    policy: &Value,
-    annotation_name: &str,
-) -> Result<&'a Parameter, String> {
-    let Some(position) = policy["argument"].as_u64() else {
-        return Err(format!("Missing {annotation_name} argument"));
-    };
-    let out_of_range = format!("{annotation_name} argument is out of range");
-    let Ok(index) = usize::try_from(position) else {
-        return Err(out_of_range);
-    };
-    method.parameters.get(index).ok_or(out_of_range)
-}
 
 fn declared_exchange(
     type_declaration: &Type,
