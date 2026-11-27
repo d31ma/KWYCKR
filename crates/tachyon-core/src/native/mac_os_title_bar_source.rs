@@ -44,8 +44,8 @@ impl MacOsTitleBarSource {
 mod tests {
     use super::MacOsTitleBarSource;
     use crate::native::config::{NativeApplication, WindowConfiguration};
-    use crate::native::native_title_bar::NativeTitleBar;
-    use crate::native::native_title_bar_button_inset::NativeTitleBarButtonInset;
+    use dyckr::native_title_bar::NativeTitleBar;
+    use dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset;
 
     fn application(window: WindowConfiguration) -> NativeApplication {
         NativeApplication {

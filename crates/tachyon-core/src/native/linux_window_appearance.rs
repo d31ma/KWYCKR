@@ -83,7 +83,7 @@ impl LinuxWindowAppearance {
 mod tests {
     use super::LinuxWindowAppearance;
     use crate::native::config::WindowConfiguration;
-    use crate::native::native_display::NativeDisplay;
+    use dyckr::native_display::NativeDisplay;
     use dyckr::native_theme_color::NativeThemeColor;
 
     #[test]

@@ -1011,7 +1011,7 @@ mod tests {
         assert!(configured.window.grants("close"));
         assert_eq!(
             configured.window.title_bar,
-            super::dyckr::native_title_bar::NativeTitleBar::Standard
+            dyckr::native_title_bar::NativeTitleBar::Standard
         );
     }
 
@@ -1030,7 +1030,7 @@ mod tests {
         assert_eq!(
             configured.window.title_bar_button_inset,
             Some(
-                super::dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset {
+                dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset {
                     leading: 20,
                     top: 35,
                 }
@@ -1080,7 +1080,7 @@ mod tests {
         );
         assert_eq!(
             configured.window.orientation,
-            super::dyckr::native_orientation::NativeOrientation::Landscape
+            dyckr::native_orientation::NativeOrientation::Landscape
         );
     }
 

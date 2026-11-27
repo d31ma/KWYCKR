@@ -49,7 +49,7 @@ impl WindowsTitleBar {
 mod tests {
     use super::WindowsTitleBar;
     use crate::native::config::WindowConfiguration;
-    use crate::native::native_title_bar::NativeTitleBar;
+    use dyckr::native_title_bar::NativeTitleBar;
 
     fn integrated() -> WindowConfiguration {
         WindowConfiguration {

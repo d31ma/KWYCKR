@@ -61,7 +61,7 @@ mod tests {
     use super::WindowsWindowBackground;
     use crate::native::config::WindowConfiguration;
     use dyckr::native_theme_color::NativeThemeColor;
-    use crate::native::native_title_bar::NativeTitleBar;
+    use dyckr::native_title_bar::NativeTitleBar;
 
     fn colored(title_bar: NativeTitleBar) -> WindowConfiguration {
         WindowConfiguration {

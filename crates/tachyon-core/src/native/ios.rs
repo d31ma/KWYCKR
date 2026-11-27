@@ -1132,7 +1132,7 @@ mod tests {
         let alone = swift_source(&application(), "\"{}\"", &index());
         assert!(!alone.contains("NativeCapabilities.call ="));
         let mut integrated = application();
-        integrated.window.title_bar = crate::native::native_title_bar::NativeTitleBar::Integrated;
+        integrated.window.title_bar = dyckr::native_title_bar::NativeTitleBar::Integrated;
         let source = swift_source(&integrated, "tacNativeInvoke(payload)", &index());
         assert!(source.contains("globalThis.__tachyonTitleBar ??= new (class TacMobileTitleBar"));
         assert!(source.contains("case \"window.titleBarInsets\":"));
@@ -1184,7 +1184,7 @@ mod tests {
     #[test]
     fn the_plist_follows_the_manifest_orientation_and_background_color() {
         let mut turned = application();
-        turned.window.orientation = crate::native::native_orientation::NativeOrientation::Landscape;
+        turned.window.orientation = dyckr::native_orientation::NativeOrientation::Landscape;
         turned.window.background_color =
             Some(dyckr::native_theme_color::NativeThemeColor {
                 red: 1,

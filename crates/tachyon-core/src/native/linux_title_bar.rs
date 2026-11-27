@@ -35,8 +35,8 @@ impl LinuxTitleBar {
 mod tests {
     use super::LinuxTitleBar;
     use crate::native::config::WindowConfiguration;
-    use crate::native::native_title_bar::NativeTitleBar;
-    use crate::native::native_title_bar_button_inset::NativeTitleBarButtonInset;
+    use dyckr::native_title_bar::NativeTitleBar;
+    use dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset;
 
     #[test]
     fn a_standard_window_keeps_the_window_manager_title_bar_and_refuses_drag_regions() {

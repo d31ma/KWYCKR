@@ -1625,8 +1625,8 @@ mod tests {
     #[test]
     fn the_manifest_window_members_reach_the_activity_and_the_page() {
         let mut turned = application();
-        turned.window.orientation = crate::native::native_orientation::NativeOrientation::Landscape;
-        turned.window.title_bar = crate::native::native_title_bar::NativeTitleBar::Integrated;
+        turned.window.orientation = dyckr::native_orientation::NativeOrientation::Landscape;
+        turned.window.title_bar = dyckr::native_title_bar::NativeTitleBar::Integrated;
         let manifest = android_manifest(&turned, false);
         assert!(manifest.contains("android:theme=\"@style/TachyonTheme\""));
         assert!(manifest.contains("android:screenOrientation=\"userLandscape\""));
