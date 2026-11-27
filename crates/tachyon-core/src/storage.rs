@@ -95,7 +95,7 @@ impl ManagedStorage {
                 StoreCallLog::without_its_settings(yon.get("datasource").cloned()),
             );
             let (sql, fylo) = match &datasource {
-                Some(value) if value["driver"] == "fylo" => {
+                Some(value) if value["driver"] == "byckr" => {
                     (None, Some(FyloStore::connect(value).await?))
                 }
                 Some(value) => (Some(SqlStore::connect(value).await?), None),
