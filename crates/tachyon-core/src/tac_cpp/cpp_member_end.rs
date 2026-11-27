@@ -1,4 +1,4 @@
-use super::CppTokens;
+use dyckr::cpp_tokens::CppTokens;
 
 pub(crate) struct CppMemberEnd<'a> {
     tokens: &'a CppTokens,

@@ -1,4 +1,4 @@
-use super::CppTokens;
+use dyckr::cpp_tokens::CppTokens;
 use std::ops::Range;
 
 pub(crate) struct CppShape {
