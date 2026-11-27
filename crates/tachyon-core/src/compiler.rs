@@ -1,7 +1,6 @@
 mod api_baseline;
 mod artifact_provenance;
 mod build_options;
-mod build_profile;
 mod build_result;
 mod build_stage;
 mod build_state;
@@ -147,7 +146,7 @@ mod yon_reads;
 mod yon_reads_tests;
 
 pub use build_options::BuildOptions;
-pub use build_profile::BuildProfile;
+pub use dyckr::build_profile::BuildProfile;
 pub use build_result::BuildResult;
 pub(crate) use page_upgrade::PageUpgrade;
 pub use precompression::CompressionTotals;
