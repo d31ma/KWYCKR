@@ -7,60 +7,19 @@ use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 
 pub(super) fn lower(module: &Module) -> Result<String, String> {
-    let mut edits = Vec::new();
-    let mut registrations = Map::new();
-    let mut configurations = String::new();
-    let mut entities = String::new();
-    let mut policies = String::new();
-    for type_declaration in &module.types {
-        edits.extend(concrete_edit(module, type_declaration));
-        policies.push_str(&dyckr::csharp::policy_line(type_declaration));
-        if type_declaration.configuration {
-            configurations.push_str(&dyckr::csharp::configuration_line(type_declaration));
-        }
-        if let Some(entity) = &type_declaration.entity {
-            entities.push_str(&dyckr::csharp::entity_line(type_declaration, entity));
-        }
-        if let Some(fields) = &type_declaration.constructor {
-            edits.push(dyckr::csharp::constructor_edit(type_declaration, fields)?);
-        }
-        if let Some(unit) = polyglot_unit(type_declaration) {
-            edits.push(Edit {
-                range: type_declaration.body.start..type_declaration.body.start,
-                replacement: format!(
-                    "{}{}",
-                    dyckr::csharp::test_members(&unit, &module.environment, &super::super::ValueSource::csharp_calls(&unit.cases, &unit.inputs)),
-                    super::typed_test_construction::TypedTestConstruction::members(
-                        module,
-                        type_declaration,
-                        &unit,
-                        "cs",
-                    ),
-                ),
-            });
-        }
-        let methods = dyckr::csharp::lower_methods(module, type_declaration, &mut edits, &|t, m, p| super::csharp_model_exchange::CsharpModelExchange::body(t, m, p))?;
-        registrations.insert(
-            type_declaration.name.clone(),
-            serde_json::json!({"cache": type_declaration.cache, "methods": methods}),
-        );
-    }
-    let registry = SortedJson::text(&Value::Object(registrations));
-    let mut generated = runtime(
-        &module.module_id,
-        &module.environment,
-        &registry,
-        &configurations,
-        &entities,
-        &policies,
-    );
-    generated.push_str(dyckr::csharp::CsharpErrorBody::reader(module));
-    generated.push_str(super::super::testing::unit_helper(
-        &module.types,
-        super::super::TestAssert::CSHARP,
-    ));
-    render(module, edits, &generated)
+    dyckr::csharp::lower(
+        module,
+        &|module_id, environment, registry, configurations, entities, policies| runtime(module_id, environment, registry, configurations, entities, policies),
+        &|module, type_declaration, unit| format!(
+            "{}{}",
+            dyckr::csharp::test_members(unit, &module.environment, &super::super::ValueSource::csharp_calls(&unit.cases, &unit.inputs)),
+            super::typed_test_construction::TypedTestConstruction::members(module, type_declaration, unit, "cs"),
+        ),
+        &|module| super::super::testing::unit_helper(&module.types, super::super::TestAssert::CSHARP),
+        &|t, m, p| super::csharp_model_exchange::CsharpModelExchange::body(t, m, p),
+    )
 }
+
 
 
 pub(super) fn runtime(
