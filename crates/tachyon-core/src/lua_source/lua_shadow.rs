@@ -1,4 +1,5 @@
-use super::{LuaBody, ShadowLines, ShadowWriter};
+use super::{LuaBody, ShadowWriter};
+use dyckr::shadow_lines::ShadowLines;
 
 #[derive(Debug, Clone)]
 pub(crate) struct LuaShadow {

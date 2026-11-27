@@ -1,4 +1,5 @@
-use super::{LuaBody, LuaLine, LuaShadow, ShadowLines, WriterMode};
+use super::{LuaBody, LuaLine, LuaShadow, WriterMode};
+use dyckr::shadow_lines::ShadowLines;
 
 type Problems = Vec<(usize, &'static str)>;
 
