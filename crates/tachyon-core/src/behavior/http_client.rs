@@ -40,7 +40,7 @@ pub trait HttpClientSourceExt {
     const ROLE_SUFFIXES: [&'static str; 4] = ["Client", "Service", "Store", "Delegate"];
 
     fn is_name(name: &str) -> bool {
-        let name = Self::normalized(name);
+        let name = HttpClientSource::normalized(name);
         name == Self::CLASS
             || name == Self::STREAM
             || name == Self::SOCKET
@@ -59,7 +59,7 @@ pub trait HttpClientSourceExt {
     }
 
     fn classes_in(path: &Path, source: &str) -> Result<Vec<ClientClass>, Failure> {
-        let code = Self::code(path, source);
+        let code = HttpClientSource::code(path, source);
         let input = SourceText::of(path, source, &code);
         input.classes(&input.marker_lines())
     }
@@ -90,7 +90,7 @@ pub trait HttpClientSourceExt {
     }
 
     fn rewrite(path: &Path, source: &str) -> Result<Option<String>, Failure> {
-        let code = Self::code(path, source);
+        let code = HttpClientSource::code(path, source);
         let input = SourceText::of(path, source, &code);
         let lines = input.marker_lines();
         if !lines.iter().any(|line| Self::is_name(&line.name)) {
@@ -100,7 +100,7 @@ pub trait HttpClientSourceExt {
         let mut edits = Vec::new();
         let mut streaming = Vec::new();
         for line in &lines {
-            let normalized = Self::normalized(&line.name);
+            let normalized = HttpClientSource::normalized(&line.name);
             if normalized == Self::STREAM || normalized == Self::SOCKET {
                 streaming.push(input.stream(line, &classes)?);
                 edits.push((line.span.clone(), String::new()));
@@ -114,14 +114,14 @@ pub trait HttpClientSourceExt {
             ));
         }
         for line in &lines {
-            let Some((verb, written)) = Self::request(&Self::normalized(&line.name)) else {
+            let Some((verb, written)) = Self::request(&HttpClientSource::normalized(&line.name)) else {
                 continue;
             };
             let request = input.request(line, verb, written, &classes)?;
             edits.push((line.span.clone(), request.marker));
             edits.extend(request.blanks);
         }
-        Ok(Some(Self::apply(source, edits)))
+        Ok(Some(HttpClientSource::apply(source, edits)))
     }
 
     fn without_clients(path: &Path, source: &str) -> Result<Option<String>, Failure> {
@@ -132,46 +132,13 @@ pub trait HttpClientSourceExt {
                 (class.marker.start..end, String::new())
             })
             .collect();
-        Ok((!edits.is_empty()).then(|| Self::apply(source, edits)))
+        Ok((!edits.is_empty()).then(|| HttpClientSource::apply(source, edits)))
     }
 
-    fn extension(path: &Path) -> &str {
-        path.extension()
-            .and_then(|value| value.to_str())
-            .unwrap_or("")
-    }
 
-    fn code(path: &Path, source: &str) -> String {
-        let mask = dyckr::lexical::code_mask(Self::extension(path), source);
-        Self::masked(source, &mask.code)
-    }
 
-    fn apply(source: &str, mut edits: Vec<(Range<usize>, String)>) -> String {
-        edits.sort_by_key(|(range, _)| std::cmp::Reverse(range.start));
-        let mut output = source.to_owned();
-        for (range, replacement) in edits {
-            output.replace_range(range, &replacement);
-        }
-        output
-    }
 
-    fn masked(source: &str, visible: &[bool]) -> String {
-        let mut bytes = source.as_bytes().to_vec();
-        for (byte, shown) in bytes.iter_mut().zip(visible) {
-            if !shown && !matches!(*byte, b'\n' | b'\r') {
-                *byte = b' ';
-            }
-        }
-        String::from_utf8(bytes).unwrap_or_default()
-    }
 
-    fn normalized(name: &str) -> String {
-        name.rsplit("::")
-            .next()
-            .unwrap_or(name)
-            .replace('_', "")
-            .to_ascii_lowercase()
-    }
 
     fn request(name: &str) -> Option<(&'static str, &'static str)> {
         for (marker, verb, written) in Self::REQUESTS {
@@ -183,7 +150,7 @@ pub trait HttpClientSourceExt {
     }
 
     fn parameter(name: &str) -> Option<(&'static str, &'static str)> {
-        let name = Self::normalized(name);
+        let name = HttpClientSource::normalized(name);
         for (marker, key, written) in Self::PARAMETERS {
             if marker == name {
                 return Some((key, written));
