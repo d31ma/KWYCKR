@@ -30,21 +30,22 @@ pub(super) fn runtime(
     entities: &str,
     policies: &str,
 ) -> String {
-    concat!(
-        include_str!("csharp_runtime.cs"),
-        include_str!("csharp_browser_http/BehaviorBrowserHttp.cs"),
-        include_str!("csharp_browser_http/BehaviorBrowserHttpAdapter.cs"),
-        include_str!("csharp_browser_http/BehaviorHttpRevalidation.cs"),
-        include_str!("csharp_browser_http/BehaviorBrowserSocket.cs")
+    dyckr::csharp::runtime(
+        module_id,
+        environment,
+        registry,
+        configurations,
+        entities,
+        policies,
+        &[
+            include_str!("csharp_runtime.cs"),
+            include_str!("csharp_browser_http/BehaviorBrowserHttp.cs"),
+            include_str!("csharp_browser_http/BehaviorBrowserHttpAdapter.cs"),
+            include_str!("csharp_browser_http/BehaviorHttpRevalidation.cs"),
+            include_str!("csharp_browser_http/BehaviorBrowserSocket.cs"),
+        ],
     )
-    .replace("__TAC_BEHAVIOR_MODULE__", &dyckr::csharp::quote(module_id))
-    .replace("__TAC_BEHAVIOR_ENVIRONMENT__", &dyckr::csharp::quote(environment))
-    .replace("__TAC_BEHAVIOR_REGISTRY__", &dyckr::csharp::quote(registry))
-    .replace("__TAC_BEHAVIOR_CONFIGURATIONS__", configurations)
-    .replace("__TAC_BEHAVIOR_ENTITIES__", entities)
-    .replace("__TAC_BEHAVIOR_TYPES__", policies)
 }
-
 
 
 
