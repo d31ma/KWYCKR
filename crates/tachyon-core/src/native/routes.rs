@@ -64,8 +64,8 @@ impl NativeRouteIndex {
 pub(super) fn swift_routes(index: &NativeRouteIndex) -> String {
     let mut pairs = Vec::new();
     for entry in &index.routes {
-        let route = super::host::quoted_string_escape(&entry.route);
-        let document = super::host::quoted_string_escape(&entry.document);
+        let route = dyckr::quoted_string_escape::quoted_string_escape(&entry.route);
+        let document = dyckr::quoted_string_escape::quoted_string_escape(&entry.document);
         pairs.push(format!("\"{route}\": \"{document}\""));
     }
     format!("[{}]", pairs.join(", "))

@@ -1,4 +1,5 @@
-use super::host::{quoted_string_escape, xml_escape};
+use super::host::xml_escape;
+use dyckr::quoted_string_escape::quoted_string_escape;
 use serde::Deserialize;
 use std::collections::BTreeSet;
 

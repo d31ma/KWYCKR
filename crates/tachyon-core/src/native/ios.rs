@@ -359,7 +359,7 @@ pub(super) fn swift_source_serving(
             .join("\n"),
         );
     let menu_routes = super::mobile_menu_source::MobileMenuSource::swift_routes(&application.menus);
-    let grants = super::host::quoted_string_escape(
+    let grants = dyckr::quoted_string_escape::quoted_string_escape(
         &serde_json::to_string(&application.native_capabilities)
             .unwrap_or_else(|_| String::from("[]")),
     );

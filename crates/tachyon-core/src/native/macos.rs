@@ -1,9 +1,10 @@
 use super::config::NativeApplication;
 use super::host::{
-    GeneratedHost, native_io, native_tool_failure, quoted_string_escape, run_tool,
+    GeneratedHost, native_io, native_tool_failure, run_tool,
     stage_application, write, write_host_source, xml_escape,
 };
 use super::routes::NativeRouteIndex;
+use dyckr::quoted_string_escape::quoted_string_escape;
 use crate::Failure;
 use std::path::{Path, PathBuf};
 

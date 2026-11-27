@@ -183,7 +183,7 @@ exit(failures == 0 ? 0 : 1)
                 );
                 format!(
                     "(\"{}\", {})",
-                    super::host::quoted_string_escape(link),
+                    dyckr::quoted_string_escape::quoted_string_escape(link),
                     expected.map_or_else(|| String::from("nil"), |text| format!("\"{text}\""))
                 )
             })
@@ -208,7 +208,7 @@ exit(failures == 0 ? 0 : 1)
                 );
                 format!(
                     "    {{\"{}\", {}}}",
-                    super::host::quoted_string_escape(link),
+                    dyckr::quoted_string_escape::quoted_string_escape(link),
                     expected.map_or_else(|| String::from("null"), |text| format!("\"{text}\""))
                 )
             })

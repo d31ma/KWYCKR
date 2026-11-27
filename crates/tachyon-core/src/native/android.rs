@@ -8,8 +8,9 @@ use super::android_window_settings::AndroidWindowSettings;
 use super::compiler::NativeBuildOptions;
 use super::config::NativeApplication;
 use super::file_picker_sources::FilePickerSources;
+use dyckr::quoted_string_escape::quoted_string_escape;
 use super::host::{
-    GeneratedHost, native_io, quoted_string_escape, stage_application, write, write_host_source,
+    GeneratedHost, native_io, stage_application, write, write_host_source,
     xml_escape,
 };
 use super::routes::NativeRouteIndex;

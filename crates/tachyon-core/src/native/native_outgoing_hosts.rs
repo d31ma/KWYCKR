@@ -1,5 +1,5 @@
 use dyckr::config_failure::config_failure;
-use super::host::quoted_string_escape;
+use dyckr::quoted_string_escape::quoted_string_escape;
 use crate::Failure;
 use serde_json::Value;
 

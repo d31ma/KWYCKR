@@ -1,3 +1,4 @@
+use dyckr::quoted_string_escape::quoted_string_escape;
 use super::routes::NativeRouteIndex;
 use crate::Failure;
 use dyckr::external_command::{ToolOutput, run as supervise_tool};
@@ -371,15 +372,6 @@ pub(super) fn xml_escape(value: &str) -> String {
         .replace('\'', "&apos;")
 }
 
-pub(super) fn quoted_string_escape(value: &str) -> String {
-    value
-        .replace('\\', "\\\\")
-        .replace('"', "\\\"")
-        .replace('\n', "\\n")
-        .replace('\r', "\\r")
-        .replace('\u{2028}', "\\u{2028}")
-        .replace('\u{2029}', "\\u{2029}")
-}
 
 pub(super) fn c_string_escape(value: &str) -> String {
     let mut escaped = String::with_capacity(value.len());
