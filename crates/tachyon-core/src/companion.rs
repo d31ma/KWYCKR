@@ -24,12 +24,11 @@ pub(crate) use csharp_task_members::CsharpTaskMembers;
 pub(crate) use csharp_task_result::CsharpTaskResult;
 pub(crate) use fsharp_task_members::FsharpTaskMembers;
 use parameter_text::ParameterText;
-mod kotlin_header;
 mod kotlin_member;
 mod kotlin_members;
 #[cfg(test)]
 mod kotlin_members_tests;
-pub(crate) use kotlin_header::KotlinHeader;
+pub(crate) use dyckr::kotlin_header::KotlinHeader;
 pub(crate) use kotlin_member::KotlinMember;
 pub(crate) use kotlin_members::KotlinMembers;
 pub(crate) mod go;
