@@ -418,11 +418,11 @@ fn test_members(unit: &Unit, environment: &str) -> String {
         )
     };
     let calls = super::super::ValueSource::csharp_calls(&unit.cases, &unit.inputs);
-    let names = case_names(&calls);
+    let names = dyckr::csharp::case_names(&calls);
     let dispatch = joined(&calls, |(name, call)| {
         format!("case {}: RunCaseBody(() => {call}); return;", dyckr::csharp::quote(name))
     });
-    let context = test_context(unit);
+    let context = dyckr::csharp::test_context(unit);
     let cleared_fakes = joined(&unit.mocks, |name| format!("this.{name} = default;\n"));
     format!(
         "\npublic BehaviorContext behaviors;\n\
@@ -451,50 +451,9 @@ fn test_members(unit: &Unit, environment: &str) -> String {
     )
 }
 
-pub(super) fn test_context(unit: &Unit) -> String {
-    format!(
-        "Behaviors.create(typeof({}), {}, new BehaviorSignal(), 10000, new string[] {{{}}}, \
-         new System.Collections.Generic.Dictionary<string, string> {{ {} }})",
-        unit.configuration,
-        dyckr::csharp::quote(&unit.partition),
-        profile_list(unit),
-        property_entries(unit),
-    )
-}
 
-fn case_names(calls: &[(String, String)]) -> String {
-    let mut names = Vec::new();
-    for (name, _) in calls {
-        names.push(dyckr::csharp::quote(name));
-    }
-    names.join(", ")
-}
 
-fn profile_list(unit: &Unit) -> String {
-    let Some(values) = unit.profiles.as_array() else {
-        return String::new();
-    };
-    let mut profiles = Vec::new();
-    for value in values {
-        if let Some(profile) = value.as_str() {
-            profiles.push(dyckr::csharp::quote(profile));
-        }
-    }
-    profiles.join(", ")
-}
 
-fn property_entries(unit: &Unit) -> String {
-    let Some(entries) = unit.properties.as_object() else {
-        return String::new();
-    };
-    joined(SortedJson::entries(entries), |(key, value)| {
-        let name = key.replace('.', "_").to_uppercase();
-        let text = value
-            .as_str()
-            .map_or_else(|| SortedJson::text(value), str::to_owned);
-        format!("[{}] = {}, ", dyckr::csharp::quote(&name), dyckr::csharp::quote(&text))
-    })
-}
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]

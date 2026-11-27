@@ -28,7 +28,7 @@ pub(crate) trait DetachedCsharpExt where Self: Sized {
             .types
             .iter()
             .find_map(polyglot_unit)
-            .map(|unit| csharp::test_context(&unit))
+            .map(|unit| dyckr::csharp::test_context(&unit))
             .unwrap_or_default()
     }
 
