@@ -12,7 +12,7 @@ pub(super) fn lower(module: &Module) -> Result<String, String> {
     let mut policies = String::new();
     for type_declaration in &module.types {
         edits.extend(concrete_edit(module, type_declaration));
-        policies.push_str(&policy_line(type_declaration));
+        policies.push_str(&dyckr::csharp::policy_line(type_declaration));
         if type_declaration.configuration {
             configurations.push_str(&dyckr::csharp::configuration_line(type_declaration));
         }
@@ -98,14 +98,6 @@ pub(super) fn runtime(
     .replace("__TAC_BEHAVIOR_TYPES__", policies)
 }
 
-fn policy_line(type_declaration: &Type) -> String {
-    let policies = SortedJson::text(&Value::Object(type_declaration.policies.clone()));
-    format!(
-        "if (type == typeof({})) return BehaviorJSON.Parse({});\n",
-        type_declaration.name,
-        dyckr::csharp::quote(&policies)
-    )
-}
 
 
 
