@@ -22,7 +22,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::LinuxMediaPackages;
-    use crate::native::browser_api_permissions::BrowserApiPermissions;
+    use dyckr::browser_api_permissions::BrowserApiPermissions;
 
     fn permissions(granted: &[&str]) -> BrowserApiPermissions {
         let granted: Vec<String> = granted.iter().map(|api| String::from(*api)).collect();

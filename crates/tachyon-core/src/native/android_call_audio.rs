@@ -82,7 +82,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::AndroidCallAudio;
-    use crate::native::browser_api_permissions::BrowserApiPermissions;
+    use dyckr::browser_api_permissions::BrowserApiPermissions;
     use dyckr::media_member::MediaMember;
 
     fn media(json: &str) -> MediaMember {

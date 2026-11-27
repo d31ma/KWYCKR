@@ -32,7 +32,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::AppleBrowserApis;
-    use crate::native::browser_api_permissions::BrowserApiPermissions;
+    use dyckr::browser_api_permissions::BrowserApiPermissions;
     use crate::native::config::NativeApplication;
     use crate::native::routes::NativeRouteIndex;
 

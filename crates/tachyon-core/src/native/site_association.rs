@@ -126,7 +126,7 @@ mod tests {
     use crate::native::android_signing_certificate::AndroidSigningCertificate;
     use crate::native::apple_team::AppleTeam;
     use crate::native::config::NativeApplication;
-    use crate::native::native_links::NativeLinks;
+    use dyckr::native_links::NativeLinks;
     use crate::native::windows_package_family::WindowsPackageFamily;
 
     fn application(hosts: &[&str]) -> NativeApplication {

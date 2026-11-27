@@ -926,11 +926,11 @@ mod tests {
             menus: crate::native::native_menu_config::NativeMenuConfig::default(),
             rust: crate::native::native_rust_project::NativeRustProject::default(),
             outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
+            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
             minimum_system: crate::native::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: crate::native::native_links::NativeLinks::default(),
+            links: dyckr::native_links::NativeLinks::default(),
             media: dyckr::media_member::MediaMember::default(),
         }
     }
@@ -1082,7 +1082,7 @@ mod tests {
         );
         let mut located = application();
         located.permissions =
-            crate::native::browser_api_permissions::BrowserApiPermissions::declared(
+            dyckr::browser_api_permissions::BrowserApiPermissions::declared(
                 &[String::from("geolocation"), String::from("notifications")],
                 &std::collections::BTreeMap::from([
                     (
@@ -1107,7 +1107,7 @@ mod tests {
         );
         assert!(!plain.contains("NSLocalNetworkUsageDescription"), "{plain}");
         let mut peers = application();
-        peers.permissions = crate::native::browser_api_permissions::BrowserApiPermissions::declared(
+        peers.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
             &[String::from("peers")],
             &std::collections::BTreeMap::from([(
                 String::from("peers"),

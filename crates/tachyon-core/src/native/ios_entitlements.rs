@@ -117,7 +117,7 @@ mod tests {
     use super::IosEntitlements;
     use crate::native::apple_team::AppleTeam;
     use crate::native::config::NativeApplication;
-    use crate::native::native_links::NativeLinks;
+    use dyckr::native_links::NativeLinks;
 
     fn application(hosts: &[&str]) -> NativeApplication {
         let root = tempfile::tempdir().expect("project");
