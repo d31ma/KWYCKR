@@ -93,7 +93,7 @@ impl DetachedCsharp {
     }
 
     fn policy_line(type_declaration: &Type) -> String {
-        Self::named_line(
+        dyckr::detached_csharp::named_line(
             "type",
             &type_declaration.name,
             &Value::Object(type_declaration.policies.clone()),
@@ -107,7 +107,7 @@ impl DetachedCsharp {
     fn entity_line(type_declaration: &Type) -> Option<String> {
         let entity = type_declaration.entity.as_ref()?;
         let mapping = csharp::entity_mapping(type_declaration, entity);
-        Some(Self::named_line("entity", &type_declaration.name, &mapping))
+        Some(dyckr::detached_csharp::named_line("entity", &type_declaration.name, &mapping))
     }
 
     fn registry(module: &Module) -> String {
@@ -117,40 +117,16 @@ impl DetachedCsharp {
             .map(|type_declaration| {
                 (
                     type_declaration.name.clone(),
-                    serde_json::json!({"cache": type_declaration.cache, "methods": Self::registered(type_declaration)}),
+                    serde_json::json!({"cache": type_declaration.cache, "methods": dyckr::detached_csharp::registered(type_declaration)}),
                 )
             })
             .collect();
         SortedJson::text(&Value::Object(registrations))
     }
 
-    fn named_line(parameter: &str, name: &str, value: &Value) -> String {
-        format!(
-            "if ({parameter}.Name == {}) return BehaviorJSON.Parse({});\n",
-            Self::quote(name),
-            Self::quote(&SortedJson::text(value))
-        )
-    }
 
-    fn quote(value: &str) -> String {
-        Value::String(value.to_owned()).to_string()
-    }
 
-    fn registered(type_declaration: &Type) -> Map<String, Value> {
-        type_declaration
-            .methods
-            .iter()
-            .filter(|method| Self::invoked(method))
-            .map(|method| (method.name.clone(), Value::Object(method.metadata.clone())))
-            .collect()
-    }
 
-    fn invoked(method: &Method) -> bool {
-        let written = dyckr::detached_csharp_consts::WRITTEN_BODIES
-            .iter()
-            .any(|key| method.metadata.contains_key(*key));
-        [method.metadata.is_empty(), written] == [false, false]
-    }
 
     fn setups(module: &Module) -> String {
         let lines: String = module
