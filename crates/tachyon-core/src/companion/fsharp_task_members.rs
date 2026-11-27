@@ -11,7 +11,7 @@ impl FsharpTaskMembers {
     const NAMESPACE: &'static str = "System.Threading.Tasks.";
 
     pub(crate) fn entry(line: &str) -> Option<(String, String)> {
-        let member = CsharpTaskMembers::member(line).or_else(|| Self::value_task(line))?;
+        let member = dyckr::csharp_task_members::CsharpTaskMembers::member(line).or_else(|| Self::value_task(line))?;
         let kind = member.declared_type.as_deref().unwrap_or_default();
         let kind = kind.strip_prefix(Self::NAMESPACE).unwrap_or(kind);
         (!Self::EXISTING.contains(&kind))
@@ -19,7 +19,7 @@ impl FsharpTaskMembers {
     }
 
     pub(crate) fn name(line: &str) -> Option<String> {
-        let member = CsharpTaskMembers::member(line).or_else(|| Self::value_task(line))?;
+        let member = dyckr::csharp_task_members::CsharpTaskMembers::member(line).or_else(|| Self::value_task(line))?;
         Some(member.name)
     }
 
