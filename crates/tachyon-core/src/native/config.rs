@@ -25,7 +25,7 @@ pub(super) struct NativeApplication {
     pub(super) rust: super::native_rust_project::NativeRustProject,
     pub(super) outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts,
     pub(super) permissions: dyckr::browser_api_permissions::BrowserApiPermissions,
-    pub(super) minimum_system: super::minimum_system::MinimumSystem,
+    pub(super) minimum_system: dyckr::minimum_system::MinimumSystem,
     pub(super) description: String,
     pub(super) links: dyckr::native_links::NativeLinks,
     pub(super) media: dyckr::media_member::MediaMember,
@@ -631,7 +631,7 @@ struct ManifestApplication {
     #[serde(default)]
     permissions: BTreeMap<String, String>,
     #[serde(default, rename = "minimumSystem")]
-    minimum_system: super::minimum_system::MinimumSystem,
+    minimum_system: dyckr::minimum_system::MinimumSystem,
     #[serde(default)]
     links: dyckr::native_links::NativeLinks,
 }
@@ -772,7 +772,7 @@ impl NativeApplication {
             outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
             permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
             media: dyckr::media_member::MediaMember::default(),
-            minimum_system: super::minimum_system::MinimumSystem::default(),
+            minimum_system: dyckr::minimum_system::MinimumSystem::default(),
             description: String::new(),
             links: dyckr::native_links::NativeLinks::default(),
         }

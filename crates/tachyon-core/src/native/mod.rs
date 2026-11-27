@@ -155,7 +155,6 @@ mod macos_menu_tests;
 mod managed_capability_tests;
 mod managed_native_capabilities;
 mod manifest_setting;
-mod minimum_system;
 #[cfg(test)]
 mod mobile_menu_host_tests;
 mod mobile_menu_source;

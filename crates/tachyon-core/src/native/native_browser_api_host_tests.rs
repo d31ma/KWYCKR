@@ -37,7 +37,7 @@ impl BrowserApiHostTests {
                 &granted,
                 &std::collections::BTreeMap::new(),
             ),
-            minimum_system: super::minimum_system::MinimumSystem::default(),
+            minimum_system: dyckr::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
             links: dyckr::native_links::NativeLinks::default(),

@@ -1,5 +1,5 @@
 use super::config::NativeApplication;
-use super::minimum_system::MinimumSystem;
+use dyckr::minimum_system::MinimumSystem;
 use dyckr::target_floor::TargetFloor;
 use crate::Failure;
 use crate::tac_web::WebLanguage;
