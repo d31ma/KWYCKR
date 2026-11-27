@@ -6,10 +6,7 @@ pub(crate) struct ModelSchema;
 
 impl ModelSchema {
     const NAMES: [&'static str; 9] = dyckr::schema_marker_names::NAMES;
-    const CLIENT_LANGUAGES: [&'static str; 13] = [
-        "java", "js", "ts", "py", "cs", "fs", "rs", "swift", "kt", "go", "dart", "rb", "lua",
-    ];
-    const CLIENT_MODELS: &'static str = "client/models";
+
 
     pub(crate) fn plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         crate::lua_source::LuaView::of(path, source).map_or_else(
@@ -28,11 +25,11 @@ impl ModelSchema {
     pub(crate) fn require_realm(path: &Path, source: &str, schema: bool) -> Result<(), Failure> {
         let unsupported = ![
             schema,
-            path.starts_with(Self::CLIENT_MODELS),
+            path.starts_with(dyckr::model_schema::CLIENT_MODELS),
             !path
                 .extension()
                 .and_then(|extension| extension.to_str())
-                .is_some_and(|extension| Self::CLIENT_LANGUAGES.contains(&extension)),
+                .is_some_and(|extension| dyckr::model_schema::CLIENT_LANGUAGES.contains(&extension)),
         ]
         .contains(&false);
         unsupported
