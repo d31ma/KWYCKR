@@ -555,7 +555,7 @@ pub(crate) struct TacMember {
     #[serde(default)]
     pub(super) outgoing: Option<serde_json::Value>,
     #[serde(default)]
-    pub(super) yon: Option<super::yon_member::YonMember>,
+    pub(super) yon: Option<dyckr::yon_member::YonMember>,
     #[serde(default)]
     pub(super) storage: Option<dyckr::storage_member::StorageMember>,
     pub(super) mount: Option<String>,

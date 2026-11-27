@@ -50,7 +50,7 @@ impl NativeOutgoingHosts {
         Self { yon_origin, ..self }
     }
 
-    pub(super) fn with_yon(self, yon: &super::yon_member::YonMember) -> Self {
+    pub(super) fn with_yon(self, yon: &dyckr::yon_member::YonMember) -> Self {
         Self {
             yon_origin: yon.origin(),
             named_origins: yon.origins().into_values().collect(),
@@ -61,7 +61,7 @@ impl NativeOutgoingHosts {
     pub(super) fn local_named_origin(&self) -> Option<&str> {
         self.named_origins
             .iter()
-            .find(|origin| super::yon_member::YonMember::is_local_origin(origin))
+            .find(|origin| dyckr::yon_member::YonMember::is_local_origin(origin))
             .map(String::as_str)
     }
 

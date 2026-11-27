@@ -383,7 +383,6 @@ mod windows_window_background_tests;
 mod windows_window_frame;
 #[cfg(test)]
 mod windows_window_frame_tests;
-mod yon_member;
 mod yon_reach;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -425,7 +424,7 @@ pub(crate) use swift_web_services::SwiftWebServices;
 pub use target_support::TargetSupport;
 pub(crate) use windows::web_dotnet;
 pub use windows_architecture::WindowsArchitecture;
-pub(crate) use yon_member::YonMember;
+pub(crate) use dyckr::yon_member::YonMember;
 
 #[cfg(feature = "fuzzing")]
 pub(crate) fn plan_for_fuzzing(

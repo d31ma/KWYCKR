@@ -50,7 +50,7 @@ impl PeersMember {
 
     fn validate(&self, outgoing: Option<&serde_json::Value>) -> Result<(), Failure> {
         Self::check_count(self.ice_servers.len())?;
-        let hosts = super::yon_member::YonMember::declared_hosts(outgoing);
+        let hosts = dyckr::yon_member::YonMember::declared_hosts(outgoing);
         self.ice_servers
             .iter()
             .try_for_each(|url| Self::check_server(url, &hosts))?;
