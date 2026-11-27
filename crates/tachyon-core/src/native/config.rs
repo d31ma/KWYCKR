@@ -613,7 +613,7 @@ struct ManifestApplication {
     #[serde(default)]
     tray: Option<dyckr::native_tray::NativeTray>,
     #[serde(default)]
-    rust: super::rust_companion_crate::RustCompanionCrate,
+    rust: dyckr::rust_companion_crate::RustCompanionCrate,
     #[serde(default)]
     permissions: BTreeMap<String, String>,
     #[serde(default, rename = "minimumSystem")]

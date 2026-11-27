@@ -1,4 +1,4 @@
-use super::rust_companion_crate::RustCompanionCrate;
+use dyckr::rust_companion_crate::RustCompanionCrate;
 use super::rust_crate_build::RustCrateBuild;
 use std::path::{Path, PathBuf};
 

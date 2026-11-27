@@ -287,7 +287,6 @@ mod registry;
 mod release_packaging;
 mod routes;
 mod rust;
-mod rust_companion_crate;
 mod rust_companion_output;
 mod rust_crate_build;
 #[cfg(test)]

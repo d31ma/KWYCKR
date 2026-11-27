@@ -1,6 +1,6 @@
 use super::host::{native_io, native_tool_failure, write};
 use super::rust::{Linkage, RustCompanionOutput};
-use super::rust_companion_crate::RustCompanionCrate;
+use dyckr::rust_companion_crate::RustCompanionCrate;
 use super::rust_native_libraries::RustNativeLibraries;
 use crate::Failure;
 use std::path::{Path, PathBuf};
