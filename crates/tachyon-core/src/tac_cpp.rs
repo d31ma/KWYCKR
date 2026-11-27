@@ -1,4 +1,3 @@
-mod cpp_attributes;
 mod cpp_behaviors;
 mod cpp_checks;
 mod cpp_client_unit;
@@ -49,7 +48,7 @@ mod tests;
 mod unit_tests;
 
 pub(crate) use dyckr::cpp_attribute::CppAttribute;
-use cpp_attributes::CppAttributes;
+use dyckr::cpp_attributes::CppAttributes;
 pub(crate) use cpp_behaviors::CppBehaviors;
 use cpp_checks::CppChecks;
 pub(crate) use dyckr::cpp_class::CppClass;
