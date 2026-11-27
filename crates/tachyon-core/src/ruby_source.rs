@@ -1,6 +1,6 @@
 use crate::Failure;
 use dyckr::ascii_name::AsciiName;
-use crate::go_source::GoMarkerName;
+use dyckr::go_marker_name::GoMarkerName;
 use dyckr::lexical_mask::LexicalMask;
 pub(crate) use needed_field::NeededField;
 pub(crate) use ruby_needs::RubyNeeds;
@@ -317,7 +317,7 @@ impl<'a> RubyLexer<'a> {
         let first_on_line = self.source[self.line_start(at)..at].trim().is_empty();
         if first_on_line && self.bytes.get(at + 1) == Some(&b'[') {
             let text = &self.source[at + 2..end];
-            if crate::go_source::GoMarkerName::is_marker(text) {
+            if dyckr::go_marker_name::GoMarkerName::is_marker(text) {
                 return at + 1;
             }
         }
@@ -336,7 +336,7 @@ impl<'a> RubyLexer<'a> {
             return;
         }
         let closes_line = rest.trim_end().ends_with(']');
-        if closes_line && crate::go_source::GoMarkerName::is_marker(rest) {
+        if closes_line && dyckr::go_marker_name::GoMarkerName::is_marker(rest) {
             self.marker_problem = self.marker_problem.or(Some((at, Self::SPACED_MARKER)));
         }
     }

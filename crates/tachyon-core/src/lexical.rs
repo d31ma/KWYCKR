@@ -97,7 +97,7 @@ impl GoMarkerLine {
         let marker = rest.trim_start_matches([' ', '\t']);
         let spacing = &rest[..rest.len() - marker.len()];
         let marker = marker.strip_prefix('@')?;
-        if !crate::go_source::GoMarkerName::is_marker(marker) {
+        if !dyckr::go_marker_name::GoMarkerName::is_marker(marker) {
             return None;
         }
         let at_sign = at + 2 + spacing.len();
@@ -112,7 +112,7 @@ impl GoMarkerLine {
                 problem: Some((at_sign, Self::SPACING)),
             });
         }
-        let name_end = at_sign + 1 + crate::go_source::GoMarkerName::read(marker).len();
+        let name_end = at_sign + 1 + dyckr::go_marker_name::GoMarkerName::read(marker).len();
         let mut line = Self {
             exposed: true,
             exposed_end: name_end,
