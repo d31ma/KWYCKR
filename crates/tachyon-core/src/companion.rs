@@ -31,7 +31,6 @@ mod kotlin_members_tests;
 pub(crate) use dyckr::kotlin_header::KotlinHeader;
 pub(crate) use kotlin_member::KotlinMember;
 pub(crate) use kotlin_members::KotlinMembers;
-pub(crate) mod go;
 mod rust_collaborators;
 mod rust_construction;
 mod rust_model_type;
