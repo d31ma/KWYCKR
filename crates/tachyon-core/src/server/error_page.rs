@@ -1,5 +1,4 @@
 use super::{DiagnosticEntry, HostGuard, HotUpdateHub, ProducerTasks, ServerResponse};
-use crate::compiler::PageHead;
 use axum::Router;
 use axum::body::Body;
 use axum::extract::State;
