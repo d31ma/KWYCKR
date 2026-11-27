@@ -48,23 +48,7 @@ use dyckr::owner_name::owner_name;
 
 
 
-fn authored_table(source_path: &str) -> Failure {
-    Failure::one(diagnostic(
-        1405,
-        "Native companions require an owned class or struct, not an authored member table.",
-        None,
-        source_span(source_path, 0, source_path.len()),
-    ))
-}
 
-fn missing_constructor(source_path: &str, name: &str) -> Failure {
-    Failure::one(diagnostic(
-        1406,
-        format!("Companion struct '{name}' needs a constructor."),
-        Some("Add fn new() -> Self or implement Default.".into()),
-        source_span(source_path, 0, source_path.len()),
-    ))
-}
 
 
 pub(crate) fn owner_table(
@@ -478,7 +462,7 @@ use dyckr::modifiers::Modifiers;
 
 use dyckr::declares_table::declares_table;
 use dyckr::companion_syntax::*;
-use dyckr::companion_failures::{exposes_nothing, missing_type, unnamed_service};
+use dyckr::companion_failures::{authored_table, exposes_nothing, missing_constructor, missing_type, unnamed_service};
 pub(crate) use dyckr::companion_names::camel_case;
 
 use dyckr::declared_service::declared_service;
