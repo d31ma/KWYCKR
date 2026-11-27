@@ -1,6 +1,6 @@
 use super::browser_api_permissions::BrowserApiPermissions;
 use dyckr::quoted_string_escape::quoted_string_escape;
-use super::media_member::MediaMember;
+use dyckr::media_member::MediaMember;
 
 pub(super) struct AndroidCallAudio;
 

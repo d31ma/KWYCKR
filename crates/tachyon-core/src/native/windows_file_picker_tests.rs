@@ -28,7 +28,7 @@ impl WindowsFilePickerTests {
             description: String::new(),
             tray: None,
             links: super::native_links::NativeLinks::default(),
-            media: super::media_member::MediaMember::default(),
+            media: dyckr::media_member::MediaMember::default(),
         };
         let index = super::routes::NativeRouteIndex {
             contract_version: 2,

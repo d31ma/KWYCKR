@@ -2,7 +2,7 @@
 
 use super::config::WindowConfiguration;
 use super::native_display::NativeDisplay;
-use super::native_theme_color::NativeThemeColor;
+use dyckr::native_theme_color::NativeThemeColor;
 use std::path::{Path, PathBuf};
 
 struct WindowAppearanceHostTests;

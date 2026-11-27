@@ -1,6 +1,6 @@
 use super::config::WindowConfiguration;
 use super::host::write;
-use super::native_theme_color::NativeThemeColor;
+use dyckr::native_theme_color::NativeThemeColor;
 use crate::Failure;
 use std::path::Path;
 

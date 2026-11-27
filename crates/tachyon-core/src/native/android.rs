@@ -609,7 +609,7 @@ pub(super) fn host_source() -> &'static str {
             AndroidHostGenerator::JAVA_HOST,
             super::android_browser_apis::AndroidBrowserApis::template(),
             super::android_call_audio::AndroidCallAudio::java(
-                &super::media_member::MediaMember::default()
+                &dyckr::media_member::MediaMember::default()
             )
         )
     })

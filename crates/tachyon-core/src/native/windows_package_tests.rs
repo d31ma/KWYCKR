@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::config::NativeApplication;
-use super::native_theme_color::NativeThemeColor;
+use dyckr::native_theme_color::NativeThemeColor;
 use super::windows_architecture::WindowsArchitecture;
 use super::windows_package_manifest::WindowsPackageManifest;
 use super::windows_package_tiles::WindowsPackageTiles;

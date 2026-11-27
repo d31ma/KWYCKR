@@ -27,7 +27,7 @@ pub(super) struct NativeApplication {
     pub(super) minimum_system: super::minimum_system::MinimumSystem,
     pub(super) description: String,
     pub(super) links: super::native_links::NativeLinks,
-    pub(super) media: super::media_member::MediaMember,
+    pub(super) media: dyckr::media_member::MediaMember,
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq)]
@@ -49,11 +49,11 @@ pub(super) struct WindowConfiguration {
     pub(super) title_bar_button_inset:
         Option<super::native_title_bar_button_inset::NativeTitleBarButtonInset>,
     #[serde(skip)]
-    pub(super) theme_color: Option<super::native_theme_color::NativeThemeColor>,
+    pub(super) theme_color: Option<dyckr::native_theme_color::NativeThemeColor>,
     #[serde(skip)]
     pub(super) display: super::native_display::NativeDisplay,
     #[serde(skip)]
-    pub(super) background_color: Option<super::native_theme_color::NativeThemeColor>,
+    pub(super) background_color: Option<dyckr::native_theme_color::NativeThemeColor>,
     #[serde(skip)]
     pub(super) orientation: super::native_orientation::NativeOrientation,
 }
@@ -564,7 +564,7 @@ pub(crate) struct TacMember {
     #[serde(default)]
     pub(super) peers: Option<dyckr::peers_member::PeersMember>,
     #[serde(default)]
-    pub(super) media: Option<super::media_member::MediaMember>,
+    pub(super) media: Option<dyckr::media_member::MediaMember>,
     #[serde(default)]
     pub(super) include: Vec<String>,
     pub(super) layout: Option<String>,
@@ -691,11 +691,11 @@ impl NativeApplication {
         if let Some(application) = manifest.application() {
             self.apply_manifest_application(application);
         }
-        self.window.theme_color = super::native_theme_color::NativeThemeColor::from_manifest(
+        self.window.theme_color = dyckr::native_theme_color::NativeThemeColor::from_manifest(
             manifest.theme_color.as_ref(),
         );
         self.window.display = manifest.display.unwrap_or_default();
-        self.window.background_color = super::native_theme_color::NativeThemeColor::from_manifest(
+        self.window.background_color = dyckr::native_theme_color::NativeThemeColor::from_manifest(
             manifest.background_color.as_ref(),
         );
         self.window.orientation = manifest.orientation.unwrap_or_default();
@@ -770,7 +770,7 @@ impl NativeApplication {
             rust: super::native_rust_project::NativeRustProject::default(),
             outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
             permissions: super::browser_api_permissions::BrowserApiPermissions::default(),
-            media: super::media_member::MediaMember::default(),
+            media: dyckr::media_member::MediaMember::default(),
             minimum_system: super::minimum_system::MinimumSystem::default(),
             description: String::new(),
             links: super::native_links::NativeLinks::default(),
@@ -1052,7 +1052,7 @@ mod tests {
         let configured = NativeApplication::discover(root.path()).expect("configured");
         assert_eq!(
             configured.window.theme_color,
-            Some(super::super::native_theme_color::NativeThemeColor {
+            Some(super::dyckr::native_theme_color::NativeThemeColor {
                 red: 0x0f,
                 green: 0x6c,
                 blue: 0xbd,
@@ -1072,7 +1072,7 @@ mod tests {
         let configured = NativeApplication::discover(root.path()).expect("configured");
         assert_eq!(
             configured.window.background_color,
-            Some(super::super::native_theme_color::NativeThemeColor {
+            Some(super::dyckr::native_theme_color::NativeThemeColor {
                 red: 0xff,
                 green: 0xaa,
                 blue: 0x00,

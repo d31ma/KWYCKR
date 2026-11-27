@@ -86,7 +86,7 @@ fn the_linux_host_wraps_an_integrated_page_and_routes_its_drag_regions() {
 #[test]
 fn an_integrated_title_bar_leaves_no_room_for_the_theme_color_header_bar() {
     let window = WindowConfiguration {
-        theme_color: Some(super::native_theme_color::NativeThemeColor {
+        theme_color: Some(dyckr::native_theme_color::NativeThemeColor {
             red: 0x1a,
             green: 0x23,
             blue: 0x7e,
