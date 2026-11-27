@@ -1169,8 +1169,8 @@ mod tests {
         }
     }
 
-    fn index() -> crate::native::dyckr::native_route_index::NativeRouteIndex {
-        crate::native::dyckr::native_route_index::NativeRouteIndex {
+    fn index() -> crate::dyckr::native_route_index::NativeRouteIndex {
+        crate::dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
