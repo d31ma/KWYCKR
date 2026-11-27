@@ -1,5 +1,5 @@
-use super::csharp_task_answer::CsharpTaskAnswer;
 use super::csharp_task_shape::CsharpTaskShape;
+use dyckr::csharp_task_answer::CsharpTaskAnswer;
 use crate::route_types::ModelTable;
 
 pub(crate) struct CsharpTaskResult;
@@ -70,7 +70,7 @@ impl CsharpTaskResult {
         let item = array.or(list);
         let single = Self::item(item.unwrap_or(payload), models)?;
         let forms: [fn(CsharpTaskAnswer, bool) -> CsharpTaskAnswer; 2] =
-            [Self::single, CsharpTaskAnswer::listed];
+            [Self::single, dyckr::csharp_task_answer::CsharpTaskAnswer::listed];
         Ok(forms[usize::from(item.is_some())](single, array.is_some()))
     }
 
@@ -92,7 +92,7 @@ impl CsharpTaskResult {
             .find(|(name, _)| *name == item)
             .map_or_else(
                 || Self::record(item, models),
-                |(name, shape)| Ok(CsharpTaskAnswer::value(name, shape)),
+                |(name, shape)| Ok(dyckr::csharp_task_answer::CsharpTaskAnswer::value(name, shape)),
             )
     }
 
@@ -106,6 +106,6 @@ impl CsharpTaskResult {
         models.check_all()?;
         let schema = models.event_models(name)?;
         CsharpTaskShape::validate(name, &schema)?;
-        Ok(CsharpTaskAnswer::record(name, schema))
+        Ok(dyckr::csharp_task_answer::CsharpTaskAnswer::record(name, schema))
     }
 }
