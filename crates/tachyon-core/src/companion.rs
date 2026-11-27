@@ -29,7 +29,6 @@ pub(crate) use dyckr::kotlin_member::KotlinMember;
 pub(crate) use kotlin_members::KotlinMembers;
 mod rust_construction;
 mod rust_model_type;
-mod rust_task_member;
 
 pub(crate) use dyckr::csharp_model_type::CsharpModelType;
 use dyckr::rust_collaborators::RustCollaborators;
@@ -39,7 +38,7 @@ use rust_construction::RustConstruction;
 pub(crate) use rust_graph::RustGraph;
 pub(crate) use dyckr::rust_model_type::{rust_read, rust_write};
 pub(crate) use rust_model_type::{RustModelType, RustModelTypeExt};
-use rust_task_member::RustTaskMember;
+use dyckr::rust_task_member::RustTaskMember;
 use dyckr::owner_name::owner_name;
 
 
@@ -259,9 +258,9 @@ fn write_rust_members(
             continue;
         }
         let returns = member.declared_type.as_deref();
-        if [member.asynchronous, RustTaskMember::fallible(returns)].contains(&true) {
+        if [member.asynchronous, dyckr::rust_task_member::RustTaskMember::fallible(returns)].contains(&true) {
             let declared = parameters.get(&member.name).map_or(&[][..], Vec::as_slice);
-            let entry = RustTaskMember::entry(
+            let entry = dyckr::rust_task_member::RustTaskMember::entry(
                 (&camel_case(&member.name), &member.name),
                 returns,
                 declared,
@@ -571,9 +570,9 @@ fn rust_method(line: &str) -> Option<(Member, Vec<String>)> {
     }
     let returns = rust_return_type(arguments);
     let crosses = |kind: &str| kind == "()" || RustModelType::crosses(kind);
-    let task = [asynchronous, RustTaskMember::fallible(returns.as_deref())].contains(&true);
+    let task = [asynchronous, dyckr::rust_task_member::RustTaskMember::fallible(returns.as_deref())].contains(&true);
     let shown = if task {
-        RustTaskMember::crosses(returns.as_deref())
+        dyckr::rust_task_member::RustTaskMember::crosses(returns.as_deref())
     } else {
         returns.as_deref().is_none_or(crosses)
     };
@@ -619,24 +618,9 @@ fn rust_parameters(arguments: &str) -> Option<Vec<String>> {
     Some(kinds)
 }
 
+use dyckr::rust_arguments::rust_arguments;
 
-fn rust_arguments(parameters: &[String]) -> (String, String) {
-    let mut bindings = String::new();
-    let mut passed = Vec::new();
-    for (index, kind) in parameters.iter().enumerate() {
-        let conversion = rust_write(kind).unwrap_or_else(|| String::from("value.as_text()"));
-        let _ = write!(
-            bindings,
-            "let a{index} = {{ let value = arguments.next().unwrap_or(TacValue::Null); {conversion} }}; "
-        );
-        if kind == "&str" {
-            passed.push(format!("&a{index}"));
-        } else {
-            passed.push(format!("a{index}"));
-        }
-    }
-    (bindings, passed.join(", "))
-}
+
 
 
 
