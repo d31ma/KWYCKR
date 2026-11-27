@@ -756,19 +756,7 @@ fn typed_parameter(parameter: &str) -> Option<String> {
     (!kind.is_empty()).then(|| format!("{}: {kind}", names.trim()))
 }
 
-fn parameter_type(declaration: &str) -> &str {
-    declaration
-        .split_once(':')
-        .map_or(declaration, |(_, kind)| kind.trim())
-}
 
-fn swift_label(declaration: &str) -> String {
-    let names = declaration.split_once(':').map_or("", |(names, _)| names);
-    match names.split_whitespace().next() {
-        Some("_") | None => String::new(),
-        Some(label) => format!("{label}: "),
-    }
-}
 
 fn annotated_type(annotation: &str) -> Option<String> {
     let after_colon = annotation.strip_prefix(':')?;
