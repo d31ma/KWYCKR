@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::config::NativeApplication, WindowConfiguration
+use super::config::{NativeApplication, WindowConfiguration};
 use super::native_display::NativeDisplay;
 use super::native_theme_color::NativeThemeColor;
 use super::windows_window_frame::WindowsWindowFrame;
