@@ -1,5 +1,5 @@
 use dyckr::config_failure::config_failure;
-use super::host::xml_escape;
+use dyckr::xml_escape::xml_escape;
 use crate::Failure;
 use std::collections::BTreeMap;
 use tachyon_contracts::NativeTarget;

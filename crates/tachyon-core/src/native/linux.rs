@@ -2,11 +2,12 @@ use super::compiler::NativeBuildOptions;
 use super::config::NativeApplication;
 use super::host::{
     GeneratedHost, c_string_escape, first_line, native_tool_failure, run_tool, stage_application,
-    write, write_host_source, xml_escape,
+    write, write_host_source,
 };
 use super::linux_packages::LinuxPackages;
 use super::native_reproducibility::NativeReproducibility;
 use super::routes::NativeRouteIndex;
+use dyckr::xml_escape::xml_escape;
 use crate::Failure;
 use std::path::{Path, PathBuf};
 

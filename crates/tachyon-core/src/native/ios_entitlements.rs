@@ -1,6 +1,7 @@
 use super::apple_team::AppleTeam;
 use super::config::NativeApplication;
-use super::host::{run_tool, write, xml_escape};
+use super::host::{run_tool, write};
+use dyckr::xml_escape::xml_escape;
 use crate::Failure;
 use std::path::{Path, PathBuf};
 

@@ -2,7 +2,7 @@ use super::compiler::NativeBuildOptions;
 use super::config::NativeApplication;
 use super::host::{
     GeneratedHost, first_line, native_tool_failure, run_tool, stage_application, write,
-    write_host_source, xml_escape,
+    write_host_source,
 };
 use super::ios_destination::IosDestination;
 use super::ios_device_build::IosDeviceBuild;
@@ -12,6 +12,7 @@ use super::ios_window_settings::IosWindowSettings;
 use super::macos::MacOsHostGenerator;
 use super::native_reproducibility::NativeReproducibility;
 use super::routes::NativeRouteIndex;
+use dyckr::xml_escape::xml_escape;
 use super::rust::RustCompanionOutput;
 use super::swift_compile_inputs::SwiftCompileInputs;
 use dyckr::system_version::SystemVersion;

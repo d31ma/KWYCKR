@@ -1,5 +1,5 @@
 use super::config::NativeApplication;
-use super::host::xml_escape;
+use dyckr::xml_escape::xml_escape;
 use super::linux_package_names::LinuxPackageNames;
 use tachyon_contracts::NativeTarget;
 

@@ -1,3 +1,4 @@
+use dyckr::xml_escape::xml_escape;
 use dyckr::quoted_string_escape::quoted_string_escape;
 use super::routes::NativeRouteIndex;
 use crate::Failure;
@@ -363,14 +364,6 @@ pub(super) fn native_tool_failure(number: u16, message: &str) -> Failure {
     ))
 }
 
-pub(super) fn xml_escape(value: &str) -> String {
-    value
-        .replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-        .replace('\'', "&apos;")
-}
 
 
 pub(super) fn c_string_escape(value: &str) -> String {
