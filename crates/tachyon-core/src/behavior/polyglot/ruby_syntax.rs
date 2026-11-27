@@ -49,7 +49,7 @@ impl RubySyntax {
             if skip_runtime && is_reserved_type_name(name) {
                 continue;
             }
-            if !super::super::identifier(name) || is_reserved_type_name(name) {
+            if !dyckr::identifier::identifier(name) || is_reserved_type_name(name) {
                 return Err(input.failure(start, "Behavior type requires a safe explicit name outside the reserved Behavior API namespace"));
             }
             if !names.insert(name.to_owned()) {
@@ -82,7 +82,7 @@ impl RubySyntax {
         let rest = rest.strip_prefix("self.").unwrap_or(rest);
         let name = AsciiName::leading(rest);
         let after_name = line_end - (rest.len() - name.len());
-        if !super::super::identifier(name) || input.code[after_name..].starts_with(['?', '!', '='])
+        if !dyckr::identifier::identifier(name) || input.code[after_name..].starts_with(['?', '!', '='])
         {
             return Err(input.failure(at, "Behavior methods must be named concrete declarations"));
         }
@@ -115,7 +115,7 @@ impl RubySyntax {
                 continue;
             };
             let name = AsciiName::leading(rest);
-            let is_case = name.starts_with("test") && super::super::identifier(name);
+            let is_case = name.starts_with("test") && dyckr::identifier::identifier(name);
             if is_case && !names.iter().any(|known| known == name) {
                 names.push(name.to_owned());
             }
@@ -165,7 +165,7 @@ impl RubySyntax {
                 let Some(name) = symbol.trim().strip_prefix(':') else {
                     continue;
                 };
-                if super::super::identifier(name) {
+                if dyckr::identifier::identifier(name) {
                     fields.push(Field {
                         name: name.to_owned(),
                         type_source: type_source.clone(),
@@ -209,7 +209,7 @@ impl RubySyntax {
             if !plain {
                 return Err(input.failure(at, Self::PLAIN_PARAMETERS));
             }
-            if !super::super::identifier(part) {
+            if !dyckr::identifier::identifier(part) {
                 return Err(input.failure(at, "Invalid behavior parameter name"));
             }
             if part.starts_with("__behavior") {

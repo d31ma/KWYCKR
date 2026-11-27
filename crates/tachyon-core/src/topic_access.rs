@@ -1,4 +1,4 @@
-use crate::behavior::literal::class_reference;
+use dyckr::identifier::class_reference;
 use dyckr::route_access::RouteAccess;
 use std::ops::Range;
 

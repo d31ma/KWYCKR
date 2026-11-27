@@ -226,9 +226,9 @@ fn checked(
         if arguments.is_empty() {
             return Err(input.failure(marker.span.start, json_check_advice(language)));
         }
-        super::literal::class_reference(language, arguments).unwrap_or("")
+        dyckr::identifier::class_reference(language, arguments).unwrap_or("")
     };
-    if !super::identifier(type_name) {
+    if !dyckr::identifier::identifier(type_name) {
         let advice = if ParameterMarkers::TYPED_BY_DECLARATION.contains(&language) {
             typed_check_advice(language)
         } else {

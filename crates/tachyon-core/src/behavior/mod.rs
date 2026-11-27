@@ -875,7 +875,7 @@ fn javascript_settings_field(
         None => (declaration.trim(), String::new()),
     };
     let name = name.trim_end_matches(['?', '!']);
-    if !identifier(name) {
+    if !dyckr::identifier::identifier(name) {
         return None;
     }
     let type_source = if written_type.is_empty() && initializer.is_none() {
@@ -953,72 +953,6 @@ fn regular_expression_end(code: &[u8], mut at: usize) -> Option<usize> {
     None
 }
 
-fn identifier(value: &str) -> bool {
-    identifier_characters(value)
-        && value.len() <= 128
-        && !reserved_identifier(value)
-        && !value.starts_with("__tachyon_")
-}
-
-fn identifier_characters(value: &str) -> bool {
-    let mut bytes = value.bytes();
-    let Some(first) = bytes.next() else {
-        return false;
-    };
-    if !first.is_ascii_alphabetic() && !matches!(first, b'_' | b'$') {
-        return false;
-    }
-    bytes.all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'$'))
-}
-
-fn reserved_identifier(value: &str) -> bool {
-    matches!(
-        value,
-        "__proto__"
-            | "prototype"
-            | "constructor"
-            | "Behaviors"
-            | "await"
-            | "break"
-            | "case"
-            | "catch"
-            | "class"
-            | "const"
-            | "continue"
-            | "debugger"
-            | "default"
-            | "delete"
-            | "do"
-            | "else"
-            | "enum"
-            | "export"
-            | "extends"
-            | "false"
-            | "finally"
-            | "for"
-            | "function"
-            | "if"
-            | "import"
-            | "in"
-            | "instanceof"
-            | "let"
-            | "new"
-            | "null"
-            | "return"
-            | "super"
-            | "switch"
-            | "this"
-            | "throw"
-            | "true"
-            | "try"
-            | "typeof"
-            | "var"
-            | "void"
-            | "while"
-            | "with"
-            | "yield"
-    )
-}
 
 pub(crate) fn is_framework_marker(name: &str) -> bool {
     if name == "allow" {
@@ -1389,7 +1323,7 @@ fn apply_parameter(
     registration: &mut Registration,
     marker: &Marker,
 ) -> Result<(), Failure> {
-    if !identifier(&registration.name) || registration.inherited {
+    if !dyckr::identifier::identifier(&registration.name) || registration.inherited {
         return Err(input.failure(
             marker.span.start,
             "Behavior methods require a named non-inheriting class",
@@ -1486,7 +1420,7 @@ fn injected_field(input: &Input<'_>, marker: &Marker) -> Result<String, Failure>
         .next()
         .unwrap_or_default()
         .trim_end_matches(['!', '?']);
-    if !identifier(name) || declaration.contains(['=', '(', ')']) {
+    if !dyckr::identifier::identifier(name) || declaration.contains(['=', '(', ')']) {
         return Err(input.failure(
             marker.target,
             format!(
@@ -1549,7 +1483,7 @@ fn qualifier_field(
     name: &str,
 ) -> Result<(), Failure> {
     let provider = marker.arguments.trim().trim_matches(['"', '\'']).trim();
-    if !identifier(provider) {
+    if !dyckr::identifier::identifier(provider) {
         return Err(input.failure(marker.span.start, "Named names one provider type"));
     }
     registration
@@ -1572,7 +1506,7 @@ fn inject_fields(input: &Input<'_>, marker: &Marker) -> Result<Vec<String>, Fail
         if item.is_empty() {
             continue;
         }
-        if !identifier(item) {
+        if !dyckr::identifier::identifier(item) {
             return Err(input.failure(marker.span.start, "Needs lists provider identifiers"));
         }
         fields.push(lowercase_first_letter(item));
@@ -1730,7 +1664,7 @@ fn apply_class(
     environment: &str,
     marker: &Marker,
 ) -> Result<(), Failure> {
-    if !identifier(&registration.name) || registration.inherited {
+    if !dyckr::identifier::identifier(&registration.name) || registration.inherited {
         return Err(input.failure(
             marker.span.start,
             "Annotated classes require a safe explicit name and cannot extend another class",
@@ -1821,7 +1755,7 @@ fn method(input: &Input<'_>, registration: &Registration, start: usize) -> Resul
     let modifiers_allowed = modifiers
         .iter()
         .all(|modifier| member_modifier(modifier, registration.declared));
-    if !identifier(name) || !modifiers_allowed {
+    if !dyckr::identifier::identifier(name) || !modifiers_allowed {
         return Err(input.failure(start, "Behavior methods must be named concrete methods, not generators, accessors, fields or computed members"));
     }
     let open = start + relative_open;
@@ -2208,7 +2142,7 @@ fn apply_method(
     registration: &mut Registration,
     marker: &Marker,
 ) -> Result<(), Failure> {
-    if !identifier(&registration.name) || registration.inherited {
+    if !dyckr::identifier::identifier(&registration.name) || registration.inherited {
         return Err(input.failure(
             marker.span.start,
             "Behavior methods require a named non-inheriting class",
@@ -2314,7 +2248,7 @@ fn named(
     if object
         .get(key)
         .and_then(Value::as_str)
-        .is_some_and(identifier)
+        .is_some_and(dyckr::identifier::identifier)
     {
         return Ok(());
     }
@@ -2441,7 +2375,7 @@ fn unique_field_names(fields: &[Value]) -> bool {
         let Some(name) = field.as_str() else {
             return false;
         };
-        if !identifier(name) || !unique.insert(name) {
+        if !dyckr::identifier::identifier(name) || !unique.insert(name) {
             return false;
         }
     }
@@ -2665,7 +2599,7 @@ fn string_list(input: &Input<'_>, marker: &Marker) -> Result<Vec<String>, Failur
     let mut values = Vec::new();
     let mut unique = BTreeSet::new();
     for value in marker.arguments.split(',') {
-        let Some(name) = quoted_text(value.trim()).filter(|name| identifier(name)) else {
+        let Some(name) = quoted_text(value.trim()).filter(|name| dyckr::identifier::identifier(name)) else {
             return Err(input.failure(
                 marker.span.start,
                 "Required field/table names must be simple quoted identifiers",
@@ -2885,7 +2819,7 @@ fn direct_member_entries(
 fn member_before_parenthesis(prefix: &str, registration: &Registration) -> Option<(String, bool)> {
     let words = prefix.split_whitespace().collect::<Vec<_>>();
     let name = words.last()?;
-    if !identifier(name) && *name != "constructor" {
+    if !dyckr::identifier::identifier(name) && *name != "constructor" {
         return None;
     }
     let modifiers = &words[..words.len() - 1];

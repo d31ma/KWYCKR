@@ -963,7 +963,7 @@ fn injection_arguments(input: &Input<'_>, annotation: &Annotation) -> Result<Vec
 }
 
 fn injection_token<'a>(extension: &str, token: &'a str) -> &'a str {
-    crate::behavior::literal::class_reference(extension, token).unwrap_or(token)
+    dyckr::identifier::class_reference(extension, token).unwrap_or(token)
 }
 
 fn type_body(input: &Input<'_>, start: usize) -> Result<Range<usize>, Failure> {

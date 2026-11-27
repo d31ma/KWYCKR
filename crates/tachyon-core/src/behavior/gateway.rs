@@ -338,7 +338,7 @@ fn class_target(
         ));
     }
     if let Some(method) = object.get("method")
-        && !method.as_str().is_some_and(super::identifier)
+        && !method.as_str().is_some_and(dyckr::identifier::identifier)
     {
         return Err(input.failure(at, "Gateway.method must be a method name"));
     }

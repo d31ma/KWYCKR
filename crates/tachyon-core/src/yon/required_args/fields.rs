@@ -422,7 +422,7 @@ fn record(
         }
         "named" => {
             let value = arguments.trim().trim_matches(['"', '\'']).trim();
-            if !super::identifier(value) {
+            if !dyckr::identifier::identifier(value) {
                 return Err(input.fail(start, "Named names one provider type"));
             }
             if pending.qualifier.replace(value.to_owned()).is_some() {

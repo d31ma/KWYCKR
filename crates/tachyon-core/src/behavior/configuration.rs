@@ -410,7 +410,7 @@ fn validate_fields(
     let mut names = BTreeSet::new();
     for (field, descriptor) in SortedJson::entries(fields) {
         let name = descriptor["name"].as_str().unwrap_or_default();
-        if !super::identifier(field) || !exact_environment_name(name) {
+        if !dyckr::identifier::identifier(field) || !exact_environment_name(name) {
             return Err(input.failure(
                 at,
                 format!("The Settings field '{field}' needs a plain name; its environment name '{name}' must use capitals, digits and underscores"),

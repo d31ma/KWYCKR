@@ -60,29 +60,6 @@ pub(crate) fn parse(source: &str) -> Result<Value, serde_json::Error> {
     serde_json::from_str::<Literal>(source).map(|literal| literal.0)
 }
 
-pub(crate) fn class_reference<'a>(extension: &str, text: &'a str) -> Option<&'a str> {
-    let text = text.trim();
-    let name = match extension {
-        "java" => text.strip_suffix(".class").unwrap_or(text),
-        "php" | "kt" => text.strip_suffix("::class").unwrap_or(text),
-        "swift" => text.strip_suffix(".self").unwrap_or(text),
-        "cs" => text
-            .strip_prefix("typeof(")
-            .and_then(|value| value.strip_suffix(')'))
-            .map_or(text, str::trim),
-        _ => text,
-    };
-    super::identifier(name).then_some(name)
-}
-
-pub(crate) fn class_reference_example(extension: &str, name: &str) -> String {
-    match extension {
-        "java" => format!("{name}.class"),
-        "php" | "kt" => format!("{name}::class"),
-        "cs" => format!("typeof({name})"),
-        _ => name.to_owned(),
-    }
-}
 
 pub(crate) fn reference_and_options(arguments: &str) -> (&str, Option<&str>) {
     let Some(comma) = top_level_comma(arguments) else {
@@ -140,14 +117,14 @@ mod tests {
         ];
         for (extension, text) in written {
             assert_eq!(
-                super::class_reference(extension, text),
+                dyckr::identifier::class_reference(extension, text),
                 Some("Order"),
                 "{extension} {text}"
             );
         }
         for (extension, text) in [("js", "\"Order\""), ("ts", "Order.class"), ("py", "{}")] {
             assert_eq!(
-                super::class_reference(extension, text),
+                dyckr::identifier::class_reference(extension, text),
                 None,
                 "{extension} {text}"
             );

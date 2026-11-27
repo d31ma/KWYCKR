@@ -106,7 +106,7 @@ fn default_class_name(
     registrations: &[Registration],
 ) -> Result<String, Failure> {
     for item in registrations {
-        if super::identifier(&item.name) && is_default_export(input, item) {
+        if dyckr::identifier::identifier(&item.name) && is_default_export(input, item) {
             return Ok(item.name.clone());
         }
     }

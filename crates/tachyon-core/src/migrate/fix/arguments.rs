@@ -150,7 +150,7 @@ impl<'a> ArgumentConversion<'a> {
     }
 
     fn reference(&self, name: &str) -> String {
-        crate::behavior::literal::class_reference_example(self.extension, name)
+        dyckr::identifier::class_reference_example(self.extension, name)
     }
 
     fn test(&self, marker: &MarkerLine, arguments: &Map<String, Value>, plan: &mut ConversionPlan) {

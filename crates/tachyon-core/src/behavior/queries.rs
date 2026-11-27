@@ -22,7 +22,7 @@ pub(super) fn repository(input: &Input<'_>, marker: &Marker) -> Result<Value, Fa
     let extension = input.extension();
     let example = format!(
         "Store({}, {{\"fields\":[\"id\",\"status\"],\"defaultSize\":20,\"maxSize\":100}})",
-        super::literal::class_reference_example(extension, "Product")
+        dyckr::identifier::class_reference_example(extension, "Product")
     );
     if marker.arguments.trim_start().starts_with('{') {
         return Err(input.failure(
@@ -31,7 +31,7 @@ pub(super) fn repository(input: &Input<'_>, marker: &Marker) -> Result<Value, Fa
         ));
     }
     let (reference, options) = super::literal::reference_and_options(&marker.arguments);
-    let entity = super::literal::class_reference(extension, reference);
+    let entity = dyckr::identifier::class_reference(extension, reference);
     let (Some(entity), Some(options)) = (entity, options) else {
         return Err(input.failure(
             marker.span.start,
@@ -97,7 +97,7 @@ fn unique_identifiers(fields: &[Value]) -> bool {
         let Some(name) = field.as_str() else {
             return false;
         };
-        if !super::identifier(name) || !seen.insert(name) {
+        if !dyckr::identifier::identifier(name) || !seen.insert(name) {
             return false;
         }
     }
@@ -197,7 +197,7 @@ fn validate_predicate(input: &Input<'_>, at: usize, predicate: &Value) -> Result
         "eq" | "ne" | "lt" | "lte" | "gt" | "gte" | "in" => &["field", "operator", "argument"],
         _ => return Err(input.failure(at, "Unsupported Query predicate operator")),
     };
-    let safe_field = predicate["field"].as_str().is_some_and(super::identifier);
+    let safe_field = predicate["field"].as_str().is_some_and(dyckr::identifier::identifier);
     let needs_argument = keys.len() == 3;
     let missing_argument = needs_argument && argument(&predicate["argument"]).is_none();
     if !exact_keys(predicate, keys) || !safe_field || missing_argument {
@@ -221,7 +221,7 @@ fn validate_order<'query>(
     for sort in order {
         let unique_safe_field = sort["field"]
             .as_str()
-            .is_some_and(|name| super::identifier(name) && seen.insert(name));
+            .is_some_and(|name| dyckr::identifier::identifier(name) && seen.insert(name));
         let known_direction = matches!(sort["direction"].as_str(), Some("asc" | "desc"));
         if !exact_keys(sort, &["field", "direction"]) || !unique_safe_field || !known_direction {
             return Err(input.failure(
@@ -514,10 +514,10 @@ fn exact_binding(
 ) -> bool {
     arity <= QueryLimits::MAX_ARGUMENTS
         && repository["entity"].as_str() == Some(entity_name)
-        && super::identifier(entity_name)
-        && super::identifier(table)
-        && entity["adapter"].as_str().is_some_and(super::identifier)
-        && entity["id"].as_str().is_some_and(super::identifier)
+        && dyckr::identifier::identifier(entity_name)
+        && dyckr::identifier::identifier(table)
+        && entity["adapter"].as_str().is_some_and(dyckr::identifier::identifier)
+        && entity["id"].as_str().is_some_and(dyckr::identifier::identifier)
 }
 
 fn check_bindings(

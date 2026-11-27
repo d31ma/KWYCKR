@@ -57,7 +57,7 @@ fn field_target(
     let declaration = super::without_instance_field_modifiers(input, at, "Resource", declaration)?;
     let text_before_type = declaration.split(':').next().unwrap_or("");
     let name = text_before_type.trim().trim_end_matches(['!', '?']);
-    if !super::identifier(name) || declaration.contains(['=', '(', ')']) {
+    if !dyckr::identifier::identifier(name) || declaration.contains(['=', '(', ')']) {
         return Err(input.failure(
             at,
             "Resource requires an uninitialized named instance field",
@@ -90,7 +90,7 @@ fn method_target(
     let mut parameters = Vec::new();
     for parameter in super::polyglot::split_parameters(parameter_source) {
         let (name, type_source) = parameter.split_once(':').unwrap_or((parameter, ""));
-        if !super::identifier(name.trim()) || parameter.contains('=') {
+        if !dyckr::identifier::identifier(name.trim()) || parameter.contains('=') {
             return Err(input.failure(at, "Event methods require simple positional parameters"));
         }
         parameters.push(EventParameter {

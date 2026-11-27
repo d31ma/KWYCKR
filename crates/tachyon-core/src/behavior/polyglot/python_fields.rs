@@ -72,7 +72,7 @@ impl PythonFields {
     fn declared_name(code: &str) -> Option<(&str, usize)> {
         let colon = code.find(':')?;
         let name = code[..colon].trim();
-        super::super::identifier(name).then_some((name, colon))
+        dyckr::identifier::identifier(name).then_some((name, colon))
     }
 
     fn typed_field(name: &str, code: &str, source: &str) -> Result<Option<Field>, String> {

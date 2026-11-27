@@ -11,7 +11,7 @@ impl TestPropertyLimits {
 
 pub(super) fn unit(input: &Input<'_>, marker: &Marker) -> Result<Value, Failure> {
     let extension = input.extension();
-    let example = super::literal::class_reference_example(extension, "CatalogTestSetup");
+    let example = dyckr::identifier::class_reference_example(extension, "CatalogTestSetup");
     if marker.arguments.trim_start().starts_with('{') {
         return Err(input.failure(
             marker.span.start,
@@ -21,7 +21,7 @@ pub(super) fn unit(input: &Input<'_>, marker: &Marker) -> Result<Value, Failure>
         ));
     }
     let (reference, options) = super::literal::reference_and_options(&marker.arguments);
-    let Some(configuration) = super::literal::class_reference(extension, reference) else {
+    let Some(configuration) = dyckr::identifier::class_reference(extension, reference) else {
         return Err(input.failure(
             marker.span.start,
             format!("Test names one Setup class in this source, for example Test({example})"),

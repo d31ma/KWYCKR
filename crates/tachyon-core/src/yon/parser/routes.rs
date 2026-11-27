@@ -553,7 +553,7 @@ impl RouteMarker {
     }
 
     fn simple_name(text: &str) -> Option<String> {
-        let valid = [super::identifier(text), text == "request"].contains(&true);
+        let valid = [dyckr::identifier::identifier(text), text == "request"].contains(&true);
         valid.then(|| text.to_owned())
     }
 
