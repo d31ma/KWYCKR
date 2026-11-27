@@ -17,7 +17,7 @@ impl Converters {
         match extension {
             "dart" => DartConverters::text(files),
             "rb" => RubyConverters::text(files),
-            "lua" => crate::lua_source::LuaModels::converters(&Self::records(files, extension)),
+            "lua" => dyckr::lua_models::LuaModels::converters(&Self::records(files, extension)),
             _ => String::new(),
         }
     }
@@ -65,7 +65,7 @@ impl Converters {
             "cs" => Self::csharp_text(&files, root),
             "swift" => SwiftCodable::text(&files),
             "dart" => DartConverters::tac_text(files),
-            "lua" => crate::lua_source::LuaModels::converters(&Self::records(&files, extension)),
+            "lua" => dyckr::lua_models::LuaModels::converters(&Self::records(&files, extension)),
             _ => String::new(),
         }
     }

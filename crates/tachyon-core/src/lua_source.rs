@@ -3,7 +3,6 @@ mod lua_events;
 mod lua_fields;
 mod lua_input;
 mod lua_lowering;
-mod lua_models;
 mod lua_resources;
 mod lua_sockets;
 mod lua_style;
@@ -26,7 +25,7 @@ use lua_input::LuaInput;
 pub(crate) use dyckr::lua_lexer::LuaLexer;
 use dyckr::lua_line::LuaLine;
 use lua_lowering::LuaLowering;
-pub(crate) use lua_models::LuaModels;
+pub(crate) use dyckr::lua_models::LuaModels;
 #[cfg(test)]
 pub(crate) use lua_program::LuaProgram;
 use lua_resources::LuaResources;
