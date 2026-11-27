@@ -283,7 +283,7 @@ mod tests {
         assert!(web.install.contains("TAC_SWIFT_WASM_SDK"), "{web:?}");
         assert!(report.to_text().contains("swiftc + TAC_SWIFT_WASM_SDK"));
         if !crate::tac_web::swift_tests::swift_web_ready()
-            || !crate::wasm_optimizer::WasmOptimizer::is_installed()
+            || !dyckr::wasm_optimizer::WasmOptimizer::is_installed()
         {
             eprintln!(
                 "skipping the ready check: the Swift SDK for WebAssembly, swiftc, node or wasm-opt is unavailable"
@@ -323,7 +323,7 @@ mod tests {
         );
         let library = std::env::var_os("TAC_KOTLIN_WASM_STDLIB").map(PathBuf::from);
         let installed = library.is_some_and(|path| path.is_file())
-            && crate::wasm_optimizer::WasmOptimizer::is_installed();
+            && dyckr::wasm_optimizer::WasmOptimizer::is_installed();
         assert!(
             installed || std::env::var_os("TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS").is_none(),
             "the Kotlin Wasm stdlib and wasm-opt are required on this runner"

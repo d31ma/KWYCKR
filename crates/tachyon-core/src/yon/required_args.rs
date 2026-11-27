@@ -417,7 +417,7 @@ fn mentions_constructor(source: &str) -> bool {
 
 fn active_constructor(code: &str, extension: &str) -> bool {
     if extension == "py" {
-        let annotated = crate::python_parameters::PythonAnnotated::markers(code, code, |written| {
+        let annotated = dyckr::python_parameters::PythonAnnotated::markers(code, code, |written| {
             written.eq_ignore_ascii_case("needs")
         });
         if !annotated.markers.is_empty() {

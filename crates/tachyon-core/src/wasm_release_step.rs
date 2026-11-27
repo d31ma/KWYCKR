@@ -1,4 +1,4 @@
-use crate::wasm_optimizer::WasmOptimizer;
+use dyckr::wasm_optimizer::WasmOptimizer;
 use crate::wasm_release_note::WasmReleaseNote;
 use std::path::Path;
 

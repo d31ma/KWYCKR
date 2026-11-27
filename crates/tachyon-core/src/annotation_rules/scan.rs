@@ -171,7 +171,7 @@ impl Scan {
 
     fn python_annotated(&mut self, source: &str) {
         let found =
-            crate::python_parameters::PythonAnnotated::markers(&self.code, source, |name| {
+            dyckr::python_parameters::PythonAnnotated::markers(&self.code, source, |name| {
                 self.rule(name).is_some()
             });
         for marker in found.markers {

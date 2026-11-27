@@ -683,7 +683,7 @@ impl<'a> SourceText<'a> {
         let at = start + leading;
         let trimmed = piece.trim();
         if self.extension == "py"
-            && let Some(annotated) = crate::python_parameters::PythonAnnotated::read(
+            && let Some(annotated) = dyckr::python_parameters::PythonAnnotated::read(
                 trimmed,
                 &self.source[at..at + trimmed.len()],
                 at,

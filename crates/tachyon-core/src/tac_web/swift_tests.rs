@@ -372,7 +372,7 @@ async fn a_swift_service_runs_in_the_page_as_webassembly() {
 
 #[tokio::test]
 async fn a_swift_release_build_is_made_smaller_by_binaryen() {
-    if !swift_web_ready() || !crate::wasm_optimizer::WasmOptimizer::is_installed() {
+    if !swift_web_ready() || !dyckr::wasm_optimizer::WasmOptimizer::is_installed() {
         eprintln!(
             "skipping: the Swift SDK for WebAssembly, swiftc, node or wasm-opt is unavailable"
         );

@@ -1,6 +1,6 @@
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
-use crate::python_parameters::PythonAnnotated;
+use dyckr::python_parameters::PythonAnnotated;
 use std::path::Path;
 
 pub(crate) struct WorkerRoot;

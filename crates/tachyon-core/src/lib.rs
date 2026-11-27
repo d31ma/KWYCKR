@@ -43,7 +43,6 @@ mod probe_memory;
 #[cfg(test)]
 mod program_probe;
 mod project;
-mod python_parameters;
 #[cfg(test)]
 mod required_toolchain;
 mod route_types;
@@ -68,7 +67,6 @@ mod topic_access;
 mod topic_table;
 mod topics;
 mod ttid;
-mod wasm_optimizer;
 mod wasm_release_note;
 mod wasm_release_step;
 mod web_api_clients;

@@ -384,7 +384,7 @@ fn python_plain(input: &Input<'_>, language: &str) -> Option<(String, String)> {
         return None;
     }
     let found =
-        crate::python_parameters::PythonAnnotated::markers(&input.code, input.source, |written| {
+        dyckr::python_parameters::PythonAnnotated::markers(&input.code, input.source, |written| {
             python_marker(written).is_some()
         });
     if found.markers.is_empty() {
@@ -1355,7 +1355,7 @@ pub(super) fn annotations(
 
 fn python_annotated(input: &Input<'_>) -> Vec<Marker> {
     let found =
-        crate::python_parameters::PythonAnnotated::markers(&input.code, input.source, |written| {
+        dyckr::python_parameters::PythonAnnotated::markers(&input.code, input.source, |written| {
             python_marker(written).is_some()
         });
     found

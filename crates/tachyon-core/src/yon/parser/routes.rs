@@ -3,7 +3,7 @@ use super::{
     method_owner, method_signature, parameters, reject_python_static, validate_streaming_method,
 };
 use crate::Failure;
-use crate::python_parameters::PythonAnnotated;
+use dyckr::python_parameters::PythonAnnotated;
 use crate::routing::RoutePath;
 use crate::yon::plan::{ParameterSource, Route, RouteParameter};
 use std::collections::BTreeSet;

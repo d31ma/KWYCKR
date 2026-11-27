@@ -1,6 +1,6 @@
 use super::{Failure, Input, identifier};
 use crate::annotation_rules::AnnotationRules;
-use crate::python_parameters::PythonAnnotated;
+use dyckr::python_parameters::PythonAnnotated;
 use std::ops::Range;
 
 pub(super) struct Field {

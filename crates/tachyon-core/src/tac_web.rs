@@ -1543,7 +1543,7 @@ mod tests {
             release_notes[0].starts_with("Rust: rustc tuned for size"),
             "{release_notes:?}"
         );
-        if crate::wasm_optimizer::WasmOptimizer::is_installed() {
+        if dyckr::wasm_optimizer::WasmOptimizer::is_installed() {
             assert!(
                 release_notes[0].contains("wasm-opt -Oz"),
                 "{release_notes:?}"
