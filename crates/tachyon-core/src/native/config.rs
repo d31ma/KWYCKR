@@ -777,7 +777,7 @@ impl NativeApplication {
     }
 
     pub(super) fn content_security_policy(&self) -> String {
-        crate::compiler::ContentSecurityPolicy::native_host(&self.outgoing.connect_sources())
+        dyckr::content_security_policy::ContentSecurityPolicy::native_host(&self.outgoing.connect_sources())
     }
 }
 

@@ -1044,7 +1044,7 @@ mod tests {
             );
             let source = source.replace(
                 "__CONTENT_SECURITY_POLICY__",
-                &crate::compiler::ContentSecurityPolicy::native_host(""),
+                &dyckr::content_security_policy::ContentSecurityPolicy::native_host(""),
             );
             assert!(
                 source.contains("script-src 'self' 'wasm-unsafe-eval'"),

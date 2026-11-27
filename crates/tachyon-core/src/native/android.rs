@@ -577,7 +577,7 @@ pub(super) fn serving_java_source(
         &native_shim,
     ));
     let bootstrap_policy =
-        quoted_string_escape(crate::compiler::ContentSecurityPolicy::native_bootstrap());
+        quoted_string_escape(dyckr::content_security_policy::ContentSecurityPolicy::native_bootstrap());
     let outgoing_hosts = application.outgoing.java_array();
     let menu_routes = super::mobile_menu_source::MobileMenuSource::java_routes(&application.menus);
     let yon_origin =
@@ -695,7 +695,7 @@ impl AndroidHostGenerator {
         "\n  <uses-permission android:name=\"android.permission.INTERNET\"/>";
 
     fn content_security_policy(application: &NativeApplication, native_shim: &str) -> String {
-        crate::compiler::ContentSecurityPolicy::native_host_with_inline_script(
+        dyckr::content_security_policy::ContentSecurityPolicy::native_host_with_inline_script(
             &application.outgoing.connect_sources(),
             &format!("{native_shim}{}", Self::ANDROID_BRIDGE_SHIM),
         )
@@ -1581,7 +1581,7 @@ mod tests {
             AndroidFilePicker::page_script(&[]),
             AndroidHostGenerator::ANDROID_BRIDGE_SHIM
         );
-        let hash = crate::compiler::ContentSecurityPolicy::inline_script_hash(&written);
+        let hash = dyckr::content_security_policy::ContentSecurityPolicy::inline_script_hash(&written);
         let policy_line = source
             .lines()
             .find(|line| line.contains("String CONTENT_SECURITY_POLICY ="))
