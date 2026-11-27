@@ -150,7 +150,7 @@ fn lower_methods(
         if method.metadata.is_empty() {
             continue;
         }
-        if let Some(replacement) = written_body(method)? {
+        if let Some(replacement) = dyckr::csharp::written_body(method)? {
             edits.push(Edit {
                 range: method.body.clone(),
                 replacement: block(method, &replacement),
@@ -257,18 +257,6 @@ fn public_members(type_declaration: &Type) -> impl Iterator<Item = Edit> + '_ {
         })
 }
 
-fn written_body(method: &Method) -> Result<Option<String>, String> {
-    if let Some(policy) = method.metadata.get("gateway") {
-        return Ok(Some(dyckr::csharp::gateway_body(method, policy)));
-    }
-    if let Some(query) = method.metadata.get("query") {
-        return dyckr::csharp::query_body(method, query).map(Some);
-    }
-    if let Some(policy) = method.metadata.get("mapping") {
-        return dyckr::csharp::mapping_body(method, policy).map(Some);
-    }
-    Ok(None)
-}
 
 
 
