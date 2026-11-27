@@ -72,7 +72,7 @@ impl NativeMenuConfig {
         (self.items().count() <= Self::MAX_ITEMS)
             .then_some(())
             .ok_or_else(|| {
-                super::config::config_failure("Native menus may declare at most 64 items in total.")
+                dyckr::config_failure::config_failure("Native menus may declare at most 64 items in total.")
             })
     }
 
@@ -84,7 +84,7 @@ impl NativeMenuConfig {
         (ids.len() == self.items().count())
             .then_some(())
             .ok_or_else(|| {
-                super::config::config_failure(
+                dyckr::config_failure::config_failure(
                     "Native menu ids must be unique across File, View, Help and the tray.",
                 )
             })
@@ -100,7 +100,7 @@ impl NativeMenuConfig {
         (unique.len() == shortcuts.len())
             .then_some(())
             .ok_or_else(|| {
-                super::config::config_failure(
+                dyckr::config_failure::config_failure(
                     "Native menu shortcuts must be unique across File, View and Help.",
                 )
             })
@@ -127,7 +127,7 @@ impl NativeMenuConfig {
         (unique.len() == shortcuts.len())
             .then_some(())
             .ok_or_else(|| {
-                super::config::config_failure(&format!(
+                dyckr::config_failure::config_failure(&format!(
                     "Native menu shortcuts must stay unique on {target:?}, where control is Ctrl like command; two shortcuts that differ only by control and command get the same key, so change one of them.",
                 ))
             })
@@ -142,7 +142,7 @@ impl NativeMenuConfig {
     fn require_page(id: &str, route: &str, index: &NativeRouteIndex) -> Result<(), Failure> {
         let valid = index.routes.iter().any(|entry| entry.route == route)
             && !route.split('/').any(|segment| segment.starts_with('_'));
-        valid.then_some(()).ok_or_else(|| super::config::config_failure(&format!(
+        valid.then_some(()).ok_or_else(|| dyckr::config_failure::config_failure(&format!(
             "Native menu '{id}' destination '{route}' must exactly identify a compiled static page route.",
         )))
     }

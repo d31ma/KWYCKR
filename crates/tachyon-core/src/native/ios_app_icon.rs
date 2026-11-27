@@ -204,3 +204,5 @@ mod tests {
         assert_eq!(IosAppIcon::dictionary_keys("<plist/>"), "");
     }
 }
+
+use dyckr::config_failure::config_failure;

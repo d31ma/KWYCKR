@@ -55,7 +55,7 @@ impl NativeMenuShortcut {
     ) -> Result<(), Failure> {
         let identity = self.desktop_identity();
         let reserved = Self::reserved_on(target).contains(&identity.as_str());
-        (!reserved).then_some(()).ok_or_else(|| super::config::config_failure(&format!(
+        (!reserved).then_some(()).ok_or_else(|| dyckr::config_failure::config_failure(&format!(
             "Native menu shortcut '{}' becomes {} on {target:?}, where control is Ctrl like command; that key belongs to a standard File, Edit or Window command, so choose another key.",
             self.identity(),
             self.accelerator_text(),
@@ -100,7 +100,7 @@ impl NativeMenuShortcut {
     fn require_key(&self) -> Result<(), Failure> {
         let valid = self.key.len() == 1 && self.key.bytes().all(Self::key_byte);
         valid.then_some(()).ok_or_else(|| {
-            super::config::config_failure(
+            dyckr::config_failure::config_failure(
                 "Native menu shortcut key must be one lowercase ASCII letter or digit.",
             )
         })
@@ -121,13 +121,13 @@ impl NativeMenuShortcut {
                 .modifiers
                 .iter()
                 .all(|modifier| Self::MODIFIERS.contains(&modifier.as_str()));
-        valid.then_some(()).ok_or_else(|| super::config::config_failure(
+        valid.then_some(()).ok_or_else(|| dyckr::config_failure::config_failure(
             "Native menu shortcuts require command and distinct known command/control/option/shift modifiers.",
         ))
     }
 
     fn require_available(&self) -> Result<(), Failure> {
         (!Self::RESERVED.contains(&self.identity().as_str())).then_some(())
-            .ok_or_else(|| super::config::config_failure("Native menu shortcut conflicts with a standard application, File, Edit or Window command."))
+            .ok_or_else(|| dyckr::config_failure::config_failure("Native menu shortcut conflicts with a standard application, File, Edit or Window command."))
     }
 }

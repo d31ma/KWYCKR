@@ -1,4 +1,4 @@
-use super::config::{config_failure, manifest_head, read_manifest, valid_route};
+use super::config::{manifest_head, read_manifest, valid_route};
 use crate::Failure;
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -442,3 +442,5 @@ fn cache_rule(raw: RawCacheRule) -> Result<CacheRule, Failure> {
         policy: raw.policy,
     })
 }
+
+use dyckr::config_failure::config_failure;

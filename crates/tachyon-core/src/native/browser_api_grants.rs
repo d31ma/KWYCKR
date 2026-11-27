@@ -1,4 +1,4 @@
-use super::config::config_failure;
+use dyckr::config_failure::config_failure;
 use crate::Failure;
 
 pub(crate) struct BrowserApiGrants;

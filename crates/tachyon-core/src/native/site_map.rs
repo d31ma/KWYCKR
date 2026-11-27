@@ -1,4 +1,4 @@
-use super::config::config_failure;
+use dyckr::config_failure::config_failure;
 use super::site::{SiteSettings, SitemapValues};
 use dyckr::html_escape::html_attribute_escape;
 use crate::{Failure, RouteNode};

@@ -1,4 +1,4 @@
-use super::config::config_failure;
+use dyckr::config_failure::config_failure;
 use super::host::quoted_string_escape;
 use crate::Failure;
 use serde_json::Value;

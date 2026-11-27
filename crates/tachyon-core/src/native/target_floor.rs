@@ -161,7 +161,7 @@ impl TargetFloor {
             .into_iter()
             .find(|(failed, _)| *failed)
             .map_or(Ok(()), |(_, message)| {
-                Err(super::config::config_failure(&message))
+                Err(dyckr::config_failure::config_failure(&message))
             })
     }
 

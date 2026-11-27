@@ -51,7 +51,7 @@ impl NativeTray {
             self.icon.len() <= 512,
         ] == [true; 3];
         valid.then_some(()).ok_or_else(|| {
-            super::config::config_failure(
+            dyckr::config_failure::config_failure(
                 "Manifest tac.application.tray.icon must name a PNG file in the client bundle, such as /shared/assets/tray.png.",
             )
         })
@@ -63,7 +63,7 @@ impl NativeTray {
             .is_none_or(Self::valid_tooltip)
             .then_some(())
             .ok_or_else(|| {
-                super::config::config_failure(
+                dyckr::config_failure::config_failure(
                     "Manifest tac.application.tray.tooltip must contain 1 to 127 UTF-8 bytes without control characters.",
                 )
             })
@@ -81,7 +81,7 @@ impl NativeTray {
         (self.items.len() <= Self::MAX_ITEMS)
             .then_some(())
             .ok_or_else(|| {
-                super::config::config_failure(
+                dyckr::config_failure::config_failure(
                     "Manifest tac.application.tray.items may declare at most 32 items.",
                 )
             })
@@ -89,7 +89,7 @@ impl NativeTray {
 
     fn require_no_shortcut(item: &NativeMenuEntry) -> Result<(), Failure> {
         item.shortcut.is_none().then_some(()).ok_or_else(|| {
-            super::config::config_failure(&format!(
+            dyckr::config_failure::config_failure(&format!(
                 "Tray item '{}' cannot have a shortcut: a tray menu has no keyboard shortcuts.",
                 item.id
             ))
@@ -106,7 +106,7 @@ impl NativeTray {
         (ids.len() == self.items.len() + menus.items().count())
             .then_some(())
             .ok_or_else(|| {
-                super::config::config_failure(
+                dyckr::config_failure::config_failure(
                     "Tray item ids must be unique and must differ from the ids of the File, View and Help menu items.",
                 )
             })

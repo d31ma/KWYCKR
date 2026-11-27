@@ -19,7 +19,7 @@ impl NativeMenuAction {
             Self::method_name(&self.method),
             self.event.as_deref().is_none_or(Self::type_name),
         ] == [true; 3];
-        valid.then_some(()).ok_or_else(|| super::config::config_failure(
+        valid.then_some(()).ok_or_else(|| dyckr::config_failure::config_failure(
             "Native menu action needs a service type name, a snake_case method name and an optional event type name, each 1 to 64 ASCII characters.",
         ))
     }

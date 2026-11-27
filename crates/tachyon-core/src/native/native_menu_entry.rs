@@ -29,7 +29,7 @@ impl NativeMenuEntry {
     fn require_id(&self) -> Result<(), Failure> {
         let valid = (1..=64).contains(&self.id.len()) && self.id.bytes().all(Self::id_byte);
         valid.then_some(()).ok_or_else(|| {
-            super::config::config_failure(
+            dyckr::config_failure::config_failure(
                 "Native menu id must contain 1 to 64 ASCII letters, digits, '.', '_' or '-'.",
             )
         })
@@ -44,7 +44,7 @@ impl NativeMenuEntry {
             && self.label.len() <= 128
             && !self.label.chars().any(char::is_control);
         valid.then_some(()).ok_or_else(|| {
-            super::config::config_failure(
+            dyckr::config_failure::config_failure(
                 "Native menu label must contain 1 to 128 UTF-8 bytes without control characters.",
             )
         })
@@ -54,7 +54,7 @@ impl NativeMenuEntry {
         match (&self.route, &self.action) {
             (Some(route), None) => Self::require_route(route),
             (None, Some(action)) => action.validate(),
-            _ => Err(super::config::config_failure(&format!(
+            _ => Err(dyckr::config_failure::config_failure(&format!(
                 "Native menu '{}' needs exactly one of route or action.",
                 self.id
             ))),
@@ -67,7 +67,7 @@ impl NativeMenuEntry {
             !route.contains(['%', '?', '#', ':']),
             !route.chars().any(char::is_control),
         ] == [true; 3];
-        valid.then_some(()).ok_or_else(|| super::config::config_failure(
+        valid.then_some(()).ok_or_else(|| dyckr::config_failure::config_failure(
             "Native menu route must be a canonical local path of at most 2048 bytes without query, fragment or encoded characters.",
         ))
     }

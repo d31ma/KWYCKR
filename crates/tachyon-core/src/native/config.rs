@@ -1,3 +1,4 @@
+use dyckr::config_failure::config_failure;
 use super::site::{RawCacheRule, SiteMetadata, SitemapValues};
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
@@ -836,17 +837,6 @@ pub(super) fn valid_route(value: &str) -> bool {
         .any(|segment| matches!(segment, "." | ".."))
 }
 
-pub(super) fn config_failure(message: &str) -> Failure {
-    let file_name = WebAppManifest::SOURCE_PATH;
-    Failure::one(diagnostic(
-        1601,
-        message,
-        Some(String::from(
-            "Correct client/manifest.json. Its tac member holds Tachyon's settings: origin, application, scripts, styles, cache, metadata and sitemap.",
-        )),
-        source_span(file_name, 0, file_name.len()),
-    ))
-}
 
 #[cfg(test)]
 mod tests {
