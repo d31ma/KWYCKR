@@ -191,13 +191,13 @@ fn method_body(
     {
         return Ok(body);
     }
-    if is_validation_only(method) {
+    if dyckr::csharp::is_validation_only(method) {
         return validation_only_body(method, prefix, body);
     }
-    if is_declared_exchange(method) {
+    if dyckr::csharp::is_declared_exchange(method) {
         return declared_exchange(type_declaration, method, prefix);
     }
-    if uses_invocation(method) {
+    if dyckr::csharp::uses_invocation(method) {
         return invocation_body(type_declaration, method, prefix, body);
     }
     if method.return_type.trim() == "void" {
@@ -208,24 +208,8 @@ fn method_body(
     ))
 }
 
-fn is_validation_only(method: &Method) -> bool {
-    method.metadata.len() == 1 && method.metadata.contains_key("valid")
-}
 
-fn is_declared_exchange(method: &Method) -> bool {
-    let Some(exchange) = method.metadata.get("httpExchange") else {
-        return false;
-    };
-    exchange.get("generated").is_some()
-}
 
-fn uses_invocation(method: &Method) -> bool {
-    method.metadata.contains_key("cacheable")
-        || method.metadata.contains_key("httpExchange")
-        || method.asynchronous
-        || method.metadata.contains_key("cacheEvict")
-        || method.metadata.contains_key("cachePut")
-}
 
 fn validation_only_body(method: &Method, prefix: &str, body: &str) -> Result<String, String> {
     if !dyckr::csharp::returns_json_or_task_json(method) {
