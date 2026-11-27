@@ -2,7 +2,7 @@
 
 use super::setup_sharing::SetupSharing;
 use super::{BuildOptions, WebCompiler};
-use crate::one_test_per_case_tests::one_test_per_case;
+use dyckr::one_test_per_case;
 use std::path::Path;
 
 #[test]

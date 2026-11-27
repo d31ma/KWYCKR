@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::registry::NativeCompanionInput;
-use crate::one_test_per_case_tests::one_test_per_case;
+use dyckr::one_test_per_case;
 use crate::project::NativeCompanion;
 use std::path::{Path, PathBuf};
 

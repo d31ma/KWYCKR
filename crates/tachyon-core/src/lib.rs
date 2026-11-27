@@ -31,7 +31,6 @@ mod model_layout;
 mod model_sources;
 mod native;
 #[cfg(test)]
-mod one_test_per_case_tests;
 #[cfg(test)]
 mod probe_memory;
 #[cfg(test)]

@@ -903,7 +903,7 @@ fn service_diagnostic(
 #[allow(clippy::expect_used)]
 mod tests {
     use super::*;
-    use crate::one_test_per_case_tests::one_test_per_case;
+    use dyckr::one_test_per_case;
     use tempfile::TempDir;
 
     fn project(files: &[(&str, &str)]) -> TempDir {

@@ -1,5 +1,5 @@
 use super::{Page, write};
-use crate::one_test_per_case_tests::one_test_per_case;
+use dyckr::one_test_per_case;
 use crate::tac_ruby::{NeededServices, RubyWebServices};
 use crate::tac_web::{BuildJobs, WebLanguage};
 use std::path::Path;

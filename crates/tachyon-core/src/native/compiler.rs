@@ -765,7 +765,7 @@ mod tests {
     use super::super::host::NativeHost;
     use super::super::{android, ios, linux, macos, rust, windows};
     use super::{NativeBuildOptions, NativeCompiler, chosen_companion};
-    use crate::one_test_per_case_tests::one_test_per_case;
+    use dyckr::one_test_per_case;
     use crate::project::NativeCompanion;
     use crate::template::ServiceRegistry;
     use std::fs;

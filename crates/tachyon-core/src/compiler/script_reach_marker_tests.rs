@@ -1,5 +1,5 @@
 use super::script_named_needs_tests::ScriptNamedNeeds;
-use crate::one_test_per_case_tests::one_test_per_case;
+use dyckr::one_test_per_case;
 use serde_json::{Value, json};
 
 struct ScriptReach;

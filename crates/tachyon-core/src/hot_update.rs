@@ -196,7 +196,7 @@ impl SourceChanges {
 #[cfg(test)]
 mod tests {
     use super::{SourceAction, SourceChanges};
-    use crate::one_test_per_case_tests::one_test_per_case;
+    use dyckr::one_test_per_case;
     use notify::{Event, EventKind};
     use std::path::Path;
 

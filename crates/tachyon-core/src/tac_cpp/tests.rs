@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::{CppFile, CppMemberKind, CppService};
-use crate::one_test_per_case_tests::one_test_per_case;
+use dyckr::one_test_per_case;
 use std::path::Path;
 
 struct Sources;
