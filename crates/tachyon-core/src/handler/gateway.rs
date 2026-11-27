@@ -165,7 +165,7 @@ fn is_role_file_path(path: &str) -> bool {
     if segments.len() < 3 || segments[0] != "server" {
         return false;
     }
-    let role_folder = crate::annotation_modules::role_folders()
+    let role_folder = dyckr::role_folders::role_folders()
         .iter()
         .any(|folder| *folder == segments[1] && *folder != "controllers");
     role_folder
