@@ -1,4 +1,5 @@
-use super::{LuaLine, LuaShadow, WriterMode};
+use super::{LuaShadow, WriterMode};
+use dyckr::lua_line::LuaLine;
 use dyckr::lua_body_sanitizer::LuaBodySanitizer;
 use dyckr::shadow_lines::ShadowLines;
 
