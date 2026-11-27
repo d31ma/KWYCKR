@@ -375,7 +375,7 @@ fn lower_source(
     }
     let (schedules, markers): (Vec<_>, Vec<_>) = markers
         .into_iter()
-        .partition(|marker| marker.name == "Schedule" || StoredState::marks(&marker.name));
+        .partition(|marker| marker.name == "Schedule" || dyckr::stored_state::StoredState::marks(&marker.name));
     let uses_behaviors = words(&input.code).any(|word| word == "Behaviors");
     if markers.is_empty() && !uses_behaviors {
         if schedules.is_empty() {

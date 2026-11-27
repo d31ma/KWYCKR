@@ -15,15 +15,6 @@ pub(crate) struct SigilField {
 }
 
 impl StoredState {
-    const LOCAL: &'static str = "LocalState";
-    const SESSION: &'static str = "SessionState";
-    const SPELLINGS: [&'static str; 4] =
-        ["LocalState", "SessionState", "local_state", "session_state"];
-    const SIGIL_LANGUAGES: [&'static str; 3] = ["js", "ts", "dart"];
-
-    pub(crate) fn marks(name: &str) -> bool {
-        name == Self::LOCAL || name == Self::SESSION
-    }
 
     pub(crate) fn fields(path: &Path, source: &str) -> Result<BTreeMap<String, String>, Failure> {
         dyckr::cpp_source::CppSource::either(
@@ -54,7 +45,7 @@ impl StoredState {
             super::polyglot::annotations(&input, language, "tac")?
         };
         let mut fields = BTreeMap::new();
-        for marker in markers.iter().filter(|marker| Self::marks(&marker.name)) {
+        for marker in markers.iter().filter(|marker| dyckr::stored_state::StoredState::marks(&marker.name)) {
             let name = super::validation::field_name(&input, marker, language)?;
             fields.insert(Self::visible_name(language, &name), Self::area(marker));
         }
@@ -62,13 +53,13 @@ impl StoredState {
     }
 
     fn mentioned(source: &str) -> bool {
-        Self::SPELLINGS
+        dyckr::stored_state::StoredState::SPELLINGS
             .iter()
             .any(|spelling| source.contains(spelling))
     }
 
     fn area(marker: &Marker) -> String {
-        if marker.name == Self::LOCAL {
+        if marker.name == dyckr::stored_state::StoredState::LOCAL {
             String::from("local")
         } else {
             String::from("session")
@@ -96,7 +87,7 @@ impl StoredState {
             .and_then(|value| value.to_str())
             .unwrap_or("");
         let mut fields = Vec::new();
-        if !Self::SIGIL_LANGUAGES.contains(&language) || !source.contains('$') {
+        if !dyckr::stored_state::StoredState::SIGIL_LANGUAGES.contains(&language) || !source.contains('$') {
             return fields;
         }
         let mask = dyckr::lexical::code_mask(language, source);
@@ -136,9 +127,9 @@ impl StoredState {
 
     pub(crate) fn marker_for(written: &str) -> &'static str {
         if written.starts_with("$$") {
-            Self::LOCAL
+            dyckr::stored_state::StoredState::LOCAL
         } else {
-            Self::SESSION
+            dyckr::stored_state::StoredState::SESSION
         }
     }
 
