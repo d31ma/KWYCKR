@@ -7,14 +7,6 @@ use std::ops::Range;
 use std::path::Path;
 
 pub trait HttpClientSourceExt {
-    fn is_name(name: &str) -> bool {
-        let name = HttpClientSource::normalized(name);
-        name == dyckr::http_client_source::CLASS
-            || name == dyckr::http_client_source::STREAM
-            || name == dyckr::http_client_source::SOCKET
-            || HttpClientSource::request(&name).is_some()
-    }
-
     fn class_path(
         path: &Path,
         source: &str,
@@ -61,7 +53,7 @@ pub trait HttpClientSourceExt {
         let code = HttpClientSource::code(path, source);
         let input = SourceText::of(path, source, &code);
         let lines = input.marker_lines();
-        if !lines.iter().any(|line| Self::is_name(&line.name)) {
+        if !lines.iter().any(|line| HttpClientSource::is_name(&line.name)) {
             return Ok(None);
         }
         let classes = input.classes(&lines)?;
