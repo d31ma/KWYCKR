@@ -1,3 +1,4 @@
+pub use dyckr::cache;
 mod annotation_layout;
 mod annotation_modules;
 mod annotation_rules;
