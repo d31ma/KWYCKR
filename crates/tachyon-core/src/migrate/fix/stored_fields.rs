@@ -38,7 +38,7 @@ impl StoredFieldEdits {
             self.clashes.push(field.written);
             return;
         }
-        let marker = StoredState::marker_for(&field.written);
+        let marker = dyckr::stored_state::StoredState::marker_for(&field.written);
         let indent = &source[field.line_start..field.line_start + field.indent];
         self.edits.push(TextEdit::insert(
             field.line_start + field.indent,

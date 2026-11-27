@@ -57,7 +57,7 @@ impl StoredState {
 
     pub(crate) fn refuse_sigils(path: &Path, source: &str) -> Result<(), Failure> {
         match Self::sigil_fields(path, source).first() {
-            Some(field) => Err(Self::sigil_failure(path, source, field.at, &field.written)),
+            Some(field) => Err(dyckr::stored_state::StoredState::sigil_failure(path, source, field.at, &field.written)),
             None => Ok(()),
         }
     }
@@ -81,7 +81,7 @@ impl StoredState {
             offset += line.len();
             if depth == 1
                 && in_class
-                && let Some((at, written)) = Self::sigil_field(line)
+                && let Some((at, written)) = dyckr::stored_state::StoredState::sigil_field(line)
             {
                 fields.push(SigilField {
                     line_start: start,
@@ -106,54 +106,8 @@ impl StoredState {
         fields
     }
 
-    pub(crate) fn marker_for(written: &str) -> &'static str {
-        if written.starts_with("$$") {
-            dyckr::stored_state::StoredState::LOCAL
-        } else {
-            dyckr::stored_state::StoredState::SESSION
-        }
-    }
 
-    fn sigil_field(line: &str) -> Option<(usize, &str)> {
-        let declaration = line.split(['=', ';', ':']).next().unwrap_or_default();
-        if declaration.contains(['(', '{', '}', '.']) {
-            return None;
-        }
-        let word = declaration
-            .split_whitespace()
-            .last()?
-            .trim_end_matches(['!', '?']);
-        let bare = word.trim_start_matches('$');
-        let sigils = word.len() - bare.len();
-        let named = bare
-            .chars()
-            .next()
-            .is_some_and(|first| first.is_alphabetic() || first == '_')
-            && bare
-                .chars()
-                .all(|character| character.is_alphanumeric() || character == '_');
-        if !(1..=2).contains(&sigils) || !named {
-            return None;
-        }
-        Some((line.find(word)?, word))
-    }
 
-    fn sigil_failure(path: &Path, source: &str, at: usize, written: &str) -> Failure {
-        let bare = written.trim_start_matches('$');
-        let marker = Self::marker_for(written);
-        let portable = path.to_string_lossy().replace('\\', "/");
-        let line = source[..at.min(source.len())].matches('\n').count() + 1;
-        Failure::one(diagnostic(
-            1306,
-            format!(
-                "The field `{written}` uses a `$` prefix to keep its value, and Tac no longer reads that prefix. Write `@{marker}` on the line above and name the field `{bare}` ({portable}:{line})"
-            ),
-            Some(String::from(
-                "@SessionState keeps a field in sessionStorage (the old `$name`). @LocalState keeps it in localStorage (the old `$$name`). `ty migrate fix --write` converts the fields and the views that read them (ADR 0059).",
-            )),
-            source_span(&portable, at, (at + written.len()).min(source.len())),
-        ))
-    }
 }
 
 #[cfg(test)]
