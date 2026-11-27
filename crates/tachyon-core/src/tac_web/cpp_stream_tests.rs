@@ -74,7 +74,7 @@ impl CppStreams {
     pub(super) fn tools_available() -> bool {
         let found = ["em++", "node"]
             .iter()
-            .all(|program| crate::program_probe::ProgramProbe::answers(program, "--version"));
+            .all(|program| dyckr::program_probe::ProgramProbe::answers(program, "--version"));
         crate::required_toolchain::RequiredToolchain::checked("em++ and node", found)
     }
 

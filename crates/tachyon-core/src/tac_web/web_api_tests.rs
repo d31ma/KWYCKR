@@ -1433,7 +1433,7 @@ process.exit(0)
     }
 
     fn cpp_available() -> bool {
-        crate::program_probe::ProgramProbe::answers("em++", "--version")
+        dyckr::program_probe::ProgramProbe::answers("em++", "--version")
     }
 
     fn assert_stamp(report: &serde_json::Value) {

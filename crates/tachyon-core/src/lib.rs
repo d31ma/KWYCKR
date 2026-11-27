@@ -30,11 +30,6 @@ mod migrate;
 mod model_layout;
 mod model_sources;
 mod native;
-#[cfg(test)]
-#[cfg(test)]
-mod probe_memory;
-#[cfg(test)]
-mod program_probe;
 mod project;
 #[cfg(test)]
 mod required_toolchain;

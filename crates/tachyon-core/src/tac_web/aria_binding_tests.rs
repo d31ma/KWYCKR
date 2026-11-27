@@ -250,7 +250,7 @@ impl AriaMenu {
     }
 
     fn cpp_ready() -> bool {
-        crate::program_probe::ProgramProbe::answers("em++", "--version")
+        dyckr::program_probe::ProgramProbe::answers("em++", "--version")
     }
 
     fn ruby_ready() -> bool {
