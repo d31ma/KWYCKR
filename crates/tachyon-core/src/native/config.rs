@@ -24,10 +24,10 @@ pub(super) struct NativeApplication {
     pub(super) tray: Option<super::native_tray::NativeTray>,
     pub(super) rust: super::native_rust_project::NativeRustProject,
     pub(super) outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts,
-    pub(super) permissions: super::browser_api_permissions::BrowserApiPermissions,
+    pub(super) permissions: dyckr::browser_api_permissions::BrowserApiPermissions,
     pub(super) minimum_system: super::minimum_system::MinimumSystem,
     pub(super) description: String,
-    pub(super) links: super::native_links::NativeLinks,
+    pub(super) links: dyckr::native_links::NativeLinks,
     pub(super) media: dyckr::media_member::MediaMember,
 }
 
@@ -502,7 +502,7 @@ impl WebAppManifest {
 
     pub(super) fn browser_api_permissions(
         &self,
-    ) -> super::browser_api_permissions::BrowserApiPermissions {
+    ) -> dyckr::browser_api_permissions::BrowserApiPermissions {
         let granted = self
             .tac
             .as_ref()
@@ -511,7 +511,7 @@ impl WebAppManifest {
             .application()
             .map(|application| application.permissions.clone())
             .unwrap_or_default();
-        super::browser_api_permissions::BrowserApiPermissions::declared(granted, &usage)
+        dyckr::browser_api_permissions::BrowserApiPermissions::declared(granted, &usage)
     }
 
     pub(super) fn link_hosts(&self) -> Vec<String> {
@@ -633,7 +633,7 @@ struct ManifestApplication {
     #[serde(default, rename = "minimumSystem")]
     minimum_system: super::minimum_system::MinimumSystem,
     #[serde(default)]
-    links: super::native_links::NativeLinks,
+    links: dyckr::native_links::NativeLinks,
 }
 
 impl NativeApplication {
@@ -770,11 +770,11 @@ impl NativeApplication {
             tray: None,
             rust: super::native_rust_project::NativeRustProject::default(),
             outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: super::browser_api_permissions::BrowserApiPermissions::default(),
+            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
             media: dyckr::media_member::MediaMember::default(),
             minimum_system: super::minimum_system::MinimumSystem::default(),
             description: String::new(),
-            links: super::native_links::NativeLinks::default(),
+            links: dyckr::native_links::NativeLinks::default(),
         }
     }
 

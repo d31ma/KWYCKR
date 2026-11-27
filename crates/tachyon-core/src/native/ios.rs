@@ -251,7 +251,7 @@ pub(super) fn info_plist(
         icon_block = icon_block(icons),
         location = [
             application.permissions.location_plist_entries(
-                &super::browser_api_permissions::BrowserApiPermissions::IOS_LOCATION_KEYS
+                &dyckr::browser_api_permissions::BrowserApiPermissions::IOS_LOCATION_KEYS
             ),
             application.permissions.camera_plist_entries(),
             application.permissions.microphone_plist_entries(),

@@ -156,7 +156,7 @@ fn the_package_manifest_names_the_app_publisher_version_and_tiles() {
     assert!(xml.contains(r#"<rescap:Capability Name="runFullTrust"/>"#));
     assert!(!xml.contains("<DeviceCapability"));
     assert!(!xml.contains("<Extensions>"));
-    application.permissions = super::browser_api_permissions::BrowserApiPermissions::declared(
+    application.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
         &[String::from("microphone"), String::from("camera")],
         &std::collections::BTreeMap::new(),
     );
@@ -170,8 +170,8 @@ fn the_package_manifest_names_the_app_publisher_version_and_tiles() {
     assert!(granted.contains(
         "<rescap:Capability Name=\"runFullTrust\"/>\n    <DeviceCapability Name=\"webcam\"/>\n    <DeviceCapability Name=\"microphone\"/>\n  </Capabilities>"
     ));
-    application.permissions = super::browser_api_permissions::BrowserApiPermissions::default();
-    application.links = super::native_links::NativeLinks::declared(&["notes"], &[]);
+    application.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::default();
+    application.links = dyckr::native_links::NativeLinks::declared(&["notes"], &[]);
     application.window.theme_color = Some(NativeThemeColor {
         red: 15,
         green: 108,
@@ -190,7 +190,7 @@ fn the_package_manifest_names_the_app_publisher_version_and_tiles() {
         "Square44x44Logo=\"Assets\\Square44x44Logo.png\"/>\n      <Extensions>\n        <uap:Extension Category=\"windows.protocol\"><uap:Protocol Name=\"notes\"/></uap:Extension>\n      </Extensions>\n    </Application>"
     ));
     application.links =
-        super::native_links::NativeLinks::declared(&["notes"], &["notes.example.com"]);
+        dyckr::native_links::NativeLinks::declared(&["notes"], &["notes.example.com"]);
     let linked = WindowsPackageManifest {
         application: &application,
         publisher: WindowsPackageTests::PUBLISHER,
@@ -480,7 +480,7 @@ fn the_staged_layout_packs_and_signs_with_the_msix_sdk() {
     std::fs::create_dir_all(&web).expect("web");
     let mut application = WindowsPackageTests::application(root.path());
     application.links =
-        super::native_links::NativeLinks::declared(&["notes", "notes+v2"], &["notes.example.com"]);
+        dyckr::native_links::NativeLinks::declared(&["notes", "notes+v2"], &["notes.example.com"]);
     let values = BTreeMap::from([
         (WindowsRelease::CERTIFICATE, String::from("signing.pfx")),
         (

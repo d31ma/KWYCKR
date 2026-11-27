@@ -33,7 +33,7 @@ impl BrowserApiHostTests {
             menus: super::native_menu_config::NativeMenuConfig::default(),
             rust: super::native_rust_project::NativeRustProject::default(),
             outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: super::browser_api_permissions::BrowserApiPermissions::declared(
+            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::declared(
                 &granted,
                 &std::collections::BTreeMap::new(),
             ),

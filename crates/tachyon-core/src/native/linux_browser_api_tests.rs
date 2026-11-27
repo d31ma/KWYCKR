@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::browser_api_permissions::BrowserApiPermissions;
+use dyckr::browser_api_permissions::BrowserApiPermissions;
 use super::linux_browser_apis::LinuxBrowserApis;
 
 struct LinuxBrowserApiTests;

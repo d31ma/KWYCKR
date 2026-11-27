@@ -86,7 +86,7 @@ int main(void) {
             minimum_system: crate::native::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: super::native_links::NativeLinks::default(),
+            links: dyckr::native_links::NativeLinks::default(),
             media: dyckr::media_member::MediaMember::default(),
         };
         let index = super::routes::NativeRouteIndex {

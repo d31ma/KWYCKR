@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::browser_api_permissions::BrowserApiPermissions;
+use dyckr::browser_api_permissions::BrowserApiPermissions;
 use super::windows_browser_apis::WindowsBrowserApis;
 use std::process::Command;
 

@@ -25,7 +25,6 @@ mod application_state_tests;
 mod browser_api_bridge;
 #[cfg(test)]
 mod browser_api_permission_build_tests;
-mod browser_api_permissions;
 #[cfg(test)]
 mod browser_task_tests;
 mod compiler;
@@ -203,7 +202,6 @@ mod native_held_page_tests;
 #[cfg(test)]
 mod native_helper_tests;
 mod native_icon_note;
-mod native_links;
 mod native_menu_action_check;
 #[cfg(test)]
 mod native_menu_action_tests;

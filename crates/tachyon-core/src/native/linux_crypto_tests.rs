@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::browser_api_permissions::BrowserApiPermissions;
+use dyckr::browser_api_permissions::BrowserApiPermissions;
 use super::linux_crypto::LinuxCrypto;
 use super::native_crypto_checks::NativeCryptoChecks;
 

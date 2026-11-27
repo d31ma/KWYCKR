@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::native_links::NativeLinks;
+use dyckr::native_links::NativeLinks;
 
 struct NativeDeepLinkTests;
 

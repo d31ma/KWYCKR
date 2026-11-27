@@ -1,4 +1,4 @@
-use super::browser_api_permissions::BrowserApiPermissions;
+use dyckr::browser_api_permissions::BrowserApiPermissions;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct MacOsEntitlements;

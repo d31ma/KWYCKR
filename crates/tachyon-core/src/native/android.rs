@@ -1974,7 +1974,7 @@ mod tests {
             serde_json::from_str(r#"{"background": true, "callNotice": "Call in progress"}"#)
                 .unwrap_or_default();
         calling.permissions =
-            super::super::browser_api_permissions::BrowserApiPermissions::declared(
+            super::dyckr::browser_api_permissions::BrowserApiPermissions::declared(
                 &[String::from("microphone")],
                 &std::collections::BTreeMap::new(),
             );

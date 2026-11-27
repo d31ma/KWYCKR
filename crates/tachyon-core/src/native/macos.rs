@@ -265,7 +265,7 @@ fn info_plist(application: &NativeApplication, icon: Option<&str>) -> String {
         icon = icon,
         location = [
             application.permissions.location_plist_entries(
-                &super::browser_api_permissions::BrowserApiPermissions::MACOS_LOCATION_KEYS
+                &dyckr::browser_api_permissions::BrowserApiPermissions::MACOS_LOCATION_KEYS
             ),
             application.permissions.camera_plist_entries(),
             application.permissions.microphone_plist_entries(),
