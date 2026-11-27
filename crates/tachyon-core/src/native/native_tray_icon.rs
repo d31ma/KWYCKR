@@ -1,4 +1,4 @@
-use super::native_tray::NativeTray;
+use dyckr::native_tray::NativeTray;
 use crate::Failure;
 use std::path::Path;
 

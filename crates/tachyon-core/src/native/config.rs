@@ -1,3 +1,4 @@
+use dyckr::valid_icon_source::valid_icon_source;
 use dyckr::valid_route::valid_route;
 use dyckr::config_failure::config_failure;
 use super::site::{RawCacheRule, SiteMetadata, SitemapValues};
@@ -21,7 +22,7 @@ pub(super) struct NativeApplication {
     pub(super) window: WindowConfiguration,
     pub(super) native_capabilities: Vec<String>,
     pub(super) menus: dyckr::native_menu_config::NativeMenuConfig,
-    pub(super) tray: Option<super::native_tray::NativeTray>,
+    pub(super) tray: Option<dyckr::native_tray::NativeTray>,
     pub(super) rust: super::native_rust_project::NativeRustProject,
     pub(super) outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts,
     pub(super) permissions: dyckr::browser_api_permissions::BrowserApiPermissions,
@@ -208,21 +209,6 @@ fn valid_manifest_name(name: &str) -> bool {
         && !executable_name(name).is_empty()
 }
 
-pub(super) fn valid_icon_source(source: &str) -> bool {
-    let relative = source.trim_start_matches('/');
-    if relative.is_empty() || source.starts_with("//") {
-        return false;
-    }
-    if relative.contains(['\\', ':', '?', '#', '%']) {
-        return false;
-    }
-    for segment in relative.split('/') {
-        if matches!(segment, "" | "." | "..") {
-            return false;
-        }
-    }
-    true
-}
 
 fn valid_version(version: &str) -> bool {
     if version.is_empty() || version.len() > 64 {
@@ -625,7 +611,7 @@ struct ManifestApplication {
     #[serde(default)]
     menus: dyckr::native_menu_config::NativeMenuConfig,
     #[serde(default)]
-    tray: Option<super::native_tray::NativeTray>,
+    tray: Option<dyckr::native_tray::NativeTray>,
     #[serde(default)]
     rust: super::rust_companion_crate::RustCompanionCrate,
     #[serde(default)]

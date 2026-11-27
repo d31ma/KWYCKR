@@ -241,7 +241,6 @@ mod native_swift_yon_http_tests;
 mod native_system_back_tests;
 #[cfg(all(test, target_os = "macos"))]
 mod native_title_bar_host_tests;
-mod native_tray;
 mod native_tray_icon;
 #[cfg(test)]
 mod native_tray_tests;
