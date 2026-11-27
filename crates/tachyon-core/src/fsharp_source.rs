@@ -28,12 +28,9 @@ mod member_header;
 mod member_line;
 mod member_words;
 mod open_block;
-mod record_fields;
 mod shadow_writer;
 mod source_line;
-mod type_form;
 mod type_header;
-mod type_name;
 
 use dyckr::fsharp_attribute_line::AttributeLine;
 use behavior_body::BehaviorBody;
@@ -68,12 +65,12 @@ use member_header::MemberHeader;
 pub(crate) use member_line::MemberLine;
 use member_words::MemberWords;
 use open_block::OpenBlock;
-use record_fields::RecordFields;
+use dyckr::fsharp_record_fields::RecordFields;
 use shadow_writer::ShadowWriter;
 use source_line::SourceLine;
-use type_form::TypeForm;
+use dyckr::fsharp_type_form::TypeForm;
 use type_header::TypeHeader;
-use type_name::TypeName;
+use dyckr::fsharp_type_name::TypeName;
 
 use std::path::{Path, PathBuf};
 

@@ -1,4 +1,7 @@
-use super::{FsharpParameters, FsharpType, RecordFields, TypeForm, TypeName};
+use super::{FsharpParameters, FsharpType};
+use dyckr::fsharp_record_fields::RecordFields;
+use dyckr::fsharp_type_form::TypeForm;
+use dyckr::fsharp_type_name::TypeName;
 
 pub(crate) struct TypeHeader {
     pub(crate) name: String,
