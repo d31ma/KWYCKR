@@ -78,32 +78,6 @@ fn missing_constructor(source_path: &str, name: &str) -> Failure {
     ))
 }
 
-fn declared_service(source_path: &str, source: &str) -> Option<String> {
-    let path = source_path.replace('\\', "/");
-    let (parent, file) = path.rsplit_once('/')?;
-    let role_parent = parent == "client/services"
-        || parent.starts_with("client/services/")
-        || parent.ends_with("/client/services")
-        || parent.contains("/client/services/");
-    if !role_parent {
-        return None;
-    }
-    let stem = match file.rsplit_once('.') {
-        Some((stem, _)) => stem,
-        None => file,
-    };
-    if ![stem.ends_with("Service"), file.ends_with("_service.rs")].contains(&true) {
-        return None;
-    }
-    Some(
-        crate::annotation_layout::ClassFileName::matching_declaration(
-            std::path::Path::new(&path),
-            source,
-        )
-        .filter(|name| name.ends_with("Service"))
-        .unwrap_or_else(|| stem.to_owned()),
-    )
-}
 
 pub(crate) fn owner_table(
     language: CompanionLanguage,
@@ -546,6 +520,36 @@ use dyckr::modifiers::Modifiers;
 use dyckr::declares_table::declares_table;
 use dyckr::companion_syntax::*;
 use dyckr::companion_failures::{exposes_nothing, missing_type, unnamed_service};
+pub(crate) use dyckr::companion_names::camel_case;
+
+
+fn declared_service(source_path: &str, source: &str) -> Option<String> {
+    let path = source_path.replace('\\', "/");
+    let (parent, file) = path.rsplit_once('/')?;
+    let role_parent = parent == "client/services"
+        || parent.starts_with("client/services/")
+        || parent.ends_with("/client/services")
+        || parent.contains("/client/services/");
+    if !role_parent {
+        return None;
+    }
+    let stem = match file.rsplit_once('.') {
+        Some((stem, _)) => stem,
+        None => file,
+    };
+    if ![stem.ends_with("Service"), file.ends_with("_service.rs")].contains(&true) {
+        return None;
+    }
+    Some(
+        crate::annotation_layout::ClassFileName::matching_declaration(
+            std::path::Path::new(&path),
+            source,
+        )
+        .filter(|name| name.ends_with("Service"))
+        .unwrap_or_else(|| stem.to_owned()),
+    )
+}
+
 
 
 
@@ -1173,21 +1177,6 @@ fn kotlin_value(kind: &str, value: &str) -> String {
     }
 }
 
-pub(crate) fn camel_case(value: &str) -> String {
-    let mut output = String::with_capacity(value.len());
-    let mut capitalise = false;
-    for character in value.chars() {
-        if character == '_' {
-            capitalise = true;
-        } else if capitalise {
-            output.extend(character.to_uppercase());
-            capitalise = false;
-        } else {
-            output.push(character);
-        }
-    }
-    output
-}
 
 use dyckr::lower_first::lower_first;
 
