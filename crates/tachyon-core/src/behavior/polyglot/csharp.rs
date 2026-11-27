@@ -184,13 +184,13 @@ fn method_body(
         return Ok(body);
     }
     if dyckr::csharp::is_validation_only(method) {
-        return validation_only_body(method, prefix, body);
+        return dyckr::csharp::validation_only_body(method, prefix, body);
     }
     if dyckr::csharp::is_declared_exchange(method) {
         return declared_exchange(type_declaration, method, prefix);
     }
     if dyckr::csharp::uses_invocation(method) {
-        return invocation_body(type_declaration, method, prefix, body);
+        return dyckr::csharp::invocation_body(type_declaration, method, prefix, body);
     }
     if method.return_type.trim() == "void" {
         return Err("C# Pageable methods must return a value".to_owned());
@@ -203,29 +203,7 @@ fn method_body(
 
 
 
-fn validation_only_body(method: &Method, prefix: &str, body: &str) -> Result<String, String> {
-    if !dyckr::csharp::returns_json_or_task_json(method) {
-        return Err("C# Check methods require BehaviorJSON or async Task<BehaviorJSON>".to_owned());
-    }
-    Ok(format!("\n{prefix}{body}\n"))
-}
 
-fn invocation_body(
-    type_declaration: &Type,
-    method: &Method,
-    prefix: &str,
-    body: &str,
-) -> Result<String, String> {
-    if !method.asynchronous || !dyckr::csharp::is_task_json(&method.return_type) {
-        return Err("C# asynchronous behavior methods require async Task<BehaviorJSON>".to_owned());
-    }
-    let arguments = dyckr::csharp::json_arguments(method);
-    Ok(format!(
-        "\n{prefix}return await this.behaviors.Invoke({}, {}, new BehaviorJSON[] {{ {arguments} }}, async () => {{ {body} }});\n",
-        dyckr::csharp::quote(&type_declaration.name),
-        dyckr::csharp::quote(&method.name)
-    ))
-}
 
 
 
