@@ -55,7 +55,7 @@ mod tests {
             let note = AppleIcons::skipped_note(&with_icon, target);
             assert_eq!(note.is_some(), !AppleIcons::can_convert(), "{target:?}");
             if let Some(note) = note {
-                let platform = crate::native::dyckr::native_companion::native_target_directory(target);
+                let platform = dyckr::native_companion::native_target_directory(target);
                 assert!(note.contains(&format!("the {platform} app")), "{note}");
             }
             assert_eq!(AppleIcons::skipped_note(&without_icon, target), None);

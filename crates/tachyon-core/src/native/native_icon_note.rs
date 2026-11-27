@@ -88,7 +88,7 @@ mod tests {
         let bundle = tempfile::tempdir().expect("bundle");
         for target in IconNoteTests::TARGETS {
             let note = NativeIconNote::note(&svg, target, bundle.path()).expect("note");
-            let platform = crate::native::dyckr::native_companion::native_target_directory(target);
+            let platform = dyckr::native_companion::native_target_directory(target);
             assert!(
                 note.contains(&format!("the {platform} app has no icon")),
                 "{note}"

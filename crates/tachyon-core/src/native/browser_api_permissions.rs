@@ -239,7 +239,7 @@ mod tests {
                 error.contains("tac.application.permissions.geolocation"),
                 "{error}"
             );
-            let platform = super::dyckr::native_companion::native_target_directory(target);
+            let platform = dyckr::native_companion::native_target_directory(target);
             assert!(error.contains(&format!("The {platform} app")), "{error}");
         }
         for target in [NativeTarget::Windows, NativeTarget::Linux] {
