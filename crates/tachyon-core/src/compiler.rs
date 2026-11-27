@@ -678,9 +678,6 @@ pub(crate) fn portable_path(path: &Path) -> String {
     dyckr::portable_path::PortablePath::of(path)
 }
 
-pub(crate) fn html_attribute_escape(value: &str) -> String {
-    PageHead::escape(value)
-}
 
 pub(crate) fn resolve_output_path(root: &Path, path: &Path) -> Result<PathBuf, Failure> {
     OutputPath::resolve(root, path)
