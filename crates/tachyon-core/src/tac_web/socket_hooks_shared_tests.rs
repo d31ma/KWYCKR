@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::{BuildJobs, WebLanguage, build_all};
-use crate::node_driver::NodeDriver;
+use dyckr::node_driver::NodeDriver;
 use std::path::{Path, PathBuf};
 
 pub(crate) struct SocketHooks;

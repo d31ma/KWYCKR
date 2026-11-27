@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::page_recorder::PageRecorder;
-use crate::node_driver::NodeDriver;
+use dyckr::node_driver::NodeDriver;
 
 struct RecorderDriver;
 

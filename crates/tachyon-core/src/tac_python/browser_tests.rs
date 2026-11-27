@@ -164,7 +164,7 @@ impl PythonTacFixture {
     }
 
     async fn browser(&self) {
-        let mut command = crate::node_driver::NodeDriver::async_command();
+        let mut command = dyckr::node_driver::NodeDriver::async_command();
         command
             .arg(self.repo.join("scripts/python-tac-browser-test.mjs"))
             .current_dir(&self.repo)
@@ -172,7 +172,7 @@ impl PythonTacFixture {
             .env("TAC_PYTHON_SOURCE_COMMIT", &self.source)
             .env("TAC_BIN", &self.binary);
         let output =
-            crate::node_driver::NodeDriver::run_within(&mut command, Duration::from_mins(16))
+            dyckr::node_driver::NodeDriver::run_within(&mut command, Duration::from_mins(16))
                 .await
                 .unwrap_or_else(|error| panic!("supervised browser probe: {error}"));
         assert!(

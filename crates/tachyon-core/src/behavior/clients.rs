@@ -642,13 +642,13 @@ mod tests {
         let contract = directory.path().join("contract.mjs");
         std::fs::write(&module, module_source).unwrap();
         std::fs::write(&contract, include_str!("client_contract.mjs")).unwrap();
-        let mut command = crate::node_driver::NodeDriver::async_command();
+        let mut command = dyckr::node_driver::NodeDriver::async_command();
         command.args([
             contract.as_os_str(),
             module.as_os_str(),
             std::ffi::OsStr::new(extension),
         ]);
-        crate::node_driver::NodeDriver::run_within(&mut command, std::time::Duration::from_secs(30))
+        dyckr::node_driver::NodeDriver::run_within(&mut command, std::time::Duration::from_secs(30))
             .await
             .unwrap()
     }
@@ -672,9 +672,9 @@ console.log(JSON.stringify(seen))
             format!("{}\n{checks}", include_str!("client_runtime.js")),
         )
         .unwrap();
-        let mut command = crate::node_driver::NodeDriver::command();
+        let mut command = dyckr::node_driver::NodeDriver::command();
         command.arg(script);
-        let output = crate::node_driver::NodeDriver::output_within(
+        let output = dyckr::node_driver::NodeDriver::output_within(
             &mut command,
             std::time::Duration::from_secs(20),
         )

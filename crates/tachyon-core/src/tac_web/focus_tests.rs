@@ -355,7 +355,7 @@ process.exit(0)
 
     fn answers(program: &str, argument: &str) -> bool {
         crate::program_probe::ProgramProbe::answers(program, argument)
-            && crate::node_driver::NodeDriver::available()
+            && dyckr::node_driver::NodeDriver::available()
     }
 
     fn rust_web_target() -> bool {
@@ -378,8 +378,8 @@ process.exit(0)
     fn execute(root: &std::path::Path, program: &str) -> String {
         let script = root.join("focus.mjs");
         std::fs::write(&script, program).expect("program");
-        let output = crate::node_driver::NodeDriver::output_within(
-            crate::node_driver::NodeDriver::command()
+        let output = dyckr::node_driver::NodeDriver::output_within(
+            dyckr::node_driver::NodeDriver::command()
                 .arg(script)
                 .current_dir(root),
             Duration::from_mins(2),
@@ -416,7 +416,7 @@ async fn a_go_service_moves_traps_and_releases_focus_through_the_page() {
 
 #[tokio::test]
 async fn a_rust_service_moves_traps_and_releases_focus_through_the_page() {
-    let ready = FocusFixture::rust_web_target() && crate::node_driver::NodeDriver::available();
+    let ready = FocusFixture::rust_web_target() && dyckr::node_driver::NodeDriver::available();
     if FocusFixture::skipped(ready, "Rust wasm32") {
         return;
     }
@@ -517,7 +517,7 @@ async fn a_dart_service_moves_traps_and_releases_focus_through_the_page() {
 #[tokio::test]
 async fn a_ruby_service_moves_traps_and_releases_focus_through_the_page() {
     let unavailable = crate::tac_ruby::RubyRuntimeBuild::unavailable_reason();
-    let ready = unavailable.is_none() && crate::node_driver::NodeDriver::available();
+    let ready = unavailable.is_none() && dyckr::node_driver::NodeDriver::available();
     if FocusFixture::skipped(ready, "Ruby WebAssembly") {
         return;
     }
@@ -534,7 +534,7 @@ async fn a_ruby_service_moves_traps_and_releases_focus_through_the_page() {
 #[tokio::test]
 async fn a_lua_service_moves_traps_and_releases_focus_through_the_page() {
     let unavailable = crate::tac_lua::LuaRuntimeBuild::unavailable_reason();
-    let ready = unavailable.is_none() && crate::node_driver::NodeDriver::available();
+    let ready = unavailable.is_none() && dyckr::node_driver::NodeDriver::available();
     if FocusFixture::skipped(ready, "Lua WebAssembly") {
         return;
     }

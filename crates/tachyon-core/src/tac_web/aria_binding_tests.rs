@@ -2,7 +2,7 @@
 
 use super::{BuildJobs, WebLanguage, build_all};
 use crate::BuildProfile;
-use crate::node_driver::NodeDriver;
+use dyckr::node_driver::NodeDriver;
 use crate::template::bound_attribute_tests::BoundAttributeDriver;
 use std::path::{Path, PathBuf};
 use std::process::Command;

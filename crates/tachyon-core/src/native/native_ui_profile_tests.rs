@@ -71,7 +71,7 @@ impl NativeUiProfileFixture {
     }
 
     async fn consumer(build: &NativeBuildResult) {
-        let mut command = crate::node_driver::NodeDriver::async_command();
+        let mut command = dyckr::node_driver::NodeDriver::async_command();
         let shim = super::host::native_shim(
             &super::config::WindowConfiguration::default(),
             tachyon_contracts::NativeTarget::Macos,
@@ -82,7 +82,7 @@ impl NativeUiProfileFixture {
         command
             .args(["--input-type=module", "--eval", &source])
             .current_dir(build.output_directory().join("web"));
-        let output = crate::node_driver::NodeDriver::run_within(
+        let output = dyckr::node_driver::NodeDriver::run_within(
             &mut command,
             std::time::Duration::from_secs(15),
         )

@@ -90,7 +90,7 @@ impl HelperPage {
     const HOOKED: &str = "-- @Delegate\n---@class ScaleDelegate\nScaleDelegate = {}\n\n---@return nil\n-- @OnStart\nfunction ScaleDelegate:start()\nend\n";
 
     fn node_available() -> bool {
-        let found = crate::node_driver::NodeDriver::available();
+        let found = dyckr::node_driver::NodeDriver::available();
         assert!(
             found || std::env::var_os("CI").is_none(),
             "CI must provide node"
@@ -166,8 +166,8 @@ impl HelperPage {
             format!("{}{driver}", Self::FILE_FETCH),
         )
         .expect("driver");
-        let output = crate::node_driver::NodeDriver::output(
-            crate::node_driver::NodeDriver::command()
+        let output = dyckr::node_driver::NodeDriver::output(
+            dyckr::node_driver::NodeDriver::command()
                 .arg("drive.mjs")
                 .current_dir(root),
         )

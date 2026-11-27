@@ -2,7 +2,7 @@
 
 use super::WebEngine;
 use crate::compiler::ContentDigest;
-use crate::node_driver::NodeDriver;
+use dyckr::node_driver::NodeDriver;
 
 struct RustEmbedding;
 

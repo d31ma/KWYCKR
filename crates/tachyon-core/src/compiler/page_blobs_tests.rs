@@ -2,7 +2,7 @@
 
 use super::page_blobs::PageBlobs;
 use crate::native::SiteSettings;
-use crate::node_driver::NodeDriver;
+use dyckr::node_driver::NodeDriver;
 use serde_json::json;
 use std::path::Path;
 

@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::yon_reads::YonReads;
-use crate::node_driver::NodeDriver;
+use dyckr::node_driver::NodeDriver;
 use std::path::Path;
 
 struct YonReadsDriver;

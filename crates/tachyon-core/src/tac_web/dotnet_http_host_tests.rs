@@ -83,10 +83,10 @@ await DotnetHttpChecks.run()
             Self::CHECKS
         );
         std::fs::write(&script, source).expect("actual default HTTP and ticket host sources");
-        let mut command = crate::node_driver::NodeDriver::command();
+        let mut command = dyckr::node_driver::NodeDriver::command();
         command.arg(script);
         let output =
-            crate::node_driver::NodeDriver::output_within(&mut command, Duration::from_secs(20))
+            dyckr::node_driver::NodeDriver::output_within(&mut command, Duration::from_secs(20))
                 .expect("supervised controlled HTTP boundary unit");
         assert!(
             output.status.success(),

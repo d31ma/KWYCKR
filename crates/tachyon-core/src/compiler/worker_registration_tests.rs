@@ -1,5 +1,5 @@
 use super::WebCompiler;
-use crate::node_driver::NodeDriver;
+use dyckr::node_driver::NodeDriver;
 
 struct WorkerRegistrationFixture;
 

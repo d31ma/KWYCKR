@@ -2,7 +2,7 @@
 
 use super::page_files::PageFiles;
 use crate::native::SiteSettings;
-use crate::node_driver::NodeDriver;
+use dyckr::node_driver::NodeDriver;
 use std::path::Path;
 
 struct PageFilesDriver;

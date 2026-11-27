@@ -1413,7 +1413,7 @@ mod tests {
     }
 
     pub(super) fn node_available() -> bool {
-        crate::node_driver::NodeDriver::available()
+        dyckr::node_driver::NodeDriver::available()
     }
 
     pub(super) fn write_service(root: &Path, relative: &str, source: &str) -> PathBuf {
@@ -1462,8 +1462,8 @@ mod tests {
 
     pub(super) fn run_driver(root: &Path, script: &str) -> serde_json::Value {
         std::fs::write(root.join("drive.mjs"), script).expect("driver");
-        let output = crate::node_driver::NodeDriver::output(
-            crate::node_driver::NodeDriver::command()
+        let output = dyckr::node_driver::NodeDriver::output(
+            dyckr::node_driver::NodeDriver::command()
                 .arg("drive.mjs")
                 .current_dir(root),
         )

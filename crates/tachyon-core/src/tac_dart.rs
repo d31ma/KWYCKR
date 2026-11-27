@@ -2008,8 +2008,8 @@ class CounterService {
              globalThis.fetch = async (url) => new Response(await readFile(url))\n",
         )
         .expect("file fetch");
-        let output = crate::node_driver::NodeDriver::output(
-            crate::node_driver::NodeDriver::command()
+        let output = dyckr::node_driver::NodeDriver::output(
+            dyckr::node_driver::NodeDriver::command()
                 .args(["--import", "./fetch-files.js", "drive.js"])
                 .current_dir(root),
         )

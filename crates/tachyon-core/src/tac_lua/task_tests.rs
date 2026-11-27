@@ -49,7 +49,7 @@ impl TaskTests {
          process.exit(0)\n";
 
     fn missing_tool() -> Option<String> {
-        let node = crate::node_driver::NodeDriver::available();
+        let node = dyckr::node_driver::NodeDriver::available();
         assert!(
             node || std::env::var_os("CI").is_none(),
             "CI must provide node"
@@ -97,8 +97,8 @@ impl TaskTests {
     }
 
     fn report(root: &Path) -> serde_json::Value {
-        let finished = crate::node_driver::NodeDriver::output(
-            crate::node_driver::NodeDriver::command()
+        let finished = dyckr::node_driver::NodeDriver::output(
+            dyckr::node_driver::NodeDriver::command()
                 .arg("tasks.mjs")
                 .current_dir(root),
         )

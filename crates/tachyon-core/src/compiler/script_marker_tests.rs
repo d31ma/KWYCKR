@@ -147,7 +147,7 @@ async fn needs_all_field_that_the_page_leaves_out_fails_the_build_in(extension: 
 
 #[tokio::test]
 async fn a_typescript_service_needs_converters_and_runs_their_mappings() {
-    if !crate::node_driver::NodeDriver::available() {
+    if !dyckr::node_driver::NodeDriver::available() {
         eprintln!("skipping: node is unavailable");
         return;
     }

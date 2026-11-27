@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::page_media::PageMedia;
-use crate::node_driver::NodeDriver;
+use dyckr::node_driver::NodeDriver;
 use std::path::Path;
 
 struct MediaDriver;

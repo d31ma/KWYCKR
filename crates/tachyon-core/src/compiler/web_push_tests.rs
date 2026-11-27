@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::web_push::WebPush;
-use crate::node_driver::NodeDriver;
+use dyckr::node_driver::NodeDriver;
 use std::path::Path;
 
 struct WebPushDriver;

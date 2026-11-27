@@ -51,7 +51,7 @@ impl PythonPage {
          process.exit(0)\n";
 
     pub(super) fn skip_reason() -> Option<String> {
-        let node = crate::node_driver::NodeDriver::available();
+        let node = dyckr::node_driver::NodeDriver::available();
         if !node {
             return Some(String::from("node is unavailable"));
         }
@@ -100,8 +100,8 @@ impl PythonPage {
 
     pub(super) fn run(root: &Path, driver: &str) -> serde_json::Value {
         Self::write(root, "drive.mjs", &format!("{}{driver}", Self::FILE_FETCH));
-        let output = crate::node_driver::NodeDriver::output(
-            crate::node_driver::NodeDriver::command()
+        let output = dyckr::node_driver::NodeDriver::output(
+            dyckr::node_driver::NodeDriver::command()
                 .arg("drive.mjs")
                 .current_dir(root),
         )

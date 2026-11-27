@@ -123,7 +123,7 @@ impl Units {
 
 #[test]
 fn a_javascript_unit_fakes_the_browser_apis_of_a_service() {
-    if !crate::node_driver::NodeDriver::available() {
+    if !dyckr::node_driver::NodeDriver::available() {
         eprintln!("skipping: node is unavailable");
         return;
     }

@@ -1,5 +1,5 @@
 use super::{BuildOptions, WebCompiler};
-use crate::node_driver::NodeDriver;
+use dyckr::node_driver::NodeDriver;
 use serde_json::json;
 use std::path::{Path, PathBuf};
 

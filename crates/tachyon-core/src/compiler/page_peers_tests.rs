@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::page_peers::PagePeers;
-use crate::node_driver::NodeDriver;
+use dyckr::node_driver::NodeDriver;
 use serde_json::{Value, json};
 use std::path::Path;
 

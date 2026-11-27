@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::{BuildJobs, WebLanguage, build_all};
-use crate::node_driver::NodeDriver;
+use dyckr::node_driver::NodeDriver;
 use serde_json::json;
 use std::path::{Path, PathBuf};
 use std::process::Command;

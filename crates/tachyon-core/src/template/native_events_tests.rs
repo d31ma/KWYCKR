@@ -1,4 +1,4 @@
-use crate::node_driver::NodeDriver;
+use dyckr::node_driver::NodeDriver;
 use std::path::Path;
 
 struct NativeEventsDriver;
