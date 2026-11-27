@@ -1,4 +1,4 @@
-use super::native_menu_action::NativeMenuAction;
+use dyckr::native_menu_action::NativeMenuAction;
 use super::native_menu_config::NativeMenuConfig;
 use super::registry::NativeCompanionInput;
 use crate::Failure;

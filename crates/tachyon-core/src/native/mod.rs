@@ -204,7 +204,6 @@ mod native_held_page_tests;
 mod native_helper_tests;
 mod native_icon_note;
 mod native_links;
-mod native_menu_action;
 mod native_menu_action_check;
 #[cfg(test)]
 mod native_menu_action_tests;

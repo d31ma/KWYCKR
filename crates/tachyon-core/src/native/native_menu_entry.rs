@@ -1,4 +1,4 @@
-use super::native_menu_action::NativeMenuAction;
+use dyckr::native_menu_action::NativeMenuAction;
 use dyckr::native_menu_shortcut::NativeMenuShortcut;
 use crate::Failure;
 use serde::Deserialize;
