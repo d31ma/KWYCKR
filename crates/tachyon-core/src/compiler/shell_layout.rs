@@ -2,7 +2,7 @@ use super::WebCompiler;
 use super::page_head::PageHead;
 use crate::Failure;
 use dyckr::failure::diagnostic;
-use crate::routing::MountPath;
+use dyckr::routing::MountPath;
 use dyckr::sorted_json::SortedJson;
 use crate::template::{ClientViewRenderer, ComponentDefinition, ComponentRegistry};
 use serde_json::{Value, json};

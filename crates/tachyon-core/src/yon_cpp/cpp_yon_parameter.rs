@@ -1,7 +1,7 @@
 use super::{CppYonPath, CppYonRoute};
 use crate::Failure;
 use crate::route_types::Shape;
-use crate::routing::RoutePath;
+use dyckr::routing::RoutePath;
 use crate::tac_cpp::{CppAttribute, CppParameter, CppTypeText};
 use crate::yon::plan::{ParameterSource, RouteParameter};
 

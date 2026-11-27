@@ -1,7 +1,7 @@
 use super::{HandlerNode, ViewKind, ViewSource};
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
-use crate::routing::{RouteMethod, RoutePath};
+use dyckr::routing::{RouteMethod, RoutePath};
 use crate::yon::plan::Route;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

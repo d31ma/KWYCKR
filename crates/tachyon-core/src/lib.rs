@@ -34,7 +34,6 @@ mod project;
 #[cfg(test)]
 mod required_toolchain;
 mod route_types;
-mod routing;
 mod ruby_source;
 mod safety;
 mod scaffold;
@@ -84,7 +83,7 @@ pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, ProjectDiscovery, RouteGraph, RouteNode,
     ViewKind,
 };
-pub use routing::{RouteMatch, match_route};
+pub use dyckr::routing::{RouteMatch, match_route};
 pub use safety::{LocalHostName, ServerHost};
 pub use scaffold::{
     AdditionResult, AppFeature, AppTarget, Choice, ChoiceAnswers, ChoiceList, ChoicePrompt,

@@ -42,7 +42,7 @@ impl Discovered {
     pub(super) fn into_route_graph(
         self,
         exports_elements: bool,
-        mount: &crate::routing::MountPath,
+        mount: &dyckr::routing::MountPath,
     ) -> Result<RouteGraph, Failure> {
         let checked = self.checked(exports_elements)?;
         let views = Self::mounted_views(checked.views, mount);
@@ -51,7 +51,7 @@ impl Discovered {
 
     fn mounted_views(
         views: Vec<(String, ViewSource)>,
-        mount: &crate::routing::MountPath,
+        mount: &dyckr::routing::MountPath,
     ) -> Vec<(String, ViewSource)> {
         views
             .into_iter()

@@ -450,7 +450,7 @@ impl ServiceRegistry {
         self.remotes.get(view_name).map(String::as_str)
     }
 
-    pub(crate) fn mounted(mut self, mount: &crate::routing::MountPath) -> Self {
+    pub(crate) fn mounted(mut self, mount: &dyckr::routing::MountPath) -> Self {
         let folder = mount.services_folder();
         self.services
             .values_mut()

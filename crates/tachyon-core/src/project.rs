@@ -60,7 +60,7 @@ pub struct Project {
     identity: Option<HandlerSource>,
     topics: dyckr::topic_table::TopicTable,
     workers: Vec<ScheduledWorker>,
-    mount: crate::routing::MountPath,
+    mount: dyckr::routing::MountPath,
 }
 
 impl PartialEq for Project {
@@ -108,7 +108,7 @@ impl Project {
         &self.workers
     }
 
-    pub(crate) const fn mount(&self) -> &crate::routing::MountPath {
+    pub(crate) const fn mount(&self) -> &dyckr::routing::MountPath {
         &self.mount
     }
 

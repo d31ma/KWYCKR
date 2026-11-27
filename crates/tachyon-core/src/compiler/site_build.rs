@@ -30,7 +30,7 @@ use super::web_push::WebPush;
 use super::yon_reads::YonReads;
 use super::{BuildOptions, BuildProfile, BuildResult, WebCompiler};
 use dyckr::failure::diagnostic;
-use crate::routing::MountPath;
+use dyckr::routing::MountPath;
 use crate::tac_web::{BuildJobs, BuiltServices};
 use crate::template::{
     ClientViewRenderer, ComponentRegistry, ServiceDefinition, ServiceRegistry, TemplateFrontend,
@@ -74,7 +74,7 @@ pub(super) struct SiteBuild<'a> {
     crypto_tag: &'static str,
     peers_tag: String,
     blobs_tag: String,
-    app_budgets: Vec<(&'a Path, crate::routing::MountPath)>,
+    app_budgets: Vec<(&'a Path, dyckr::routing::MountPath)>,
     locks_tag: &'static str,
     layout: ShellLayout,
     phase_started: Instant,
@@ -425,7 +425,7 @@ impl<'a> SiteBuild<'a> {
         let compressed = CompressedFiles::create(&files, &self.output_directory, self.compress)?;
         self.finish_compression_phase();
         let sent_bytes = |path: &str| compressed.sent_bytes(path);
-        let mounts: Vec<&crate::routing::MountPath> =
+        let mounts: Vec<&dyckr::routing::MountPath> =
             self.app_budgets.iter().map(|(_, mount)| mount).collect();
         self.service_notes
             .extend(super::route_budget::BudgetCheck::check_pages(
@@ -469,7 +469,7 @@ impl<'a> SiteBuild<'a> {
         })
     }
 
-    fn in_any_app(mounts: &[&crate::routing::MountPath], page: &str) -> bool {
+    fn in_any_app(mounts: &[&dyckr::routing::MountPath], page: &str) -> bool {
         mounts.iter().any(|mount| mount.contains_file(page))
     }
 

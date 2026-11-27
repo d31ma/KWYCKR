@@ -4,7 +4,7 @@ use super::{
 };
 use crate::Failure;
 use dyckr::python_parameters::PythonAnnotated;
-use crate::routing::RoutePath;
+use dyckr::routing::RoutePath;
 use crate::yon::plan::{ParameterSource, Route, RouteParameter};
 use std::collections::BTreeSet;
 use std::ops::Range;

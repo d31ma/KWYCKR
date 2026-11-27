@@ -118,7 +118,7 @@ impl SiteSettings {
         metadata
     }
 
-    pub(crate) fn mount(project_root: &Path) -> Result<crate::routing::MountPath, Failure> {
+    pub(crate) fn mount(project_root: &Path) -> Result<dyckr::routing::MountPath, Failure> {
         let declared = read_manifest(project_root)
             .ok()
             .flatten()
@@ -126,11 +126,11 @@ impl SiteSettings {
         Self::parsed_mount(declared)
     }
 
-    fn parsed_mount(declared: Option<String>) -> Result<crate::routing::MountPath, Failure> {
+    fn parsed_mount(declared: Option<String>) -> Result<dyckr::routing::MountPath, Failure> {
         declared.map_or_else(
-            || Ok(crate::routing::MountPath::default()),
+            || Ok(dyckr::routing::MountPath::default()),
             |value| {
-                crate::routing::MountPath::parse(&value).map_err(|message| config_failure(&message))
+                dyckr::routing::MountPath::parse(&value).map_err(|message| config_failure(&message))
             },
         )
     }

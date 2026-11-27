@@ -1,5 +1,5 @@
 use super::StaticFiles;
-use crate::routing::MountPath;
+use dyckr::routing::MountPath;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};

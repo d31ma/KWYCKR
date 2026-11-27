@@ -1,7 +1,7 @@
 use crate::Failure;
 use dyckr::failure::diagnostic;
 use crate::native::SiteSettings;
-use crate::routing::MountPath;
+use dyckr::routing::MountPath;
 
 pub(super) struct MountedApp;
 
