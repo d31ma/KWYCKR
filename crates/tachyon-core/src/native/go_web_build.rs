@@ -189,7 +189,7 @@ impl GoWebBuild {
 mod tests {
     use super::GoWebBuild;
     use crate::native::go_compiler::GoCompiler;
-    use crate::native::host::native_tool_failure;
+    use dyckr::native_tool_failure::native_tool_failure;
 
     #[test]
     fn the_fallback_reason_keeps_the_tinygo_cause_from_a_later_line() {
