@@ -32,6 +32,8 @@ mod model_sources;
 mod native;
 mod project;
 #[cfg(test)]
+mod renamed_tests;
+#[cfg(test)]
 mod required_toolchain;
 mod route_types;
 mod ruby_source;
