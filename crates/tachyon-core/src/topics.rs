@@ -1,7 +1,7 @@
 use crate::Failure;
 use crate::annotation_rules::Realm;
 use dyckr::failure::{diagnostic, source_span};
-use crate::topic_access::TopicAccess;
+use dyckr::topic_access::TopicAccess;
 use dyckr::route_access::RouteAccess;
 use std::ops::Range;
 use std::path::{Component, Path};
