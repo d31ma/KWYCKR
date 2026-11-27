@@ -89,30 +89,6 @@ pub(crate) use dyckr::swift_platform::SwiftPlatform;
 pub(crate) use dyckr::behavior_module::{Edit, Field, Method, Module, Parameter, Type};
 
 
-pub(super) fn render(
-    module: &Module,
-    mut edits: Vec<Edit>,
-    suffix: &str,
-) -> Result<String, String> {
-    edits.extend(module.edits.iter().cloned());
-    edits.sort_by_key(|edit| std::cmp::Reverse((edit.range.start, edit.range.end)));
-    let mut previous_start = module.source.len();
-    let mut result = module.source.clone();
-    for edit in edits {
-        if edit.range.start > edit.range.end
-            || edit.range.end > previous_start
-            || !result.is_char_boundary(edit.range.start)
-            || !result.is_char_boundary(edit.range.end)
-        {
-            return Err("Overlapping or invalid behavior source edits".to_owned());
-        }
-        previous_start = edit.range.start;
-        result.replace_range(edit.range, &edit.replacement);
-    }
-    result.push('\n');
-    result.push_str(suffix);
-    Ok(result)
-}
 
 fn blank_out(text: &str) -> String {
     let mut blanked = String::with_capacity(text.len());
@@ -1644,24 +1620,7 @@ fn needs_no_context(ty: &Type) -> bool {
     true
 }
 
-pub(super) fn declared_fields(ty: &Type, spell: impl Fn(&Field) -> String) -> String {
-    let mut output = String::new();
-    if !ty.declared {
-        return output;
-    }
-    for field in &ty.fields {
-        output.push_str(&spell(field));
-    }
-    output
-}
 
-pub(super) fn block(method: &Method, body: &str) -> String {
-    if method.declared {
-        format!(" {{ {body} }}")
-    } else {
-        body.to_owned()
-    }
-}
 
 pub(super) fn concrete_edit(module: &Module, ty: &Type) -> Option<Edit> {
     if !ty.declared || matches!(module.language.as_str(), "rs" | "go") {
