@@ -3,7 +3,7 @@ use super::{
     declared_service, members, parameter_type, unnamed_service,
 };
 use crate::Failure;
-use crate::events::EventModule;
+use dyckr::event_module::EventModule;
 use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
 use std::path::Path;

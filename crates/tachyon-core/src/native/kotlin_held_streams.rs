@@ -1,5 +1,6 @@
 use dyckr::event_method::{EventMethod, EventParameter};
-use crate::events::{EventModule, EventStream, HeldStreams};
+use crate::events::{EventStream, HeldStreams};
+use dyckr::event_module::EventModule;
 use dyckr::native_companion::NativeCompanion;
 use dyckr::sorted_json::SortedJson;
 use crate::template::RequiredFields;

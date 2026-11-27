@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::events::EventModule;
+use dyckr::event_module::EventModule;
 use dyckr::failure::{diagnostic, source_span};
 use dyckr::sorted_json::SortedJson;
 use std::collections::{BTreeMap, BTreeSet};

@@ -343,7 +343,7 @@ fn rust_typed_answers(project: &Path, lowered: &str, portable: &str) -> Result<S
 }
 
 fn event_resources(
-    events: Option<&crate::events::EventModule>,
+    events: Option<&dyckr::event_module::EventModule>,
 ) -> BTreeMap<String, BTreeSet<String>> {
     let mut resources = BTreeMap::new();
     let Some(events) = events else {

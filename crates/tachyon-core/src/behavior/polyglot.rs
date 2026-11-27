@@ -615,7 +615,7 @@ impl HelperRole {
             .into_iter()
             .find(|marker| Self::UNMANAGED.contains(&marker.name.as_str()))
             .map(|marker| marker.span.start);
-        let hook = crate::events::EventModule::first_marker(source, language, &Self::UNMANAGED);
+        let hook = crate::events::first_marker(source, language, &Self::UNMANAGED);
         role.or(hook).map_or(Ok(()), |at| {
             Err(input.failure(at, Self::unmanaged_advice(language)))
         })

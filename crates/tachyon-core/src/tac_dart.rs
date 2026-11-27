@@ -1,6 +1,7 @@
 use dyckr::event_method::{EventMethod, EventParameter};
 use crate::Failure;
-use crate::events::{EventModule, EventStream};
+use crate::events::{EventStream};
+use dyckr::event_module::EventModule;
 use dyckr::failure::diagnostic;
 use dyckr::sorted_json::SortedJson;
 use dart_delegate_bases::DartDelegateBases;

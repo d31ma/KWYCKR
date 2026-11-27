@@ -79,7 +79,7 @@ impl Converters {
         language: dyckr::native_companion::NativeCompanion,
         root: &Path,
         unit: (&Path, &str),
-        events: Option<&crate::events::EventModule>,
+        events: Option<&dyckr::event_module::EventModule>,
     ) -> Result<(), crate::Failure> {
         Self::rust_program(language, root, unit, events)
     }
@@ -88,7 +88,7 @@ impl Converters {
         language: dyckr::native_companion::NativeCompanion,
         root: &Path,
         unit: (&Path, &str),
-        events: Option<&crate::events::EventModule>,
+        events: Option<&dyckr::event_module::EventModule>,
     ) -> Result<(), crate::Failure> {
         if language != dyckr::native_companion::NativeCompanion::Rust {
             return Ok(());
@@ -156,7 +156,7 @@ impl Converters {
     pub(crate) fn require_rust_events(
         root: &Path,
         path: &Path,
-        module: Option<&crate::events::EventModule>,
+        module: Option<&dyckr::event_module::EventModule>,
     ) -> Result<(), crate::Failure> {
         let kinds = module
             .into_iter()

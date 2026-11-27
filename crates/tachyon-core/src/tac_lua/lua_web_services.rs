@@ -2,7 +2,7 @@ use super::{
     LuaConverterProviders, LuaHeldStreams, LuaHelperFields, LuaRuntimeBuild, LuaRuntimeSources,
 };
 use crate::Failure;
-use crate::events::EventModule;
+use dyckr::event_module::EventModule;
 use dyckr::failure::{diagnostic, source_span};
 use crate::lua_source::{LuaBehaviorEdits, LuaSource, LuaView};
 use crate::model_sources::ModelSources;

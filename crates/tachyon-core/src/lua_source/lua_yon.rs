@@ -3,7 +3,8 @@ use super::{
 };
 use crate::Failure;
 use crate::behavior::{HttpClientSource, LuaBehaviorPlan};
-use crate::events::EventModule;
+use dyckr::event_module::EventModule;
+use crate::events::EventModuleExt;
 use dyckr::failure::{diagnostic, source_span};
 use crate::yon::Lowered;
 use crate::yon::parser::Parsed;
@@ -149,7 +150,7 @@ impl LuaYon {
         Ok(Lowered {
             source: program,
             routes: Self::patterned(&parsed.plan),
-            topics: events.map(EventModule::topic_use).unwrap_or_default(),
+            topics: events.map(|m| m.topic_use()).unwrap_or_default(),
         })
     }
 

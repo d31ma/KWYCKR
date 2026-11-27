@@ -10,7 +10,7 @@ pub(crate) use needed_services::NeededServices;
 pub(crate) use runtime_build::RubyRuntimeBuild;
 
 use crate::Failure;
-use crate::events::EventModule;
+use dyckr::event_module::EventModule;
 use dyckr::failure::diagnostic;
 use crate::ruby_source::RubyMembers;
 use dyckr::sorted_json::SortedJson;

@@ -5,7 +5,7 @@ use super::held_service::HeldService;
 use crate::Failure;
 use crate::behavior::HttpClientSource;
 use crate::companion::CsharpModelType;
-use crate::events::EventModule;
+use dyckr::event_module::EventModule;
 use crate::fsharp_source::{FsharpConstructorProps, FsharpView};
 use dyckr::native_companion::NativeCompanion;
 use std::path::Path;

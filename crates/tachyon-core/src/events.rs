@@ -12,6 +12,7 @@ use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
 use dyckr::event_method::{EventMethod, EventParameter};
+use dyckr::event_module::EventModule;
 use std::path::Path;
 
 #[cfg(test)]
@@ -40,26 +41,27 @@ pub(crate) struct TopicUse {
     pub topics: Vec<String>,
     pub listeners: Vec<(String, String)>,
 }
-#[derive(Clone, Debug)]
-pub(crate) struct EventModule {
-    pub source: String,
-    pub types: Vec<EventType>,
-    pub methods: Vec<EventMethod>,
-    pub topics: Vec<String>,
+pub trait EventModuleExt {
+    fn add_topic_streams(&mut self);
+    fn topic_use(&self) -> TopicUse;
+    fn topic_listeners(&self) -> Vec<(String, String)>;
+    fn describe_models(&mut self, models: &ModelTable) -> Result<(), String>;
+    fn has_listeners(&self) -> bool;
 }
 
-impl EventModule {
-    const MAX_SOURCE_BYTES: usize = 1024 * 1024;
-    const MAX_MARKERS: usize = 512;
-    const MAX_EVENT_NAMES: usize = 128;
+pub(crate) fn first_marker(source: &str, language: &str, names: &[&str]) -> Option<usize> {
+    scan(source, language)
+        .markers
+        .into_iter()
+        .find(|marker| names.contains(&marker.name.as_str()))
+        .map(|marker| marker.span.start)
+}
 
-    pub(crate) fn first_marker(source: &str, language: &str, names: &[&str]) -> Option<usize> {
-        scan(source, language)
-            .markers
-            .into_iter()
-            .find(|marker| names.contains(&marker.name.as_str()))
-            .map(|marker| marker.span.start)
-    }
+const MAX_SOURCE_BYTES: usize = 1024 * 1024;
+const MAX_MARKERS: usize = 512;
+const MAX_EVENT_NAMES: usize = 128;
+
+impl EventModuleExt for dyckr::event_module::EventModule {
 
     fn add_topic_streams(&mut self) {
         for event_type in &mut self.types {
@@ -87,14 +89,14 @@ impl EventModule {
         }
     }
 
-    pub(crate) fn topic_use(&self) -> TopicUse {
+    fn topic_use(&self) -> TopicUse {
         TopicUse {
             topics: self.topics.clone(),
             listeners: self.topic_listeners(),
         }
     }
 
-    pub(crate) fn topic_listeners(&self) -> Vec<(String, String)> {
+    fn topic_listeners(&self) -> Vec<(String, String)> {
         let mut found = Vec::new();
         for event_type in &self.types {
             for listener in &event_type.listeners {
@@ -112,7 +114,7 @@ impl EventModule {
         found
     }
 
-    pub(crate) fn describe_models(&mut self, models: &ModelTable) -> Result<(), String> {
+    fn describe_models(&mut self, models: &ModelTable) -> Result<(), String> {
         for event_type in &mut self.types {
             for listener in &mut event_type.listeners {
                 let Some(model) = listener.events.first() else {
@@ -561,7 +563,7 @@ fn finish(
     if is_tac_script(context.environment, context.language) {
         implicit_publisher_resources(context, output);
     }
-    if distinct_event_names(output).len() > EventModule::MAX_EVENT_NAMES {
+    if distinct_event_names(output).len() > MAX_EVENT_NAMES {
         return Err(failure(
             path,
             0,
@@ -629,7 +631,7 @@ pub(crate) fn extract(
         return Ok(None);
     }
     let is_within_bounds =
-        source.len() <= EventModule::MAX_SOURCE_BYTES && markers.len() <= EventModule::MAX_MARKERS;
+        source.len() <= MAX_SOURCE_BYTES && markers.len() <= MAX_MARKERS;
     let is_known_realm = matches!(environment, "tac" | "yon");
     if !is_within_bounds || !is_known_realm {
         return Err(failure(

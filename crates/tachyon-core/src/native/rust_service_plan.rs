@@ -1,4 +1,5 @@
-use crate::{Failure, events::EventModule};
+use crate::Failure;
+use dyckr::event_module::EventModule;
 use std::path::{Path, PathBuf};
 
 pub(super) struct RustServicePlan {
