@@ -7,12 +7,7 @@ use std::path::Path;
 
 pub(crate) struct StoredState;
 
-pub(crate) struct SigilField {
-    pub(crate) line_start: usize,
-    pub(crate) indent: usize,
-    pub(crate) at: usize,
-    pub(crate) written: String,
-}
+
 
 impl StoredState {
 
@@ -62,7 +57,7 @@ impl StoredState {
         }
     }
 
-    pub(crate) fn sigil_fields(path: &Path, source: &str) -> Vec<SigilField> {
+    pub(crate) fn sigil_fields(path: &Path, source: &str) -> Vec<dyckr::stored_state::SigilField> {
         let language = path
             .extension()
             .and_then(|value| value.to_str())
@@ -83,7 +78,7 @@ impl StoredState {
                 && in_class
                 && let Some((at, written)) = dyckr::stored_state::StoredState::sigil_field(line)
             {
-                fields.push(SigilField {
+                fields.push(dyckr::stored_state::SigilField {
                     line_start: start,
                     indent: line.len() - line.trim_start().len(),
                     at: start + at,
