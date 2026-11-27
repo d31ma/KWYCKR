@@ -1,5 +1,4 @@
 mod behavior_body;
-mod field_needs;
 mod fsharp_answer;
 mod fsharp_behaviors;
 mod fsharp_body;
@@ -35,7 +34,7 @@ use dyckr::fsharp_attribute_line::AttributeLine;
 use behavior_body::BehaviorBody;
 use dyckr::fsharp_block_kind::BlockKind;
 use dyckr::fsharp_field_need::FieldNeed;
-pub(crate) use field_needs::FieldNeeds;
+pub(crate) use dyckr::fsharp_field_needs::FieldNeeds;
 pub(crate) use fsharp_answer::FsharpAnswer;
 pub(crate) use fsharp_behaviors::FsharpBehaviors;
 use fsharp_body::FsharpBody;
