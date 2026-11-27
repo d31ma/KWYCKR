@@ -1,5 +1,5 @@
 use super::component_style_boundary::ComponentStyleBoundary;
-use super::portable_path::PortablePath;
+use dyckr::portable_path::PortablePath;
 use crate::Failure;
 use crate::failure::{diagnostic, source_span};
 use crate::template::{ComponentDefinition, ComponentRegistry};

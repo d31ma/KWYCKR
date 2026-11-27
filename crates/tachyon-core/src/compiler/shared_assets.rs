@@ -1,5 +1,5 @@
 use super::page_state::PageState;
-use super::portable_path::PortablePath;
+use dyckr::portable_path::PortablePath;
 use crate::Failure;
 use dyckr::ascii_name::AsciiName;
 use crate::failure::diagnostic;

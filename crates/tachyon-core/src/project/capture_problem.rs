@@ -1,4 +1,4 @@
-use crate::compiler::PortablePath;
+use dyckr::portable_path::PortablePath;
 use crate::failure::{diagnostic, source_span};
 use std::path::Path;
 use tachyon_diagnostics::Diagnostic;

@@ -1337,7 +1337,7 @@ fn check_compiler_output(
             portable,
             &format!(
                 "Handler failed to compile: {}",
-                crate::compiler::PortablePath::tool_output(CompilerErrorLine::read(
+                dyckr::portable_path::PortablePath::tool_output(CompilerErrorLine::read(
                     program, &detail
                 ))
             ),

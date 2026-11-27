@@ -1,5 +1,5 @@
 use super::CaptureProblem;
-use crate::compiler::PortablePath;
+use dyckr::portable_path::PortablePath;
 use cap_std::fs::{Dir, Metadata};
 use std::io::ErrorKind;
 use std::path::Path;

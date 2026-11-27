@@ -1,6 +1,6 @@
 use super::build_stage::BuildStage;
 use super::component_script::ComponentScript;
-use super::portable_path::PortablePath;
+use dyckr::portable_path::PortablePath;
 use super::setup_sharing::SetupSharing;
 use super::typescript_compiler::TypeScriptCompiler;
 use crate::Failure;

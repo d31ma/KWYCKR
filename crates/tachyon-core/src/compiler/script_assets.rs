@@ -1,4 +1,4 @@
-use super::portable_path::PortablePath;
+use dyckr::portable_path::PortablePath;
 use super::script_import::ScriptImport;
 use super::script_imports::ScriptImports;
 use super::shared_assets::SharedAssets;

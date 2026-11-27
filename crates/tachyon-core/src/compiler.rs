@@ -80,7 +80,6 @@ mod page_upgrade;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod page_upgrade_tests;
-mod portable_path;
 mod precompression;
 mod remote_origins;
 mod route_budget;
@@ -171,7 +170,6 @@ pub(crate) use content_digest::ContentDigest;
 pub(crate) use content_security_policy::ContentSecurityPolicy;
 pub(crate) use output_path::OutputPath;
 pub(crate) use page_head::PageHead;
-pub(crate) use portable_path::PortablePath;
 use service_worker::ServiceWorker;
 use site_build::SiteBuild;
 pub(crate) use speculation_rules::SpeculationRules;
@@ -681,7 +679,7 @@ pub(crate) fn hex_digest(bytes: impl AsRef<[u8]>) -> String {
 }
 
 pub(crate) fn portable_path(path: &Path) -> String {
-    PortablePath::of(path)
+    dyckr::portable_path::PortablePath::of(path)
 }
 
 pub(crate) fn html_attribute_escape(value: &str) -> String {

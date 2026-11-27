@@ -1,5 +1,5 @@
 use super::{CaptureProblem, CapturedFile, SourceRootStep};
-use crate::compiler::PortablePath;
+use dyckr::portable_path::PortablePath;
 use cap_fs_ext::DirExt as _;
 use cap_std::fs::{Dir, DirEntry, Metadata};
 use std::ffi::OsStr;

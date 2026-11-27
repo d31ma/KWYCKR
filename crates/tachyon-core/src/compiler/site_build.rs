@@ -14,7 +14,7 @@ use super::page_module::PageModule;
 use super::page_peers::PagePeers;
 use super::page_recorder::PageRecorder;
 use super::page_state::PageState;
-use super::portable_path::PortablePath;
+use dyckr::portable_path::PortablePath;
 use super::precompression::CompressedFiles;
 use super::route_build_state::RouteBuildState;
 use super::script_assets::ScriptAssets;

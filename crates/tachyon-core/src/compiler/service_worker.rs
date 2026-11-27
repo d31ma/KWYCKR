@@ -1,6 +1,6 @@
 use super::WebCompiler;
 use super::content_digest::ContentDigest;
-use super::portable_path::PortablePath;
+use dyckr::portable_path::PortablePath;
 use crate::Failure;
 use crate::failure::diagnostic;
 use crate::routing::MountPath;

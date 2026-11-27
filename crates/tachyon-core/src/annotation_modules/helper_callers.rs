@@ -1,6 +1,6 @@
 use super::Module;
 use crate::Failure;
-use crate::compiler::PortablePath;
+use dyckr::portable_path::PortablePath;
 use std::path::{Path, PathBuf};
 
 pub(super) struct HelperCallers {

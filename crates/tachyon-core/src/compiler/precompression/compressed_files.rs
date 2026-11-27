@@ -3,7 +3,8 @@ use super::{
     PreviousOutput,
 };
 use crate::Failure;
-use crate::compiler::{BuildStage, PortablePath};
+use crate::compiler::BuildStage;
+use dyckr::portable_path::PortablePath;
 use std::collections::BTreeMap;
 use std::fs;
 use std::io;

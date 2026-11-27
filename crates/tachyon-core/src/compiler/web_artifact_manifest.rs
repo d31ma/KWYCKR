@@ -1,7 +1,7 @@
 use super::artifact_provenance::ArtifactProvenance;
 use super::build_stage::BuildStage;
 use super::content_digest::ContentDigest;
-use super::portable_path::PortablePath;
+use dyckr::portable_path::PortablePath;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};

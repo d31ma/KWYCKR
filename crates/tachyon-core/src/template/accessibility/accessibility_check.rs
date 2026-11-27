@@ -1,6 +1,6 @@
 use super::ViewAudit;
 use crate::annotation_layout::RuleSwitch;
-use crate::compiler::PortablePath;
+use dyckr::portable_path::PortablePath;
 use crate::template::{TemplateFrontend, TemplateProgram};
 use cap_std::fs::Dir;
 use std::collections::BTreeSet;

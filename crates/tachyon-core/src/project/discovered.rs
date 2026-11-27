@@ -4,7 +4,7 @@ use super::{
     RouteGraph, SnapshotContext, ViewKind, ViewRoute, ViewSource,
 };
 use crate::Failure;
-use crate::compiler::PortablePath;
+use dyckr::portable_path::PortablePath;
 use crate::failure::{diagnostic, source_span};
 use crate::handler::HandlerSource;
 use crate::yon::route_access::RouteAccess;

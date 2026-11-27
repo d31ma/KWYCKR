@@ -1,5 +1,5 @@
 use super::{CaptureProblem, EntryMetadata};
-use crate::compiler::PortablePath;
+use dyckr::portable_path::PortablePath;
 use cap_fs_ext::{FollowSymlinks, OpenOptionsFollowExt as _};
 use cap_std::fs::{Dir, Metadata, OpenOptions};
 use std::io::Read as _;
