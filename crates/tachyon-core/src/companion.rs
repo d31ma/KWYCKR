@@ -7,7 +7,6 @@ use std::fmt::Write as _;
 mod csharp_browser_members;
 #[cfg(test)]
 mod csharp_browser_members_tests;
-mod csharp_model_type;
 mod csharp_task_answer;
 mod csharp_task_members;
 #[cfg(test)]
@@ -32,7 +31,7 @@ mod rust_construction;
 mod rust_model_type;
 mod rust_task_member;
 
-pub(crate) use csharp_model_type::CsharpModelType;
+pub(crate) use dyckr::csharp_model_type::CsharpModelType;
 use dyckr::rust_collaborators::RustCollaborators;
 mod rust_graph;
 mod rust_held_fields;
@@ -778,7 +777,7 @@ fn type_first(line: &str) -> Option<Member> {
     }
     let after = rest[name.len()..].trim_start();
     let method = after.starts_with('(');
-    let hidden_type = CsharpModelType::is_runtime(&declared_type)
+    let hidden_type = dyckr::csharp_model_type::CsharpModelType::is_runtime(&declared_type)
         || dyckr::web_api_clients::WebApiClients::is_client_type(&declared_type);
     if !method && hidden_type {
         return None;
@@ -809,8 +808,8 @@ fn csharp_declared_type(line: &str) -> Option<(String, &str)> {
     if name.is_empty() {
         return None;
     }
-    let (declared_type, rest) = CsharpModelType::declared(line, name.len())?;
-    if rest.starts_with('<') || rest.starts_with('?') || CsharpModelType::is_task(&declared_type) {
+    let (declared_type, rest) = dyckr::csharp_model_type::CsharpModelType::declared(line, name.len())?;
+    if rest.starts_with('<') || rest.starts_with('?') || dyckr::csharp_model_type::CsharpModelType::is_task(&declared_type) {
         return None;
     }
     Some((declared_type, rest))
@@ -986,15 +985,15 @@ fn csharp_entry(member: &Member) -> String {
         ),
         (true, kind, _) => {
             let call =
-                CsharpModelType::value(kind.as_deref(), &format!("Instance.{name}({passed})"));
+                dyckr::csharp_model_type::CsharpModelType::value(kind.as_deref(), &format!("Instance.{name}({passed})"));
             format!("        [\"{key}\"] = TacMember.Method(arguments => {call}),\n")
         }
         (false, kind, mutable) => {
-            let read = CsharpModelType::value(kind.as_deref(), &format!("Instance.{name}"));
+            let read = dyckr::csharp_model_type::CsharpModelType::value(kind.as_deref(), &format!("Instance.{name}"));
             let write = kind
                 .as_deref()
                 .filter(|_| mutable)
-                .and_then(|kind| CsharpModelType::reading(kind, "value"))
+                .and_then(|kind| dyckr::csharp_model_type::CsharpModelType::reading(kind, "value"))
                 .map(|converter| format!(", value => Instance.{name} = {converter}"))
                 .unwrap_or_default();
             format!("        [\"{key}\"] = TacMember.Field(() => {read}{write}),\n")
@@ -1014,7 +1013,7 @@ fn csharp_parameters(after_name: &str) -> Option<Vec<String>> {
     for parameter in ParameterText::csharp_parameters(after_name)? {
         let kind = parameter.split_whitespace().next()?;
         let readable_model =
-            CsharpModelType::is_model(kind) && CsharpModelType::read(kind, kind).is_some();
+            dyckr::csharp_model_type::CsharpModelType::is_model(kind) && dyckr::csharp_model_type::CsharpModelType::read(kind, kind).is_some();
         let supported = readable_model
             || matches!(
                 kind,
@@ -1036,7 +1035,7 @@ fn csharp_arguments(parameters: &[String]) -> String {
             "object" => value,
             "float" => format!("Convert.ToSingle({value})"),
             "BehaviorJSON" => format!("BehaviorJSON.Parse(Tac.EncodeValue({value}))"),
-            other => CsharpModelType::reading(other, &value).unwrap_or(value),
+            other => dyckr::csharp_model_type::CsharpModelType::reading(other, &value).unwrap_or(value),
         };
         arguments.push(argument);
     }
