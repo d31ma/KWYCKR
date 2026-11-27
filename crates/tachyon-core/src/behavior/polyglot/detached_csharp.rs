@@ -78,7 +78,7 @@ pub(crate) trait DetachedCsharpExt where Self: Sized {
             .types
             .iter()
             .filter(|type_declaration| type_declaration.configuration)
-            .map(csharp::configuration_line)
+            .map(dyckr::csharp::configuration_line)
             .collect();
         let storage = dyckr::detached_csharp::storage(module);
         format!(

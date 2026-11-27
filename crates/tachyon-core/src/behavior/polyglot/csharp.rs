@@ -14,7 +14,7 @@ pub(super) fn lower(module: &Module) -> Result<String, String> {
         edits.extend(concrete_edit(module, type_declaration));
         policies.push_str(&policy_line(type_declaration));
         if type_declaration.configuration {
-            configurations.push_str(&configuration_line(type_declaration));
+            configurations.push_str(&dyckr::csharp::configuration_line(type_declaration));
         }
         if let Some(entity) = &type_declaration.entity {
             entities.push_str(&entity_line(type_declaration, entity));
@@ -107,12 +107,6 @@ fn policy_line(type_declaration: &Type) -> String {
     )
 }
 
-pub(super) fn configuration_line(type_declaration: &Type) -> String {
-    format!(
-        "if (configuration == typeof({})) return {}.configure(execution);\n",
-        type_declaration.name, type_declaration.name
-    )
-}
 
 fn entity_line(type_declaration: &Type, entity: &Value) -> String {
     let mapping = entity_mapping(type_declaration, entity);
