@@ -1622,56 +1622,9 @@ fn needs_no_context(ty: &Type) -> bool {
 
 
 
-pub(super) fn concrete_edit(module: &Module, ty: &Type) -> Option<Edit> {
-    if !ty.declared || matches!(module.language.as_str(), "rs" | "go") {
-        return None;
-    }
-    if module.language == "py" {
-        return python_protocol_edit(module, ty);
-    }
-    let replacement = match module.language.as_str() {
-        "swift" => "final class",
-        "dart" => "class",
-        language => concrete(language),
-    };
-    Some(Edit {
-        range: ty.keyword.clone(),
-        replacement: replacement.to_owned(),
-    })
-}
 
-fn python_protocol_edit(module: &Module, ty: &Type) -> Option<Edit> {
-    let header = &module.source[ty.keyword.end..ty.body.start];
-    let open = ty.keyword.end + header.find('(')?;
-    let close = ty.keyword.end + header.rfind(')')?;
-    let mut bases = Vec::new();
-    for base in module.source[open + 1..close].split(',') {
-        let base = base.trim();
-        if !base.is_empty() && !is_protocol_base(base) {
-            bases.push(base);
-        }
-    }
-    let replacement = if bases.is_empty() {
-        String::new()
-    } else {
-        format!("({})", bases.join(", "))
-    };
-    Some(Edit {
-        range: open..close + 1,
-        replacement,
-    })
-}
 
-fn is_protocol_base(base: &str) -> bool {
-    matches!(base, "Protocol" | "typing.Protocol")
-}
 
-pub(super) fn concrete(language: &str) -> &'static str {
-    match language {
-        "rs" => "struct",
-        _ => "class",
-    }
-}
 
 pub(super) fn abstract_keyword(language: &str) -> &'static str {
     match language {
@@ -1741,7 +1694,7 @@ fn declarations_with_runtime(
 fn is_type_keyword(language: &str, word: &str) -> bool {
     let swift_struct = language == "swift" && word == "struct";
     word == "class"
-        || word == concrete(language)
+        || word == dyckr::polyglot::concrete(language)
         || word == abstract_keyword(language)
         || swift_struct
 }
@@ -1848,7 +1801,7 @@ fn type_body(
 fn is_python_protocol(input: &Input<'_>, declaration: usize, body_start: usize) -> bool {
     input.code[declaration..body_start]
         .split(['(', ')', ',', ':'])
-        .any(|base| is_protocol_base(base.trim()))
+        .any(|base| dyckr::polyglot::is_protocol_base(base.trim()))
 }
 
 fn declaration_pair<'a>(language: &str, declaration: &'a str) -> Option<(&'a str, &'a str)> {
@@ -2598,7 +2551,7 @@ fn has_python_base(header: &str) -> bool {
     bases
         .split(',')
         .map(str::trim)
-        .any(|base| !base.is_empty() && !is_protocol_base(base))
+        .any(|base| !base.is_empty() && !dyckr::polyglot::is_protocol_base(base))
 }
 
 fn validate_method_policies(input: &Input<'_>, ty: &Type, method: &Method) -> Result<(), Failure> {
