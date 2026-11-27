@@ -1,4 +1,4 @@
-use super::LuaLexer;
+use dyckr::lua_lexer::LuaLexer;
 use std::ops::Range;
 
 pub(super) struct LuaBody;
