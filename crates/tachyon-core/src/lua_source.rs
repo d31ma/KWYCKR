@@ -5,13 +5,11 @@ mod lua_input;
 mod lua_lowering;
 mod lua_models;
 mod lua_resources;
-mod lua_shadow;
 mod lua_sockets;
 mod lua_style;
 mod lua_test_unit;
 mod lua_view;
 mod lua_yon;
-mod shadow_writer;
 
 #[cfg(test)]
 mod lua_program;
@@ -32,7 +30,7 @@ pub(crate) use lua_models::LuaModels;
 #[cfg(test)]
 pub(crate) use lua_program::LuaProgram;
 use lua_resources::LuaResources;
-pub(crate) use lua_shadow::LuaShadow;
+pub(crate) use dyckr::lua_shadow::LuaShadow;
 use lua_sockets::LuaSockets;
 pub(crate) use lua_style::LuaStyle;
 pub(crate) use lua_test_unit::LuaTestUnit;
@@ -40,7 +38,7 @@ use dyckr::lua_types::LuaTypes;
 pub(crate) use lua_view::LuaView;
 pub(crate) use lua_yon::LuaYon;
 use dyckr::shadow_lines::ShadowLines;
-use shadow_writer::ShadowWriter;
+use dyckr::lua_shadow_writer::ShadowWriter;
 use dyckr::lua_writer_mode::WriterMode;
 
 use std::path::Path;
