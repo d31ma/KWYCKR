@@ -518,7 +518,7 @@ fn annotates_type(input: &Input<'_>, end: usize) -> bool {
         if trimmed.is_empty() || is_annotation {
             continue;
         }
-        return crate::annotation_layout::declares_type(input.extension, trimmed);
+        return dyckr::declaration::declares_type(input.extension, trimmed);
     }
     false
 }

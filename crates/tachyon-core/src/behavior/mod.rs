@@ -346,7 +346,7 @@ fn tac_only_marker(input: &Input<'_>, marker: &Marker) -> bool {
 
 fn targets_type(input: &Input<'_>, extension: &str, target: usize) -> bool {
     let line = input.code[target..].lines().next().unwrap_or("");
-    crate::annotation_layout::declares_type(extension, line)
+    dyckr::declaration::declares_type(extension, line)
 }
 
 pub(crate) fn runtime_source() -> &'static str {
