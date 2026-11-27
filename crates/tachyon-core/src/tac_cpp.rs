@@ -1,4 +1,3 @@
-mod cpp_attribute;
 mod cpp_attributes;
 mod cpp_behaviors;
 mod cpp_checks;
@@ -43,7 +42,6 @@ mod cpp_store;
 mod cpp_stream_request;
 mod cpp_test_case;
 mod cpp_test_unit;
-mod cpp_token;
 mod cpp_tokens;
 mod cpp_tools;
 mod cpp_value_source;
@@ -57,7 +55,7 @@ mod tests;
 #[cfg(test)]
 mod unit_tests;
 
-pub(crate) use cpp_attribute::CppAttribute;
+pub(crate) use dyckr::cpp_attribute::CppAttribute;
 use cpp_attributes::CppAttributes;
 pub(crate) use cpp_behaviors::CppBehaviors;
 use cpp_checks::CppChecks;
@@ -103,7 +101,7 @@ pub(crate) use cpp_store::CppStore;
 use cpp_stream_request::CppStreamRequest;
 pub(crate) use cpp_test_case::CppTestCase;
 pub(crate) use cpp_test_unit::CppTestUnit;
-use cpp_token::CppToken;
+use dyckr::cpp_token::CppToken;
 use cpp_tokens::CppTokens;
 pub(crate) use cpp_tools::CppTools;
 pub(crate) use dyckr::cpp_type_text::CppTypeText;

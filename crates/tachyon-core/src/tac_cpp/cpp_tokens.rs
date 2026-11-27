@@ -1,4 +1,4 @@
-use super::CppToken;
+use dyckr::cpp_token::CppToken;
 
 pub(crate) struct CppTokens {
     pub(crate) list: Vec<CppToken>,

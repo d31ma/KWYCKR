@@ -1,4 +1,4 @@
-use super::CppToken;
+use dyckr::cpp_token::CppToken;
 
 pub(crate) struct CppLexer<'a> {
     code: &'a [u8],

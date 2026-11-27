@@ -1,4 +1,4 @@
-use super::CppAttribute;
+use dyckr::cpp_attribute::CppAttribute;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct CppParameter {
