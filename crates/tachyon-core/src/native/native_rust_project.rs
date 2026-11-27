@@ -34,7 +34,7 @@ impl NativeRustProject {
             source,
             client_root: &self.client_root,
             vendor: &self.vendor,
-            target: crate::cache::root()
+            target: dyckr::cache::root()
                 .join(RustCrateBuild::CACHE_FOLDER)
                 .join(cache_key),
             linker: None,

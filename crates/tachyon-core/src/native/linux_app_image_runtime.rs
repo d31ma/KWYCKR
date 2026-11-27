@@ -112,8 +112,8 @@ impl LinuxAppImageRuntime {
     }
 
     pub(super) fn cache_folder() -> PathBuf {
-        crate::cache::root()
-            .join(crate::cache::CacheStatus::RUNTIME_FOLDER)
+        dyckr::cache::root()
+            .join(dyckr::cache::CacheStatus::RUNTIME_FOLDER)
             .join(format!("appimage-runtime-{}", Self::RELEASE))
     }
 }

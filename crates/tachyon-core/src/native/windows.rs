@@ -453,7 +453,7 @@ pub(crate) async fn web_dotnet(
         keyed_source.push_str(contents);
     }
     let key = web_cache_key(&version, &project, &keyed_source);
-    let cached = crate::cache::root().join("dotnet-web").join(key);
+    let cached = dyckr::cache::root().join("dotnet-web").join(key);
     if !cached.is_dir() {
         publish_web_framework(&project, &source, &fsharp_files, &cached).await?;
     }

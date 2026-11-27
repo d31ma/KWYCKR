@@ -3,7 +3,6 @@ mod annotation_modules;
 mod annotation_rules;
 mod application;
 mod behavior;
-pub mod cache;
 mod check_rejection;
 pub mod client_tests;
 mod companion;
