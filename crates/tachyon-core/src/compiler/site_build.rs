@@ -1,7 +1,7 @@
 use super::build_stage::BuildStage;
 use super::build_state::BuildState;
 use super::component_styles::ComponentStyles;
-use super::content_digest::ContentDigest;
+use dyckr::content_digest::ContentDigest;
 use super::exported_elements::ExportedElements;
 use super::output_path::OutputPath;
 use super::page_blobs::PageBlobs;
@@ -1086,7 +1086,7 @@ mod tests {
     use super::SiteBuild;
     use crate::compiler::BuildOptions;
     use crate::compiler::build_state::BuildState;
-    use crate::compiler::content_digest::ContentDigest;
+    use dyckr::content_digest::ContentDigest;
     use dyckr::portable_path::PortablePath;
     use crate::compiler::tests::{build_default, write_styled_home_and_about};
 

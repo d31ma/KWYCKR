@@ -1,4 +1,4 @@
-use super::content_digest::ContentDigest;
+use dyckr::content_digest::ContentDigest;
 use dyckr::portable_path::PortablePath;
 use crate::Failure;
 use dyckr::failure::diagnostic;

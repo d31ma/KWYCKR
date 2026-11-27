@@ -11,7 +11,6 @@ mod component_style_boundary;
 #[cfg(test)]
 mod component_style_boundary_tests;
 mod component_styles;
-mod content_digest;
 mod content_security_policy;
 #[cfg(test)]
 mod csharp_task_model_tests;
@@ -166,7 +165,7 @@ pub use api_baseline::ApiBaselineCheck;
 pub(crate) use artifact_provenance::ArtifactProvenance;
 pub(crate) use build_stage::BuildStage;
 use build_state::BuildState;
-pub(crate) use content_digest::ContentDigest;
+pub(crate) use dyckr::content_digest::ContentDigest;
 pub(crate) use content_security_policy::ContentSecurityPolicy;
 pub(crate) use output_path::OutputPath;
 pub(crate) use page_head::PageHead;
@@ -674,9 +673,6 @@ impl WebCompiler {
     }
 }
 
-pub(crate) fn hex_digest(bytes: impl AsRef<[u8]>) -> String {
-    ContentDigest::hex(bytes)
-}
 
 pub(crate) fn portable_path(path: &Path) -> String {
     dyckr::portable_path::PortablePath::of(path)

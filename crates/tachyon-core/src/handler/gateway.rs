@@ -277,7 +277,7 @@ fn discover_unit(
         signatures.push(format!("{method}:{arity}"));
     }
     let identity = format!("{path}\n{}", signatures.join(","));
-    let digest = crate::compiler::hex_digest(Sha256::digest(identity.as_bytes()));
+    let digest = dyckr::content_digest::hex_digest(Sha256::digest(identity.as_bytes()));
     let unit = PathBuf::from(format!(
         "server/gateways/{}/yon.{}",
         &digest[..16],
