@@ -2065,11 +2065,11 @@ mod tests {
 
     #[test]
     fn encodes_base64_with_padding() {
-        assert_eq!(base64(b""), "");
-        assert_eq!(base64(b"f"), "Zg==");
-        assert_eq!(base64(b"fo"), "Zm8=");
-        assert_eq!(base64(b"foo"), "Zm9v");
-        assert_eq!(base64(&[0xfb, 0xff]), "+/8=");
+        assert_eq!(dyckr::base64::base64(b""), "");
+        assert_eq!(dyckr::base64::base64(b"f"), "Zg==");
+        assert_eq!(dyckr::base64::base64(b"fo"), "Zm8=");
+        assert_eq!(dyckr::base64::base64(b"foo"), "Zm9v");
+        assert_eq!(dyckr::base64::base64(&[0xfb, 0xff]), "+/8=");
     }
 
     #[test]
