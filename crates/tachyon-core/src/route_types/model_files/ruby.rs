@@ -1,5 +1,5 @@
 use super::super::{Model, Record};
-use crate::ruby_source::Yard;
+use dyckr::yard::Yard;
 use std::ops::Range;
 
 pub(super) struct RubyModels;
