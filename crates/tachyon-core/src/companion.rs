@@ -70,36 +70,19 @@ pub(crate) fn owner_table(
     }
     class_owner_table(language, source, source_path, excluded, extra, needs_all)
 }
-
 pub(crate) fn with_required_constructor(
     language: CompanionLanguage,
     source: &str,
     source_path: &str,
     needs_all: bool,
 ) -> String {
-    let source = dyckr::without_bom::without_bom(source);
     let wanted = declared_service(source_path, source);
-    let Some((name, body)) = class_body_named(source, wanted.as_deref()) else {
-        return source.to_owned();
-    };
-    let fields = constructed_fields(source, source_path, &name, needs_all);
-    if fields.is_empty() {
-        return source.to_owned();
-    }
-    let constructor = match language {
-        CompanionLanguage::Swift => swift_constructor(&fields),
-        CompanionLanguage::Kotlin => kotlin_constructor(&fields),
-        CompanionLanguage::CSharp | CompanionLanguage::CSharpBrowser | CompanionLanguage::Rust => {
-            return source.to_owned();
-        }
-    };
-    let body_end = body.as_ptr() as usize - source.as_ptr() as usize + body.len();
-    format!(
-        "{}{constructor}{}",
-        &source[..body_end],
-        &source[body_end..]
-    )
+    let name = class_body_named(source, wanted.as_deref()).map(|(name, _)| name).unwrap_or_default();
+    let constructed = constructed_fields(source, source_path, &name, needs_all);
+    dyckr::with_required_constructor::with_required_constructor(language, source, source_path, needs_all, &constructed)
 }
+
+
 
 fn constructed_fields(
     source: &str,
