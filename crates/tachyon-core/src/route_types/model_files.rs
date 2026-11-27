@@ -164,7 +164,7 @@ impl ModelParser {
         } else if extension == dyckr::lua_syntax::EXTENSION {
             Some(Self::models(
                 "rb",
-                crate::lua_source::LuaShadow::joined(source).text(),
+                dyckr::lua_shadow::LuaShadow::joined(source).text(),
             ))
         } else if extension == "hpp" {
             Some(crate::yon_cpp::CppYonModels::read(source))
