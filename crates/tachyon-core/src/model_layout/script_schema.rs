@@ -103,7 +103,7 @@ impl ScriptSchema {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::ScriptSchema;
-    use crate::model_layout::dyckr::piece::Piece;
+    use dyckr::piece::Piece;
     use std::path::Path;
 
     #[test]
