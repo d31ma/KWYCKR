@@ -906,7 +906,7 @@ mod tests {
     }
 
     fn typescript_available() -> bool {
-        let program = TypeScriptCompiler::program(Path::new("/nonexistent"));
+        let program = dyckr::typescript_program::TypeScriptProgram::program(Path::new("/nonexistent"));
         let Ok(output) = std::process::Command::new(program)
             .arg("--version")
             .output()
