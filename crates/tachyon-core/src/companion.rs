@@ -59,32 +59,7 @@ pub(crate) fn owner_name(
     }
 }
 
-fn exposes_nothing(source_path: &str, name: &str) -> Failure {
-    Failure::one(diagnostic(
-        1406,
-        format!("Native service type '{name}' exposes no members."),
-        Some(String::from(
-            "Give the type a stored property or a method, or remove the service. A native \
-             service reaches the page through its members; one with none has nothing to bind.",
-        )),
-        source_span(source_path, 0, source_path.len()),
-    ))
-}
 
-fn unnamed_service(source_path: &str, wanted: Option<&str>, keyword: &str) -> Failure {
-    let Some(wanted) = wanted else {
-        return missing_type("Companion", source_path, "native");
-    };
-    Failure::one(diagnostic(
-        1406,
-        format!("Native service '{source_path}' declares no {keyword} named '{wanted}'."),
-        Some(format!(
-            "A service file owns the type named after it (ADR 0030). Name the {keyword} \
-             '{wanted}', and keep helpers, entities and configuration types beside it."
-        )),
-        source_span(source_path, 0, source_path.len()),
-    ))
-}
 
 fn authored_table(source_path: &str) -> Failure {
     Failure::one(diagnostic(
@@ -571,6 +546,7 @@ use dyckr::modifiers::Modifiers;
 
 use dyckr::declares_table::declares_table;
 use dyckr::companion_syntax::*;
+use dyckr::companion_failures::{exposes_nothing, missing_type, unnamed_service};
 
 
 
@@ -1066,18 +1042,6 @@ fn after_closing_parenthesis(arguments: &str) -> &str {
 }
 
 
-fn missing_type(name: &str, source_path: &str, language: &str) -> Failure {
-    Failure::one(diagnostic(
-        1405,
-        format!("Companion field '{name}' needs a declared type."),
-        Some(format!(
-            "Write it as a typed declaration, so the generated setter knows what \
-             to convert an incoming value into. A read-only field needs no type. \
-             This applies to a class-shaped {language} companion.",
-        )),
-        source_span(source_path, 0, source_path.len()),
-    ))
-}
 
 fn entry(language: CompanionLanguage, member: &Member) -> String {
     match language {
