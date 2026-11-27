@@ -1,4 +1,5 @@
-use crate::route_types::{Model, ModelField, Record, TypeText};
+use dyckr::model::{Model, ModelField, Record};
+use dyckr::type_text::TypeText;
 use dyckr::shape::Shape;
 use crate::tac_cpp::{CppClass, CppFile, CppMember, CppMemberKind, CppSource, CppTypeText};
 use std::path::Path;
