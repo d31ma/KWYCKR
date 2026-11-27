@@ -171,7 +171,7 @@ fn method_body(
         return dyckr::csharp::validation_only_body(method, prefix, body);
     }
     if dyckr::csharp::is_declared_exchange(method) {
-        return declared_exchange(type_declaration, method, prefix);
+        return dyckr::csharp::declared_exchange(type_declaration, method, prefix);
     }
     if dyckr::csharp::uses_invocation(method) {
         return dyckr::csharp::invocation_body(type_declaration, method, prefix, body);
@@ -192,21 +192,6 @@ fn method_body(
 
 
 
-fn declared_exchange(
-    type_declaration: &Type,
-    method: &Method,
-    prefix: &str,
-) -> Result<String, String> {
-    if !method.asynchronous || !dyckr::csharp::is_task_json(&method.return_type) {
-        return Err("C# declared WebCall methods require async Task<BehaviorJSON>".to_owned());
-    }
-    let arguments = dyckr::csharp::json_arguments(method);
-    Ok(format!(
-        "\n{prefix}return await this.behaviors.Invoke({}, {}, new BehaviorJSON[] {{ {arguments} }}, () => System.Threading.Tasks.Task.FromResult(BehaviorJSON.Parse(\"null\")));\n",
-        dyckr::csharp::quote(&type_declaration.name),
-        dyckr::csharp::quote(&method.name)
-    ))
-}
 
 fn public_members(type_declaration: &Type) -> impl Iterator<Item = Edit> + '_ {
     type_declaration
