@@ -28,13 +28,12 @@ mod kotlin_members_tests;
 pub(crate) use dyckr::kotlin_header::KotlinHeader;
 pub(crate) use dyckr::kotlin_member::KotlinMember;
 pub(crate) use kotlin_members::KotlinMembers;
-mod rust_collaborators;
 mod rust_construction;
 mod rust_model_type;
 mod rust_task_member;
 
 pub(crate) use csharp_model_type::CsharpModelType;
-use rust_collaborators::RustCollaborators;
+use dyckr::rust_collaborators::RustCollaborators;
 mod rust_graph;
 mod rust_held_fields;
 use rust_construction::RustConstruction;
@@ -223,7 +222,7 @@ fn rust_owner_table(
     };
     let mut members = rust_struct_fields(body);
 
-    let collaborators = RustCollaborators::declared_beside(&name, source);
+    let collaborators = dyckr::rust_collaborators::RustCollaborators::declared_beside(&name, source);
     members.retain(|member| !collaborators.holds(member.declared_type.as_deref()));
     let mut parameters = HashMap::new();
     for (header, impl_body) in blocks(source, "impl") {
