@@ -460,7 +460,7 @@ impl<'a> SourceText<'a> {
     }
 
     fn written_path(&self, line: &MarkerLine, path: &str) -> Result<String, Failure> {
-        crate::behavior::RemoteOrigin::check_written(path)
+        dyckr::remote_origin::RemoteOrigin::check_written(path)
             .map(|()| path.to_owned())
             .map_err(|message| self.failure(line.span.start, message))
     }
@@ -475,7 +475,7 @@ impl<'a> SourceText<'a> {
             return Ok(path);
         };
         let name = origin.as_str().unwrap_or_default();
-        crate::behavior::RemoteOrigin::addressed(name, &path)
+        dyckr::remote_origin::RemoteOrigin::addressed(name, &path)
             .map_err(|message| self.failure(line.span.start, message))
     }
 

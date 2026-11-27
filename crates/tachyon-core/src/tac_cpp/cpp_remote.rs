@@ -3,7 +3,7 @@ use super::{
 };
 use crate::Failure;
 use dyckr::realm::Realm;
-use crate::behavior::RemoteOrigin;
+use dyckr::remote_origin::RemoteOrigin;
 use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::collections::BTreeMap;

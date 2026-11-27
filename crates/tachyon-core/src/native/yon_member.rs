@@ -101,7 +101,7 @@ impl YonMember {
     }
 
     fn check_name(name: &str) -> Result<(), Failure> {
-        crate::behavior::RemoteOrigin::is_name(name)
+        dyckr::remote_origin::RemoteOrigin::is_name(name)
             .then_some(())
             .ok_or_else(|| config_failure(Self::NAME_MESSAGE))
     }
