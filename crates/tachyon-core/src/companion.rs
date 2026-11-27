@@ -610,21 +610,8 @@ impl Modifiers {
     ];
 }
 
-fn declares_table(language: CompanionLanguage, source: &str) -> bool {
-    let prefixes: &[&str] = match language {
-        CompanionLanguage::Swift => &["let tac", "var tac"],
-        CompanionLanguage::Kotlin => &["val tac", "var tac"],
-        CompanionLanguage::CSharp | CompanionLanguage::CSharpBrowser => &["class TacBridge"],
-        CompanionLanguage::Rust => &["fn tac()"],
-    };
-    for line in source.lines() {
-        let line = line.trim_start();
-        if prefixes.iter().any(|prefix| line.starts_with(prefix)) {
-            return true;
-        }
-    }
-    false
-}
+use dyckr::declares_table::declares_table;
+
 
 fn class_body_named<'a>(source: &'a str, wanted: Option<&str>) -> Option<(String, &'a str)> {
     let Some(wanted) = wanted else {
