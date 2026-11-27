@@ -623,7 +623,7 @@ mod member_tests {
 
 #[cfg(test)]
 mod yard_tests {
-    use super::Yard;
+    use dyckr::yard::Yard;
     use dyckr::ascii_name::AsciiName;
 
     fn texts() -> Vec<String> {
