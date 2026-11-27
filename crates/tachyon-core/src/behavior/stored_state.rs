@@ -185,7 +185,7 @@ mod tests {
         ];
         for (file, source, marker, name) in cases {
             let failure =
-                StoredState::refuse_sigils(&Path::new("client/services").join(file), source)
+                dyckr::stored_state::StoredState::refuse_sigils(&Path::new("client/services").join(file), source)
                     .expect_err("refused");
             let message = &failure.diagnostics()[0].message;
             assert!(
@@ -199,7 +199,7 @@ mod tests {
     #[test]
     fn dollar_names_inside_methods_and_strings_are_not_fields() {
         let source = "export default class EditorService {\n  label = '$$theme'\n  load() {\n    const $el = 1\n    this.$$theme = $el\n  }\n}\n";
-        StoredState::refuse_sigils(Path::new("client/services/EditorService.js"), source)
+        dyckr::stored_state::StoredState::refuse_sigils(Path::new("client/services/EditorService.js"), source)
             .expect("plain source");
     }
 }
