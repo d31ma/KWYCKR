@@ -1,4 +1,4 @@
-use crate::lexical::LexicalMask;
+use dyckr::lexical_mask::LexicalMask;
 use std::ops::Range;
 
 pub(crate) struct LuaLexer<'a> {

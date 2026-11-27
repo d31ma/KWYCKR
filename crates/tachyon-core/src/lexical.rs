@@ -1,29 +1,6 @@
 use std::ops::Range;
+use dyckr::lexical_mask::LexicalMask;
 
-pub(crate) struct LexicalMask {
-    pub(crate) code: Vec<bool>,
-    pub(crate) error: Option<&'static str>,
-    pub(crate) marker_problem: Option<(usize, &'static str)>,
-}
-
-impl LexicalMask {
-    fn complete(code: Vec<bool>) -> Self {
-        Self {
-            code,
-            error: None,
-            marker_problem: None,
-        }
-    }
-
-    fn malformed(mut code: Vec<bool>, start: usize, message: &'static str) -> Self {
-        code[start..].fill(false);
-        Self {
-            code,
-            error: Some(message),
-            marker_problem: None,
-        }
-    }
-}
 
 enum Region {
     Code,

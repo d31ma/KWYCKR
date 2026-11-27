@@ -1,7 +1,7 @@
 use crate::Failure;
 use dyckr::ascii_name::AsciiName;
 use crate::go_source::GoMarkerName;
-use crate::lexical::LexicalMask;
+use dyckr::lexical_mask::LexicalMask;
 pub(crate) use needed_field::NeededField;
 pub(crate) use ruby_needs::RubyNeeds;
 use std::path::Path;

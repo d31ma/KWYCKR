@@ -1,4 +1,4 @@
-use crate::lexical::LexicalMask;
+use dyckr::lexical_mask::LexicalMask;
 
 type LexicalError = (usize, &'static str);
 
