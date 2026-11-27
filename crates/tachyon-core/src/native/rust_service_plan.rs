@@ -114,7 +114,7 @@ impl RustServicePlan {
         self.hook_result(&call, &method.return_type)
     }
 
-    fn method(&self, name: &str) -> Result<&crate::events::EventMethod, Failure> {
+    fn method(&self, name: &str) -> Result<&dyckr::event_method::EventMethod, Failure> {
         self.events
             .as_ref()
             .and_then(|module| {
@@ -127,7 +127,7 @@ impl RustServicePlan {
             })
     }
 
-    fn validate_hook(method: &crate::events::EventMethod) -> Result<(), Failure> {
+    fn validate_hook(method: &dyckr::event_method::EventMethod) -> Result<(), Failure> {
         if method.asynchronous || !method.parameters.is_empty() {
             return Err(super::host::native_tool_failure(
                 1406,

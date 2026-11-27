@@ -1,3 +1,4 @@
+use dyckr::event_method::{EventMethod, EventParameter};
 use super::{LuaModels, LuaSource};
 use crate::events::{EventListener, EventModule, EventType};
 use crate::route_types::TypeText;

@@ -1,3 +1,4 @@
+use dyckr::event_method::{EventMethod, EventParameter};
 use super::{CppClass, CppFailure, CppMember, CppMemberKind, CppTypeText};
 use crate::Failure;
 use crate::events::{StreamArguments, StreamOptions};

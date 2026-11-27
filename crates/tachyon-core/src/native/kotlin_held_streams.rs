@@ -1,3 +1,4 @@
+use dyckr::event_method::{EventMethod, EventParameter};
 use crate::events::{EventModule, EventStream, HeldStreams};
 use crate::project::NativeCompanion;
 use dyckr::sorted_json::SortedJson;

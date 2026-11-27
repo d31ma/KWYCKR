@@ -3,7 +3,8 @@ use super::java_member::JavaMember;
 use super::java_member_kind::JavaMemberKind;
 use super::java_value_type::JavaValueType;
 use crate::Failure;
-use crate::events::{EventListener, EventMethod, EventModule, EventType};
+use crate::events::{EventListener, EventModule, EventType};
+use dyckr::event_method::{EventMethod, EventParameter};
 use dyckr::sorted_json::SortedJson;
 use std::path::Path;
 

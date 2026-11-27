@@ -1,10 +1,11 @@
 use super::kotlin_held_streams::KotlinHeldStreams;
+use dyckr::event_method::EventMethod;
 use dyckr::sorted_json::SortedJson;
 use dyckr::unicode_name::UnicodeName;
 use crate::{
     Failure,
     companion::CompanionLanguage,
-    events::{EventListener, EventMethod, EventModule, EventType, HeldStreams},
+    events::{EventListener, EventModule, EventType, HeldStreams},
     project::NativeCompanion,
 };
 use std::collections::BTreeSet;

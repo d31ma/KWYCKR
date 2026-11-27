@@ -6,6 +6,7 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
+use dyckr::event_method::{EventMethod, EventParameter};
 use std::path::Path;
 
 #[cfg(test)]
@@ -73,21 +74,6 @@ pub(crate) struct EventListener {
 pub(crate) struct EventResource {
     pub field: String,
     pub name: String,
-}
-#[derive(Clone, Debug)]
-pub(crate) struct EventParameter {
-    pub name: String,
-    pub type_source: String,
-}
-#[derive(Clone, Debug)]
-pub(crate) struct EventMethod {
-    pub owner: String,
-    pub name: String,
-    pub parameters: Vec<EventParameter>,
-    pub signature: Range<usize>,
-    pub body: Range<usize>,
-    pub return_type: String,
-    pub asynchronous: bool,
 }
 #[derive(Clone, Debug, Default)]
 pub(crate) struct TopicUse {

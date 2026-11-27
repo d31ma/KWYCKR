@@ -1,3 +1,4 @@
+use dyckr::event_method::{EventMethod, EventParameter};
 use super::java_code::JavaCode;
 use super::java_declaration::JavaDeclaration;
 use super::java_member::JavaMember;

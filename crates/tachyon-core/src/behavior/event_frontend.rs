@@ -1,6 +1,6 @@
 use super::{Input, Registration};
 use crate::Failure;
-use crate::events::{EventMethod, EventParameter};
+use dyckr::event_method::{EventMethod, EventParameter};
 use std::path::Path;
 
 pub(crate) fn event_target(

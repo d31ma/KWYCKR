@@ -2000,7 +2000,7 @@ pub(super) fn event_field(
     input: &Input<'_>,
     language: &str,
     at: usize,
-) -> Result<crate::events::EventMethod, Failure> {
+) -> Result<dyckr::event_method::EventMethod, Failure> {
     let types = declarations_with_runtime(input, language, true)?;
     let owner = innermost_type(&types, at)
         .ok_or_else(|| input.failure(at, "Resource requires a named class instance field"))?;
@@ -2021,7 +2021,7 @@ pub(super) fn event_field(
     if !dyckr::identifier::identifier(name) {
         return Err(input.failure(at, field_error));
     }
-    Ok(crate::events::EventMethod {
+    Ok(dyckr::event_method::EventMethod {
         owner: types[owner].name.clone(),
         name: name.to_owned(),
         parameters: Vec::new(),
@@ -2036,7 +2036,7 @@ pub(super) fn event_target(
     input: &Input<'_>,
     language: &str,
     at: usize,
-) -> Result<crate::events::EventMethod, Failure> {
+) -> Result<dyckr::event_method::EventMethod, Failure> {
     let types = declarations_with_runtime(input, language, true)?;
     let owner = method_owner(input, language, &types, at).ok_or_else(|| {
         input.failure(
@@ -2050,12 +2050,12 @@ pub(super) fn event_target(
     }
     let mut parameters = Vec::new();
     for parameter in method.parameters {
-        parameters.push(crate::events::EventParameter {
+        parameters.push(dyckr::event_method::EventParameter {
             name: parameter.name,
             type_source: parameter.type_source,
         });
     }
-    Ok(crate::events::EventMethod {
+    Ok(dyckr::event_method::EventMethod {
         owner: types[owner].name.clone(),
         name: method.name,
         parameters,

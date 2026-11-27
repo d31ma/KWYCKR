@@ -1,3 +1,4 @@
+use dyckr::event_method::{EventMethod, EventParameter};
 use crate::Failure;
 use crate::behavior::HttpClientSource;
 use crate::events::{EventModule, EventStream, EventType};
