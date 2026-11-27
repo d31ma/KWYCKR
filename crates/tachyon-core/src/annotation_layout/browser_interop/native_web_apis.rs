@@ -54,7 +54,7 @@ impl NativeWebApis {
 
     fn uses(path: &Path, source: &str, own: &[String]) -> Vec<Range<usize>> {
         let extension = Self::extension(path);
-        let mut names = crate::route_types::WebEventModels::page_names();
+        let mut names = dyckr::web_event_models::WebEventModels::page_names();
         names.retain(|name| !own.contains(name));
         names.extend(Self::clients(extension));
         let words: Vec<&str> = names.iter().map(String::as_str).collect();

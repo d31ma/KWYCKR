@@ -8,7 +8,6 @@ use std::path::Path;
 
 mod client_model_names;
 mod converters;
-mod language_kinds;
 mod mapping_models;
 mod model_files;
 mod rust_model_traversal;
@@ -16,9 +15,6 @@ mod rust_tac_models;
 #[cfg(test)]
 mod rust_tac_models_tests;
 use rust_tac_models::RustTacModels;
-mod web_event_models;
-mod web_event_sender;
-mod web_event_sources;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -38,9 +34,9 @@ pub(crate) use mapping_models::MappingModels;
 pub(crate) use model_files::RustField;
 pub(crate) use dyckr::php_doc::PhpDoc;
 pub(crate) use dyckr::type_text::TypeText;
-pub(crate) use web_event_models::WebEventModels;
-pub(crate) use web_event_sender::WebEventSender;
-pub(crate) use web_event_sources::WebEventSources;
+pub(crate) use dyckr::web_event_models::WebEventModels;
+pub(crate) use dyckr::web_event_sender::WebEventSender;
+pub(crate) use dyckr::web_event_sources::WebEventSources;
 
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

@@ -170,7 +170,7 @@ impl RustCompanion {
                 "{authored}\nconst TAC_APPLICATION_ID: &str = {application_id:?};\n\
                  const TAC_YON_ORIGIN: &str = {yon_origin:?};\n{}{}",
                 Self::PRELUDE,
-                crate::route_types::WebEventSources::rust(&super::registry::own_model_names(
+                dyckr::web_event_sources::WebEventSources::rust(&super::registry::own_model_names(
                     companions, "rs"
                 ))
             )

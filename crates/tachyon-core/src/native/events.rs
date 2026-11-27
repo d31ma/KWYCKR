@@ -1412,7 +1412,7 @@ mod tests {
                 NativeCompanion::Rust,
                 include_str!("../../tests/fixtures/native-events/tac.rs"),
                 super::super::rust::companion_prelude().to_owned()
-                    + &crate::route_types::WebEventSources::rust(&[]),
+                    + &dyckr::web_event_sources::WebEventSources::rust(&[]),
             ),
         ]
     }

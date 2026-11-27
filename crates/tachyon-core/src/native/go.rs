@@ -506,7 +506,7 @@ pub(crate) fn runtime_files() -> Vec<(PathBuf, String)> {
     }
     files.push((
         PathBuf::from(GoServices::WEB_EVENT_FILE),
-        crate::route_types::WebEventSources::go(&[]),
+        dyckr::web_event_sources::WebEventSources::go(&[]),
     ));
     files
 }

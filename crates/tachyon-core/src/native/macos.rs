@@ -123,7 +123,7 @@ pub(super) fn stage_swift_companion(
     let prelude = MacOsHostGenerator::SWIFT_COMPANION_PRELUDE;
     let authored = super::swift_yon_http::SwiftYonHttp::linked(&authored, yon_origin);
     let built_in =
-        crate::route_types::WebEventSources::native_application_state("swift", &authored);
+        dyckr::web_event_sources::WebEventSources::native_application_state("swift", &authored);
     write(
         &staged,
         format!("{authored}\n{built_in}{prelude}").as_bytes(),

@@ -69,7 +69,7 @@ pub(crate) async fn build_all(
         Bridge::PEERS,
         Bridge::RECORDER,
         Bridge::BLOBS,
-        crate::route_types::WebEventSources::dart(&crate::route_types::ClientModelNames::read(
+        dyckr::web_event_sources::WebEventSources::dart(&crate::route_types::ClientModelNames::read(
             snapshot_root,
             "dart"
         ))

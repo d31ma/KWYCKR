@@ -84,7 +84,7 @@ impl RubyWebServices {
     ) -> Result<String, Failure> {
         let mut program = String::from(Self::PRELUDE);
         let own = crate::route_types::ClientModelNames::read(snapshot_root, "rb");
-        program.push_str(&crate::route_types::WebEventSources::ruby(&own));
+        program.push_str(&dyckr::web_event_sources::WebEventSources::ruby(&own));
         program.push_str(&Self::models_program(snapshot_root)?);
         for (instance, class, source) in services {
             program.push_str(&Self::service(snapshot_root, instance, class, source)?);

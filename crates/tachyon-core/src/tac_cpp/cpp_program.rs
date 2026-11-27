@@ -230,7 +230,7 @@ impl CppProgram {
 
     fn web_events(written: &[CppModel]) -> Result<Vec<CppModel>, Failure> {
         let names: Vec<&str> = written.iter().map(CppModel::name).collect();
-        crate::route_types::WebEventSources::cpp()
+        dyckr::web_event_sources::WebEventSources::cpp()
             .into_iter()
             .filter(|(name, _)| !names.contains(&name.as_str()))
             .map(|(name, source)| CppModel::read(&Self::web_event_path(&name), &source))

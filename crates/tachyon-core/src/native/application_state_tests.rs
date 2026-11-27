@@ -3,7 +3,7 @@
 use super::registry::NativeCompanionInput;
 use dyckr::node_driver::NodeDriver;
 use crate::project::NativeCompanion;
-use crate::route_types::WebEventSources;
+use dyckr::web_event_sources::WebEventSources;
 use std::path::PathBuf;
 use std::process::Command;
 use std::time::Duration;
