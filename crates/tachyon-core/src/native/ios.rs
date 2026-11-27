@@ -383,7 +383,7 @@ pub(super) async fn link_swift(
     destination: IosDestination,
     executable: &Path,
 ) -> Result<String, Failure> {
-    let deployment = super::target_floor::TargetFloor::of(NativeTarget::Ios).base;
+    let deployment = dyckr::target_floor::TargetFloor::of(NativeTarget::Ios).base;
     compile_swift(
         source,
         (None, Some(library)),

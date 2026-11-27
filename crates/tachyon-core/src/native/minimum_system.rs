@@ -44,7 +44,7 @@ impl MinimumSystem {
             .map(|(_, version)| version);
         self.declared(target)
             .or(raised)
-            .unwrap_or_else(|| super::target_floor::TargetFloor::of(target).base)
+            .unwrap_or_else(|| dyckr::target_floor::TargetFloor::of(target).base)
     }
 
     pub(super) fn with_floor(mut self, target: NativeTarget, floor: SystemVersion) -> Self {
@@ -116,7 +116,7 @@ mod tests {
         assert_eq!(minimum.declared(NativeTarget::Ios), None);
         assert_eq!(
             minimum.floor(NativeTarget::Ios),
-            crate::native::target_floor::TargetFloor::of(NativeTarget::Ios).base
+            dyckr::target_floor::TargetFloor::of(NativeTarget::Ios).base
         );
         let raised = minimum.with_floor(NativeTarget::Android, SystemVersion::new(30, 0));
         assert_eq!(
