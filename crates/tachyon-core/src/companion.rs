@@ -22,7 +22,7 @@ mod kotlin_members;
 mod kotlin_members_tests;
 pub(crate) use dyckr::kotlin_header::KotlinHeader;
 pub(crate) use dyckr::kotlin_member::KotlinMember;
-pub(crate) use kotlin_members::KotlinMembers;
+pub(crate) use kotlin_members::{KotlinMembers, KotlinMembersExt};
 mod rust_model_type;
 
 pub(crate) use dyckr::csharp_model_type::CsharpModelType;
