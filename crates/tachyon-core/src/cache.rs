@@ -98,7 +98,7 @@ fn status_at(root: PathBuf) -> CacheStatus {
 
 fn entry_folder(root: &Path, name: &str) -> PathBuf {
     if name == "rust-wasm" {
-        return crate::native::rust_wasm_cache::RustWasmCache::folder(root);
+        return dyckr::rust_wasm_cache::RustWasmCache::folder(root);
     }
     root.join(name)
 }

@@ -300,7 +300,6 @@ mod rust_page_graph;
 mod rust_service_plan;
 mod rust_service_scopes;
 mod rust_standard_library;
-pub(crate) mod rust_wasm_cache;
 mod rust_web_module;
 mod service_companions;
 mod sibling_folder;
