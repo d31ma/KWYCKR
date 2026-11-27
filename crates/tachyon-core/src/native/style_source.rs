@@ -1,4 +1,4 @@
-use super::vendor_provenance::VendorProvenance;
+use dyckr::vendor_provenance::VendorProvenance;
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
