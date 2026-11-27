@@ -1,6 +1,6 @@
 use super::host::{run_tool, write};
 use super::native_reproducibility::NativeReproducibility;
-pub(super) use super::rust_companion_output::RustCompanionOutput;
+pub(super) use dyckr::rust_companion_output::RustCompanionOutput;
 use dyckr::rust_native_libraries::RustNativeLibraries;
 use super::rust_wasm_cache::RustWasmCache;
 use super::rust_web_module::RustWebModule;

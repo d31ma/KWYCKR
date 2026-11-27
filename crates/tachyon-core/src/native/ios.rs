@@ -13,7 +13,7 @@ use super::macos::MacOsHostGenerator;
 use super::native_reproducibility::NativeReproducibility;
 use dyckr::native_route_index::NativeRouteIndex;
 use dyckr::xml_escape::xml_escape;
-use super::rust::RustCompanionOutput;
+use dyckr::rust_companion_output::RustCompanionOutput;
 use super::swift_compile_inputs::SwiftCompileInputs;
 use dyckr::system_version::SystemVersion;
 use crate::Failure;
