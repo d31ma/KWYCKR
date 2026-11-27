@@ -1,4 +1,4 @@
-use super::converters::Declarations;
+use dyckr::declarations::Declarations;
 use super::model_files::ModelParser;
 use super::rust_model_traversal::RustModelTraversal;
 use super::{Model, ModelTable, RustField, WebEventModels};
