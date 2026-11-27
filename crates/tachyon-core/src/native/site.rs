@@ -154,7 +154,7 @@ impl SiteSettings {
         mut paths: impl Iterator<Item = &'a String>,
     ) -> Result<(), Failure> {
         paths
-            .try_for_each(|path| crate::compiler::StylePath::validate(path).map_err(config_failure))
+            .try_for_each(|path| dyckr::style_path::StylePath::validate(path).map_err(config_failure))
     }
 
     fn validate_origin(origin: Option<&str>) -> Result<(), Failure> {

@@ -120,7 +120,6 @@ mod site_apps_tests;
 mod site_build;
 mod split_styles;
 mod style_file;
-mod style_path;
 mod style_sources;
 #[cfg(test)]
 mod style_sources_tests;
@@ -171,7 +170,7 @@ use site_build::SiteBuild;
 pub(crate) use dyckr::speculation_rules::SpeculationRules;
 use std::io;
 use std::path::{Path, PathBuf};
-pub(crate) use style_path::StylePath;
+pub(crate) use dyckr::style_path::StylePath;
 use style_sources::StyleSources;
 pub(crate) use typescript_compiler::TypeScriptCompiler;
 pub(crate) use dyckr::view_transition_guard::ViewTransitionGuard;

@@ -3,7 +3,7 @@ use super::css_token::CssToken;
 use super::css_tokens::CssTokens;
 use super::foundation_rules::FoundationRules;
 use super::style_file::StyleFile;
-use super::style_path::StylePath;
+use dyckr::style_path::StylePath;
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
 use crate::native::{SiteSettings, StyleSource};
