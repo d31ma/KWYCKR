@@ -329,7 +329,6 @@ mod site_association;
 mod site_map;
 #[cfg(test)]
 mod site_tests;
-mod storage_member;
 #[cfg(test)]
 mod storage_tests;
 mod swift_compile_inputs;

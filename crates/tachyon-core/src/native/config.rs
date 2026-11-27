@@ -557,7 +557,7 @@ pub(crate) struct TacMember {
     #[serde(default)]
     pub(super) yon: Option<super::yon_member::YonMember>,
     #[serde(default)]
-    pub(super) storage: Option<super::storage_member::StorageMember>,
+    pub(super) storage: Option<dyckr::storage_member::StorageMember>,
     pub(super) mount: Option<String>,
     #[serde(default)]
     pub(super) apps: BTreeMap<String, String>,
