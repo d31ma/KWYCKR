@@ -196,7 +196,7 @@ impl NativeLinks {
     }
 
     fn is_host(host: &str) -> bool {
-        let named = crate::safety::DeclaredHosts::is_name_entry(host);
+        let named = dyckr::safety::DeclaredHosts::is_name_entry(host);
         let lowercase = !host.bytes().any(|byte| byte.is_ascii_uppercase());
         let exact = !host.starts_with(Self::WILDCARD);
         let dotted = host.contains(Self::HOST_SEPARATOR);

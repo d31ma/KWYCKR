@@ -74,7 +74,7 @@ impl NativeOutgoingHosts {
     }
 
     pub(super) fn connect_sources(&self) -> String {
-        crate::safety::DeclaredHosts::named(&self.hosts, Self::SETTING)
+        dyckr::safety::DeclaredHosts::named(&self.hosts, Self::SETTING)
             .with_yon_origin(self.yon_origin.clone())
             .with_named_origins(self.named_origins.clone())
             .connect_sources()
@@ -102,7 +102,7 @@ impl NativeOutgoingHosts {
     fn host_entry(entry: &Value) -> Result<String, Failure> {
         entry
             .as_str()
-            .filter(|name| crate::safety::DeclaredHosts::is_name_entry(name))
+            .filter(|name| dyckr::safety::DeclaredHosts::is_name_entry(name))
             .map(str::to_ascii_lowercase)
             .ok_or_else(|| config_failure(Self::MESSAGE))
     }

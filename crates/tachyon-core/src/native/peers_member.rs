@@ -75,7 +75,7 @@ impl PeersMember {
         !url.starts_with(Self::STUN)
     }
 
-    fn check_server(url: &str, hosts: &crate::safety::DeclaredHosts) -> Result<(), Failure> {
+    fn check_server(url: &str, hosts: &dyckr::safety::DeclaredHosts) -> Result<(), Failure> {
         let host = Self::host(url).ok_or_else(|| config_failure(Self::URL_MESSAGE))?;
         Self::check_declared_host(url, &host, hosts)
     }
@@ -117,7 +117,7 @@ impl PeersMember {
     fn check_declared_host(
         url: &str,
         host: &str,
-        hosts: &crate::safety::DeclaredHosts,
+        hosts: &dyckr::safety::DeclaredHosts,
     ) -> Result<(), Failure> {
         let allowed = [Self::is_local(host), hosts.allows(host)].contains(&true);
         allowed.then_some(()).ok_or_else(|| {
@@ -129,7 +129,7 @@ impl PeersMember {
 
     fn is_local(host: &str) -> bool {
         host.parse::<std::net::IpAddr>().map_or_else(
-            |_| crate::safety::LocalHostName::is_local(host),
+            |_| dyckr::safety::LocalHostName::is_local(host),
             |address| address.is_loopback(),
         )
     }

@@ -91,7 +91,7 @@ impl YonMember {
     fn check_named(
         name: &str,
         origin: &str,
-        hosts: &crate::safety::DeclaredHosts,
+        hosts: &dyckr::safety::DeclaredHosts,
     ) -> Result<(), Failure> {
         Self::check_name(name)?;
         Self::is_origin(origin)
@@ -109,7 +109,7 @@ impl YonMember {
     fn check_declared_host(
         name: &str,
         origin: &str,
-        hosts: &crate::safety::DeclaredHosts,
+        hosts: &dyckr::safety::DeclaredHosts,
     ) -> Result<(), Failure> {
         let host = Self::host_of(origin);
         let allowed = [Self::is_local_origin(origin), hosts.allows(&host)].contains(&true);
@@ -129,13 +129,13 @@ impl YonMember {
 
     pub(crate) fn declared_hosts(
         outgoing: Option<&serde_json::Value>,
-    ) -> crate::safety::DeclaredHosts {
+    ) -> dyckr::safety::DeclaredHosts {
         let hosts = outgoing
             .and_then(|member| {
-                crate::safety::DeclaredHosts::stored_hosts(member, Self::HOSTS_POINTER)
+                dyckr::safety::DeclaredHosts::stored_hosts(member, Self::HOSTS_POINTER)
             })
             .unwrap_or_default();
-        crate::safety::DeclaredHosts::named(&hosts, Self::HOSTS_SETTING)
+        dyckr::safety::DeclaredHosts::named(&hosts, Self::HOSTS_SETTING)
     }
 
     fn is_origin(text: &str) -> bool {
@@ -162,7 +162,7 @@ impl YonMember {
 
     fn is_local(host: &url::Host<&str>) -> bool {
         match host {
-            url::Host::Domain(name) => crate::safety::LocalHostName::is_local(name),
+            url::Host::Domain(name) => dyckr::safety::LocalHostName::is_local(name),
             url::Host::Ipv4(address) => address.is_loopback(),
             url::Host::Ipv6(address) => address.is_loopback(),
         }
@@ -307,7 +307,7 @@ mod tests {
             YonMember::origins_meta_tag(&origins),
             "<meta name=\"tachyon-yon-origins\" content=\"{&quot;realtime&quot;:&quot;https://rt.example.com:8443&quot;}\">"
         );
-        let sources = crate::safety::DeclaredHosts::named(&[], "test")
+        let sources = dyckr::safety::DeclaredHosts::named(&[], "test")
             .with_named_origins(origins.into_values().collect())
             .connect_sources();
         assert_eq!(
