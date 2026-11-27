@@ -275,7 +275,7 @@ impl RustPageGraph {
             .wrap(&self.source, &[definitions, tables, held].concat())?;
         let mut imports = BTreeSet::new();
         let models = super::registry::models_source(
-            crate::project::NativeCompanion::Rust,
+            dyckr::native_companion::NativeCompanion::Rust,
             &inputs[0].snapshot_root,
             &mut imports,
         )?;

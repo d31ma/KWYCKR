@@ -4,7 +4,7 @@ use crate::Failure;
 use dyckr::content_digest::hex_digest;
 use dyckr::failure::{diagnostic, source_span};
 use crate::fsharp_source::FsharpConstructorProps;
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use crate::tac_web::WebLanguage;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};

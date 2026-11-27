@@ -76,7 +76,7 @@ impl Converters {
     }
 
     pub(crate) fn require_rust_program(
-        language: crate::project::NativeCompanion,
+        language: dyckr::native_companion::NativeCompanion,
         root: &Path,
         unit: (&Path, &str),
         events: Option<&crate::events::EventModule>,
@@ -85,12 +85,12 @@ impl Converters {
     }
 
     fn rust_program(
-        language: crate::project::NativeCompanion,
+        language: dyckr::native_companion::NativeCompanion,
         root: &Path,
         unit: (&Path, &str),
         events: Option<&crate::events::EventModule>,
     ) -> Result<(), crate::Failure> {
-        if language != crate::project::NativeCompanion::Rust {
+        if language != dyckr::native_companion::NativeCompanion::Rust {
             return Ok(());
         }
         Self::require_rust_events(root, unit.0, events)?;
@@ -98,7 +98,7 @@ impl Converters {
     }
 
     pub(crate) fn require_rust_selected_owner(
-        language: crate::project::NativeCompanion,
+        language: dyckr::native_companion::NativeCompanion,
         root: &Path,
         unit: (&Path, &str),
         excluded: &[String],
@@ -107,12 +107,12 @@ impl Converters {
     }
 
     fn rust_selected_owner(
-        language: crate::project::NativeCompanion,
+        language: dyckr::native_companion::NativeCompanion,
         root: &Path,
         unit: (&Path, &str),
         excluded: &[String],
     ) -> Result<(), crate::Failure> {
-        if language != crate::project::NativeCompanion::Rust {
+        if language != dyckr::native_companion::NativeCompanion::Rust {
             return Ok(());
         }
         Self::require_rust_owner(root, unit.1, unit.0, excluded)

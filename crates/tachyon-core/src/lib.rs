@@ -79,7 +79,6 @@ pub use native::{
     AndroidArchitecture, DevelopmentOrigin, MacOsArchitecture, NativeAppLaunch, NativeAppSources,
     NativeBuildOptions, NativeBuildResult, NativeCompiler, NativeUiChange, NativeUiContract,
     NativeUiGeneration, ReleasePackaging, TargetSupport, WindowsArchitecture,
-    native_target_directory,
 };
 pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, ProjectDiscovery, RouteGraph, RouteNode,

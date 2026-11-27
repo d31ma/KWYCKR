@@ -2,7 +2,7 @@ use dyckr::event_method::{EventMethod, EventParameter};
 use crate::Failure;
 use crate::behavior::HttpClientSource;
 use crate::events::{EventModule, EventStream, EventType};
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use dyckr::sorted_json::SortedJson;
 use std::path::Path;
 
@@ -180,7 +180,7 @@ impl SwiftStreams {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::SwiftStreams;
-    use crate::project::NativeCompanion;
+    use dyckr::native_companion::NativeCompanion;
     use std::fmt::Write as _;
     use std::path::Path;
 

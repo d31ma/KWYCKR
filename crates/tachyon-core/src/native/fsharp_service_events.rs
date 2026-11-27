@@ -7,7 +7,7 @@ use crate::behavior::HttpClientSource;
 use crate::companion::CsharpModelType;
 use crate::events::EventModule;
 use crate::fsharp_source::{FsharpConstructorProps, FsharpView};
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use std::path::Path;
 
 pub(super) struct FsharpServiceEvents {

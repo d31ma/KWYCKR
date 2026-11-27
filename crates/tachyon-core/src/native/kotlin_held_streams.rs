@@ -1,6 +1,6 @@
 use dyckr::event_method::{EventMethod, EventParameter};
 use crate::events::{EventModule, EventStream, HeldStreams};
-use crate::project::NativeCompanion;
+use dyckr::native_companion::NativeCompanion;
 use dyckr::sorted_json::SortedJson;
 use crate::template::RequiredFields;
 use std::path::Path;
