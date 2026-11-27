@@ -30,7 +30,7 @@ impl StoredState {
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or("");
-        if !Self::mentioned(source) {
+        if !dyckr::stored_state::StoredState::mentioned(source) {
             return Ok(BTreeMap::new());
         }
         let mask = dyckr::lexical::code_mask(language, source);
@@ -47,32 +47,13 @@ impl StoredState {
         let mut fields = BTreeMap::new();
         for marker in markers.iter().filter(|marker| dyckr::stored_state::StoredState::marks(&marker.name)) {
             let name = super::validation::field_name(&input, marker, language)?;
-            fields.insert(Self::visible_name(language, &name), Self::area(marker));
+            fields.insert(dyckr::stored_state::StoredState::visible_name(language, &name), dyckr::stored_state::StoredState::area(marker));
         }
         Ok(fields)
     }
 
-    fn mentioned(source: &str) -> bool {
-        dyckr::stored_state::StoredState::SPELLINGS
-            .iter()
-            .any(|spelling| source.contains(spelling))
-    }
 
-    fn area(marker: &Marker) -> String {
-        if marker.name == dyckr::stored_state::StoredState::LOCAL {
-            String::from("local")
-        } else {
-            String::from("session")
-        }
-    }
 
-    fn visible_name(language: &str, name: &str) -> String {
-        match language {
-            "cs" | "go" => dyckr::lower_first::lower_first(name),
-            "rs" | "rb" | "py" => crate::companion::camel_case(name),
-            _ => name.to_owned(),
-        }
-    }
 
     pub(crate) fn refuse_sigils(path: &Path, source: &str) -> Result<(), Failure> {
         match Self::sigil_fields(path, source).first() {
