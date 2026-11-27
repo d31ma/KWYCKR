@@ -38,7 +38,6 @@ pub(crate) use written_gateway::WrittenGateway;
 mod extensions_tests;
 mod jsdoc_signature;
 mod mapper;
-mod model_mapping;
 mod mutations;
 mod own_context;
 pub(crate) use dyckr::native_application_lifetime::NativeApplicationLifetime;
