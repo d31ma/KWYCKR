@@ -150,7 +150,7 @@ fn arguments_object(relative: &str, at: usize, line: &str) -> Result<Map<String,
     let Some(close) = close else {
         return Err(failure(relative, at, incomplete));
     };
-    let parsed = crate::behavior::literal::parse(&line[open + 1..close]).ok();
+    let parsed = serde_json::from_str::<serde_json::Value>(&line[open + 1..close]).ok();
     let Some(Value::Object(object)) = parsed else {
         return Err(failure(
             relative,
