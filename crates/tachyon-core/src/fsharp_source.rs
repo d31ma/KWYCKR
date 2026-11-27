@@ -192,8 +192,8 @@ mod tests {
 
     #[test]
     fn csharp_reads_the_fsharp_models_of_its_realm_too() {
-        assert_eq!(FsharpSource::model_languages("cs"), ["cs", "fs"]);
-        assert_eq!(FsharpSource::model_languages("kt"), ["kt"]);
+        assert_eq!(dyckr::dotnet_model_languages::dotnet_model_languages("cs"), ["cs", "fs"]);
+        assert_eq!(dyckr::dotnet_model_languages::dotnet_model_languages("kt"), ["kt"]);
     }
 
     #[test]
