@@ -67,10 +67,8 @@ pub use handler::{
     HandlerRuntimePrograms, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
     TopicDeliveries, WarmSettings, Workers, YonIsolationPolicy,
 };
-pub use migrate::{
-    MigrationAnalysis, MigrationFinding, MigrationFix, MigrationFixPlan, MigrationReport,
-    MigrationStatus,
-};
+pub use dyckr::migration::{MigrationFinding, MigrationReport, MigrationStatus};
+pub use migrate::{MigrationAnalysis, MigrationFix, MigrationFixPlan};
 pub use native::{
     AndroidArchitecture, DevelopmentOrigin, MacOsArchitecture, NativeAppLaunch, NativeAppSources,
     NativeBuildOptions, NativeBuildResult, NativeCompiler, NativeUiChange, NativeUiContract,
