@@ -76,7 +76,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::MinimumSystem;
-    use crate::native::system_version::SystemVersion;
+    use dyckr::system_version::SystemVersion;
     use tachyon_contracts::NativeTarget;
 
     fn parsed(source: &str) -> MinimumSystem {

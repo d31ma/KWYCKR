@@ -1273,7 +1273,7 @@ mod tests {
         let mut raised = application();
         raised.minimum_system = raised.minimum_system.with_floor(
             tachyon_contracts::NativeTarget::Macos,
-            crate::native::system_version::SystemVersion::new(15, 2),
+            dyckr::system_version::SystemVersion::new(15, 2),
         );
         let plist = info_plist(&raised, None);
         assert!(plist.contains("<key>LSMinimumSystemVersion</key><string>15.2</string>"));

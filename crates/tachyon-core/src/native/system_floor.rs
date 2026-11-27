@@ -91,7 +91,7 @@ mod tests {
 
     use super::SystemFloor;
     use crate::native::minimum_system::MinimumSystem;
-    use crate::native::system_version::SystemVersion;
+    use dyckr::system_version::SystemVersion;
     use std::collections::BTreeSet;
     use tachyon_contracts::NativeTarget;
 

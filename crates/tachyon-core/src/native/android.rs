@@ -1782,7 +1782,7 @@ mod tests {
         let mut raised = application();
         raised.minimum_system = raised.minimum_system.with_floor(
             tachyon_contracts::NativeTarget::Android,
-            crate::native::system_version::SystemVersion::new(30, 0),
+            dyckr::system_version::SystemVersion::new(30, 0),
         );
         let raised_gradle = app_gradle(
             &raised,
