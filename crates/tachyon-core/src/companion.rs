@@ -758,11 +758,6 @@ fn typed_parameter(parameter: &str) -> Option<String> {
 
 
 
-fn annotated_type(annotation: &str) -> Option<String> {
-    let after_colon = annotation.strip_prefix(':')?;
-    let before_value = after_colon.split('=').next().unwrap_or_default();
-    Some(before_value.trim().to_owned())
-}
 
 fn type_first(line: &str) -> Option<Member> {
     let line = line.trim();
