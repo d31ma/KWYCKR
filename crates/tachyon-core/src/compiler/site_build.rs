@@ -1087,7 +1087,7 @@ mod tests {
     use crate::compiler::BuildOptions;
     use crate::compiler::build_state::BuildState;
     use crate::compiler::content_digest::ContentDigest;
-    use crate::compiler::portable_path::PortablePath;
+    use dyckr::portable_path::PortablePath;
     use crate::compiler::tests::{build_default, write_styled_home_and_about};
 
     #[test]
