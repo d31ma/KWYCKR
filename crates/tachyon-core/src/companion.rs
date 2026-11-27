@@ -4,7 +4,6 @@ use dyckr::unicode_name::UnicodeName;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
-mod constructor_field_policy;
 mod csharp_browser_members;
 #[cfg(test)]
 mod csharp_browser_members_tests;
@@ -17,7 +16,6 @@ mod csharp_task_result;
 mod csharp_task_shape;
 mod fsharp_task_members;
 mod parameter_text;
-use constructor_field_policy::ConstructorFieldPolicy;
 use csharp_browser_members::CsharpBrowserMembers;
 pub(crate) use csharp_task_answer::CsharpTaskAnswer;
 pub(crate) use csharp_task_members::CsharpTaskMembers;
@@ -130,7 +128,7 @@ fn constructed_fields(
     );
     fields
         .into_iter()
-        .filter(|(_, kind)| ConstructorFieldPolicy::accepts(source_path, kind, needs_all))
+        .filter(|(_, kind)| dyckr::constructor_field_policy::ConstructorFieldPolicy::accepts(source_path, kind, needs_all))
         .collect()
 }
 
