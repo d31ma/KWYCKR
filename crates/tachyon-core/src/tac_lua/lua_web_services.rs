@@ -1,3 +1,4 @@
+use crate::behavior::HttpClientSourceExt;
 use super::{
     LuaConverterProviders, LuaHeldStreams, LuaHelperFields, LuaRuntimeBuild, LuaRuntimeSources,
 };
@@ -164,7 +165,7 @@ const transport = (text) => lua.invoke(text)
         let held = LuaHeldStreams::clients(&metadata["streams"], (class, text));
         LuaConverterProviders::hide_named_fields(&mut metadata, &held);
         let held = LuaHeldStreams::table(class, &held);
-        let clients = crate::behavior::HttpClientSource::rewrite(joined.path(), joined.text())
+        let clients = dyckr::http_client_source::HttpClientSource::rewrite(joined.path(), joined.text())
             .map_err(|failure| joined.failure(&failure))?;
         let roles = crate::behavior::ServiceRoles::read(
             joined.path(),

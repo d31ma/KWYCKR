@@ -1,3 +1,4 @@
+use crate::behavior::HttpClientSourceExt;
 use super::{Input, Marker};
 use crate::Failure;
 use std::path::Path;

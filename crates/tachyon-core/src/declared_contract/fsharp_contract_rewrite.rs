@@ -2,7 +2,8 @@ use super::contract_rewrite::SourceEdit;
 use super::contract_role::ContractRole;
 use super::fsharp_class_type::FsharpClassType;
 use super::fsharp_contract::FsharpContract;
-use crate::behavior::HttpClientSource;
+use dyckr::http_client_source::HttpClientSource;
+use crate::behavior::HttpClientSourceExt;
 use std::ops::Range;
 use std::path::Path;
 

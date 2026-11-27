@@ -51,7 +51,8 @@ pub(crate) use dyckr::reconnect_policy::ReconnectPolicy;
 pub(crate) use dyckr::remote_origin::RemoteOrigin;
 pub(crate) use dyckr::stream_event_name::StreamEventName;
 pub(crate) use dyckr::stream_query::StreamQuery;
-pub(crate) use http_client::HttpClientSource;
+pub(crate) use dyckr::http_client_source::HttpClientSource;
+pub(crate) use http_client::HttpClientSourceExt;
 pub(crate) use queries::derives_name as is_derived_query;
 pub(crate) use dyckr::renamed::{RenamedAnnotation, RoutingRename};
 mod call_style;
@@ -358,7 +359,7 @@ pub(crate) fn lower_with_resources(
     environment: &str,
     resources: &BTreeMap<String, BTreeSet<String>>,
 ) -> Result<Option<String>, Failure> {
-    let rewritten = http_client::HttpClientSource::lowering_source(path, source, environment)?;
+    let rewritten = dyckr::http_client_source::HttpClientSource::lowering_source(path, source, environment)?;
     let text = rewritten.as_deref().unwrap_or(source);
     let lowered = lower_source(path, text, environment, resources)?;
     Ok(lowered.or(rewritten))
@@ -390,7 +391,7 @@ pub(crate) fn detached_csharp(
     let Some(lowered) = lower(path, source, environment)? else {
         return Ok(None);
     };
-    let rewritten = http_client::HttpClientSource::rewrite(path, source)?;
+    let rewritten = dyckr::http_client_source::HttpClientSource::rewrite(path, source)?;
     let text = match rewritten {
         Some(text) if environment == "tac" => ServiceRoles::read(path, &text)?.source,
         Some(text) => text,

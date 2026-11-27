@@ -1,3 +1,4 @@
+use crate::behavior::HttpClientSourceExt;
 use dyckr::event_method::{EventMethod, EventParameter};
 use crate::Failure;
 use crate::events::{EventStream};
@@ -188,7 +189,7 @@ pub(crate) fn prepare(
         Some(events) => events.source.as_str(),
         None => assembled.as_str(),
     };
-    let rewritten = crate::behavior::HttpClientSource::rewrite(relative, events_source)?;
+    let rewritten = dyckr::http_client_source::HttpClientSource::rewrite(relative, events_source)?;
     let events_source = crate::behavior::ServiceRoles::without_roles(
         relative,
         rewritten.as_deref().unwrap_or(events_source),

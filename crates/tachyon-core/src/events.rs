@@ -1,3 +1,4 @@
+use crate::behavior::HttpClientSourceExt;
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
 use crate::route_types::{ModelTable, RouteTypes, TypeText};
@@ -998,7 +999,7 @@ fn stream_request(
         ));
     }
     let Some(base) =
-        crate::behavior::HttpClientSource::class_path(path, context.source, &method.owner)?
+        dyckr::http_client_source::HttpClientSource::class_path(path, context.source, &method.owner)?
     else {
         return Err(failure(
             path,
