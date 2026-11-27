@@ -14,8 +14,6 @@ struct NeededAdapter {
 }
 
 impl NativeStorage {
-    const CACHE_METHODS: [&'static str; 3] = ["cacheable", "cacheEvict", "cachePut"];
-    const BUILT_IN: &'static str = "The built-in browser cache and Store work for JavaScript, TypeScript, Dart and Ruby services and for Go, Rust, C#, Kotlin and Swift WebAssembly services";
 
     pub(crate) fn refuse_builtins(path: &Path, source: &str) -> Result<(), Failure> {
         let Some(rewritten) = dyckr::http_client_source::HttpClientSource::rewrite(path, source)? else {
@@ -75,7 +73,7 @@ impl NativeStorage {
         let mut needed = Vec::new();
         for ty in types {
             let caches = ty.methods.iter().any(|method| {
-                Self::CACHE_METHODS
+                dyckr::native_storage::CACHE_METHODS
                     .iter()
                     .any(|key| method.metadata.contains_key(*key))
             });
@@ -127,7 +125,7 @@ impl NativeStorage {
             owner = needed.owner,
             uses = needed.uses,
             name = needed.name,
-            built_in = Self::BUILT_IN,
+            built_in = dyckr::native_storage::BUILT_IN,
         )
     }
 }
