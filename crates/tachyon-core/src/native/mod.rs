@@ -297,7 +297,6 @@ mod rust_held_stream_tests;
 mod rust_held_streams;
 mod rust_imports;
 mod rust_local_paths;
-mod rust_native_libraries;
 mod rust_page_graph;
 mod rust_service_plan;
 mod rust_service_scopes;

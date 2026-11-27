@@ -4,7 +4,7 @@ use super::csharp_web_apis::CsharpWebApis;
 use super::dotnet_web_environment::DotnetWebEnvironment;
 use super::dotnet_web_release::DotnetWebRelease;
 use super::host::{
-    GeneratedHost, first_line, native_tool_failure, run_tool, stage_application, write,
+    GeneratedHost, first_line, run_tool, stage_application, write,
     write_host_source,
 };
 use super::native_build_folders::NativeBuildFolders;
@@ -2211,3 +2211,5 @@ mod tests {
         );
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

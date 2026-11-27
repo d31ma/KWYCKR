@@ -1,3 +1,4 @@
+use dyckr::native_tool_failure::native_tool_failure;
 use dyckr::xml_escape::xml_escape;
 use dyckr::quoted_string_escape::quoted_string_escape;
 use dyckr::native_route_index::NativeRouteIndex;
@@ -353,16 +354,6 @@ pub(super) fn native_io<T>(result: io::Result<T>, path: &Path) -> Result<T, Fail
     })
 }
 
-pub(super) fn native_tool_failure(number: u16, message: &str) -> Failure {
-    Failure::one(diagnostic(
-        number,
-        message,
-        Some(String::from(
-            "Install the selected platform toolchain and keep the previous output intact.",
-        )),
-        None,
-    ))
-}
 
 
 

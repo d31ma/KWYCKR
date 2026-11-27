@@ -1,7 +1,7 @@
 use super::compiler::NativeBuildOptions;
 use super::config::NativeApplication;
 use super::host::{
-    GeneratedHost, c_string_escape, first_line, native_tool_failure, run_tool, stage_application,
+    GeneratedHost, c_string_escape, first_line, run_tool, stage_application,
     write, write_host_source,
 };
 use super::linux_packages::LinuxPackages;
@@ -1055,3 +1055,5 @@ mod tests {
         assert!(entry.contains("X-Tachyon-Version=1.0.0\nX-Tachyon-Build=1\n"));
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

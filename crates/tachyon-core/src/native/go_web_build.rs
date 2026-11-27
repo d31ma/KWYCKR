@@ -1,7 +1,7 @@
 use super::go_compiled_with::GoCompiledWith;
 use super::go_compiler::GoCompiler;
 use super::go_compiler_choice::GoCompilerChoice;
-use super::host::{native_io, native_tool_failure, write};
+use super::host::{native_io, write};
 use crate::Failure;
 use crate::wasm_release_step::WasmReleaseStep;
 use std::path::{Path, PathBuf};
@@ -217,3 +217,5 @@ mod tests {
         );
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

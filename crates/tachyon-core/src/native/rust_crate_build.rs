@@ -1,7 +1,7 @@
-use super::host::{native_io, native_tool_failure, write};
+use super::host::{native_io, write};
 use super::rust::{Linkage, RustCompanionOutput};
 use dyckr::rust_companion_crate::RustCompanionCrate;
-use super::rust_native_libraries::RustNativeLibraries;
+use dyckr::rust_native_libraries::RustNativeLibraries;
 use crate::Failure;
 use std::path::{Path, PathBuf};
 
@@ -308,3 +308,5 @@ impl RustCrateBuild<'_> {
         native_io(std::fs::copy(from, to), from).map(|_| ())
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

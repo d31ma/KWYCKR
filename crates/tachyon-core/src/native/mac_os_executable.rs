@@ -1,5 +1,5 @@
 use super::config::NativeApplication;
-use super::host::{first_line, native_io, native_tool_failure, run_tool};
+use super::host::{first_line, native_io, run_tool};
 use super::mac_os_architecture::MacOsArchitecture;
 use super::mac_os_built_slice::MacOsBuiltSlice;
 use super::mac_os_slice::MacOsSlice;
@@ -240,3 +240,5 @@ impl MacOsExecutable<'_> {
         ))
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

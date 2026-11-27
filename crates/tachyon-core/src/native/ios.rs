@@ -1,7 +1,7 @@
 use super::compiler::NativeBuildOptions;
 use super::config::NativeApplication;
 use super::host::{
-    GeneratedHost, first_line, native_tool_failure, run_tool, stage_application, write,
+    GeneratedHost, first_line, run_tool, stage_application, write,
     write_host_source,
 };
 use super::ios_destination::IosDestination;
@@ -1272,3 +1272,5 @@ mod tests {
         assert!(!source.contains("__MEDIA_BACKGROUND__"));
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;

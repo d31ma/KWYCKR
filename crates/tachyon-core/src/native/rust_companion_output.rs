@@ -1,4 +1,4 @@
-use super::rust_native_libraries::RustNativeLibraries;
+use dyckr::rust_native_libraries::RustNativeLibraries;
 use std::path::PathBuf;
 
 pub(super) struct RustCompanionOutput {

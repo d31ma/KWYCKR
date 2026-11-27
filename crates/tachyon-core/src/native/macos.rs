@@ -1,6 +1,6 @@
 use super::config::NativeApplication;
 use super::host::{
-    GeneratedHost, native_io, native_tool_failure, run_tool,
+    GeneratedHost, native_io, run_tool,
     stage_application, write, write_host_source,
 };
 use dyckr::native_route_index::NativeRouteIndex;
@@ -1404,3 +1404,5 @@ mod tests {
         assert!(!route.contains("?? true"));
     }
 }
+
+use dyckr::native_tool_failure::native_tool_failure;
