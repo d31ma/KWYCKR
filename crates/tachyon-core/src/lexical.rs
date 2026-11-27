@@ -19,7 +19,7 @@ impl Region {
 
 pub(crate) fn code_mask(extension: &str, source: &str) -> LexicalMask {
     if extension == "rb" {
-        return crate::ruby_source::RubyLexer::code_mask(source);
+        return dyckr::ruby_lexer::RubyLexer::code_mask(source);
     }
     if extension == crate::lua_source::LuaSource::EXTENSION {
         return crate::lua_source::LuaLexer::code_mask(source);
