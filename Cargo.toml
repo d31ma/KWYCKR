@@ -4,7 +4,6 @@ exclude = ["fuzz"]
 members = [
   "crates/tachyon-cli",
   "crates/tachyon-compression",
-  "crates/tachyon-contracts",
   "crates/tachyon-core",
   "crates/tachyon-duplication",
   "tools/cohesion-scan",
@@ -27,7 +26,6 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 sha2 = "0.11.0"
 tachyon-compression = { path = "crates/tachyon-compression", version = "=0.0.0-phase4" }
-tachyon-contracts = { path = "crates/tachyon-contracts", version = "=0.0.0-phase4" }
 tachyon-core = { path = "crates/tachyon-core", version = "=0.0.0-phase4" }
 tachyon-duplication = { path = "crates/tachyon-duplication", version = "=0.0.0-phase4" }
 tempfile = "3.27.0"
