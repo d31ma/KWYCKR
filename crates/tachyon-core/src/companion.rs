@@ -23,14 +23,13 @@ mod kotlin_members_tests;
 pub(crate) use dyckr::kotlin_header::KotlinHeader;
 pub(crate) use dyckr::kotlin_member::KotlinMember;
 pub(crate) use kotlin_members::KotlinMembers;
-mod rust_construction;
 mod rust_model_type;
 
 pub(crate) use dyckr::csharp_model_type::CsharpModelType;
 use dyckr::rust_collaborators::RustCollaborators;
 mod rust_graph;
 mod rust_held_fields;
-use rust_construction::RustConstruction;
+use dyckr::rust_construction::RustConstruction;
 pub(crate) use rust_graph::RustGraph;
 pub(crate) use dyckr::rust_model_type::{rust_read, rust_write};
 pub(crate) use rust_model_type::{RustModelType, RustModelTypeExt};
@@ -238,7 +237,7 @@ fn rust_owner_table(
             members.push(member);
         }
     }
-    let instance = RustConstruction::instance(source, source_path, &name, needs_all)?;
+    let instance = dyckr::rust_construction::RustConstruction::instance(source, source_path, &name, needs_all)?;
     let mut output = format!(
         "pub fn tac_create() -> Vec<(&'static str, TacMember)> {{\nlet instance = std::rc::Rc::new(core::cell::RefCell::new({instance}));\nvec![\n(\"__tachyon_busy\", TacMember::Busy({{let it = instance.clone(); Box::new(move || it.try_borrow_mut().is_err())}})),\n"
     );
