@@ -218,7 +218,6 @@ mod native_menu_entry;
 mod native_menu_host_tests;
 mod native_menu_shortcut;
 mod native_orientation;
-mod native_outgoing_hosts;
 #[cfg(test)]
 mod native_packaged_utility_tests;
 #[cfg(test)]
@@ -297,7 +296,6 @@ mod native_window_controls;
 #[cfg(all(test, target_os = "macos"))]
 mod native_window_example_tests;
 mod page_program;
-mod peers_member;
 mod placeholder_fill;
 mod registry;
 mod release_packaging;

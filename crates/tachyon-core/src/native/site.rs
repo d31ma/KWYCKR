@@ -22,7 +22,7 @@ pub(crate) struct SiteSettings {
     pub(crate) yon_origins: BTreeMap<String, String>,
     pub(crate) link_hosts: Vec<String>,
     pub(crate) outgoing_hosts: Vec<String>,
-    pub(crate) peers: super::peers_member::PeersMember,
+    pub(crate) peers: dyckr::peers_member::PeersMember,
     pub(crate) camera_reason: Option<String>,
     pub(crate) blob_limits: super::BlobLimits,
     pub(crate) apps: BTreeMap<String, String>,
@@ -58,7 +58,7 @@ impl SiteSettings {
         let cache_rules = compile_cache_rules(tac.cache)?;
         let browser_apis = dyckr::browser_api_grants::BrowserApiGrants::checked(tac.browser_apis)?;
         let outgoing_hosts = Self::upload_hosts(&browser_apis, tac.outgoing.as_ref())?;
-        let peers = super::peers_member::PeersMember::checked(
+        let peers = dyckr::peers_member::PeersMember::checked(
             tac.peers,
             &browser_apis,
             tac.outgoing.as_ref(),
@@ -109,7 +109,7 @@ impl SiteSettings {
         {
             return Ok(Vec::new());
         }
-        let declared = super::native_outgoing_hosts::NativeOutgoingHosts::declared(outgoing)?;
+        let declared = dyckr::native_outgoing_hosts::NativeOutgoingHosts::declared(outgoing)?;
         Ok(declared.hosts().to_vec())
     }
 

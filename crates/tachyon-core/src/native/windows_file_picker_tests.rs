@@ -22,7 +22,7 @@ impl WindowsFilePickerTests {
             native_capabilities: grants.iter().copied().map(String::from).collect(),
             menus: super::native_menu_config::NativeMenuConfig::default(),
             rust: super::native_rust_project::NativeRustProject::default(),
-            outgoing: super::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
             permissions: super::browser_api_permissions::BrowserApiPermissions::default(),
             minimum_system: super::minimum_system::MinimumSystem::default(),
             description: String::new(),

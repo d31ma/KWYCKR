@@ -22,7 +22,7 @@ pub(super) struct NativeApplication {
     pub(super) menus: super::native_menu_config::NativeMenuConfig,
     pub(super) tray: Option<super::native_tray::NativeTray>,
     pub(super) rust: super::native_rust_project::NativeRustProject,
-    pub(super) outgoing: super::native_outgoing_hosts::NativeOutgoingHosts,
+    pub(super) outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts,
     pub(super) permissions: super::browser_api_permissions::BrowserApiPermissions,
     pub(super) minimum_system: super::minimum_system::MinimumSystem,
     pub(super) description: String,
@@ -562,7 +562,7 @@ pub(crate) struct TacMember {
     #[serde(default)]
     pub(super) apps: BTreeMap<String, String>,
     #[serde(default)]
-    pub(super) peers: Option<super::peers_member::PeersMember>,
+    pub(super) peers: Option<dyckr::peers_member::PeersMember>,
     #[serde(default)]
     pub(super) media: Option<super::media_member::MediaMember>,
     #[serde(default)]
@@ -657,7 +657,7 @@ impl NativeApplication {
             project_root,
             authored_root,
         );
-        application.outgoing = super::native_outgoing_hosts::NativeOutgoingHosts::declared(
+        application.outgoing = dyckr::native_outgoing_hosts::NativeOutgoingHosts::declared(
             manifest
                 .as_ref()
                 .and_then(|declared| declared.tac.as_ref()?.outgoing.as_ref()),
@@ -768,7 +768,7 @@ impl NativeApplication {
             menus: super::native_menu_config::NativeMenuConfig::default(),
             tray: None,
             rust: super::native_rust_project::NativeRustProject::default(),
-            outgoing: super::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
             permissions: super::browser_api_permissions::BrowserApiPermissions::default(),
             media: super::media_member::MediaMember::default(),
             minimum_system: super::minimum_system::MinimumSystem::default(),
