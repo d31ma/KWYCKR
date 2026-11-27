@@ -13,7 +13,7 @@ use dyckr::quoted_string_escape::quoted_string_escape;
 use super::host::{
     GeneratedHost, native_io, stage_application, write, write_host_source,
 };
-use super::routes::NativeRouteIndex;
+use dyckr::native_route_index::NativeRouteIndex;
 use crate::Failure;
 use futures_util::future::OptionFuture;
 use std::fs;
@@ -507,7 +507,7 @@ pub(super) fn serving_java_source(
     pages: super::development_pages::DevelopmentPages<'_>,
 ) -> String {
     let native_shim = AndroidHostGenerator::page_shim(application);
-    let route_documents = super::routes::route_documents_json(index);
+    let route_documents = dyckr::native_route_index::route_documents_json(index);
     let companion_call = if has_companion {
         "TachyonCompanionKt.tacNativeInvoke(request)"
     } else {
@@ -1461,8 +1461,8 @@ mod tests {
         }
     }
 
-    fn index() -> crate::native::routes::NativeRouteIndex {
-        crate::native::routes::NativeRouteIndex {
+    fn index() -> crate::native::dyckr::native_route_index::NativeRouteIndex {
+        crate::native::dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),

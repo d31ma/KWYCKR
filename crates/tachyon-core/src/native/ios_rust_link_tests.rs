@@ -29,12 +29,12 @@ impl IosRustLinkCheck {
             .expect("Rust companion")
     }
 
-    fn index() -> super::routes::NativeRouteIndex {
-        super::routes::NativeRouteIndex {
+    fn index() -> dyckr::native_route_index::NativeRouteIndex {
+        dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![super::routes::NativeRouteIndexEntry {
+            routes: vec![dyckr::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],

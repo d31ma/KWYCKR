@@ -11,7 +11,7 @@ use super::ios_window_controls::IosWindowControls;
 use super::ios_window_settings::IosWindowSettings;
 use super::macos::MacOsHostGenerator;
 use super::native_reproducibility::NativeReproducibility;
-use super::routes::NativeRouteIndex;
+use dyckr::native_route_index::NativeRouteIndex;
 use dyckr::xml_escape::xml_escape;
 use super::rust::RustCompanionOutput;
 use super::swift_compile_inputs::SwiftCompileInputs;
@@ -935,8 +935,8 @@ mod tests {
         }
     }
 
-    fn index() -> crate::native::routes::NativeRouteIndex {
-        crate::native::routes::NativeRouteIndex {
+    fn index() -> crate::native::dyckr::native_route_index::NativeRouteIndex {
+        crate::native::dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),

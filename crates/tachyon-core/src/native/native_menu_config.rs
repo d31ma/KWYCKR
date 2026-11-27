@@ -1,5 +1,5 @@
 use dyckr::native_menu_entry::NativeMenuEntry;
-use super::routes::NativeRouteIndex;
+use dyckr::native_route_index::NativeRouteIndex;
 use crate::Failure;
 use serde::Deserialize;
 

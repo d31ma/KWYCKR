@@ -53,8 +53,8 @@ impl AndroidRustLibraryCheck {
         }
     }
 
-    fn index() -> super::routes::NativeRouteIndex {
-        super::routes::NativeRouteIndex {
+    fn index() -> dyckr::native_route_index::NativeRouteIndex {
+        dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),

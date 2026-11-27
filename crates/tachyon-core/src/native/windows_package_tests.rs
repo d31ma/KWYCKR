@@ -420,7 +420,7 @@ fn the_windows_host_gives_webview2_the_package_folder_only_when_packaged() {
     assert!(source.contains(r#"L"%ls\\Packages\\%ls\\LocalState\\WebView2""#));
     let root = tempfile::tempdir().expect("root");
     let application = WindowsPackageTests::application(root.path());
-    let index = super::routes::NativeRouteIndex {
+    let index = dyckr::native_route_index::NativeRouteIndex {
         contract_version: 2,
         entry_route: String::from("/"),
         entry_document: String::from("index.html"),

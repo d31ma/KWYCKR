@@ -107,8 +107,8 @@ exit(failures == 0 ? 0 : 1)
         NativeLinks::declared(&["myapp", "other"], &["example.com"])
     }
 
-    fn index() -> super::routes::NativeRouteIndex {
-        super::routes::NativeRouteIndex {
+    fn index() -> dyckr::native_route_index::NativeRouteIndex {
+        dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
@@ -118,7 +118,7 @@ exit(failures == 0 ? 0 : 1)
                 ("/items/_id", "items/_id/index.html"),
             ]
             .into_iter()
-            .map(|(route, document)| super::routes::NativeRouteIndexEntry {
+            .map(|(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
                 route: route.to_owned(),
                 document: document.to_owned(),
             })
@@ -190,7 +190,7 @@ exit(failures == 0 ? 0 : 1)
             .collect();
         format!(
             "import Foundation\nprivate let tachyonEntryDocument = \"index.html\"\nprivate let tachyonRouteDocuments: [String: String] = {}\nprivate func tachyonRoute({route}\n{}\nlet tachyonDeepLinkCases: [(String, String?)] = [{}]\n{}",
-            super::routes::swift_routes(&Self::index()),
+            dyckr::native_route_index::swift_routes(&Self::index()),
             super::native_deep_link::NativeDeepLink::swift_helper(&Self::links()),
             cases.join(",\n"),
             Self::SWIFT_MAIN

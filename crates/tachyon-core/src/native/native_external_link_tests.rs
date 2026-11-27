@@ -135,12 +135,12 @@ return location.href;";
     const LINUX_EXPECTED: &'static str = "https://example.com/a?b=1 http://example.org/ mailto:someone@example.com https://example.com/new https://example.com/anchor";
 
     #[cfg(unix)]
-    fn index() -> super::routes::NativeRouteIndex {
-        super::routes::NativeRouteIndex {
+    fn index() -> dyckr::native_route_index::NativeRouteIndex {
+        dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![super::routes::NativeRouteIndexEntry {
+            routes: vec![dyckr::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],

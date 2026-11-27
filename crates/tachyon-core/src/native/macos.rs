@@ -3,7 +3,7 @@ use super::host::{
     GeneratedHost, native_io, native_tool_failure, run_tool,
     stage_application, write, write_host_source,
 };
-use super::routes::NativeRouteIndex;
+use dyckr::native_route_index::NativeRouteIndex;
 use dyckr::xml_escape::xml_escape;
 use dyckr::quoted_string_escape::quoted_string_escape;
 use crate::Failure;
@@ -487,7 +487,7 @@ impl MacOsHostGenerator {
     ) -> String {
         let entry_document = quoted_string_escape(&index.entry_document);
         let entry_route = quoted_string_escape(&index.entry_route);
-        let route_documents = super::routes::swift_routes(index);
+        let route_documents = dyckr::native_route_index::swift_routes(index);
         let app_type = format!("{}App", application.executable_name);
         let bundle_id = quoted_string_escape(&application.application_id);
         let policy = quoted_string_escape(&application.content_security_policy());
@@ -1169,8 +1169,8 @@ mod tests {
         }
     }
 
-    fn index() -> crate::native::routes::NativeRouteIndex {
-        crate::native::routes::NativeRouteIndex {
+    fn index() -> crate::native::dyckr::native_route_index::NativeRouteIndex {
+        crate::native::dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),

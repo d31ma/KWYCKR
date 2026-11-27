@@ -22,14 +22,14 @@ impl MobileMenuHostTests {
         NativeApplication::discover(root.path()).expect("menu declarations")
     }
 
-    fn index() -> super::routes::NativeRouteIndex {
-        super::routes::NativeRouteIndex {
+    fn index() -> dyckr::native_route_index::NativeRouteIndex {
+        dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
             routes: [("/", "index.html"), ("/status", "status/index.html")]
                 .into_iter()
-                .map(|(route, document)| super::routes::NativeRouteIndexEntry {
+                .map(|(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
                     route: route.to_owned(),
                     document: document.to_owned(),
                 })

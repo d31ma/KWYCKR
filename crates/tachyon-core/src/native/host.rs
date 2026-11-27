@@ -1,6 +1,6 @@
 use dyckr::xml_escape::xml_escape;
 use dyckr::quoted_string_escape::quoted_string_escape;
-use super::routes::NativeRouteIndex;
+use dyckr::native_route_index::NativeRouteIndex;
 use crate::Failure;
 use dyckr::external_command::{ToolOutput, run as supervise_tool};
 use dyckr::failure::diagnostic;

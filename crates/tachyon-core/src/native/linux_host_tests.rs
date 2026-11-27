@@ -52,14 +52,14 @@ impl LinuxHostTests {
         }
     }
 
-    pub(super) fn index() -> super::routes::NativeRouteIndex {
-        super::routes::NativeRouteIndex {
+    pub(super) fn index() -> dyckr::native_route_index::NativeRouteIndex {
+        dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
             routes: [("/", "index.html"), ("/help", "help/index.html")]
                 .into_iter()
-                .map(|(route, document)| super::routes::NativeRouteIndexEntry {
+                .map(|(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
                     route: route.to_owned(),
                     document: document.to_owned(),
                 })

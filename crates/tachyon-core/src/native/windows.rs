@@ -9,7 +9,7 @@ use super::host::{
 };
 use super::native_build_folders::NativeBuildFolders;
 use super::native_reproducibility::NativeReproducibility;
-use super::routes::NativeRouteIndex;
+use dyckr::native_route_index::NativeRouteIndex;
 use super::windows_architecture::WindowsArchitecture;
 use super::windows_compiler_plan::WindowsCompilerPlan;
 use super::windows_release::WindowsRelease;
@@ -1958,8 +1958,8 @@ mod tests {
         }
     }
 
-    fn index() -> crate::native::routes::NativeRouteIndex {
-        crate::native::routes::NativeRouteIndex {
+    fn index() -> crate::native::dyckr::native_route_index::NativeRouteIndex {
+        crate::native::dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),

@@ -86,13 +86,13 @@ document.getElementById('action').addEventListener('click', () => { globalThis._
             links: dyckr::native_links::NativeLinks::default(),
             media: dyckr::media_member::MediaMember::default(),
         };
-        let index = super::routes::NativeRouteIndex {
+        let index = dyckr::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
             routes: [("/", "index.html"), ("/help", "help/index.html")]
                 .into_iter()
-                .map(|(route, document)| super::routes::NativeRouteIndexEntry {
+                .map(|(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
                     route: route.to_owned(),
                     document: document.to_owned(),
                 })
