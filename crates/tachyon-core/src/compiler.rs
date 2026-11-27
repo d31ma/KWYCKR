@@ -171,6 +171,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 pub(crate) use dyckr::style_path::StylePath;
 use style_sources::StyleSources;
+use crate::behavior::ServiceRolesExt;
 pub(crate) use typescript_compiler::TypeScriptCompiler;
 pub(crate) use dyckr::view_transition_guard::ViewTransitionGuard;
 
