@@ -34,12 +34,8 @@ impl KotlinMembers {
         ));
         names
     }
-
     fn event_members(events: Option<&EventModule>) -> BTreeSet<String> {
-        events
-            .into_iter()
-            .flat_map(|module| module.methods.iter().map(|method| method.name.clone()))
-            .collect()
+        dyckr::kotlin_member_syntax::event_members(events)
     }
 
     fn owned(
