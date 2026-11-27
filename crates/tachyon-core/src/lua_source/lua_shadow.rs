@@ -1,4 +1,5 @@
-use super::{LuaBody, ShadowWriter};
+use super::ShadowWriter;
+use dyckr::lua_body_sanitizer::LuaBodySanitizer;
 use dyckr::shadow_lines::ShadowLines;
 
 #[derive(Debug, Clone)]
@@ -33,7 +34,7 @@ impl LuaShadow {
     }
 
     fn written(source: &str, joined: bool, yon: bool) -> Self {
-        let sanitized = LuaBody::sanitized(source);
+        let sanitized = LuaBodySanitizer::sanitized(source);
         let (lines, problems) = ShadowWriter::write(source, &sanitized, joined, yon);
         Self {
             text: lines.text(),

@@ -1,4 +1,5 @@
-use super::{LuaBody, LuaLine, LuaShadow, WriterMode};
+use super::{LuaLine, LuaShadow, WriterMode};
+use dyckr::lua_body_sanitizer::LuaBodySanitizer;
 use dyckr::shadow_lines::ShadowLines;
 
 type Problems = Vec<(usize, &'static str)>;
@@ -279,7 +280,7 @@ impl ShadowWriter {
         self.note_unindented(index, line, ends);
         let written = Self::chosen(
             [
-                format!("{}{}", Self::MEMBER, LuaBody::translated(clean)),
+                format!("{}{}", Self::MEMBER, LuaBodySanitizer::translated(clean)),
                 format!("{}{}", Self::MEMBER, Self::END),
             ],
             ends,

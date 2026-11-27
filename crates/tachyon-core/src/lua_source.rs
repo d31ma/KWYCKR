@@ -1,5 +1,4 @@
 mod lua_behavior_edits;
-mod lua_body;
 mod lua_events;
 mod lua_fields;
 mod lua_input;
@@ -25,7 +24,7 @@ mod runtime_tests;
 mod tests;
 
 pub(crate) use lua_behavior_edits::LuaBehaviorEdits;
-use lua_body::LuaBody;
+use dyckr::lua_body_sanitizer::LuaBodySanitizer;
 use lua_events::LuaEvents;
 pub(crate) use lua_fields::LuaFields;
 use lua_input::LuaInput;
