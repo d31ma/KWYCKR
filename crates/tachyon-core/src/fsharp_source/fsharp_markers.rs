@@ -10,7 +10,7 @@ impl FsharpMarkers {
 
     pub(crate) fn strip(source: &str) -> String {
         let code = FsharpLexer::code_mask(source).code;
-        Self::without_groups(source, Self::groups(source, &code))
+        Self::without_groups(source, dyckr::fsharp_markers::groups(source, &code))
     }
 
     fn without_groups(source: &str, groups: Vec<Range<usize>>) -> String {
@@ -22,38 +22,18 @@ impl FsharpMarkers {
         stripped
     }
 
-    fn groups(source: &str, code: &[bool]) -> Vec<Range<usize>> {
-        let mut groups = Vec::new();
-        for (start, _) in source.match_indices(Self::OPEN) {
-            groups.extend(Self::group_at(source, code, start));
-        }
-        groups
-    }
 
-    fn group_at(source: &str, code: &[bool], start: usize) -> Option<Range<usize>> {
-        code.get(start).copied().filter(|visible| *visible)?;
-        let length = source[start..].find(Self::CLOSE)?;
-        let end = start + length + Self::CLOSE.len();
-        let line_break = source[start..end].contains('\n');
-        (!line_break).then_some(start..end)
-    }
 
     fn kept(group: &str) -> String {
-        let inside = &group[Self::OPEN.len()..group.len() - Self::CLOSE.len()];
+        let inside = &group[dyckr::fsharp_markers::OPEN.len()..group.len() - dyckr::fsharp_markers::CLOSE.len()];
         let kept: Vec<&str> = FsharpType::split_top_level(inside, ";")
             .into_iter()
             .filter(|item| !Self::is_tachyon(item))
             .collect();
-        let written = Self::written(&kept);
+        let written = dyckr::fsharp_markers::written(&kept);
         format!("{written:<width$}", width = group.len())
     }
 
-    fn written(kept: &[&str]) -> String {
-        if kept.is_empty() {
-            return String::new();
-        }
-        format!("{}{}{}", Self::OPEN, kept.join("; "), Self::CLOSE)
-    }
 
     fn is_tachyon(item: &str) -> bool {
         AnnotationRules::find(dyckr::fsharp_markers::is_tachyon_name(item)).is_some()
