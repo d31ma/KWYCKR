@@ -159,7 +159,7 @@ impl GoContainer {
         controller: &str,
         method: &str,
     ) -> Result<String, String> {
-        let code = crate::annotation_layout::masked_source(Path::new("yon.go"), stripped)
+        let code = dyckr::source_mask::masked_source(Path::new("yon.go"), stripped)
             .map_err(|error| error.to_string())?;
         for declared in crate::go_source::methods(&code) {
             if declared.receiver_type == controller && declared.name == method {

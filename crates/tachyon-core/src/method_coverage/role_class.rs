@@ -65,7 +65,7 @@ impl RoleClass {
             realm: Self::text(relative.iter().next()),
             language: String::from("hpp"),
             type_name: coverage.class,
-            masked: crate::annotation_layout::masked_source(relative, source)?,
+            masked: dyckr::source_mask::masked_source(relative, source)?,
             methods,
         })
     }
@@ -126,7 +126,7 @@ impl RoleClass {
     }
 
     fn masked(relative: &Path, source: &str, utility: bool) -> Result<String, Failure> {
-        let masked = crate::annotation_layout::masked_source(relative, source)?;
+        let masked = dyckr::source_mask::masked_source(relative, source)?;
         if utility {
             return Ok(masked.replace(Self::STATIC_WORD, Self::STATIC_BLANK));
         }

@@ -263,7 +263,7 @@ impl RustTacModels {
 
     fn alias(source: &str, name: &str) -> Option<String> {
         let code =
-            crate::annotation_layout::masked_source(Path::new(Self::MASK_PATH), source).ok()?;
+            dyckr::source_mask::masked_source(Path::new(Self::MASK_PATH), source).ok()?;
         code.match_indices(Self::ALIAS_KEYWORD)
             .find_map(|(at, _)| Self::alias_statement(&code, at, name))
     }
@@ -406,7 +406,7 @@ impl RustTacModels {
 
     fn enum_info(source: &str, name: &str) -> Option<(Vec<String>, std::ops::Range<usize>)> {
         let code =
-            crate::annotation_layout::masked_source(Path::new(Self::MASK_PATH), source).ok()?;
+            dyckr::source_mask::masked_source(Path::new(Self::MASK_PATH), source).ok()?;
         let header = format!("{}{name}", Self::ENUM_PREFIX);
         let (at, _) = code
             .match_indices(&header)

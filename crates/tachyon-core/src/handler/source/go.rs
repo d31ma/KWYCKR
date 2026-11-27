@@ -103,7 +103,7 @@ impl GoHandler {
     }
 
     fn with_package_clause(authored: &str, portable: &str) -> Result<String, Failure> {
-        let code = crate::annotation_layout::masked_source(Path::new(portable), authored)?;
+        let code = dyckr::source_mask::masked_source(Path::new(portable), authored)?;
         if code.split_whitespace().next() == Some("package") {
             return Ok(authored.to_owned());
         }
@@ -144,7 +144,7 @@ impl GoHandler {
     }
 
     fn runtime_file(authored: &str, entry: EntryClass, portable: &str) -> Result<String, Failure> {
-        let code = crate::annotation_layout::masked_source(Path::new(portable), authored)?;
+        let code = dyckr::source_mask::masked_source(Path::new(portable), authored)?;
         let declared = Self::declared_methods(&code, entry);
         if matches!(entry, EntryClass::Middleware) {
             Self::check_middleware_method_names(&declared, portable)?;
@@ -415,7 +415,7 @@ impl GoSharedCode {
                 format!("'{portable}' is plain shared code and cannot carry a Tachyon annotation."),
             ));
         }
-        let code = crate::annotation_layout::masked_source(relative, source)?;
+        let code = dyckr::source_mask::masked_source(relative, source)?;
         let mut words = code.split_whitespace();
         let position = format!("//line {portable}:1\n");
         if words.next() != Some("package") {

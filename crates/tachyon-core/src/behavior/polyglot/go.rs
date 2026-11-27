@@ -856,7 +856,7 @@ fn silent_test_cases(
     unit: &super::super::testing::Unit,
 ) -> Result<Vec<String>, String> {
     let code =
-        crate::annotation_layout::masked_source(std::path::Path::new("unit.go"), &module.source)
+        dyckr::source_mask::masked_source(std::path::Path::new("unit.go"), &module.source)
             .map_err(|_| String::from("Cannot read the Go test unit"))?;
     let methods = crate::go_source::methods(&code);
     let mut silent = Vec::new();

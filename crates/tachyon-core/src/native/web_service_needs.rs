@@ -94,7 +94,7 @@ impl WebServiceNeeds {
     }
 
     fn failure(&self, relative: &str, source: &str, class: &str, service: &str) -> Failure {
-        let code = crate::annotation_layout::masked_source(Path::new(relative), source)
+        let code = dyckr::source_mask::masked_source(Path::new(relative), source)
             .unwrap_or_else(|_| source.to_owned());
         let declared = RequiredFields::class_body(&code, class).map_or(0, |(at, _)| at);
         let start = code[declared..]

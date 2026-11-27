@@ -50,7 +50,7 @@ impl ModelSchema {
     }
 
     fn marker_offset(path: &Path, source: &str) -> Option<usize> {
-        let code = crate::annotation_layout::masked_source(path, source).ok()?;
+        let code = dyckr::source_mask::masked_source(path, source).ok()?;
         Self::NAMES
             .iter()
             .flat_map(|name| {

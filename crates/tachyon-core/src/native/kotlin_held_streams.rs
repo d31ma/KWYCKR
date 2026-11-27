@@ -50,7 +50,7 @@ impl KotlinHeldStreams {
 
     fn held_types(module: &EventModule, owner: &str, path: &Path) -> Vec<String> {
         let code =
-            crate::annotation_layout::masked_source(path, &module.source).unwrap_or_default();
+            dyckr::source_mask::masked_source(path, &module.source).unwrap_or_default();
         let body = RequiredFields::class_body(&code, owner).map_or("", |(_, body)| body);
         let mut depth = 0usize;
         let mut held = Vec::new();

@@ -170,7 +170,7 @@ impl RubyWebServices {
                 crate::behavior::lower(&identity, text, "tac")
             })?
             .unwrap_or_else(|| evented.to_owned());
-        let code = crate::annotation_layout::masked_source(&identity, &roles.source)?;
+        let code = dyckr::source_mask::masked_source(&identity, &roles.source)?;
         let members = RubyMembers::read(&code).without_needed(&roles.source);
         let mut metadata = Self::metadata(&members, events.as_ref(), &roles.required);
         metadata["streams"] = events

@@ -227,7 +227,7 @@ const transport = (text) => lua.invoke(text)
             crate::behavior::ServiceRoles::read(view.path(), view.text()).map_err(mapped)?;
         let events = Self::events(snapshot_root, relative, view, &roles.source)?;
         let code =
-            crate::annotation_layout::masked_source(view.path(), &roles.source).map_err(mapped)?;
+            dyckr::source_mask::masked_source(view.path(), &roles.source).map_err(mapped)?;
         let members = Self::public_members(RubyMembers::read(&code));
         let mut metadata = RubyWebServices::metadata(&members, events.as_ref(), &roles.required);
         metadata["writable"] = metadata["fields"].clone();

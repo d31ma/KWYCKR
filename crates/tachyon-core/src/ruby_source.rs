@@ -262,7 +262,7 @@ mod marker_tests {
 
     fn problem(source: &str) -> Option<String> {
         let code =
-            crate::annotation_layout::masked_source(Path::new("server/services/A.rb"), source)
+            dyckr::source_mask::masked_source(Path::new("server/services/A.rb"), source)
                 .expect("masked");
         RubyMarkers::validate(Path::new("server/services/A.rb"), source, &code)
             .err()
