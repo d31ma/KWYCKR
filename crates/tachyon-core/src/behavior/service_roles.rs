@@ -13,9 +13,7 @@ pub(crate) struct ServiceRoles {
 }
 
 impl ServiceRoles {
-    const NAMES: [&str; 6] = [
-        "Service", "Lifetime", "NeedsAll", "Delegate", "Store", "Client",
-    ];
+
 
     pub(crate) fn read(path: &Path, source: &str) -> Result<Self, Failure> {
         dyckr::cpp_source::CppSource::either(
@@ -143,7 +141,7 @@ impl ServiceRoles {
 
     fn marker(extension: &str, line: &str, start: usize) -> Option<Marker> {
         let text = Self::marker_text(extension, line)?;
-        for name in Self::NAMES {
+        for name in dyckr::service_roles::NAMES {
             let Some(rest) = Self::role_rest(extension, text, name) else {
                 continue;
             };
