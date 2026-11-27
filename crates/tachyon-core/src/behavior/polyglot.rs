@@ -1308,7 +1308,7 @@ fn normalized_marker_name(qualified: &str) -> String {
 }
 
 fn known_marker(name: &str) -> Option<&'static &'static str> {
-    super::Marker::NAMES
+    dyckr::framework_marker::MARKER_NAMES
         .iter()
         .find(|marker| marker.to_ascii_lowercase() == name)
 }

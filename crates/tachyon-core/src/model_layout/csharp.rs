@@ -81,7 +81,7 @@ fn first_framework_attribute(code: Piece<'_>) -> Option<usize> {
             continue;
         };
         for attribute in list.slice(1, close).split_top(b',') {
-            if crate::behavior::is_framework_marker(attribute_name(attribute)) {
+            if dyckr::framework_marker::is_framework_marker(attribute_name(attribute)) {
                 return Some(attribute.at);
             }
         }

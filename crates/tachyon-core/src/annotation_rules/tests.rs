@@ -334,7 +334,7 @@ impl Sample {
 
 #[test]
 fn every_registry_marker_has_exactly_one_rule() {
-    let registry: Vec<&str> = crate::behavior::framework_marker_names().collect();
+    let registry: Vec<&str> = dyckr::framework_marker::framework_marker_names().collect();
     for name in &registry {
         let count = AnnotationRules::rules()
             .filter(|rule| rule.name == *name)

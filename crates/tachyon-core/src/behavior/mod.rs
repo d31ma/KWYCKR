@@ -143,56 +143,6 @@ struct Marker {
 }
 
 impl Marker {
-    const NAMES: [&str; 48] = [
-        "Test",
-        "ValueSource",
-        "TestSetup",
-        "Fake",
-        "UseProfiles",
-        "TestSettings",
-        "FreshStart",
-        "Client",
-        "Id",
-        "Service",
-        "Lifetime",
-        "Delegate",
-        "Converter",
-        "Convert",
-        "Needs",
-        "Named",
-        "Setup",
-        "Description",
-        "Schedule",
-        "NeedsAll",
-        "CacheSettings",
-        "Cached",
-        "CacheKey",
-        "ClearCache",
-        "UpdateCache",
-        "PageDefaults",
-        "Retry",
-        "MaxAtOnce",
-        "AllOrNothing",
-        "Entity",
-        "Table",
-        "WebCall",
-        "Gateway",
-        "Store",
-        "Query",
-        "Settings",
-        "WhenProfile",
-        "WhenSetting",
-        "Setting",
-        "Checked",
-        "Check",
-        "Required",
-        "NotEmpty",
-        "Length",
-        "Min",
-        "Max",
-        "LocalState",
-        "SessionState",
-    ];
     const RETIRED_NAMES: [(&str, &str); 4] = [
         ("Cache", "CacheSettings"),
         ("SpringBootTest", "Test"),
@@ -954,17 +904,6 @@ fn regular_expression_end(code: &[u8], mut at: usize) -> Option<usize> {
 }
 
 
-pub(crate) fn is_framework_marker(name: &str) -> bool {
-    if name == "allow" {
-        return false;
-    }
-    let name = name
-        .strip_prefix("yon::")
-        .or_else(|| name.strip_prefix("tac::"))
-        .unwrap_or(name);
-    let normalized = name.replace('_', "").to_ascii_lowercase();
-    framework_marker_names().any(|marker| marker.to_ascii_lowercase() == normalized)
-}
 
 pub(crate) fn is_parameter_marker(name: &str) -> bool {
     let normalized = name.replace('_', "").to_ascii_lowercase();
@@ -973,58 +912,6 @@ pub(crate) fn is_parameter_marker(name: &str) -> bool {
         .any(|marker| marker.to_ascii_lowercase() == normalized)
 }
 
-pub(crate) fn framework_marker_names() -> impl Iterator<Item = &'static str> {
-    let lifecycle_names = [
-        "OnEvent",
-        "OnStart",
-        "OnStop",
-        "Every",
-        "Resource",
-        "Order",
-        "InBackground",
-        "Behaviors",
-        "RequestRoute",
-        "ErrorHandler",
-        "HandlesError",
-        "GetRoute",
-        "PostRoute",
-        "PutRoute",
-        "PatchRoute",
-        "DeleteRoute",
-        "ResponseStatus",
-        "FromPath",
-        "FromQuery",
-        "FromBody",
-        "FromHeader",
-        "FromCookie",
-        "FromIdentity",
-        "HTTPClient",
-        "GetRequest",
-        "PostRequest",
-        "PutRequest",
-        "PatchRequest",
-        "DeleteRequest",
-        "PathVariable",
-        "RequestParam",
-        "RequestBody",
-        "RequestHeader",
-        "Stream",
-        "StreamRoute",
-        "StreamRequest",
-        "SocketRequest",
-        "SocketRoute",
-        "OnOpen",
-        "OnMessage",
-        "OnClose",
-        "OnError",
-        "Topic",
-        "Public",
-        "SignedIn",
-        "Allow",
-        "IdentityProvider",
-    ];
-    Marker::NAMES.into_iter().chain(lifecycle_names)
-}
 
 fn words(source: &str) -> impl Iterator<Item = &str> {
     source
@@ -1107,7 +994,7 @@ fn line_marker(
     at: usize,
 ) -> Result<Option<Marker>, Failure> {
     let name = annotation_name(&input.code[at..]);
-    let known = Marker::NAMES
+    let known = dyckr::framework_marker::MARKER_NAMES
         .iter()
         .any(|marker| marker.eq_ignore_ascii_case(name));
     if !known {
@@ -1117,7 +1004,7 @@ fn line_marker(
     if at != line_start || !line.trim_start().starts_with('@') {
         return Err(input.failure(at, "Place behavior annotations on their own line in JavaScript or TypeScript; other language forms are not supported yet"));
     }
-    let Some(canonical) = Marker::NAMES.iter().find(|marker| **marker == name) else {
+    let Some(canonical) = dyckr::framework_marker::MARKER_NAMES.iter().find(|marker| **marker == name) else {
         return Err(input.failure(at, "Behavior annotation names are case-sensitive"));
     };
     let line_end = offset + line.trim_end().len();

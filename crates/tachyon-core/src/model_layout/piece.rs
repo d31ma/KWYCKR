@@ -292,7 +292,7 @@ impl<'a> Piece<'a> {
     pub(super) fn first_framework_annotation(self) -> Option<usize> {
         for (index, _) in self.text.match_indices('@') {
             let name = self.from(index + 1).path();
-            if crate::behavior::is_framework_marker(Self::last_segment(name)) {
+            if dyckr::framework_marker::is_framework_marker(Self::last_segment(name)) {
                 return Some(self.at + index);
             }
         }

@@ -243,7 +243,7 @@ impl<'a> Tokens<'a> {
 
     pub(super) fn has_framework_marker(&self) -> bool {
         let marked = self.has_marker(|name| {
-            crate::behavior::is_framework_marker(name) || super::Role::named(name).is_some()
+            dyckr::framework_marker::is_framework_marker(name) || super::Role::named(name).is_some()
         });
         marked || self.has_parameter_marker()
     }

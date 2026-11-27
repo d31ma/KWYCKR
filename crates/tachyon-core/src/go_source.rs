@@ -76,10 +76,10 @@ impl GoMarkerName {
             .iter()
             .find_map(|namespace| name.strip_prefix(namespace))
             .unwrap_or(name);
-        if crate::behavior::framework_marker_names().any(|marker| marker == plain) {
+        if dyckr::framework_marker::framework_marker_names().any(|marker| marker == plain) {
             return true;
         }
-        if crate::behavior::framework_marker_names()
+        if dyckr::framework_marker::framework_marker_names()
             .any(|marker| marker.eq_ignore_ascii_case(plain))
         {
             return false;
@@ -92,7 +92,7 @@ impl GoMarkerName {
     pub(crate) fn suggestion(name: &str) -> Option<&'static str> {
         let bounded: String = name.chars().take(Self::MAX_NAME).collect();
         let limit = if bounded.len() <= 5 { 1 } else { 2 };
-        crate::behavior::framework_marker_names()
+        dyckr::framework_marker::framework_marker_names()
             .map(|candidate| (marker_distance(&bounded, candidate), candidate))
             .filter(|(distance, _)| *distance <= limit)
             .min_by_key(|(distance, _)| *distance)
