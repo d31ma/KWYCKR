@@ -29,7 +29,7 @@ pub(super) fn lower(module: &Module) -> Result<String, String> {
                 range: type_declaration.body.start..type_declaration.body.start,
                 replacement: format!(
                     "{}{}",
-                    test_members(&unit, &module.environment),
+                    dyckr::csharp::test_members(&unit, &module.environment, &super::super::ValueSource::csharp_calls(&unit.cases, &unit.inputs)),
                     super::typed_test_construction::TypedTestConstruction::members(
                         module,
                         type_declaration,
@@ -114,48 +114,6 @@ pub(super) fn runtime(
 
 
 
-fn test_members(unit: &Unit, environment: &str) -> String {
-    let (report, answer) = if environment == "tac" {
-        ("string", "report.ToString()")
-    } else {
-        (
-            "object",
-            "System.Text.Json.Nodes.JsonNode.Parse(report.ToString())",
-        )
-    };
-    let calls = super::super::ValueSource::csharp_calls(&unit.cases, &unit.inputs);
-    let names = dyckr::csharp::case_names(&calls);
-    let dispatch = joined(&calls, |(name, call)| {
-        format!("case {}: RunCaseBody(() => {call}); return;", dyckr::csharp::quote(name))
-    });
-    let context = dyckr::csharp::test_context(unit);
-    let cleared_fakes = joined(&unit.mocks, |name| format!("this.{name} = default;\n"));
-    format!(
-        "\npublic BehaviorContext behaviors;\n\
-         public void startBehaviors() {{ stopBehaviors(); this.behaviors = {context}; }}\n\
-         public void stopBehaviors() {{ if (this.behaviors != null) {{ this.behaviors.Dispose(); this.behaviors = null; }} }}\n\
-         static void RunCaseBody(System.Action body) => body();\n\
-         static void RunCaseBody(System.Func<System.Threading.Tasks.Task> body) => body().GetAwaiter().GetResult();\n\
-         void runCase(string name) {{ switch (name) {{ {dispatch} default: return; }} }}\n\
-         public {report} POST() {{\n\
-         var cases = new System.Collections.Generic.List<BehaviorJSON>();\n\
-         foreach (var name in new string[] {{{names}}}) {{\n\
-         {cleared_fakes}\
-         startBehaviors();\n\
-         BehaviorCalls.TakeJson();\n\
-         try {{ runCase(name); cases.Add(BehaviorJSON.Parse(\"{{\\\"name\\\":\" + Quoted(name) + \",\\\"passed\\\":true,\\\"called\\\":\" + BehaviorCalls.TakeJson() + \"}}\")); }}\n\
-         catch (System.Exception error) {{ cases.Add(BehaviorJSON.Parse(\"{{\\\"name\\\":\" + Quoted(name) + \",\\\"passed\\\":false,\\\"error\\\":\" + Quoted(error.Message ?? \"failed\") + \",\\\"called\\\":\" + BehaviorCalls.TakeJson() + \"}}\")); }}\n\
-         finally {{ stopBehaviors(); }}\n\
-         }}\n\
-         var report = BehaviorJSON.Object(new System.Collections.Generic.Dictionary<string, BehaviorJSON> {{\n\
-         [\"unit\"] = BehaviorJSON.From({}), [\"cases\"] = BehaviorJSON.Array(cases.ToArray()),\n\
-         }});\n\
-         return {answer};\n\
-         }}\n\
-         static string Quoted(string value) => BehaviorJSON.Quote(value);\n",
-        dyckr::csharp::quote(&unit.name),
-    )
-}
 
 
 
