@@ -167,7 +167,7 @@ impl ModelParser {
                 dyckr::lua_shadow::LuaShadow::joined(source).text(),
             ))
         } else if extension == "hpp" {
-            Some(crate::yon_cpp::CppYonModels::read(source))
+            Some(dyckr::cpp_yon_models::CppYonModels::read(source))
         } else {
             None
         }
