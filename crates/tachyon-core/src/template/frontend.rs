@@ -9,7 +9,7 @@ use super::model::{
     is_trivia,
 };
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use html5gum::{DefaultEmitter, HtmlString, Span, Spanned, StartTag, Token, Tokenizer};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;

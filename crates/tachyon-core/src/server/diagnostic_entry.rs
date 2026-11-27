@@ -60,7 +60,7 @@ mod tests {
 
     use super::DiagnosticEntry;
     use crate::Failure;
-    use crate::failure::{diagnostic, source_span};
+    use dyckr::failure::{diagnostic, source_span};
 
     #[test]
     fn entries_carry_the_message_the_line_and_the_help() {

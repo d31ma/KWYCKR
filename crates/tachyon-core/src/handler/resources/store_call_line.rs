@@ -99,7 +99,7 @@ mod tests {
 
     use super::StoreCallLine;
     use crate::Failure;
-    use crate::failure::diagnostic;
+    use dyckr::failure::diagnostic;
     use crate::storage::StoreCallLog;
 
     fn log(settings: &Value) -> StoreCallLog {

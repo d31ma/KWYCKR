@@ -5,7 +5,7 @@ use super::foundation_rules::FoundationRules;
 use super::style_file::StyleFile;
 use super::style_path::StylePath;
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::native::{SiteSettings, StyleSource};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;

@@ -3,7 +3,7 @@ use super::model_files::ModelParser;
 use super::rust_model_traversal::RustModelTraversal;
 use super::{Model, ModelTable, RustField, WebEventModels};
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::fmt::Write as _;
 use std::path::Path;
 

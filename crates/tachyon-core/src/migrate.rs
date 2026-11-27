@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::project::{CompanionKind, NativeCompanion};
 use crate::template::{ComponentRegistry, TemplateFrontend};
 use html5gum::{Token, Tokenizer};

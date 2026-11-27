@@ -11,7 +11,7 @@ pub(crate) use runtime_build::RubyRuntimeBuild;
 
 use crate::Failure;
 use crate::events::EventModule;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::ruby_source::RubyMembers;
 use dyckr::sorted_json::SortedJson;
 use browser_api_fields::BrowserApiFields;

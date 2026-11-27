@@ -12,7 +12,7 @@ publish = false
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
-tachyon-diagnostics.workspace = true
+tachyon-diagnostics = { path = "../../../DYCKR/crates/tachyon-diagnostics" }
 
 [dev-dependencies]
 cohesion-scan.workspace = true

@@ -95,7 +95,7 @@ mod tests {
 
     use super::InvocationStorage;
     use crate::Failure;
-    use crate::failure::diagnostic;
+    use dyckr::failure::diagnostic;
     use crate::storage::ManagedStorage;
     use serde_json::json;
     use std::sync::Arc;

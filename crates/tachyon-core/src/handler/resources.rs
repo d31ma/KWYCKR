@@ -17,7 +17,7 @@ use super::gateway::GatewayCalls;
 use super::process::HandlerCancellation;
 use super::topic_bus::TopicOutbox;
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use access::Access;
 use std::ffi::{OsStr, OsString};
 use std::fmt::Write as _;

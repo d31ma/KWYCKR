@@ -1,5 +1,5 @@
 use super::{ServiceDefinition, ServiceRegistry};
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::tac_web::WebLanguage;
 use std::collections::BTreeSet;
 use tachyon_diagnostics::Diagnostic;

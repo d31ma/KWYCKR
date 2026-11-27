@@ -1,7 +1,7 @@
 use super::NativeModuleVendor;
 use crate::Failure;
 use crate::annotation_rules::AnnotationRules;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::ffi::OsStr;
 use std::path::Path;
 

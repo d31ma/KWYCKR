@@ -1,6 +1,6 @@
 use super::{EnvironmentPolicy, HandlerRuntimePrograms};
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::handler::YonIsolationPolicy;
 use std::time::Duration;
 

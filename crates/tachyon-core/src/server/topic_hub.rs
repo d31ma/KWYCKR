@@ -1,6 +1,6 @@
 use super::{ProducerTasks, ServerRuntime, TopicAdmission, TopicFiles, TopicState, TopicTailer};
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::handler::TopicFolder;
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};

@@ -4,7 +4,7 @@ use super::{
 };
 use crate::Failure;
 use crate::behavior::DetachedCsharp;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::yon::Lowered;
 use std::path::Path;
 

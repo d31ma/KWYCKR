@@ -1,6 +1,6 @@
 use super::{PreparedProbe, ProbeKind, RuntimeRequirementKey};
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::handler::{FirecrackerIsolation, HandlerRuntimePrograms};
 use std::fs;
 use std::path::{Path, PathBuf};

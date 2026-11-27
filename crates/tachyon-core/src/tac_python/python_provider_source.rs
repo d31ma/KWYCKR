@@ -346,14 +346,14 @@ impl PythonProviderSource {
     }
 
     pub(super) fn failure(path: &Path, message: &str) -> Failure {
-        Failure::one(crate::failure::diagnostic(
+        Failure::one(dyckr::failure::diagnostic(
             1605,
             format!("Cannot compile Python Tac service: {message}"),
             Some(
                 "Keep Python Tac OnStop and OnEvent methods synchronous and pass only typed JSON values."
                     .to_owned(),
             ),
-            crate::failure::source_span(&path.to_string_lossy(), 0, 1),
+            dyckr::failure::source_span(&path.to_string_lossy(), 0, 1),
         ))
     }
 }

@@ -4,7 +4,7 @@ use super::{
 use crate::Failure;
 use crate::behavior::{HttpClientSource, LuaBehaviorPlan};
 use crate::events::EventModule;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::yon::Lowered;
 use crate::yon::parser::Parsed;
 use crate::yon::plan::{Plan, Route};

@@ -4,7 +4,7 @@ use super::native_release_version::NativeReleaseVersion;
 use super::windows_architecture::WindowsArchitecture;
 use super::windows_package_tiles::WindowsPackageTiles;
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 
 pub(super) struct WindowsPackageManifest<'application> {
     pub(super) application: &'application NativeApplication,

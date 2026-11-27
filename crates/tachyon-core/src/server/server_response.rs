@@ -233,7 +233,7 @@ mod tests {
     }
 
     fn failure(code: u16) -> Failure {
-        Failure::one(crate::failure::diagnostic(code, "canary", None, None))
+        Failure::one(dyckr::failure::diagnostic(code, "canary", None, None))
     }
 
     #[test]

@@ -1,7 +1,7 @@
 use super::LuaConverterProviders;
 use crate::Failure;
 use crate::behavior::LuaBehaviorPlan;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::lua_source::LuaFields;
 use serde_json::Value;
 use std::path::{Path, PathBuf};

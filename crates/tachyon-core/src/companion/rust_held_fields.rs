@@ -3,7 +3,7 @@ use super::{
     rust_write, unnamed_service,
 };
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use dyckr::unicode_name::UnicodeName;
 use std::collections::BTreeSet;
 

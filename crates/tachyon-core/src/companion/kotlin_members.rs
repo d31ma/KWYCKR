@@ -4,7 +4,7 @@ use super::{
 };
 use crate::Failure;
 use crate::events::EventModule;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
 use std::path::Path;
 

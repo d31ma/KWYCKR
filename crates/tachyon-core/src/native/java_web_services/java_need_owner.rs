@@ -1,6 +1,6 @@
 use super::java_constructor_provider::JavaConstructorProvider;
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeMap;
 use std::path::Path;
 

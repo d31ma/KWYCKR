@@ -1,6 +1,6 @@
 use super::site::{RawCacheRule, SiteMetadata, SitemapValues};
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::fs;

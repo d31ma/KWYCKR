@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use dyckr::unicode_name::UnicodeName;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;

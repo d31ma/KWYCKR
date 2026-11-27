@@ -42,10 +42,10 @@ impl ModelSchema {
 
     fn client_failure(path: &Path, source: &str) -> Failure {
         let at = Self::marker_offset(path, source).unwrap_or(0);
-        Failure::one(crate::failure::diagnostic(
+        Failure::one(dyckr::failure::diagnostic(
             1310, "This client model schema needs its Tac metadata adapter",
             Some("Plain client models remain supported. Tac reads schema models in JavaScript, TypeScript, Python, Java, C#, F#, Rust, Swift, Kotlin, Go, Dart, Ruby and Lua (ADR0092).".to_owned()),
-            crate::failure::source_span(&path.to_string_lossy(), at, at + 1),
+            dyckr::failure::source_span(&path.to_string_lossy(), at, at + 1),
         ))
     }
 
@@ -185,14 +185,14 @@ impl ModelSchema {
             .iter()
             .find(|marker| !Self::NAMES.contains(&marker.name.as_str()));
         refused.map_or(Ok(()), |marker| {
-            Err(Failure::one(crate::failure::diagnostic(
+            Err(Failure::one(dyckr::failure::diagnostic(
                 1310,
                 "A model carries only declarative settings and validation metadata",
                 Some(
                     "Move behavior and role annotations into the appropriate role folder."
                         .to_owned(),
                 ),
-                crate::failure::source_span(
+                dyckr::failure::source_span(
                     &input.path.to_string_lossy(),
                     marker.span.start,
                     marker.span.end,

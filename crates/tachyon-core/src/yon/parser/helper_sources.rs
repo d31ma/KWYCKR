@@ -3,7 +3,7 @@ use super::{
     masked_code, rust_type_bodies, type_body,
 };
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::yon::manual_helpers::HelperSource;
 use crate::yon::plan::{Provider, Role, Scope};
 use std::collections::BTreeSet;

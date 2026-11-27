@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use serde::Serialize;
 use std::cmp::Ordering;
 use std::fmt::Write as _;

@@ -17,7 +17,7 @@ pub(crate) use yon_language::YonLanguage;
 
 use super::{FirecrackerIsolation, HandlerRuntimePrograms, HandlerSource, YonIsolationPolicy};
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use dotnet_version_outcome::DotnetVersionOutcome;
 use prepared_probe::PreparedProbe;
 use probe_kind::ProbeKind;

@@ -1,6 +1,6 @@
 use super::build_stage::BuildStage;
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io;

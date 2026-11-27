@@ -1,6 +1,6 @@
 use super::target_support_entry::TargetSupportEntry;
 use crate::AppTarget;
-use crate::failure::{Failure, diagnostic};
+use dyckr::failure::{Failure, diagnostic};
 use serde_json::Value;
 use std::collections::BTreeSet;
 use std::path::Path;

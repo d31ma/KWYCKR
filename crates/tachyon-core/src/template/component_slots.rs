@@ -1,7 +1,7 @@
 use super::slotted_children::SlottedChildren;
 use super::{TemplateNode, TemplateNodeKind};
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 

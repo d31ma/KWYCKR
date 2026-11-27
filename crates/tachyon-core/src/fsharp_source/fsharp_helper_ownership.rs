@@ -223,11 +223,11 @@ impl<'a> FsharpHelperOwnership<'a> {
     }
 
     fn failure(&self, at: usize) -> Failure {
-        Failure::one(crate::failure::diagnostic(
+        Failure::one(dyckr::failure::diagnostic(
             1308,
             Self::LIMIT,
             None,
-            crate::failure::source_span(&self.path.to_string_lossy(), at, at + 1),
+            dyckr::failure::source_span(&self.path.to_string_lossy(), at, at + 1),
         ))
     }
 }

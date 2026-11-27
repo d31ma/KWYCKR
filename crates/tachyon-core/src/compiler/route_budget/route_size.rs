@@ -1,5 +1,5 @@
 use super::BudgetLimit;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use tachyon_diagnostics::Diagnostic;
 
 pub(super) struct RouteSize {

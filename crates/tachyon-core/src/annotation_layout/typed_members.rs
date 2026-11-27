@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::groovy_source::GroovySource;
 use std::path::Path;
 

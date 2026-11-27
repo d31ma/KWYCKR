@@ -573,6 +573,7 @@ dependencies = [
  "command-group",
  "serde",
  "serde_json",
+ "tachyon-diagnostics",
  "tokio",
 ]
 
@@ -2417,7 +2418,6 @@ name = "tachyon-diagnostics"
 version = "0.0.0-phase4"
 dependencies = [
  "serde",
- "serde_json",
 ]
 
 [[package]]

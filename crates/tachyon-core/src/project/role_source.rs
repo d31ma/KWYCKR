@@ -2,7 +2,7 @@ use super::CapturedFile;
 use crate::Failure;
 use crate::annotation_rules::AnnotationRules;
 use dyckr::portable_path::PortablePath;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::ffi::OsStr;
 
 pub(super) struct RoleSource;

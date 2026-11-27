@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::route_types::{ModelTable, RouteTypes, Shape, TypeText};
 use serde::Serialize;
 use serde_json::{Map, Value};

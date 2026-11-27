@@ -3,7 +3,7 @@ use super::{
     csharp_parameters, declared_service, lower_first, without_type_first_modifiers,
 };
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::route_types::ModelTable;
 use dyckr::unicode_name::UnicodeName;
 

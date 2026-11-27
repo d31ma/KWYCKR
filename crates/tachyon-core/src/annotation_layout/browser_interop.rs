@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::safety::NetworkRefusal;
 use interop_finder::InteropFinder;
 use interop_rules::InteropRules;

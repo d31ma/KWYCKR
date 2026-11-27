@@ -1,6 +1,6 @@
 use crate::Failure;
 use crate::annotation_rules::Realm;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::topic_access::TopicAccess;
 use crate::yon::route_access::RouteAccess;
 use std::ops::Range;

@@ -3,7 +3,7 @@ use super::{
     Drained, HandlerCallLabel, HandlerCancellation, ProcessFailure, ProcessOutcome, ProcessReaper,
 };
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::handler::frame::HandlerFrame;
 use crate::handler::topic_bus::TopicOutbox;
 use command_group::AsyncGroupChild;

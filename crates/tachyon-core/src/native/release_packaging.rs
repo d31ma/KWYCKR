@@ -1,5 +1,5 @@
 use super::target_support::TargetSupport;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::{AppTarget, Failure};
 use tachyon_contracts::NativeTarget;
 

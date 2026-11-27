@@ -160,7 +160,7 @@ pub(crate) use route_budget::BudgetCheck;
 pub(crate) use split_styles::SplitStyles;
 pub(crate) use tool_build::ToolBuild;
 
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::{Failure, Project, ProjectDiscovery};
 pub use api_baseline::ApiBaselineCheck;
 pub(crate) use artifact_provenance::ArtifactProvenance;

@@ -12,7 +12,7 @@ mod native_declarations;
 mod realm_types;
 
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use cap_fs_ext::DirExt as _;
 use cap_std::fs::Dir;
 use realm_types::RealmTypes;

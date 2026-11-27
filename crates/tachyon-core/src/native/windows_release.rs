@@ -4,7 +4,7 @@ use super::windows_architecture::WindowsArchitecture;
 use super::windows_package_manifest::WindowsPackageManifest;
 use super::windows_package_tiles::WindowsPackageTiles;
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 

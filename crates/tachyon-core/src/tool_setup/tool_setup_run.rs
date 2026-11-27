@@ -2,7 +2,7 @@ use super::{
     Consent, InstallPlan, InstallStep, NeededTool, PlanKind, Sha256Check, ToolCommand, ToolRunner,
 };
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use std::io::{BufRead, Write};
 use std::path::Path;
 

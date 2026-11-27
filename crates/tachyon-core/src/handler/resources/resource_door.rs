@@ -1,6 +1,6 @@
 use super::DoorRoute;
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use futures_util::future::OptionFuture;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;

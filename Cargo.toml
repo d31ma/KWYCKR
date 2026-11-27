@@ -6,7 +6,6 @@ members = [
   "crates/tachyon-compression",
   "crates/tachyon-contracts",
   "crates/tachyon-core",
-  "crates/tachyon-diagnostics",
   "crates/tachyon-duplication",
   "tools/cohesion-scan",
 ]
@@ -30,7 +29,6 @@ sha2 = "0.11.0"
 tachyon-compression = { path = "crates/tachyon-compression", version = "=0.0.0-phase4" }
 tachyon-contracts = { path = "crates/tachyon-contracts", version = "=0.0.0-phase4" }
 tachyon-core = { path = "crates/tachyon-core", version = "=0.0.0-phase4" }
-tachyon-diagnostics = { path = "crates/tachyon-diagnostics", version = "=0.0.0-phase4" }
 tachyon-duplication = { path = "crates/tachyon-duplication", version = "=0.0.0-phase4" }
 tempfile = "3.27.0"
 tokio = "1.53.1"

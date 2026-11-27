@@ -87,7 +87,7 @@ impl RemoteOrigins {
             return Ok(());
         }
         let written = super::portable_path(file.strip_prefix(root).unwrap_or(file));
-        Err(crate::failure::Failure::one(crate::failure::diagnostic(
+        Err(dyckr::failure::Failure::one(dyckr::failure::diagnostic(
             1308,
             format!(
                 "{written} names origin \"{name}\", but client/manifest.json has no tac.yon.origins.{name}."

@@ -7,7 +7,7 @@ use super::{
     TemplateNodeKind, TemplateProgram, TextPart,
 };
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};

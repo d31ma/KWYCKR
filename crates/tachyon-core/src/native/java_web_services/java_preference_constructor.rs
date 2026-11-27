@@ -3,7 +3,7 @@ use super::java_constructor_provider::JavaConstructorProvider;
 use super::java_declaration::JavaDeclaration;
 use super::java_need_owner::JavaNeedOwner;
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
 
 pub(super) struct JavaPreferenceConstructor<'a> {

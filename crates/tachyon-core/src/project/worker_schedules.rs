@@ -1,6 +1,6 @@
 use super::{CapturedFile, CapturedSources, ScheduledWorker, SnapshotContext};
 use crate::Workers;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::schedule::Schedule;
 use std::collections::BTreeMap;
 use std::path::Path;

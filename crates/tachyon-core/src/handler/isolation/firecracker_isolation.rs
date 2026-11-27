@@ -1,7 +1,7 @@
 use super::YonIsolationPolicy;
 use super::environment_names::EnvironmentNames;
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};

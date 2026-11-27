@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::handler::HandlerLanguage;
 use std::fs;
 use std::path::PathBuf;

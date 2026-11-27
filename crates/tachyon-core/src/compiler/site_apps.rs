@@ -1,4 +1,4 @@
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::native::SiteSettings;
 use crate::routing::MountPath;
 use crate::{Failure, Project, ProjectDiscovery};

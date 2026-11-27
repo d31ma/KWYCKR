@@ -45,7 +45,7 @@ impl UtilityLayout {
             .join(tail)
             .to_string_lossy()
             .replace('\\', "/");
-        Failure::one(crate::failure::diagnostic(
+        Failure::one(dyckr::failure::diagnostic(
             Self::FOLDER_CODE,
             format!(
                 "'{portable}' is inside client/utils; Tac utility classes live only in client/shared/utils"
@@ -53,7 +53,7 @@ impl UtilityLayout {
             Some(format!(
                 "Move the file to {target}; nested folders are allowed, and Yon keeps server/utils (ADR 0064). `ty migrate fix --write` moves every file in client/utils and changes the paths that import them."
             )),
-            crate::failure::source_span(&portable, 0, 0),
+            dyckr::failure::source_span(&portable, 0, 0),
         ))
     }
 

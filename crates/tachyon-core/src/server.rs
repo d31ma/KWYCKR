@@ -79,7 +79,7 @@ pub use preview_server_options::PreviewServerOptions;
 pub use route_invocation::RouteInvocation;
 pub use server_kind::ServerKind;
 
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::handler::{HandlerSupervisor, RuntimeRequirements};
 use crate::tool_restart::ToolRestart;
 use crate::{BuildResult, Failure, Project, ProjectDiscovery, WebCompiler};
@@ -542,7 +542,7 @@ mod tests {
         TopicFailure, TopicHub, TopicState, TopicStream, TopicTailer,
     };
     use crate::compiler::hex_digest;
-    use crate::failure::diagnostic;
+    use dyckr::failure::diagnostic;
     use crate::handler::{HandlerRuntimePrograms, HandlerSupervisor, HandlerSupervisorOptions};
     use crate::{Failure, Project, ProjectDiscovery};
     use axum::body::{Body, Bytes, to_bytes};

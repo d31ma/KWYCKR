@@ -1,7 +1,7 @@
 use super::shared_assets::SharedAssets;
 use crate::Failure;
 use crate::annotation_layout::AuthoredDomGuard;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::native::SiteSettings;
 use std::path::{Path, PathBuf};
 

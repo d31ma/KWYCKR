@@ -1,7 +1,7 @@
 use super::ProtocolRequest;
 use super::controller_dispatch::{RouteArguments, RouteRequest, RouteVerbs};
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::handler::{HandlerCancellation, HandlerSource, HandlerSupervisor};
 use crate::routing::{RouteMatch, match_route};
 use crate::yon::plan::Route;

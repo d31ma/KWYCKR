@@ -1,7 +1,7 @@
 use super::routes::NativeRouteIndex;
 use crate::Failure;
 use dyckr::external_command::{ToolOutput, run as supervise_tool};
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use std::ffi::OsString;
 use std::fs;
 use std::io;

@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::route_types::ModelTable;
 use serde_json::Value;
 use std::path::Path;

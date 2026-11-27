@@ -1,7 +1,7 @@
 use super::scanned::Scanned;
 use super::spelling::Spelling;
 use super::words::Words;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
 use tachyon_diagnostics::Diagnostic;
 

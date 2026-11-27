@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::safety::EnvironmentAllowlist;
 use std::collections::BTreeSet;
 use std::ffi::OsString;

@@ -1,4 +1,4 @@
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::template::model::SourceRange;
 use tachyon_diagnostics::Diagnostic;
 

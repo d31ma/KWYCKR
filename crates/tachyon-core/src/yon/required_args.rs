@@ -1,7 +1,7 @@
 mod fields;
 
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
 use std::ops::Range;
 use std::path::Path;

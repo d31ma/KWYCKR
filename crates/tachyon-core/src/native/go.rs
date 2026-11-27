@@ -309,11 +309,11 @@ impl GoServices {
     }
 
     fn conflicting_source(path: &str) -> Failure {
-        Failure::one(crate::failure::diagnostic(
+        Failure::one(dyckr::failure::diagnostic(
             GoServices::FAILURE_CODE,
             "One authored Go path produced conflicting page declarations.",
             None,
-            crate::failure::source_span(path, 0, 1),
+            dyckr::failure::source_span(path, 0, 1),
         ))
     }
 
@@ -362,10 +362,10 @@ impl GoServices {
         let (second_path, second_start) = second;
         let message =
             format!("Go page type '{name}' is declared in both {first_path} and {second_path}.");
-        let first_span = crate::failure::source_span(first_path, first_start, first_start + 1);
-        let second_span = crate::failure::source_span(second_path, second_start, second_start + 1);
+        let first_span = dyckr::failure::source_span(first_path, first_start, first_start + 1);
+        let second_span = dyckr::failure::source_span(second_path, second_start, second_start + 1);
         let mut diagnostic =
-            crate::failure::diagnostic(GoServices::FAILURE_CODE, message, None, first_span);
+            dyckr::failure::diagnostic(GoServices::FAILURE_CODE, message, None, first_span);
         diagnostic.spans.extend(second_span);
         Failure::one(diagnostic)
     }

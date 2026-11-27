@@ -5,7 +5,7 @@ pub(super) use frame_limits::FrameLimits;
 pub(super) use frame_prefix::FramePrefix;
 
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use serde::Serialize;
 use std::cmp::Ordering;
 use tachyon_contracts::{

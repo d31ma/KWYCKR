@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use std::ffi::OsStr;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

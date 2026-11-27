@@ -1,7 +1,7 @@
 use super::{LuaConverterProviders, LuaHelperFields, LuaWebServices};
 use crate::Failure;
 use crate::behavior::LuaBehaviorPlan;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::lua_source::{LuaBehaviorEdits, LuaSource, LuaTestUnit, LuaView};
 use crate::model_sources::ModelSources;
 use std::path::Path;

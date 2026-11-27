@@ -1,6 +1,6 @@
 use crate::Failure;
 use crate::compiler::ToolBuild;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use futures_util::future::OptionFuture;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};

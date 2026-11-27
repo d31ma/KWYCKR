@@ -1,6 +1,6 @@
 use crate::Failure;
 use crate::events::{EventModule, EventStream, EventType};
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::ruby_source::RubyNeeds;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

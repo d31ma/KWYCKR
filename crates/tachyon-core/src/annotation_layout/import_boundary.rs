@@ -1,6 +1,6 @@
 use super::Input;
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::path::{Component, Path, PathBuf};
 use tachyon_diagnostics::Diagnostic;
 

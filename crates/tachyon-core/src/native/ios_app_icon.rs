@@ -3,7 +3,7 @@ use super::host::{native_io, run_tool, write};
 use super::ios_launch_screen::IosLaunchScreen;
 use super::system_version::SystemVersion;
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use std::path::{Path, PathBuf};
 
 pub(super) struct IosAppIcon;

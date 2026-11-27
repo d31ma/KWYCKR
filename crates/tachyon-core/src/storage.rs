@@ -22,7 +22,7 @@ use serde_json::Value;
 use tokio::sync::Semaphore;
 
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 pub(crate) use busy_clock::BusyClock;
 use drivers::SqlStore;
 use fylo::FyloStore;

@@ -22,7 +22,7 @@ pub(crate) use required_args::prepare as prepare_required_args;
 pub(crate) use required_args::required_fields;
 
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::groovy_source::GroovySource;
 use std::path::Path;
 

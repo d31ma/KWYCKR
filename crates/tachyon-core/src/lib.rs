@@ -15,7 +15,6 @@ mod declared_contract;
 mod delegate_forwards;
 pub mod doctor;
 mod events;
-mod failure;
 #[cfg(test)]
 mod file_picker_page_tests;
 mod fsharp_source;
@@ -83,7 +82,7 @@ pub use compiler::{
     ApiBaselineCheck, BuildOptions, BuildProfile, BuildResult, CompressionTotals, WebCompiler,
 };
 pub use composed_types::ComposedTypes;
-pub use failure::Failure;
+pub use dyckr::failure::Failure;
 pub use handler::{
     EgressLaunch, EnvironmentPolicy, FirecrackerIsolation, HandlerCancellation, HandlerLanguage,
     HandlerRuntimePrograms, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,

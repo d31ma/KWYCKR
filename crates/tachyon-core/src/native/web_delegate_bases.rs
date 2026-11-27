@@ -1,7 +1,7 @@
 use super::registry::NativeCompanionInput;
 use crate::Failure;
 use crate::delegate_forwards::DelegateForwards;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::project::NativeCompanion;
 use std::path::{Path, PathBuf};
 

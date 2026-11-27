@@ -2,7 +2,7 @@ use super::WebCompiler;
 use super::typescript_cache::TypeScriptCache;
 use crate::Failure;
 use dyckr::external_command::{ToolError, ToolOutput, run as run_tool};
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};

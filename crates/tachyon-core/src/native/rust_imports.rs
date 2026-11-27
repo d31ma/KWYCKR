@@ -234,11 +234,11 @@ impl RustImports {
     }
 
     fn failure(path: &Path, message: &str) -> Failure {
-        Failure::one(crate::failure::diagnostic(
+        Failure::one(dyckr::failure::diagnostic(
             1406,
             message,
             None,
-            crate::failure::source_span(&path.to_string_lossy(), 0, 0),
+            dyckr::failure::source_span(&path.to_string_lossy(), 0, 0),
         ))
     }
 }

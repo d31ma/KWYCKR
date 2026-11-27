@@ -94,11 +94,11 @@ impl NativeApplicationInputs {
     }
 
     fn failure(path: &Path, at: usize, message: &str) -> Failure {
-        Failure::one(crate::failure::diagnostic(
+        Failure::one(dyckr::failure::diagnostic(
             1406,
             message,
             None,
-            crate::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
+            dyckr::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
         ))
     }
 }

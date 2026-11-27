@@ -1,5 +1,5 @@
 use super::{ApiDifference, ApplicationVersion};
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use dyckr::sorted_json::SortedJson;
 use crate::{Failure, ProjectDiscovery};
 use serde_json::Value;

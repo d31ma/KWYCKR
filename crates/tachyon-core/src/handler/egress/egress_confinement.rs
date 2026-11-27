@@ -1,6 +1,6 @@
 use super::{CommandWrapper, EgressEnforcement};
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use dyckr::sorted_json::SortedJson;
 use tokio::process::Command;
 

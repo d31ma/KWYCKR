@@ -1,7 +1,7 @@
 use super::component_style_boundary::ComponentStyleBoundary;
 use dyckr::portable_path::PortablePath;
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::template::{ComponentDefinition, ComponentRegistry};
 use std::fmt::Write as _;
 use std::fs;

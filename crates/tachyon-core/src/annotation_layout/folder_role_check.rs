@@ -1,6 +1,6 @@
 use super::{Declaration, Failure, Input, LuaView, Path, Role, primary_role};
 use crate::annotation_rules::{AnnotationRules, Realm};
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]

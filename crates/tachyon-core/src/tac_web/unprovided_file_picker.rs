@@ -1,6 +1,6 @@
 use super::WebLanguage;
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::path::{Path, PathBuf};
 
 pub(super) struct UnprovidedFilePicker;

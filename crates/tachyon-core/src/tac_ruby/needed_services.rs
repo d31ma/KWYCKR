@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::ruby_source::{NeededField, RubyNeeds, UntypedField};
 use std::collections::BTreeSet;
 use std::ops::Range;

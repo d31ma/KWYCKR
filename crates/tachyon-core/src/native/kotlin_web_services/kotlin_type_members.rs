@@ -1,7 +1,7 @@
 use super::kotlin_type_values::KotlinTypeValues;
 use crate::Failure;
 use crate::companion::KotlinMember;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
 
 pub(super) struct KotlinTypeMembers;

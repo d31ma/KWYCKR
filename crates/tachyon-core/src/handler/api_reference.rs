@@ -24,7 +24,7 @@ impl ApiReference {
         let models = Self::referenced_models(&routes, &models);
         let document = Self::document(&routes, &models);
         let bytes = serde_json::to_vec_pretty(&SortedJson::value(&document)).map_err(|_| {
-            Failure::one(crate::failure::diagnostic(
+            Failure::one(dyckr::failure::diagnostic(
                 2005,
                 "Cannot encode the declared API reference.",
                 None,

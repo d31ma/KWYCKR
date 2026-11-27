@@ -1,6 +1,6 @@
 use super::registry::NativeCompanionInput;
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::project::NativeCompanion;
 use crate::tac_ruby::NeededServices;
 use crate::template::required_fields::RequiredFields;

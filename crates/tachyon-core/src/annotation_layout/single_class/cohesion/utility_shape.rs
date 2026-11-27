@@ -5,7 +5,7 @@ use super::layout::Layout;
 use super::method::Method;
 use super::spelling::Spelling;
 use super::words::Words;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::ops::Range;
 use std::path::Path;
 use tachyon_diagnostics::Diagnostic;

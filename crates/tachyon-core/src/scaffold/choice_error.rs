@@ -1,6 +1,6 @@
 use super::Choice;
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 
 pub(crate) struct ChoiceError;
 

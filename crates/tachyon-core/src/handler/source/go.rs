@@ -7,7 +7,7 @@ use super::{
     names_a_missing_program, prepare_cached_artifact, valid_owned_artifact, write_compiler_file,
     write_model_files,
 };
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::go_source::{GoFile, GoMethod};
 use crate::yon::go_container::GoRouteResult;
 use std::collections::{BTreeMap, BTreeSet};

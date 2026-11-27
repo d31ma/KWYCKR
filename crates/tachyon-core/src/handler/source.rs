@@ -1,6 +1,6 @@
 use super::cache::{CacheDirectory, CacheLock};
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::handler::readiness::RuntimeRequirement;
 use crate::model_sources::ModelSources;
 use crate::yon_cpp::CppYon;

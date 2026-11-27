@@ -2,7 +2,7 @@ use super::{
     HandlerCallLabel, HandlerLogLevel, HandlerLogRecord, HandlerLogRecords, ProcessFailure,
 };
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::handler::frame::HandlerFrame;
 use dyckr::sorted_json::SortedJson;
 use serde_json::Value;

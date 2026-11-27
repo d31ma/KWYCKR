@@ -1,5 +1,5 @@
 use super::TopicLogMove;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::{ApplicationConfig, Failure};
 use cap_fs_ext::DirExt as _;
 use cap_std::fs::Dir;

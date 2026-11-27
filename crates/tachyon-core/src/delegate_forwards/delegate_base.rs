@@ -1,7 +1,7 @@
 use super::{DelegateForwards, FsharpParameters, SourceLines};
 use crate::Failure;
 use crate::annotation_rules::{AnnotationRules, NeededField};
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
 use std::path::Path;
 

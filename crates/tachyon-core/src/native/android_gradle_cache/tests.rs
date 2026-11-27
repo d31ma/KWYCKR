@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::AndroidGradleCache;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::path::Path;

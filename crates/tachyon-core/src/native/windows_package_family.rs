@@ -1,7 +1,7 @@
 use super::windows_package_manifest::WindowsPackageManifest;
 use super::windows_release::WindowsRelease;
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, Eq, PartialEq)]

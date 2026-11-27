@@ -1,6 +1,6 @@
 use super::{ToolCommand, ToolRunner};
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use std::process::Command;
 
 #[derive(Clone, Copy, Debug, Default)]

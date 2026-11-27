@@ -1,6 +1,6 @@
 use super::converter_models::ConverterModels;
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::route_types::{MappingModels, ModelTable};
 use std::path::Path;
 

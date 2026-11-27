@@ -19,7 +19,7 @@ storage-redis = ["dep:rustls", "dep:tokio-rustls", "dep:webpki-roots", "rustls/r
 storage-sqlserver = ["dep:tiberius", "tokio-util/compat"]
 
 [dependencies]
-dyckr = { path = "../../../DYCKR" }
+dyckr = { path = "../../../DYCKR/crates/dyckr" }
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
 base64 = "0.22.1"
 cap-fs-ext.workspace = true
@@ -44,7 +44,7 @@ sha1 = "0.11.0"
 sha2.workspace = true
 tachyon-compression.workspace = true
 tachyon-contracts.workspace = true
-tachyon-diagnostics.workspace = true
+tachyon-diagnostics = { path = "../../../DYCKR/crates/tachyon-diagnostics" }
 tachyon-duplication.workspace = true
 tempfile.workspace = true
 tokio = { workspace = true, features = ["fs", "io-util", "net", "process", "rt", "signal", "sync", "time"] }

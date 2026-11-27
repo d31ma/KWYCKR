@@ -23,11 +23,11 @@ impl NativeApplicationLifetime {
 
     pub(crate) fn unsupported(path: &Path, at: usize, value: &str) -> Option<Failure> {
         (value == "application").then(|| {
-            Failure::one(crate::failure::diagnostic(
+            Failure::one(dyckr::failure::diagnostic(
                 1406,
                 Self::message(value),
                 None,
-                crate::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
+                dyckr::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
             ))
         })
     }
@@ -84,11 +84,11 @@ impl NativeApplicationLifetime {
             .filter(|target| Self::NATIVE_TARGETS.contains(target))
             .map(|_| ())
             .ok_or_else(|| {
-                Failure::one(crate::failure::diagnostic(
+                Failure::one(dyckr::failure::diagnostic(
                     1406,
                     "Application lifetime is supported only by native builds with Rust; a browser page has no application lifetime, so use a page or singleton Service there.",
                     None,
-                    crate::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
+                    dyckr::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
                 ))
             })
     }

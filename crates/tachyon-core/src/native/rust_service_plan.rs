@@ -162,11 +162,11 @@ impl RustServicePlan {
 
     pub(super) fn failure(&self, message: &str) -> Failure {
         let at = self.source.find(&self.name).unwrap_or(0);
-        Failure::one(crate::failure::diagnostic(
+        Failure::one(dyckr::failure::diagnostic(
             1406,
             message,
             None,
-            crate::failure::source_span(&self.path.to_string_lossy(), at, at + self.name.len()),
+            dyckr::failure::source_span(&self.path.to_string_lossy(), at, at + self.name.len()),
         ))
     }
 

@@ -1,5 +1,5 @@
 use super::design_rule::DesignRule;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::migrate::{MigrationFinding, MigrationStatus};
 use tachyon_diagnostics::Diagnostic;
 

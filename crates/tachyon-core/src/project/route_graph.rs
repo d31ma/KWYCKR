@@ -1,6 +1,6 @@
 use super::{HandlerNode, RouteNode, ViewSource};
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeMap;
 use tachyon_contracts::RouteManifest;
 

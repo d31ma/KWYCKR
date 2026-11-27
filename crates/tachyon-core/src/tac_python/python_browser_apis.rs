@@ -70,11 +70,11 @@ impl PythonBrowserApis {
 
     fn failure(path: &Path, source: &str, range: Range<usize>) -> Failure {
         let name = &source[range.clone()];
-        Failure::one(crate::failure::diagnostic(
+        Failure::one(dyckr::failure::diagnostic(
             1605,
             format!("Python Tac services cannot use `{name}`: it belongs to the page."),
             Some(String::from(Self::HELP)),
-            crate::failure::source_span(&path.to_string_lossy(), range.start, range.end),
+            dyckr::failure::source_span(&path.to_string_lossy(), range.start, range.end),
         ))
     }
 

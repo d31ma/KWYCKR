@@ -1,6 +1,6 @@
 use super::FileNameCheck;
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::model_layout::{ModelBlock, ModelBlocks};
 use std::ffi::OsStr;
 use std::path::Path;

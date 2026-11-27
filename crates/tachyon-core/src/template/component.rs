@@ -4,7 +4,7 @@ use super::model::{AttributeValue, TemplateAttribute};
 use super::{TemplateNode, TemplateNodeKind, TemplateProgram};
 use crate::Failure;
 use crate::compiler::{hex_digest, portable_path};
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;

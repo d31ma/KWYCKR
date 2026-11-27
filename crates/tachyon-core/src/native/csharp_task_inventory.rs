@@ -90,11 +90,11 @@ impl CsharpTaskInventory {
 
     fn models(item: &NativeCompanionInput, path: &Path) -> Result<ModelTable, Failure> {
         ModelTable::read_realm(&item.snapshot_root, "client", "cs").map_err(|message| {
-            Failure::one(crate::failure::diagnostic(
+            Failure::one(dyckr::failure::diagnostic(
                 1310,
                 message,
                 None,
-                crate::failure::source_span(&path.to_string_lossy(), 0, 1),
+                dyckr::failure::source_span(&path.to_string_lossy(), 0, 1),
             ))
         })
     }

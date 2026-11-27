@@ -1,6 +1,6 @@
 use super::host::run_tool;
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use std::path::Path;
 
 pub(super) struct RustStandardLibrary;

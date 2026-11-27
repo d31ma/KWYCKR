@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use serde_json::Value;
 
 #[derive(Clone, Debug, Eq, PartialEq)]

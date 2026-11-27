@@ -29,7 +29,7 @@ use super::web_artifact_manifest::WebArtifactManifest;
 use super::web_push::WebPush;
 use super::yon_reads::YonReads;
 use super::{BuildOptions, BuildProfile, BuildResult, WebCompiler};
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::routing::MountPath;
 use crate::tac_web::{BuildJobs, BuiltServices};
 use crate::template::{

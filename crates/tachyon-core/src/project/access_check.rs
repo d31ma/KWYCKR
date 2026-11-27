@@ -1,4 +1,4 @@
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::handler::HandlerSource;
 use crate::routing::RoutePath;
 use crate::topic_table::TopicTable;

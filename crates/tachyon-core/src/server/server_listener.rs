@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use std::net::{IpAddr, SocketAddr};
 use tokio::net::TcpListener;
 

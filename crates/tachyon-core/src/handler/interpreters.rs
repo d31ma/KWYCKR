@@ -2,7 +2,7 @@ mod raw_configuration;
 mod raw_worker;
 
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use raw_configuration::RawConfiguration;
 use raw_worker::RawWorker;
 use std::collections::BTreeMap;

@@ -2,7 +2,7 @@ use super::{
     after_declaration_keyword, class_body_named, closing_parenthesis, rust_field_declarations,
 };
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use dyckr::unicode_name::UnicodeName;
 use std::path::Path;
 

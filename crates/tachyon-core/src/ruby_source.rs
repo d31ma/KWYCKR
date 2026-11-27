@@ -76,11 +76,11 @@ impl RubyMarkers {
     }
 
     fn failure(path: &Path, source: &str, at: usize, message: impl Into<String>) -> Failure {
-        Failure::one(crate::failure::diagnostic(
+        Failure::one(dyckr::failure::diagnostic(
             1308,
             message,
             Some(String::from(Self::HELP)),
-            crate::failure::source_span(&path.to_string_lossy(), at, (at + 1).min(source.len())),
+            dyckr::failure::source_span(&path.to_string_lossy(), at, (at + 1).min(source.len())),
         ))
     }
 }

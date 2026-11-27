@@ -72,7 +72,7 @@ use super::resources::{InvocationStorage, PipedResources, ResourceAccess};
 use super::topic_bus::{TopicBus, TopicOutbox};
 use super::{FirecrackerIsolation, HandlerLanguage, HandlerSource};
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::storage::ManagedStorage;
 use adapter_files::AdapterFiles;
 use command_group::AsyncGroupChild;

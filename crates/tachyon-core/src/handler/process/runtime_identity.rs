@@ -1,6 +1,6 @@
 use super::HandlerRuntimePrograms;
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::handler::HandlerSource;
 use crate::handler::readiness::{RuntimeRequirement, YonLanguage};
 use command_group::{AsyncCommandGroup, AsyncGroupChild};

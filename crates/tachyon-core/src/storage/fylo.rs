@@ -33,7 +33,7 @@ use super::dialect::{
 };
 use super::{ManagedStorage, StoreCall, failure, object_keys, scalar, text};
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use dyckr::sorted_json::SortedJson;
 use busy_operation::BusyOperation;
 pub(super) use collection_name::CollectionName;
@@ -750,7 +750,7 @@ impl FyloError {
             "ENOTSENT" => failure(
                 "Managed storage operation deadline exceeded before the FYLO request was sent; the store-time budget is spent and nothing was written.",
             ),
-            code => Failure::one(crate::failure::diagnostic(
+            code => Failure::one(dyckr::failure::diagnostic(
                 2160,
                 format!("FYLO operation failed ({code})."),
                 None,

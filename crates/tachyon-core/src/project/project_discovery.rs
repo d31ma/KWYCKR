@@ -3,7 +3,7 @@ use super::{
     WorkerSchedules,
 };
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::handler::OwnedSourceRoot;
 use cap_std::ambient_authority;
 use cap_std::fs::Dir;

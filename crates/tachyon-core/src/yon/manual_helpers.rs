@@ -299,9 +299,9 @@ impl ManualHelpers {
     }
 
     fn failure(path: &Path, at: usize, message: &str) -> Failure {
-        Failure::one(crate::failure::diagnostic(2015, message,
+        Failure::one(dyckr::failure::diagnostic(2015, message,
             Some("Keep explicit native construction and ownership, or declare source-local provider dependencies with Needs or NeedsAll before using framework DI and lifecycle.".to_owned()),
-            crate::failure::source_span(&path.to_string_lossy(), at, at + 1)))
+            dyckr::failure::source_span(&path.to_string_lossy(), at, at + 1)))
     }
 }
 

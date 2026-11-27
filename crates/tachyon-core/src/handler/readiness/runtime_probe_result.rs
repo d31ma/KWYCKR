@@ -1,6 +1,6 @@
 use super::{RuntimeProbeState, RuntimeRequirement};
 use crate::Failure;
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use tachyon_diagnostics::Diagnostic;
 
 #[derive(Clone)]

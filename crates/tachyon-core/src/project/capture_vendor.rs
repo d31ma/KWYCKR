@@ -2,7 +2,7 @@ use super::{CapturedFile, RoleSource};
 use crate::Failure;
 use crate::annotation_layout::{BrowserInteropCheck, CohesionCheck, RuleSwitch};
 use crate::compiler::shared_scripts::SharedScripts;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::native::SiteSettings;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};

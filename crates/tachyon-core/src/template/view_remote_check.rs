@@ -1,6 +1,6 @@
 use super::{ServiceReach, ServiceRegistry};
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeSet;
 
 pub(crate) struct ViewRemoteCheck;

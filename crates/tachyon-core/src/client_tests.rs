@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::model_sources::ModelSources;
 use dyckr::sorted_json::SortedJson;
 use module_url::ModuleUrl;

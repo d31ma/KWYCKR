@@ -1,6 +1,6 @@
 use crate::Failure;
 use crate::events::{EventModule, EventTimer};
-use crate::failure::diagnostic;
+use dyckr::failure::diagnostic;
 use crate::fsharp_source::FsharpView;
 use crate::lua_source::LuaView;
 use crate::tac_cpp::{CppFile, CppMember};

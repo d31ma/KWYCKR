@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Number, Value};
 use std::collections::BTreeMap;

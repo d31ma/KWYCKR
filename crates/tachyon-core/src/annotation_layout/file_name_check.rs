@@ -1,7 +1,7 @@
 use super::ClassFileName;
 use crate::Failure;
 use crate::annotation_rules::AnnotationRules;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use crate::model_layout::ModelBlocks;
 use std::ffi::OsStr;
 use std::path::{Component, Path};

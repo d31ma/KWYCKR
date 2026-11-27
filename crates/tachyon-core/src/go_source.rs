@@ -125,13 +125,13 @@ impl GoMarkerName {
 }
 
 fn marker_failure(path: &Path, source: &str, at: usize, message: impl Into<String>) -> Failure {
-    Failure::one(crate::failure::diagnostic(
+    Failure::one(dyckr::failure::diagnostic(
         1308,
         message,
         Some(String::from(
             "Write each Go annotation as `// @Name` on its own line before the declaration.",
         )),
-        crate::failure::source_span(&path.to_string_lossy(), at, (at + 1).min(source.len())),
+        dyckr::failure::source_span(&path.to_string_lossy(), at, (at + 1).min(source.len())),
     ))
 }
 
@@ -868,11 +868,11 @@ mod tests {
         let files = GoFile::split(&program);
         assert_eq!(files[1].path, "client/delegates/StepDelegate.go");
         let marker = program.find("@Delegate").expect("marker");
-        let failure = Failure::one(crate::failure::diagnostic(
+        let failure = Failure::one(dyckr::failure::diagnostic(
             1308,
             "refused",
             None,
-            crate::failure::source_span("client/services/TallyService.go", marker, marker + 1),
+            dyckr::failure::source_span("client/services/TallyService.go", marker, marker + 1),
         ));
         let located = GoFile::locate(&failure, &program);
         let span = &located.diagnostics()[0].spans[0];

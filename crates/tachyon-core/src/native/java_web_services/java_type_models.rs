@@ -5,7 +5,7 @@ use super::java_model_reader::JavaModelReader;
 use super::java_model_table::JavaModelTable;
 use super::java_value_type::JavaValueType;
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};

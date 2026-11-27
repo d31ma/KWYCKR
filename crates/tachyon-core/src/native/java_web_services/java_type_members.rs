@@ -3,7 +3,7 @@ use super::java_member_kind::JavaMemberKind;
 use super::java_value_type::JavaValueType;
 
 use crate::Failure;
-use crate::failure::{diagnostic, source_span};
+use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
 
 pub(super) struct JavaTypeMembers;
