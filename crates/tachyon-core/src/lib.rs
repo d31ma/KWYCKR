@@ -21,7 +21,6 @@ mod fsharp_source;
 pub mod fuzzing;
 mod groovy_home;
 mod handler;
-mod hot_update;
 mod lua_source;
 pub mod method_coverage;
 mod migrate;
