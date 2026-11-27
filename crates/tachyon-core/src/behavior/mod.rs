@@ -310,7 +310,7 @@ fn test_source_markers<'a>(
         .and_then(|value| value.to_str())
         .unwrap_or("");
     BehaviorsImport::refuse(path, source)?;
-    let mask = crate::lexical::code_mask(extension, source);
+    let mask = dyckr::lexical::code_mask(extension, source);
     let extension = dyckr::groovy_source::GroovySource::syntax(extension);
     let input = Input {
         path,
@@ -426,7 +426,7 @@ fn lower_source(
         return polyglot::lower(path, source, environment);
     }
     BehaviorsImport::refuse(path, source)?;
-    let mask = crate::lexical::code_mask(extension, source);
+    let mask = dyckr::lexical::code_mask(extension, source);
     let mut input = Input {
         path,
         source,
@@ -1944,7 +1944,7 @@ fn javascript_input<'a>(path: &'a Path, source: &'a str) -> Input<'a> {
         .extension()
         .and_then(|value| value.to_str())
         .unwrap_or("");
-    let mask = crate::lexical::code_mask(extension, source);
+    let mask = dyckr::lexical::code_mask(extension, source);
     Input {
         path,
         source,

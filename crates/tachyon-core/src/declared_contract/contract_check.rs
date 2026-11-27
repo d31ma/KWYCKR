@@ -54,7 +54,7 @@ impl<'a> ContractCheck<'a> {
     }
 
     fn new(path: &'a Path, source: &'a str, form: ContractForm) -> Self {
-        let mask = crate::lexical::code_mask(form.language, source);
+        let mask = dyckr::lexical::code_mask(form.language, source);
         Self {
             path,
             source,

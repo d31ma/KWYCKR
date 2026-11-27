@@ -41,7 +41,7 @@ impl RubyModels {
     }
 
     fn code(source: &str) -> String {
-        let mask = crate::lexical::code_mask("rb", source);
+        let mask = dyckr::lexical::code_mask("rb", source);
         let mut bytes = source.as_bytes().to_vec();
         for (byte, visible) in bytes.iter_mut().zip(mask.code) {
             *byte = Self::masked(*byte, visible);

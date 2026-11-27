@@ -553,7 +553,7 @@ Future<void> Function(Object?) tachyonSocketSender(Map<String, Object> graph, St
     );
 
     fn read(source: &str, class: &str, models: &[String]) -> Result<Self, String> {
-        let mask = crate::lexical::code_mask("dart", source);
+        let mask = dyckr::lexical::code_mask("dart", source);
         if let Some(error) = mask.error {
             return Err(error.to_owned());
         }

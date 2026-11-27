@@ -2306,7 +2306,7 @@ fn declares_top_level_dart_main(line: &str) -> bool {
 }
 
 fn dart_code_without_comments_or_strings(source: &str) -> String {
-    let masked = crate::lexical::code_mask("dart", source);
+    let masked = dyckr::lexical::code_mask("dart", source);
     let mut code = String::with_capacity(source.len());
     for (at, value) in source.char_indices() {
         if masked.code.get(at) == Some(&false) {

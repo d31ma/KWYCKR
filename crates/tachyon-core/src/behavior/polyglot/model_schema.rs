@@ -109,7 +109,7 @@ impl ModelSchema {
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or("");
-        let mask = crate::lexical::code_mask(extension, source);
+        let mask = dyckr::lexical::code_mask(extension, source);
         let input = Input {
             path,
             source,
@@ -143,7 +143,7 @@ impl ModelSchema {
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or("");
-        let mask = crate::lexical::code_mask(language, source);
+        let mask = dyckr::lexical::code_mask(language, source);
         let language = dyckr::groovy_source::GroovySource::syntax(language);
         let input = Input {
             path,

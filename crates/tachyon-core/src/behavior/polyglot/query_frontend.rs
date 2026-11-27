@@ -185,7 +185,7 @@ mod tests {
     #[test]
     fn python_body_ends_at_real_masked_decorators_not_string_or_comment_text() {
         let source = "class Products:\n    async def findById(self, id):\n        text = \"\"\"\n@not_a_decorator()\n\"\"\"\n# @also_not_a_decorator()\n        return text\n    @Query()\n    async def selected(self, id):\n        pass\n";
-        let visibility = crate::lexical::code_mask("py", source).code;
+        let visibility = dyckr::lexical::code_mask("py", source).code;
         let code = super::super::visible_code(source, visibility);
         let decorator = source.find("@Query()").unwrap_or_else(|| unreachable!());
         let mut input = super::Input {

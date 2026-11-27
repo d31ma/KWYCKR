@@ -107,7 +107,7 @@ impl SwiftStreams {
 
     fn held_types(source: &str, class: &str) -> Vec<String> {
         let code =
-            HttpClientSource::masked(source, &crate::lexical::code_mask("swift", source).code);
+            HttpClientSource::masked(source, &dyckr::lexical::code_mask("swift", source).code);
         Self::owner_body(&code, class)
             .map(|body| body.lines().filter_map(Self::property_type).collect())
             .unwrap_or_default()

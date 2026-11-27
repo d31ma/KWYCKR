@@ -30,7 +30,7 @@ impl NativeStorage {
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or("");
-        let mask = crate::lexical::code_mask(language, source);
+        let mask = dyckr::lexical::code_mask(language, source);
         let mut input = Input {
             path,
             source,

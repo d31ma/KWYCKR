@@ -27,7 +27,7 @@ impl<'a> FsharpContractRewrite<'a> {
     }
 
     fn new(source: &'a str) -> Self {
-        let mask = crate::lexical::code_mask(Self::EXTENSION, source);
+        let mask = dyckr::lexical::code_mask(Self::EXTENSION, source);
         let lines = source
             .split_inclusive('\n')
             .scan(0, |offset, line| {

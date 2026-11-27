@@ -23,7 +23,6 @@ mod go_source;
 mod groovy_home;
 mod handler;
 mod hot_update;
-mod lexical;
 mod lua_source;
 pub mod method_coverage;
 mod migrate;

@@ -109,7 +109,7 @@ impl RubyBehaviors {
         class: &str,
         method: &str,
     ) -> Vec<super::gateway::TargetSignature> {
-        let mask = crate::lexical::code_mask("rb", source);
+        let mask = dyckr::lexical::code_mask("rb", source);
         let code = Self::visible_code(source, &mask.code);
         let Some(start) = Self::class_start(&code, class) else {
             return Vec::new();

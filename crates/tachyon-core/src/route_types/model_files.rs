@@ -237,7 +237,7 @@ impl ModelParser {
     }
 
     fn without_comments(extension: &str, source: &str) -> String {
-        let mask = crate::lexical::code_mask(extension, source);
+        let mask = dyckr::lexical::code_mask(extension, source);
         let bytes = source.as_bytes();
         let visible: Vec<bool> = (0..bytes.len())
             .map(|at| mask.code.get(at).copied().unwrap_or(true))

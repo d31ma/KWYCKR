@@ -67,7 +67,7 @@ impl ServiceRoles {
             .extension()
             .and_then(|extension| extension.to_str())
             .unwrap_or("");
-        let mask = crate::lexical::code_mask(extension, source);
+        let mask = dyckr::lexical::code_mask(extension, source);
         let input = Input {
             path,
             source,

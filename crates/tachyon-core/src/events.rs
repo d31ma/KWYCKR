@@ -341,7 +341,7 @@ fn strip_field_modifier(declaration: &str) -> Option<&str> {
 }
 
 fn scan(source: &str, language: &str) -> EventScan {
-    let mask = crate::lexical::code_mask(language, source);
+    let mask = dyckr::lexical::code_mask(language, source);
     let mut code = masked_code(source, &mask.code);
     let mut markers = Vec::new();
     for mut span in trimmed_lines(source) {
@@ -733,7 +733,7 @@ pub(crate) fn relocate(
     source: &str,
     module: &EventModule,
 ) -> Result<EventModule, Failure> {
-    let mask = crate::lexical::code_mask(language_of(path), source);
+    let mask = dyckr::lexical::code_mask(language_of(path), source);
     let code: String = masked_code(source, &mask.code)
         .into_iter()
         .map(char::from)

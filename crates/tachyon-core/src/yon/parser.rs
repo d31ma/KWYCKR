@@ -171,7 +171,7 @@ fn parse_with_root(
             None,
         )));
     }
-    let mask = crate::lexical::code_mask(extension, source);
+    let mask = dyckr::lexical::code_mask(extension, source);
     let input = Input {
         path,
         source,

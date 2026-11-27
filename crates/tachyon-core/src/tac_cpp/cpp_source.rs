@@ -38,7 +38,7 @@ impl CppSource {
     }
 
     pub(crate) fn read(source: &str) -> Result<Self, &'static str> {
-        let mask = crate::lexical::code_mask(Self::EXTENSION, source);
+        let mask = dyckr::lexical::code_mask(Self::EXTENSION, source);
         let code = Self::visible(source, &mask.code);
         mask.error.map_or(Ok(()), Err)?;
         let directives = Self::directive_lines(&code);

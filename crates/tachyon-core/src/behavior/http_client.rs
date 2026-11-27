@@ -142,7 +142,7 @@ pub trait HttpClientSourceExt {
     }
 
     fn code(path: &Path, source: &str) -> String {
-        let mask = crate::lexical::code_mask(Self::extension(path), source);
+        let mask = dyckr::lexical::code_mask(Self::extension(path), source);
         Self::masked(source, &mask.code)
     }
 

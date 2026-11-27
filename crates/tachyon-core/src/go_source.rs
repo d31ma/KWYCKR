@@ -16,7 +16,7 @@ pub(crate) fn validate_markers(path: &Path, source: &str, code: &str) -> Result<
             "Go annotations use `// @Name`, not `#[Name]`; run `ty migrate fix --write`",
         ));
     }
-    if let Some((at, message)) = crate::lexical::code_mask("go", source).marker_problem {
+    if let Some((at, message)) = dyckr::lexical::code_mask("go", source).marker_problem {
         return Err(marker_failure(path, source, at, message));
     }
     let mut offset = 0;

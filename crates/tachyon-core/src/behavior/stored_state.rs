@@ -41,7 +41,7 @@ impl StoredState {
         if !Self::mentioned(source) {
             return Ok(BTreeMap::new());
         }
-        let mask = crate::lexical::code_mask(language, source);
+        let mask = dyckr::lexical::code_mask(language, source);
         let input = Input {
             path,
             source,
@@ -98,7 +98,7 @@ impl StoredState {
         if !Self::SIGIL_LANGUAGES.contains(&language) || !source.contains('$') {
             return fields;
         }
-        let mask = crate::lexical::code_mask(language, source);
+        let mask = dyckr::lexical::code_mask(language, source);
         let code = super::visible_code(source, &mask.code);
         let mut depth = 0_usize;
         let mut in_class = false;

@@ -125,7 +125,7 @@ impl ComponentScript {
     }
 
     fn uses_retired_decorator(source: &str) -> bool {
-        let mask = crate::lexical::code_mask("js", source);
+        let mask = dyckr::lexical::code_mask("js", source);
         Self::RETIRED_DECORATORS
             .iter()
             .any(|name| Self::used_in_code(source, name, &mask.code))

@@ -47,7 +47,7 @@ impl<'a> ConverterModels<'a> {
             .unwrap_or("");
         let form = ContractForm::of(extension)
             .ok_or_else(|| "Unsupported converter contract".to_owned())?;
-        let mask = crate::lexical::code_mask(form.language, source);
+        let mask = dyckr::lexical::code_mask(form.language, source);
         let rewrite = Self {
             form,
             source,
@@ -95,7 +95,7 @@ impl<'a> ConverterModels<'a> {
         models: &'a Map<String, Value>,
         realm: &'a str,
     ) -> Result<Option<String>, String> {
-        let mask = crate::lexical::code_mask(form.language, source);
+        let mask = dyckr::lexical::code_mask(form.language, source);
         let rewrite = Self {
             form,
             source,
@@ -112,7 +112,7 @@ impl<'a> ConverterModels<'a> {
         models: &'a Map<String, Value>,
         realm: &'a str,
     ) -> Result<Option<String>, String> {
-        let mask = crate::lexical::code_mask("fs", source);
+        let mask = dyckr::lexical::code_mask("fs", source);
         let code = HttpClientSource::masked(source, &mask.code);
         let has_converter = code
             .lines()

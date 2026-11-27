@@ -42,7 +42,7 @@ impl<'a> FsharpContract<'a> {
     }
 
     fn new(source: &'a str, tac: bool) -> Self {
-        let mask = crate::lexical::code_mask(Self::EXTENSION, source);
+        let mask = dyckr::lexical::code_mask(Self::EXTENSION, source);
         let masked = HttpClientSource::masked(source, &mask.code);
         Self {
             lines: source.split_inclusive('\n').collect(),

@@ -614,7 +614,7 @@ impl<'a> Input<'a> {
             mask_regex_literals(self.source, &mut source);
         }
         let source = String::from_utf8(source).unwrap_or_default();
-        let mask = crate::lexical::code_mask(self.extension, &source);
+        let mask = dyckr::lexical::code_mask(self.extension, &source);
         let mut code = source.into_bytes();
         for (byte, visible) in code.iter_mut().zip(mask.code) {
             if !visible && !matches!(*byte, b'\n' | b'\r') {

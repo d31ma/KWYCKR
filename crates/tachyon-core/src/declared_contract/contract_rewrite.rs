@@ -56,7 +56,7 @@ impl<'a> ContractRewrite<'a> {
     }
 
     fn new(form: ContractForm, source: &'a str) -> Self {
-        let mask = crate::lexical::code_mask(form.language, source);
+        let mask = dyckr::lexical::code_mask(form.language, source);
         Self {
             form,
             source,

@@ -793,7 +793,7 @@ fn inspect_script(
     let source = read_service_source(path, relative, diagnostics)?;
     let is_dart = extension == "dart";
     let mask_language = if is_dart { "dart" } else { "js" };
-    let mask = crate::lexical::code_mask(mask_language, &source);
+    let mask = dyckr::lexical::code_mask(mask_language, &source);
     let code = &mask.code;
     if is_dart && !declares_dart_class(&source, code, class) {
         diagnostics.push(service_diagnostic(

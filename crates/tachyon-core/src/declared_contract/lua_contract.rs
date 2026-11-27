@@ -38,7 +38,7 @@ impl<'a> LuaContract<'a> {
     fn contract(&self) -> Option<(ContractDeclaration, bool, bool)> {
         let form = ContractForm::of(Self::SHADOW_LANGUAGE)?;
         let shadow = self.view.text();
-        let mask = crate::lexical::code_mask(Self::SHADOW_LANGUAGE, shadow);
+        let mask = dyckr::lexical::code_mask(Self::SHADOW_LANGUAGE, shadow);
         let code = HttpClientSource::masked(shadow, &mask.code);
         let declaration = ContractDeclaration::find(form, shadow, &code)
             .into_iter()
