@@ -65,7 +65,7 @@ impl RoleSource {
     }
 
     fn is_annotated_language(extension: &str) -> bool {
-        AnnotationRules::LANGUAGES.contains(&extension)
+        dyckr::realm::LANGUAGES.contains(&extension)
             || extension == crate::fsharp_source::FsharpSource::EXTENSION
     }
 

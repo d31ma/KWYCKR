@@ -67,7 +67,7 @@ impl<'a> FileNameCheck<'a> {
             Self::REALMS.contains(&self.realm),
             !self.folder.is_empty(),
             !Self::FREE_FOLDERS.contains(&self.folder),
-            AnnotationRules::LANGUAGES.contains(&self.extension),
+            dyckr::realm::LANGUAGES.contains(&self.extension),
         ];
         !checks.contains(&false)
     }

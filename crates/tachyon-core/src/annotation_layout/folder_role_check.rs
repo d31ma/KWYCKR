@@ -1,5 +1,6 @@
 use super::{Declaration, Failure, Input, LuaView, Path, Role, primary_role};
-use crate::annotation_rules::{AnnotationRules, Realm};
+use crate::annotation_rules::AnnotationRules;
+use dyckr::realm::Realm;
 use dyckr::failure::{diagnostic, source_span};
 
 #[cfg(test)]

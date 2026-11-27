@@ -53,12 +53,12 @@ impl NativeApplicationLifetime {
 
     fn rust_service(path: &Path) -> bool {
         let extension = path.extension().and_then(|value| value.to_str());
-        let realm = crate::annotation_rules::Realm::of(path);
+        let realm = dyckr::realm::Realm::of(path);
         let folder = Self::client_folder(path);
         (extension, realm, folder)
             == (
                 Some("rs"),
-                Some(crate::annotation_rules::Realm::Tac),
+                Some(dyckr::realm::Realm::Tac),
                 Some(std::ffi::OsStr::new("services")),
             )
     }

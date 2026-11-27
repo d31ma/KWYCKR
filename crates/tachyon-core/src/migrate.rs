@@ -617,7 +617,7 @@ fn classify_file(
         .extension()
         .and_then(|value| value.to_str())
         .unwrap_or("");
-    if crate::annotation_rules::AnnotationRules::LANGUAGES.contains(&language) || language == "fs" {
+    if dyckr::realm::LANGUAGES.contains(&language) || language == "fs" {
         let source = read_source(root, relative, "role source")?;
         if let Err(failure) = crate::annotation_layout::FolderRoleCheck::check(path, &source) {
             for item in failure.diagnostics().iter().filter(|item| {

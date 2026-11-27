@@ -37,7 +37,7 @@ impl CppModel {
         named
             .then_some(())
             .ok_or_else(|| CppFailure::unreadable(relative, file.class.name_at, Self::NAMED))?;
-        crate::annotation_rules::Realm::of(relative)
+        dyckr::realm::Realm::of(relative)
             .ok_or_else(|| CppFailure::pending(relative, 0, Self::REALM))?;
         CppMarkerCheck::check(relative, &file.class)?;
         CppSetup::refuse_elsewhere(relative, &file.class)?;
@@ -81,8 +81,8 @@ impl CppModel {
             .iter()
             .find(|marker| marker.name == Self::TOPIC);
         let server = matches!(
-            crate::annotation_rules::Realm::of(relative),
-            Some(crate::annotation_rules::Realm::Yon)
+            dyckr::realm::Realm::of(relative),
+            Some(dyckr::realm::Realm::Yon)
         );
         let missing = CppYonAccess::read(&file.class.markers).is_missing();
         topic

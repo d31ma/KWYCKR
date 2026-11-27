@@ -116,7 +116,7 @@ impl NativePackageFolder {
 
     fn check_other_file(path: &Path) -> Result<(), Failure> {
         let extension = Self::extension(path);
-        let source = AnnotationRules::LANGUAGES.contains(&extension);
+        let source = dyckr::realm::LANGUAGES.contains(&extension);
         source.then(|| Self::failure(path, &format!("server/packages/ holds native Go code; a .{extension} file belongs in a role folder or in server/shared"))).map_or(Ok(()), Err)
     }
 

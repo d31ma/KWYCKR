@@ -84,8 +84,8 @@ impl CsharpTacHelpers {
 
     fn client_path(path: &Path) -> bool {
         let extension = path.extension().and_then(|value| value.to_str());
-        let realm = crate::annotation_rules::Realm::of(path);
-        (extension, realm) == (Some("cs"), Some(crate::annotation_rules::Realm::Tac))
+        let realm = dyckr::realm::Realm::of(path);
+        (extension, realm) == (Some("cs"), Some(dyckr::realm::Realm::Tac))
     }
 
     fn source_if(path: &Path, source: &str) -> Result<(), Failure> {

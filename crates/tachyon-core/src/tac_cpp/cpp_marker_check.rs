@@ -2,7 +2,8 @@ use super::{
     CppAttribute, CppClass, CppFailure, CppFile, CppMember, CppMemberKind, CppSource, CppSpelling,
 };
 use crate::Failure;
-use crate::annotation_rules::{AnnotationRules, PlacedMarker, Realm, Target};
+use crate::annotation_rules::{AnnotationRules, PlacedMarker, Target};
+use dyckr::realm::Realm;
 use std::path::Path;
 
 pub(crate) struct CppMarkerCheck<'a> {

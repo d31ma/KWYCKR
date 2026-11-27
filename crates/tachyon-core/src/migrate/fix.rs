@@ -997,7 +997,7 @@ impl MigrationFixPlan {
     ) {
         let extension = Self::extension(relative);
         let supported = extension.filter(|extension| {
-            crate::annotation_rules::AnnotationRules::LANGUAGES.contains(extension)
+            dyckr::realm::LANGUAGES.contains(extension)
         });
         let text = supported.and_then(|extension| scan::SourceText::read(extension, source));
         let planned = text

@@ -4,7 +4,7 @@ use super::{
     CppStore,
 };
 use crate::Failure;
-use crate::annotation_rules::Realm;
+use dyckr::realm::Realm;
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;

@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::annotation_rules::Realm;
+use dyckr::realm::Realm;
 use dyckr::failure::{diagnostic, source_span};
 use dyckr::topic_access::TopicAccess;
 use dyckr::route_access::RouteAccess;
@@ -229,7 +229,7 @@ impl Topics {
 
     fn refusal(path: &Path) -> Option<String> {
         let language = path.extension()?.to_str()?;
-        let realm = crate::annotation_rules::Realm::of(path)?;
+        let realm = dyckr::realm::Realm::of(path)?;
         crate::annotation_rules::AnnotationRules::checked_refusal(Self::ANNOTATION, language, realm)
     }
 

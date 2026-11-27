@@ -3,7 +3,7 @@ use super::{
     CppLowering, CppModel, CppPrelude, CppService, CppServiceGraph, CppSetup, CppStore,
 };
 use crate::Failure;
-use crate::annotation_rules::Realm;
+use dyckr::realm::Realm;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;

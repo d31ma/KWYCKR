@@ -350,7 +350,7 @@ fn every_registry_marker_has_exactly_one_rule() {
         for realm in Sample::REALMS {
             for language in rule.languages(realm) {
                 assert!(
-                    AnnotationRules::LANGUAGES.contains(language),
+                    dyckr::realm::LANGUAGES.contains(language),
                     "{} names the unknown language {language}",
                     rule.name
                 );
@@ -364,7 +364,7 @@ fn every_registry_marker_has_exactly_one_rule() {
 
 #[test]
 fn every_language_has_rules_in_some_realm() {
-    for language in AnnotationRules::LANGUAGES {
+    for language in dyckr::realm::LANGUAGES {
         let used = AnnotationRules::rules().any(|rule| {
             Sample::REALMS
                 .iter()

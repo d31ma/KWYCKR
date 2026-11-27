@@ -3,7 +3,7 @@ use super::{
     CppMemberKind, CppProgram, CppSettings, CppSource, CppSpelling,
 };
 use crate::Failure;
-use crate::annotation_rules::Realm;
+use dyckr::realm::Realm;
 use crate::behavior::{WrittenMarker, WrittenPolicies};
 use serde_json::{Map, Value};
 use std::path::Path;

@@ -1,6 +1,7 @@
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
+use dyckr::realm::{Realm, LANGUAGES, TAC, YON};
 
 mod field_case;
 mod field_declaration;
@@ -49,46 +50,6 @@ pub(crate) enum Arguments {
     Required,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum Realm {
-    Tac,
-    Yon,
-}
-
-impl Realm {
-    pub(crate) fn of(path: &Path) -> Option<Self> {
-        for part in path.components() {
-            match part.as_os_str().to_str() {
-                Some("client") => return Some(Self::Tac),
-                Some("server") => return Some(Self::Yon),
-                _ => {}
-            }
-        }
-        None
-    }
-
-    pub(crate) fn named(environment: &str) -> Option<Self> {
-        match environment {
-            "tac" => Some(Self::Tac),
-            "yon" => Some(Self::Yon),
-            _ => None,
-        }
-    }
-
-    pub(crate) const fn word(self) -> &'static str {
-        match self {
-            Self::Tac => "Tac",
-            Self::Yon => "Yon",
-        }
-    }
-
-    pub(crate) fn languages(self) -> &'static [&'static str] {
-        match self {
-            Self::Tac => AnnotationRules::TAC,
-            Self::Yon => AnnotationRules::YON,
-        }
-    }
-}
 
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy, Debug)]
@@ -258,39 +219,28 @@ impl Rule {
 pub(crate) struct AnnotationRules;
 
 impl AnnotationRules {
-    pub(crate) const LANGUAGES: [&'static str; 16] = [
-        "js", "ts", "py", "php", "java", "groovy", "kt", "cs", "rs", "dart", "go", "swift", "rb",
-        "lua", "fs", "hpp",
-    ];
-    pub(crate) const YON: &'static [&'static str] = &[
-        "js", "ts", "py", "php", "java", "groovy", "kt", "cs", "fs", "rs", "dart", "go", "rb",
-        "lua", "hpp",
-    ];
     const YON_BEHAVIOR: &'static [&'static str] = &[
         "js", "ts", "py", "php", "java", "groovy", "kt", "cs", "fs", "rs", "dart", "go", "rb",
         "lua",
     ];
-    const YON_ROLES: &'static [&'static str] = Self::YON;
+    const YON_ROLES: &'static [&'static str] = YON;
 
-    const YON_CONTEXT: &'static [&'static str] = Self::YON;
+    const YON_CONTEXT: &'static [&'static str] = YON;
 
-    const YON_ERRORS: &'static [&'static str] = Self::YON;
+    const YON_ERRORS: &'static [&'static str] = YON;
 
-    const YON_CHECKS: &'static [&'static str] = Self::YON;
+    const YON_CHECKS: &'static [&'static str] = YON;
 
-    const YON_POLICIES: &'static [&'static str] = Self::YON;
+    const YON_POLICIES: &'static [&'static str] = YON;
 
-    const YON_OUTBOUND: &'static [&'static str] = Self::YON;
+    const YON_OUTBOUND: &'static [&'static str] = YON;
 
-    const YON_SOCKET: &'static [&'static str] = Self::YON;
+    const YON_SOCKET: &'static [&'static str] = YON;
 
-    const YON_TEST: &'static [&'static str] = Self::YON;
+    const YON_TEST: &'static [&'static str] = YON;
 
-    const TAC: &'static [&'static str] = &[
-        "js", "ts", "rs", "cs", "dart", "go", "swift", "kt", "rb", "lua", "py", "java", "fs", "hpp",
-    ];
-    const TAC_ROLE: &'static [&'static str] = Self::TAC;
-    const TAC_REMOTE: &'static [&'static str] = Self::TAC;
+    const TAC_ROLE: &'static [&'static str] = TAC;
+    const TAC_REMOTE: &'static [&'static str] = TAC;
     const TAC_BEHAVIOR: &'static [&'static str] = &[
         "js", "ts", "rs", "cs", "dart", "go", "swift", "kt", "rb", "py", "lua", "java", "fs",
     ];
@@ -299,9 +249,9 @@ impl AnnotationRules {
         "js", "ts", "rs", "cs", "dart", "go", "swift", "kt", "rb", "py", "hpp", "lua", "java", "fs",
     ];
     const TAC_BEHAVIOR_AND_CPP: &'static [&'static str] = Self::TAC_FAKE;
-    const TAC_ADAPTER_AND_CPP: &'static [&'static str] = Self::TAC;
+    const TAC_ADAPTER_AND_CPP: &'static [&'static str] = TAC;
     const TAC_STORED_STATE: &'static [&'static str] = Self::TAC_ADAPTER_AND_CPP;
-    const TAC_HELPER: &'static [&'static str] = Self::TAC;
+    const TAC_HELPER: &'static [&'static str] = TAC;
     const TAC_NEEDS_ALL: &'static [&'static str] = &[
         "js", "ts", "rs", "cs", "dart", "go", "swift", "kt", "rb", "java", "lua", "py", "hpp", "fs",
     ];
@@ -377,14 +327,14 @@ impl AnnotationRules {
             "marks a test class and names the TestSetup class it runs with",
         )
         .needs_arguments()
-        .reach(Self::TAC, Self::YON_TEST),
+        .reach(TAC, Self::YON_TEST),
         Rule::new(
             "TestSetup",
             Self::TYPE,
             "marks the class that prepares the objects a test uses",
         )
         .bare()
-        .reach(Self::TAC, Self::YON_TEST),
+        .reach(TAC, Self::YON_TEST),
         Rule::new(
             "Fake",
             Self::FIELD,
@@ -452,7 +402,7 @@ impl AnnotationRules {
             "says how long one object of this class lives",
         )
         .needs_arguments()
-        .reach(Self::TAC, Self::YON_ROLES),
+        .reach(TAC, Self::YON_ROLES),
         Rule::new(
             "Delegate",
             Self::TYPE,
@@ -467,19 +417,19 @@ impl AnnotationRules {
             "marks a class whose methods copy one model into another",
         )
         .bare()
-        .reach(Self::TAC, Self::YON_CHECKS),
+        .reach(TAC, Self::YON_CHECKS),
         Rule::new(
             "Convert",
             Self::METHOD,
             "copies the fields of one model into a new model",
         )
-        .reach(Self::TAC, Self::YON_CHECKS),
+        .reach(TAC, Self::YON_CHECKS),
         Rule::new(
             "Needs",
             Self::FIELD_OR_TYPE,
             "asks Tachyon to supply an object that this class uses",
         )
-        .reach(Self::TAC, Self::YON_ROLES)
+        .reach(TAC, Self::YON_ROLES)
         .refuses_nullable(),
         Rule::new(
             "Named",
@@ -487,7 +437,7 @@ impl AnnotationRules {
             "chooses which object fills a Needs field when there are several",
         )
         .needs_arguments()
-        .reach(Self::TAC, Self::YON_ROLES)
+        .reach(TAC, Self::YON_ROLES)
         .with(&["Needs"]),
         Rule::new(
             "Setup",
@@ -615,7 +565,7 @@ impl AnnotationRules {
             "sends each published event of this model to the listeners in every Yon language and in open pages",
         )
         .bare()
-        .reach(Self::TAC, Self::YON_OUTBOUND),
+        .reach(TAC, Self::YON_OUTBOUND),
         Rule::new(
             "Table",
             Self::TYPE,
@@ -735,7 +685,7 @@ impl AnnotationRules {
             "runs the method when an event of its parameter's type is published",
         )
         .instance()
-        .reach(Self::TAC, Self::YON_ROLES)
+        .reach(TAC, Self::YON_ROLES)
         .clashes(Self::LIFECYCLE),
         Rule::new(
             "OnStart",
@@ -744,7 +694,7 @@ impl AnnotationRules {
         )
         .bare()
         .instance()
-        .reach(Self::TAC, Self::YON_ROLES)
+        .reach(TAC, Self::YON_ROLES)
         .clashes(Self::LIFECYCLE),
         Rule::new(
             "OnStop",
@@ -753,7 +703,7 @@ impl AnnotationRules {
         )
         .bare()
         .instance()
-        .reach(Self::TAC, Self::YON_ROLES)
+        .reach(TAC, Self::YON_ROLES)
         .clashes(Self::LIFECYCLE),
         Rule::retired(
             "Resource",
@@ -766,7 +716,7 @@ impl AnnotationRules {
             "sets when this listener runs compared with the other listeners of the event",
         )
         .needs_arguments()
-        .reach(Self::TAC, Self::YON_ROLES)
+        .reach(TAC, Self::YON_ROLES)
         .with(&["OnEvent"]),
         Rule::new(
             "InBackground",
@@ -774,7 +724,7 @@ impl AnnotationRules {
             "runs this listener without making the publisher wait",
         )
         .bare()
-        .reach(Self::TAC, Self::YON_BACKGROUND)
+        .reach(TAC, Self::YON_BACKGROUND)
         .with(&["OnEvent"])
         .advice("InBackground listeners require a Yon language that defers them."),
         Rule::retired(
@@ -787,7 +737,7 @@ impl AnnotationRules {
             Self::TYPE,
             "marks a controller and gives the path that its routes start with",
         )
-        .reach(Self::NOWHERE, Self::YON)
+        .reach(Self::NOWHERE, YON)
         .code(2015),
         Rule::new(
             "ErrorHandler",
@@ -948,7 +898,7 @@ impl AnnotationRules {
     )
     .needs_arguments()
     .instance()
-    .reach(Self::TAC, Self::NOWHERE)
+    .reach(TAC, Self::NOWHERE)
     .clashes(Self::LIFECYCLE)
     .advice(
         "@Every runs in the page, in a Tac service. On the server, use @Schedule on a Yon worker",
@@ -1012,7 +962,7 @@ impl AnnotationRules {
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or("");
-        if !Self::LANGUAGES.contains(&extension) {
+        if !LANGUAGES.contains(&extension) {
             return Ok(());
         }
         let found = scan::Scan::run_as(extension, spelling, source);
@@ -1149,7 +1099,7 @@ impl Rule {
     const fn route(self) -> Self {
         Self {
             tac: AnnotationRules::NOWHERE,
-            yon: AnnotationRules::YON,
+            yon: YON,
             instance: true,
             clashes: AnnotationRules::HTTP_METHODS,
             class_needs: &["RequestRoute"],
@@ -1162,7 +1112,7 @@ impl Rule {
         Self {
             arguments: Arguments::None,
             tac: AnnotationRules::NOWHERE,
-            yon: AnnotationRules::YON,
+            yon: YON,
             clashes: AnnotationRules::ACCESS,
             class_needs: AnnotationRules::GUARDED_CLASSES,
             advice: AnnotationRules::ACCESS_ADVICE,
@@ -1198,7 +1148,7 @@ impl Rule {
     const fn route_source(self) -> Self {
         Self {
             tac: AnnotationRules::NOWHERE,
-            yon: AnnotationRules::YON,
+            yon: YON,
             clashes: AnnotationRules::ROUTE_SOURCES,
             class_needs: &["RequestRoute", "IdentityProvider"],
             code: 2015,

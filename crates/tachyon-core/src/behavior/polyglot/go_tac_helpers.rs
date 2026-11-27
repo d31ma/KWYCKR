@@ -36,11 +36,11 @@ impl GoTacHelpers {
 
     fn client_path(path: &Path) -> bool {
         let extension = path.extension().and_then(|value| value.to_str());
-        let realm = crate::annotation_rules::Realm::of(path);
+        let realm = dyckr::realm::Realm::of(path);
         (extension, realm)
             == (
                 Some(Self::LANGUAGE),
-                Some(crate::annotation_rules::Realm::Tac),
+                Some(dyckr::realm::Realm::Tac),
             )
     }
 }

@@ -2,7 +2,7 @@ use super::{
     CppAttribute, CppClass, CppFailure, CppMember, CppMemberKind, CppParameter, CppStreamRequest,
 };
 use crate::Failure;
-use crate::annotation_rules::Realm;
+use dyckr::realm::Realm;
 use crate::behavior::RemoteOrigin;
 use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
