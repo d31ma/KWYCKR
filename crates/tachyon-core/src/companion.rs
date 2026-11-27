@@ -652,9 +652,9 @@ fn declaration(
         CompanionLanguage::Swift => {
             name_first(line, source_path, "var", "let", "func", "tac.swift")
         }
-        CompanionLanguage::Kotlin => KotlinMembers::public_declaration(strip_attribute(line))
+        CompanionLanguage::Kotlin => dyckr::kotlin_member_syntax::public_declaration(strip_attribute(line))
             .map_or(Ok(None), |line| {
-                let (asynchronous, line) = KotlinMembers::suspended(line);
+                let (asynchronous, line) = dyckr::kotlin_member_syntax::suspended(line);
                 let found = name_first(line, source_path, "var", "val", "fun", "tac.kt")?;
                 Ok(found.map(|member| Member {
                     asynchronous,
