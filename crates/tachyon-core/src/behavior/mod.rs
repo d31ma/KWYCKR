@@ -773,20 +773,8 @@ fn javascript_settings_field(
         is_static,
     })
 }
+use dyckr::module_id::module_id;
 
-fn module_id(path: &Path) -> String {
-    let portable = path.to_string_lossy().replace('\\', "/");
-    let normalized = portable
-        .split('/')
-        .filter(|part| !part.is_empty() && *part != ".")
-        .collect::<Vec<_>>()
-        .join("/");
-    let mut encoded = String::with_capacity(64);
-    for byte in Sha256::digest(normalized.as_bytes()) {
-        let _ = write!(encoded, "{byte:02x}");
-    }
-    encoded
-}
 
 fn mask_regular_expressions(code: &mut [u8]) {
     let mut at = 0;
@@ -3117,7 +3105,7 @@ mod tests {
         assert_eq!(first, repeated);
         assert_eq!(first, windows);
         assert!(!first.contains("client/products"));
-        let id = super::module_id(Path::new("client/products/tac.js"));
+        let id = dyckr::module_id::module_id(Path::new("client/products/tac.js"));
         assert_eq!(id.len(), 64);
         assert!(id.bytes().all(|byte| byte.is_ascii_hexdigit()));
         assert!(first.contains(&format!("\"tac\", \"{id}\"")));
@@ -3130,8 +3118,8 @@ mod tests {
         let second = lowered("client/second/tac.js", source, "tac");
         assert_ne!(first, second);
         assert_ne!(
-            super::module_id(Path::new("client/first/tac.js")),
-            super::module_id(Path::new("client/second/tac.js"))
+            dyckr::module_id::module_id(Path::new("client/first/tac.js")),
+            dyckr::module_id::module_id(Path::new("client/second/tac.js"))
         );
     }
 
