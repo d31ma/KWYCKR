@@ -984,7 +984,7 @@ impl ReturnType {
     ) -> String {
         match extension {
             "rb" => super::ruby::RubyMethod::read_types(documentation, parameters),
-            "php" => crate::route_types::PhpDoc::read_types(documentation, parameters, written),
+            "php" => dyckr::php_doc::PhpDoc::read_types(documentation, parameters, written),
             _ => written,
         }
     }

@@ -16,7 +16,6 @@ mod rust_tac_models;
 #[cfg(test)]
 mod rust_tac_models_tests;
 use rust_tac_models::RustTacModels;
-mod php_doc;
 mod web_event_models;
 mod web_event_sender;
 mod web_event_sources;
@@ -37,7 +36,7 @@ pub(crate) use client_model_names::ClientModelNames;
 pub(crate) use converters::{Converters, DartValues};
 pub(crate) use mapping_models::MappingModels;
 pub(crate) use model_files::RustField;
-pub(crate) use php_doc::PhpDoc;
+pub(crate) use dyckr::php_doc::PhpDoc;
 pub(crate) use dyckr::type_text::TypeText;
 pub(crate) use web_event_models::WebEventModels;
 pub(crate) use web_event_sender::WebEventSender;
