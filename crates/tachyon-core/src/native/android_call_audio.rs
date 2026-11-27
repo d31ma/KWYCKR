@@ -83,7 +83,7 @@ mod tests {
 
     use super::AndroidCallAudio;
     use crate::native::browser_api_permissions::BrowserApiPermissions;
-    use crate::native::media_member::MediaMember;
+    use dyckr::media_member::MediaMember;
 
     fn media(json: &str) -> MediaMember {
         serde_json::from_str(json).expect("media")

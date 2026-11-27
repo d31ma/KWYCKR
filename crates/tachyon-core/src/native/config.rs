@@ -1052,7 +1052,7 @@ mod tests {
         let configured = NativeApplication::discover(root.path()).expect("configured");
         assert_eq!(
             configured.window.theme_color,
-            Some(super::dyckr::native_theme_color::NativeThemeColor {
+            Some(dyckr::native_theme_color::NativeThemeColor {
                 red: 0x0f,
                 green: 0x6c,
                 blue: 0xbd,
@@ -1072,7 +1072,7 @@ mod tests {
         let configured = NativeApplication::discover(root.path()).expect("configured");
         assert_eq!(
             configured.window.background_color,
-            Some(super::dyckr::native_theme_color::NativeThemeColor {
+            Some(dyckr::native_theme_color::NativeThemeColor {
                 red: 0xff,
                 green: 0xaa,
                 blue: 0x00,

@@ -88,7 +88,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::{IosLaunchScreen, WindowConfiguration};
-    use crate::native::native_theme_color::NativeThemeColor;
+    use dyckr::native_theme_color::NativeThemeColor;
 
     fn colored() -> WindowConfiguration {
         WindowConfiguration {

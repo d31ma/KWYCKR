@@ -132,7 +132,7 @@ mod tests {
     use super::{AndroidWindowSettings, WindowConfiguration};
     use crate::native::native_display::NativeDisplay;
     use crate::native::native_orientation::NativeOrientation;
-    use crate::native::native_theme_color::NativeThemeColor;
+    use dyckr::native_theme_color::NativeThemeColor;
     use crate::native::native_title_bar::NativeTitleBar;
 
     fn color(red: u8, green: u8, blue: u8) -> NativeThemeColor {

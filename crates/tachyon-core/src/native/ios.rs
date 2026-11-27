@@ -930,7 +930,7 @@ mod tests {
             description: String::new(),
             tray: None,
             links: crate::native::native_links::NativeLinks::default(),
-            media: crate::native::media_member::MediaMember::default(),
+            media: dyckr::media_member::MediaMember::default(),
         }
     }
 
@@ -1186,7 +1186,7 @@ mod tests {
         let mut turned = application();
         turned.window.orientation = crate::native::native_orientation::NativeOrientation::Landscape;
         turned.window.background_color =
-            Some(crate::native::native_theme_color::NativeThemeColor {
+            Some(dyckr::native_theme_color::NativeThemeColor {
                 red: 1,
                 green: 2,
                 blue: 3,
