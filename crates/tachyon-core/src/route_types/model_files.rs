@@ -159,7 +159,7 @@ impl ModelParser {
         if extension == dyckr::fsharp_syntax::EXTENSION {
             Some(Self::models(
                 "cs",
-                crate::fsharp_source::FsharpShadow::of(source).text(),
+                dyckr::fsharp_shadow::FsharpShadow::of(source).text(),
             ))
         } else if extension == dyckr::lua_syntax::EXTENSION {
             Some(Self::models(
