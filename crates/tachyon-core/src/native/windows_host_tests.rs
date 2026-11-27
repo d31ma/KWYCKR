@@ -92,7 +92,7 @@ int main(void) {
             native_capabilities: Vec::new(),
             menus,
             rust: crate::native::native_rust_project::NativeRustProject::default(),
-            outgoing: crate::dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
             permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
             minimum_system: crate::native::minimum_system::MinimumSystem::default(),
             description: String::new(),
