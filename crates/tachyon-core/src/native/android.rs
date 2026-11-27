@@ -683,7 +683,7 @@ impl AndroidHostGenerator {
         .join("\n")
     }
 
-    fn menu_calls(menus: &super::native_menu_config::NativeMenuConfig, rust: bool) -> &'static str {
+    fn menu_calls(menus: &dyckr::native_menu_config::NativeMenuConfig, rust: bool) -> &'static str {
         let calls = [
             rust,
             super::mac_os_menu_action_source::MacOsMenuActionSource::has_actions(menus),

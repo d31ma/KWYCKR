@@ -20,7 +20,7 @@ pub(super) struct NativeApplication {
     pub(super) icons: Vec<(u32, String)>,
     pub(super) window: WindowConfiguration,
     pub(super) native_capabilities: Vec<String>,
-    pub(super) menus: super::native_menu_config::NativeMenuConfig,
+    pub(super) menus: dyckr::native_menu_config::NativeMenuConfig,
     pub(super) tray: Option<super::native_tray::NativeTray>,
     pub(super) rust: super::native_rust_project::NativeRustProject,
     pub(super) outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts,
@@ -623,7 +623,7 @@ struct ManifestApplication {
     #[serde(default)]
     window: Option<WindowConfiguration>,
     #[serde(default)]
-    menus: super::native_menu_config::NativeMenuConfig,
+    menus: dyckr::native_menu_config::NativeMenuConfig,
     #[serde(default)]
     tray: Option<super::native_tray::NativeTray>,
     #[serde(default)]
@@ -766,7 +766,7 @@ impl NativeApplication {
             icons: Vec::new(),
             window: WindowConfiguration::default(),
             native_capabilities: Vec::new(),
-            menus: super::native_menu_config::NativeMenuConfig::default(),
+            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
             tray: None,
             rust: super::native_rust_project::NativeRustProject::default(),
             outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),

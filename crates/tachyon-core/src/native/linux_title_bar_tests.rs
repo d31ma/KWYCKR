@@ -22,7 +22,7 @@ impl LinuxTitleBarTests {
 
     fn application() -> super::config::NativeApplication {
         let mut application = super::linux_host_tests::LinuxHostTests::application(
-            super::native_menu_config::NativeMenuConfig::default(),
+            dyckr::native_menu_config::NativeMenuConfig::default(),
         );
         application.window = Self::integrated_window();
         application

@@ -76,7 +76,7 @@ document.getElementById('action').addEventListener('click', () => { globalThis._
                 ..super::config::WindowConfiguration::default()
             },
             native_capabilities: Vec::new(),
-            menus: super::native_menu_config::NativeMenuConfig::default(),
+            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
             rust: crate::native::native_rust_project::NativeRustProject::default(),
             outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
             permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),

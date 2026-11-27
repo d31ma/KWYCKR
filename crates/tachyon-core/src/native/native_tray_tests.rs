@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::config::NativeApplication;
-use super::native_menu_config::NativeMenuConfig;
+use dyckr::native_menu_config::NativeMenuConfig;
 use super::native_tray::NativeTray;
 use crate::AppTarget;
 use serde_json::{Value, json};

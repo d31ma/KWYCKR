@@ -249,7 +249,7 @@ impl ApplicationLifetimeRefusals {
         root
     }
 
-    fn menus() -> super::native_menu_config::NativeMenuConfig {
+    fn menus() -> dyckr::native_menu_config::NativeMenuConfig {
         serde_json::from_value(serde_json::json!({
             "file": [{"id":"collect","label":"Collect","action":{"service":"CollectorService","method":"read"}}]
         }))
@@ -603,7 +603,7 @@ fn native_application_lifetime_host_startup_and_shutdown_are_not_page_operations
         icons: Vec::new(),
         window: super::config::WindowConfiguration::default(),
         native_capabilities: Vec::new(),
-        menus: super::native_menu_config::NativeMenuConfig::default(),
+        menus: dyckr::native_menu_config::NativeMenuConfig::default(),
         rust: crate::native::native_rust_project::NativeRustProject::default(),
         outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
         permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),

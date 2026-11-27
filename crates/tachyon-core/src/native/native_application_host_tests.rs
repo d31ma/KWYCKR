@@ -25,7 +25,7 @@ impl ApplicationHostTests {
             window: super::config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
             outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            menus: super::native_menu_config::NativeMenuConfig::default(),
+            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
             rust: crate::native::native_rust_project::NativeRustProject::default(),
             permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
             minimum_system: dyckr::minimum_system::MinimumSystem::default(),

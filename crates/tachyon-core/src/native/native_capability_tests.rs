@@ -183,7 +183,7 @@ fn a_typescript_test_setup_can_replace_the_file_picker_provider() {
 #[test]
 fn the_macos_host_answers_webassembly_pickers_through_the_page_route() {
     let mut application = super::linux_host_tests::LinuxHostTests::application(
-        super::native_menu_config::NativeMenuConfig::default(),
+        dyckr::native_menu_config::NativeMenuConfig::default(),
     );
     application.native_capabilities = vec![String::from("filePicker")];
     let host = super::macos::swift_source(

@@ -20,7 +20,7 @@ impl WindowsFilePickerTests {
             icons: Vec::new(),
             window: super::config::WindowConfiguration::default(),
             native_capabilities: grants.iter().copied().map(String::from).collect(),
-            menus: super::native_menu_config::NativeMenuConfig::default(),
+            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
             rust: super::native_rust_project::NativeRustProject::default(),
             outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
             permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),

@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::native_menu_config::NativeMenuConfig;
+use dyckr::native_menu_config::NativeMenuConfig;
 
 struct NativeExternalLinkTests;
 

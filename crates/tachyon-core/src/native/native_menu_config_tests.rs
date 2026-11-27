@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::config::NativeApplication;
-use super::native_menu_config::NativeMenuConfig;
+use dyckr::native_menu_config::NativeMenuConfig;
 use serde_json::{Value, json};
 use tachyon_contracts::NativeTarget;
 

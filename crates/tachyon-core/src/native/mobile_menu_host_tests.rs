@@ -64,7 +64,7 @@ fn ios_route_items_go_into_the_main_menu_and_into_iphone_shortcuts() {
 #[test]
 fn ios_hosts_without_menus_install_no_items() {
     let mut application = MobileMenuHostTests::application();
-    application.menus = super::native_menu_config::NativeMenuConfig::default();
+    application.menus = dyckr::native_menu_config::NativeMenuConfig::default();
     let source = super::ios::swift_source(
         &application,
         "tacNativeInvoke(payload)",

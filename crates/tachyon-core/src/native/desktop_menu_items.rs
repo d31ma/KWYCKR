@@ -1,4 +1,4 @@
-use super::native_menu_config::NativeMenuConfig;
+use dyckr::native_menu_config::NativeMenuConfig;
 use dyckr::native_menu_entry::NativeMenuEntry;
 use dyckr::native_menu_shortcut::NativeMenuShortcut;
 

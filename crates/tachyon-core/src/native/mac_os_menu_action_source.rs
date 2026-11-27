@@ -1,4 +1,4 @@
-use super::native_menu_config::NativeMenuConfig;
+use dyckr::native_menu_config::NativeMenuConfig;
 use super::rust_page_graph::RustPageGraph;
 use crate::Failure;
 use std::fmt::Write as _;

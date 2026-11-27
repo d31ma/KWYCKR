@@ -239,7 +239,7 @@ exit(failures == 0 ? 0 : 1)
 
     fn linked_application() -> super::config::NativeApplication {
         let mut application = super::linux_host_tests::LinuxHostTests::application(
-            super::native_menu_config::NativeMenuConfig::default(),
+            dyckr::native_menu_config::NativeMenuConfig::default(),
         );
         application.links = Self::links();
         application
@@ -388,7 +388,7 @@ fn desktop_hosts_register_the_schemes_and_forward_links_to_the_running_app() {
 #[test]
 fn hosts_without_links_claim_no_scheme() {
     let application = super::linux_host_tests::LinuxHostTests::application(
-        super::native_menu_config::NativeMenuConfig::default(),
+        dyckr::native_menu_config::NativeMenuConfig::default(),
     );
     let index = super::linux_host_tests::LinuxHostTests::index();
     let linux = super::linux::c_source(&application, &index);
