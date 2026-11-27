@@ -41,27 +41,12 @@ impl ModelSchema {
             code: dyckr::visible_code::visible_code(source, &mask.code),
         };
         crate::annotation_layout::SchemaMarkers::contains(path, source)?
-            .then(|| Self::script_marked(&input))
+            .then(|| dyckr::model_schema::ModelSchema::script_marked(&input, &|i| super::super::markers(i), &|p, s, e| super::super::lower(p, s, e)))
             .transpose()?
             .map_or(Ok(None), Ok)
     }
 
-    fn script_marked(input: &Input<'_>) -> Result<Option<String>, Failure> {
-        let markers = super::super::markers(input)?;
-        let schema = markers
-            .iter()
-            .any(|marker| Self::NAMES.contains(&marker.name.as_str()));
-        schema
-            .then(|| Self::script_projection(input, &markers))
-            .transpose()
-    }
 
-    fn script_projection(input: &Input<'_>, markers: &[dyckr::behavior_marker::Marker]) -> Result<String, Failure> {
-        dyckr::model_schema::require_schema(input, markers)?;
-        let environment = ["yon", "tac"][usize::from(input.path.starts_with("client"))];
-        super::super::lower(input.path, input.source, environment)?;
-        Ok(dyckr::polyglot::erase(input.source, markers))
-    }
 
     fn polyglot_plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         let language = path
