@@ -86,7 +86,7 @@ impl GoMarkerName {
         }
         crate::behavior::RenamedAnnotation::message(plain).is_some()
             || crate::behavior::RoutingRename::message(plain).is_some()
-            || crate::yon::parser::is_yon_annotation(plain)
+            || dyckr::yon_marker::yon_marker_name(plain)
     }
 
     pub(crate) fn suggestion(name: &str) -> Option<&'static str> {
