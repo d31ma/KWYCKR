@@ -1,5 +1,5 @@
 use super::config::WindowConfiguration;
-use super::native_title_bar_button_inset::NativeTitleBarButtonInset;
+use dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset;
 
 pub(super) struct LinuxTitleBar;
 

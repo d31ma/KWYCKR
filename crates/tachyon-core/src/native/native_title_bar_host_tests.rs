@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use super::native_title_bar_button_inset::NativeTitleBarButtonInset;
+use dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset;
 use std::path::{Path, PathBuf};
 
 struct TitleBarHostTests;
@@ -71,7 +71,7 @@ document.getElementById('action').addEventListener('click', () => { globalThis._
             window: super::config::WindowConfiguration {
                 width: 900,
                 height: 560,
-                title_bar: super::native_title_bar::NativeTitleBar::Integrated,
+                title_bar: dyckr::native_title_bar::NativeTitleBar::Integrated,
                 title_bar_button_inset: variant.button_inset,
                 ..super::config::WindowConfiguration::default()
             },

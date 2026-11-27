@@ -189,7 +189,6 @@ mod native_deep_link;
 mod native_deep_link_tests;
 #[cfg(test)]
 mod native_development_preview_tests;
-mod native_display;
 mod native_external_link;
 #[cfg(test)]
 mod native_external_link_tests;
@@ -216,7 +215,6 @@ mod native_menu_entry;
 #[cfg(test)]
 mod native_menu_host_tests;
 mod native_menu_shortcut;
-mod native_orientation;
 #[cfg(test)]
 mod native_packaged_utility_tests;
 #[cfg(test)]
@@ -248,8 +246,6 @@ mod native_swift_page_lifetime_tests;
 mod native_swift_yon_http_tests;
 #[cfg(test)]
 mod native_system_back_tests;
-mod native_title_bar;
-mod native_title_bar_button_inset;
 #[cfg(all(test, target_os = "macos"))]
 mod native_title_bar_host_tests;
 mod native_tray;

@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::config::WindowConfiguration;
-use super::native_display::NativeDisplay;
+use dyckr::native_display::NativeDisplay;
 use dyckr::native_theme_color::NativeThemeColor;
 
 pub(super) struct LinuxWindowAppearanceTests;

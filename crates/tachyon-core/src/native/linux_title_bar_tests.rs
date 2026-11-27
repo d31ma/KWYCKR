@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use super::config::WindowConfiguration;
-use super::native_title_bar::NativeTitleBar;
-use super::native_title_bar_button_inset::NativeTitleBarButtonInset;
+use dyckr::native_title_bar::NativeTitleBar;
+use dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset;
 
 struct LinuxTitleBarTests;
 

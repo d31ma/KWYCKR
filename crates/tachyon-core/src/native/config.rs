@@ -44,18 +44,18 @@ pub(super) struct WindowConfiguration {
     #[serde(default)]
     pub(super) controls: Vec<String>,
     #[serde(default)]
-    pub(super) title_bar: super::native_title_bar::NativeTitleBar,
+    pub(super) title_bar: dyckr::native_title_bar::NativeTitleBar,
     #[serde(default)]
     pub(super) title_bar_button_inset:
-        Option<super::native_title_bar_button_inset::NativeTitleBarButtonInset>,
+        Option<dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset>,
     #[serde(skip)]
     pub(super) theme_color: Option<dyckr::native_theme_color::NativeThemeColor>,
     #[serde(skip)]
-    pub(super) display: super::native_display::NativeDisplay,
+    pub(super) display: dyckr::native_display::NativeDisplay,
     #[serde(skip)]
     pub(super) background_color: Option<dyckr::native_theme_color::NativeThemeColor>,
     #[serde(skip)]
-    pub(super) orientation: super::native_orientation::NativeOrientation,
+    pub(super) orientation: dyckr::native_orientation::NativeOrientation,
 }
 
 const fn default_width() -> u32 {
@@ -74,12 +74,12 @@ impl Default for WindowConfiguration {
             min_width: None,
             min_height: None,
             controls: Vec::new(),
-            title_bar: super::native_title_bar::NativeTitleBar::default(),
+            title_bar: dyckr::native_title_bar::NativeTitleBar::default(),
             title_bar_button_inset: None,
             theme_color: None,
-            display: super::native_display::NativeDisplay::default(),
+            display: dyckr::native_display::NativeDisplay::default(),
             background_color: None,
-            orientation: super::native_orientation::NativeOrientation::default(),
+            orientation: dyckr::native_orientation::NativeOrientation::default(),
         }
     }
 }
@@ -156,7 +156,7 @@ impl WindowConfiguration {
             .map_or(Ok(()), |_| {
                 Err(config_failure(&format!(
                     "Manifest tac.application.window.titleBarButtonInset leading and top must be 0 to {} points.",
-                    super::native_title_bar_button_inset::NativeTitleBarButtonInset::MAX_POINTS
+                    dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset::MAX_POINTS
                 )))
             })
     }
@@ -404,11 +404,11 @@ pub(crate) struct WebAppManifest {
     #[serde(default)]
     theme_color: Option<serde_json::Value>,
     #[serde(default)]
-    display: Option<super::native_display::NativeDisplay>,
+    display: Option<dyckr::native_display::NativeDisplay>,
     #[serde(default)]
     background_color: Option<serde_json::Value>,
     #[serde(default)]
-    orientation: Option<super::native_orientation::NativeOrientation>,
+    orientation: Option<dyckr::native_orientation::NativeOrientation>,
     #[serde(default)]
     tac: Option<TacMember>,
     #[serde(default)]
@@ -1011,7 +1011,7 @@ mod tests {
         assert!(configured.window.grants("close"));
         assert_eq!(
             configured.window.title_bar,
-            super::super::native_title_bar::NativeTitleBar::Standard
+            super::dyckr::native_title_bar::NativeTitleBar::Standard
         );
     }
 
@@ -1030,7 +1030,7 @@ mod tests {
         assert_eq!(
             configured.window.title_bar_button_inset,
             Some(
-                super::super::native_title_bar_button_inset::NativeTitleBarButtonInset {
+                super::dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset {
                     leading: 20,
                     top: 35,
                 }
@@ -1080,7 +1080,7 @@ mod tests {
         );
         assert_eq!(
             configured.window.orientation,
-            super::super::native_orientation::NativeOrientation::Landscape
+            super::dyckr::native_orientation::NativeOrientation::Landscape
         );
     }
 
