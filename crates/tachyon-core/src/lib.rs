@@ -51,7 +51,6 @@ mod tac_web;
 mod template;
 mod tool_restart;
 pub mod tool_setup;
-mod topic_table;
 mod topic_checks;
 mod wasm_release_note;
 mod wasm_release_step;

@@ -58,7 +58,7 @@ pub struct Project {
     capability: Arc<Dir>,
     middleware: Option<HandlerSource>,
     identity: Option<HandlerSource>,
-    topics: crate::topic_table::TopicTable,
+    topics: dyckr::topic_table::TopicTable,
     workers: Vec<ScheduledWorker>,
     mount: crate::routing::MountPath,
 }
@@ -100,7 +100,7 @@ impl Project {
         self.identity.as_ref()
     }
 
-    pub(crate) fn topics(&self) -> &crate::topic_table::TopicTable {
+    pub(crate) fn topics(&self) -> &dyckr::topic_table::TopicTable {
         &self.topics
     }
 

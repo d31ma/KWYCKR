@@ -30,7 +30,7 @@ impl Discovered {
         self.add_topics(context, &captured.server);
     }
 
-    pub(super) fn topic_table(&self) -> crate::topic_table::TopicTable {
+    pub(super) fn topic_table(&self) -> dyckr::topic_table::TopicTable {
         self.access.topic_table()
     }
 

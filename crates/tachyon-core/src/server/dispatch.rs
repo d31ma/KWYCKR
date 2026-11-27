@@ -39,7 +39,7 @@ pub(in crate::server) struct Dispatch {
     pub(in crate::server) middleware: Option<Arc<HandlerSource>>,
     pub(in crate::server) identity: Option<Arc<HandlerSource>>,
     pub(in crate::server) topic_hub: TopicHub,
-    pub(in crate::server) topics: Arc<crate::topic_table::TopicTable>,
+    pub(in crate::server) topics: Arc<dyckr::topic_table::TopicTable>,
     pub(in crate::server) sockets: SocketHub,
     pub(in crate::server) cancellation: CancellationToken,
     pub(in crate::server) stopping: CancellationToken,
