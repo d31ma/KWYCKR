@@ -1451,7 +1451,7 @@ mod tests {
             native_capabilities: Vec::new(),
             menus: crate::native::native_menu_config::NativeMenuConfig::default(),
             rust: crate::native::native_rust_project::NativeRustProject::default(),
-            outgoing: crate::native::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            outgoing: crate::dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
             permissions: crate::native::browser_api_permissions::BrowserApiPermissions::default(),
             minimum_system: crate::native::minimum_system::MinimumSystem::default(),
             description: String::new(),
@@ -1482,7 +1482,7 @@ mod tests {
     #[test]
     fn android_lets_the_network_serve_only_the_declared_hosts() {
         let mut declared = application();
-        declared.outgoing = crate::native::native_outgoing_hosts::NativeOutgoingHosts::listed(&[
+        declared.outgoing = crate::dyckr::native_outgoing_hosts::NativeOutgoingHosts::listed(&[
             "api.example.com",
             "*.cdn.example.com",
         ]);
@@ -1521,17 +1521,17 @@ mod tests {
         let mut declared = application();
         assert!(!android_manifest(&declared, false).contains("android.permission.INTERNET"));
         declared.outgoing =
-            crate::native::native_outgoing_hosts::NativeOutgoingHosts::listed(&["api.example.com"]);
+            crate::dyckr::native_outgoing_hosts::NativeOutgoingHosts::listed(&["api.example.com"]);
         assert!(android_manifest(&declared, false).contains(
             "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n  <uses-permission android:name=\"android.permission.INTERNET\"/>\n  <application"
         ));
         let mut yon = application();
-        yon.outgoing = crate::native::native_outgoing_hosts::NativeOutgoingHosts::default()
+        yon.outgoing = crate::dyckr::native_outgoing_hosts::NativeOutgoingHosts::default()
             .with_yon_origin(Some(String::from("https://yon.example.com")));
         assert!(android_manifest(&yon, false).contains("android.permission.INTERNET"));
         assert!(!android_manifest(&yon, false).contains("networkSecurityConfig"));
         let mut local = application();
-        local.outgoing = crate::native::native_outgoing_hosts::NativeOutgoingHosts::default()
+        local.outgoing = crate::dyckr::native_outgoing_hosts::NativeOutgoingHosts::default()
             .with_yon_origin(Some(String::from("http://localhost:8080")));
         assert!(android_manifest(&local, false).contains(
             "android:usesCleartextTraffic=\"false\"\n      android:networkSecurityConfig=\"@xml/tachyon_network_security\""
@@ -1541,7 +1541,7 @@ mod tests {
     #[test]
     fn the_host_passes_only_the_declared_yon_origin_to_the_network() {
         let mut local = application();
-        local.outgoing = crate::native::native_outgoing_hosts::NativeOutgoingHosts::default()
+        local.outgoing = crate::dyckr::native_outgoing_hosts::NativeOutgoingHosts::default()
             .with_yon_origin(Some(String::from("http://localhost:8080")));
         let source = java_source(&local, "dev.tachyon.native_catalog", false, &index());
         assert!(
