@@ -11,14 +11,14 @@ impl ModelSchema {
     pub(crate) fn plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         crate::lua_source::LuaView::of(path, source).map_or_else(
             || Self::other_plain(path, source),
-            |view| dyckr::model_schema::ModelSchema::lua_plain(&view, source, &|p, s| Self::native_plain(p, s)),
+            |view| dyckr::model_schema::ModelSchema::lua_plain(&view, source, &|p, s| dyckr::model_schema::ModelSchema::native_plain(p, s, Self::script_plain, Self::polyglot_plain)),
         )
     }
 
     fn other_plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         crate::fsharp_source::FsharpView::of(path, source).map_or_else(
-            || Self::native_plain(path, source),
-            |view| dyckr::model_schema::ModelSchema::fsharp_plain(&view, source, &|p, s| Self::native_plain(p, s)),
+            || dyckr::model_schema::ModelSchema::native_plain(path, source, Self::script_plain, Self::polyglot_plain),
+            |view| dyckr::model_schema::ModelSchema::fsharp_plain(&view, source, &|p, s| dyckr::model_schema::ModelSchema::native_plain(p, s, Self::script_plain, Self::polyglot_plain)),
         )
     }
 
@@ -27,22 +27,7 @@ impl ModelSchema {
 
 
 
-    fn native_plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
-        let extension = path
-            .extension()
-            .and_then(|value| value.to_str())
-            .unwrap_or("");
-        let project = Self::native_projector(extension);
-        project(path, source)
-    }
 
-    fn native_projector(extension: &str) -> fn(&Path, &str) -> Result<Option<String>, Failure> {
-        match extension {
-            "java" => dyckr::model_schema::java_plain,
-            "js" | "ts" => Self::script_plain,
-            _ => Self::polyglot_plain,
-        }
-    }
 
     fn script_plain(path: &Path, source: &str) -> Result<Option<String>, Failure> {
         let extension = path
