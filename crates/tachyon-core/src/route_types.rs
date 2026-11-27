@@ -57,7 +57,7 @@ impl ModelTable {
 
     pub(crate) fn read_realm(root: &Path, realm: &str, extension: &str) -> Result<Self, String> {
         let mut files = Vec::new();
-        for language in crate::fsharp_source::FsharpSource::model_languages(extension) {
+        for language in dyckr::dotnet_model_languages::dotnet_model_languages(extension) {
             files.extend(model_files::ModelFolder::read_realm(root, realm, language)?);
         }
         Ok(Self::from_files(&files))

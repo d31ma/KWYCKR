@@ -93,7 +93,6 @@ impl FsharpSource {
     const WEB_PART: &'static str = "\n//__TAC_FSHARP__\n";
     const RUNTIME_PART: &'static str = "\n//__FSHARP_BEHAVIOR_RUNTIME__\n";
     const MODELS_NAMESPACE: &'static str = "namespace rec Models\n";
-    const DOTNET_MODELS: [&'static str; 2] = ["cs", Self::EXTENSION];
 
     pub(crate) fn is_fsharp(source: &Path) -> bool {
         source
@@ -101,12 +100,6 @@ impl FsharpSource {
             .is_some_and(|extension| extension.eq_ignore_ascii_case(Self::EXTENSION))
     }
 
-    pub(crate) fn model_languages(extension: &str) -> Vec<&str> {
-        if extension == Self::DOTNET_MODELS[0] {
-            return Self::DOTNET_MODELS.to_vec();
-        }
-        vec![extension]
-    }
 
     pub(crate) fn syntax(extension: &str) -> &str {
         Self::SYNTAX
