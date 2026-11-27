@@ -1,7 +1,7 @@
 use super::{CppAttribute, CppClass, CppMember, CppMemberKind};
 use crate::Failure;
 use crate::behavior::{WrittenMarker, WrittenPolicies};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 use std::path::Path;

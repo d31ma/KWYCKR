@@ -1,4 +1,4 @@
-use crate::ascii_name::AsciiName;
+use dyckr::ascii_name::AsciiName;
 use std::ops::Range;
 
 pub(crate) struct PythonAnnotated {

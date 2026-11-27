@@ -13,7 +13,7 @@ use crate::Failure;
 use crate::events::EventModule;
 use crate::failure::diagnostic;
 use crate::ruby_source::RubyMembers;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use browser_api_fields::BrowserApiFields;
 pub(crate) use ruby_held_streams::RubyHeldStreams;
 use ruby_model_readers::RubyModelReaders;

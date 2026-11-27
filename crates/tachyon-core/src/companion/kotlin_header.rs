@@ -3,7 +3,7 @@ use super::{
 };
 use crate::Failure;
 use crate::failure::{diagnostic, source_span};
-use crate::unicode_name::UnicodeName;
+use dyckr::unicode_name::UnicodeName;
 use std::path::Path;
 
 pub(crate) struct KotlinHeader;

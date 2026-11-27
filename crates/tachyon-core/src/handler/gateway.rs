@@ -3,7 +3,7 @@ use super::process::{Drained, HandlerCancellation, HandlerSupervisor, ProcessRea
 use super::source::GatewaySnapshot;
 use crate::Failure;
 use crate::behavior::{GatewayDeclaration, GatewayLimits, GatewayTarget, gateway_target_failure};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use command_group::{AsyncCommandGroup, AsyncGroupChild};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};

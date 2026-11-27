@@ -9,7 +9,7 @@ use crate::Failure;
 use crate::annotation_modules::Module;
 use crate::model_sources::ModelSources;
 use crate::route_types::{ModelTable, WebEventModels, WebEventSources};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 use std::fmt::Write as _;

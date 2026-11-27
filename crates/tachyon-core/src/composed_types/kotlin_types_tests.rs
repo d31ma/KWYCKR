@@ -306,7 +306,7 @@ fn kotlin_composed_facades_typecheck_real_consumer_contracts() {
         "consumer.ts",
     ]);
     let output =
-        crate::external_command::run_sync(&mut command, std::time::Duration::from_secs(30), 65_536)
+        dyckr::external_command::run_sync(&mut command, std::time::Duration::from_secs(30), 65_536)
             .expect("bounded tsc");
     assert!(
         output.status.success(),

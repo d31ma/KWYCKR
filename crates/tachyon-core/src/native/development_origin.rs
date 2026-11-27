@@ -1,6 +1,6 @@
 use super::config::{WebAppManifest, config_failure};
 use crate::Failure;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::fs;
 use std::path::Path;

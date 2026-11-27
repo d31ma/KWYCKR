@@ -203,7 +203,7 @@ impl OrdinaryBrowserFixture {
         deadline: Duration,
         output_limit: usize,
     ) {
-        let output = crate::external_command::run(command, deadline, output_limit)
+        let output = dyckr::external_command::run(command, deadline, output_limit)
             .await
             .unwrap_or_else(|error| panic!("supervised ordinary browser fixture: {error}"));
         assert!(

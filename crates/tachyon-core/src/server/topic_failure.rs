@@ -1,4 +1,4 @@
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 
 #[derive(Clone, Copy)]
 pub(in crate::server) enum TopicFailure {

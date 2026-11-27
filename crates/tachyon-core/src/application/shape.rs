@@ -1,5 +1,5 @@
 use super::{Failure, bounded_value, invalid};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 
 pub(super) fn validate(document: &Value) -> Result<(), Failure> {

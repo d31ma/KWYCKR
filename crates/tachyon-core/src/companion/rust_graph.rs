@@ -4,7 +4,7 @@ use super::{
     rust_struct_fields, unnamed_service,
 };
 use crate::Failure;
-use crate::unicode_name::UnicodeName;
+use dyckr::unicode_name::UnicodeName;
 
 pub(crate) struct RustGraph;
 

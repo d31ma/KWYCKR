@@ -1,6 +1,6 @@
 use crate::Failure;
 use crate::handler::{HandlerSource, YonLanguage};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::path::Path;
 use tachyon_contracts::HandlerRequest;

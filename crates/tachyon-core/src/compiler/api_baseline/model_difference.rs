@@ -1,5 +1,5 @@
 use super::JsonFields;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 
 pub(super) struct ModelDifference;

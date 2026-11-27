@@ -1,6 +1,6 @@
 use crate::Failure;
 use crate::failure::{diagnostic, source_span};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};

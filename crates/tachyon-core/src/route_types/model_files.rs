@@ -1,5 +1,5 @@
 use super::{Model, ModelField, Record, Shape, TypeText};
-use crate::ascii_name::AsciiName;
+use dyckr::ascii_name::AsciiName;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 

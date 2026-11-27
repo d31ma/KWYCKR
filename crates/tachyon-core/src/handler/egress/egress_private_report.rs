@@ -1,4 +1,4 @@
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use std::collections::HashSet;
 use std::net::SocketAddr;
 use std::sync::Mutex;

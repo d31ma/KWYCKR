@@ -2,7 +2,7 @@ use crate::Failure;
 use crate::check_rejection::CheckProblem;
 use crate::handler::frame::{FrameLimits, HandlerFrame};
 use crate::handler::topic_bus::TopicOutbox;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use futures_util::future::OptionFuture;
 use serde_json::Value;
 use std::sync::Arc;

@@ -3,7 +3,7 @@ use crate::failure::diagnostic;
 use crate::safety::{
     AppOrigins, DeclaredHosts, EnvironmentAllowlist, PrivateHosts, ServerHost, TrustedProxies,
 };
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use cap_fs_ext::{FollowSymlinks, OpenOptionsFollowExt, OpenOptionsSyncExt};
 use cap_std::fs::{Dir, File, Metadata, OpenOptions};
 use serde_json::{Map, Value};

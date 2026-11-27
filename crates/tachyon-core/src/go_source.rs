@@ -2,7 +2,7 @@ mod go_function_results;
 pub(crate) use go_function_results::GoFunctionResults;
 
 use crate::Failure;
-use crate::ascii_name::AsciiName;
+use dyckr::ascii_name::AsciiName;
 use std::ops::Range;
 use std::path::Path;
 
@@ -681,9 +681,9 @@ mod tests {
 
         fn run(
             command: &mut std::process::Command,
-        ) -> Result<crate::external_command::ToolOutput, crate::external_command::ToolError>
+        ) -> Result<dyckr::external_command::ToolOutput, dyckr::external_command::ToolError>
         {
-            crate::external_command::run_sync(command, std::time::Duration::from_mins(3), 64 * 1024)
+            dyckr::external_command::run_sync(command, std::time::Duration::from_mins(3), 64 * 1024)
         }
     }
 

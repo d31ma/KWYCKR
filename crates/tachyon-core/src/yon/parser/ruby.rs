@@ -1,6 +1,6 @@
 use super::{Input, ManagedType, Signature, identifier, matching};
 use crate::Failure;
-use crate::ascii_name::AsciiName;
+use dyckr::ascii_name::AsciiName;
 use crate::ruby_source::Yard;
 use crate::yon::plan::{Injection, ParameterSource, RouteParameter};
 use std::ops::Range;

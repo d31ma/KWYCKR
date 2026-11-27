@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::ascii_name::AsciiName;
+use dyckr::ascii_name::AsciiName;
 use std::collections::BTreeSet;
 use std::path::Path;
 

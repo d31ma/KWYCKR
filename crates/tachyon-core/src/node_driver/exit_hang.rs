@@ -1,4 +1,4 @@
-use crate::external_command::{ToolError, ToolOutput};
+use dyckr::external_command::{ToolError, ToolOutput};
 use std::process::{Command, Stdio};
 
 pub(super) struct ExitHang;
@@ -62,7 +62,7 @@ impl ExitHang {
 #[cfg(test)]
 mod tests {
     use super::ExitHang;
-    use crate::external_command::{PartialOutput, ToolError, ToolOutput};
+    use dyckr::external_command::{PartialOutput, ToolError, ToolOutput};
     use std::process::ExitStatus;
 
     fn timed_out(stdout: &str) -> ToolError {

@@ -1,7 +1,7 @@
 mod exit_hang;
 mod node_failure;
 
-use crate::external_command::{ToolError, ToolOutput};
+use dyckr::external_command::{ToolError, ToolOutput};
 use exit_hang::ExitHang;
 use node_failure::NodeFailure;
 use std::process::{Output, Stdio};
@@ -48,16 +48,16 @@ impl NodeDriver {
         command.stdin(Stdio::null());
         let description = NodeFailure::describe(command);
         let mut retry = ExitHang::copy(command);
-        let first = crate::external_command::run_sync(command, deadline, Self::OUTPUT_BYTES);
+        let first = dyckr::external_command::run_sync(command, deadline, Self::OUTPUT_BYTES);
         let result = match first {
             Err(error) if ExitHang::seen(&error) => {
                 ExitHang::announce(&description);
-                crate::external_command::run_sync(&mut retry, deadline, Self::OUTPUT_BYTES)
+                dyckr::external_command::run_sync(&mut retry, deadline, Self::OUTPUT_BYTES)
                     .map_err(|error| (error, true))
             }
             Ok(output) if ExitHang::crashed(&output) => {
                 ExitHang::announce_crash(&description);
-                crate::external_command::run_sync(&mut retry, deadline, Self::OUTPUT_BYTES)
+                dyckr::external_command::run_sync(&mut retry, deadline, Self::OUTPUT_BYTES)
                     .map_err(|error| (error, true))
             }
             other => other.map_err(|error| (error, false)),
@@ -76,17 +76,17 @@ impl NodeDriver {
         command.stdin(Stdio::null());
         let description = NodeFailure::describe(command.as_std());
         let mut retry = tokio::process::Command::from(ExitHang::copy(command.as_std()));
-        let first = crate::external_command::run(command, deadline, Self::OUTPUT_BYTES).await;
+        let first = dyckr::external_command::run(command, deadline, Self::OUTPUT_BYTES).await;
         let result = match first {
             Err(error) if ExitHang::seen(&error) => {
                 ExitHang::announce(&description);
-                crate::external_command::run(&mut retry, deadline, Self::OUTPUT_BYTES)
+                dyckr::external_command::run(&mut retry, deadline, Self::OUTPUT_BYTES)
                     .await
                     .map_err(|error| (error, true))
             }
             Ok(output) if ExitHang::crashed(&output) => {
                 ExitHang::announce_crash(&description);
-                crate::external_command::run(&mut retry, deadline, Self::OUTPUT_BYTES)
+                dyckr::external_command::run(&mut retry, deadline, Self::OUTPUT_BYTES)
                     .await
                     .map_err(|error| (error, true))
             }

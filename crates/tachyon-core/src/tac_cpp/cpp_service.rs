@@ -5,7 +5,7 @@ use super::{
 };
 use crate::Failure;
 use crate::annotation_rules::Realm;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;

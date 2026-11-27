@@ -1,7 +1,7 @@
 use super::{CommandWrapper, EgressEnforcement};
 use crate::Failure;
 use crate::failure::diagnostic;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use tokio::process::Command;
 
 #[derive(Clone, Debug, Default)]

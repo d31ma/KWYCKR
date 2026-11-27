@@ -3,7 +3,7 @@ use super::{
     CppMemberKind, CppModel, CppParameter, CppTypeText,
 };
 use crate::Failure;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
 use std::path::Path;

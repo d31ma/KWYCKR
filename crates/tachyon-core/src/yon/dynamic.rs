@@ -1,5 +1,5 @@
 use super::plan::{Plan, Provider, Route, Scope, SocketMethod, SocketMethods};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use std::fmt::Write;
 
 pub(crate) fn lower(extension: &str, stripped: &str, plan: &Plan) -> Result<String, String> {

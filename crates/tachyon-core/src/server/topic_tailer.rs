@@ -1,5 +1,5 @@
 use super::{TopicFailure, TopicFiles, TopicHub, TopicState};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use futures_util::future::OptionFuture;
 use std::sync::Arc;
 use std::time::Duration;

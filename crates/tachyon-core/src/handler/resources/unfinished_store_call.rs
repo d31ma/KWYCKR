@@ -4,7 +4,7 @@ use std::time::Instant;
 use serde_json::Value;
 
 use super::store_call_line::StoreCallLine;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use crate::storage::{ManagedStorage, StoreCall, StoreOperation};
 
 pub(in crate::handler) struct UnfinishedStoreCall {

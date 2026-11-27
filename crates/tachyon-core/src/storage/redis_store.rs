@@ -9,7 +9,7 @@ use tokio::sync::Mutex;
 
 use super::{ManagedStorage, failure, object_keys, text};
 use crate::Failure;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use redis_channel::RedisChannel;
 use redis_reply::RedisReply;
 use redis_target::RedisTarget;

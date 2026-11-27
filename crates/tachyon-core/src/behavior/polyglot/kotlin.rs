@@ -1,7 +1,7 @@
 use super::super::mapper::Plan;
 use super::super::testing::Unit;
 use super::{Edit, Method, Module, Type, block, concrete_edit, declared_fields, render};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use kotlin_async_client::KotlinAsyncClient;
 use serde_json::Value;
 use std::fmt::Write as _;

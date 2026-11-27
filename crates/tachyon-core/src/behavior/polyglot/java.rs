@@ -2,7 +2,7 @@ use super::super::mapper::Plan;
 use super::super::testing::Unit;
 use super::java_test_construction::JavaTestConstruction;
 use super::{Edit, Method, Module, Type, block, concrete_edit, declared_fields, render};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 pub(crate) use java_page_runtime::JavaPageRuntime;
 pub(crate) use java_runtime_sections::JavaRuntimeSections;
 use java_typed_client::JavaTypedClient;

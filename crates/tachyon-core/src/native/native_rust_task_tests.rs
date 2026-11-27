@@ -400,7 +400,7 @@ fn main() {
             .arg("-o")
             .arg(&executable);
         let compiled =
-            crate::external_command::run(&mut command, std::time::Duration::from_mins(3), 65536)
+            dyckr::external_command::run(&mut command, std::time::Duration::from_mins(3), 65536)
                 .await
                 .expect("Rust compile");
         assert!(
@@ -412,7 +412,7 @@ fn main() {
         executable
     }
 
-    async fn under_wine(executable: &Path, prefix: &Path) -> crate::external_command::ToolOutput {
+    async fn under_wine(executable: &Path, prefix: &Path) -> dyckr::external_command::ToolOutput {
         let mut command = tokio::process::Command::new(WindowsHostTests::wine().expect("Wine"));
         command
             .arg(executable)
@@ -421,13 +421,13 @@ fn main() {
             .env("WINEDLLOVERRIDES", "mscoree,mshtml=");
         let started = std::time::Instant::now();
         let executed =
-            crate::external_command::run(&mut command, std::time::Duration::from_mins(5), 65536)
+            dyckr::external_command::run(&mut command, std::time::Duration::from_mins(5), 65536)
                 .await
                 .expect("wine execute");
         eprintln!("wine run took {:?}", started.elapsed());
         let mut stop = tokio::process::Command::new("wineserver");
         stop.arg("-k").env("WINEPREFIX", prefix);
-        let _ = crate::external_command::run(&mut stop, std::time::Duration::from_secs(30), 65536)
+        let _ = dyckr::external_command::run(&mut stop, std::time::Duration::from_secs(30), 65536)
             .await;
         executed
     }
@@ -524,7 +524,7 @@ async fn native_rust_http_transport_compiles_for_windows() {
         .arg("--out-dir")
         .arg(root.path());
     let compiled =
-        crate::external_command::run(&mut command, std::time::Duration::from_mins(2), 65536)
+        dyckr::external_command::run(&mut command, std::time::Duration::from_mins(2), 65536)
             .await
             .expect("Rust compile");
     assert!(

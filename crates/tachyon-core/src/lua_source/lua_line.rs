@@ -1,5 +1,5 @@
 use super::LuaTypes;
-use crate::ascii_name::AsciiName;
+use dyckr::ascii_name::AsciiName;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum LuaLine {

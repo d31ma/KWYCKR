@@ -1,6 +1,6 @@
 use super::super::piece::Piece;
 use super::model_block::ModelBlock;
-use crate::ascii_name::AsciiName;
+use dyckr::ascii_name::AsciiName;
 
 pub(super) struct LineBlocks<'a> {
     code: &'a str,

@@ -1,4 +1,4 @@
-use crate::external_command::{PartialOutput, ToolError};
+use dyckr::external_command::{PartialOutput, ToolError};
 use std::time::Duration;
 
 pub(crate) struct NodeFailure {

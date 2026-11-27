@@ -1,5 +1,5 @@
 use super::{HandlerCallLabel, HandlerLogLevel, HandlerLogRecord};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 
 pub(in crate::handler) struct HandlerLogRecords {

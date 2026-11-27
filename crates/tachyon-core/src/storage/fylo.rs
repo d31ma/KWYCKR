@@ -34,7 +34,7 @@ use super::dialect::{
 use super::{ManagedStorage, StoreCall, failure, object_keys, scalar, text};
 use crate::Failure;
 use crate::failure::diagnostic;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use busy_operation::BusyOperation;
 pub(super) use collection_name::CollectionName;
 use document_commands::DocumentCommands;

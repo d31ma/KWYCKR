@@ -1,6 +1,6 @@
 use super::{EventModule, Plan, Write, index, quote};
 use crate::events::{EventListener, EventMethod, EventType};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use crate::yon::plan::Route;
 use crate::yon::route_calls::RouteCalls;
 

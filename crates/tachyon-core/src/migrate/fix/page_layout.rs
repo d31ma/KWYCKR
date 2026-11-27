@@ -6,7 +6,7 @@ use super::page_sources::PageSources;
 use super::renames::FileMove;
 use super::{FileChange, ManualStep};
 use crate::compiler::{PageUpgrade, SplitStyles};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};

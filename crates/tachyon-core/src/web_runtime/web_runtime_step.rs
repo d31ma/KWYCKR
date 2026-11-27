@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::external_command::ToolOutput;
+use dyckr::external_command::ToolOutput;
 use crate::failure::diagnostic;
 use std::path::Path;
 use std::process::Stdio;
@@ -27,7 +27,7 @@ impl WebRuntimeStep {
         limit: Duration,
     ) -> Result<(), Failure> {
         command.stdin(Stdio::null());
-        let result = crate::external_command::run(command, limit, Self::OUTPUT_LIMIT)
+        let result = dyckr::external_command::run(command, limit, Self::OUTPUT_LIMIT)
             .await
             .map_err(|error| self.failure(&format!("Cannot run {label}: {error}.")))?;
         self.require_success(&result, label)

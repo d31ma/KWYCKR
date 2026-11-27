@@ -4,7 +4,7 @@ use super::{
 use crate::Failure;
 use crate::failure::diagnostic;
 use crate::handler::frame::HandlerFrame;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::process::ExitStatus;
 use tokio::io::{AsyncRead, AsyncReadExt};

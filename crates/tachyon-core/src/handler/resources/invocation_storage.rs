@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use crate::storage::ManagedStorage;
 use serde_json::{Value, json};
 use std::sync::Arc;

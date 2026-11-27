@@ -1,6 +1,6 @@
 use super::LuaSource;
 use crate::behavior::{LuaBehaviorMethod, LuaBehaviorPlan};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use std::fmt::Write as _;
 use std::path::Path;
 

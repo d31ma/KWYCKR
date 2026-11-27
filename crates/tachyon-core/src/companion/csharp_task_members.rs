@@ -5,7 +5,7 @@ use super::{
 use crate::Failure;
 use crate::failure::{diagnostic, source_span};
 use crate::route_types::ModelTable;
-use crate::unicode_name::UnicodeName;
+use dyckr::unicode_name::UnicodeName;
 
 pub(crate) struct CsharpTaskMembers;
 

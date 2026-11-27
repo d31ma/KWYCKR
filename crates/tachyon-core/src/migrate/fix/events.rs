@@ -4,7 +4,7 @@ use super::edits::TextEdit;
 use super::markers::{Marker, MarkerLine};
 use super::scan::SourceText;
 use crate::route_types::{ModelTable, Shape, TypeText};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::path::Path;
 

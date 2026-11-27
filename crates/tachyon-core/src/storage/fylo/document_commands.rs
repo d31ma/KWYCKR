@@ -1,4 +1,4 @@
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
 
 use super::collection_name::CollectionName;

@@ -5,7 +5,7 @@ use super::{
 use crate::Failure;
 use crate::annotation_rules::Realm;
 use crate::behavior::{WrittenMarker, WrittenPolicies};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::path::{Path, PathBuf};
 

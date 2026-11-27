@@ -4,7 +4,7 @@ use super::{
 };
 use crate::Failure;
 use crate::failure::{diagnostic, source_span};
-use crate::unicode_name::UnicodeName;
+use dyckr::unicode_name::UnicodeName;
 use std::collections::BTreeSet;
 
 pub(super) struct RustHeldFields;

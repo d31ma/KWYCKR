@@ -3,7 +3,7 @@ use super::injected_field::InjectedField;
 use super::needed_field::NeededField;
 use super::nullable_field::NullableField;
 use super::{AnnotationRules, Arguments, Realm, Rule, Target};
-use crate::ascii_name::AsciiName;
+use dyckr::ascii_name::AsciiName;
 use crate::template::required_fields::RequiredFields;
 use std::ops::Range;
 

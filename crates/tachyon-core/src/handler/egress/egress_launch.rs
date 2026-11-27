@@ -1,4 +1,4 @@
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use std::ffi::{OsStr, OsString};
 
 pub struct EgressLaunch;

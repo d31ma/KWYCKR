@@ -1,6 +1,6 @@
 use super::Input;
 use crate::Failure;
-use crate::ascii_name::AsciiName;
+use dyckr::ascii_name::AsciiName;
 use crate::events::{EventMethod, EventParameter};
 use crate::ruby_source::RubyMembers;
 

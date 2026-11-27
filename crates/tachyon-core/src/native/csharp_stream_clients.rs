@@ -4,7 +4,7 @@ use super::swift_streams::SwiftStreams;
 use crate::Failure;
 use crate::events::{EventModule, EventStream, HeldStreams};
 use crate::project::NativeCompanion;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use std::path::Path;
 
 pub(super) struct CsharpStreamClients;

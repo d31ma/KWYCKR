@@ -3,7 +3,7 @@ use super::super::mapper;
 use super::super::testing::{Unit, joined, polyglot_unit};
 use super::string_literal::StringLiteral;
 use super::{Edit, Method, Module, Parameter, Type, block, concrete_edit, declared_fields, render};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::fmt::Write as _;
 
@@ -445,7 +445,7 @@ mod tests {
         std::fs::write(&path, emitted).expect("emitted Dart source");
         let mut command = tokio::process::Command::new("dart");
         command.arg("run").arg(&path);
-        let result = crate::external_command::run(
+        let result = dyckr::external_command::run(
             &mut command,
             std::time::Duration::from_mins(4),
             1024 * 1024,

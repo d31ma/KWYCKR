@@ -1,6 +1,6 @@
 use super::ManualStep;
 use super::edits::TextEdit;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::fs;
 use std::path::Path;

@@ -2,7 +2,7 @@ use super::{EgressResolver, EgressRules, EgressTunnel};
 use crate::Failure;
 use crate::failure::diagnostic;
 use crate::safety::DeclaredHosts;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use std::collections::HashSet;
 use std::io::ErrorKind;
 use std::net::SocketAddr;

@@ -13,7 +13,7 @@ use super::windows::WindowsHostGenerator;
 use super::windows_architecture::WindowsArchitecture;
 use crate::compiler::{ArtifactProvenance, publish, resolve_output_path};
 use crate::failure::diagnostic;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use crate::{BuildOptions, Failure, Project, ProjectDiscovery, WebCompiler};
 use sha2::{Digest, Sha256};
 use std::fs;

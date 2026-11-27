@@ -3,7 +3,7 @@ use super::page_head::PageHead;
 use crate::Failure;
 use crate::failure::diagnostic;
 use crate::routing::MountPath;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use crate::template::{ClientViewRenderer, ComponentDefinition, ComponentRegistry};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;

@@ -2,7 +2,7 @@ use crate::Failure;
 use crate::companion::go::{GoResults, masked_code, parameter_types};
 use crate::events::{EventListener, EventMethod, EventModule, EventStream, EventType, HeldStreams};
 use crate::go_source::{self, GoMethod};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;

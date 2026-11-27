@@ -4,7 +4,7 @@ use super::{
     ScaffoldFailure, ServerFiles, TacLanguage, YonLanguage,
 };
 use crate::Failure;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use std::collections::BTreeMap;
 use std::path::Path;
 

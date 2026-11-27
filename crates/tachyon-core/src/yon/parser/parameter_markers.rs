@@ -1,6 +1,6 @@
 use super::Input;
 use super::routes::RouteMarker;
-use crate::ascii_name::AsciiName;
+use dyckr::ascii_name::AsciiName;
 use std::ops::Range;
 
 pub(super) struct ParameterMarkers;

@@ -1,7 +1,7 @@
 use super::page_state::PageState;
 use super::portable_path::PortablePath;
 use crate::Failure;
-use crate::ascii_name::AsciiName;
+use dyckr::ascii_name::AsciiName;
 use crate::failure::diagnostic;
 use std::collections::BTreeSet;
 use std::fs::{self, DirEntry, FileType, Metadata};

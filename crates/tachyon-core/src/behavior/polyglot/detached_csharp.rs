@@ -1,7 +1,7 @@
 use super::super::mapper;
 use super::super::testing::polyglot_unit;
 use super::{Method, Module, PlannedMethod, PlannedType, Type, csharp};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 
 pub(crate) struct DetachedCsharp {

@@ -89,7 +89,7 @@ impl DocumentTitleBrowserFixture {
     }
 
     async fn execute(mut command: tokio::process::Command, deadline: Duration) {
-        let captured = crate::external_command::run(&mut command, deadline, 262_144)
+        let captured = dyckr::external_command::run(&mut command, deadline, 262_144)
             .await
             .unwrap_or_else(|error| panic!("supervised DocumentTitle fixture command: {error}"));
         let stdout = String::from_utf8_lossy(&captured.stdout);

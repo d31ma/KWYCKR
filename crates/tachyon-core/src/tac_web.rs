@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 pub(crate) use topic_streams::TopicStreams;

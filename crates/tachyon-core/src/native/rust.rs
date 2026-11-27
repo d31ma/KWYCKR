@@ -400,7 +400,7 @@ impl RustCompanion {
     }
 
     fn output_native_libraries(
-        compiled: &crate::external_command::ToolOutput,
+        compiled: &dyckr::external_command::ToolOutput,
         report_native_libraries: bool,
     ) -> Result<RustNativeLibraries, Failure> {
         if report_native_libraries {

@@ -1,7 +1,7 @@
 use super::rust_async_client::RustAsyncClient;
 use super::rust_test_construction::RustTestConstruction;
 use super::{Edit, Method, Module, Type, block, context_type, render};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::fmt::Write as _;
 
@@ -1091,7 +1091,7 @@ fn property_statements(unit: &super::super::testing::Unit) -> String {
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
-    use crate::external_command::ToolOutput;
+    use dyckr::external_command::ToolOutput;
     use std::path::{Path, PathBuf};
     use std::time::Duration;
 
@@ -1107,7 +1107,7 @@ mod tests {
         command: &mut tokio::process::Command,
         description: &str,
     ) -> ToolOutput {
-        let output = crate::external_command::run(command, Duration::from_mins(2), 65_536)
+        let output = dyckr::external_command::run(command, Duration::from_mins(2), 65_536)
             .await
             .expect(description);
         assert!(

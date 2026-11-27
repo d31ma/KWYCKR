@@ -4,7 +4,7 @@ use crate::Failure;
 use crate::behavior::{PythonMembers, ServiceRoles};
 use crate::model_sources::ModelMetadata;
 use crate::route_types::{ModelTable, TypeText};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};

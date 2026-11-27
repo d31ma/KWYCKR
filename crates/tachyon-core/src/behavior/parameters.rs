@@ -1,7 +1,7 @@
 use super::{Input, Marker};
 use crate::Failure;
-use crate::ascii_name::AsciiName;
-use crate::sorted_json::SortedJson;
+use dyckr::ascii_name::AsciiName;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
 use std::ops::Range;
 

@@ -3,7 +3,7 @@ use super::go_test_construction::GoTestConstruction;
 use super::go_typed_exchange::GoTypedExchange;
 use super::{Edit, Method, Module, Type, render};
 use crate::go_source::GoFile;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::fmt::Write as _;
 

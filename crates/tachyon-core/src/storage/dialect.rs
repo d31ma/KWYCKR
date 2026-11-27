@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 
 use super::{ManagedStorage, failure, object_keys, scalar, text};
 use crate::Failure;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum Dialect {

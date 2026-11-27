@@ -1,7 +1,7 @@
 use crate::Failure;
 use crate::events::{EventModule, EventStream};
 use crate::failure::diagnostic;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use dart_delegate_bases::DartDelegateBases;
 use dart_http_constructor::DartHttpConstructor;
 use dart_model_shape::DartModelShape;

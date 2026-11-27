@@ -1,5 +1,5 @@
 use crate::behavior::PlannedMethod;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 
 pub(crate) struct BehaviorBody<'a> {

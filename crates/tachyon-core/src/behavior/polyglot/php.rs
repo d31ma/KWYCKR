@@ -1,6 +1,6 @@
 use super::super::testing::{Unit, polyglot_unit};
 use super::{Edit, Method, Module, Type, block, concrete_edit, declared_fields, render};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::fmt::Write as _;
 

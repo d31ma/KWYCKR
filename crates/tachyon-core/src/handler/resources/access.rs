@@ -4,7 +4,7 @@ use super::resource_request::ResourceRequest;
 use crate::handler::gateway::GatewayCalls;
 use crate::handler::process::HandlerCancellation;
 use crate::handler::topic_bus::TopicOutbox;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use axum::http::{HeaderMap, StatusCode, header};
 use serde_json::Value;
 use std::net::SocketAddr;

@@ -1,5 +1,5 @@
 use super::{JsonFields, ModelDifference, RequestFields, SchemaChange};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::collections::BTreeMap;
 

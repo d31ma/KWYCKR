@@ -1,5 +1,5 @@
 use super::ToolchainState;
-use crate::external_command::{ToolOutput, run_sync};
+use dyckr::external_command::{ToolOutput, run_sync};
 use std::time::Duration;
 
 pub(crate) struct CommandProbe;

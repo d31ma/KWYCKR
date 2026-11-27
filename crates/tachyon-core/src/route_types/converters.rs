@@ -1,6 +1,6 @@
 use super::model_files::{ModelFolder, ModelParser};
 use super::{Model, ModelField, ModelTable, Shape};
-use crate::ascii_name::AsciiName;
+use dyckr::ascii_name::AsciiName;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;

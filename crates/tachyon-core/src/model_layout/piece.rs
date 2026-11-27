@@ -1,4 +1,4 @@
-use crate::ascii_name::AsciiName;
+use dyckr::ascii_name::AsciiName;
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Piece<'a> {

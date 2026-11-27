@@ -1,6 +1,6 @@
 use super::failure;
 use crate::Failure;
-use crate::external_command::{ToolOutput, run as run_tool};
+use dyckr::external_command::{ToolOutput, run as run_tool};
 use std::path::Path;
 use std::time::Duration;
 

@@ -1,7 +1,7 @@
 use crate::Failure;
 use crate::failure::{diagnostic, source_span};
 use crate::model_sources::ModelSources;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use module_url::ModuleUrl;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};

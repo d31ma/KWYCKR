@@ -1,4 +1,4 @@
-use crate::external_command::run as run_tool;
+use dyckr::external_command::run as run_tool;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 

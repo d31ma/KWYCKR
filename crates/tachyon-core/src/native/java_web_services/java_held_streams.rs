@@ -4,7 +4,7 @@ use super::java_member::JavaMember;
 use super::java_member_kind::JavaMemberKind;
 use crate::Failure;
 use crate::events::{EventModule, EventStream, HeldStreams};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use std::path::Path;
 
 pub(super) struct JavaHeldStreams<'a> {

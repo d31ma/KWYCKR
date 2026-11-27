@@ -2,7 +2,7 @@ use super::{
     DotnetVersionOutcome, ProbeKind, RuntimeProbeResult, RuntimeProbeState, RuntimeRequirement,
 };
 use crate::Failure;
-use crate::external_command::{ToolError, ToolOutput, run, run_sync};
+use dyckr::external_command::{ToolError, ToolOutput, run, run_sync};
 use crate::handler::EnvironmentPolicy;
 use std::fs;
 use std::path::Path;

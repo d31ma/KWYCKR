@@ -1,5 +1,5 @@
 use crate::Failure;
-use crate::ascii_name::AsciiName;
+use dyckr::ascii_name::AsciiName;
 use crate::go_source::GoMarkerName;
 use crate::lexical::LexicalMask;
 pub(crate) use needed_field::NeededField;
@@ -720,7 +720,7 @@ mod member_tests {
 #[cfg(test)]
 mod yard_tests {
     use super::Yard;
-    use crate::ascii_name::AsciiName;
+    use dyckr::ascii_name::AsciiName;
 
     fn texts() -> Vec<String> {
         let alphabet = (0..=0x7f_u8)

@@ -2,7 +2,7 @@ use super::element_declaration::ElementDeclaration;
 use super::element_events::ElementEvents;
 use crate::Failure;
 use crate::failure::{diagnostic, source_span};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use crate::template::{
     ClientViewRenderer, ComponentDefinition, ComponentRegistry, ServiceRegistry,
 };

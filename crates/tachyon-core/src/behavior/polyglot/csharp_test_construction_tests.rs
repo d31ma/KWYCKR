@@ -97,8 +97,8 @@ async fn csharp_test_http_client_fakes_compile_and_execute_per_construction() {
     assert!(emitted.contains("matching typed Fake named greetingClient for GreetingService"));
     let mut probe = tokio::process::Command::new("dotnet");
     probe.arg("--version");
-    match crate::external_command::run(&mut probe, std::time::Duration::from_secs(10), 4096).await {
-        Err(crate::external_command::ToolError::Spawn(error))
+    match dyckr::external_command::run(&mut probe, std::time::Duration::from_secs(10), 4096).await {
+        Err(dyckr::external_command::ToolError::Spawn(error))
             if error.kind() == std::io::ErrorKind::NotFound =>
         {
             eprintln!(

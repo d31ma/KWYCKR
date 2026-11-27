@@ -1,4 +1,4 @@
-use crate::unicode_name::UnicodeName;
+use dyckr::unicode_name::UnicodeName;
 
 pub(super) struct RustCollaborators {
     names: Vec<String>,

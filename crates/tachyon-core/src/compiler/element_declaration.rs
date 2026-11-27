@@ -1,6 +1,6 @@
 use super::element_events::ElementEvents;
 use super::typescript_field_type::TypescriptFieldType;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 
 pub(super) struct ElementDeclaration<'a> {

@@ -153,7 +153,7 @@ impl PythonTacFixture {
             .arg(self.root.join("python-tac-test-key.pem"))
             .arg("-out")
             .arg(self.root.join("python-tac-test-cert.pem"));
-        let output = crate::external_command::run(&mut command, Duration::from_secs(10), 64 * 1024)
+        let output = dyckr::external_command::run(&mut command, Duration::from_secs(10), 64 * 1024)
             .await
             .unwrap_or_else(|error| panic!("supervised fixture certificate: {error}"));
         assert!(

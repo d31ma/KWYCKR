@@ -1,6 +1,6 @@
 use super::{ApiDifference, ApplicationVersion};
 use crate::failure::diagnostic;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use crate::{Failure, ProjectDiscovery};
 use serde_json::Value;
 use std::path::{Path, PathBuf};

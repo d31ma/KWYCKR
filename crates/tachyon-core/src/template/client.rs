@@ -8,7 +8,7 @@ use super::{
 };
 use crate::Failure;
 use crate::failure::{diagnostic, source_span};
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use tachyon_contracts::{CountedComparison, ViewSourceMap};

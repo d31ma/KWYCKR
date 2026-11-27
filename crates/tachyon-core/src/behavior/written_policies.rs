@@ -1,6 +1,6 @@
 use super::{Input, Marker, WrittenField, WrittenMarker, WrittenQuery};
 use crate::Failure;
-use crate::sorted_json::SortedJson;
+use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 use std::path::Path;

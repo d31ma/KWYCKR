@@ -229,7 +229,7 @@ fn main() {
             .arg("-o")
             .arg(&executable);
         let compiled =
-            crate::external_command::run(&mut command, std::time::Duration::from_mins(2), 65536)
+            dyckr::external_command::run(&mut command, std::time::Duration::from_mins(2), 65536)
                 .await
                 .expect("Rust compile");
         assert!(
@@ -239,7 +239,7 @@ fn main() {
         );
         let mut command = tokio::process::Command::new(&executable);
         let executed =
-            crate::external_command::run(&mut command, std::time::Duration::from_secs(30), 65536)
+            dyckr::external_command::run(&mut command, std::time::Duration::from_secs(30), 65536)
                 .await
                 .expect("Rust execute");
         assert!(

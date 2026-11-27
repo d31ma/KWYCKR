@@ -1,6 +1,6 @@
 use super::host::{NativeHost, native_io, run_tool_with};
 use crate::Failure;
-use crate::external_command::ToolOutput;
+use dyckr::external_command::ToolOutput;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
