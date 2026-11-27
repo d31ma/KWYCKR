@@ -190,9 +190,7 @@ impl RustCompanion {
         library: &Path,
         helpers: &Path,
     ) -> Result<RustCompanionOutput, Failure> {
-        let build = application
-            .rust
-            .crate_build(source, &application.application_id);
+        let build = super::native_rust_project::crate_build(&application.rust, source, &application.application_id);
         Self::compile_chosen(&build, linkage, target_triple, library, helpers).await
     }
 
@@ -202,9 +200,7 @@ impl RustCompanion {
         (triple, linker): (&str, &Path),
         library: &Path,
     ) -> Result<RustCompanionOutput, Failure> {
-        let mut build = application
-            .rust
-            .crate_build(source, &application.application_id);
+        let mut build = super::native_rust_project::crate_build(&application.rust, source, &application.application_id);
         build.linker = Some(linker.to_path_buf());
         let helpers = library.parent().unwrap_or_else(|| Path::new("."));
         Self::compile_chosen(&build, Linkage::Shared, Some(triple), library, helpers).await
@@ -248,9 +244,7 @@ impl RustCompanion {
             )
         })?;
         Self::require_distinct_executables(application)?;
-        application
-            .rust
-            .crate_build(source, &application.application_id)
+        super::native_rust_project::crate_build(&application.rust, source, &application.application_id)
             .stage(linkage)
             .map(|_| ())
     }

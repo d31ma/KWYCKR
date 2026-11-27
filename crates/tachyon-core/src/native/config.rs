@@ -23,7 +23,7 @@ pub(super) struct NativeApplication {
     pub(super) native_capabilities: Vec<String>,
     pub(super) menus: dyckr::native_menu_config::NativeMenuConfig,
     pub(super) tray: Option<dyckr::native_tray::NativeTray>,
-    pub(super) rust: super::native_rust_project::NativeRustProject,
+    pub(super) rust: dyckr::native_rust_project::NativeRustProject,
     pub(super) outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts,
     pub(super) permissions: dyckr::browser_api_permissions::BrowserApiPermissions,
     pub(super) minimum_system: dyckr::minimum_system::MinimumSystem,
@@ -639,7 +639,7 @@ impl NativeApplication {
             .and_then(WebAppManifest::application)
             .map(|declared| declared.rust.clone())
             .unwrap_or_default();
-        application.rust = super::native_rust_project::NativeRustProject::located(
+        application.rust = dyckr::native_rust_project::NativeRustProject::located(
             declaration,
             project_root,
             authored_root,
@@ -754,7 +754,7 @@ impl NativeApplication {
             native_capabilities: Vec::new(),
             menus: dyckr::native_menu_config::NativeMenuConfig::default(),
             tray: None,
-            rust: super::native_rust_project::NativeRustProject::default(),
+            rust: dyckr::native_rust_project::NativeRustProject::default(),
             outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
             permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
             media: dyckr::media_member::MediaMember::default(),
