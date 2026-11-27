@@ -144,7 +144,7 @@ impl ModelSchema {
             .and_then(|value| value.to_str())
             .unwrap_or("");
         let mask = crate::lexical::code_mask(language, source);
-        let language = crate::groovy_source::GroovySource::syntax(language);
+        let language = dyckr::groovy_source::GroovySource::syntax(language);
         let input = Input {
             path,
             source,

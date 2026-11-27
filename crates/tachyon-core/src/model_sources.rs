@@ -236,7 +236,7 @@ impl ModelSources {
 
     fn groovy_program(&self, program: &str) -> String {
         let (header, program, bodies) = self.java_parts(program);
-        let program = crate::groovy_source::GroovySource::before_java_part(&program, &bodies);
+        let program = dyckr::groovy_source::GroovySource::before_java_part(&program, &bodies);
         format!("{header}{program}")
     }
 

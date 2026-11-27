@@ -85,7 +85,7 @@ class __NAME__ {
     }
 
     fn kotlinc_missing() -> bool {
-        let missing = crate::kotlin_home::KotlinHome::command("kotlinc")
+        let missing = dyckr::kotlin_home::KotlinHome::command("kotlinc")
             .arg("-version")
             .output()
             .is_err();

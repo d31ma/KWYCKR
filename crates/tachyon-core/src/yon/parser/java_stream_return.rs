@@ -1,6 +1,6 @@
 use super::Input;
 use crate::Failure;
-use crate::groovy_source::GroovySource;
+use dyckr::groovy_source::GroovySource;
 
 pub(super) struct JavaStreamReturn;
 

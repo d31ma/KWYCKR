@@ -55,7 +55,7 @@ fun main() {
         )
         .expect("program");
         Self::execute(
-            crate::kotlin_home::KotlinHome::command("kotlinc")
+            dyckr::kotlin_home::KotlinHome::command("kotlinc")
                 .arg(source)
                 .arg("-include-runtime")
                 .arg("-d")

@@ -52,7 +52,7 @@ pub(crate) fn required_fields(
         path,
         source,
         code: crate::annotation_layout::masked_source(path, source)?,
-        extension: crate::groovy_source::GroovySource::syntax(
+        extension: dyckr::groovy_source::GroovySource::syntax(
             path.extension()
                 .and_then(|value| value.to_str())
                 .unwrap_or(""),
@@ -80,7 +80,7 @@ pub(crate) fn prepare_with_manual(
     if !mentions_constructor(source) {
         return Ok(None);
     }
-    let extension = crate::groovy_source::GroovySource::syntax(
+    let extension = dyckr::groovy_source::GroovySource::syntax(
         path.extension()
             .and_then(|value| value.to_str())
             .unwrap_or(""),

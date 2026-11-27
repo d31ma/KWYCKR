@@ -176,7 +176,7 @@ fn parse_with_root(
         path,
         source,
         code: masked_code(source, mask.code),
-        extension: crate::groovy_source::GroovySource::syntax(extension),
+        extension: dyckr::groovy_source::GroovySource::syntax(extension),
         manual_helpers: manual.clone(),
     };
     let declarations = declarations(&input)?;

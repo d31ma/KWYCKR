@@ -98,7 +98,7 @@ pub(crate) fn lower(
     plan: &Plan,
     events: &EventModule,
 ) -> Result<String, String> {
-    let extension = crate::groovy_source::GroovySource::syntax(
+    let extension = dyckr::groovy_source::GroovySource::syntax(
         path.extension()
             .and_then(|value| value.to_str())
             .unwrap_or(""),

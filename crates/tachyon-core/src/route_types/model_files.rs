@@ -177,7 +177,7 @@ impl ModelParser {
         let typed = Self::with_typed_arrays(extension, source);
         let source = typed.as_str();
         let code = Self::without_comments(extension, source);
-        let syntax = crate::groovy_source::GroovySource::syntax(extension);
+        let syntax = dyckr::groovy_source::GroovySource::syntax(extension);
         Self::language_models(syntax, source, &code)
     }
 

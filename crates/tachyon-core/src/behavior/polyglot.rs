@@ -318,7 +318,7 @@ fn prepare(path: &Path, source: &str, environment: &str) -> Result<Option<Prepar
         .and_then(|value| value.to_str())
         .unwrap_or("");
     let mask = crate::lexical::code_mask(language, source);
-    let language = crate::groovy_source::GroovySource::syntax(language);
+    let language = dyckr::groovy_source::GroovySource::syntax(language);
     let mut input = Input {
         path,
         source,
@@ -659,7 +659,7 @@ impl HelperRole {
             .and_then(|value| value.to_str())
             .unwrap_or("");
         let mask = crate::lexical::code_mask(language, source);
-        let language = crate::groovy_source::GroovySource::syntax(language);
+        let language = dyckr::groovy_source::GroovySource::syntax(language);
         let input = Input {
             path,
             source,
@@ -729,7 +729,7 @@ pub(super) fn gateway_policies(path: &Path, source: &str) -> Result<Vec<Value>, 
         .and_then(|value| value.to_str())
         .unwrap_or("");
     let mask = crate::lexical::code_mask(language, source);
-    let language = crate::groovy_source::GroovySource::syntax(language);
+    let language = dyckr::groovy_source::GroovySource::syntax(language);
     let input = Input {
         path,
         source,
@@ -763,7 +763,7 @@ pub(super) fn target_signatures(
         .and_then(|value| value.to_str())
         .unwrap_or("");
     let mask = crate::lexical::code_mask(language, source);
-    let language = crate::groovy_source::GroovySource::syntax(language);
+    let language = dyckr::groovy_source::GroovySource::syntax(language);
     let input = Input {
         path,
         source,
@@ -2157,7 +2157,7 @@ fn field_delimiter(language: &str) -> char {
 
 fn fields(input: &Input<'_>, language: &str, body: Range<usize>) -> Vec<Field> {
     let mut result = Vec::new();
-    let delimiter = if crate::groovy_source::GroovySource::is_groovy(input.path) {
+    let delimiter = if dyckr::groovy_source::GroovySource::is_groovy(input.path) {
         '\n'
     } else {
         field_delimiter(language)

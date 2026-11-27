@@ -15,7 +15,7 @@ pub(crate) fn event_target(
         source,
         code: code.to_owned(),
     };
-    let language = crate::groovy_source::GroovySource::syntax(
+    let language = dyckr::groovy_source::GroovySource::syntax(
         path.extension()
             .and_then(|value| value.to_str())
             .unwrap_or(""),

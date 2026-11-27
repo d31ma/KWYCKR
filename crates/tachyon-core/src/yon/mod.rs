@@ -23,7 +23,7 @@ pub(crate) use required_args::required_fields;
 
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
-use crate::groovy_source::GroovySource;
+use dyckr::groovy_source::GroovySource;
 use std::path::Path;
 
 pub(crate) struct Lowered {

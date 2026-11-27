@@ -30,7 +30,7 @@ impl HelperSources {
             path,
             source,
             code: masked_code(source, mask.code),
-            extension: crate::groovy_source::GroovySource::syntax(extension),
+            extension: dyckr::groovy_source::GroovySource::syntax(extension),
             manual_helpers: BTreeSet::new(),
         };
         Self::helper_mask_error(&input, mask.error)?;

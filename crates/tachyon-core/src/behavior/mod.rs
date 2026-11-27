@@ -111,7 +111,7 @@ struct Input<'a> {
 
 impl Input<'_> {
     fn extension(&self) -> &str {
-        crate::groovy_source::GroovySource::syntax(
+        dyckr::groovy_source::GroovySource::syntax(
             self.path
                 .extension()
                 .and_then(|value| value.to_str())
@@ -365,7 +365,7 @@ fn test_source_markers<'a>(
         .unwrap_or("");
     BehaviorsImport::refuse(path, source)?;
     let mask = crate::lexical::code_mask(extension, source);
-    let extension = crate::groovy_source::GroovySource::syntax(extension);
+    let extension = dyckr::groovy_source::GroovySource::syntax(extension);
     let input = Input {
         path,
         source,

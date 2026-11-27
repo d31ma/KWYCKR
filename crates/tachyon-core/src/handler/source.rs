@@ -266,7 +266,7 @@ fn compiler_command(
     arguments: &[String],
     current_dir: Option<&Path>,
 ) -> std::process::Command {
-    let mut command = crate::kotlin_home::KotlinHome::command(program);
+    let mut command = dyckr::kotlin_home::KotlinHome::command(program);
     command
         .args(arguments)
         .stdin(Stdio::null())
@@ -3957,7 +3957,7 @@ mod tests {
     }
 
     fn command_succeeds(program: &str, argument: &str) -> bool {
-        crate::kotlin_home::KotlinHome::command(program)
+        dyckr::kotlin_home::KotlinHome::command(program)
             .arg(argument)
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())

@@ -20,7 +20,7 @@ impl ProgramProbe {
     }
 
     fn runs(program: &str, flag: &str) -> bool {
-        let launcher = Some(crate::kotlin_home::KotlinHome::command(program));
+        let launcher = Some(dyckr::kotlin_home::KotlinHome::command(program));
         [launcher, Self::shell_command(program)]
             .into_iter()
             .flatten()

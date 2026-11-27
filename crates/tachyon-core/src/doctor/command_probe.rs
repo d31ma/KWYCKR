@@ -19,7 +19,7 @@ impl CommandProbe {
     }
 
     pub(crate) fn output(program: &str, arguments: &[&str]) -> Option<String> {
-        let mut command = crate::kotlin_home::KotlinHome::command(program);
+        let mut command = dyckr::kotlin_home::KotlinHome::command(program);
         command.args(arguments);
         let result = run_sync(&mut command, Self::DEADLINE, Self::OUTPUT_BYTES).ok()?;
         let result = Self::successful(result)?;
