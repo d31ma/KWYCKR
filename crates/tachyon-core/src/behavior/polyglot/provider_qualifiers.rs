@@ -10,8 +10,8 @@ impl ProviderQualifiers {
         Ok(Self::prepared(prepared.as_ref(), class))
     }
 
-    fn prepared(prepared: Option<&super::Prepared>, class: &str) -> Value {
-        let Some(super::Prepared::Annotated(module)) = prepared else {
+    fn prepared(prepared: Option<&dyckr::prepared::Prepared>, class: &str) -> Value {
+        let Some(dyckr::prepared::Prepared::Annotated(module)) = prepared else {
             return json!({});
         };
         module
