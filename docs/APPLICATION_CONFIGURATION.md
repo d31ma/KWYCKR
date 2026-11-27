@@ -27,7 +27,7 @@ configure. For connection settings and repository injection, see
 | `mysql`, `mariadb` | `mysql://host:3306/catalog` | `.env` username/password |
 | `sqlite` | `sqlite::memory:` or `sqlite:///absolute/existing.db` | None |
 | `sqlserver` | `sqlserver://host:1433/catalog` | `.env` username/password |
-| `fylo` | `fylo:///absolute/root` | None; no TLS keys either |
+| `fylo` | `/absolute/root` | None; no TLS keys either |
 
 The `fylo` driver ([ADR 0032](adr/0032-fylo-datasource.md)) has special rules:
 

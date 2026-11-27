@@ -96,7 +96,7 @@ func (test *EventsServiceTest) TestTheFifthSecondOfWrites() {
             std::fs::canonicalize(self.workspace.path().join("fylo-root")).expect("FYLO root");
         let url = root.display().to_string().replace('\\', "/");
         let url = url.strip_prefix("//?/").unwrap_or(&url).to_owned();
-        format!("fylo:///{}", url.trim_start_matches('/'))
+        format!("/{}", url.trim_start_matches('/'))
     }
 
     fn tools_present() -> bool {

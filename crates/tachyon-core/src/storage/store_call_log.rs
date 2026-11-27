@@ -151,11 +151,11 @@ mod tests {
     #[test]
     fn the_drivers_never_see_the_log_settings() {
         let datasource =
-            json!({"driver": "fylo", "url": "fylo:///data", "slowcall": 5, "logcalls": true});
+            json!({"driver": "fylo", "url": "/data", "slowcall": 5, "logcalls": true});
         let stripped = StoreCallLog::without_its_settings(Some(datasource));
         assert_eq!(
             stripped,
-            Some(json!({"driver": "fylo", "url": "fylo:///data"}))
+            Some(json!({"driver": "fylo", "url": "/data"}))
         );
         assert_eq!(StoreCallLog::without_its_settings(None), None);
     }

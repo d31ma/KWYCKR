@@ -25,7 +25,7 @@ MySQL, SQLite and SQL Server share.
 
 ## Decision
 
-- `yon.datasource.driver` accepts `fylo`. The URL is `fylo:///absolute/root`,
+- `yon.datasource.driver` accepts `fylo`. The URL is `/absolute/root`,
   and the root must already exist. The driver accepts no credentials and no
   TLS keys.
 - The server owns one long-lived `fylo` subprocess for its whole lifetime:

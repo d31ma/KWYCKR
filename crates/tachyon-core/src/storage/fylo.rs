@@ -70,7 +70,7 @@ impl FyloStore {
         let operation_timeout = OperationTimeout::from_settings(settings)?;
         let raw = text(settings, "url")?;
         let path = Self::root_path(raw)
-            .ok_or_else(|| failure("FYLO datasource URL is fylo:///absolute/root."))?;
+            .ok_or_else(|| failure("FYLO datasource URL must be an absolute path."))?;
         if path.contains('\0') || path.contains("..") {
             return Err(failure("FYLO root path contains an unsafe segment."));
         }
@@ -133,11 +133,8 @@ impl FyloStore {
     }
 
     fn root_path(raw: &str) -> Option<&str> {
-        let path = raw
-            .strip_prefix("fylo://")
-            .filter(|rest| rest.starts_with('/'))?;
-        let windows_drive = [cfg!(windows), path.get(2..3) == Some(":")] == [true, true];
-        path.get(usize::from(windows_drive)..)
+        let absolute = raw.starts_with('/') || (cfg!(windows) && raw.get(1..2) == Some(":"));
+        absolute.then_some(raw)
     }
 
     fn without_verbatim_prefix(root: PathBuf) -> PathBuf {

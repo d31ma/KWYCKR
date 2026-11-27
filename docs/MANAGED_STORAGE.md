@@ -59,7 +59,7 @@ TLS (Transport Layer Security):
 | `mariadb` | `mysql://host:3306/catalog` | `?`, `?` |
 | `sqlite` | `sqlite::memory:` or `sqlite:///absolute/existing.db` | `?`, `?` |
 | `sqlserver` | `sqlserver://host:1433/catalog` | `@P1`, `@P2` |
-| `fylo` | `fylo:///absolute/root` | `$1`, `$2` |
+| `fylo` | `/absolute/root` | `$1`, `$2` |
 
 - SQLite files must already exist. The configuration does not create them.
 - In-memory SQLite belongs to this server. Its data is lost on restart.
@@ -74,8 +74,8 @@ architecture decision record).
 
 Configuration rules:
 
-- The URL is `fylo:///absolute/root`. On Windows, write the drive after the
-  third slash with forward slashes, as in `fylo:///C:/data/catalog`.
+- The URL is `/absolute/root`. On Windows, write the drive after the
+  third slash with forward slashes, as in `/C:/data/catalog`.
 - The root directory must already exist.
 - The path must be spelled canonically. FYLO refuses a path that goes through a
   symlink or that uses different letter case.
@@ -190,7 +190,7 @@ How the server runs FYLO:
 {
   "datasource": {
     "driver": "fylo",
-    "url": "fylo:///srv/catalog"
+    "url": "/srv/catalog"
   }
 }
 ```

@@ -389,7 +389,7 @@ fn storage_command_validation_fails_closed() {
 fn fylo_url(root: &std::path::Path) -> String {
     let path = root.display().to_string().replace('\\', "/");
     let path = path.strip_prefix("//?/").unwrap_or(&path);
-    format!("fylo:///{}", path.trim_start_matches('/'))
+    format!("/{}", path.trim_start_matches('/'))
 }
 
 async fn fylo_store(root: &std::path::Path) -> ManagedStorage {

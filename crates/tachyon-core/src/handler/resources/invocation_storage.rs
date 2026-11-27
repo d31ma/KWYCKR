@@ -148,7 +148,7 @@ mod tests {
     async fn fylo_storage_with(root: &std::path::Path, startup: u64) -> ManagedStorage {
         let path = root.display().to_string().replace('\\', "/");
         let path = path.strip_prefix("//?/").unwrap_or(&path).to_owned();
-        let url = format!("fylo:///{}", path.trim_start_matches('/'));
+        let url = format!("/{}", path.trim_start_matches('/'));
         let datasource = json!({"driver": "fylo", "url": url, "timeout": 1000, "startup": startup});
         ManagedStorage::connect(&json!({"yon": {"datasource": datasource}}))
             .await

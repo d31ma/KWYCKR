@@ -864,7 +864,7 @@ file is the `yon` namespace, so it has no root key.
 - Datasource and Redis settings configure adapters that the application owns.
   They do not open connections automatically.
 - `yon.datasource.driver` is `postgresql`, `mysql`, `mariadb`, `sqlite`,
-  `sqlserver` or `fylo`. The FYLO driver takes `fylo:///absolute/root`. It
+  `sqlserver` or `fylo`. The FYLO driver takes `/absolute/root`. It
   serves repositories from a local document store instead of SQL
   ([ADR 0032](docs/adr/0032-fylo-datasource.md)). Release builds include
   every driver. A `ty` built from source has only `sqlite` and `fylo` unless

@@ -98,7 +98,7 @@ class WritesController:
     fn root_url(&self) -> String {
         let url = self.root().display().to_string().replace('\\', "/");
         let url = url.strip_prefix("//?/").unwrap_or(&url).to_owned();
-        format!("fylo:///{}", url.trim_start_matches('/'))
+        format!("/{}", url.trim_start_matches('/'))
     }
 
     fn hold_root(&self) -> Child {
