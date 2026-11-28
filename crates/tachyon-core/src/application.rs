@@ -344,7 +344,7 @@ fn without_framework_members(tac: &Value) -> Value {
         return tac.clone();
     };
     let mut configuration = members.clone();
-    for name in crate::native::TacMember::FRAMEWORK_MEMBERS {
+    for name in dyckr::native_config::TacMember::FRAMEWORK_MEMBERS {
         configuration.remove(name);
     }
     Value::Object(configuration)
