@@ -34,4 +34,4 @@ pub use source::HandlerSource;
 mod prepared_project;
 pub use prepared_project::PreparedProject;
 pub use topic_bus::TopicDeliveries;
-pub(crate) use topic_bus::{TopicFolder, TopicLogMove};
+pub(crate) use topic_bus::TopicFolder;

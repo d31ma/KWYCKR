@@ -166,7 +166,7 @@ impl MigrationAnalysis {
             root,
         ));
         findings.extend(signals.findings());
-        findings.extend(crate::handler::TopicLogMove::migration_findings(root));
+        findings.extend(dyckr_source::old_topic_logs::OldTopicLogs::migration_findings(root));
         findings.extend(env_names::EnvNames::findings(root));
         findings.extend(page_markup::PageMarkup::findings(root));
         Ok(build_report(findings))
