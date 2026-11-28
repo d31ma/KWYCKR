@@ -55,6 +55,8 @@ pub mod tool_setup;
 mod wasm_release_note;
 mod wasm_release_step;
 mod web_runtime;
+#[cfg(feature = "fuzzing")]
+pub mod yon_fuzzing;
 
 pub use annotation_layout::SimplerForms;
 pub use application::ApplicationConfig;

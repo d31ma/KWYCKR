@@ -1,14 +1,10 @@
 use crate::Failure;
 use crate::template::TemplateFrontend;
 use std::collections::BTreeSet;
-use tachyon_contracts::{HandlerResponse, NativeTarget};
+use tachyon_contracts::NativeTarget;
 
 pub fn compile_template(source: &str, source_path: &str) -> Result<(), Failure> {
     TemplateFrontend::compile(source, source_path, &BTreeSet::new()).map(|_| ())
-}
-
-pub fn decode_response_frame(bytes: &[u8], request_id: &str) -> Result<HandlerResponse, Failure> {
-    crate::handler::frame::HandlerFrame::response(bytes, request_id)
 }
 
 pub fn plan_native(target: NativeTarget, html: &str) -> Result<(), Failure> {
@@ -33,8 +29,4 @@ pub fn compile_tac_annotations(source: &str, extension: &str) -> Result<(), Fail
 
 pub fn application_configuration(bytes: &[u8]) {
     crate::application::fuzz(bytes);
-}
-
-pub fn managed_resource_headers(bytes: &[u8]) {
-    crate::handler::fuzz_resource_headers(bytes);
 }
