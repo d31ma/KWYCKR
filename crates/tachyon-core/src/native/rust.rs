@@ -83,7 +83,8 @@ impl RustCompanion {
         include_str!("web_apis/window_controls.rs"),
         include_str!("web_apis/focus.rs")
     );
-    const BEHAVIOR_HTTP_STUB: &str = include_str!("../behavior/polyglot/behavior_native_http.rs");
+    const BEHAVIOR_HTTP_STUB: &str =
+        dyckr_source::shared_runtimes::SharedRuntimes::RUST_NATIVE_HTTP_STUB;
     const BEHAVIOR_HTTP: &str = concat!(
         include_str!("tac_native_http/behavior_native_http.rs"),
         include_str!("tac_native_http/behavior_native_http_request.rs")

@@ -2,6 +2,8 @@ mod lua_client_unit;
 mod lua_converter_providers;
 mod lua_held_streams;
 mod lua_helper_fields;
+#[cfg(test)]
+mod lua_json_tests;
 mod lua_runtime_build;
 mod lua_runtime_sources;
 mod lua_runtime_tools;

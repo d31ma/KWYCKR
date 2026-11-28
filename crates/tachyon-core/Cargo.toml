@@ -20,6 +20,7 @@ storage-sqlserver = ["dep:tiberius", "tokio-util/compat"]
 
 [dependencies]
 dyckr = { path = "../../../DYCKR/crates/dyckr" }
+dyckr-source = { path = "../../../DYCKR/crates/dyckr-source" }
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
 base64 = "0.22.1"
 cap-fs-ext.workspace = true
@@ -45,7 +46,7 @@ sha2.workspace = true
 tachyon-compression.workspace = true
 tachyon-contracts = { path = "../../../DYCKR/crates/tachyon-contracts" }
 tachyon-diagnostics = { path = "../../../DYCKR/crates/tachyon-diagnostics" }
-tachyon-duplication.workspace = true
+tachyon-duplication = { path = "../../../DYCKR/crates/tachyon-duplication" }
 tempfile.workspace = true
 tokio = { workspace = true, features = ["fs", "io-util", "net", "process", "rt", "signal", "sync", "time"] }
 tokio-util = { workspace = true, features = ["io", "rt"] }
@@ -60,6 +61,7 @@ libc = "0.2.189"
 seccompiler = "0.5.0"
 
 [dev-dependencies]
+dyckr-source = { path = "../../../DYCKR/crates/dyckr-source", features = ["test-support"] }
 jsonschema = { version = "0.58.6", default-features = false }
 futures-util = { version = "0.3.31", default-features = false, features = ["io", "std", "sink"] }
 tokio-tungstenite = { version = "0.29.0", default-features = false, features = ["connect", "handshake"] }

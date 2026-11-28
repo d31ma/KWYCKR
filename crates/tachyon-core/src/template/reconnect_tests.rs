@@ -145,7 +145,7 @@ process.exit(0)
             ("tac-http.js", include_str!("tac-http.js")),
             (
                 "client_runtime.js",
-                include_str!("../behavior/client_runtime.js"),
+                dyckr_source::shared_runtimes::SharedRuntimes::CLIENT_JAVASCRIPT,
             ),
             ("drive.mjs", driver),
         ] {

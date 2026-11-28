@@ -33,13 +33,14 @@ impl TaskOwnerFixture {
     }
 
     fn runtime() -> String {
-        concat!(
-            include_str!("../behavior/polyglot/csharp_runtime.cs"),
-            include_str!("../behavior/polyglot/csharp_browser_http/BehaviorBrowserHttp.cs"),
-            include_str!("../behavior/polyglot/csharp_browser_http/BehaviorBrowserHttpAdapter.cs"),
-            include_str!("../behavior/polyglot/csharp_browser_http/BehaviorHttpRevalidation.cs"),
-            include_str!("../behavior/polyglot/csharp_browser_http/BehaviorBrowserSocket.cs")
-        )
+        [
+            dyckr_source::shared_runtimes::SharedRuntimes::CSHARP_BEHAVIOR,
+            dyckr_source::shared_runtimes::SharedRuntimes::CSHARP_BROWSER_HTTP,
+            dyckr_source::shared_runtimes::SharedRuntimes::CSHARP_BROWSER_HTTP_ADAPTER,
+            dyckr_source::shared_runtimes::SharedRuntimes::CSHARP_HTTP_REVALIDATION,
+            dyckr_source::shared_runtimes::SharedRuntimes::CSHARP_BROWSER_SOCKET,
+        ]
+        .concat()
         .replace("__TAC_BEHAVIOR_MODULE__", "\"task-fixture\"")
         .replace("__TAC_BEHAVIOR_ENVIRONMENT__", "\"test\"")
         .replace("__TAC_BEHAVIOR_REGISTRY__", "\"{}\"")

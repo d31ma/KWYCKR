@@ -52,7 +52,8 @@ impl RubyWebServices {
         include_str!("tac_ruby/window_controls.rb"),
         include_str!("tac_ruby/focus.rb")
     );
-    const BEHAVIOR_RUNTIME: &'static str = include_str!("behavior/polyglot/ruby_runtime.rb");
+    const BEHAVIOR_RUNTIME: &'static str =
+        dyckr_source::shared_runtimes::SharedRuntimes::RUBY_BEHAVIOR;
     pub(crate) const RUNTIME_PATH: &'static str = "ruby/tachyon-ruby.wasm";
     pub(crate) const GLUE_PATH: &'static str = "ruby/tachyon-ruby.js";
     pub(crate) const NOTICES_PATH: &'static str = "ruby/THIRD_PARTY_NOTICES.txt";
@@ -633,7 +634,7 @@ mod tests {
         let program = format!(
             "{}\n{}\n{}",
             RubyWebServices::PRELUDE,
-            include_str!("behavior/polyglot/ruby_runtime.rb"),
+            dyckr_source::shared_runtimes::SharedRuntimes::RUBY_BEHAVIOR,
             include_str!("../tests/fixtures/behavior/ruby_runtime_contract.rb")
         );
         std::fs::write(root.path().join("program.rb"), program).expect("program");

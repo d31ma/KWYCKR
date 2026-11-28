@@ -75,7 +75,7 @@ mod tests {
 
     #[test]
     fn the_browser_runtime_keeps_no_regular_expression_or_format_call() {
-        let runtime = include_str!("../../behavior/polyglot/java_runtime.java");
+        let runtime = dyckr_source::shared_runtimes::SharedRuntimes::JAVA_BEHAVIOR;
         let adapted = JavaBrowserRuntime::adapt(runtime);
         for costly in [".matches(", ".split(", "String.format(", "replaceAll("] {
             assert!(

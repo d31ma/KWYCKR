@@ -46,7 +46,7 @@ process.exit(0)
         for (name, source) in [
             (
                 "client_runtime.js",
-                include_str!("../behavior/client_runtime.js"),
+                dyckr_source::shared_runtimes::SharedRuntimes::CLIENT_JAVASCRIPT,
             ),
             ("tac-http.js", include_str!("tac-http.js")),
             (

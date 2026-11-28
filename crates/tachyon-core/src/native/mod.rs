@@ -422,6 +422,8 @@ mod csharp_native_task_tests;
 mod csharp_page_lifetime_tests;
 mod csharp_stream_clients;
 mod csharp_task_inventory;
+#[cfg(test)]
+mod models_codec_tests;
 
 #[cfg(test)]
 mod csharp_browser_bindings_tests;

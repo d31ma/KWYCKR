@@ -158,7 +158,7 @@ mod tests {
     use super::SwiftWebServices;
 
     fn runtime_patterns() -> Vec<String> {
-        let runtime = include_str!("../behavior/polyglot/swift_runtime.swift");
+        let runtime = dyckr_source::shared_runtimes::SharedRuntimes::SWIFT_BEHAVIOR;
         let mut patterns = Vec::new();
         for opening in ["\"[", "\"-?("] {
             for (start, _) in runtime.match_indices(opening) {

@@ -13,7 +13,8 @@ pub(super) struct ServiceScript {
 }
 
 impl ServiceScript {
-    const RUNTIME: &'static str = include_str!("../behavior/runtime.js");
+    const RUNTIME: &'static str =
+        dyckr_source::shared_runtimes::SharedRuntimes::BEHAVIOR_JAVASCRIPT;
     const RUNTIME_PATH: &'static str = ".tachyon/behavior-runtime.js";
     const RUNTIME_FACTORY: &'static str = "__tachyon_create_behaviors__";
 

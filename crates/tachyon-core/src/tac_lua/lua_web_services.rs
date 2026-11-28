@@ -17,7 +17,7 @@ pub(crate) struct LuaWebServices;
 
 impl LuaWebServices {
     pub(crate) const PRELUDE: &'static str = concat!(
-        include_str!("../lua_source/lua_json.lua"),
+        include_str!("lua_json.lua"),
         include_str!("prelude.lua"),
         include_str!("tasks.lua"),
         include_str!("web_apis.lua")

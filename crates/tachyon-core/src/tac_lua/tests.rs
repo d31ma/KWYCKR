@@ -413,7 +413,7 @@ async fn a_lua_listener_hears_its_topic_stream() {
 fn the_tac_lua_runtime_passes_its_contract() {
     let Some(printed) = crate::lua_source::LuaProgram::printed(&[
         LuaWebServices::PRELUDE,
-        include_str!("../lua_source/lua_behaviors.lua"),
+        dyckr_source::shared_runtimes::SharedRuntimes::LUA_BEHAVIOR,
         include_str!("../../tests/fixtures/lua/tac_runtime_contract.lua"),
     ]) else {
         return;

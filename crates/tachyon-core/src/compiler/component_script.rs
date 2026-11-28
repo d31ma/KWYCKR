@@ -9,7 +9,8 @@ pub(super) struct ComponentScript;
 
 impl ComponentScript {
     const RETIRED_DECORATORS: [&'static str; 3] = ["@onMount", "@publish", "@subscribe"];
-    const BEHAVIOR_RUNTIME: &'static str = include_str!("../behavior/runtime.js");
+    const BEHAVIOR_RUNTIME: &'static str =
+        dyckr_source::shared_runtimes::SharedRuntimes::BEHAVIOR_JAVASCRIPT;
 
     pub(super) fn prepare_captured(
         snapshot_root: &Path,

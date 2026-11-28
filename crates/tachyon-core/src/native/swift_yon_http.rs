@@ -35,11 +35,12 @@ mod tests {
 
     #[test]
     fn a_native_swift_program_with_a_yon_origin_sends_its_exchanges_there() {
-        let program = concat!(
-            include_str!("../behavior/polyglot/swift_foundation/BehaviorPlatform.swift"),
-            include_str!("../behavior/polyglot/swift_foundation/BehaviorLock.swift")
-        );
-        let linked = SwiftYonHttp::linked(program, Some("https://api.example.com"));
+        let program = [
+            dyckr_source::shared_runtimes::SharedRuntimes::SWIFT_PLATFORM,
+            dyckr_source::shared_runtimes::SharedRuntimes::SWIFT_LOCK,
+        ]
+        .concat();
+        let linked = SwiftYonHttp::linked(&program, Some("https://api.example.com"));
         assert!(
             linked.contains("try await BehaviorYonHttp.send(request)"),
             "{linked}"
