@@ -1,3 +1,5 @@
+mod backend_toolchains;
+mod client_toolchains;
 mod keychain_identities;
 mod known_toolchains;
 mod release_toolchains;
@@ -14,15 +16,13 @@ pub use dyckr_source::toolchain_state::ToolchainState;
 pub(crate) use target_toolchains::TargetToolchains;
 
 use crate::Failure;
-use crate::handler::{HandlerSupervisorOptions, RuntimeProbe, RuntimeRequirements};
-use crate::template::ServiceRegistry;
+use crate::handler::HandlerSupervisorOptions;
+use backend_toolchains::BackendToolchains;
+use client_toolchains::ClientToolchains;
 use dyckr::failure::{diagnostic, source_span};
-use known_toolchains::KnownToolchains;
 use serde::Serialize;
-use service_toolchains::ServiceToolchains;
 use std::fmt::Write as _;
 use std::path::Path;
-use yon_discovery::YonDiscovery;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct DoctorReport {
@@ -88,17 +88,11 @@ impl DoctorReport {
         release: bool,
     ) -> Result<Self, Failure> {
         let root = &Self::existing_project(root)?;
-        let services = ServiceRegistry::discover(root)?;
-        let workers = crate::Workers::discover(root)?;
-        let yon = YonDiscovery::extensions(root, &workers);
-        let mut toolchains = ServiceToolchains::list(root, &services);
-        toolchains.extend(crate::tac_python::RuntimeDoctor::for_project(root)?);
-        let requirements = RuntimeRequirements::from_extensions(yon.iter().map(String::as_str));
-        let resolved = requirements.resolve(&options.runtimes, &options.isolation)?;
-        let probes = RuntimeProbe::all_sync(resolved, &options.environment)?;
-        toolchains.extend(probes.iter().map(KnownToolchains::runtime));
-        let links_rust = ServiceToolchains::links_native_rust(&services);
-        toolchains.extend(TargetToolchains::for_project(root, release, links_rust));
+        let client = ClientToolchains::discover(root)?;
+        let backend = BackendToolchains::discover(root)?;
+        let mut toolchains = client.services(root)?;
+        toolchains.extend(backend.probe(options)?);
+        toolchains.extend(client.targets(root, release));
         Ok(Self {
             contract_version: 1,
             toolchains,
@@ -608,7 +602,7 @@ mod tests {
     }
 
     fn dotnet_web_workload_ready() -> bool {
-        let state = super::KnownToolchains::dotnet_web().state;
+        let state = super::known_toolchains::KnownToolchains::dotnet_web().state;
         let ready = state != ToolchainState::Missing;
         assert!(
             ready || std::env::var_os("CI").is_none(),

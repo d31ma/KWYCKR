@@ -1,6 +1,5 @@
 use super::CommandProbe;
 use super::{Toolchain, ToolchainState};
-use crate::handler::{RuntimeProbeResult, RuntimeProbeState};
 use dyckr::native_companion::NativeCompanion;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -11,17 +10,6 @@ mod tests;
 pub(super) struct KnownToolchains;
 
 impl KnownToolchains {
-    pub(super) fn runtime(result: &RuntimeProbeResult) -> Toolchain {
-        let requirement = result.requirement();
-        Toolchain {
-            requirement: requirement.label().to_owned(),
-            command: requirement.command_label().to_owned(),
-            state: Self::runtime_state(result.state()),
-            install: requirement.help().to_owned(),
-            required: true,
-        }
-    }
-
     pub(super) fn typescript(root: &Path) -> Toolchain {
         let program = Self::typescript_program(root);
         let state = CommandProbe::run(&program.to_string_lossy(), &["--version"])
@@ -213,18 +201,6 @@ impl KnownToolchains {
                 "Install Go 1.27 or newer; Tachyon builds Go services with GOOS=js GOARCH=wasm.",
             ),
             required: true,
-        }
-    }
-
-    fn runtime_state(state: RuntimeProbeState) -> ToolchainState {
-        match state {
-            RuntimeProbeState::Ready => {
-                ToolchainState::Ready(String::from("deployment readiness probe succeeded"))
-            }
-            RuntimeProbeState::Missing => ToolchainState::Missing,
-            RuntimeProbeState::Incomplete => ToolchainState::Incomplete(String::from(
-                "deployment readiness probe did not complete successfully",
-            )),
         }
     }
 
