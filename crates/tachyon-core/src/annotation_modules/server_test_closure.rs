@@ -84,7 +84,7 @@ impl ServerTestClosure {
     }
 
     fn shared_sources(&mut self, snapshot_root: &Path, count: usize) -> Result<(), Failure> {
-        for (path, source) in crate::handler::GoSharedCode::read(snapshot_root)? {
+        for (path, source) in super::go_shared_code::GoSharedCode::read(snapshot_root)? {
             self.references(&path, &source, count)?;
         }
         Ok(())

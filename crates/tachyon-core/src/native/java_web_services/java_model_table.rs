@@ -1,6 +1,6 @@
 use super::java_model::JavaModel;
 use super::java_model_kind::JavaModelKind;
-use super::java_value_type::JavaValueType;
+use crate::behavior::JavaValueType;
 use std::fmt::Write as _;
 
 pub(super) struct JavaModelTable<'a> {

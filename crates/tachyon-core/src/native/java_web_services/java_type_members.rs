@@ -1,6 +1,6 @@
 use super::java_member::JavaMember;
 use super::java_member_kind::JavaMemberKind;
-use super::java_value_type::JavaValueType;
+use crate::behavior::JavaValueType;
 
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};

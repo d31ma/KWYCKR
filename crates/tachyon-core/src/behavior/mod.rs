@@ -46,7 +46,7 @@ pub(crate) use dyckr::native_application_lifetime::NativeApplicationLifetime;
 mod parameters;
 mod polyglot;
 pub(crate) use polyglot::ModelSchema;
-pub(crate) use polyglot::{JavaPageRuntime, JavaRuntimeSections};
+pub(crate) use polyglot::{JavaPageRuntime, JavaRuntimeSections, JavaValueType};
 mod queries;
 mod query_frontend;
 pub(crate) use dyckr::reconnect_policy::ReconnectPolicy;

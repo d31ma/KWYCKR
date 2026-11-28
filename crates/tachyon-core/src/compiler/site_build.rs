@@ -164,7 +164,7 @@ impl<'a> SiteBuild<'a> {
         &mut self,
         programs: &BTreeMap<String, TemplateProgram>,
         previous: Option<&BuildState>,
-        site: &crate::native::SiteSettings,
+        site: &dyckr::native_site::SiteSettings,
     ) -> Result<(), Failure> {
         self.yon_reads_tag = YonReads::tag(site);
         self.files_tag = super::page_files::PageFiles::tag(site);
@@ -203,7 +203,7 @@ impl<'a> SiteBuild<'a> {
         Ok(())
     }
 
-    pub(super) fn add_layout(&mut self, site: &crate::native::SiteSettings) -> Result<(), Failure> {
+    pub(super) fn add_layout(&mut self, site: &dyckr::native_site::SiteSettings) -> Result<(), Failure> {
         let renderer = ClientViewRenderer::new(&self.components, &self.services, &self.shared_data);
         let layout = ShellLayout::build(
             site.layout.as_deref(),
@@ -392,7 +392,7 @@ impl<'a> SiteBuild<'a> {
 
     pub(super) fn add_site_map_files(
         &mut self,
-        site: &crate::native::SiteSettings,
+        site: &dyckr::native_site::SiteSettings,
     ) -> Result<(), Failure> {
         let routes = self.project.route_graph().routes();
         let site_map = crate::native::SiteMap::files(site, routes, &self.files)?;
@@ -402,7 +402,7 @@ impl<'a> SiteBuild<'a> {
 
     pub(super) fn add_site_association_files(
         &mut self,
-        site: &crate::native::SiteSettings,
+        site: &dyckr::native_site::SiteSettings,
     ) -> Result<(), Failure> {
         let files = (!site.link_hosts.is_empty())
             .then(|| {
@@ -632,7 +632,7 @@ impl<'a> SiteBuild<'a> {
         &mut self,
         routes: Vec<(&RouteNode, &TemplateProgram, PathBuf)>,
         previous: Option<&BuildState>,
-        site: &crate::native::SiteSettings,
+        site: &dyckr::native_site::SiteSettings,
         dependency_digest: &str,
     ) -> Result<(), Failure> {
         for (route, program, output) in routes {
@@ -647,7 +647,7 @@ impl<'a> SiteBuild<'a> {
         program: &TemplateProgram,
         output: PathBuf,
         previous: Option<&BuildState>,
-        site: &crate::native::SiteSettings,
+        site: &dyckr::native_site::SiteSettings,
         dependency_digest: &str,
     ) -> Result<(), Failure> {
         let key = PortablePath::route_key(route.route());
@@ -688,7 +688,7 @@ impl<'a> SiteBuild<'a> {
         route: &RouteNode,
         program: &TemplateProgram,
         output: PathBuf,
-        site: &crate::native::SiteSettings,
+        site: &dyckr::native_site::SiteSettings,
         input_sha: String,
     ) -> Result<RouteBuildState, Failure> {
         self.add_rendered_route_files(route, program, (output, input_sha), site)
@@ -730,7 +730,7 @@ impl<'a> SiteBuild<'a> {
         route: &RouteNode,
         program: &TemplateProgram,
         (output, input_sha): (PathBuf, String),
-        site: &crate::native::SiteSettings,
+        site: &dyckr::native_site::SiteSettings,
     ) -> Result<RouteBuildState, Failure> {
         let output_portable = PortablePath::of(&output);
         let rendered = ClientViewRenderer::new(&self.components, &self.services, &self.shared_data)

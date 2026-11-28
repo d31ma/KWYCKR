@@ -2,7 +2,7 @@ use super::java_enclosure::JavaEnclosure;
 use super::java_member::JavaMember;
 use super::java_member_kind::JavaMemberKind;
 use super::java_service::JavaService;
-use super::java_value_type::JavaValueType;
+use crate::behavior::JavaValueType;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 

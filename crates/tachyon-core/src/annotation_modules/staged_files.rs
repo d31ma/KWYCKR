@@ -1,10 +1,10 @@
 use std::fs::DirEntry;
 use std::path::{Path, PathBuf};
 
-pub(super) struct StagedFiles;
+pub(crate) struct StagedFiles;
 
 impl StagedFiles {
-    pub(super) fn beneath(source_root: &Path, relative: &Path) -> Vec<PathBuf> {
+    pub(crate) fn beneath(source_root: &Path, relative: &Path) -> Vec<PathBuf> {
         let mut found = Self::visit(source_root, relative);
         found.sort();
         found

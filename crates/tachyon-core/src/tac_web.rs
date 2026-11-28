@@ -4,6 +4,10 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 pub(crate) use topic_streams::TopicStreams;
 
+mod cpp_client_unit;
+mod cpp_tools;
+pub(crate) use cpp_client_unit::CppClientUnit;
+pub(crate) use cpp_tools::CppTools;
 mod service_timers;
 mod topic_streams;
 mod unprovided_file_picker;

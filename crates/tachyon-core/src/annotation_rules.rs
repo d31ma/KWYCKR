@@ -1,4 +1,5 @@
 mod field_case;
+pub(crate) mod required_fields;
 mod field_declaration;
 mod field_name;
 mod injected_field;

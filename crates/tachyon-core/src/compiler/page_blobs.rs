@@ -1,6 +1,6 @@
 use super::PageHead;
 use super::page_files::PageFiles;
-use crate::native::SiteSettings;
+use dyckr::native_site::SiteSettings;
 
 pub(super) struct PageBlobs;
 

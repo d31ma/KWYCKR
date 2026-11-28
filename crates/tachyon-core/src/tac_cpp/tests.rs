@@ -318,7 +318,7 @@ fn emscripten_interop_is_refused_with_ty1317() {
 
 #[test]
 fn a_cpp_test_unit_runs_its_cases_with_the_native_compiler() {
-    if std::process::Command::new(super::CppTools::test_compiler())
+    if std::process::Command::new(crate::tac_web::CppTools::test_compiler())
         .arg("--version")
         .output()
         .is_err()
@@ -459,20 +459,20 @@ fn a_cpp_model_lives_in_client_models_or_server_models() {
 
 #[test]
 fn doctor_lists_emscripten_and_the_test_compiler_for_cpp_services() {
-    let rows = super::CppTools::toolchains();
+    let rows = crate::tac_web::CppTools::toolchains();
     let commands: Vec<&str> = rows.iter().map(|row| row.command.as_str()).collect();
     assert_eq!(
         commands,
         [
             crate::web_runtime::EmscriptenTool::EMCC,
-            super::CppTools::test_compiler().as_str()
+            crate::tac_web::CppTools::test_compiler().as_str()
         ]
     );
     assert!(rows[0].required && !rows[1].required);
     assert!(
         rows[0]
             .install
-            .contains(super::CppTools::EMSCRIPTEN_VERSION),
+            .contains(crate::tac_web::CppTools::EMSCRIPTEN_VERSION),
         "{}",
         rows[0].install
     );

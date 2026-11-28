@@ -11,6 +11,13 @@ use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 mod client_utilities;
+pub(crate) mod go_shared_code;
+pub(crate) mod staged_files;
+pub(crate) mod script_import;
+pub(crate) mod script_imports;
+pub(crate) mod utility_module;
+#[cfg(test)]
+mod utility_module_tests;
 mod csharp_test_helpers;
 mod helper_callers;
 mod selected_test_setups;

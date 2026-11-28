@@ -1,6 +1,5 @@
 mod cpp_behaviors;
 mod cpp_checks;
-mod cpp_client_unit;
 mod cpp_contexts;
 mod cpp_conversion;
 mod cpp_converter;
@@ -28,7 +27,6 @@ mod cpp_store;
 mod cpp_stream_request;
 mod cpp_test_case;
 mod cpp_test_unit;
-mod cpp_tools;
 mod cpp_value_source;
 
 #[cfg(test)]
@@ -45,7 +43,6 @@ use dyckr::cpp_attributes::CppAttributes;
 pub(crate) use cpp_behaviors::CppBehaviors;
 use cpp_checks::CppChecks;
 pub(crate) use dyckr::cpp_class::CppClass;
-pub(crate) use cpp_client_unit::CppClientUnit;
 use cpp_contexts::CppContexts;
 use cpp_conversion::CppConversion;
 use cpp_converter::CppConverter;
@@ -88,6 +85,5 @@ pub(crate) use cpp_test_case::CppTestCase;
 pub(crate) use cpp_test_unit::CppTestUnit;
 use dyckr::cpp_token::CppToken;
 use dyckr::cpp_tokens::CppTokens;
-pub(crate) use cpp_tools::CppTools;
 pub(crate) use dyckr::cpp_type_text::CppTypeText;
 use cpp_value_source::CppValueSource;

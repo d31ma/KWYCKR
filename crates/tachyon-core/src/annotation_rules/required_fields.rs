@@ -253,7 +253,7 @@ impl RequiredFields {
             .fields
             .iter()
             .map(|name| DeclaredField {
-                name: crate::companion::camel_case(name),
+                name: dyckr::companion_names::camel_case(name),
                 type_name: String::new(),
                 marked: false,
             })
@@ -275,7 +275,7 @@ impl RequiredFields {
         crate::lua_source::LuaFields::without_values(source, class)
             .into_iter()
             .map(|(name, type_name, marked)| DeclaredField {
-                name: crate::companion::camel_case(&name),
+                name: dyckr::companion_names::camel_case(&name),
                 type_name,
                 marked,
             })
@@ -328,7 +328,7 @@ impl RequiredFields {
             let field = declaration.split_once(':').and_then(|(prefix, type_name)| {
                 let name = prefix.split_whitespace().last()?;
                 Self::is_name(name).then(|| DeclaredField {
-                    name: crate::companion::camel_case(name),
+                    name: dyckr::companion_names::camel_case(name),
                     type_name: type_name.trim().to_owned(),
                     marked: marked || pending_marker,
                 })

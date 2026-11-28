@@ -2,7 +2,7 @@ use super::java_enclosure::JavaEnclosure;
 use super::java_model::JavaModel;
 use super::java_model_reader::JavaModelReader;
 use super::java_model_table::JavaModelTable;
-use super::java_value_type::JavaValueType;
+use crate::behavior::JavaValueType;
 use super::java_web_apis::JavaWebApis;
 use crate::Failure;
 use std::path::{Path, PathBuf};

@@ -1,5 +1,5 @@
 use super::{Failure, Module, SharedImports, read_module_text};
-use crate::compiler::script_imports::ScriptImports;
+use super::script_imports::ScriptImports;
 use cap_std::fs::Dir;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -82,7 +82,7 @@ impl ClientUtilities {
     }
 
     fn add_module(&mut self, entry: &Path, path: &Path, source: &str) -> Result<(), Failure> {
-        if !crate::compiler::utility_module::UtilityModule::needs_module(path, source)? {
+        if !super::utility_module::UtilityModule::needs_module(path, source)? {
             return Ok(());
         }
         crate::annotation_layout::UtilityLayout::check(path, source)?;

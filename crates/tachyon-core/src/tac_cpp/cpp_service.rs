@@ -364,7 +364,7 @@ impl CppService {
     }
 
     fn page_name(name: &str) -> String {
-        crate::companion::camel_case(name)
+        dyckr::companion_names::camel_case(name)
     }
 
     fn field_bindings(&self) -> String {

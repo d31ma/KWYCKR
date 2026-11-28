@@ -1,5 +1,6 @@
 pub(crate) use dyckr::route_types::*;
 mod client_model_names;
+pub(crate) mod rust_model_type;
 mod converters;
 pub(crate) use client_model_names::ClientModelNames;
 pub(crate) use converters::{Converters, DartValues};

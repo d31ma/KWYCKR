@@ -2,7 +2,7 @@ use dyckr::route_types::model_files::{ModelFolder, ModelParser};
 use dyckr::route_types::{Model, ModelField, ModelTable, Shape};
 use dyckr::ascii_name::AsciiName;
 use dyckr::declarations::Declarations;
-use crate::companion::RustModelTypeExt;
+use super::rust_model_type::RustModelTypeExt;
 use crate::behavior::PlannedMethodExt;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -127,7 +127,7 @@ impl Converters {
         path: &Path,
         excluded: &[String],
     ) -> Result<(), crate::Failure> {
-        let kinds = crate::companion::RustModelType::owner_types(source, path, excluded)?;
+        let kinds = dyckr::rust_model_type::RustModelType::owner_types(source, path, excluded)?;
         Self::require_rust_types(root, &kinds, path)
     }
 

@@ -86,8 +86,8 @@ mod script_assets;
 mod script_assets_tests;
 #[cfg(test)]
 mod script_delegate_base_tests;
-pub(crate) mod script_import;
-pub(crate) mod script_imports;
+pub(crate) use crate::annotation_modules::script_import;
+pub(crate) use crate::annotation_modules::script_imports;
 #[cfg(test)]
 mod script_marker_proof_tests;
 #[cfg(test)]
@@ -132,9 +132,7 @@ mod tool_build;
 mod typescript_cache;
 mod typescript_compiler;
 mod typescript_field_type;
-pub(crate) mod utility_module;
-#[cfg(test)]
-mod utility_module_tests;
+pub(crate) use crate::annotation_modules::utility_module;
 mod web_artifact_manifest;
 mod web_push;
 #[cfg(test)]
@@ -576,7 +574,7 @@ impl WebCompiler {
     }
 
     fn site_apps(project: &Project) -> Result<site_apps::SiteApps, Failure> {
-        let site = crate::native::SiteSettings::load(project.snapshot_root())?;
+        let site = dyckr::native_site::SiteSettings::load(project.snapshot_root())?;
         site_apps::SiteApps::resolve(project, &site)
     }
 
@@ -623,7 +621,7 @@ impl WebCompiler {
         let types_root = Self::composed_types_root(project, native_target);
         crate::ComposedTypes::write(types_root)?;
         let mut build = SiteBuild::discover(project, options, native_target)?;
-        let site = crate::native::SiteSettings::load(build.snapshot_root)?;
+        let site = dyckr::native_site::SiteSettings::load(build.snapshot_root)?;
         StyleSources::validate(build.snapshot_root, &site)?;
         mounted_app::MountedApp::check(&site, project.mount())?;
         remote_origins::RemoteOrigins::check(build.snapshot_root, &site.yon_origins)?;

@@ -12,7 +12,7 @@ impl UnitVocabularies {
     pub(crate) fn read(project: &Path) -> Self {
         let vocabularies = Self::REALMS
             .iter()
-            .flat_map(|realm| crate::client_tests::units(project, realm))
+            .flat_map(|realm| super::test_units::units(project, realm))
             .filter_map(|unit| std::fs::read_to_string(project.join(unit)).ok())
             .map(|source| Self::words(&source))
             .collect();

@@ -1,7 +1,7 @@
 use super::java_code::JavaCode;
 use super::java_declaration::JavaDeclaration;
 use super::java_member::JavaMember;
-use super::java_value_type::JavaValueType;
+use crate::behavior::JavaValueType;
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
 use std::ops::Range;
@@ -173,7 +173,7 @@ impl<'a> JavaClassReader<'a> {
 mod tests {
     use super::JavaClassReader;
     use crate::native::java_web_services::java_member_kind::JavaMemberKind;
-    use crate::native::java_web_services::java_value_type::JavaValueType;
+    use crate::behavior::JavaValueType;
 
     const PATH: &str = "client/services/ShelfService.java";
 

@@ -1,7 +1,7 @@
 use super::java_constructor_provider::JavaConstructorProvider;
 use super::java_member::JavaMember;
 use super::java_member_kind::JavaMemberKind;
-use super::java_value_type::JavaValueType;
+use crate::behavior::JavaValueType;
 use crate::Failure;
 use crate::events::{EventListener,EventType};
 use dyckr::event_module::EventModule;

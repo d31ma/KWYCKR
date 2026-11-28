@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::page_blobs::PageBlobs;
-use crate::native::SiteSettings;
+use dyckr::native_site::SiteSettings;
 use dyckr::node_driver::NodeDriver;
 use serde_json::json;
 use std::path::Path;

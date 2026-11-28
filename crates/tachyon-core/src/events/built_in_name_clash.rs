@@ -69,7 +69,7 @@ impl<'a> BuiltInNameClash<'a> {
     }
 
     fn granted(&self) -> Vec<String> {
-        crate::native::SiteSettings::load(self.root)
+        dyckr::native_site::SiteSettings::load(self.root)
             .map(|settings| settings.browser_apis)
             .unwrap_or_default()
     }

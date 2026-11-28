@@ -12,7 +12,7 @@ pub(crate) fn compile(source: &str) -> Result<Value, String> {
     if source.trim().is_empty() || source.len() > Condition::MAX_SOURCE_BYTES {
         return Err(String::from("condition must be 1 through 512 bytes"));
     }
-    let expression = crate::template::Expression::parse(source, "condition", 0)
+    let expression = super::expression::Expression::parse(source, "condition", 0)
         .map_err(|_| String::from("condition is not a valid bounded expression"))?;
     let tree: Value = serde_json::from_str(&expression.to_client_json())
         .map_err(|_| String::from("condition could not be encoded"))?;

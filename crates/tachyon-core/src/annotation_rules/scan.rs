@@ -4,7 +4,7 @@ use super::needed_field::NeededField;
 use super::nullable_field::NullableField;
 use super::{AnnotationRules, Arguments, Realm, Rule, Target};
 use dyckr::ascii_name::AsciiName;
-use crate::template::required_fields::RequiredFields;
+use super::required_fields::RequiredFields;
 use std::ops::Range;
 use super::AnnotationRulesExt;
 

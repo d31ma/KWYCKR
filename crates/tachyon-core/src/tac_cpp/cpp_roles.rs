@@ -81,7 +81,7 @@ impl CppRoles {
             |file| {
                 CppLifetime::props(&file.class)
                     .into_iter()
-                    .map(|member| crate::companion::camel_case(&member.name))
+                    .map(|member| dyckr::companion_names::camel_case(&member.name))
                     .collect()
             },
         )
@@ -95,7 +95,7 @@ impl CppRoles {
             .iter()
             .filter_map(|member| {
                 Self::area(member)
-                    .map(|area| (crate::companion::camel_case(&member.name), area.to_owned()))
+                    .map(|area| (dyckr::companion_names::camel_case(&member.name), area.to_owned()))
             })
             .collect())
     }

@@ -1,4 +1,5 @@
-use super::{CppFailure, CppProgram, CppTestUnit, CppTools};
+use super::CppTools;
+use crate::tac_cpp::{CppFailure, CppProgram, CppTestUnit};
 use crate::Failure;
 use std::fmt::Write as _;
 use std::path::Path;

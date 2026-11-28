@@ -21,7 +21,7 @@ mod event_options;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod event_options_tests;
-mod expression;
+use crate::events::expression;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod feature_inputs_tests;
@@ -38,7 +38,7 @@ mod random_id_tests;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod reconnect_tests;
-pub(crate) mod required_fields;
+pub(crate) use crate::annotation_rules::required_fields;
 mod rust_private_read;
 mod script_service_references;
 mod service;

@@ -37,7 +37,7 @@ impl<'a> RubyModelReaders<'a> {
         let mut shapes = Map::new();
         for method in methods {
             let written = self.parameter_shapes(method, described);
-            shapes.insert(crate::companion::camel_case(method), json!(written));
+            shapes.insert(dyckr::companion_names::camel_case(method), json!(written));
         }
         shapes
     }
@@ -50,7 +50,7 @@ impl<'a> RubyModelReaders<'a> {
         let mut shapes = Map::new();
         for field in fields {
             let written = self.field_shape(field, described);
-            shapes.insert(crate::companion::camel_case(field), Value::String(written));
+            shapes.insert(dyckr::companion_names::camel_case(field), Value::String(written));
         }
         shapes
     }

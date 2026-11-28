@@ -39,7 +39,7 @@ use go_tac_helpers::GoTacHelpers;
 mod go_test_construction;
 mod go_typed_exchange;
 mod java;
-pub(crate) use java::{JavaPageRuntime, JavaRuntimeSections};
+pub(crate) use java::{JavaPageRuntime, JavaRuntimeSections, JavaValueType};
 mod java_test_construction;
 pub(crate) use dyckr::java_builtins::JavaBuiltins;
 mod kotlin;

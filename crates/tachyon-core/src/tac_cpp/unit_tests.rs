@@ -43,7 +43,7 @@ impl UnitProject {
     const PLAIN_SETUP: &'static str = "class [[TestSetup]] ReportTestSetup {};\n";
 
     fn has_compiler() -> bool {
-        let found = std::process::Command::new(super::CppTools::test_compiler())
+        let found = std::process::Command::new(crate::tac_web::CppTools::test_compiler())
             .arg("--version")
             .output()
             .is_ok_and(|output| output.status.success());

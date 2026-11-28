@@ -1,5 +1,5 @@
 use dyckr::failure::diagnostic;
-use crate::native::SiteSettings;
+use dyckr::native_site::SiteSettings;
 use dyckr::routing::MountPath;
 use crate::{Failure, Project, ProjectDiscovery};
 use std::collections::BTreeMap;

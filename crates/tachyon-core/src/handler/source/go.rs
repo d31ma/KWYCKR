@@ -1,5 +1,5 @@
 use super::GoNativeModule;
-use super::staged_files::StagedFiles;
+use crate::annotation_modules::staged_files::StagedFiles;
 use super::{
     CacheDirectory, Compiler, CompilerOutput, EntryClass, Failure, PreparedCommand,
     bounded_command_output, build_once_under_lock, check_compiler_output, compiled_digest,
@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 
 pub(super) struct GoHandler;
 
-pub(crate) struct GoSharedCode;
+pub(crate) use crate::annotation_modules::go_shared_code::GoSharedCode;
 
 struct GoFiles<'a> {
     native: &'a GoNativeModule,
@@ -382,63 +382,6 @@ impl GoHandler {
     }
 }
 
-impl GoSharedCode {
-    const FOLDER: &str = "server/shared";
-    const HELP: &str = "server/shared/ holds plain Go code of package main. Put an annotated type in its role folder, for example server/services/.";
-
-    pub(crate) fn read(source_root: &Path) -> Result<Vec<(PathBuf, String)>, Failure> {
-        let mut paths = StagedFiles::beneath(source_root, Path::new(Self::FOLDER));
-        paths.retain(|path| GoHandler::is_go(path));
-        let mut files = Vec::new();
-        for (index, relative) in paths.iter().enumerate() {
-            let text = Self::staged_text(source_root, relative)?;
-            files.push((PathBuf::from(format!("shared_{index}.go")), text));
-        }
-        Ok(files)
-    }
-
-    fn staged_text(source_root: &Path, relative: &Path) -> Result<String, Failure> {
-        let portable = relative.to_string_lossy().replace('\\', "/");
-        let bytes = std::fs::read(source_root.join(relative)).map_err(|error| {
-            Self::failure(&portable, format!("Cannot read '{portable}': {error}"))
-        })?;
-        let Ok(source) = String::from_utf8(bytes) else {
-            return Err(Self::failure(
-                &portable,
-                format!("'{portable}' must be UTF-8."),
-            ));
-        };
-        let source = dyckr::without_bom::without_bom(&source);
-        if crate::annotation_layout::has_framework_annotation(relative, source)? {
-            return Err(Self::failure(
-                &portable,
-                format!("'{portable}' is plain shared code and cannot carry a Tachyon annotation."),
-            ));
-        }
-        let code = dyckr::source_mask::masked_source(relative, source)?;
-        let mut words = code.split_whitespace();
-        let position = format!("//line {portable}:1\n");
-        if words.next() != Some("package") {
-            return Ok(format!("{position}package main; {source}"));
-        }
-        if words.next() != Some("main") {
-            return Err(Self::failure(
-                &portable,
-                format!("'{portable}' is compiled as package main; found another package clause."),
-            ));
-        }
-        Ok(format!("{position}{source}"))
-    }
-
-    fn failure(portable: &str, message: String) -> Failure {
-        Failure::one(diagnostic(
-            1310,
-            message,
-            Some(String::from(Self::HELP)),
-            source_span(portable, 0, 0),
-        ))
-    }
-}
 
 #[cfg(test)]
 mod tests {

@@ -70,7 +70,7 @@ impl ServiceToolchains {
         );
         toolchains.extend(
             Self::uses_web_service(services, WebLanguage::Cpp)
-                .then(crate::tac_cpp::CppTools::toolchains)
+                .then(crate::tac_web::CppTools::toolchains)
                 .unwrap_or_default(),
         );
         toolchains.extend(

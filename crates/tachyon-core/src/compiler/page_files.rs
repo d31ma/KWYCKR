@@ -1,5 +1,5 @@
 use super::PageHead;
-use crate::native::SiteSettings;
+use dyckr::native_site::SiteSettings;
 
 pub(super) struct PageFiles;
 

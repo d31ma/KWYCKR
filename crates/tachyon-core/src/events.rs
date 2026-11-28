@@ -18,6 +18,7 @@ use std::path::Path;
 
 #[cfg(test)]
 mod app_model_name_tests;
+pub(crate) mod expression;
 mod browser_streams;
 mod built_in_name_clash;
 pub(crate) mod condition;

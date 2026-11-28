@@ -200,7 +200,7 @@ impl PythonMembers {
     fn field(field: &Field) -> Value {
         json!({
             "name": field.name,
-            "page": crate::companion::camel_case(&field.name),
+            "page": dyckr::companion_names::camel_case(&field.name),
             "type": Self::field_type(&field.type_source),
             "immutable": Self::field_type(&field.type_source) != field.type_source,
             "uninitialized": field.uninitialized,
@@ -231,7 +231,7 @@ impl PythonMembers {
         let returns = Self::shape(input, &method.return_type)?;
         Ok(json!({
             "name": method.name,
-            "page": crate::companion::camel_case(&method.name),
+            "page": dyckr::companion_names::camel_case(&method.name),
             "arguments": arguments,
             "argumentTypes": method.parameters.iter().map(|parameter| &parameter.type_source).collect::<Vec<_>>(),
             "returns": returns,

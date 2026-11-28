@@ -6,7 +6,7 @@ use super::style_file::StyleFile;
 use dyckr::style_path::StylePath;
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
-use crate::native::SiteSettings;
+use dyckr::native_site::SiteSettings;
 use dyckr::style_source::StyleSource;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;

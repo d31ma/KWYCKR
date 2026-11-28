@@ -15,7 +15,7 @@ impl IncludedFolders {
     const HELP: &'static str = "tac.include lists folders of shared Tac code, relative to the project folder, such as [\"../kit\"]. Each folder holds client/components, client/services, client/models, client/shared and the other client folders, but no pages and no server (ADR 0144).";
 
     pub(super) fn open(project_root: &Path) -> Result<Self, Failure> {
-        let names = crate::native::SiteSettings::include(project_root);
+        let names = dyckr::native_site::SiteSettings::include(project_root);
         Self::check_count(&names)?;
         let folders = names
             .iter()

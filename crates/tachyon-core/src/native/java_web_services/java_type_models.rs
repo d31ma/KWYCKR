@@ -3,7 +3,7 @@ use super::java_model::JavaModel;
 use super::java_model_kind::JavaModelKind;
 use super::java_model_reader::JavaModelReader;
 use super::java_model_table::JavaModelTable;
-use super::java_value_type::JavaValueType;
+use crate::behavior::JavaValueType;
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeMap;

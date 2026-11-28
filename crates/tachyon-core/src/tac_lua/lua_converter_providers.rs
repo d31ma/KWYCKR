@@ -92,7 +92,7 @@ impl LuaConverterProviders {
     fn remove_fields(metadata: &mut Value, fields: &[(String, String)]) {
         let names: Vec<String> = fields
             .iter()
-            .map(|(field, _)| crate::companion::camel_case(field))
+            .map(|(field, _)| dyckr::companion_names::camel_case(field))
             .collect();
         for key in ["fields", "writable", "required"] {
             Self::remove_array_fields(&mut metadata[key], &names);

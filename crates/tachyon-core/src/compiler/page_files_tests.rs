@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::page_files::PageFiles;
-use crate::native::SiteSettings;
+use dyckr::native_site::SiteSettings;
 use dyckr::node_driver::NodeDriver;
 use std::path::Path;
 

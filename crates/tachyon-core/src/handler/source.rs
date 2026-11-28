@@ -30,7 +30,6 @@ mod groovy_handler;
 mod java_launch;
 mod rust_error_place;
 mod shared_handler_artifacts;
-mod staged_files;
 mod test_unit_asserts;
 use compiler_error_line::CompilerErrorLine;
 use compiler_identities::CompilerIdentities;

@@ -1,4 +1,4 @@
-pub(super) struct JavaValueType {
+pub(crate) struct JavaValueType {
     models: Vec<String>,
 }
 
@@ -10,11 +10,11 @@ impl JavaValueType {
     const MODEL_READERS: &'static str = "TacModels";
     const MODEL_READER_PREFIX: &'static str = "read";
 
-    pub(super) fn new(models: Vec<String>) -> Self {
+    pub(crate) fn new(models: Vec<String>) -> Self {
         Self { models }
     }
 
-    pub(super) fn for_answer(declared: &str) -> Self {
+    pub(crate) fn for_answer(declared: &str) -> Self {
         let names = declared.split(Self::separates).map(String::from).collect();
         Self::new(names)
     }
@@ -23,13 +23,13 @@ impl JavaValueType {
         [character.is_alphanumeric(), character == '_'] == [false; 2]
     }
 
-    pub(super) fn reading(&self, kind: &str, value: &str) -> Option<String> {
+    pub(crate) fn reading(&self, kind: &str, value: &str) -> Option<String> {
         let kind = Self::compact(kind);
         self.single_reading(&kind, value)
             .or_else(|| self.collection_reading(&kind, value, 0))
     }
 
-    pub(super) fn typescript(&self, kind: &str) -> Option<String> {
+    pub(crate) fn typescript(&self, kind: &str) -> Option<String> {
         let kind = Self::compact(kind);
         self.accepts_typescript(&kind)
             .then(|| self.typescript_value(&kind))
@@ -86,11 +86,11 @@ impl JavaValueType {
         Some(format!("Record<string, {item}> | null"))
     }
 
-    pub(super) fn model_reader(name: &str) -> String {
+    pub(crate) fn model_reader(name: &str) -> String {
         format!("{}{name}", Self::MODEL_READER_PREFIX)
     }
 
-    pub(super) fn is_nothing(kind: &str) -> bool {
+    pub(crate) fn is_nothing(kind: &str) -> bool {
         kind.trim() == Self::NOTHING
     }
 

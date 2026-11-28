@@ -247,7 +247,7 @@ fn an_fsharp_unit_answers_the_browser_apis_with_browser_fakes() {
 
 #[test]
 fn a_cpp_unit_answers_the_browser_apis_with_browser_fakes() {
-    let compiler = crate::tac_cpp::CppTools::test_compiler();
+    let compiler = crate::tac_web::CppTools::test_compiler();
     if !Units::available(&compiler, "--version") {
         eprintln!("skipping: {compiler} is unavailable");
         return;

@@ -15,6 +15,8 @@ mod java_page_runtime;
 mod java_runtime_section;
 mod java_runtime_sections;
 mod java_typed_client;
+mod java_value_type;
+pub(crate) use java_value_type::JavaValueType;
 
 pub(super) fn lower(module: &Module, page: Option<&JavaPageRuntime>) -> Result<String, String> {
     reject_reserved_names(module)?;

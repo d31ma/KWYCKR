@@ -97,35 +97,8 @@ mod kotlin_stream_unit_tests;
 #[cfg(test)]
 mod swift_construct_tests;
 
-#[must_use]
-pub fn units(project: &Path, realm: &str) -> Vec<PathBuf> {
-    let mut found = Vec::new();
-    let mut pending = vec![PathBuf::from(realm).join("tests")];
-    while let Some(relative) = pending.pop() {
-        let Ok(entries) = std::fs::read_dir(project.join(&relative)) else {
-            continue;
-        };
-        for entry in entries.flatten() {
-            let name = entry.file_name();
-            let Some(name) = name.to_str() else { continue };
-            let child = relative.join(name);
-            if entry.path().is_dir() {
-                pending.push(child);
-                continue;
-            }
-            if is_test_unit_file(name) {
-                found.push(child);
-            }
-        }
-    }
-    found.sort();
-    found
-}
-
-fn is_test_unit_file(name: &str) -> bool {
-    let stem = Path::new(name).file_stem().and_then(|stem| stem.to_str());
-    stem.is_some_and(|stem| stem.ends_with("Test"))
-}
+pub use crate::method_coverage::test_units::units;
+use crate::method_coverage::test_units::is_test_unit_file;
 
 pub fn run(project: &Path, relative: &Path) -> Result<TestReport, Failure> {
     run_with(project, relative, None)
@@ -162,7 +135,7 @@ pub fn run_with(
         return run_lua(&program, &portable);
     }
     if extension == "hpp" {
-        let printed = crate::tac_cpp::CppClientUnit::run(project, relative, &source)?;
+        let printed = crate::tac_web::CppClientUnit::run(project, relative, &source)?;
         return checked(&printed, &portable);
     }
     let lowered = lower_unit(project, relative, &source, extension, &portable)?;

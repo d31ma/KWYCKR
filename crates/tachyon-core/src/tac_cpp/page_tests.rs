@@ -99,7 +99,7 @@ int main() {
 "#;
 
     pub(super) fn has_compiler() -> bool {
-        let found = Command::new(super::CppTools::test_compiler())
+        let found = Command::new(crate::tac_web::CppTools::test_compiler())
             .arg("--version")
             .output()
             .is_ok_and(|output| output.status.success());
@@ -164,7 +164,7 @@ int main() {
         );
         let staged = tempfile::tempdir().expect("staged");
         std::fs::write(staged.path().join("page.cpp"), source).expect("source");
-        let compiled = Command::new(super::CppTools::test_compiler())
+        let compiled = Command::new(crate::tac_web::CppTools::test_compiler())
             .args([
                 "-std=c++20",
                 "-O0",

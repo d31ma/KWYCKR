@@ -2,7 +2,7 @@ use super::shared_assets::SharedAssets;
 use crate::Failure;
 use crate::annotation_layout::AuthoredDomGuard;
 use dyckr::failure::{diagnostic, source_span};
-use crate::native::SiteSettings;
+use dyckr::native_site::SiteSettings;
 use std::path::{Path, PathBuf};
 
 pub(crate) struct SharedScripts;

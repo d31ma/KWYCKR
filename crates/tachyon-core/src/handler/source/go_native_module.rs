@@ -1,4 +1,4 @@
-use super::staged_files::StagedFiles;
+use crate::annotation_modules::staged_files::StagedFiles;
 use super::{CompilerOutput, Failure, invalid_source};
 use crate::annotation_layout::{NativeModuleVendor, NativePackageFolder};
 use dyckr::failure::{diagnostic, source_span};
