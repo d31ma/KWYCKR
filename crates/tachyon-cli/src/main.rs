@@ -3,6 +3,7 @@ mod add_options;
 mod add_what;
 mod advice_report;
 mod architecture_choice;
+mod backend_serve;
 mod coverage_gate;
 mod device_choice;
 mod init_choices;
@@ -302,6 +303,8 @@ enum Command {
         no_self_restart: bool,
         #[arg(long, hide = true)]
         check_project: bool,
+        #[arg(long, hide = true)]
+        backend: bool,
         #[arg(help = "Serve the existing bundle without compiling it first", long)]
         no_bundle: bool,
         #[arg(
@@ -824,6 +827,7 @@ async fn execute_dev_command(command: &Command) -> Result<(), Failure> {
         no_bundle,
         no_self_restart,
         check_project,
+        backend,
         ..
     } = command
     else {
@@ -832,6 +836,15 @@ async fn execute_dev_command(command: &Command) -> Result<(), Failure> {
     if *check_project {
         return application_for_server(project, host.as_deref(), *port, *allow_non_loopback)
             .map(|_| ());
+    }
+    if *backend {
+        return backend_serve::BackendServe::run(
+            project,
+            host.as_deref(),
+            *port,
+            *allow_non_loopback,
+        )
+        .await;
     }
     let output = out_dir
         .clone()

@@ -22,7 +22,7 @@ use dyckr_source::ruby_source;
 use dyckr_source::tac_cpp;
 use dyckr_source::yon;
 use dyckr_source::yon_cpp;
-#[cfg_attr(not(test), expect(dead_code))]
+mod backend_ready;
 mod backend_secret;
 mod check_rejection;
 pub mod client_tests;
@@ -64,6 +64,7 @@ pub mod yon_fuzzing;
 
 pub use annotation_layout::SimplerForms;
 pub use application::ApplicationConfig;
+pub use backend_ready::BackendReady;
 pub use compiler::{
     ApiBaselineCheck, BuildOptions, BuildProfile, BuildResult, CompressionTotals, WebCompiler,
 };
@@ -86,6 +87,7 @@ pub use native::{
     NativeBuildOptions, NativeBuildResult, NativeCompiler, NativeUiChange, NativeUiContract,
     NativeUiGeneration, ReleasePackaging, TargetSupport, WindowsArchitecture,
 };
+pub use page_server::BackendProcess;
 pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, RouteGraph, RouteNode, ViewKind,
 };

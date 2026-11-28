@@ -79,9 +79,15 @@ impl Running {
     }
 
     async fn backend(root: &Path) -> Self {
-        let server = DevServer::bind_backend(root, &Self::options(), String::from(Self::SECRET))
-            .await
-            .expect("bind backend");
+        let options = Self::options();
+        let project = ProjectDiscovery::discover(root).expect("discover");
+        let application = project
+            .load_application_for_server(Some(options.host.into()), Some(options.port))
+            .expect("application");
+        let server =
+            DevServer::bind_backend(&project, &options, application, String::from(Self::SECRET))
+                .await
+                .expect("bind backend");
         Self::run(server)
     }
 

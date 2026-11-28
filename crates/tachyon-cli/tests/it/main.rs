@@ -1,5 +1,6 @@
 mod api_cli;
 mod application_config;
+mod backend_serve;
 mod composed_types_cli;
 mod executed_coverage;
 mod fylo_datasource;

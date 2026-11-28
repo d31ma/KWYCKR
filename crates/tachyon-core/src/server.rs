@@ -208,15 +208,13 @@ impl DevServer {
     }
 
     pub async fn bind_backend(
-        project_root: impl AsRef<Path>,
+        project: &Project,
         options: &DevServerOptions,
+        application: crate::ApplicationConfig,
         secret: String,
     ) -> Result<Self, Failure> {
-        let project = crate::handler::PreparedProject::discover(project_root)?.into_project();
-        let application =
-            project.load_application_for_server(Some(options.host.into()), Some(options.port))?;
         let mode = ServerMode::Backend(Arc::new(BackendSecret::from_text(secret)));
-        Self::bind_in_mode(&project, options, application, mode).await
+        Self::bind_in_mode(project, options, application, mode).await
     }
 
     async fn bind_in_mode(
