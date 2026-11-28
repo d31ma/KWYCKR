@@ -1,7 +1,8 @@
 mod access_log;
 mod access_verdict;
+mod after_decision;
 mod asset_cache_policy;
-#[cfg_attr(not(test), expect(dead_code))]
+mod backend_call;
 mod backend_guard;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -55,6 +56,7 @@ mod route_guard;
 mod route_invocation;
 mod server_kind;
 mod server_listener;
+mod server_mode;
 mod server_response;
 mod server_runtime;
 mod site_builder;
@@ -84,6 +86,7 @@ pub use preview_server_options::PreviewServerOptions;
 pub use route_invocation::RouteInvocation;
 pub use server_kind::ServerKind;
 
+use crate::backend_secret::BackendSecret;
 use crate::handler::{HandlerSupervisor, RuntimeRequirements};
 use crate::tool_restart::ToolRestart;
 use crate::{BuildResult, Failure, Project, WebCompiler};
@@ -119,6 +122,7 @@ use public_assets::PublicAssets;
 use route_admission::RouteAdmission;
 pub(crate) use route_guard::RouteGuard;
 use server_listener::ServerListener;
+use server_mode::ServerMode;
 use server_response::ServerResponse;
 use server_runtime::{BackgroundPlan, ProducerTasks, ServerRuntime};
 use site_builder::SiteBuilder;
@@ -152,6 +156,7 @@ pub struct DevServer {
     runtime: ServerRuntime,
     tool_restart: Option<ToolRestart>,
     hot_updates: HotUpdateHub,
+    _backend_root: Option<tempfile::TempDir>,
 }
 
 impl std::fmt::Debug for DevServer {
@@ -199,6 +204,27 @@ impl DevServer {
         options: &DevServerOptions,
         application: crate::ApplicationConfig,
     ) -> Result<Self, Failure> {
+        Self::bind_in_mode(project, options, application, ServerMode::Site).await
+    }
+
+    pub async fn bind_backend(
+        project_root: impl AsRef<Path>,
+        options: &DevServerOptions,
+        secret: String,
+    ) -> Result<Self, Failure> {
+        let project = crate::handler::PreparedProject::discover(project_root)?.into_project();
+        let application =
+            project.load_application_for_server(Some(options.host.into()), Some(options.port))?;
+        let mode = ServerMode::Backend(Arc::new(BackendSecret::from_text(secret)));
+        Self::bind_in_mode(&project, options, application, mode).await
+    }
+
+    async fn bind_in_mode(
+        project: &Project,
+        options: &DevServerOptions,
+        application: crate::ApplicationConfig,
+        mode: ServerMode,
+    ) -> Result<Self, Failure> {
         Self::validate_dev_exposure(options)?;
         let mut policy = crate::HandlerSupervisorOptions::from_environment()?;
         let private = application.private_hosts().clone();
@@ -208,7 +234,7 @@ impl DevServer {
         supervisor
             .guard_outgoing_requests(hosts, options.kind == ServerKind::Production)
             .await?;
-        Self::bind_project_with_supervisor(project, options, supervisor).await
+        Self::bind_with_supervisor_in_mode(project, options, supervisor, mode).await
     }
 
     #[must_use]
@@ -265,19 +291,35 @@ impl DevServer {
         Vec::new()
     }
 
+    #[cfg(test)]
     async fn bind_project_with_supervisor(
         project: &Project,
         options: &DevServerOptions,
         supervisor: Arc<HandlerSupervisor>,
     ) -> Result<Self, Failure> {
+        Self::bind_with_supervisor_in_mode(project, options, supervisor, ServerMode::Site).await
+    }
+
+    async fn bind_with_supervisor_in_mode(
+        project: &Project,
+        options: &DevServerOptions,
+        supervisor: Arc<HandlerSupervisor>,
+        mode: ServerMode,
+    ) -> Result<Self, Failure> {
+        let options = &mode.options(options);
         let prepared = crate::handler::PreparedProject::prepare(project.clone())?;
         let requirements = RuntimeRequirements::from_sources(prepared.invocation_sources());
         supervisor.preflight(&requirements).await?;
         let (routes, page_routes) = DispatchRoute::discover(&prepared);
-        let (build, output_directory) = Self::prepare_dev_output(project, options).await?;
-        let page_routes = DispatchRoute::with_app_pages(page_routes, project, &output_directory);
+        let (build, output_directory, backend_root) =
+            Self::output_for(project, options, &mode).await?;
+        let page_routes = mode.page_routes(DispatchRoute::with_app_pages(
+            page_routes,
+            project,
+            &output_directory,
+        ));
         let (listener, address) =
-            ServerListener::bind(options.host, options.port, "development server").await?;
+            ServerListener::bind(options.host, options.port, mode.server_name()).await?;
         let middleware = prepared.middleware().cloned().map(Arc::new);
         let identity = prepared.identity_provider().cloned().map(Arc::new);
         let build_id = build.as_ref().map(|result| String::from(result.sha256()));
@@ -346,8 +388,7 @@ impl DevServer {
         );
         let edge = ForwardedHeaders::new(supervisor.application().trusted_proxies().clone());
         let cross = CrossOrigin::new(&Self::app_origins(options, supervisor.application()));
-        let application =
-            AccessLog::wrap(dispatch_state.into_router(&page_hosts, guard, edge, cross));
+        let application = mode.router(dispatch_state, &page_hosts, (guard, edge, cross));
         let public_host = Self::public_host(options, supervisor.application());
         Ok(Self {
             listener: Some(listener),
@@ -358,7 +399,31 @@ impl DevServer {
             runtime,
             tool_restart,
             hot_updates,
+            _backend_root: backend_root,
         })
+    }
+
+    async fn output_for(
+        project: &Project,
+        options: &DevServerOptions,
+        mode: &ServerMode,
+    ) -> Result<(Option<BuildResult>, PathBuf, Option<tempfile::TempDir>), Failure> {
+        if mode.serves_pages() {
+            let (build, output_directory) = Self::prepare_dev_output(project, options).await?;
+            return Ok((build, output_directory, None));
+        }
+        let empty = tempfile::tempdir().map_err(|error| Self::backend_folder_failure(&error))?;
+        let output_directory = empty.path().to_path_buf();
+        Ok((None, output_directory, Some(empty)))
+    }
+
+    fn backend_folder_failure(error: &std::io::Error) -> Failure {
+        Failure::one(diagnostic(
+            1302,
+            format!("Cannot create the backend server's empty page folder: {error}"),
+            None,
+            None,
+        ))
     }
 
     fn app_origins(

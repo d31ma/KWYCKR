@@ -1,3 +1,5 @@
+use super::backend_call::BackendCall;
+use super::backend_guard::BackendGuard;
 use super::controller_dispatch::{
     RouteAnswer, RouteArguments, RouteRequest, RouteResult, RouteVerbs,
 };
@@ -9,6 +11,7 @@ use super::{
     ServerResponse, StaticFiles, TopicHub, TopicStream,
 };
 use crate::Failure;
+use crate::backend_secret::BackendSecret;
 use crate::handler::{HandlerCancellation, HandlerSource, HandlerSupervisor};
 use crate::yon::built_in_error::BuiltInError;
 use axum::Router;
@@ -66,6 +69,20 @@ impl Dispatch {
         ServerResponse::defensive_headers(edge.protect(routes), hosts)
     }
 
+    pub(in crate::server) fn into_backend_router(self, secret: Arc<BackendSecret>) -> Router {
+        let calls = self.clone();
+        Router::new()
+            .fallback(axum::routing::any(Self::handle).with_state(self))
+            .layer(axum::middleware::from_fn_with_state(
+                calls,
+                BackendCall::answer,
+            ))
+            .layer(axum::middleware::from_fn_with_state(
+                secret,
+                BackendGuard::check,
+            ))
+    }
+
     pub(in crate::server) async fn invoke(
         &self,
         source: &HandlerSource,
@@ -99,7 +116,7 @@ impl Dispatch {
         }
     }
 
-    const fn protocol_method(method: &Method) -> Option<HttpMethod> {
+    pub(in crate::server) const fn protocol_method(method: &Method) -> Option<HttpMethod> {
         match *method {
             Method::DELETE => Some(HttpMethod::Delete),
             Method::GET => Some(HttpMethod::Get),
@@ -156,7 +173,7 @@ impl Dispatch {
         Box::pin(self.serve_unless_responded(outcome, path, request)).await
     }
 
-    async fn before_middleware(
+    pub(in crate::server) async fn before_middleware(
         &self,
         uri: &Uri,
         headers: &HeaderMap,
