@@ -370,7 +370,7 @@ pub(crate) use cpp_web_services::CppWebServices;
 pub(crate) use csharp_web_apis::CsharpWebApis;
 pub use development_origin::DevelopmentOrigin;
 pub(crate) use dyckr::browser_api_grants::BrowserApiGrants;
-pub(crate) use dyckr::native_config::{TacMember, WebAppManifest};
+pub(crate) use dyckr::native_config::WebAppManifest;
 pub(crate) use dyckr::native_site::{CacheRule, PageMetadata, SiteSettings};
 pub(crate) use dyckr::yon_member::YonMember;
 pub(crate) use go::{
