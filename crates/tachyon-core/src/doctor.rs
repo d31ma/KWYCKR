@@ -1,4 +1,3 @@
-mod command_probe;
 mod keychain_identities;
 mod known_toolchains;
 mod release_toolchains;
@@ -7,14 +6,12 @@ mod service_toolchains;
 mod target_probe;
 mod target_toolchain;
 mod target_toolchains;
-mod toolchain;
-mod toolchain_state;
 mod yon_discovery;
 
-pub(crate) use command_probe::CommandProbe;
+pub(crate) use dyckr_source::command_probe::CommandProbe;
+pub use dyckr_source::toolchain::Toolchain;
+pub use dyckr_source::toolchain_state::ToolchainState;
 pub(crate) use target_toolchains::TargetToolchains;
-pub use toolchain::Toolchain;
-pub use toolchain_state::ToolchainState;
 
 use crate::Failure;
 use crate::handler::{HandlerSupervisorOptions, RuntimeProbe, RuntimeRequirements};

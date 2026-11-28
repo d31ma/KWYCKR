@@ -1,5 +1,5 @@
+use super::CommandProbe;
 use super::ToolchainState;
-use super::command_probe::CommandProbe;
 use super::keychain_identities::KeychainIdentities;
 use super::sdk_build_tools::SdkBuildTools;
 use crate::handler::RuntimeProbe;

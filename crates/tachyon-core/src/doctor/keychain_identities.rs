@@ -1,5 +1,5 @@
+use super::CommandProbe;
 use super::ToolchainState;
-use super::command_probe::CommandProbe;
 
 pub(super) struct KeychainIdentities;
 

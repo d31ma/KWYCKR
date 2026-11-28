@@ -1,4 +1,4 @@
-use super::command_probe::CommandProbe;
+use super::CommandProbe;
 use super::{Toolchain, ToolchainState};
 use crate::handler::{RuntimeProbeResult, RuntimeProbeState};
 use dyckr::native_companion::NativeCompanion;
