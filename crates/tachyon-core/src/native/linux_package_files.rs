@@ -1,6 +1,6 @@
+use super::linux_package_names::LinuxPackageNames;
 use dyckr::native_config::NativeApplication;
 use dyckr::xml_escape::xml_escape;
-use super::linux_package_names::LinuxPackageNames;
 use tachyon_contracts::NativeTarget;
 
 pub(super) struct LinuxPackageFiles;
@@ -160,8 +160,8 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::LinuxPackageFiles;
-    use dyckr::native_config::NativeApplication;
     use crate::native::linux_package_names::LinuxPackageNames;
+    use dyckr::native_config::NativeApplication;
 
     fn application() -> NativeApplication {
         let mut application = crate::native::linux_host_tests::LinuxHostTests::application(

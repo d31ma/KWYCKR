@@ -2,12 +2,11 @@ use super::{
     CppAttribute, CppClass, CppFailure, CppFile, CppMember, CppMemberKind, CppSource, CppSpelling,
 };
 use crate::Failure;
+use crate::annotation_rules::PlacedMarker;
 use dyckr::annotation_rule::AnnotationRules;
-use crate::annotation_rules::{ PlacedMarker};
 use dyckr::annotation_target::Target;
 use dyckr::realm::Realm;
 use std::path::Path;
-use crate::annotation_rules::AnnotationRulesExt;
 
 pub(crate) struct CppMarkerCheck<'a> {
     path: &'a Path,

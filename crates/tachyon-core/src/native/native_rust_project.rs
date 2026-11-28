@@ -1,5 +1,5 @@
-use dyckr::native_rust_project::NativeRustProject;
 use super::rust_crate_build::RustCrateBuild;
+use dyckr::native_rust_project::NativeRustProject;
 use std::path::Path;
 
 pub(super) fn crate_build<'build>(

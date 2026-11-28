@@ -1,7 +1,7 @@
-use dyckr::native_config::WindowConfiguration;
 use super::host::write;
-use dyckr::native_theme_color::NativeThemeColor;
 use crate::Failure;
+use dyckr::native_config::WindowConfiguration;
+use dyckr::native_theme_color::NativeThemeColor;
 use std::path::Path;
 
 pub(super) struct AndroidWindowSettings;

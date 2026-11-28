@@ -1,8 +1,8 @@
 use super::{registry::NativeCompanionInput, rust_service_plan::RustServicePlan};
 use crate::Failure;
+use crate::behavior::ServiceRolesExt;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
-use crate::behavior::ServiceRolesExt;
 
 pub(super) struct RustPageGraph {
     source: String,
@@ -27,8 +27,9 @@ impl RustPageGraph {
 
     fn read(inputs: &[&NativeCompanionInput]) -> Result<Self, Failure> {
         let input = inputs[0];
-        let captured = std::fs::read_to_string(&input.source)
-            .map_err(|error| dyckr::native_tool_failure::native_tool_failure(1605, &error.to_string()))?;
+        let captured = std::fs::read_to_string(&input.source).map_err(|error| {
+            dyckr::native_tool_failure::native_tool_failure(1605, &error.to_string())
+        })?;
         let relative = input
             .source
             .strip_prefix(&input.snapshot_root)
@@ -104,7 +105,10 @@ impl RustPageGraph {
             return Ok(());
         }
         let service = self.services.get(name).ok_or_else(|| {
-            dyckr::native_tool_failure::native_tool_failure(1406, "Native Rust required Service is not declared.")
+            dyckr::native_tool_failure::native_tool_failure(
+                1406,
+                "Native Rust required Service is not declared.",
+            )
         })?;
         let (initializer, dependencies) = crate::companion::RustGraph::instance(
             &self.source,

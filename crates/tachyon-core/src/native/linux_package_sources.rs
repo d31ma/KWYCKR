@@ -1,5 +1,5 @@
-use dyckr::native_config::NativeApplication;
 use super::linux_package_names::LinuxPackageNames;
+use dyckr::native_config::NativeApplication;
 use std::path::Path;
 
 pub(super) struct LinuxPackageSources<'build> {

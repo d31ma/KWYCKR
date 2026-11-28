@@ -17,8 +17,8 @@ use super::gateway::GatewayCalls;
 use super::process::HandlerCancellation;
 use super::topic_bus::TopicOutbox;
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use access::Access;
+use dyckr::failure::diagnostic;
 use std::ffi::{OsStr, OsString};
 use std::fmt::Write as _;
 use std::sync::Arc;
@@ -384,9 +384,9 @@ mod tests {
     #[cfg(unix)]
     mod gateway_lifecycle {
         use super::*;
-        use dyckr::gateway_limits::GatewayLimits;
         use crate::handler::gateway::GatewayCallSetup;
         use crate::handler::{HandlerSource, HandlerSupervisor, HandlerSupervisorOptions};
+        use dyckr::gateway_limits::GatewayLimits;
         use std::path::Path;
         use std::process::{Command as ProcessCommand, Stdio};
 

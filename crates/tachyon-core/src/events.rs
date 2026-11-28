@@ -1,27 +1,27 @@
-use crate::behavior::HttpClientSourceExt;
 use crate::Failure;
+use crate::behavior::HttpClientSourceExt;
+pub(crate) use dyckr::event_listener::EventListener;
+use dyckr::event_method::EventMethod;
+use dyckr::event_module::EventModule;
+pub(crate) use dyckr::event_resource::EventResource;
+pub(crate) use dyckr::event_stream::EventStream;
+pub(crate) use dyckr::event_timer::EventTimer;
+pub(crate) use dyckr::event_type::{EventType, failure};
 use dyckr::route_types::{ModelTable, RouteTypes, TypeText};
 use dyckr::shape::Shape;
-pub(crate) use dyckr::event_stream::EventStream;
-pub(crate) use dyckr::event_type::{EventType, failure};
-pub(crate) use dyckr::event_timer::EventTimer;
-pub(crate) use dyckr::event_listener::EventListener;
-pub(crate) use dyckr::event_resource::EventResource;
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
-use dyckr::event_method::EventMethod;
-use dyckr::event_module::EventModule;
 use std::path::Path;
 
 #[cfg(test)]
 mod app_model_name_tests;
-pub(crate) mod expression;
 mod browser_streams;
 mod built_in_name_clash;
 pub(crate) mod condition;
 #[cfg(test)]
 mod event_timer_tests;
+pub(crate) mod expression;
 mod held_streams;
 pub(crate) mod publications;
 #[cfg(test)]
@@ -29,9 +29,9 @@ pub(crate) mod publications;
 mod stream_address_tests;
 mod stream_arguments;
 pub(crate) mod yon;
+use crate::annotation_rules::AnnotationRulesExt;
 pub(crate) use browser_streams::BrowserStreams;
 use built_in_name_clash::BuiltInNameClash;
-use crate::annotation_rules::AnnotationRulesExt;
 pub(crate) use held_streams::HeldStreams;
 pub(crate) use stream_arguments::StreamArguments;
 mod stream_options;
@@ -63,7 +63,6 @@ const MAX_MARKERS: usize = 512;
 const MAX_EVENT_NAMES: usize = 128;
 
 impl EventModuleExt for dyckr::event_module::EventModule {
-
     fn add_topic_streams(&mut self) {
         for event_type in &mut self.types {
             for listener in &event_type.listeners {
@@ -187,8 +186,6 @@ pub(crate) fn describe(
     Ok(())
 }
 
-
-
 struct Marker {
     span: Range<usize>,
     name: String,
@@ -216,7 +213,6 @@ struct SourceContext<'a> {
     environment: &'a str,
     language: &'a str,
 }
-
 
 fn add_client_web_events(models: &mut ModelTable, realm: &str) -> Vec<String> {
     if realm != "client" {
@@ -631,8 +627,7 @@ pub(crate) fn extract(
     if markers.is_empty() && !publishes {
         return Ok(None);
     }
-    let is_within_bounds =
-        source.len() <= MAX_SOURCE_BYTES && markers.len() <= MAX_MARKERS;
+    let is_within_bounds = source.len() <= MAX_SOURCE_BYTES && markers.len() <= MAX_MARKERS;
     let is_known_realm = matches!(environment, "tac" | "yon");
     if !is_within_bounds || !is_known_realm {
         return Err(failure(
@@ -998,8 +993,11 @@ fn stream_request(
             ),
         ));
     }
-    let Some(base) =
-        dyckr::http_client_source::HttpClientSource::class_path(path, context.source, &method.owner)?
+    let Some(base) = dyckr::http_client_source::HttpClientSource::class_path(
+        path,
+        context.source,
+        &method.owner,
+    )?
     else {
         return Err(failure(
             path,

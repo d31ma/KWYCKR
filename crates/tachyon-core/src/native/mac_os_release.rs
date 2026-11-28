@@ -1,4 +1,3 @@
-use dyckr::native_config::NativeApplication;
 use super::host::{NativeHost, native_io, run_tool, write};
 use super::mac_os_associated_domains::MacOsAssociatedDomains;
 use super::mac_os_disk_image::MacOsDiskImage;
@@ -8,6 +7,7 @@ use super::mac_os_notarization::MacOsNotarization;
 use super::mac_os_signing::MacOsSigning;
 use super::macos::unicode_path;
 use crate::Failure;
+use dyckr::native_config::NativeApplication;
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};

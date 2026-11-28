@@ -1,4 +1,3 @@
-use dyckr::safety::AppOrigins;
 use axum::Router;
 use axum::body::Body;
 use axum::extract::{Request, State};
@@ -9,6 +8,7 @@ use axum::http::header::{
 };
 use axum::http::{HeaderMap, HeaderValue, Method, Response, StatusCode};
 use axum::middleware::Next;
+use dyckr::safety::AppOrigins;
 use std::sync::Arc;
 
 #[derive(Clone, Debug)]

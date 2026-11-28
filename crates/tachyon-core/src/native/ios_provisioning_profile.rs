@@ -1,7 +1,7 @@
-use dyckr::xml_escape::xml_escape;
 use super::ios_signing::IosSigning;
 use crate::Failure;
 use base64::Engine as _;
+use dyckr::xml_escape::xml_escape;
 use sha1::{Digest, Sha1};
 
 #[derive(Clone, Debug, Eq, PartialEq)]

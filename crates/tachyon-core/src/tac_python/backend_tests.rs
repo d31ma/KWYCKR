@@ -1,12 +1,12 @@
 use super::PythonWebServices;
 use super::python_graph_guard::PythonGraphGuard;
 use super::python_provider_source::PythonProviderSource;
+use crate::behavior::ServiceRolesExt;
 use crate::behavior::{PythonMembers, ServiceRoles};
 use crate::route_types::ModelTable;
 use serde_json::json;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use crate::behavior::ServiceRolesExt;
 
 struct Project;
 

@@ -174,8 +174,9 @@ mod tests {
         }
         let work = tempfile::tempdir().expect("work");
         let archive = packed_folder(work.path());
-        let checksum =
-            dyckr::content_digest::hex_digest(Sha256::digest(std::fs::read(&archive).expect("archive")));
+        let checksum = dyckr::content_digest::hex_digest(Sha256::digest(
+            std::fs::read(&archive).expect("archive"),
+        ));
         pinned(&archive, &checksum)
             .unpack_into(work.path(), "unpacked/demo")
             .await
@@ -271,8 +272,9 @@ mod tests {
         }
         let work = tempfile::tempdir().expect("work");
         let archive = packed_folder(work.path());
-        let checksum =
-            dyckr::content_digest::hex_digest(Sha256::digest(std::fs::read(&archive).expect("archive")));
+        let checksum = dyckr::content_digest::hex_digest(Sha256::digest(
+            std::fs::read(&archive).expect("archive"),
+        ));
         let mirror = url::Url::from_file_path(&archive).expect("file url");
         let closed = closed_url().await;
         SourceArchive::pinned(

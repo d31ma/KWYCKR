@@ -57,6 +57,8 @@ impl MacOsDiskImage {
     }
 }
 
+use dyckr::native_tool_failure::native_tool_failure;
+
 #[cfg(test)]
 mod tests {
     use super::MacOsDiskImage;
@@ -85,5 +87,3 @@ mod tests {
         assert_eq!(MacOsDiskImage::volume_name("Notes: A/B"), "Notes- A-B");
     }
 }
-
-use dyckr::native_tool_failure::native_tool_failure;

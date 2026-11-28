@@ -6,6 +6,11 @@ pub(crate) struct ProviderQualifiers;
 
 impl ProviderQualifiers {
     pub(crate) fn read(path: &Path, source: &str, class: &str) -> Result<Value, Failure> {
-        dyckr::provider_qualifiers::ProviderQualifiers::read_source(path, source, class, &|p, s, e| super::prepare(p, s, e))
+        dyckr::provider_qualifiers::ProviderQualifiers::read_source(
+            path,
+            source,
+            class,
+            &|p, s, e| super::prepare(p, s, e),
+        )
     }
 }

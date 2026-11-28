@@ -1,7 +1,7 @@
 use super::registry::NativeCompanionInput;
 use crate::Failure;
-use dyckr::native_companion::NativeCompanion;
 use crate::route_types::ModelTable;
+use dyckr::native_companion::NativeCompanion;
 use std::path::Path;
 
 pub(super) struct CsharpTaskInventory;

@@ -1,6 +1,6 @@
-use dyckr::style_path::StylePath;
 use cap_fs_ext::{DirExt as _, FollowSymlinks, OpenOptionsFollowExt as _, OpenOptionsSyncExt as _};
 use cap_std::fs::{Dir, OpenOptions};
+use dyckr::style_path::StylePath;
 use std::io::Read as _;
 use std::path::Path;
 

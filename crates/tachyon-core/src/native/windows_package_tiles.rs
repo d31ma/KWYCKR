@@ -1,6 +1,6 @@
-use dyckr::native_config::NativeApplication;
 use super::host::{native_io, write};
 use crate::Failure;
+use dyckr::native_config::NativeApplication;
 use flate2::Compression;
 use flate2::write::ZlibEncoder;
 use std::io::Write;

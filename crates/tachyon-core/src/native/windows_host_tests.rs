@@ -106,10 +106,12 @@ int main(void) {
             entry_document: String::from("index.html"),
             routes: [("/", "index.html"), ("/help", "help/index.html")]
                 .into_iter()
-                .map(|(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
-                    route: route.to_owned(),
-                    document: document.to_owned(),
-                })
+                .map(
+                    |(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
+                        route: route.to_owned(),
+                        document: document.to_owned(),
+                    },
+                )
                 .collect(),
         };
         (application, index)

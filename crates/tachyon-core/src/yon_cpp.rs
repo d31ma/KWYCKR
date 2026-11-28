@@ -73,7 +73,6 @@ use cpp_yon_handler::CppYonHandler;
 use cpp_yon_hooks::CppYonHooks;
 use cpp_yon_identity::CppYonIdentity;
 pub(crate) use cpp_yon_middleware::CppYonMiddleware;
-pub(crate) use dyckr::cpp_yon_models::CppYonModels;
 use cpp_yon_parameter::CppYonParameter;
 use cpp_yon_path::CppYonPath;
 use cpp_yon_policies::CppYonPolicies;
@@ -91,3 +90,5 @@ use cpp_yon_stores::CppYonStores;
 use cpp_yon_test_unit::CppYonTestUnit;
 use cpp_yon_topics::CppYonTopics;
 pub(crate) use cpp_yon_worker::CppYonWorker;
+#[cfg(test)]
+pub(crate) use dyckr::cpp_yon_models::CppYonModels;

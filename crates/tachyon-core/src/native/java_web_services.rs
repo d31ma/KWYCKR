@@ -1,5 +1,6 @@
 use crate::Failure;
 use crate::behavior::JavaPageRuntime;
+use crate::behavior::ServiceRolesExt;
 use java_browser_runtime::JavaBrowserRuntime;
 use java_class_reader::JavaClassReader;
 use java_delegate_bases::JavaDelegateBases;
@@ -17,7 +18,6 @@ use java_web_apis::JavaWebApis;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use tea_vm_toolchain::TeaVmToolchain;
-use crate::behavior::ServiceRolesExt;
 
 mod java_browser_runtime;
 mod java_class_reader;
@@ -296,10 +296,6 @@ impl JavaWebServices {
         let models = JavaModels::read(project, "")?;
         let table = models.table(&models.values());
         Ok(format!("{}\n{table}", Self::VALUE_READERS))
-    }
-
-    pub(crate) fn answer_reading(declared: &str, value: &str) -> Option<String> {
-        JavaValueType::for_answer(declared).reading(declared, value)
     }
 
     pub(crate) fn composed_types(

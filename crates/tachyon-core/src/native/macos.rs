@@ -1,12 +1,11 @@
-use dyckr::native_config::NativeApplication;
 use super::host::{
-    GeneratedHost, native_io, run_tool,
-    stage_application, write, write_host_source,
+    GeneratedHost, native_io, run_tool, stage_application, write, write_host_source,
 };
-use dyckr::native_route_index::NativeRouteIndex;
-use dyckr::xml_escape::xml_escape;
-use dyckr::quoted_string_escape::quoted_string_escape;
 use crate::Failure;
+use dyckr::native_config::NativeApplication;
+use dyckr::native_route_index::NativeRouteIndex;
+use dyckr::quoted_string_escape::quoted_string_escape;
+use dyckr::xml_escape::xml_escape;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -1141,6 +1140,8 @@ private struct __APP_TYPE__ {
 "##;
 }
 
+use dyckr::native_tool_failure::native_tool_failure;
+
 #[cfg(test)]
 mod tests {
     use super::{companion_call, info_plist, swift_source};
@@ -1323,17 +1324,16 @@ mod tests {
     fn plist_carries_the_manifest_reason_for_location() {
         assert!(!info_plist(&application(), None).contains("NSLocation"));
         let mut located = application();
-        located.permissions =
-            dyckr::browser_api_permissions::BrowserApiPermissions::declared(
-                &[String::from("geolocation"), String::from("notifications")],
-                &std::collections::BTreeMap::from([
-                    (
-                        String::from("geolocation"),
-                        String::from("Shows stores & more"),
-                    ),
-                    (String::from("notifications"), String::from("Order updates")),
-                ]),
-            );
+        located.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
+            &[String::from("geolocation"), String::from("notifications")],
+            &std::collections::BTreeMap::from([
+                (
+                    String::from("geolocation"),
+                    String::from("Shows stores & more"),
+                ),
+                (String::from("notifications"), String::from("Order updates")),
+            ]),
+        );
         let plist = info_plist(&located, None);
         for key in [
             "NSLocationUsageDescription",
@@ -1404,5 +1404,3 @@ mod tests {
         assert!(!route.contains("?? true"));
     }
 }
-
-use dyckr::native_tool_failure::native_tool_failure;

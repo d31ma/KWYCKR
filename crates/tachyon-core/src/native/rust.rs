@@ -1,12 +1,12 @@
-use dyckr::linkage::Linkage;
 use super::host::{run_tool, write};
 use super::native_reproducibility::NativeReproducibility;
-pub(super) use dyckr::rust_companion_output::RustCompanionOutput;
-use dyckr::rust_native_libraries::RustNativeLibraries;
-use dyckr::rust_wasm_cache::RustWasmCache;
 use super::rust_web_module::RustWebModule;
 use crate::Failure;
 use crate::wasm_release_step::WasmReleaseStep;
+use dyckr::linkage::Linkage;
+pub(super) use dyckr::rust_companion_output::RustCompanionOutput;
+use dyckr::rust_native_libraries::RustNativeLibraries;
+use dyckr::rust_wasm_cache::RustWasmCache;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -190,7 +190,11 @@ impl RustCompanion {
         library: &Path,
         helpers: &Path,
     ) -> Result<RustCompanionOutput, Failure> {
-        let build = super::native_rust_project::crate_build(&application.rust, source, &application.application_id);
+        let build = super::native_rust_project::crate_build(
+            &application.rust,
+            source,
+            &application.application_id,
+        );
         Self::compile_chosen(&build, linkage, target_triple, library, helpers).await
     }
 
@@ -200,7 +204,11 @@ impl RustCompanion {
         (triple, linker): (&str, &Path),
         library: &Path,
     ) -> Result<RustCompanionOutput, Failure> {
-        let mut build = super::native_rust_project::crate_build(&application.rust, source, &application.application_id);
+        let mut build = super::native_rust_project::crate_build(
+            &application.rust,
+            source,
+            &application.application_id,
+        );
         build.linker = Some(linker.to_path_buf());
         let helpers = library.parent().unwrap_or_else(|| Path::new("."));
         Self::compile_chosen(&build, Linkage::Shared, Some(triple), library, helpers).await
@@ -244,9 +252,13 @@ impl RustCompanion {
             )
         })?;
         Self::require_distinct_executables(application)?;
-        super::native_rust_project::crate_build(&application.rust, source, &application.application_id)
-            .stage(linkage)
-            .map(|_| ())
+        super::native_rust_project::crate_build(
+            &application.rust,
+            source,
+            &application.application_id,
+        )
+        .stage(linkage)
+        .map(|_| ())
     }
 
     fn require_distinct_executables(
@@ -468,6 +480,8 @@ pub(crate) async fn web_assembly(
     Ok(RustWebModule::built(bytes, &release, shrunk))
 }
 
+use dyckr::native_tool_failure::native_tool_failure;
+
 #[cfg(test)]
 mod tests {
     #[test]
@@ -491,5 +505,3 @@ mod tests {
         assert!(!source.contains("TAC_APPLICATION_ID"));
     }
 }
-
-use dyckr::native_tool_failure::native_tool_failure;

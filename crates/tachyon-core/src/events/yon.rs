@@ -2,7 +2,6 @@ use super::{EventMethod, EventModule};
 use dyckr::plan::{Plan, Scope};
 use std::fmt::Write;
 use std::path::Path;
-use crate::annotation_rules::AnnotationRulesExt;
 
 mod containers;
 

@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
-use std::path::Path;
 use crate::behavior::ServiceRolesExt;
+use std::path::Path;
 
 struct ClientSchema {
     extension: &'static str,

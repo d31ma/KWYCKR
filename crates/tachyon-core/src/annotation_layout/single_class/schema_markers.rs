@@ -6,8 +6,6 @@ use std::path::Path;
 pub(crate) struct SchemaMarkers;
 
 impl SchemaMarkers {
-    
-
     pub(crate) fn contains(path: &Path, source: &str) -> Result<bool, Failure> {
         LuaView::either(path, source, Self::native_contains)
     }

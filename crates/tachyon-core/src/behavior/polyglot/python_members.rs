@@ -1,11 +1,11 @@
 use super::{Field, Input, Method, Type};
 use crate::Failure;
+use crate::behavior::ServiceRolesExt;
 use crate::model_sources::{ModelMetadata, ModelSources};
-use crate::route_types::{TypeText};
+use crate::route_types::TypeText;
 use dyckr::shape::Shape;
 use serde_json::{Value, json};
 use std::path::Path;
-use crate::behavior::ServiceRolesExt;
 
 pub(crate) struct PythonMembers;
 
@@ -52,7 +52,10 @@ impl PythonMembers {
         );
     }
 
-    fn checked_arguments(prepared: Option<&dyckr::prepared::Prepared>, class: &str) -> Vec<(String, usize)> {
+    fn checked_arguments(
+        prepared: Option<&dyckr::prepared::Prepared>,
+        class: &str,
+    ) -> Vec<(String, usize)> {
         let Some(dyckr::prepared::Prepared::Annotated(module)) = prepared else {
             return Vec::new();
         };
@@ -87,7 +90,10 @@ impl PythonMembers {
         Ok(super::python_plain(&input, "py").map_or_else(|| source.to_owned(), |(plain, _)| plain))
     }
 
-    fn generated_fields(prepared: Option<&dyckr::prepared::Prepared>, class: &str) -> Option<Vec<String>> {
+    fn generated_fields(
+        prepared: Option<&dyckr::prepared::Prepared>,
+        class: &str,
+    ) -> Option<Vec<String>> {
         let dyckr::prepared::Prepared::Annotated(module) = prepared? else {
             return None;
         };

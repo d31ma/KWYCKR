@@ -1,11 +1,11 @@
 use super::java_constructor_provider::JavaConstructorProvider;
 use super::java_member::JavaMember;
 use super::java_member_kind::JavaMemberKind;
-use crate::behavior::JavaValueType;
 use crate::Failure;
-use crate::events::{EventListener,EventType};
-use dyckr::event_module::EventModule;
+use crate::behavior::JavaValueType;
+use crate::events::{EventListener, EventType};
 use dyckr::event_method::EventMethod;
+use dyckr::event_module::EventModule;
 use dyckr::sorted_json::SortedJson;
 use std::path::Path;
 

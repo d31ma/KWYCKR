@@ -1,10 +1,10 @@
-use dyckr::native_config::NativeApplication;
 use super::host::{native_io, run_tool};
-use dyckr::xml_escape::xml_escape;
 use super::ios_provisioning_profile::IosProvisioningProfile;
 use super::mac_os_signing::MacOsSigning;
 use super::macos::unicode_path;
 use crate::Failure;
+use dyckr::native_config::NativeApplication;
+use dyckr::xml_escape::xml_escape;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -176,8 +176,8 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::MacOsAssociatedDomains;
-    use dyckr::native_config::NativeApplication;
     use crate::native::ios_provisioning_profile::IosProvisioningProfile;
+    use dyckr::native_config::NativeApplication;
     use dyckr::native_links::NativeLinks;
 
     fn application(hosts: &[&str]) -> NativeApplication {

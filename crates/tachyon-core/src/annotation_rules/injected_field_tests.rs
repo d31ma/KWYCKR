@@ -1,7 +1,7 @@
+use super::AnnotationRulesExt;
 use super::field_case::FieldCase;
 use super::{AnnotationRules, Realm};
 use std::path::PathBuf;
-use super::AnnotationRulesExt;
 
 struct InjectedCases;
 

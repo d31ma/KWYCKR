@@ -1,6 +1,6 @@
-use dyckr::native_tool_failure::native_tool_failure;
 use super::native_reproducibility::NativeReproducibility;
 use crate::Failure;
+use dyckr::native_tool_failure::native_tool_failure;
 use std::path::{Path, PathBuf};
 
 pub(super) struct SwiftCompileInputs {

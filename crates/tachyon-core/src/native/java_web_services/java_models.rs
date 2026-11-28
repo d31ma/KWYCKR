@@ -2,11 +2,10 @@ use super::java_enclosure::JavaEnclosure;
 use super::java_model::JavaModel;
 use super::java_model_reader::JavaModelReader;
 use super::java_model_table::JavaModelTable;
-use crate::behavior::JavaValueType;
 use super::java_web_apis::JavaWebApis;
 use crate::Failure;
+use crate::behavior::JavaValueType;
 use std::path::{Path, PathBuf};
-use crate::behavior::ServiceRolesExt;
 
 pub(super) struct JavaModels {
     files: Vec<(PathBuf, Vec<JavaModel>, String)>,
@@ -142,8 +141,8 @@ impl JavaModels {
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
-    use crate::behavior::ServiceRolesExt;
     use super::JavaModels;
+    use crate::behavior::ServiceRolesExt;
     use std::path::Path;
 
     struct Fixtures;

@@ -62,12 +62,15 @@ pub use compiler::{
 };
 pub use composed_types::ComposedTypes;
 pub use dyckr::failure::Failure;
+pub use dyckr::migration::{MigrationFinding, MigrationReport, MigrationStatus};
+pub use dyckr::routing::{RouteMatch, match_route};
+pub use dyckr::safety::{LocalHostName, ServerHost};
+pub use dyckr::ttid::{created_at_milliseconds as ttid_created_at, generate as generate_ttid};
 pub use handler::{
     EgressLaunch, EnvironmentPolicy, FirecrackerIsolation, HandlerCancellation, HandlerLanguage,
     HandlerRuntimePrograms, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
     TopicDeliveries, WarmSettings, Workers, YonIsolationPolicy,
 };
-pub use dyckr::migration::{MigrationFinding, MigrationReport, MigrationStatus};
 pub use migrate::{MigrationAnalysis, MigrationFix, MigrationFixPlan};
 pub use native::{
     AndroidArchitecture, DevelopmentOrigin, MacOsArchitecture, NativeAppLaunch, NativeAppSources,
@@ -78,8 +81,6 @@ pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, ProjectDiscovery, RouteGraph, RouteNode,
     ViewKind,
 };
-pub use dyckr::routing::{RouteMatch, match_route};
-pub use dyckr::safety::{LocalHostName, ServerHost};
 pub use scaffold::{
     AdditionResult, AppFeature, AppTarget, Choice, ChoiceAnswers, ChoiceList, ChoicePrompt,
     ProjectAddition, ProjectChoices, RealmChoice, Scaffold, ScaffoldResult, TacLanguage,
@@ -90,5 +91,3 @@ pub use server::{
     PreviewServerOptions, RouteInvocation, ServerKind,
 };
 pub use tool_restart::ToolRestart;
-pub use dyckr::ttid::{created_at_milliseconds as ttid_created_at, generate as generate_ttid};
-

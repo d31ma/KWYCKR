@@ -50,7 +50,10 @@ impl<'a> RubyModelReaders<'a> {
         let mut shapes = Map::new();
         for field in fields {
             let written = self.field_shape(field, described);
-            shapes.insert(dyckr::companion_names::camel_case(field), Value::String(written));
+            shapes.insert(
+                dyckr::companion_names::camel_case(field),
+                Value::String(written),
+            );
         }
         shapes
     }

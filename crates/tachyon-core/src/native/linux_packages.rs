@@ -1,4 +1,3 @@
-use dyckr::native_config::NativeApplication;
 use super::host::{native_io, write};
 use super::linux_app_image_runtime::LinuxAppImageRuntime;
 use super::linux_package_files::LinuxPackageFiles;
@@ -6,6 +5,7 @@ use super::linux_package_names::LinuxPackageNames;
 use super::linux_package_sources::LinuxPackageSources;
 use super::native_reproducibility::NativeReproducibility;
 use crate::Failure;
+use dyckr::native_config::NativeApplication;
 use std::path::{Path, PathBuf};
 use tachyon_contracts::NativeTarget;
 

@@ -1,9 +1,9 @@
-use dyckr::native_config::{NativeApplication, WindowConfiguration};
 use super::host::{native_io, run_tool, write};
 use super::ios_launch_screen::IosLaunchScreen;
-use dyckr::system_version::SystemVersion;
 use crate::Failure;
 use dyckr::failure::diagnostic;
+use dyckr::native_config::{NativeApplication, WindowConfiguration};
+use dyckr::system_version::SystemVersion;
 use std::path::{Path, PathBuf};
 
 pub(super) struct IosAppIcon;
@@ -204,4 +204,3 @@ mod tests {
         assert_eq!(IosAppIcon::dictionary_keys("<plist/>"), "");
     }
 }
-

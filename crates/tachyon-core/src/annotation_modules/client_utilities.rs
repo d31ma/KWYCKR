@@ -1,5 +1,5 @@
-use super::{Failure, Module, SharedImports, read_module_text};
 use super::script_imports::ScriptImports;
+use super::{Failure, Module, SharedImports, read_module_text};
 use cap_std::fs::Dir;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};

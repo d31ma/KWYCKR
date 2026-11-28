@@ -2,7 +2,6 @@ use super::{CppFile, CppLifetime, CppMember};
 use crate::Failure;
 use std::collections::BTreeMap;
 use std::path::Path;
-use crate::behavior::ServiceRolesExt;
 
 pub(crate) struct CppRoles;
 
@@ -94,8 +93,12 @@ impl CppRoles {
             .members
             .iter()
             .filter_map(|member| {
-                Self::area(member)
-                    .map(|area| (dyckr::companion_names::camel_case(&member.name), area.to_owned()))
+                Self::area(member).map(|area| {
+                    (
+                        dyckr::companion_names::camel_case(&member.name),
+                        area.to_owned(),
+                    )
+                })
             })
             .collect())
     }

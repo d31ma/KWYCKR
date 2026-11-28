@@ -1,10 +1,10 @@
 use crate::Failure;
-use dyckr::native_companion::NativeCompanion;
+use crate::behavior::ServiceRolesExt;
 use crate::template::ServiceDefinition;
+use dyckr::native_companion::NativeCompanion;
 use std::io::Read as _;
 use std::path::Path;
 use tachyon_contracts::NativeTarget;
-use crate::behavior::ServiceRolesExt;
 
 pub(super) struct NativeApplicationInputs;
 
@@ -76,7 +76,11 @@ impl NativeApplicationInputs {
         selection: (&ServiceDefinition, NativeTarget, bool),
     ) -> Result<bool, Failure> {
         let (service, target, exposed) = selection;
-        dyckr::native_application_lifetime::NativeApplicationLifetime::target(path, Some(at), Some(target))?;
+        dyckr::native_application_lifetime::NativeApplicationLifetime::target(
+            path,
+            Some(at),
+            Some(target),
+        )?;
         Self::require_not_exposed(path, at, exposed)?;
         let languages = service
             .native_companions()

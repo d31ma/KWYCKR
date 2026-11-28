@@ -1,9 +1,9 @@
 use super::AnnotationRules;
+use super::AnnotationRulesExt;
 use crate::fsharp_source::FsharpView;
 use crate::lua_source::LuaView;
 use crate::tac_cpp::{CppFile, CppMemberKind, CppSource};
 use std::path::Path;
-use super::AnnotationRulesExt;
 
 pub(crate) struct NeededField {
     pub(crate) name: String,
@@ -35,7 +35,8 @@ impl NeededField {
     }
 
     fn in_fsharp(path: &Path, source: &str) -> Option<Vec<Self>> {
-        let view = dyckr::fsharp_syntax::is_fsharp(path).then(|| FsharpView::unmoved(path, source))?;
+        let view =
+            dyckr::fsharp_syntax::is_fsharp(path).then(|| FsharpView::unmoved(path, source))?;
         let fields = AnnotationRules::needed_fields(view.path(), view.text());
         Some(
             fields

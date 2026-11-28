@@ -150,6 +150,8 @@ impl GoCompiler {
     }
 }
 
+use dyckr::native_tool_failure::native_tool_failure;
+
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
@@ -178,5 +180,3 @@ mod tests {
         assert!(!GoCompiler::STANDARD.arguments.contains(&"-gc=boehm"));
     }
 }
-
-use dyckr::native_tool_failure::native_tool_failure;

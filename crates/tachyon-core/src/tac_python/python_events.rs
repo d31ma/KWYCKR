@@ -1,9 +1,9 @@
 use crate::Failure;
-use crate::events::{EventListener,EventStream, EventType};
 use crate::events::EventModuleExt;
-use dyckr::event_module::EventModule;
-use dyckr::event_method::EventMethod;
+use crate::events::{EventListener, EventStream, EventType};
 use crate::route_types::ModelTable;
+use dyckr::event_method::EventMethod;
+use dyckr::event_module::EventModule;
 use serde_json::{Map, Value, json};
 use std::path::Path;
 

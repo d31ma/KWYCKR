@@ -1,8 +1,8 @@
-use dyckr::mapper::Plan;
 use super::super::testing::Unit;
 use super::java_test_construction::JavaTestConstruction;
 use super::{Edit, Method, Module, Type};
-use dyckr::polyglot::{concrete_edit};
+use dyckr::mapper::Plan;
+use dyckr::polyglot::concrete_edit;
 use dyckr::polyglot::{block, declared_fields, render};
 use dyckr::sorted_json::SortedJson;
 pub(crate) use java_page_runtime::JavaPageRuntime;

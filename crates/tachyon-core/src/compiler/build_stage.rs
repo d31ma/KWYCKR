@@ -1,7 +1,7 @@
-use dyckr::content_digest::ContentDigest;
-use dyckr::portable_path::PortablePath;
 use crate::Failure;
+use dyckr::content_digest::ContentDigest;
 use dyckr::failure::diagnostic;
+use dyckr::portable_path::PortablePath;
 use sha2::{Digest, Sha256};
 use std::fs::{self, Metadata};
 use std::io;
@@ -55,7 +55,6 @@ impl BuildStage {
     pub(super) fn files(stage: &Path) -> io::Result<Vec<PathBuf>> {
         Self::collect_files(stage)
     }
-
 
     pub(super) fn output_error(path: &Path, error: &io::Error) -> Failure {
         Failure::one(diagnostic(
@@ -219,5 +218,4 @@ impl BuildStage {
     fn invalid_stage(message: &'static str) -> io::Error {
         io::Error::new(io::ErrorKind::InvalidData, message)
     }
-
 }

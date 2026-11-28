@@ -5,15 +5,15 @@ use super::fsharp_service_needs::FsharpServiceNeeds;
 use super::fsharp_task_results::FsharpTaskResults;
 use super::registry::NativeCompanionInput;
 use crate::Failure;
+use crate::behavior::ServiceRolesExt;
 use crate::behavior::{DetachedCsharp, DetachedCsharpExt, ServiceRoles};
-use dyckr::companion_language::CompanionLanguage;
 use crate::fsharp_source::{
     FieldNeeds, FsharpAnswer, FsharpBehaviors, FsharpMarkers, FsharpSource, FsharpView,
 };
 use crate::model_sources::ModelSources;
 use crate::route_types::ModelTable;
+use dyckr::companion_language::CompanionLanguage;
 use std::path::Path;
-use crate::behavior::ServiceRolesExt;
 
 pub(super) struct FsharpService;
 
@@ -64,7 +64,10 @@ impl FsharpService {
         let written = assembled.unwrap_or_else(|| authored.to_owned());
         let assembled = needs.with_bases(&written);
         let takes_on = usize::from(assembled != written);
-        let models = ModelSources::client_metadata(&item.snapshot_root, dyckr::fsharp_source_consts::EXTENSION)?;
+        let models = ModelSources::client_metadata(
+            &item.snapshot_root,
+            dyckr::fsharp_source_consts::EXTENSION,
+        )?;
         let with_models = models.assembled(relative, &assembled)?;
         let authored = with_models.as_str();
         (!item.web_assembly)
@@ -119,7 +122,10 @@ impl FsharpService {
         (events_runtime, aliases): (&str, &str),
     ) -> Result<(String, String, String), Failure> {
         let relative = Self::relative(item);
-        let models = ModelSources::client_metadata(&item.snapshot_root, dyckr::fsharp_source_consts::EXTENSION)?;
+        let models = ModelSources::client_metadata(
+            &item.snapshot_root,
+            dyckr::fsharp_source_consts::EXTENSION,
+        )?;
         let with_models = models.assembled(relative, assembled)?;
         let authored = with_models.as_str();
         let view = FsharpView::tac(relative, authored);
@@ -179,8 +185,12 @@ impl FsharpService {
     }
 
     fn models(item: &NativeCompanionInput) -> Result<ModelTable, Failure> {
-        ModelTable::read_realm(&item.snapshot_root, "client", dyckr::fsharp_source_consts::EXTENSION)
-            .map_err(|message| dyckr::native_tool_failure::native_tool_failure(1605, &message))
+        ModelTable::read_realm(
+            &item.snapshot_root,
+            "client",
+            dyckr::fsharp_source_consts::EXTENSION,
+        )
+        .map_err(|message| dyckr::native_tool_failure::native_tool_failure(1605, &message))
     }
 
     fn detached(view: &FsharpView) -> Result<Option<DetachedCsharp>, Failure> {

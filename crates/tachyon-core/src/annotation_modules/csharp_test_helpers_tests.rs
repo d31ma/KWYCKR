@@ -1,5 +1,5 @@
-use std::path::Path;
 use crate::behavior::ServiceRolesExt;
+use std::path::Path;
 
 struct CsharpOwnershipProject;
 

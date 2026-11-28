@@ -1,11 +1,11 @@
 use super::ClientViewRenderer;
 use super::required_fields::RequiredFields;
 use crate::Failure;
+use crate::fsharp_source::FsharpConstructorProps;
+use crate::tac_web::WebLanguage;
 use dyckr::content_digest::hex_digest;
 use dyckr::failure::{diagnostic, source_span};
-use crate::fsharp_source::FsharpConstructorProps;
 use dyckr::native_companion::NativeCompanion;
-use crate::tac_web::WebLanguage;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
@@ -729,9 +729,8 @@ fn marked_source(definition: &ServiceDefinition) -> Option<&Path> {
     Some(path)
 }
 
-use dyckr::instance_name::instance_name;
 use crate::behavior::ServiceRolesExt;
-
+use dyckr::instance_name::instance_name;
 
 fn service_file_name(path: &Path, source: Option<&str>) -> Option<(String, &'static str)> {
     let declared =

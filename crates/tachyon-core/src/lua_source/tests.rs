@@ -54,7 +54,10 @@ fn lua_bodies_keep_their_words_and_hide_their_text() {
         LuaBodySanitizer::translated("    elseif ok then local total = function(a) return a end"),
         "    elsif ok then total = proc do(a) return a end"
     );
-    assert_eq!(LuaBodySanitizer::translated("  until done"), "  end until done");
+    assert_eq!(
+        LuaBodySanitizer::translated("  until done"),
+        "  end until done"
+    );
 }
 
 #[test]

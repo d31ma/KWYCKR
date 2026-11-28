@@ -1,11 +1,11 @@
 mod field_case;
-pub(crate) mod required_fields;
 mod field_declaration;
 mod field_name;
 mod injected_field;
 mod needed_field;
 mod nullable_field;
 mod placed_marker;
+pub(crate) mod required_fields;
 mod scan;
 
 pub(crate) use needed_field::NeededField;
@@ -20,12 +20,12 @@ mod tests;
 #[allow(clippy::expect_used)]
 mod injected_field_tests;
 
-use dyckr::annotation_rule::{AnnotationRules, Rule};
 use crate::Failure;
+use dyckr::annotation_rule::{AnnotationRules, Rule};
+use dyckr::annotation_target::{Arguments, Target};
 use dyckr::failure::{diagnostic, source_span};
+use dyckr::realm::{LANGUAGES, Realm};
 use std::path::Path;
-use dyckr::realm::{Realm, LANGUAGES};
-use dyckr::annotation_target::{Target, Arguments};
 
 pub(crate) trait AnnotationRulesExt {
     fn check(path: &Path, source: &str) -> Result<(), Failure> {
@@ -64,12 +64,8 @@ pub(crate) trait AnnotationRulesExt {
         crate::lua_source::LuaView::of(path, source).map_or_else(
             || Self::check_as(path, source, extension),
             |view| {
-                Self::check_as(
-                    view.path(),
-                    view.text(),
-                    dyckr::lua_syntax::EXTENSION,
-                )
-                .map_err(|failure| view.failure(&failure))
+                Self::check_as(view.path(), view.text(), dyckr::lua_syntax::EXTENSION)
+                    .map_err(|failure| view.failure(&failure))
             },
         )
     }

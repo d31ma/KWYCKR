@@ -272,10 +272,10 @@ fn implicit_members_preserves_coverage_hooks_in_each_supported_language() {
 
 #[test]
 fn implicit_members_preserves_injection_and_native_view_contracts() {
-    use dyckr::companion_language::CompanionLanguage;
-use crate::companion::owner_table;
-use crate::behavior::ServiceRolesExt;
+    use crate::behavior::ServiceRolesExt;
+    use crate::companion::owner_table;
     use crate::template::required_fields::RequiredFields;
+    use dyckr::companion_language::CompanionLanguage;
     let injectable = std::collections::BTreeSet::from([String::from("LedgerStore")]);
     for (extension, source, language) in [
         (

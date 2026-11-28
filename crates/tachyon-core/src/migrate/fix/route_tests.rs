@@ -1,7 +1,7 @@
-use crate::behavior::HttpClientSourceExt;
 use super::visibility_off::VisibilityOff;
 use super::{FileMove, MigrationFix, MigrationFixPlan};
 use crate::HandlerSource;
+use crate::behavior::HttpClientSourceExt;
 use std::fs;
 use std::path::Path;
 use tempfile::TempDir;
@@ -382,8 +382,10 @@ fn old_clients_and_web_calls_become_http_clients() {
             client.expected,
             "{text}"
         );
-        let rewritten =
-            dyckr::http_client_source::HttpClientSource::rewrite(Path::new(client.relative), client.expected);
+        let rewritten = dyckr::http_client_source::HttpClientSource::rewrite(
+            Path::new(client.relative),
+            client.expected,
+        );
         assert!(
             matches!(rewritten, Ok(Some(_))),
             "{}: {rewritten:?}",

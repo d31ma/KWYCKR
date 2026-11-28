@@ -1,6 +1,6 @@
-use dyckr::plan::{Injection, Plan, Provider, Role, Route, Scope};
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
+use dyckr::plan::{Injection, Plan, Provider, Role, Route, Scope};
 use std::collections::BTreeSet;
 use std::ops::Range;
 use std::path::Path;
@@ -431,10 +431,6 @@ fn declarations(input: &Input<'_>) -> Result<Vec<Declaration>, Failure> {
         return Err(input.failure(0, "Yon module exceeds its bounded declaration limit"));
     }
     Ok(declarations)
-}
-
-pub(crate) fn is_yon_annotation(written: &str) -> bool {
-    framework_name(&written.replace('_', "").to_ascii_lowercase())
 }
 
 fn framework_name(name: &str) -> bool {

@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
-use dyckr::browser_api_permissions::BrowserApiPermissions;
 use super::linux_recorder_files::LinuxRecorderFiles;
+use dyckr::browser_api_permissions::BrowserApiPermissions;
 
 struct LinuxRecorderTests;
 

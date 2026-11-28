@@ -1,14 +1,14 @@
 use super::compiler::NativeBuildOptions;
-use dyckr::native_config::NativeApplication;
 use super::host::{
-    GeneratedHost, c_string_escape, first_line, run_tool, stage_application,
-    write, write_host_source,
+    GeneratedHost, c_string_escape, first_line, run_tool, stage_application, write,
+    write_host_source,
 };
 use super::linux_packages::LinuxPackages;
 use super::native_reproducibility::NativeReproducibility;
+use crate::Failure;
+use dyckr::native_config::NativeApplication;
 use dyckr::native_route_index::NativeRouteIndex;
 use dyckr::xml_escape::xml_escape;
-use crate::Failure;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -900,6 +900,8 @@ int main(int argc, char **argv) {
 "#;
 }
 
+use dyckr::native_tool_failure::native_tool_failure;
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::expect_used)]
@@ -1055,5 +1057,3 @@ mod tests {
         assert!(entry.contains("X-Tachyon-Version=1.0.0\nX-Tachyon-Build=1\n"));
     }
 }
-
-use dyckr::native_tool_failure::native_tool_failure;

@@ -144,31 +144,29 @@ mod yon_reads;
 mod yon_reads_tests;
 
 pub use build_options::BuildOptions;
-pub use dyckr::build_profile::BuildProfile;
 pub use build_result::BuildResult;
+pub use dyckr::build_profile::BuildProfile;
 pub(crate) use page_upgrade::PageUpgrade;
 pub use precompression::CompressionTotals;
 pub(crate) use route_budget::BudgetCheck;
 pub(crate) use split_styles::SplitStyles;
 pub(crate) use tool_build::ToolBuild;
 
-use dyckr::failure::diagnostic;
 use crate::{Failure, Project, ProjectDiscovery};
 pub use api_baseline::ApiBaselineCheck;
 pub(crate) use artifact_provenance::ArtifactProvenance;
 pub(crate) use build_stage::BuildStage;
 use build_state::BuildState;
 pub(crate) use dyckr::content_digest::ContentDigest;
+use dyckr::failure::diagnostic;
+pub(crate) use dyckr::speculation_rules::SpeculationRules;
+pub(crate) use dyckr::view_transition_guard::ViewTransitionGuard;
 pub(crate) use output_path::OutputPath;
-pub(crate) use page_head::PageHead;
 use service_worker::ServiceWorker;
 use site_build::SiteBuild;
-pub(crate) use dyckr::speculation_rules::SpeculationRules;
 use std::io;
 use std::path::{Path, PathBuf};
 use style_sources::StyleSources;
-pub(crate) use typescript_compiler::TypeScriptCompiler;
-pub(crate) use dyckr::view_transition_guard::ViewTransitionGuard;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct WebCompiler;
@@ -664,11 +662,9 @@ impl WebCompiler {
     }
 }
 
-
 pub(crate) fn portable_path(path: &Path) -> String {
     dyckr::portable_path::PortablePath::of(path)
 }
-
 
 pub(crate) fn resolve_output_path(root: &Path, path: &Path) -> Result<PathBuf, Failure> {
     OutputPath::resolve(root, path)
@@ -688,7 +684,6 @@ mod model_script_tests;
 mod tests {
     #![allow(clippy::expect_used)]
 
-    use crate::behavior::ServiceRolesExt;
     use super::build_stage::BuildStage;
     use super::component_script::ComponentScript;
     use super::page_state::PageState;
@@ -700,6 +695,7 @@ mod tests {
     use crate::Failure;
     #[cfg(unix)]
     use crate::ProjectDiscovery;
+    use crate::behavior::ServiceRolesExt;
     use std::fs;
     use std::io;
     use std::path::{Path, PathBuf};
@@ -901,7 +897,8 @@ mod tests {
     }
 
     fn typescript_available() -> bool {
-        let program = dyckr::typescript_program::TypeScriptProgram::program(Path::new("/nonexistent"));
+        let program =
+            dyckr::typescript_program::TypeScriptProgram::program(Path::new("/nonexistent"));
         let Ok(output) = std::process::Command::new(program)
             .arg("--version")
             .output()

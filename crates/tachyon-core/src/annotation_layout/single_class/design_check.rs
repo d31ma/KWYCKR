@@ -1,11 +1,11 @@
 use super::duplication::{ProjectFiles, ProjectSource};
-use dyckr::migration::MigrationFinding;
 use class_file::ClassFile;
 use constant_rule::ConstantRule;
 use dependency_graph::DependencyGraph;
 use dependency_rule::DependencyRule;
 use design_problem::DesignProblem;
 use design_rule::DesignRule;
+use dyckr::migration::MigrationFinding;
 use name_rule::NameRule;
 use project_words::ProjectWords;
 use signature_rule::SignatureRule;

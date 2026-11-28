@@ -1,12 +1,12 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use crate::behavior::ServiceRolesExt;
 use crate::model_sources::ModelSources;
+use dyckr::failure::{diagnostic, source_span};
 use dyckr::sorted_json::SortedJson;
 use module_url::ModuleUrl;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use crate::behavior::ServiceRolesExt;
 
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct TestCase {

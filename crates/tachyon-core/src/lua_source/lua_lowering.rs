@@ -1,12 +1,10 @@
 use super::{LuaEvents, LuaModels};
-use dyckr::event_module::EventModule;
 use crate::route_types::TypeText;
 use crate::yon::built_in_error::BuiltInError;
 use crate::yon::built_in_errors::BuiltInErrors;
-use dyckr::plan::{
-    ErrorMethod, ParameterSource, Plan, Provider, Route, RouteParameter, Scope,
-};
 use crate::yon::route_calls::RouteCalls;
+use dyckr::event_module::EventModule;
+use dyckr::plan::{ErrorMethod, ParameterSource, Plan, Provider, Route, RouteParameter, Scope};
 use std::fmt::Write as _;
 
 pub(super) struct LuaLowering<'p> {

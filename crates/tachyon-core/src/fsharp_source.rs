@@ -20,16 +20,21 @@ mod later_features;
 mod mapping_record;
 mod mapping_shape;
 
-use dyckr::fsharp_attribute_line::AttributeLine;
 use behavior_body::BehaviorBody;
+use dyckr::fsharp_attribute_line::AttributeLine;
 pub(crate) use dyckr::fsharp_field_needs::FieldNeeds;
+pub(crate) use dyckr::fsharp_lexer::FsharpLexer;
+use dyckr::fsharp_line_kind::LineKind;
+pub(crate) use dyckr::fsharp_lines::FsharpLines;
+pub(crate) use dyckr::fsharp_member_line::MemberLine;
+use dyckr::fsharp_source_line::SourceLine;
+use dyckr::fsharp_type::FsharpType;
+use dyckr::fsharp_type_header::TypeHeader;
 pub(crate) use fsharp_answer::FsharpAnswer;
 pub(crate) use fsharp_behaviors::FsharpBehaviors;
 pub(crate) use fsharp_constructor_props::FsharpConstructorProps;
 use fsharp_events::FsharpEvents;
 use fsharp_helper_ownership::FsharpHelperOwnership;
-pub(crate) use dyckr::fsharp_lexer::FsharpLexer;
-pub(crate) use dyckr::fsharp_lines::FsharpLines;
 pub(crate) use fsharp_mapping_models::FsharpMappingModels;
 pub(crate) use fsharp_markers::FsharpMarkers;
 pub(crate) use fsharp_project::FsharpProject;
@@ -38,14 +43,9 @@ pub(crate) use fsharp_style::FsharpStyle;
 pub(crate) use fsharp_tac_helpers::FsharpTacHelpers;
 use fsharp_test_construction::FsharpTestConstruction;
 pub(crate) use fsharp_test_unit::FsharpTestUnit;
-use dyckr::fsharp_type::FsharpType;
 pub(crate) use fsharp_view::FsharpView;
 pub(crate) use fsharp_yon::FsharpYon;
 use later_features::LaterFeatures;
-use dyckr::fsharp_line_kind::LineKind;
-pub(crate) use dyckr::fsharp_member_line::MemberLine;
-use dyckr::fsharp_source_line::SourceLine;
-use dyckr::fsharp_type_header::TypeHeader;
 
 use std::path::{Path, PathBuf};
 
@@ -56,14 +56,6 @@ impl FsharpSource {
     const WEB_PART: &'static str = "\n//__TAC_FSHARP__\n";
     const RUNTIME_PART: &'static str = "\n//__FSHARP_BEHAVIOR_RUNTIME__\n";
     const MODELS_NAMESPACE: &'static str = "namespace rec Models\n";
-
-
-    pub(crate) fn syntax(extension: &str) -> &str {
-        dyckr::fsharp_source_consts::SYNTAX
-            .iter()
-            .find(|(language, _)| *language == extension)
-            .map_or(extension, |(_, syntax)| syntax)
-    }
 
     pub(crate) fn refuse_unsupported(
         view: &FsharpView,
@@ -149,8 +141,14 @@ mod tests {
 
     #[test]
     fn csharp_reads_the_fsharp_models_of_its_realm_too() {
-        assert_eq!(dyckr::dotnet_model_languages::dotnet_model_languages("cs"), ["cs", "fs"]);
-        assert_eq!(dyckr::dotnet_model_languages::dotnet_model_languages("kt"), ["kt"]);
+        assert_eq!(
+            dyckr::dotnet_model_languages::dotnet_model_languages("cs"),
+            ["cs", "fs"]
+        );
+        assert_eq!(
+            dyckr::dotnet_model_languages::dotnet_model_languages("kt"),
+            ["kt"]
+        );
     }
 
     #[test]

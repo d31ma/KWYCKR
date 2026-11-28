@@ -1,8 +1,8 @@
-use dyckr::call_style::CallStyle;
 use super::super::testing::{Unit, joined, polyglot_unit};
 use super::string_literal::StringLiteral;
 use super::{Edit, Method, Module, Parameter, Type};
-use dyckr::polyglot::{concrete_edit};
+use dyckr::call_style::CallStyle;
+use dyckr::polyglot::concrete_edit;
 use dyckr::polyglot::{block, declared_fields, render};
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
@@ -60,7 +60,10 @@ pub(super) fn lower(module: &Module) -> Result<String, String> {
         .replace("__TAC_BEHAVIOR_ENTITIES__", &entities)
         .replace("__TAC_BEHAVIOR_TYPES__", &policies);
     let helper = super::super::testing::unit_helper(&module.types, super::super::TestAssert::SWIFT);
-    let generated = format!("{generated}\n{}{helper}", dyckr::swift_platform::SwiftPlatform::FOUNDATION);
+    let generated = format!(
+        "{generated}\n{}{helper}",
+        dyckr::swift_platform::SwiftPlatform::FOUNDATION
+    );
     render(module, edits, &generated)
 }
 

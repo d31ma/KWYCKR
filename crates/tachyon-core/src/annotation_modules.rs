@@ -1,8 +1,8 @@
-use dyckr::declaration_names::brace_depth_after;
 use crate::annotation_layout::masked_source;
-use dyckr::failure::{Failure, diagnostic, source_span};
 use cap_fs_ext::{DirExt as _, FollowSymlinks, OpenOptionsFollowExt as _, OpenOptionsSyncExt as _};
 use cap_std::fs::{Dir, OpenOptions};
+use dyckr::declaration_names::brace_depth_after;
+use dyckr::failure::{Failure, diagnostic, source_span};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::{OsStr, OsString};
 use std::fmt::Write as _;
@@ -11,17 +11,17 @@ use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 mod client_utilities;
+mod csharp_test_helpers;
 pub(crate) mod go_shared_code;
-pub(crate) mod staged_files;
+mod helper_callers;
 pub(crate) mod script_import;
 pub(crate) mod script_imports;
+mod selected_test_setups;
+mod server_test_closure;
+pub(crate) mod staged_files;
 pub(crate) mod utility_module;
 #[cfg(test)]
 mod utility_module_tests;
-mod csharp_test_helpers;
-mod helper_callers;
-mod selected_test_setups;
-mod server_test_closure;
 use helper_callers::HelperCallers;
 use server_test_closure::ServerTestClosure;
 mod module_input;
@@ -29,9 +29,9 @@ mod page_parts;
 pub(crate) use page_parts::PageParts;
 mod shared_imports;
 mod test_configuration;
+use crate::behavior::ServiceRolesExt;
 use module_input::ModuleInput;
 use shared_imports::SharedImports;
-use crate::behavior::ServiceRolesExt;
 
 #[cfg(test)]
 mod csharp_test_helpers_tests;
@@ -46,7 +46,6 @@ mod shared_utility_tests;
 mod server_test_closure_tests;
 #[cfg(test)]
 mod test_configuration_tests;
-
 
 pub(crate) fn assemble(
     snapshot_root: &Path,

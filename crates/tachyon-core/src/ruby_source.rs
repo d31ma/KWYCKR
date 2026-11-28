@@ -171,7 +171,6 @@ impl RubyMembers {
     }
 }
 
-
 #[cfg(test)]
 mod member_tests {
     use super::{RubyLexer, RubyMembers};
@@ -193,7 +192,7 @@ mod member_tests {
 
 #[cfg(test)]
 mod yard_tests {
-    
+
     use dyckr::ascii_name::AsciiName;
 
     fn texts() -> Vec<String> {
@@ -222,7 +221,11 @@ mod yard_tests {
         for text in texts() {
             for padded in [text.clone(), format!("  {text}"), format!("\t{text}")] {
                 let expected = leading_word(padded.trim_start());
-                assert_eq!(dyckr::yard::Yard::first_word(&padded), expected, "{padded:?}");
+                assert_eq!(
+                    dyckr::yard::Yard::first_word(&padded),
+                    expected,
+                    "{padded:?}"
+                );
             }
             assert_eq!(AsciiName::leading(&text), leading_word(&text), "{text:?}");
         }
@@ -233,8 +236,14 @@ mod yard_tests {
         let source = "class A\n  # Finds an order.\n  # @param id [Integer] the order number\n  # @param [String, nil] note\n  #[GetRoute(\"/{id}\")]\n  # @return [Array<Order>] the orders\n  def get_order(id, note)\n";
         let declaration = source.find("def").unwrap_or_default();
         let comments = dyckr::yard::Yard::comments_before(source, declaration);
-        assert_eq!(dyckr::yard::Yard::parameter_type(&comments, "id"), "Integer");
-        assert_eq!(dyckr::yard::Yard::parameter_type(&comments, "note"), "String, nil");
+        assert_eq!(
+            dyckr::yard::Yard::parameter_type(&comments, "id"),
+            "Integer"
+        );
+        assert_eq!(
+            dyckr::yard::Yard::parameter_type(&comments, "note"),
+            "String, nil"
+        );
         assert_eq!(dyckr::yard::Yard::parameter_type(&comments, "other"), "");
         assert_eq!(dyckr::yard::Yard::return_type(&comments), "Array<Order>");
         assert!(!comments.contains("GetRoute"), "{comments}");
@@ -260,9 +269,8 @@ mod marker_tests {
     use std::path::Path;
 
     fn problem(source: &str) -> Option<String> {
-        let code =
-            dyckr::source_mask::masked_source(Path::new("server/services/A.rb"), source)
-                .expect("masked");
+        let code = dyckr::source_mask::masked_source(Path::new("server/services/A.rb"), source)
+            .expect("masked");
         RubyMarkers::validate(Path::new("server/services/A.rb"), source, &code)
             .err()
             .map(|failure| failure.to_string())

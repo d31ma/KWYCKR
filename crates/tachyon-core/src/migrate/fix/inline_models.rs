@@ -1,8 +1,8 @@
 use super::inline_model::InlineModel;
 use crate::annotation_layout::InlineModelCheck;
+use crate::route_types::{Model, ModelTable};
 use dyckr::model_blocks::ModelBlocks;
 use dyckr::model_blocks::model_block::ModelBlock;
-use crate::route_types::{Model, ModelTable};
 use dyckr::shape::Shape;
 use std::path::Path;
 

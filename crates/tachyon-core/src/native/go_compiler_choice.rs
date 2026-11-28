@@ -1,7 +1,7 @@
 use super::go_compiler::GoCompiler;
-use dyckr::native_tool_failure::native_tool_failure;
 use super::manifest_setting::ManifestSetting;
 use crate::Failure;
+use dyckr::native_tool_failure::native_tool_failure;
 use std::path::Path;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

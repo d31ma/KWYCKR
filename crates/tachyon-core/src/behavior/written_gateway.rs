@@ -1,8 +1,8 @@
-use dyckr::gateway::{GatewayDeclaration, GatewayMethod};
 use super::gateway::policy;
+use crate::Failure;
 use dyckr::behavior_input::Input;
 use dyckr::behavior_marker::Marker;
-use crate::Failure;
+use dyckr::gateway::{GatewayDeclaration, GatewayMethod};
 use std::path::Path;
 
 pub(crate) struct WrittenGateway<'a> {

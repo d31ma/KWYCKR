@@ -3,18 +3,38 @@ use super::Module;
 pub(super) fn lower(module: &Module) -> Result<String, String> {
     dyckr::csharp::lower(
         module,
-        &|module_id, environment, registry, configurations, entities, policies| runtime(module_id, environment, registry, configurations, entities, policies),
-        &|module, type_declaration, unit| format!(
-            "{}{}",
-            dyckr::csharp::test_members(unit, &module.environment, &super::super::ValueSource::csharp_calls(&unit.cases, &unit.inputs)),
-            super::typed_test_construction::TypedTestConstruction::members(module, type_declaration, unit, "cs"),
-        ),
-        &|module| super::super::testing::unit_helper(&module.types, super::super::TestAssert::CSHARP),
+        &|module_id, environment, registry, configurations, entities, policies| {
+            runtime(
+                module_id,
+                environment,
+                registry,
+                configurations,
+                entities,
+                policies,
+            )
+        },
+        &|module, type_declaration, unit| {
+            format!(
+                "{}{}",
+                dyckr::csharp::test_members(
+                    unit,
+                    &module.environment,
+                    &super::super::ValueSource::csharp_calls(&unit.cases, &unit.inputs)
+                ),
+                super::typed_test_construction::TypedTestConstruction::members(
+                    module,
+                    type_declaration,
+                    unit,
+                    "cs"
+                ),
+            )
+        },
+        &|module| {
+            super::super::testing::unit_helper(&module.types, super::super::TestAssert::CSHARP)
+        },
         &|t, m, p| super::csharp_model_exchange::CsharpModelExchange::body(t, m, p),
     )
 }
-
-
 
 pub(super) fn runtime(
     module_id: &str,
@@ -40,38 +60,6 @@ pub(super) fn runtime(
         ],
     )
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]

@@ -80,10 +80,7 @@ impl PreferenceFixture {
         Self::prepared_source(root, Self::SOURCE)
     }
 
-    fn prepared_source(
-        root: &Path,
-        source: &str,
-    ) -> (JavaService, crate::behavior::JavaValueType) {
+    fn prepared_source(root: &Path, source: &str) -> (JavaService, crate::behavior::JavaValueType) {
         let path = root.join("client/services/ChoiceService.java");
         std::fs::create_dir_all(path.parent().expect("parent")).expect("directory");
         std::fs::write(&path, source).expect("service");

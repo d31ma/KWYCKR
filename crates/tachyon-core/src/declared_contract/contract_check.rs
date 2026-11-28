@@ -5,8 +5,8 @@ use super::contract_role::ContractRole;
 use super::repository_base::RepositoryBase;
 use crate::Failure;
 use crate::annotation_rules::Messages;
-use dyckr::http_client_source::HttpClientSource;
 use dyckr::failure::{diagnostic, source_span};
+use dyckr::http_client_source::HttpClientSource;
 use std::path::Path;
 
 pub(crate) struct ContractCheck<'a> {

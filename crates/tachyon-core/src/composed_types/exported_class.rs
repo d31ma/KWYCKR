@@ -1,5 +1,5 @@
-use dyckr::declaration_names::brace_depth_after;
 use crate::annotation_layout::masked_source;
+use dyckr::declaration_names::brace_depth_after;
 use std::path::Path;
 
 pub(super) struct ExportedClass {

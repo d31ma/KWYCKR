@@ -1,8 +1,8 @@
 use super::android_signing_certificate::AndroidSigningCertificate;
 use super::apple_team::AppleTeam;
-use dyckr::native_config::NativeApplication;
 use super::windows_package_family::WindowsPackageFamily;
 use crate::Failure;
+use dyckr::native_config::NativeApplication;
 use dyckr::sorted_json::SortedJson;
 use serde_json::json;
 use std::path::{Path, PathBuf};
@@ -125,9 +125,9 @@ mod tests {
     use super::SiteAssociation;
     use crate::native::android_signing_certificate::AndroidSigningCertificate;
     use crate::native::apple_team::AppleTeam;
+    use crate::native::windows_package_family::WindowsPackageFamily;
     use dyckr::native_config::NativeApplication;
     use dyckr::native_links::NativeLinks;
-    use crate::native::windows_package_family::WindowsPackageFamily;
 
     fn application(hosts: &[&str]) -> NativeApplication {
         let root = tempfile::tempdir().expect("project");

@@ -1,4 +1,4 @@
-use super::host::{NativeHost, native_io, };
+use super::host::{NativeHost, native_io};
 use crate::Failure;
 use sha2::{Digest, Sha256};
 use std::ffi::OsString;
@@ -118,6 +118,8 @@ impl LinuxAppImageRuntime {
     }
 }
 
+use dyckr::native_tool_failure::native_tool_failure;
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::expect_used)]
@@ -166,5 +168,3 @@ mod tests {
         assert!(folder.ends_with("runtime/appimage-runtime-20251108"));
     }
 }
-
-use dyckr::native_tool_failure::native_tool_failure;

@@ -448,7 +448,8 @@ fn a_go_server_test_keeps_dependencies_of_every_actually_staged_shared_source() 
         "client/shared/utils/Ignored.go",
         "type Ignored struct {\nhelper *Unrelated001Delegate\n}\n",
     );
-    let staged = crate::annotation_modules::go_shared_code::GoSharedCode::read(project.root.path()).expect("shared staging");
+    let staged = crate::annotation_modules::go_shared_code::GoSharedCode::read(project.root.path())
+        .expect("shared staging");
     assert_eq!(staged.len(), 1);
     assert!(staged[0].1.contains("type PlainShared struct"));
     let output = project.assembled();

@@ -1,9 +1,9 @@
 use super::registry::NativeCompanionInput;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::native_companion::NativeCompanion;
 use crate::tac_ruby::NeededServices;
 use crate::template::required_fields::RequiredFields;
+use dyckr::failure::{diagnostic, source_span};
+use dyckr::native_companion::NativeCompanion;
 use std::collections::BTreeSet;
 use std::path::Path;
 

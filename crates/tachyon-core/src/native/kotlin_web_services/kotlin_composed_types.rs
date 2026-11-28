@@ -1,9 +1,9 @@
 use super::kotlin_type_members::KotlinTypeMembers;
 use super::kotlin_type_models::KotlinTypeModels;
-use crate::companion::KotlinMembersExt;
 use crate::Failure;
-use std::path::{Path, PathBuf};
 use crate::behavior::ServiceRolesExt;
+use crate::companion::KotlinMembersExt;
+use std::path::{Path, PathBuf};
 
 pub(super) struct KotlinComposedTypes {
     models: KotlinTypeModels,

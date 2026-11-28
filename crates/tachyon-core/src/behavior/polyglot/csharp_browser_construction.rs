@@ -1,11 +1,11 @@
-use dyckr::prepared::Prepared;
 use super::{Field, Module, Type};
 use crate::Failure;
-use dyckr::http_client_source::HttpClientSource;
 use crate::behavior::HttpClientSourceExt;
+use crate::behavior::ServiceRolesExt;
+use dyckr::http_client_source::HttpClientSource;
+use dyckr::prepared::Prepared;
 use std::collections::BTreeSet;
 use std::path::Path;
-use crate::behavior::ServiceRolesExt;
 
 pub(crate) struct CsharpBrowserConstruction;
 

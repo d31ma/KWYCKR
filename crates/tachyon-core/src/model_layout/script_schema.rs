@@ -109,8 +109,8 @@ mod tests {
     #[test]
     fn script_schema_data_fields_preserve_literal_defaults() {
         let source = "export class ProductInput { name: string; enabled = false; limit = 20; label = 'Ready'; }";
-        let masked = dyckr::source_mask::masked_source(Path::new("ProductInput.ts"), source)
-            .expect("mask");
+        let masked =
+            dyckr::source_mask::masked_source(Path::new("ProductInput.ts"), source).expect("mask");
         let code = dyckr::model_blocks::StringFill::apply("ts", source, &masked);
         assert_eq!(
             ScriptSchema::first_refused(Piece::new(0, &code), source),
@@ -129,9 +129,8 @@ mod tests {
             "class ProductInput extends Service { name; }",
             "const input = {};",
         ] {
-            let masked =
-                dyckr::source_mask::masked_source(Path::new("ProductInput.js"), source)
-                    .expect("mask");
+            let masked = dyckr::source_mask::masked_source(Path::new("ProductInput.js"), source)
+                .expect("mask");
             let code = dyckr::model_blocks::StringFill::apply("js", source, &masked);
             assert!(
                 ScriptSchema::first_refused(Piece::new(0, &code), source).is_some(),

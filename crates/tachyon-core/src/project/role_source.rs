@@ -1,7 +1,7 @@
 use super::CapturedFile;
 use crate::Failure;
-use dyckr::portable_path::PortablePath;
 use dyckr::failure::{diagnostic, source_span};
+use dyckr::portable_path::PortablePath;
 use std::ffi::OsStr;
 
 pub(super) struct RoleSource;
@@ -64,8 +64,7 @@ impl RoleSource {
     }
 
     fn is_annotated_language(extension: &str) -> bool {
-        dyckr::realm::LANGUAGES.contains(&extension)
-            || extension == dyckr::fsharp_syntax::EXTENSION
+        dyckr::realm::LANGUAGES.contains(&extension) || extension == dyckr::fsharp_syntax::EXTENSION
     }
 
     fn annotated_text(file: &CapturedFile) -> Option<&str> {

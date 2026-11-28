@@ -1,5 +1,5 @@
-use dyckr::native_tray::NativeTray;
 use crate::Failure;
+use dyckr::native_tray::NativeTray;
 use std::path::Path;
 
 pub(super) struct NativeTrayIcon;

@@ -290,4 +290,3 @@ fn the_windows_title_bar_drives_a_real_win32_window() {
     println!("{}", stdout.trim());
     assert!(stdout.contains("win32 title bar:"), "{stdout}");
 }
-

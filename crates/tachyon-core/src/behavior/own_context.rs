@@ -1,5 +1,5 @@
-use dyckr::behavior_input::Input;
 use super::Registration;
+use dyckr::behavior_input::Input;
 
 pub(super) struct OwnContext;
 

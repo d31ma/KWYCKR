@@ -4,28 +4,21 @@ use crate::Failure;
 mod csharp_browser_members_tests;
 #[cfg(test)]
 mod csharp_task_model_tests;
+#[cfg(test)]
 pub(crate) use dyckr::csharp_task_members::CsharpTaskMembers;
-pub(crate) use dyckr::fsharp_task_members::FsharpTaskMembers;
 mod kotlin_members;
 #[cfg(test)]
 mod kotlin_members_tests;
 pub(crate) use kotlin_members::{KotlinMembers, KotlinMembersExt};
-use crate::route_types::rust_model_type;
 
+use dyckr::companion_language::CompanionLanguage;
+use dyckr::companion_syntax::class_body_named;
 pub(crate) use dyckr::csharp_model_type::CsharpModelType;
+use dyckr::declared_service::declared_service;
+#[cfg(test)]
+use dyckr::owner_name::owner_name;
 pub(crate) use dyckr::rust_graph::RustGraph;
 pub(crate) use dyckr::rust_model_type::rust_read;
-use dyckr::owner_name::owner_name;
-use dyckr::companion_language::CompanionLanguage;
-use dyckr::companion_syntax::*;
-use dyckr::declared_service::declared_service;
-
-
-
-
-
-
-
 
 pub(crate) fn with_required_constructor(
     language: CompanionLanguage,
@@ -34,12 +27,18 @@ pub(crate) fn with_required_constructor(
     needs_all: bool,
 ) -> String {
     let wanted = declared_service(source_path, source);
-    let name = class_body_named(source, wanted.as_deref()).map(|(name, _)| name).unwrap_or_default();
+    let name = class_body_named(source, wanted.as_deref())
+        .map(|(name, _)| name)
+        .unwrap_or_default();
     let constructed = constructed_fields(source, source_path, &name, needs_all);
-    dyckr::with_required_constructor::with_required_constructor(language, source, source_path, needs_all, &constructed)
+    dyckr::with_required_constructor::with_required_constructor(
+        language,
+        source,
+        source_path,
+        needs_all,
+        &constructed,
+    )
 }
-
-
 
 fn constructed_fields(
     source: &str,
@@ -54,11 +53,15 @@ fn constructed_fields(
     );
     fields
         .into_iter()
-        .filter(|(_, kind)| dyckr::constructor_field_policy::ConstructorFieldPolicy::accepts(source_path, kind, needs_all))
+        .filter(|(_, kind)| {
+            dyckr::constructor_field_policy::ConstructorFieldPolicy::accepts(
+                source_path,
+                kind,
+                needs_all,
+            )
+        })
         .collect()
 }
-
-
 
 pub(crate) fn owner_table(
     language: CompanionLanguage,
@@ -69,22 +72,25 @@ pub(crate) fn owner_table(
     needs_all: bool,
 ) -> Result<String, Failure> {
     let wanted = declared_service(source_path, source);
-    let name = class_body_named(source, wanted.as_deref()).map(|(name, _)| name).unwrap_or_default();
+    let name = class_body_named(source, wanted.as_deref())
+        .map(|(name, _)| name)
+        .unwrap_or_default();
     let constructed = constructed_fields(source, source_path, &name, needs_all);
-    dyckr::owner_table::owner_table(language, source, source_path, excluded, extra, needs_all, &constructed)
+    dyckr::owner_table::owner_table(
+        language,
+        source,
+        source_path,
+        excluded,
+        extra,
+        needs_all,
+        &constructed,
+    )
 }
 
+#[cfg(test)]
+use dyckr::companion_member::{Member, members, typed_parameters};
 
-
-
-
-
-
-
-
-use dyckr::companion_member::*;
-
-
+#[cfg(test)]
 mod tests {
     #![allow(clippy::expect_used)]
 

@@ -1,5 +1,4 @@
 use super::compiler::NativeBuildOptions;
-use dyckr::native_config::NativeApplication;
 use super::host::{native_io, run_tool, write};
 use super::ios_app_icon::IosAppIcon;
 use super::ios_destination::IosDestination;
@@ -9,6 +8,7 @@ use super::ios_signing::IosSigning;
 use super::ios_signing_identity::IosSigningIdentity;
 use super::ios_toolchain_facts::IosToolchainFacts;
 use crate::Failure;
+use dyckr::native_config::NativeApplication;
 use std::path::{Path, PathBuf};
 use tachyon_contracts::NativeTarget;
 
@@ -255,6 +255,8 @@ impl IosDeviceBuild {
     }
 }
 
+use dyckr::native_tool_failure::native_tool_failure;
+
 #[cfg(test)]
 mod tests {
     use super::IosDeviceBuild;
@@ -287,5 +289,3 @@ mod tests {
         assert!(manifest.contains("<string>CA92.1</string>"));
     }
 }
-
-use dyckr::native_tool_failure::native_tool_failure;

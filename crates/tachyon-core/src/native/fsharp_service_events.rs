@@ -3,11 +3,11 @@ use super::events::Prepared;
 use super::fsharp_service_needs::FsharpServiceNeeds;
 use super::held_service::HeldService;
 use crate::Failure;
-use dyckr::http_client_source::HttpClientSource;
 use crate::behavior::HttpClientSourceExt;
 use crate::companion::CsharpModelType;
-use dyckr::event_module::EventModule;
 use crate::fsharp_source::{FsharpConstructorProps, FsharpView};
+use dyckr::event_module::EventModule;
+use dyckr::http_client_source::HttpClientSource;
 use dyckr::native_companion::NativeCompanion;
 use std::path::Path;
 

@@ -1,9 +1,9 @@
 use crate::Failure;
-use dyckr::native_companion::NativeCompanion;
+use crate::behavior::ServiceRolesExt;
 use crate::template::{ServiceDefinition, ServiceRegistry};
+use dyckr::native_companion::NativeCompanion;
 use std::fs;
 use std::path::{Path, PathBuf};
-use crate::behavior::ServiceRolesExt;
 
 pub(super) struct ServiceChecks;
 
@@ -93,7 +93,11 @@ impl ServiceChecks {
         target: Option<tachyon_contracts::NativeTarget>,
     ) -> Result<(), Failure> {
         let roles = crate::behavior::ServiceRoles::read(relative, source)?;
-        dyckr::native_application_lifetime::NativeApplicationLifetime::target(relative, roles.application, target)?;
+        dyckr::native_application_lifetime::NativeApplicationLifetime::target(
+            relative,
+            roles.application,
+            target,
+        )?;
         Self::check_source(snapshot_root, relative, &roles.source, target.is_none())
     }
 

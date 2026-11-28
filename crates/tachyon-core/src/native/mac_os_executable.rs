@@ -1,4 +1,3 @@
-use dyckr::native_config::NativeApplication;
 use super::host::{first_line, native_io, run_tool};
 use super::mac_os_architecture::MacOsArchitecture;
 use super::mac_os_built_slice::MacOsBuiltSlice;
@@ -6,9 +5,10 @@ use super::mac_os_slice::MacOsSlice;
 use super::macos::{sign_bundle, unicode_path};
 use super::native_reproducibility::NativeReproducibility;
 use super::rust::{RustCompanion, RustCompanionOutput};
-use dyckr::linkage::Linkage;
 use super::swift_compile_inputs::SwiftCompileInputs;
 use crate::Failure;
+use dyckr::linkage::Linkage;
+use dyckr::native_config::NativeApplication;
 use futures_util::{StreamExt as _, TryStreamExt as _};
 use std::path::{Path, PathBuf};
 use tachyon_contracts::NativeTarget;

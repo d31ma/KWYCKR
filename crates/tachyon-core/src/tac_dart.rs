@@ -1,20 +1,20 @@
-use crate::behavior::HttpClientSourceExt;
 use crate::Failure;
-use crate::events::{EventStream};
-use dyckr::event_module::EventModule;
-use dyckr::failure::diagnostic;
-use dyckr::sorted_json::SortedJson;
+use crate::behavior::HttpClientSourceExt;
+use crate::behavior::ServiceRolesExt;
+use crate::events::EventStream;
 use dart_delegate_bases::DartDelegateBases;
 use dart_http_constructor::DartHttpConstructor;
 use dart_model_shape::DartModelShape;
 use dart_page::DartPage;
+use dyckr::event_module::EventModule;
+use dyckr::failure::diagnostic;
+use dyckr::sorted_json::SortedJson;
 use prepared_service::PreparedService;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::ops::Range;
 use std::path::Path;
 use wasm_program::WasmProgram;
-use crate::behavior::ServiceRolesExt;
 
 #[cfg(test)]
 mod dart_behavior_tests;
@@ -72,10 +72,9 @@ pub(crate) async fn build_all(
         Bridge::PEERS,
         Bridge::RECORDER,
         Bridge::BLOBS,
-        dyckr::web_event_sources::WebEventSources::dart(&crate::route_types::ClientModelNames::read(
-            snapshot_root,
-            "dart"
-        ))
+        dyckr::web_event_sources::WebEventSources::dart(
+            &crate::route_types::ClientModelNames::read(snapshot_root, "dart")
+        )
     );
     let mut libraries = vec![("tachyon.dart".to_owned(), shared)];
     let mut published = Vec::new();

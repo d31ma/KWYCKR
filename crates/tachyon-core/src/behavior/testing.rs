@@ -1,9 +1,9 @@
+use crate::Failure;
+use crate::annotation_rules::AnnotationRulesExt;
 use dyckr::behavior_input::Input;
 use dyckr::behavior_marker::Marker;
-use crate::Failure;
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
-use crate::annotation_rules::AnnotationRulesExt;
 
 struct TestPropertyLimits;
 
@@ -160,8 +160,6 @@ pub(crate) use dyckr::behavior_unit::Unit;
 pub(crate) use dyckr::polyglot_unit::polyglot_unit;
 pub(crate) use dyckr::string_list::string_list;
 
-
-
 pub(super) fn unit_helper(types: &[super::polyglot::Type], helper: &'static str) -> &'static str {
     let tested = types.iter().any(|ty| ty.policies.contains_key("test"));
     helper_when(tested, helper)
@@ -173,7 +171,6 @@ fn helper_when(tested: bool, helper: &'static str) -> &'static str {
     }
     ""
 }
-
 
 pub(super) fn controller_marker(language: &str) -> &'static str {
     match language {

@@ -1,8 +1,8 @@
 use super::java_code::JavaCode;
 use super::java_declaration::JavaDeclaration;
 use super::java_member::JavaMember;
-use crate::behavior::JavaValueType;
 use crate::Failure;
+use crate::behavior::JavaValueType;
 use dyckr::failure::{diagnostic, source_span};
 use std::ops::Range;
 
@@ -172,8 +172,8 @@ impl<'a> JavaClassReader<'a> {
 #[allow(clippy::expect_used, clippy::type_complexity)]
 mod tests {
     use super::JavaClassReader;
-    use crate::native::java_web_services::java_member_kind::JavaMemberKind;
     use crate::behavior::JavaValueType;
+    use crate::native::java_web_services::java_member_kind::JavaMemberKind;
 
     const PATH: &str = "client/services/ShelfService.java";
 

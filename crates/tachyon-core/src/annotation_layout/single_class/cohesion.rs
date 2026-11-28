@@ -2,9 +2,9 @@
 
 use super::super::{Failure, Input};
 use super::Tokens;
-use dyckr::migration::{MigrationFinding, MigrationStatus};
 use body::BodyScan;
 use braced::BracedMembers;
+use dyckr::migration::{MigrationFinding, MigrationStatus};
 use ended::EndedMembers;
 use indented::IndentedMembers;
 use layout::Layout;

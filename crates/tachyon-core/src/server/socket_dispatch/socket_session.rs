@@ -4,7 +4,6 @@ use crate::handler::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, SocketChannels, SocketInput,
     SocketOutput,
 };
-use dyckr::routing::RouteMatch;
 use crate::server::{Dispatch, DispatchRoute, InvocationLog, ProtocolRequest, ServerResponse};
 use axum::body::Body;
 use axum::extract::FromRequestParts as _;
@@ -12,6 +11,7 @@ use axum::extract::ws::{CloseFrame, Message, WebSocket, WebSocketUpgrade};
 use axum::http::header::{HOST, ORIGIN, UPGRADE};
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue, Request, Response, StatusCode};
+use dyckr::routing::RouteMatch;
 use std::future::Future;
 use std::sync::Arc;
 use std::time::Duration;
@@ -490,9 +490,9 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::SocketSession;
-    use dyckr::safety::AppOrigins;
     use axum::http::header::{HOST, ORIGIN};
     use axum::http::{HeaderMap, HeaderValue};
+    use dyckr::safety::AppOrigins;
     use std::time::Duration;
     use tokio_util::sync::CancellationToken;
 

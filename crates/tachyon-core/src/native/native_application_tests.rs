@@ -1,10 +1,10 @@
 #![allow(clippy::expect_used)]
 
 use super::registry::NativeCompanionInput;
-use dyckr::one_test_per_case;
-use dyckr::native_companion::NativeCompanion;
-use std::path::{Path, PathBuf};
 use crate::behavior::ServiceRolesExt;
+use dyckr::native_companion::NativeCompanion;
+use dyckr::one_test_per_case;
+use std::path::{Path, PathBuf};
 
 pub(super) struct ApplicationLifetimeTests;
 
@@ -133,11 +133,19 @@ fn native_application_lifetime_is_located_and_target_scoped() {
         NativeTarget::Ios,
         NativeTarget::Android,
     ] {
-        dyckr::native_application_lifetime::NativeApplicationLifetime::target(path, roles.application, Some(target))
-            .expect("every native host owns the application lifetime");
+        dyckr::native_application_lifetime::NativeApplicationLifetime::target(
+            path,
+            roles.application,
+            Some(target),
+        )
+        .expect("every native host owns the application lifetime");
     }
-    let failure = dyckr::native_application_lifetime::NativeApplicationLifetime::target(path, roles.application, None)
-        .expect_err("a browser page has no application lifetime");
+    let failure = dyckr::native_application_lifetime::NativeApplicationLifetime::target(
+        path,
+        roles.application,
+        None,
+    )
+    .expect_err("a browser page has no application lifetime");
     let diagnostic = &failure.diagnostics()[0];
     assert_eq!(diagnostic.code.number(), 1406, "{failure}");
     assert!(

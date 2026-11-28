@@ -1,5 +1,4 @@
 mod arrow_body;
-pub mod test_units;
 mod body_brace_finder;
 mod brace_body;
 mod call_hooks;
@@ -29,6 +28,7 @@ mod ruby_empty_method;
 mod shared_utilities_tests;
 mod source_edit;
 mod swift_body;
+pub mod test_units;
 mod uncovered;
 mod unit_vocabularies;
 

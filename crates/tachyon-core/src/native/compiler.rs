@@ -1,21 +1,21 @@
 use super::android::AndroidHostGenerator;
 use super::android_architecture::AndroidArchitecture;
 use super::apple_icons::AppleIcons;
-use dyckr::native_config::NativeApplication;
 use super::host::GeneratedHost;
 use super::ios::IosHostGenerator;
 use super::linux::LinuxHostGenerator;
 use super::mac_os_architecture::MacOsArchitecture;
 use super::macos::MacOsHostGenerator;
 use super::native_web_stage::NativeWebStage;
-use dyckr::native_route_index::NativeRouteIndex;
 use super::routes::NativeRouteIndexBuild;
 use super::windows::WindowsHostGenerator;
 use super::windows_architecture::WindowsArchitecture;
 use crate::compiler::{ArtifactProvenance, publish, resolve_output_path};
-use dyckr::failure::diagnostic;
-use dyckr::sorted_json::SortedJson;
 use crate::{BuildOptions, Failure, Project, ProjectDiscovery, WebCompiler};
+use dyckr::failure::diagnostic;
+use dyckr::native_config::NativeApplication;
+use dyckr::native_route_index::NativeRouteIndex;
+use dyckr::sorted_json::SortedJson;
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::io;
@@ -58,7 +58,6 @@ impl Default for NativeBuildOptions {
 }
 
 #[must_use]
-
 pub(super) fn artifact_target(
     target: NativeTarget,
     windows: WindowsArchitecture,
@@ -262,7 +261,9 @@ impl NativeCompiler {
         )?;
         let yon_note = super::yon_reach::YonReach::check(project, options.target)?;
 
-        let destination = base_output.join(dyckr::native_companion::native_target_directory(options.target));
+        let destination = base_output.join(dyckr::native_companion::native_target_directory(
+            options.target,
+        ));
         let (temporary_web, web, companions) =
             build_web_bundle(project, options, &base_output, &destination).await?;
         super::native_menu_action_check::NativeMenuActionCheck::validate(
@@ -757,9 +758,9 @@ mod tests {
     use super::super::host::NativeHost;
     use super::super::{android, ios, linux, macos, rust, windows};
     use super::{NativeBuildOptions, NativeCompiler, chosen_companion};
-    use dyckr::one_test_per_case;
-    use dyckr::native_companion::NativeCompanion;
     use crate::template::ServiceRegistry;
+    use dyckr::native_companion::NativeCompanion;
+    use dyckr::one_test_per_case;
     use std::fs;
     use tachyon_contracts::NativeTarget;
 

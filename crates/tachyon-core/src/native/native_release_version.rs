@@ -1,5 +1,5 @@
-use dyckr::native_config::NativeApplication;
 use crate::Failure;
+use dyckr::native_config::NativeApplication;
 use tachyon_contracts::NativeTarget;
 
 #[derive(Clone, Copy, Debug)]
@@ -124,6 +124,8 @@ impl<'application> NativeReleaseVersion<'application> {
     }
 }
 
+use dyckr::config_failure::config_failure;
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::expect_used)]
@@ -217,5 +219,3 @@ mod tests {
         assert_eq!(release("2.5.9", 300).windows_dotted(), "2.5.9.300");
     }
 }
-
-use dyckr::config_failure::config_failure;

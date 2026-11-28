@@ -1,9 +1,9 @@
-use dyckr::call_style::CallStyle;
 use super::go_test_construction::GoTestConstruction;
 use super::go_typed_exchange::GoTypedExchange;
 use super::{Edit, Method, Module, Type};
-use dyckr::polyglot::{render};
+use dyckr::call_style::CallStyle;
 use dyckr::go_source::GoFile;
+use dyckr::polyglot::render;
 use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::fmt::Write as _;
@@ -856,9 +856,8 @@ fn silent_test_cases(
     declaration: &Type,
     unit: &super::super::testing::Unit,
 ) -> Result<Vec<String>, String> {
-    let code =
-        dyckr::source_mask::masked_source(std::path::Path::new("unit.go"), &module.source)
-            .map_err(|_| String::from("Cannot read the Go test unit"))?;
+    let code = dyckr::source_mask::masked_source(std::path::Path::new("unit.go"), &module.source)
+        .map_err(|_| String::from("Cannot read the Go test unit"))?;
     let methods = dyckr::go_source::methods(&code);
     let mut silent = Vec::new();
     for method in dyckr::go_source::methods_of(&methods, &declaration.name) {

@@ -1,17 +1,15 @@
-use crate::behavior::HttpClientSourceExt;
 use super::{Input, Marker, Type};
 use crate::Failure;
-use std::path::Path;
+use crate::behavior::HttpClientSourceExt;
 use crate::behavior::ServiceRolesExt;
+use std::path::Path;
 
 pub(crate) struct NativeStorage;
 
-
-
 impl NativeStorage {
-
     pub(crate) fn refuse_builtins(path: &Path, source: &str) -> Result<(), Failure> {
-        let Some(rewritten) = dyckr::http_client_source::HttpClientSource::rewrite(path, source)? else {
+        let Some(rewritten) = dyckr::http_client_source::HttpClientSource::rewrite(path, source)?
+        else {
             return Self::refuse_in(path, source);
         };
         let roles = crate::behavior::ServiceRoles::read(path, &rewritten)?;
@@ -45,7 +43,9 @@ impl NativeStorage {
         for needed in dyckr::native_storage::needed_adapters(&types) {
             let quoted = format!("\"{}\"", needed.name);
             if !setups.iter().any(|setup| setup.contains(&quoted)) {
-                return Err(input.failure(needed.at, dyckr::native_storage::refusal(language, &needed)));
+                return Err(
+                    input.failure(needed.at, dyckr::native_storage::refusal(language, &needed))
+                );
             }
         }
         Ok(())
@@ -63,8 +63,6 @@ impl NativeStorage {
         }
         texts
     }
-
-
 }
 
 #[cfg(test)]

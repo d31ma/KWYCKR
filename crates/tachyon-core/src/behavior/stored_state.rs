@@ -1,14 +1,11 @@
-use dyckr::behavior_input::Input;
 use crate::Failure;
+use dyckr::behavior_input::Input;
 use std::collections::BTreeMap;
 use std::path::Path;
 
 pub(crate) struct StoredState;
 
-
-
 impl StoredState {
-
     pub(crate) fn fields(path: &Path, source: &str) -> Result<BTreeMap<String, String>, Failure> {
         dyckr::cpp_source::CppSource::either(
             path,
@@ -38,20 +35,18 @@ impl StoredState {
             super::polyglot::annotations(&input, language, "tac")?
         };
         let mut fields = BTreeMap::new();
-        for marker in markers.iter().filter(|marker| dyckr::stored_state::StoredState::marks(&marker.name)) {
+        for marker in markers
+            .iter()
+            .filter(|marker| dyckr::stored_state::StoredState::marks(&marker.name))
+        {
             let name = super::validation::field_name(&input, marker, language)?;
-            fields.insert(dyckr::stored_state::StoredState::visible_name(language, &name), dyckr::stored_state::StoredState::area(marker));
+            fields.insert(
+                dyckr::stored_state::StoredState::visible_name(language, &name),
+                dyckr::stored_state::StoredState::area(marker),
+            );
         }
         Ok(fields)
     }
-
-
-
-
-
-
-
-
 }
 
 #[cfg(test)]
@@ -182,9 +177,11 @@ mod tests {
             ),
         ];
         for (file, source, marker, name) in cases {
-            let failure =
-                dyckr::stored_state::StoredState::refuse_sigils(&Path::new("client/services").join(file), source)
-                    .expect_err("refused");
+            let failure = dyckr::stored_state::StoredState::refuse_sigils(
+                &Path::new("client/services").join(file),
+                source,
+            )
+            .expect_err("refused");
             let message = &failure.diagnostics()[0].message;
             assert!(
                 message.contains(marker) && message.contains(name),
@@ -197,7 +194,10 @@ mod tests {
     #[test]
     fn dollar_names_inside_methods_and_strings_are_not_fields() {
         let source = "export default class EditorService {\n  label = '$$theme'\n  load() {\n    const $el = 1\n    this.$$theme = $el\n  }\n}\n";
-        dyckr::stored_state::StoredState::refuse_sigils(Path::new("client/services/EditorService.js"), source)
-            .expect("plain source");
+        dyckr::stored_state::StoredState::refuse_sigils(
+            Path::new("client/services/EditorService.js"),
+            source,
+        )
+        .expect("plain source");
     }
 }

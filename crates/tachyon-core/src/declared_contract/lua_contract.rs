@@ -1,8 +1,8 @@
 use super::context_members::ContextMembers;
 use super::contract_declaration::ContractDeclaration;
 use super::contract_form::ContractForm;
-use dyckr::http_client_source::HttpClientSource;
 use crate::lua_source::LuaView;
+use dyckr::http_client_source::HttpClientSource;
 use std::path::Path;
 
 pub(crate) struct LuaContract<'a> {

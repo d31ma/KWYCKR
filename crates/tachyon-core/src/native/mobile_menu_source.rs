@@ -28,7 +28,9 @@ impl MobileMenuSource {
             "IosMenuRoute(id: \"{}\", label: \"{}\", group: \"{group}\", route: \"{}\", key: \"{}\", modifiers: [{}]{})",
             dyckr::quoted_string_escape::quoted_string_escape(&entry.id),
             dyckr::quoted_string_escape::quoted_string_escape(&entry.label),
-            dyckr::quoted_string_escape::quoted_string_escape(entry.route.as_deref().unwrap_or_default()),
+            dyckr::quoted_string_escape::quoted_string_escape(
+                entry.route.as_deref().unwrap_or_default()
+            ),
             Self::key(entry),
             Self::modifiers(entry, Self::swift_modifier).join(", "),
             Self::swift_action(entry),
@@ -42,7 +44,9 @@ impl MobileMenuSource {
             .map(|action| {
                 format!(
                     ", event: \"{}\", action: true",
-                    dyckr::quoted_string_escape::quoted_string_escape(action.event.as_deref().unwrap_or_default())
+                    dyckr::quoted_string_escape::quoted_string_escape(
+                        action.event.as_deref().unwrap_or_default()
+                    )
                 )
             })
             .unwrap_or_default()

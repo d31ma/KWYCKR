@@ -1,5 +1,5 @@
-use dyckr::native_config::NativeApplication;
 use super::native_release_version::NativeReleaseVersion;
+use dyckr::native_config::NativeApplication;
 
 pub(super) struct WindowsVersionResource<'application> {
     pub(super) application: &'application NativeApplication,
@@ -62,8 +62,8 @@ END
 mod tests {
     #![allow(clippy::expect_used)]
 
-    use dyckr::native_config::NativeApplication;
     use super::WindowsVersionResource;
+    use dyckr::native_config::NativeApplication;
 
     fn application(name: &str, version: &str, build: u32) -> NativeApplication {
         let root = tempfile::tempdir().expect("project");

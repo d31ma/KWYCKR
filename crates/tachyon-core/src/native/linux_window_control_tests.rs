@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
-use dyckr::native_config::WindowConfiguration;
 use super::registry::NativeCompanionInput;
 use dyckr::native_companion::NativeCompanion;
+use dyckr::native_config::WindowConfiguration;
 use std::path::{Path, PathBuf};
 
 struct LinuxWindowControlTests;

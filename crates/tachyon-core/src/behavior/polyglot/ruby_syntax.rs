@@ -82,7 +82,8 @@ impl RubySyntax {
         let rest = rest.strip_prefix("self.").unwrap_or(rest);
         let name = AsciiName::leading(rest);
         let after_name = line_end - (rest.len() - name.len());
-        if !dyckr::identifier::identifier(name) || input.code[after_name..].starts_with(['?', '!', '='])
+        if !dyckr::identifier::identifier(name)
+            || input.code[after_name..].starts_with(['?', '!', '='])
         {
             return Err(input.failure(at, "Behavior methods must be named concrete declarations"));
         }

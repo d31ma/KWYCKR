@@ -1,8 +1,8 @@
-use dyckr::call_style::CallStyle;
 use super::super::testing::{Unit, joined, polyglot_unit};
 use super::string_literal::StringLiteral;
 use super::{Edit, Method, Module, Parameter, Type};
-use dyckr::polyglot::{concrete_edit};
+use dyckr::call_style::CallStyle;
+use dyckr::polyglot::concrete_edit;
 use dyckr::polyglot::{block, declared_fields, render};
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};

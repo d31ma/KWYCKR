@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 use super::prepare;
+use crate::behavior::ServiceRolesExt;
 use serde_json::Value;
 use std::path::Path;
-use crate::behavior::ServiceRolesExt;
 
 struct DescribedSource {
     extension: &'static str,

@@ -307,7 +307,10 @@ impl CsharpTacHelpers {
         );
         let selected = crate::yon::ManualHelpers::read(input.path, &outside)?.contains(&ty.name);
         let mut code = input.code.clone();
-        code.replace_range(ty.body.clone(), &dyckr::polyglot::blank_out(&code[ty.body.clone()]));
+        code.replace_range(
+            ty.body.clone(),
+            &dyckr::polyglot::blank_out(&code[ty.body.clone()]),
+        );
         let called = selected && Self::external_new(&code, &ty.name);
         called
             .then_some(())

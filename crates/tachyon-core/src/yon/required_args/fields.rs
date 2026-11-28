@@ -1,8 +1,8 @@
 use super::{Failure, Input, identifier};
+use crate::annotation_rules::AnnotationRulesExt;
 use dyckr::annotation_rule::AnnotationRules;
 use dyckr::python_parameters::PythonAnnotated;
 use std::ops::Range;
-use crate::annotation_rules::AnnotationRulesExt;
 
 pub(super) struct Field {
     pub name: String,

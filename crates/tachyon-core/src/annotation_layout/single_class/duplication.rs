@@ -3,10 +3,10 @@
 use super::super::Input;
 use super::Tokens;
 use super::rule_switch::RuleSwitch;
-use dyckr::migration::MigrationFinding;
 use code_reader::CodeReader;
 use duplicate_report::DuplicateReport;
 pub(super) use duplication_scope::DuplicationScope;
+use dyckr::migration::MigrationFinding;
 pub(super) use import_words::ImportWords;
 pub(super) use project_files::ProjectFiles;
 pub(super) use project_source::ProjectSource;

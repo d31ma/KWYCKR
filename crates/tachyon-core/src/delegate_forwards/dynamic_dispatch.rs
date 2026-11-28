@@ -30,9 +30,7 @@ impl<'a> DynamicDispatch<'a> {
             .unwrap_or_default();
         let dynamic = Self::LANGUAGES.contains(&language);
         let service_masked = dynamic
-            .then(|| {
-                dyckr::source_mask::masked_source(base.service_path, base.service_source).ok()
-            })
+            .then(|| dyckr::source_mask::masked_source(base.service_path, base.service_source).ok())
             .flatten()
             .unwrap_or_default();
         let dispatch = Self {

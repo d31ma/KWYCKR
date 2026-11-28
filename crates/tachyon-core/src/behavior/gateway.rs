@@ -1,8 +1,10 @@
-use dyckr::gateway::{GatewayDeclaration, GatewayMethod, GatewayTarget, JsonValueType, TargetSignature};
+use crate::Failure;
 use dyckr::behavior_input::Input;
 use dyckr::behavior_marker::Marker;
-use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
+use dyckr::gateway::{
+    GatewayDeclaration, GatewayMethod, GatewayTarget, JsonValueType, TargetSignature,
+};
 use serde_json::{Map, Value};
 use std::path::Path;
 
@@ -216,10 +218,9 @@ fn command_target(
             "Gateway takes either class with an optional method, or command",
         ));
     }
-    let Some(entries) = object["command"]
-        .as_array()
-        .filter(|entries| (1..=dyckr::gateway_limits::GatewayLimits::MAX_COMMAND_ENTRIES).contains(&entries.len()))
-    else {
+    let Some(entries) = object["command"].as_array().filter(|entries| {
+        (1..=dyckr::gateway_limits::GatewayLimits::MAX_COMMAND_ENTRIES).contains(&entries.len())
+    }) else {
         return Err(input.failure(at, "Gateway.command is a list of 1 to 32 strings"));
     };
     for entry in entries {

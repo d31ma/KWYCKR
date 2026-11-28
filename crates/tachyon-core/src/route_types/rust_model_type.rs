@@ -15,9 +15,12 @@ pub(crate) trait RustModelTypeExt {
         excluded: &[String],
     ) -> Result<Vec<String>, crate::Failure> {
         let wanted = dyckr::declared_service::declared_service(path, source);
-        let (name, body) = dyckr::companion_syntax::block_named(source, "struct", wanted.as_deref())
-            .ok_or_else(|| dyckr::companion_failures::unnamed_service(path, wanted.as_deref(), "struct"))?;
-        let collaborators = dyckr::rust_collaborators::RustCollaborators::declared_beside(&name, source);
+        let (name, body) =
+            dyckr::companion_syntax::block_named(source, "struct", wanted.as_deref()).ok_or_else(
+                || dyckr::companion_failures::unnamed_service(path, wanted.as_deref(), "struct"),
+            )?;
+        let collaborators =
+            dyckr::rust_collaborators::RustCollaborators::declared_beside(&name, source);
         let fields = dyckr::companion_member::rust_struct_fields(body)
             .into_iter()
             .filter(|member| !collaborators.holds(member.declared_type.as_deref()))
@@ -34,7 +37,6 @@ pub(crate) trait RustModelTypeExt {
             .filter(|kind| RustModelType::is_model(kind))
             .collect())
     }
-
 }
 
 impl RustModelTypeExt for RustModelType {}

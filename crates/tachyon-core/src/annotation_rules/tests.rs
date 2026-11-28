@@ -1,7 +1,7 @@
+use super::AnnotationRulesExt;
 use super::scan::Messages;
 use super::{AnnotationRules, Arguments, Realm, Rule, Target};
 use std::path::PathBuf;
-use super::AnnotationRulesExt;
 
 struct Sample;
 

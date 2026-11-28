@@ -1,6 +1,6 @@
+use crate::Failure;
 use dyckr::behavior_input::Input;
 use dyckr::behavior_marker::Marker;
-use crate::Failure;
 use serde_json::{Map, Value};
 
 pub(super) fn retryable(input: &Input<'_>, marker: &Marker) -> Result<Value, Failure> {

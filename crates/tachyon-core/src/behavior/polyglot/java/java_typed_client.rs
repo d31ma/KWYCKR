@@ -53,7 +53,8 @@ impl<'a> JavaTypedClient<'a> {
     }
 
     fn answered(&self, declared: &str, call: &str) -> Result<String, String> {
-        let reading = super::JavaValueType::for_answer(declared).reading(declared, Self::ANSWER)
+        let reading = super::JavaValueType::for_answer(declared)
+            .reading(declared, Self::ANSWER)
             .ok_or_else(|| self.unreadable(declared))?;
         Ok(format!(
             "return Behaviors.answer({call}, \"{}\", {} -> {reading});",

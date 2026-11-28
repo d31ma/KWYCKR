@@ -1,5 +1,4 @@
 use super::CrossOrigin;
-use dyckr::safety::AppOrigins;
 use axum::Router;
 use axum::body::Body;
 use axum::http::header::{
@@ -7,6 +6,7 @@ use axum::http::header::{
     ACCESS_CONTROL_REQUEST_HEADERS, ACCESS_CONTROL_REQUEST_METHOD, ORIGIN, VARY,
 };
 use axum::http::{Method, Request, Response, StatusCode};
+use dyckr::safety::AppOrigins;
 use tower::ServiceExt as _;
 
 fn application(origins: &[&str]) -> Router {

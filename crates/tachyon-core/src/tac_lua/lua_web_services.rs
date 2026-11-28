@@ -1,17 +1,17 @@
-use crate::behavior::HttpClientSourceExt;
 use super::{
     LuaConverterProviders, LuaHeldStreams, LuaHelperFields, LuaRuntimeBuild, LuaRuntimeSources,
 };
 use crate::Failure;
-use dyckr::event_module::EventModule;
-use dyckr::failure::{diagnostic, source_span};
+use crate::behavior::HttpClientSourceExt;
+use crate::behavior::ServiceRolesExt;
 use crate::lua_source::{LuaBehaviorEdits, LuaSource, LuaView};
 use crate::model_sources::ModelSources;
 use crate::ruby_source::RubyMembers;
-use dyckr::sorted_json::SortedJson;
 use crate::tac_ruby::{NeededServices, RubyWebServices};
+use dyckr::event_module::EventModule;
+use dyckr::failure::{diagnostic, source_span};
+use dyckr::sorted_json::SortedJson;
 use std::path::{Path, PathBuf};
-use crate::behavior::ServiceRolesExt;
 
 pub(crate) struct LuaWebServices;
 
@@ -166,8 +166,9 @@ const transport = (text) => lua.invoke(text)
         let held = LuaHeldStreams::clients(&metadata["streams"], (class, text));
         LuaConverterProviders::hide_named_fields(&mut metadata, &held);
         let held = LuaHeldStreams::table(class, &held);
-        let clients = dyckr::http_client_source::HttpClientSource::rewrite(joined.path(), joined.text())
-            .map_err(|failure| joined.failure(&failure))?;
+        let clients =
+            dyckr::http_client_source::HttpClientSource::rewrite(joined.path(), joined.text())
+                .map_err(|failure| joined.failure(&failure))?;
         let roles = crate::behavior::ServiceRoles::read(
             joined.path(),
             clients.as_deref().unwrap_or(joined.text()),
@@ -227,8 +228,7 @@ const transport = (text) => lua.invoke(text)
         let roles =
             crate::behavior::ServiceRoles::read(view.path(), view.text()).map_err(mapped)?;
         let events = Self::events(snapshot_root, relative, view, &roles.source)?;
-        let code =
-            dyckr::source_mask::masked_source(view.path(), &roles.source).map_err(mapped)?;
+        let code = dyckr::source_mask::masked_source(view.path(), &roles.source).map_err(mapped)?;
         let members = Self::public_members(RubyMembers::read(&code));
         let mut metadata = RubyWebServices::metadata(&members, events.as_ref(), &roles.required);
         metadata["writable"] = metadata["fields"].clone();

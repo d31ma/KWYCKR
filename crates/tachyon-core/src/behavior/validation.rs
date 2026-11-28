@@ -1,9 +1,9 @@
+use crate::Failure;
+use crate::annotation_rules::AnnotationRulesExt;
 use dyckr::behavior_input::Input;
 use dyckr::behavior_marker::Marker;
-use crate::Failure;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
-use crate::annotation_rules::AnnotationRulesExt;
 
 pub(super) fn constraint(name: &str) -> bool {
     matches!(name, "Required" | "NotEmpty" | "Length" | "Min" | "Max")

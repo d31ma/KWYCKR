@@ -1,6 +1,6 @@
+use crate::Failure;
 use dyckr::behavior_input::Input;
 use dyckr::behavior_marker::Marker;
-use crate::Failure;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
@@ -29,9 +29,9 @@ mod dart_test_construction;
 mod detached_csharp;
 pub(crate) use detached_csharp::{DetachedCsharp, DetachedCsharpExt};
 mod planned_method;
-pub(crate) use planned_method::{PlannedMethod, PlannedMethodExt};
 pub(crate) use dyckr::planned_type::PlannedType;
 use dyckr::prepared::Prepared;
+pub(crate) use planned_method::{PlannedMethod, PlannedMethodExt};
 mod go;
 mod go_syntax;
 mod go_tac_helpers;
@@ -41,7 +41,6 @@ mod go_typed_exchange;
 mod java;
 pub(crate) use java::{JavaPageRuntime, JavaRuntimeSections, JavaValueType};
 mod java_test_construction;
-pub(crate) use dyckr::java_builtins::JavaBuiltins;
 mod kotlin;
 mod kotlin_test_construction;
 mod lua_behavior_method;
@@ -49,7 +48,6 @@ mod lua_behavior_plan;
 mod typed_fake_reset;
 mod typed_test_construction;
 mod typed_test_fakes;
-pub(crate) use dyckr::kotlin_builtins::KotlinBuiltins;
 pub(crate) use lua_behavior_method::LuaBehaviorMethod;
 pub(crate) use lua_behavior_plan::LuaBehaviorPlan;
 mod model_schema;
@@ -84,12 +82,8 @@ mod string_literal;
 mod swift;
 mod test_clients;
 mod typed_answer;
-pub(crate) use dyckr::swift_platform::SwiftPlatform;
 
 pub(crate) use dyckr::behavior_module::{Edit, Field, Method, Module, Parameter, Type};
-
-
-
 
 fn erasures(
     source: &str,
@@ -175,7 +169,8 @@ pub(super) fn detached_csharp(
     source: &str,
     environment: &str,
 ) -> Result<Option<DetachedCsharp>, Failure> {
-    let Some(dyckr::prepared::Prepared::Annotated(module)) = prepare(path, source, environment)? else {
+    let Some(dyckr::prepared::Prepared::Annotated(module)) = prepare(path, source, environment)?
+    else {
         return Ok(None);
     };
     DetachedCsharp::of(&module)
@@ -203,11 +198,14 @@ fn annotated_case_calls(prepared: Option<&Prepared>) -> Vec<(String, String)> {
         .flat_map(|unit| super::ValueSource::csharp_calls(&unit.cases, &unit.inputs))
         .collect()
 }
-use dyckr::module_failure::module_failure;
 use crate::annotation_rules::AnnotationRulesExt;
+use dyckr::module_failure::module_failure;
 
-
-pub(crate) fn prepare(path: &Path, source: &str, environment: &str) -> Result<Option<Prepared>, Failure> {
+pub(crate) fn prepare(
+    path: &Path,
+    source: &str,
+    environment: &str,
+) -> Result<Option<Prepared>, Failure> {
     let language = path
         .extension()
         .and_then(|value| value.to_str())
@@ -235,11 +233,13 @@ pub(crate) fn prepare(path: &Path, source: &str, environment: &str) -> Result<Op
             code: plain_code.clone(),
         };
     }
-    let (schedules, markers): (Vec<_>, Vec<_>) = markers
-        .into_iter()
-        .partition(|marker| marker.name == "Schedule" || dyckr::stored_state::StoredState::marks(&marker.name));
+    let (schedules, markers): (Vec<_>, Vec<_>) = markers.into_iter().partition(|marker| {
+        marker.name == "Schedule" || dyckr::stored_state::StoredState::marks(&marker.name)
+    });
     if markers.is_empty() {
-        return Ok(Some(dyckr::prepared::Prepared::Erased(dyckr::polyglot::erase(source, &schedules))));
+        return Ok(Some(dyckr::prepared::Prepared::Erased(
+            dyckr::polyglot::erase(source, &schedules),
+        )));
     }
     check_behavior_source(&input, mask.error, environment)?;
     CsharpTacHelpers::captured(&input, language, environment, &markers)?;
@@ -361,7 +361,6 @@ fn lower_module(module: &Module) -> Result<String, String> {
         _ => Err("This language has no behavior execution adapter".to_owned()),
     }
 }
-
 
 fn mask_annotations(input: &mut Input<'_>, markers: &[Marker], language: &str) {
     for marker in markers {
@@ -1601,12 +1600,6 @@ fn needs_no_context(ty: &Type) -> bool {
     }
     true
 }
-
-
-
-
-
-
 
 pub(super) fn abstract_keyword(language: &str) -> &'static str {
     match language {

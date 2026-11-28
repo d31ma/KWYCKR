@@ -1,8 +1,8 @@
 use super::apple_team::AppleTeam;
-use dyckr::native_config::NativeApplication;
 use super::host::{run_tool, write};
-use dyckr::xml_escape::xml_escape;
 use crate::Failure;
+use dyckr::native_config::NativeApplication;
+use dyckr::xml_escape::xml_escape;
 use std::path::{Path, PathBuf};
 
 pub(super) struct IosEntitlements;

@@ -1,8 +1,7 @@
 use crate::Failure;
-use dyckr::http_client_source::HttpClientSource;
-use crate::behavior::HttpClientSourceExt;
 use crate::events::{EventStream, EventType};
 use dyckr::event_module::EventModule;
+use dyckr::http_client_source::HttpClientSource;
 use dyckr::native_companion::NativeCompanion;
 use dyckr::sorted_json::SortedJson;
 use std::path::Path;
@@ -173,7 +172,10 @@ impl SwiftStreams {
     }
 
     fn failure(path: &Path, message: &str) -> Failure {
-        dyckr::native_tool_failure::native_tool_failure(1405, &format!("{}: {message}", path.display()))
+        dyckr::native_tool_failure::native_tool_failure(
+            1405,
+            &format!("{}: {message}", path.display()),
+        )
     }
 }
 

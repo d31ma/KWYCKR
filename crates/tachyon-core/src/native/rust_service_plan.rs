@@ -1,7 +1,7 @@
 use crate::Failure;
+use crate::behavior::ServiceRolesExt;
 use dyckr::event_module::EventModule;
 use std::path::{Path, PathBuf};
-use crate::behavior::ServiceRolesExt;
 
 pub(super) struct RustServicePlan {
     pub(super) path: PathBuf,
@@ -125,7 +125,10 @@ impl RustServicePlan {
                 })
             })
             .ok_or_else(|| {
-                dyckr::native_tool_failure::native_tool_failure(1406, "Native Rust lifecycle method is missing.")
+                dyckr::native_tool_failure::native_tool_failure(
+                    1406,
+                    "Native Rust lifecycle method is missing.",
+                )
             })
     }
 

@@ -1,10 +1,10 @@
-use dyckr::safety::TrustedProxies;
 use axum::Router;
 use axum::body::Body;
 use axum::extract::{ConnectInfo, Request, State};
 use axum::http::header::{FORWARDED, HeaderName};
 use axum::http::{HeaderMap, HeaderValue, Response};
 use axum::middleware::Next;
+use dyckr::safety::TrustedProxies;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 

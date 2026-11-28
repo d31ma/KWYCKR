@@ -1,8 +1,8 @@
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use crate::lua_source::LuaView;
-use std::path::Path;
 use crate::annotation_rules::AnnotationRulesExt;
+use crate::lua_source::LuaView;
+use dyckr::failure::{diagnostic, source_span};
+use std::path::Path;
 
 mod annotation_validation;
 mod authored_dom_guard;
@@ -54,12 +54,12 @@ pub(crate) fn masked_source(path: &Path, source: &str) -> Result<String, Failure
 }
 
 pub(crate) fn declaration_names(path: &Path, source: &str) -> Result<Vec<String>, Failure> {
-    LuaView::either(path, source, dyckr::declaration_names::declaration_names_source)
+    LuaView::either(
+        path,
+        source,
+        dyckr::declaration_names::declaration_names_source,
+    )
 }
-
-
-
-
 
 pub(crate) fn validate(path: &Path, source: &str) -> Result<(), Failure> {
     AnnotationValidation::check(path, source)
@@ -384,8 +384,6 @@ impl<'a> Input<'a> {
         Ok(blanked)
     }
 
-    const MAX_CAPTURED_SOURCE: usize = 16 * 1024 * 1024;
-
     fn new(path: &'a Path, source: &'a str) -> Self {
         let extension = path
             .extension()
@@ -415,7 +413,12 @@ impl<'a> Input<'a> {
             .unwrap_or_default()
     }
 
-    fn check_placement(&self, role: dyckr::role::Role, name: &str, at: usize) -> Result<(), Failure> {
+    fn check_placement(
+        &self,
+        role: dyckr::role::Role,
+        name: &str,
+        at: usize,
+    ) -> Result<(), Failure> {
         let expected_name = role.expected_type_name(name);
         self.check_file_name(role, name, &expected_name, at)?;
         self.check_folder(role, name, &expected_name, at)
@@ -626,8 +629,6 @@ fn marker_name<'a>(extension: &str, line: &'a str) -> Option<&'a str> {
         .count();
     Some(&tail[..length])
 }
-
-
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]

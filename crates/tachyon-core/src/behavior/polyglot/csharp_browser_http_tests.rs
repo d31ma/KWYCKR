@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
+use crate::behavior::ServiceRolesExt;
 use std::path::Path;
 use std::time::Duration;
-use crate::behavior::ServiceRolesExt;
 
 struct CsharpBrowserHttpFixture;
 

@@ -1,6 +1,6 @@
 use super::ForwardedHeaders;
-use dyckr::safety::TrustedProxies;
 use axum::http::{HeaderMap, HeaderValue};
+use dyckr::safety::TrustedProxies;
 use std::net::IpAddr;
 
 fn spoofed() -> HeaderMap {

@@ -1,8 +1,8 @@
-use dyckr::native_menu_action::NativeMenuAction;
-use dyckr::native_menu_config::NativeMenuConfig;
 use super::registry::NativeCompanionInput;
 use crate::Failure;
 use dyckr::native_companion::NativeCompanion;
+use dyckr::native_menu_action::NativeMenuAction;
+use dyckr::native_menu_config::NativeMenuConfig;
 use std::path::Path;
 
 pub(super) struct NativeMenuActionCheck;

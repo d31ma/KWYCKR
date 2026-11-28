@@ -28,10 +28,12 @@ impl NativeUiHostFixture {
                 ("/topic/_slug", "topic/_slug/index.html"),
             ]
             .into_iter()
-            .map(|(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
-                route: route.to_owned(),
-                document: document.to_owned(),
-            })
+            .map(
+                |(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
+                    route: route.to_owned(),
+                    document: document.to_owned(),
+                },
+            )
             .collect(),
         }
     }

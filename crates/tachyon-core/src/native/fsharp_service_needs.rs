@@ -3,10 +3,10 @@ use super::fsharp_delegate_bases::FsharpDelegateBases;
 use super::registry::NativeCompanionInput;
 use crate::Failure;
 use crate::behavior::ServiceRoles;
+use crate::behavior::ServiceRolesExt;
 use crate::fsharp_source::{FsharpConstructorProps, FsharpView};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-use crate::behavior::ServiceRolesExt;
 
 #[derive(Default)]
 pub(super) struct FsharpServiceNeeds {

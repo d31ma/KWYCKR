@@ -1,8 +1,8 @@
 use super::{LuaShadow, LuaView};
 use crate::Failure;
+use crate::annotation_rules::AnnotationRulesExt;
 use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
-use crate::annotation_rules::AnnotationRulesExt;
 
 pub(crate) struct LuaStyle;
 

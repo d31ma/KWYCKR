@@ -1,16 +1,15 @@
+use crate::Failure;
+use crate::annotation_rules::AnnotationRulesExt;
+use dyckr::ascii_name::AsciiName;
 use dyckr::behavior_input::Input;
 use dyckr::behavior_marker::Marker;
-use crate::Failure;
-use dyckr::ascii_name::AsciiName;
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
 use std::ops::Range;
-use crate::annotation_rules::AnnotationRulesExt;
 
 pub(super) struct ParameterMarkers;
 
 impl ParameterMarkers {
-
     const TYPED_BY_DECLARATION: [&str; 3] = ["js", "ts", "py"];
     const RECEIVERS: [&str; 3] = ["self", "&self", "&mut self"];
 }

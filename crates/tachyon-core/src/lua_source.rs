@@ -17,34 +17,29 @@ mod runtime_tests;
 #[cfg(test)]
 mod tests;
 
+pub(crate) use dyckr::lua_models::LuaModels;
+pub(crate) use dyckr::lua_shadow::LuaShadow;
+#[cfg(test)]
+use dyckr::lua_types::LuaTypes;
 pub(crate) use lua_behavior_edits::LuaBehaviorEdits;
 use lua_events::LuaEvents;
 pub(crate) use lua_fields::LuaFields;
 use lua_input::LuaInput;
 use lua_lowering::LuaLowering;
-pub(crate) use dyckr::lua_models::LuaModels;
 #[cfg(test)]
 pub(crate) use lua_program::LuaProgram;
 use lua_resources::LuaResources;
-pub(crate) use dyckr::lua_shadow::LuaShadow;
 use lua_sockets::LuaSockets;
 pub(crate) use lua_style::LuaStyle;
 pub(crate) use lua_test_unit::LuaTestUnit;
-use dyckr::lua_types::LuaTypes;
 pub(crate) use lua_view::LuaView;
 pub(crate) use lua_yon::LuaYon;
-
 
 pub(crate) struct LuaSource;
 
 impl LuaSource {
     pub(crate) const EXTENSION: &'static str = "lua";
     pub(crate) const RUNTIME: &'static str = "lua";
-    const SYNTAX: &'static str = "rb";
-
-    pub(crate) fn syntax(extension: &str) -> &str {
-        Self::syntax_of(extension)
-    }
 
     pub(crate) fn long_string(text: &str) -> String {
         let equals = "=".repeat(Self::closing_level(text));
@@ -56,12 +51,5 @@ impl LuaSource {
         (0..=text.len())
             .find(|level| !probe.contains(&format!("]{}]", "=".repeat(*level))))
             .unwrap_or_default()
-    }
-
-    fn syntax_of(extension: &str) -> &str {
-        if extension == dyckr::lua_syntax::EXTENSION {
-            return "rb";
-        }
-        extension
     }
 }

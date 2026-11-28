@@ -1,8 +1,8 @@
 use crate::Failure;
-use dyckr::migration::{MigrationStatus, MigrationFinding, MigrationReport};
-use dyckr::failure::{diagnostic, source_span};
 use crate::project::{CompanionKind, NativeCompanion};
 use crate::template::{ComponentRegistry, TemplateFrontend};
+use dyckr::failure::{diagnostic, source_span};
+use dyckr::migration::{MigrationFinding, MigrationReport, MigrationStatus};
 use html5gum::{Token, Tokenizer};
 use serde_json::Value;
 use std::collections::BTreeSet;
@@ -1200,6 +1200,8 @@ fn compiler_finding(diagnostic: &tachyon_diagnostics::Diagnostic) -> MigrationFi
     }
 }
 
+impl MigrationFindingExt for MigrationFinding {}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::expect_used)]
@@ -2212,5 +2214,3 @@ mod tests {
         assert!(error.to_string().contains("TY1701"));
     }
 }
-
-impl MigrationFindingExt for MigrationFinding {}

@@ -1,8 +1,6 @@
 use super::compiler::NativeBuildOptions;
-use dyckr::native_config::NativeApplication;
 use super::host::{
-    GeneratedHost, first_line, run_tool, stage_application, write,
-    write_host_source,
+    GeneratedHost, first_line, run_tool, stage_application, write, write_host_source,
 };
 use super::ios_destination::IosDestination;
 use super::ios_device_build::IosDeviceBuild;
@@ -11,12 +9,13 @@ use super::ios_window_controls::IosWindowControls;
 use super::ios_window_settings::IosWindowSettings;
 use super::macos::MacOsHostGenerator;
 use super::native_reproducibility::NativeReproducibility;
-use dyckr::native_route_index::NativeRouteIndex;
-use dyckr::xml_escape::xml_escape;
-use dyckr::rust_companion_output::RustCompanionOutput;
 use super::swift_compile_inputs::SwiftCompileInputs;
-use dyckr::system_version::SystemVersion;
 use crate::Failure;
+use dyckr::native_config::NativeApplication;
+use dyckr::native_route_index::NativeRouteIndex;
+use dyckr::rust_companion_output::RustCompanionOutput;
+use dyckr::system_version::SystemVersion;
+use dyckr::xml_escape::xml_escape;
 use std::path::{Path, PathBuf};
 use tachyon_contracts::NativeTarget;
 
@@ -905,11 +904,13 @@ private func tachyonDisposeCompanions() {
 "##;
 }
 
+use dyckr::native_tool_failure::native_tool_failure;
+
 #[cfg(test)]
 mod tests {
     use super::{SystemVersion, info_plist, swift_source};
-    use dyckr::native_config::NativeApplication;
     use crate::native::ios_destination::IosDestination;
+    use dyckr::native_config::NativeApplication;
     use tachyon_contracts::NativeTarget;
 
     fn application() -> NativeApplication {
@@ -1081,17 +1082,16 @@ mod tests {
             .contains("NSLocation")
         );
         let mut located = application();
-        located.permissions =
-            dyckr::browser_api_permissions::BrowserApiPermissions::declared(
-                &[String::from("geolocation"), String::from("notifications")],
-                &std::collections::BTreeMap::from([
-                    (
-                        String::from("geolocation"),
-                        String::from("Shows stores & more"),
-                    ),
-                    (String::from("notifications"), String::from("Order updates")),
-                ]),
-            );
+        located.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
+            &[String::from("geolocation"), String::from("notifications")],
+            &std::collections::BTreeMap::from([
+                (
+                    String::from("geolocation"),
+                    String::from("Shows stores & more"),
+                ),
+                (String::from("notifications"), String::from("Order updates")),
+            ]),
+        );
         let plist = info_plist(&located, &[], &IosDestination::SIMULATOR.plist_keys(""));
         assert!(plist.contains(
             "<key>NSLocationWhenInUseUsageDescription</key><string>Shows stores &amp; more</string>"
@@ -1186,12 +1186,11 @@ mod tests {
     fn the_plist_follows_the_manifest_orientation_and_background_color() {
         let mut turned = application();
         turned.window.orientation = dyckr::native_orientation::NativeOrientation::Landscape;
-        turned.window.background_color =
-            Some(dyckr::native_theme_color::NativeThemeColor {
-                red: 1,
-                green: 2,
-                blue: 3,
-            });
+        turned.window.background_color = Some(dyckr::native_theme_color::NativeThemeColor {
+            red: 1,
+            green: 2,
+            blue: 3,
+        });
         let plist = info_plist(&turned, &[], &IosDestination::SIMULATOR.plist_keys(""));
         assert!(plist.contains("<string>UIInterfaceOrientationLandscapeLeft</string>"));
         assert!(!plist.contains("UIInterfaceOrientationPortrait"));
@@ -1272,5 +1271,3 @@ mod tests {
         assert!(!source.contains("__MEDIA_BACKGROUND__"));
     }
 }
-
-use dyckr::native_tool_failure::native_tool_failure;

@@ -1,5 +1,5 @@
-use dyckr::native_config::WebAppManifest;
 use crate::Failure;
+use dyckr::native_config::WebAppManifest;
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::fs;
@@ -86,12 +86,14 @@ impl DevelopmentOrigin {
 
     fn read(path: &Path) -> Result<Value, Failure> {
         match fs::read_to_string(path) {
-            Ok(source) => serde_json::from_str(dyckr::without_bom::without_bom(&source)).map_err(|error| {
-                config_failure(&format!(
-                    "{} is invalid: {error}",
-                    WebAppManifest::SOURCE_PATH
-                ))
-            }),
+            Ok(source) => {
+                serde_json::from_str(dyckr::without_bom::without_bom(&source)).map_err(|error| {
+                    config_failure(&format!(
+                        "{} is invalid: {error}",
+                        WebAppManifest::SOURCE_PATH
+                    ))
+                })
+            }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                 Ok(Value::Object(Map::new()))
             }
@@ -147,6 +149,8 @@ impl DevelopmentOrigin {
         ))
     }
 }
+
+use dyckr::config_failure::config_failure;
 
 #[cfg(test)]
 mod tests {
@@ -238,5 +242,3 @@ mod tests {
         assert_eq!(origin.declare_in(root.path()).expect("again"), None);
     }
 }
-
-use dyckr::config_failure::config_failure;

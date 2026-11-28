@@ -1,6 +1,6 @@
-use crate::behavior::HttpClientSourceExt;
 use super::{EventModule, extract};
 use crate::Failure;
+use crate::behavior::HttpClientSourceExt;
 use std::path::Path;
 
 struct StreamAddress;

@@ -1,7 +1,7 @@
-use dyckr::behavior_input::Input;
-use dyckr::behavior_marker::Marker;
 use super::{WrittenField, WrittenMarker, WrittenQuery};
 use crate::Failure;
+use dyckr::behavior_input::Input;
+use dyckr::behavior_marker::Marker;
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;

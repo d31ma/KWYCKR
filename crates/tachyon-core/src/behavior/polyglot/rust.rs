@@ -1,11 +1,11 @@
 use super::rust_async_client::RustAsyncClient;
 use super::rust_test_construction::RustTestConstruction;
 use super::{Edit, Method, Module, Type, context_type};
+use crate::annotation_rules::AnnotationRulesExt;
 use dyckr::polyglot::{block, render};
 use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::fmt::Write as _;
-use crate::annotation_rules::AnnotationRulesExt;
 
 struct RustNames;
 

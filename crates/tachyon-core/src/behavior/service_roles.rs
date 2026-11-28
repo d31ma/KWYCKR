@@ -1,15 +1,14 @@
-pub(crate) use dyckr::service_roles::ServiceRoles;
+use crate::Failure;
+use crate::annotation_rules::AnnotationRulesExt;
 use crate::behavior::HttpClientSourceExt;
 use dyckr::behavior_input::Input;
-use crate::Failure;
+pub(crate) use dyckr::service_roles::ServiceRoles;
 use std::path::Path;
-use crate::annotation_rules::AnnotationRulesExt;
 
-
-
-pub(crate) trait ServiceRolesExt where Self: Sized {
-
-
+pub(crate) trait ServiceRolesExt
+where
+    Self: Sized,
+{
     fn read(path: &Path, source: &str) -> Result<ServiceRoles, Failure> {
         dyckr::cpp_source::CppSource::either(
             path,
@@ -23,7 +22,6 @@ pub(crate) trait ServiceRolesExt where Self: Sized {
         )
     }
 
-
     fn without_roles(path: &Path, source: &str) -> Result<String, Failure> {
         Ok(Self::scan(path, source, true)?.source)
     }
@@ -31,7 +29,6 @@ pub(crate) trait ServiceRolesExt where Self: Sized {
     fn refuse_native_peer_lifetime(path: &Path, source: &str) -> Result<(), Failure> {
         Self::read(path, source)?.require_supported_peer_lifetime(path)
     }
-
 
     fn scan(path: &Path, source: &str, keeps_needs_all: bool) -> Result<ServiceRoles, Failure> {
         let has_http_client = super::HttpClientSource::rewrite(path, source)?.is_some();
@@ -78,7 +75,10 @@ pub(crate) trait ServiceRolesExt where Self: Sized {
                 }
                 "NeedsAll" => {
                     needs_all = true;
-                    roles.required = dyckr::service_roles::required_names(&input, &marker, &|name| dyckr::annotation_rule::AnnotationRules::no_arguments(name))?;
+                    roles.required =
+                        dyckr::service_roles::required_names(&input, &marker, &|name| {
+                            dyckr::annotation_rule::AnnotationRules::no_arguments(name)
+                        })?;
                     if keeps_needs_all {
                         continue;
                     }
@@ -111,11 +111,9 @@ pub(crate) trait ServiceRolesExt where Self: Sized {
         roles.prototype = lifetime_is_prototype.unwrap_or(needs_all);
         Ok(roles)
     }
-
-
-
-
 }
+
+impl ServiceRolesExt for ServiceRoles {}
 
 #[cfg(test)]
 mod tests {
@@ -327,5 +325,3 @@ mod tests {
         );
     }
 }
-
-impl ServiceRolesExt for ServiceRoles {}

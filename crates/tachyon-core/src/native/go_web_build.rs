@@ -185,6 +185,8 @@ impl GoWebBuild {
     }
 }
 
+use dyckr::native_tool_failure::native_tool_failure;
+
 #[cfg(test)]
 mod tests {
     use super::GoWebBuild;
@@ -217,5 +219,3 @@ mod tests {
         );
     }
 }
-
-use dyckr::native_tool_failure::native_tool_failure;

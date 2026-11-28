@@ -1,8 +1,8 @@
 use super::WebCompiler;
-use dyckr::content_digest::ContentDigest;
-use dyckr::portable_path::PortablePath;
 use crate::Failure;
+use dyckr::content_digest::ContentDigest;
 use dyckr::failure::diagnostic;
+use dyckr::portable_path::PortablePath;
 use dyckr::routing::MountPath;
 use serde_json::Value;
 use sha2::{Digest, Sha256};

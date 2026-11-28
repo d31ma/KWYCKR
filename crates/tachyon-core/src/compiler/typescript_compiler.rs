@@ -124,7 +124,6 @@ impl TypeScriptCompiler {
         })
     }
 
-
     async fn check_version(program: &Path, portable_source: &str) -> Result<(), Failure> {
         let mut command = tokio::process::Command::new(program);
         command.arg("--version").stdin(std::process::Stdio::null());

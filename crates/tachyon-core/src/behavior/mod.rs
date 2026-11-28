@@ -1,16 +1,15 @@
+use crate::Failure;
 use dyckr::behavior_input::Input;
 use dyckr::behavior_marker::Marker;
-use crate::Failure;
 use dyckr::failure::diagnostic;
 use dyckr::sorted_json::SortedJson;
+use dyckr::value_source::ValueSource;
 use serde_json::{Map, Value};
-use sha2::Digest;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 use std::ops::Range;
 use std::path::Path;
 pub(crate) use test_assert::TestAssert;
-use dyckr::value_source::ValueSource;
 
 mod behaviors_import;
 pub(crate) use behaviors_import::BehaviorsImport;
@@ -29,7 +28,8 @@ pub(crate) use gateway::{
 };
 pub(crate) use polyglot::{
     CsharpHelperGraph, DetachedCsharp, DetachedCsharpExt, HelperRole, LuaBehaviorMethod,
-    LuaBehaviorPlan, NativeStorage, PlannedMethod, PlannedMethodExt, PlannedType, ProviderQualifiers, PythonMembers, gateway_unit_runtime,
+    LuaBehaviorPlan, NativeStorage, PlannedMethod, PlannedMethodExt, PlannedType,
+    ProviderQualifiers, PythonMembers, gateway_unit_runtime,
 };
 pub(crate) use written_gateway::WrittenGateway;
 #[cfg(test)]
@@ -45,21 +45,21 @@ pub(crate) use polyglot::ModelSchema;
 pub(crate) use polyglot::{JavaPageRuntime, JavaRuntimeSections, JavaValueType};
 mod queries;
 mod query_frontend;
+pub(crate) use dyckr::http_client_source::HttpClientSource;
 pub(crate) use dyckr::reconnect_policy::ReconnectPolicy;
 pub(crate) use dyckr::remote_origin::RemoteOrigin;
+pub(crate) use dyckr::renamed::{RenamedAnnotation, RoutingRename};
 pub(crate) use dyckr::stream_event_name::StreamEventName;
 pub(crate) use dyckr::stream_query::StreamQuery;
-pub(crate) use dyckr::http_client_source::HttpClientSource;
 pub(crate) use http_client::HttpClientSourceExt;
 pub(crate) use queries::derives_name as is_derived_query;
-pub(crate) use dyckr::renamed::{RenamedAnnotation, RoutingRename};
 mod resilience;
 mod ruby;
 mod service_roles;
 pub(crate) use service_roles::{ServiceRoles, ServiceRolesExt};
 mod stored_state;
-pub(crate) use stored_state::StoredState;
 pub(crate) use dyckr::stored_state::SigilField;
+pub(crate) use stored_state::StoredState;
 mod test_assert;
 mod testing;
 mod unit_table;
@@ -292,7 +292,8 @@ pub(crate) fn lower_with_resources(
     environment: &str,
     resources: &BTreeMap<String, BTreeSet<String>>,
 ) -> Result<Option<String>, Failure> {
-    let rewritten = dyckr::http_client_source::HttpClientSource::lowering_source(path, source, environment)?;
+    let rewritten =
+        dyckr::http_client_source::HttpClientSource::lowering_source(path, source, environment)?;
     let text = rewritten.as_deref().unwrap_or(source);
     let lowered = lower_source(path, text, environment, resources)?;
     Ok(lowered.or(rewritten))
@@ -370,9 +371,9 @@ fn lower_source(
         let blank = blank_text(&input.code[marker.span.clone()]);
         input.code.replace_range(marker.span.clone(), &blank);
     }
-    let (schedules, markers): (Vec<_>, Vec<_>) = markers
-        .into_iter()
-        .partition(|marker| marker.name == "Schedule" || dyckr::stored_state::StoredState::marks(&marker.name));
+    let (schedules, markers): (Vec<_>, Vec<_>) = markers.into_iter().partition(|marker| {
+        marker.name == "Schedule" || dyckr::stored_state::StoredState::marks(&marker.name)
+    });
     let uses_behaviors = words(&input.code).any(|word| word == "Behaviors");
     if markers.is_empty() && !uses_behaviors {
         if schedules.is_empty() {
@@ -389,7 +390,6 @@ struct AnnotatedModule {
     markers: Vec<Marker>,
     schedules: Vec<Marker>,
 }
-
 
 fn validate_annotated_module(
     input: &Input<'_>,
@@ -761,14 +761,6 @@ fn javascript_settings_field(
 }
 use dyckr::module_id::module_id;
 
-
-
-
-
-
-
-
-
 fn words(source: &str) -> impl Iterator<Item = &str> {
     source
         .split(|character: char| {
@@ -860,7 +852,10 @@ fn line_marker(
     if at != line_start || !line.trim_start().starts_with('@') {
         return Err(input.failure(at, "Place behavior annotations on their own line in JavaScript or TypeScript; other language forms are not supported yet"));
     }
-    let Some(canonical) = dyckr::framework_marker::MARKER_NAMES.iter().find(|marker| **marker == name) else {
+    let Some(canonical) = dyckr::framework_marker::MARKER_NAMES
+        .iter()
+        .find(|marker| **marker == name)
+    else {
         return Err(input.failure(at, "Behavior annotation names are case-sensitive"));
     };
     let line_end = offset + line.trim_end().len();
@@ -1449,8 +1444,6 @@ fn class_data_key(marker_name: &str) -> &'static str {
 }
 use dyckr::behavior_scope::{object, scope};
 
-
-
 struct Method {
     name: String,
     asynchronous: bool,
@@ -1711,7 +1704,10 @@ fn mapping_method_policy(
         *first = parameter;
         signature.return_type = result;
     }
-    Ok(("mapping", dyckr::mapper::mapping(input, marker, &signature)?))
+    Ok((
+        "mapping",
+        dyckr::mapper::mapping(input, marker, &signature)?,
+    ))
 }
 
 fn http_exchange_method_policy(
@@ -1913,8 +1909,6 @@ fn javascript_parameter_names(input: &Input<'_>, method: &Method) -> Value {
     }
     Value::Array(names)
 }
-
-
 
 fn bounded_integer(
     input: &Input<'_>,
@@ -2217,12 +2211,8 @@ fn exchange_policy(
     }
     Ok(policy)
 }
-use dyckr::safe_path::safe_path;
 use crate::annotation_rules::AnnotationRulesExt;
-
-
-
-
+use dyckr::safe_path::safe_path;
 
 fn single_string(input: &Input<'_>, marker: &Marker) -> Result<String, Failure> {
     let values = string_list(input, marker)?;
@@ -2273,7 +2263,9 @@ fn string_list(input: &Input<'_>, marker: &Marker) -> Result<Vec<String>, Failur
     let mut values = Vec::new();
     let mut unique = BTreeSet::new();
     for value in marker.arguments.split(',') {
-        let Some(name) = quoted_text(value.trim()).filter(|name| dyckr::identifier::identifier(name)) else {
+        let Some(name) =
+            quoted_text(value.trim()).filter(|name| dyckr::identifier::identifier(name))
+        else {
             return Err(input.failure(
                 marker.span.start,
                 "Required field/table names must be simple quoted identifiers",

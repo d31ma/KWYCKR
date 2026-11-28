@@ -4,7 +4,9 @@ pub(crate) struct FsharpMarkers;
 
 impl FsharpMarkers {
     pub(crate) fn strip(source: &str) -> String {
-        dyckr::fsharp_markers::FsharpMarkers::strip(source, &|name| AnnotationRules::find(name).is_some())
+        dyckr::fsharp_markers::FsharpMarkers::strip(source, &|name| {
+            AnnotationRules::find(name).is_some()
+        })
     }
 }
 

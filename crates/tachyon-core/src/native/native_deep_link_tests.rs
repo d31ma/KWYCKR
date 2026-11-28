@@ -118,10 +118,12 @@ exit(failures == 0 ? 0 : 1)
                 ("/items/_id", "items/_id/index.html"),
             ]
             .into_iter()
-            .map(|(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
-                route: route.to_owned(),
-                document: document.to_owned(),
-            })
+            .map(
+                |(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
+                    route: route.to_owned(),
+                    document: document.to_owned(),
+                },
+            )
             .collect(),
         }
     }

@@ -1,10 +1,10 @@
 use super::{DiagnosticEntry, EventStream, ProducerTasks};
-use dyckr::hot_update::SourceAction;
 use crate::tool_restart::ToolUpdate;
 use crate::{BuildResult, Failure};
 use axum::body::Body;
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{Request, Response};
+use dyckr::hot_update::SourceAction;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, RwLock};

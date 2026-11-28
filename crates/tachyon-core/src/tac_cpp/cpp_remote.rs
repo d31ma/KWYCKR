@@ -153,8 +153,9 @@ impl<'a> CppRemote<'a> {
     }
 
     pub(crate) fn adapter(class: &CppClass) -> String {
-        Self::option(class, "adapter")
-            .unwrap_or_else(|| dyckr::http_client_source::HttpClientSource::adapter_name(&class.name))
+        Self::option(class, "adapter").unwrap_or_else(|| {
+            dyckr::http_client_source::HttpClientSource::adapter_name(&class.name)
+        })
     }
 
     fn written(

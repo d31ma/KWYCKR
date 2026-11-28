@@ -1,8 +1,8 @@
 use super::{Input, ManagedType, Signature, identifier, matching};
 use crate::Failure;
 use dyckr::ascii_name::AsciiName;
-use dyckr::yard::Yard;
 use dyckr::plan::{Injection, ParameterSource, RouteParameter};
+use dyckr::yard::Yard;
 use std::ops::Range;
 
 pub(super) struct RubyMethod;

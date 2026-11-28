@@ -2,11 +2,11 @@ use super::go_compiler_choice::GoCompilerChoice;
 use super::go_events::GoEvents;
 use super::go_needs::GoNeeds;
 use super::go_web_build::GoWebBuild;
-use super::host::{native_io, };
+use super::host::native_io;
 use crate::Failure;
+use crate::wasm_release_step::WasmReleaseStep;
 use dyckr::go::{GoTable, masked_code};
 use dyckr::go_source::GoFile;
-use crate::wasm_release_step::WasmReleaseStep;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -421,10 +421,8 @@ impl GoServices {
             crate::behavior::lower(identity, text, "tac")
                 .map_err(|failure| GoFile::locate(&failure, text))
         })?;
-        let program = dyckr::go::without_markers(
-            &lowered.unwrap_or(authored),
-            &identity.to_string_lossy(),
-        )?;
+        let program =
+            dyckr::go::without_markers(&lowered.unwrap_or(authored), &identity.to_string_lossy())?;
         Ok(GoFile::split(&program))
     }
 
@@ -659,6 +657,9 @@ fn with_authored_paths(failure: &Failure) -> Failure {
         dyckr::portable_path::PortablePath::tool_output(&first.message).replace(&staged, "client/");
     native_tool_failure(GoServices::FAILURE_CODE, &message)
 }
+
+use crate::behavior::ServiceRolesExt;
+use dyckr::native_tool_failure::native_tool_failure;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -1288,6 +1289,3 @@ type PageClient interface {
         );
     }
 }
-
-use dyckr::native_tool_failure::native_tool_failure;
-use crate::behavior::ServiceRolesExt;

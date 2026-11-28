@@ -3,8 +3,8 @@ pub(crate) use dyckr::fsharp_view::FsharpView;
 #[cfg(test)]
 mod tests {
     use super::FsharpView;
-    use crate::annotation_rules::AnnotationRulesExt;
     use crate::Failure;
+    use crate::annotation_rules::AnnotationRulesExt;
     use dyckr::failure::{diagnostic, source_span};
     use std::path::Path;
 

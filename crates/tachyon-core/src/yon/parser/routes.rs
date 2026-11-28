@@ -3,12 +3,12 @@ use super::{
     method_owner, method_signature, parameters, reject_python_static, validate_streaming_method,
 };
 use crate::Failure;
+use crate::annotation_rules::AnnotationRulesExt;
+use dyckr::plan::{ParameterSource, Route, RouteParameter};
 use dyckr::python_parameters::PythonAnnotated;
 use dyckr::routing::RoutePath;
-use dyckr::plan::{ParameterSource, Route, RouteParameter};
 use std::collections::BTreeSet;
 use std::ops::Range;
-use crate::annotation_rules::AnnotationRulesExt;
 
 pub(super) struct MappedRoutes {
     pub routes: Vec<Route>,

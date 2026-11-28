@@ -2,11 +2,10 @@ use super::field_name::FieldName;
 use super::injected_field::InjectedField;
 use super::needed_field::NeededField;
 use super::nullable_field::NullableField;
+use super::required_fields::RequiredFields;
 use super::{AnnotationRules, Arguments, Realm, Rule, Target};
 use dyckr::ascii_name::AsciiName;
-use super::required_fields::RequiredFields;
 use std::ops::Range;
-use super::AnnotationRulesExt;
 
 struct Found {
     rule: &'static Rule,
@@ -25,7 +24,7 @@ struct Written {
     has_arguments: bool,
 }
 
-pub(super) struct Scan {
+pub(crate) struct Scan {
     language: String,
     spelling: String,
     code: String,

@@ -1,5 +1,4 @@
 use super::ServerResponse;
-use dyckr::safety::{DeclaredHosts, LocalHostName};
 use axum::Router;
 use axum::body::Body;
 use axum::extract::{Request, State};
@@ -8,6 +7,7 @@ use axum::http::uri::Authority;
 use axum::http::{HeaderMap, HeaderValue, Response, StatusCode};
 use axum::middleware::Next;
 use cap_std::fs::Dir;
+use dyckr::safety::{DeclaredHosts, LocalHostName};
 use serde_json::Value;
 use std::net::IpAddr;
 use std::path::Path;

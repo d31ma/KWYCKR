@@ -1,11 +1,11 @@
 #![allow(clippy::expect_used)]
 
-use dyckr::native_config::NativeApplication;
-use dyckr::native_theme_color::NativeThemeColor;
 use super::windows_architecture::WindowsArchitecture;
 use super::windows_package_manifest::WindowsPackageManifest;
 use super::windows_package_tiles::WindowsPackageTiles;
 use super::windows_release::WindowsRelease;
+use dyckr::native_config::NativeApplication;
+use dyckr::native_theme_color::NativeThemeColor;
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::io::Read;

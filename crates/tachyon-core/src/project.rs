@@ -21,8 +21,8 @@ mod view_source;
 mod worker_schedules;
 
 pub use dyckr::companion_kind::CompanionKind;
-pub use handler_node::HandlerNode;
 pub use dyckr::native_companion::NativeCompanion;
+pub use handler_node::HandlerNode;
 pub use project_discovery::ProjectDiscovery;
 pub use route_graph::RouteGraph;
 pub use route_node::RouteNode;

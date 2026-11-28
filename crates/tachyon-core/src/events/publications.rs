@@ -1,4 +1,4 @@
-use dyckr::route_types::{TypeText};
+use dyckr::route_types::TypeText;
 use dyckr::shape::Shape;
 
 pub(crate) struct Publications<'a> {

@@ -1,9 +1,9 @@
-use dyckr::route_types::model_files::{ModelFolder, ModelParser};
-use dyckr::route_types::{Model, ModelField, ModelTable, Shape};
-use dyckr::ascii_name::AsciiName;
-use dyckr::declarations::Declarations;
 use super::rust_model_type::RustModelTypeExt;
 use crate::behavior::PlannedMethodExt;
+use dyckr::ascii_name::AsciiName;
+use dyckr::declarations::Declarations;
+use dyckr::route_types::model_files::{ModelFolder, ModelParser};
+use dyckr::route_types::{Model, ModelField, ModelTable, Shape};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
@@ -29,7 +29,10 @@ impl Converters {
         RustConverters::text(source)
     }
 
-    fn records(files: &[(String, String)], extension: &str) -> Vec<(String, dyckr::route_types::Record)> {
+    fn records(
+        files: &[(String, String)],
+        extension: &str,
+    ) -> Vec<(String, dyckr::route_types::Record)> {
         Self::models(files, extension)
             .into_iter()
             .filter_map(Self::record_entry)
@@ -43,7 +46,9 @@ impl Converters {
             .collect()
     }
 
-    fn record_entry((name, model): (String, Model)) -> Option<(String, dyckr::route_types::Record)> {
+    fn record_entry(
+        (name, model): (String, Model),
+    ) -> Option<(String, dyckr::route_types::Record)> {
         match model {
             Model::Record(record) => Some((name, record)),
             Model::Alias(_) => None,
@@ -282,7 +287,6 @@ impl SwiftCodable {
         [character.is_alphanumeric(), character == '_'].contains(&true)
     }
 }
-
 
 struct RustConverters;
 

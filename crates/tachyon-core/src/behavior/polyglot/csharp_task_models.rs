@@ -1,8 +1,8 @@
-use crate::behavior::HttpClientSourceExt;
 use crate::Failure;
+use crate::behavior::HttpClientSourceExt;
+use crate::behavior::ServiceRolesExt;
 use crate::route_types::ModelTable;
 use std::path::Path;
-use crate::behavior::ServiceRolesExt;
 
 pub(crate) struct CsharpTaskModels;
 
@@ -25,8 +25,10 @@ impl CsharpTaskModels {
         let roles = crate::behavior::ServiceRoles::read(path, written)?.source;
         let lowered = super::prepare(path, &roles, "tac")?
             .map(|prepared| {
-                dyckr::csharp_task_models::lower_prepared(prepared, models, &|m| super::csharp::lower(m))
-                    .map_err(|message| dyckr::module_failure::module_failure(path, source, message))
+                dyckr::csharp_task_models::lower_prepared(prepared, models, &|m| {
+                    super::csharp::lower(m)
+                })
+                .map_err(|message| dyckr::module_failure::module_failure(path, source, message))
             })
             .transpose()?;
         lowered.map_or_else(
@@ -41,11 +43,4 @@ impl CsharpTaskModels {
         }
         dyckr::http_client_source::HttpClientSource::without_clients(path, source)
     }
-
-
-
-
-
-
-
 }

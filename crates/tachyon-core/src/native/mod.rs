@@ -365,14 +365,14 @@ mod yon_reach_tests;
 
 pub use android_architecture::AndroidArchitecture;
 pub(crate) use android_ndk::AndroidNdk;
-pub(crate) use dyckr::browser_api_grants::BrowserApiGrants;
-pub use compiler::{
-    NativeBuildOptions, NativeBuildResult, NativeCompiler,
-};
-pub(crate) use dyckr::native_config::{TacMember, WebAppManifest};
+pub use compiler::{NativeBuildOptions, NativeBuildResult, NativeCompiler};
 pub(crate) use cpp_web_services::CppWebServices;
 pub(crate) use csharp_web_apis::CsharpWebApis;
 pub use development_origin::DevelopmentOrigin;
+pub(crate) use dyckr::browser_api_grants::BrowserApiGrants;
+pub(crate) use dyckr::native_config::{TacMember, WebAppManifest};
+pub(crate) use dyckr::native_site::{CacheRule, PageMetadata, SiteSettings};
+pub(crate) use dyckr::yon_member::YonMember;
 pub(crate) use go::{
     in_package as go_in_package, module_file as go_module_file,
     publisher_alias as go_publisher_alias, runtime_files as go_runtime_files, web_go,
@@ -390,14 +390,12 @@ pub use release_packaging::ReleasePackaging;
 pub(crate) use rust::companion_prelude;
 pub(crate) use rust::{RustCompanion, tac_value_source, web_assembly};
 pub(crate) use sibling_folder::SiblingFolder;
-pub(crate) use dyckr::native_site::{CacheRule, PageMetadata, SiteSettings};
 pub(crate) use site_association::SiteAssociation;
 pub(crate) use site_map::SiteMap;
 pub(crate) use swift_web_services::SwiftWebServices;
 pub use target_support::TargetSupport;
 pub(crate) use windows::web_dotnet;
 pub use windows_architecture::WindowsArchitecture;
-pub(crate) use dyckr::yon_member::YonMember;
 
 #[cfg(feature = "fuzzing")]
 pub(crate) fn plan_for_fuzzing(

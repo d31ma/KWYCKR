@@ -1,19 +1,18 @@
-use dyckr::native_config::NativeApplication;
 use super::csharp_browser_bindings::CsharpBrowserBindings;
 use super::csharp_web_apis::CsharpWebApis;
 use super::dotnet_web_environment::DotnetWebEnvironment;
 use super::dotnet_web_release::DotnetWebRelease;
 use super::host::{
-    GeneratedHost, first_line, run_tool, stage_application, write,
-    write_host_source,
+    GeneratedHost, first_line, run_tool, stage_application, write, write_host_source,
 };
 use super::native_build_folders::NativeBuildFolders;
 use super::native_reproducibility::NativeReproducibility;
-use dyckr::native_route_index::NativeRouteIndex;
 use super::windows_architecture::WindowsArchitecture;
 use super::windows_compiler_plan::WindowsCompilerPlan;
 use super::windows_release::WindowsRelease;
 use crate::Failure;
+use dyckr::native_config::NativeApplication;
+use dyckr::native_route_index::NativeRouteIndex;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -425,8 +424,10 @@ pub(crate) async fn web_dotnet(
     profile: crate::BuildProfile,
 ) -> Result<(Vec<(String, Vec<u8>)>, Option<String>), Failure> {
     let companions = web_companion_inputs(snapshot_root, services);
-    let Some(authored) =
-        super::registry::source(&companions, dyckr::native_companion::NativeCompanion::CSharp)?
+    let Some(authored) = super::registry::source(
+        &companions,
+        dyckr::native_companion::NativeCompanion::CSharp,
+    )?
     else {
         return Ok((Vec::new(), None));
     };
@@ -1813,6 +1814,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR arguments, int
 "#;
 }
 
+use dyckr::native_tool_failure::native_tool_failure;
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::expect_used)]
@@ -2211,5 +2214,3 @@ mod tests {
         );
     }
 }
-
-use dyckr::native_tool_failure::native_tool_failure;

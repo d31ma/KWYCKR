@@ -1,6 +1,6 @@
-use dyckr::behavior_input::Input;
 use super::Type;
 use crate::Failure;
+use dyckr::behavior_input::Input;
 
 pub(super) struct CsharpHelperInterfaces;
 

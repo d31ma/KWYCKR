@@ -1,10 +1,10 @@
 use crate::Failure;
+use crate::behavior::ServiceRolesExt;
 use dyckr::go_source::GoTypeKind;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
-use crate::behavior::ServiceRolesExt;
 
 type Need = (String, String, String, String, usize);
 

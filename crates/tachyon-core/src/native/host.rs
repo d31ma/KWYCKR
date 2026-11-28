@@ -1,10 +1,12 @@
-use dyckr::native_tool_failure::native_tool_failure;
-use dyckr::xml_escape::xml_escape;
-use dyckr::quoted_string_escape::quoted_string_escape;
-use dyckr::native_route_index::NativeRouteIndex;
 use crate::Failure;
 use dyckr::external_command::{ToolOutput, run as supervise_tool};
 use dyckr::failure::diagnostic;
+use dyckr::native_route_index::NativeRouteIndex;
+use dyckr::native_tool_failure::native_tool_failure;
+#[cfg(test)]
+use dyckr::quoted_string_escape::quoted_string_escape;
+#[cfg(test)]
+use dyckr::xml_escape::xml_escape;
 use std::ffi::OsString;
 use std::fs;
 use std::io;
@@ -353,9 +355,6 @@ pub(super) fn native_io<T>(result: io::Result<T>, path: &Path) -> Result<T, Fail
         )
     })
 }
-
-
-
 
 pub(super) fn c_string_escape(value: &str) -> String {
     let mut escaped = String::with_capacity(value.len());

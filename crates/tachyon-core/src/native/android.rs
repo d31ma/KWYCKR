@@ -6,15 +6,13 @@ use super::android_rust_libraries::AndroidRustLibraries;
 use super::android_shrinking::AndroidShrinking;
 use super::android_window_settings::AndroidWindowSettings;
 use super::compiler::NativeBuildOptions;
-use dyckr::native_config::NativeApplication;
 use super::file_picker_sources::FilePickerSources;
-use dyckr::xml_escape::xml_escape;
-use dyckr::quoted_string_escape::quoted_string_escape;
-use super::host::{
-    GeneratedHost, native_io, stage_application, write, write_host_source,
-};
-use dyckr::native_route_index::NativeRouteIndex;
+use super::host::{GeneratedHost, native_io, stage_application, write, write_host_source};
 use crate::Failure;
+use dyckr::native_config::NativeApplication;
+use dyckr::native_route_index::NativeRouteIndex;
+use dyckr::quoted_string_escape::quoted_string_escape;
+use dyckr::xml_escape::xml_escape;
 use futures_util::future::OptionFuture;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -202,7 +200,8 @@ fn stage_reaching_companion(
         return Ok(false);
     };
     let prelude = AndroidHostGenerator::kotlin_companion_prelude();
-    let built_in = dyckr::web_event_sources::WebEventSources::native_application_state("kt", &authored);
+    let built_in =
+        dyckr::web_event_sources::WebEventSources::native_application_state("kt", &authored);
     let model_order = companions
         .first()
         .map(|first| super::kotlin_model_order::KotlinModelOrder::text(&first.snapshot_root))
@@ -577,8 +576,9 @@ pub(super) fn serving_java_source(
         application,
         &native_shim,
     ));
-    let bootstrap_policy =
-        quoted_string_escape(dyckr::content_security_policy::ContentSecurityPolicy::native_bootstrap());
+    let bootstrap_policy = quoted_string_escape(
+        dyckr::content_security_policy::ContentSecurityPolicy::native_bootstrap(),
+    );
     let outgoing_hosts = application.outgoing.java_array();
     let menu_routes = super::mobile_menu_source::MobileMenuSource::java_routes(&application.menus);
     let yon_origin =
@@ -1582,7 +1582,8 @@ mod tests {
             AndroidFilePicker::page_script(&[]),
             AndroidHostGenerator::ANDROID_BRIDGE_SHIM
         );
-        let hash = dyckr::content_security_policy::ContentSecurityPolicy::inline_script_hash(&written);
+        let hash =
+            dyckr::content_security_policy::ContentSecurityPolicy::inline_script_hash(&written);
         let policy_line = source
             .lines()
             .find(|line| line.contains("String CONTENT_SECURITY_POLICY ="))
@@ -1836,11 +1837,10 @@ mod tests {
     #[test]
     fn android_answers_browser_apis_on_its_own_path_with_the_runtime_permissions() {
         let mut asking = application();
-        asking.permissions =
-            dyckr::browser_api_permissions::BrowserApiPermissions::declared(
-                &[String::from("clipboard"), String::from("notifications")],
-                &std::collections::BTreeMap::new(),
-            );
+        asking.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
+            &[String::from("clipboard"), String::from("notifications")],
+            &std::collections::BTreeMap::new(),
+        );
         let source = java_source(&asking, "dev.tachyon.native_catalog", false, &index());
         assert!(source.contains(
             "if (request.capability.startsWith(\"browserApi.\")) {\n        answerBrowserApi(web, request, replyProxy);"
@@ -1893,17 +1893,16 @@ mod tests {
     fn string_resources_carry_the_manifest_reasons_for_the_permission_rationale() {
         assert!(!super::strings_xml(&application()).contains("tachyon_permission_"));
         let mut asking = application();
-        asking.permissions =
-            dyckr::browser_api_permissions::BrowserApiPermissions::declared(
-                &[String::from("geolocation"), String::from("notifications")],
-                &std::collections::BTreeMap::from([
-                    (
-                        String::from("geolocation"),
-                        String::from("Shows stores & more"),
-                    ),
-                    (String::from("notifications"), String::from("Order updates")),
-                ]),
-            );
+        asking.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
+            &[String::from("geolocation"), String::from("notifications")],
+            &std::collections::BTreeMap::from([
+                (
+                    String::from("geolocation"),
+                    String::from("Shows stores & more"),
+                ),
+                (String::from("notifications"), String::from("Order updates")),
+            ]),
+        );
         let strings = super::strings_xml(&asking);
         assert!(strings.contains(
             "<string name=\"tachyon_permission_geolocation\">Shows stores &amp; more</string>"
@@ -1973,11 +1972,10 @@ mod tests {
         calling.media =
             serde_json::from_str(r#"{"background": true, "callNotice": "Call in progress"}"#)
                 .unwrap_or_default();
-        calling.permissions =
-            dyckr::browser_api_permissions::BrowserApiPermissions::declared(
-                &[String::from("microphone")],
-                &std::collections::BTreeMap::new(),
-            );
+        calling.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
+            &[String::from("microphone")],
+            &std::collections::BTreeMap::new(),
+        );
         let manifest = android_manifest(&calling, false);
         assert!(
             manifest.contains("android.permission.FOREGROUND_SERVICE_MICROPHONE"),
