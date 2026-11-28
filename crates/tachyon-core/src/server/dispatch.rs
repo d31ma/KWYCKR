@@ -13,6 +13,7 @@ use super::{
 use crate::Failure;
 use crate::backend_secret::BackendSecret;
 use crate::handler::{HandlerCancellation, HandlerSource, HandlerSupervisor};
+use crate::http_methods::HttpMethods;
 use crate::yon::built_in_error::BuiltInError;
 use axum::Router;
 use axum::body::{Body, Bytes};
@@ -20,7 +21,7 @@ use axum::extract::State;
 use axum::http::header::{ACCEPT, CONTENT_LENGTH, VARY};
 use axum::http::request::Parts;
 use axum::http::response::Parts as ResponseParts;
-use axum::http::{HeaderMap, HeaderValue, Method, Request, Response, StatusCode, Uri};
+use axum::http::{HeaderMap, HeaderValue, Request, Response, StatusCode, Uri};
 use dyckr::routing::{RouteMatch, RouteMethod, match_route};
 use dyckr_source::page_navigation::PageNavigation;
 use serde_json::Value;
@@ -93,7 +94,7 @@ impl Dispatch {
 
     async fn handle(State(state): State<Self>, request: Request<Body>) -> Response<Body> {
         let uri = request.uri().clone();
-        let method = Self::protocol_method(request.method()).unwrap_or(HttpMethod::Get);
+        let method = HttpMethods::protocol(request.method()).unwrap_or(HttpMethod::Get);
         let request_headers = request.headers().clone();
         let response = Box::pin(state.serve(request)).await;
         state
@@ -113,19 +114,6 @@ impl Dispatch {
             Some(middleware) => {
                 Middleware::after(self, &middleware, uri, method, request_headers, response).await
             }
-        }
-    }
-
-    pub(in crate::server) const fn protocol_method(method: &Method) -> Option<HttpMethod> {
-        match *method {
-            Method::DELETE => Some(HttpMethod::Delete),
-            Method::GET => Some(HttpMethod::Get),
-            Method::HEAD => Some(HttpMethod::Head),
-            Method::OPTIONS => Some(HttpMethod::Options),
-            Method::PATCH => Some(HttpMethod::Patch),
-            Method::POST => Some(HttpMethod::Post),
-            Method::PUT => Some(HttpMethod::Put),
-            _ => None,
         }
     }
 
@@ -166,7 +154,7 @@ impl Dispatch {
     }
 
     async fn serve_with_middleware(&self, path: &str, request: Request<Body>) -> Response<Body> {
-        let method = Self::protocol_method(request.method()).unwrap_or(HttpMethod::Get);
+        let method = HttpMethods::protocol(request.method()).unwrap_or(HttpMethod::Get);
         let outcome = self
             .before_middleware(request.uri(), request.headers(), method)
             .await;
@@ -332,7 +320,7 @@ impl Dispatch {
         matched: RouteMatch,
         request: Request<Body>,
     ) -> Response<Body> {
-        let method = Self::protocol_method(request.method());
+        let method = HttpMethods::protocol(request.method());
         self.serve_known_method(method, entries, matched, request)
             .await
     }

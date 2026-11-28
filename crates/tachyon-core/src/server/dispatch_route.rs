@@ -1,4 +1,3 @@
-use crate::Project;
 use crate::handler::HandlerSource;
 use crate::project::RouteNode;
 use std::sync::Arc;
@@ -11,38 +10,11 @@ pub(in crate::server) struct DispatchRoute {
 }
 
 impl DispatchRoute {
-    pub(in crate::server) fn with_app_pages(
-        pages: Vec<String>,
-        project: &Project,
-        output_directory: &std::path::Path,
-    ) -> Vec<String> {
-        let known: std::collections::BTreeSet<&str> = project
-            .route_graph()
-            .routes()
-            .iter()
-            .map(RouteNode::route)
-            .collect();
-        let built = crate::page_server::StaticFiles::preview_route_patterns(output_directory);
-        let mut all = pages;
-        all.extend(
-            built
-                .into_iter()
-                .filter(|route| !known.contains(route.as_str())),
-        );
-        all
-    }
-
     pub(in crate::server) fn discover(
         prepared: &crate::handler::PreparedProject,
     ) -> (Vec<Self>, Vec<String>) {
         let project = prepared.project();
-        let page_routes = project
-            .route_graph()
-            .routes()
-            .iter()
-            .filter(|route| route.source_path().is_some())
-            .map(|route| String::from(route.route()))
-            .collect();
+        let page_routes = crate::page_server::PageRoutes::of_project(project);
         let routes = project
             .route_graph()
             .routes()

@@ -14,7 +14,7 @@ use tokio::task::{JoinError, JoinSet};
 use tokio::time::{Instant, Interval};
 use tokio_util::sync::CancellationToken;
 
-pub(in crate::server) struct ServerRuntime {
+pub(crate) struct ServerRuntime {
     pub(in crate::server) supervisor: Arc<HandlerSupervisor>,
     pub(in crate::server) cancellation: CancellationToken,
     pub(in crate::server) stopping: CancellationToken,
@@ -72,7 +72,7 @@ impl ServerRuntime {
         self.start_when_planned(plan);
     }
 
-    pub(in crate::server) fn drain_grace() -> Duration {
+    pub(crate) fn drain_grace() -> Duration {
         Self::drain_grace_from(std::env::var(Self::DRAIN_SETTING).ok().as_deref())
     }
 

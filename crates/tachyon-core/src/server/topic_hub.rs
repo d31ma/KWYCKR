@@ -10,7 +10,7 @@ use tokio::sync::broadcast;
 use tokio_util::sync::CancellationToken;
 
 #[derive(Clone)]
-pub(in crate::server) struct TopicHub {
+pub(crate) struct TopicHub {
     pub(in crate::server) files: TopicFiles,
     pub(in crate::server) topics: Arc<Mutex<HashMap<String, Arc<TopicState>>>>,
     pub(in crate::server) subscribers: Arc<AtomicUsize>,
@@ -20,7 +20,7 @@ pub(in crate::server) struct TopicHub {
 }
 
 impl TopicHub {
-    pub(in crate::server) const ENDPOINT: &str = "/.tachyon/topics/";
+    pub(crate) const ENDPOINT: &str = "/.tachyon/topics/";
     #[cfg(test)]
     pub(in crate::server) const DIRECTORY: &str = "data/topics";
     pub(in crate::server) const MAX_NAME_BYTES: usize = 64;

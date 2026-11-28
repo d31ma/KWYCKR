@@ -1,0 +1,149 @@
+use super::backend_forwarder::BackendForwarder;
+use super::backend_link::BackendLink;
+use super::declared_route::DeclaredRoute;
+use super::frontend_dispatch::FrontendDispatch;
+use super::page_routes::PageRoutes;
+use super::site_address::SiteAddress;
+use super::site_output::SiteOutput;
+use super::{AccessLog, AssetCachePolicy, CrossOrigin, ForwardedHeaders, HostGuard, StaticFiles};
+use crate::backend_secret::BackendSecret;
+use crate::server::{DevServerOptions, ServerListener, ServerResponse, ServerRuntime};
+use crate::{ApplicationConfig, BuildResult, Failure, Project};
+use axum::Router;
+use std::future::{Future, IntoFuture};
+use std::net::SocketAddr;
+use std::path::Path;
+use std::sync::Arc;
+use std::time::Duration;
+use tokio::net::TcpListener;
+
+pub struct FrontendServer {
+    listener: Option<TcpListener>,
+    application: Option<Router>,
+    address: SocketAddr,
+    public_host: crate::ServerHost,
+    build: Option<BuildResult>,
+}
+
+impl FrontendServer {
+    pub async fn bind(
+        project: &Project,
+        options: &DevServerOptions,
+        application: &ApplicationConfig,
+        backend: BackendLink,
+    ) -> Result<Self, Failure> {
+        SiteAddress::validate_exposure(options)?;
+        let (build, output_directory) = SiteOutput::prepare(project, options).await?;
+        let dispatch = Self::dispatch(project, options, &output_directory, backend);
+        let (listener, address) =
+            ServerListener::bind(options.host, options.port, SiteAddress::SERVER_NAME).await?;
+        let router = Self::router(dispatch, project, options, application);
+        Ok(Self {
+            listener: Some(listener),
+            application: Some(router),
+            address,
+            public_host: SiteAddress::public_host(options, application),
+            build,
+        })
+    }
+
+    #[must_use]
+    pub const fn address(&self) -> SocketAddr {
+        self.address
+    }
+
+    #[must_use]
+    pub fn url(&self) -> String {
+        self.public_host.url(self.address)
+    }
+
+    #[must_use]
+    pub const fn build(&self) -> Option<&BuildResult> {
+        self.build.as_ref()
+    }
+
+    pub async fn run_until<F>(mut self, shutdown: F) -> Result<(), Failure>
+    where
+        F: Future<Output = ()> + Send + 'static,
+    {
+        let parts = self.listener.take().zip(self.application.take());
+        let served = Self::serve(parts, shutdown).await;
+        ServerListener::served_result(served)
+    }
+
+    fn dispatch(
+        project: &Project,
+        options: &DevServerOptions,
+        output_directory: &Path,
+        backend: BackendLink,
+    ) -> FrontendDispatch {
+        let pages =
+            PageRoutes::with_app_pages(PageRoutes::of_project(project), project, output_directory);
+        let secret = Arc::new(BackendSecret::from_text(backend.secret));
+        FrontendDispatch {
+            routes: Arc::new(DeclaredRoute::discover(project)),
+            page_routes: Arc::new(pages),
+            files: StaticFiles::directory(output_directory, !options.watch),
+            asset_cache: AssetCachePolicy::new((!options.watch).then_some(output_directory)),
+            forwarder: BackendForwarder::new(backend.port, secret),
+            watch: options.watch,
+        }
+    }
+
+    fn router(
+        dispatch: FrontendDispatch,
+        project: &Project,
+        options: &DevServerOptions,
+        application: &ApplicationConfig,
+    ) -> Router {
+        let page_hosts = dyckr::safety::DeclaredHosts::tac(&project.capability());
+        let guard =
+            HostGuard::for_project(options.host, &project.capability(), application.hosts());
+        let edge = ForwardedHeaders::new(application.trusted_proxies().clone());
+        let cross = CrossOrigin::new(&SiteAddress::app_origins(options, application));
+        let routes = Router::new()
+            .fallback(axum::routing::any(FrontendDispatch::handle).with_state(dispatch));
+        let routes = guard.protect(cross.protect(routes));
+        AccessLog::wrap(ServerResponse::defensive_headers(
+            edge.protect(routes),
+            &page_hosts,
+        ))
+    }
+
+    async fn serve<F>(
+        parts: Option<(TcpListener, Router)>,
+        shutdown: F,
+    ) -> Option<std::io::Result<()>>
+    where
+        F: Future<Output = ()> + Send + 'static,
+    {
+        let (listener, router) = parts?;
+        let (stop, stopped) = tokio::sync::oneshot::channel::<()>();
+        let served = axum::serve(
+            listener,
+            router.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .with_graceful_shutdown(async move {
+            let _stopped = stopped.await;
+        })
+        .into_future();
+        tokio::pin!(served);
+        tokio::pin!(shutdown);
+        tokio::select! {
+            result = &mut served => Some(result),
+            () = &mut shutdown => Self::drain(&mut served, stop, ServerRuntime::drain_grace()).await,
+        }
+    }
+
+    async fn drain<S>(
+        served: &mut S,
+        stop: tokio::sync::oneshot::Sender<()>,
+        grace: Duration,
+    ) -> Option<std::io::Result<()>>
+    where
+        S: Future<Output = std::io::Result<()>> + Unpin,
+    {
+        let _sent = stop.send(());
+        tokio::time::timeout(grace, &mut *served).await.ok()
+    }
+}

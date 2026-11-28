@@ -1,7 +1,7 @@
 use crate::backend_secret::BackendSecret;
 use crate::internal_headers::InternalHeaders;
 use axum::body::Body;
-use axum::http::header::{CONTENT_TYPE, UPGRADE};
+use axum::http::header::{CONNECTION, CONTENT_TYPE, DATE, TRANSFER_ENCODING, UPGRADE};
 use axum::http::{HeaderValue, Request, Response, StatusCode};
 use hyper::client::conn::http1::{self, SendRequest};
 use hyper::upgrade::OnUpgrade;
@@ -20,6 +20,7 @@ impl BackendForwarder {
     pub(crate) const UNAVAILABLE: &'static str =
         "The backend is not answering. Tachyon is starting it again; try again in a moment.\n";
     const PLAIN_TEXT: &'static str = "text/plain; charset=utf-8";
+    const KEEP_ALIVE: axum::http::HeaderName = axum::http::HeaderName::from_static("keep-alive");
 
     pub(crate) fn new(port: u16, secret: Arc<BackendSecret>) -> Self {
         let address = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
@@ -49,7 +50,23 @@ impl BackendForwarder {
     async fn plain(&self, request: Request<Body>) -> Option<Response<Body>> {
         let mut sender = self.connect().await?;
         let response = sender.send_request(request).await.ok()?;
-        Some(response.map(Body::new))
+        Some(Self::without_wire_headers(response.map(Body::new)))
+    }
+
+    fn without_wire_headers(mut response: Response<Body>) -> Response<Body> {
+        let headers = response.headers_mut();
+        for name in [DATE, TRANSFER_ENCODING, Self::KEEP_ALIVE] {
+            headers.remove(name);
+        }
+        Self::without_appended_connection(headers);
+        response
+    }
+
+    fn without_appended_connection(headers: &mut axum::http::HeaderMap) {
+        let appended = headers.keys().last() == Some(&CONNECTION);
+        if appended {
+            headers.remove(CONNECTION);
+        }
     }
 
     async fn tunnel(&self, mut request: Request<Body>) -> Option<Response<Body>> {

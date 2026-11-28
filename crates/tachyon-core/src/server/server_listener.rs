@@ -59,4 +59,18 @@ impl ServerListener {
             None,
         )))
     }
+
+    pub(crate) fn served_result(served: Option<std::io::Result<()>>) -> Result<(), Failure> {
+        match served {
+            Some(Ok(())) | None => Ok(()),
+            Some(Err(error)) => Err(Failure::one(diagnostic(
+                1303,
+                format!("Development server stopped unexpectedly: {error}"),
+                Some(String::from(
+                    "Restart the server and inspect the reported I/O error.",
+                )),
+                None,
+            ))),
+        }
+    }
 }

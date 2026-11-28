@@ -10,6 +10,7 @@ mod built_in_case;
 mod built_in_request;
 mod check_answer;
 mod controller_dispatch;
+pub(crate) use controller_dispatch::RouteVerbs;
 mod dev_server_options;
 mod dispatch;
 mod dispatch_route;
@@ -60,8 +61,9 @@ use crate::page_server::HotUpdateHub;
 use crate::page_server::SiteBuilder;
 use crate::page_server::StaticFiles;
 use crate::page_server::WatchTask;
+use crate::page_server::{PageRoutes, SiteAddress, SiteOutput};
 use crate::tool_restart::ToolRestart;
-use crate::{BuildResult, Failure, Project, WebCompiler};
+use crate::{BuildResult, Failure, Project};
 use access_verdict::AccessVerdict;
 use axum::Router;
 use built_in_answer::BuiltInAnswer;
@@ -72,7 +74,6 @@ use dispatch::Dispatch;
 use dispatch_route::DispatchRoute;
 use dyckr::failure::diagnostic;
 pub(crate) use event_stream::EventStream;
-use futures_util::future::OptionFuture;
 use handler_event_bridge::HandlerEventBridge;
 use identity_answer::IdentityAnswer;
 use identity_mismatch::IdentityMismatch;
@@ -85,8 +86,9 @@ pub(crate) use route_guard::RouteGuard;
 pub(crate) use server_listener::ServerListener;
 use server_mode::ServerMode;
 pub(crate) use server_response::ServerResponse;
+use server_runtime::BackgroundPlan;
 pub(crate) use server_runtime::ProducerTasks;
-use server_runtime::{BackgroundPlan, ServerRuntime};
+pub(crate) use server_runtime::ServerRuntime;
 use std::future::{Future, IntoFuture};
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
@@ -97,7 +99,7 @@ use tokio::time::Instant;
 use topic_admission::TopicAdmission;
 use topic_failure::TopicFailure;
 use topic_files::TopicFiles;
-use topic_hub::TopicHub;
+pub(crate) use topic_hub::TopicHub;
 use topic_replay::TopicReplay;
 use topic_state::{TopicRecord, TopicState};
 use topic_stream::TopicStream;
@@ -132,7 +134,7 @@ impl DevServer {
         project_root: impl AsRef<Path>,
         options: &DevServerOptions,
     ) -> Result<Self, Failure> {
-        Self::validate_dev_exposure(options)?;
+        SiteAddress::validate_exposure(options)?;
         let project = crate::handler::PreparedProject::discover(project_root)?.into_project();
         Self::bind_project(&project, options).await
     }
@@ -151,7 +153,7 @@ impl DevServer {
         options: &DevServerOptions,
         application: crate::ApplicationConfig,
     ) -> Result<Self, Failure> {
-        Self::validate_dev_exposure(options)?;
+        SiteAddress::validate_exposure(options)?;
         let project = crate::handler::PreparedProject::discover(project_root)?.into_project();
         Self::bind_project_with_application(&project, options, application).await
     }
@@ -180,7 +182,7 @@ impl DevServer {
         application: crate::ApplicationConfig,
         mode: ServerMode,
     ) -> Result<Self, Failure> {
-        Self::validate_dev_exposure(options)?;
+        SiteAddress::validate_exposure(options)?;
         let mut policy = crate::HandlerSupervisorOptions::from_environment()?;
         let private = application.private_hosts().clone();
         policy.application = application;
@@ -268,7 +270,7 @@ impl DevServer {
         let (routes, page_routes) = DispatchRoute::discover(&prepared);
         let (build, output_directory, backend_root) =
             Self::output_for(project, options, &mode).await?;
-        let page_routes = mode.page_routes(DispatchRoute::with_app_pages(
+        let page_routes = mode.page_routes(PageRoutes::with_app_pages(
             page_routes,
             project,
             &output_directory,
@@ -342,9 +344,9 @@ impl DevServer {
             supervisor.application().hosts(),
         );
         let edge = ForwardedHeaders::new(supervisor.application().trusted_proxies().clone());
-        let cross = CrossOrigin::new(&Self::app_origins(options, supervisor.application()));
+        let cross = CrossOrigin::new(&SiteAddress::app_origins(options, supervisor.application()));
         let application = mode.router(dispatch_state, &page_hosts, (guard, edge, cross));
-        let public_host = Self::public_host(options, supervisor.application());
+        let public_host = SiteAddress::public_host(options, supervisor.application());
         Ok(Self {
             listener: Some(listener),
             application: Some(application),
@@ -364,7 +366,7 @@ impl DevServer {
         mode: &ServerMode,
     ) -> Result<(Option<BuildResult>, PathBuf, Option<tempfile::TempDir>), Failure> {
         if mode.serves_pages() {
-            let (build, output_directory) = Self::prepare_dev_output(project, options).await?;
+            let (build, output_directory) = SiteOutput::prepare(project, options).await?;
             return Ok((build, output_directory, None));
         }
         let empty = tempfile::tempdir().map_err(|error| Self::backend_folder_failure(&error))?;
@@ -381,79 +383,8 @@ impl DevServer {
         ))
     }
 
-    fn app_origins(
-        options: &DevServerOptions,
-        application: &crate::ApplicationConfig,
-    ) -> dyckr::safety::AppOrigins {
-        options.native.as_ref().map_or_else(
-            || application.app_origins().clone(),
-            |native| application.app_origins().with_origin(native.app_origin()),
-        )
-    }
-
-    fn public_host(
-        options: &DevServerOptions,
-        application: &crate::ApplicationConfig,
-    ) -> crate::ServerHost {
-        application
-            .server_host()
-            .filter(|host| host.address() == options.host)
-            .cloned()
-            .unwrap_or_else(|| options.host.into())
-    }
-
     fn rebuilds_first(options: &DevServerOptions, build: Option<&BuildResult>) -> bool {
         options.build && build.is_none()
-    }
-
-    fn validate_dev_exposure(options: &DevServerOptions) -> Result<(), Failure> {
-        ServerListener::validate_exposure(
-            options.host,
-            options.allow_non_loopback,
-            "development server",
-        )
-    }
-
-    async fn prepare_dev_output(
-        project: &Project,
-        options: &DevServerOptions,
-    ) -> Result<(Option<BuildResult>, PathBuf), Failure> {
-        let last_build = project.root().join(&options.output_directory);
-        let serve_last_build = Self::serves_last_build(options, &last_build);
-        let builds = Self::builds_before_serving(options, serve_last_build);
-        let builder = options.site_builder();
-        let build = OptionFuture::from(builds.then(|| builder.build(project)))
-            .await
-            .transpose()?;
-        let output_directory = build.as_ref().map_or_else(
-            || project.root().join(&options.output_directory),
-            |result| result.output_directory().to_path_buf(),
-        );
-        Self::check_output_directory(&output_directory)?;
-        Ok((build, output_directory))
-    }
-
-    fn serves_last_build(options: &DevServerOptions, last_build: &Path) -> bool {
-        options.watch && WebCompiler::has_previous_build(last_build)
-    }
-
-    fn builds_before_serving(options: &DevServerOptions, serve_last_build: bool) -> bool {
-        options.build && !serve_last_build
-    }
-
-    fn check_output_directory(output_directory: &Path) -> Result<(), Failure> {
-        if std::fs::metadata(output_directory).is_ok_and(|metadata| metadata.is_dir()) {
-            return Ok(());
-        }
-        Err(Failure::one(diagnostic(
-            1304,
-            format!(
-                "Cannot serve missing bundle directory {}.",
-                output_directory.display()
-            ),
-            Some(String::from("Run `ty bundle` or remove --no-bundle.")),
-            None,
-        )))
     }
 
     async fn serve_parts<F>(
@@ -500,21 +431,7 @@ impl DevServer {
         self.runtime
             .shutdown_until(Instant::now() + ServerRuntime::SHUTDOWN)
             .await;
-        Self::served_result(served)
-    }
-
-    fn served_result(served: Option<std::io::Result<()>>) -> Result<(), Failure> {
-        match served {
-            Some(Ok(())) | None => Ok(()),
-            Some(Err(error)) => Err(Failure::one(diagnostic(
-                1303,
-                format!("Development server stopped unexpectedly: {error}"),
-                Some(String::from(
-                    "Restart the server and inspect the reported I/O error.",
-                )),
-                None,
-            ))),
-        }
+        ServerListener::served_result(served)
     }
 
     async fn serve_until_shutdown<F>(

@@ -1,5 +1,6 @@
 use super::after_decision::AfterDecision;
 use super::{Dispatch, Middleware, MiddlewareOutcome};
+use crate::http_methods::HttpMethods;
 use crate::internal_headers::InternalHeaders;
 use axum::body::Body;
 use axum::extract::State;
@@ -46,7 +47,7 @@ impl BackendCall {
     }
 
     fn call_of(request: &Request<Body>) -> (Uri, HttpMethod, HeaderMap) {
-        let method = Dispatch::protocol_method(request.method()).unwrap_or(HttpMethod::Get);
+        let method = HttpMethods::protocol(request.method()).unwrap_or(HttpMethod::Get);
         (request.uri().clone(), method, request.headers().clone())
     }
 

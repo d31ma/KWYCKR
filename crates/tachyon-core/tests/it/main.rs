@@ -48,6 +48,7 @@ mod outgoing_loopback;
 mod outgoing_raw_sockets;
 #[cfg(not(any(target_os = "macos", target_os = "linux")))]
 mod outgoing_unconfined;
+mod page_server_parity;
 mod published_sections;
 mod relay_boundaries;
 mod request_sources;

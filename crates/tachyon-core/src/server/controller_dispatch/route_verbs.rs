@@ -2,7 +2,7 @@ use dyckr::plan::Route;
 use dyckr::routing::RouteMethod;
 use tachyon_contracts::HttpMethod;
 
-pub(in crate::server) struct RouteVerbs;
+pub(crate) struct RouteVerbs;
 
 impl RouteVerbs {
     pub(in crate::server) fn allowed(routes: &[&Route]) -> Vec<HttpMethod> {
@@ -17,7 +17,7 @@ impl RouteVerbs {
         verbs
     }
 
-    pub(in crate::server) fn wanted(method: HttpMethod) -> &'static str {
+    pub(crate) fn wanted(method: HttpMethod) -> &'static str {
         RouteMethod::name(Self::answered_as(method))
     }
 

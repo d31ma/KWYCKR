@@ -35,6 +35,7 @@ mod file_picker_page_tests;
 #[cfg(feature = "fuzzing")]
 pub mod fuzzing;
 mod handler;
+mod http_methods;
 mod internal_headers;
 #[cfg(test)]
 mod layer_tests;
@@ -87,7 +88,7 @@ pub use native::{
     NativeBuildOptions, NativeBuildResult, NativeCompiler, NativeUiChange, NativeUiContract,
     NativeUiGeneration, ReleasePackaging, TargetSupport, WindowsArchitecture,
 };
-pub use page_server::BackendProcess;
+pub use page_server::{BackendLink, BackendProcess, FrontendServer};
 pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, RouteGraph, RouteNode, ViewKind,
 };

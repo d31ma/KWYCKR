@@ -1,10 +1,10 @@
 mod access_log;
 mod asset_cache_policy;
-#[cfg_attr(not(test), expect(dead_code))]
 mod backend_forwarder;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod backend_forwarder_tests;
+mod backend_link;
 mod backend_process;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -13,6 +13,7 @@ mod cross_origin;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod cross_origin_tests;
+mod declared_route;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod development_mark_tests;
@@ -24,12 +25,15 @@ mod forwarded_headers;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod forwarded_headers_tests;
+mod frontend_dispatch;
+mod frontend_server;
 mod header_names;
 mod host_guard;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod host_guard_tests;
 mod hot_update_hub;
+mod page_routes;
 mod preview_dispatch;
 mod preview_server;
 mod preview_server_options;
@@ -37,7 +41,9 @@ mod public_assets;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod public_assets_tests;
+mod site_address;
 mod site_builder;
+mod site_output;
 mod source_location;
 mod static_files;
 #[cfg(test)]
@@ -46,11 +52,16 @@ mod static_files_tests;
 mod watch_task;
 mod watch_wait;
 
+pub use backend_link::BackendLink;
 pub use backend_process::BackendProcess;
 pub use error_page_server::ErrorPageServer;
 pub use error_page_wait::ErrorPageWait;
+pub use frontend_server::FrontendServer;
+pub(crate) use page_routes::PageRoutes;
 pub use preview_server::PreviewServer;
 pub use preview_server_options::PreviewServerOptions;
+pub(crate) use site_address::SiteAddress;
+pub(crate) use site_output::SiteOutput;
 
 pub(crate) use access_log::AccessLog;
 pub(crate) use asset_cache_policy::AssetCachePolicy;
