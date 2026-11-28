@@ -1,12 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use crate::annotation_layout::single_class::duplication::DuplicationCheck;
-
-use crate::annotation_layout::single_class::rule_switch::RuleSwitch;
-
 use std::path::Path;
-
-use tachyon_diagnostics::Diagnostic;
 
 fn javascript_service(name: &str, subject: &str, value: &str) -> String {
     let lines = (0..10)
@@ -16,13 +10,6 @@ fn javascript_service(name: &str, subject: &str, value: &str) -> String {
     format!(
         "@Service\nexport default class {name} {{\n  total({subject}) {{\n{lines}    return {subject}\n  }}\n}}\n"
     )
-}
-
-fn found(files: &[(&str, &str)]) -> Vec<Diagnostic> {
-    let pairs = files
-        .iter()
-        .map(|(path, text)| (Path::new(*path), text.as_bytes()));
-    DuplicationCheck::diagnostics(pairs, RuleSwitch::every_realm())
 }
 
 fn write(root: &Path, relative: &str, contents: &str) {

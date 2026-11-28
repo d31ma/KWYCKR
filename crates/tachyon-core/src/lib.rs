@@ -17,7 +17,6 @@ use dyckr_source::route_types;
 use dyckr_source::ruby_source;
 use dyckr_source::schedule;
 use dyckr_source::tac_cpp;
-use dyckr_source::topic_checks;
 use dyckr_source::yon;
 use dyckr_source::yon_cpp;
 mod application;

@@ -1,16 +1,5 @@
 #![allow(clippy::expect_used)]
 
-use crate::annotation_layout::browser_interop::BrowserInteropCheck;
-
-use std::path::Path;
-
-fn refused(relative: &str, source: &str) -> Vec<String> {
-    BrowserInteropCheck::problems(Path::new(relative), source)
-        .into_iter()
-        .map(|problem| format!("{} {}", problem.code, problem.message))
-        .collect()
-}
-
 #[test]
 fn project_discovery_refuses_a_web_service_that_calls_the_browser() {
     let root = tempfile::tempdir().expect("project");
