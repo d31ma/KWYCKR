@@ -49,12 +49,6 @@ impl GoHandler {
     const ROUTE_SHAPE_HELP: &str = "A Go route method takes no parameter or one request *http.Request, and returns nothing, a value, an error, or a value and an error.";
     const NATIVE_REQUEST: &str = "*http.Request";
 
-    pub(super) fn is_go(source: &Path) -> bool {
-        source
-            .extension()
-            .is_some_and(|extension| extension.eq_ignore_ascii_case("go"))
-    }
-
     pub(super) fn compile(
         bytes: &[u8],
         portable: &str,

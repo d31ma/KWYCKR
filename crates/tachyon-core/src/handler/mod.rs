@@ -17,6 +17,8 @@ pub(crate) fn fuzz_resource_headers(bytes: &[u8]) {
     resources::ResourceAccess::fuzz_headers(bytes);
 }
 
+pub(crate) use crate::handler_declaration::OwnedSourceRoot;
+pub use crate::handler_declaration::{DeclaredHandler, HandlerLanguage};
 pub(crate) use api_reference::ApiReference;
 pub use egress::EgressLaunch;
 pub(crate) use egress::{EgressPump, EgressSetup, NodeProxyGate};
@@ -33,8 +35,7 @@ pub(crate) use readiness::{
     RuntimeProbe, RuntimeProbeResult, RuntimeProbeState, RuntimeRequirements, YonLanguage,
 };
 pub(crate) use route_schema::RouteSchema;
-pub(crate) use source::OwnedSourceRoot;
-pub use source::{DeclaredHandler, HandlerLanguage, HandlerSource};
+pub use source::HandlerSource;
 mod prepared_project;
 pub use prepared_project::PreparedProject;
 pub use topic_bus::TopicDeliveries;
