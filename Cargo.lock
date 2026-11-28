@@ -562,7 +562,9 @@ checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
 
 [[package]]
 name = "dyckr"
-version = "0.0.0-phase4"
+version = "0.1.0-wip.4f8d1f4"
+source = "registry+file:///Volumes/DYCKR-PKG/index"
+checksum = "16514c0973eb40c3a05fe56da08e366754bcb919175818439fefe5c08c3d4a63"
 dependencies = [
  "cap-std",
  "command-group",
@@ -579,7 +581,9 @@ dependencies = [
 
 [[package]]
 name = "dyckr-source"
-version = "0.0.0-phase4"
+version = "0.1.0-wip.4f8d1f4"
+source = "registry+file:///Volumes/DYCKR-PKG/index"
+checksum = "6f00b5ac69d57163048d6a08460c5502fb2207fa3a787c86d76db15311e29473"
 dependencies = [
  "brotli",
  "cap-fs-ext",
@@ -2373,7 +2377,9 @@ dependencies = [
 
 [[package]]
 name = "tachyon-contracts"
-version = "0.0.0-phase4"
+version = "0.1.0-wip.4f8d1f4"
+source = "registry+file:///Volumes/DYCKR-PKG/index"
+checksum = "d8aab58d7511813b900069c789d424f7e81d0fad61921f50142e1635dafbc01e"
 dependencies = [
  "serde",
  "serde_json",
@@ -2428,14 +2434,18 @@ dependencies = [
 
 [[package]]
 name = "tachyon-diagnostics"
-version = "0.0.0-phase4"
+version = "0.1.0-wip.4f8d1f4"
+source = "registry+file:///Volumes/DYCKR-PKG/index"
+checksum = "684b5222665de3df2d274189e1d539cfb122113f34b599eff15e5c91f454f1de"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "tachyon-duplication"
-version = "0.0.0-phase4"
+version = "0.1.0-wip.4f8d1f4"
+source = "registry+file:///Volumes/DYCKR-PKG/index"
+checksum = "2ababa9abe446500487f99b34ddc0aa8dafb40522e10d70972db3e2d5431f975"
 
 [[package]]
 name = "tempfile"

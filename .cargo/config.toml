@@ -1,0 +1,9 @@
+[registries.dyckr]
+index = "file:///Volumes/DYCKR-PKG/index"
+
+[source.dyckr]
+registry = "file:///Volumes/DYCKR-PKG/index"
+replace-with = "dyckr-disk"
+
+[source.dyckr-disk]
+local-registry = "/Volumes/DYCKR-PKG/registry"
