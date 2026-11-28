@@ -1783,13 +1783,19 @@ export default class Chat {
         let root = tempfile::tempdir().expect("tools");
         let executable = root.path().join("ty");
         fs::write(&executable, b"first build").expect("first build");
-        let first = super::ToolBuild::id(Some(&executable));
-        assert_eq!(first, super::ToolBuild::id(Some(&executable)));
+        let first = super::ToolBuild::id(env!("CARGO_PKG_VERSION"), Some(&executable));
+        assert_eq!(
+            first,
+            super::ToolBuild::id(env!("CARGO_PKG_VERSION"), Some(&executable))
+        );
         assert!(first.starts_with(env!("CARGO_PKG_VERSION")), "{first}");
         fs::write(&executable, b"second, longer build").expect("second build");
-        assert_ne!(first, super::ToolBuild::id(Some(&executable)));
+        assert_ne!(
+            first,
+            super::ToolBuild::id(env!("CARGO_PKG_VERSION"), Some(&executable))
+        );
         assert_eq!(
-            super::ToolBuild::id(None),
+            super::ToolBuild::id(env!("CARGO_PKG_VERSION"), None),
             env!("CARGO_PKG_VERSION"),
             "without a known executable only the version is used"
         );

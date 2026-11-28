@@ -118,7 +118,10 @@ impl<'a> SiteBuild<'a> {
             shared_data,
             component_styles,
             build_config_digest,
-            tool_build: ToolBuild::id(std::env::current_exe().ok().as_deref()),
+            tool_build: ToolBuild::id(
+                env!("CARGO_PKG_VERSION"),
+                std::env::current_exe().ok().as_deref(),
+            ),
             files: Vec::new(),
             next_state: BuildState::default(),
             compiled_routes: 0,

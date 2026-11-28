@@ -288,7 +288,11 @@ impl DevServer {
             .clone()
             .filter(|_| options.watch)
             .map(|executable| {
-                ToolRestart::watch(executable, options.restart_check_arguments.clone())
+                ToolRestart::watch(
+                    executable,
+                    options.restart_check_arguments.clone(),
+                    env!("CARGO_PKG_VERSION"),
+                )
             });
         let watcher = WatchTask::start(
             project,

@@ -143,7 +143,11 @@ impl ErrorPageServer {
 
     fn tool_restart(options: &DevServerOptions) -> Option<ToolRestart> {
         options.restart_executable.clone().map(|executable| {
-            ToolRestart::watch(executable, options.restart_check_arguments.clone())
+            ToolRestart::watch(
+                executable,
+                options.restart_check_arguments.clone(),
+                env!("CARGO_PKG_VERSION"),
+            )
         })
     }
 
