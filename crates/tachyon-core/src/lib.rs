@@ -51,7 +51,6 @@ mod tac_python;
 mod tac_ruby;
 mod tac_web;
 mod template;
-mod tool_restart;
 pub mod tool_setup;
 mod wasm_release_note;
 mod wasm_release_step;
@@ -68,6 +67,8 @@ pub use dyckr::migration::{MigrationFinding, MigrationReport, MigrationStatus};
 pub use dyckr::routing::{RouteMatch, match_route};
 pub use dyckr::safety::{LocalHostName, ServerHost};
 pub use dyckr::ttid::{created_at_milliseconds as ttid_created_at, generate as generate_ttid};
+use dyckr_source::tool_restart;
+pub use dyckr_source::tool_restart::ToolRestart;
 pub use handler::{
     EgressLaunch, EnvironmentPolicy, FirecrackerIsolation, HandlerCancellation, HandlerLanguage,
     HandlerRuntimePrograms, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
@@ -92,4 +93,3 @@ pub use server::{
     DevServer, DevServerOptions, ErrorPageServer, ErrorPageWait, PreviewServer,
     PreviewServerOptions, RouteInvocation, ServerKind,
 };
-pub use tool_restart::ToolRestart;

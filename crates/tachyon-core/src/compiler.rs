@@ -128,7 +128,6 @@ mod tac_component_scope_tests;
 mod tac_source_convention_tests;
 #[cfg(test)]
 mod tac_utility_import_tests;
-mod tool_build;
 mod typescript_cache;
 mod typescript_compiler;
 mod typescript_field_type;
@@ -146,11 +145,12 @@ mod yon_reads_tests;
 pub use build_options::BuildOptions;
 pub use build_result::BuildResult;
 pub use dyckr::build_profile::BuildProfile;
+#[cfg(test)]
+use dyckr_source::tool_build::ToolBuild;
 pub(crate) use page_upgrade::PageUpgrade;
 pub use precompression::CompressionTotals;
 pub(crate) use route_budget::BudgetCheck;
 pub(crate) use split_styles::SplitStyles;
-pub(crate) use tool_build::ToolBuild;
 
 use crate::{Failure, Project, ProjectDiscovery};
 pub use api_baseline::ApiBaselineCheck;

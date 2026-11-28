@@ -585,6 +585,7 @@ dependencies = [
  "cap-fs-ext",
  "cap-std",
  "dyckr",
+ "futures-util",
  "serde",
  "serde_json",
  "sha2 0.11.0",
@@ -593,6 +594,7 @@ dependencies = [
  "tachyon-duplication",
  "tempfile",
  "tokio",
+ "tokio-util",
 ]
 
 [[package]]
