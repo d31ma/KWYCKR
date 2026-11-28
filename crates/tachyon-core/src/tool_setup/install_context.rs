@@ -44,7 +44,7 @@ impl InstallContext {
     }
 
     fn on_path_or(name: &str, installed: &Path) -> String {
-        if crate::doctor::CommandProbe::output(name, &["--version"]).is_some() {
+        if dyckr_source::command_probe::CommandProbe::output(name, &["--version"]).is_some() {
             return String::from(name);
         }
         installed.to_string_lossy().into_owned()

@@ -19,7 +19,8 @@ impl ToolStep {
 
     pub fn install_for_project(root: &Path, answer_yes: bool) -> Result<(), Failure> {
         println!("Checking the tools that this project needs...");
-        let missing = ToolCheck::missing_for_project(root)?;
+        let report = tachyon_core::doctor::DoctorReport::check(root)?;
+        let missing = ToolCheck::missing_for_project(&report.toolchains);
         let consent = Consent::from_options(answer_yes, std::io::stdin().is_terminal());
         Self::setup(root, &missing, consent)
     }
@@ -48,7 +49,8 @@ impl ToolStep {
 
     fn check(root: &Path, choices: &ProjectChoices, consent: Consent) -> Result<(), Failure> {
         println!("\nChecking the tools that this app needs...");
-        let missing = ToolCheck::missing(root, choices)?;
+        let report = tachyon_core::doctor::DoctorReport::check(root)?;
+        let missing = ToolCheck::missing(&report.toolchains, choices);
         Self::setup(root, &missing, consent)
     }
 

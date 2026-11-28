@@ -1,7 +1,8 @@
 use super::NeededTool;
-use crate::doctor::{CommandProbe, DoctorReport, TargetToolchains, Toolchain};
-use crate::{AppTarget, Failure, ProjectChoices, TacLanguage};
-use std::path::Path;
+use crate::doctor::TargetToolchains;
+use crate::{AppTarget, ProjectChoices, TacLanguage};
+use dyckr_source::command_probe::CommandProbe;
+use dyckr_source::toolchain::Toolchain;
 
 pub struct ToolCheck;
 
@@ -15,22 +16,22 @@ impl ToolCheck {
         TacLanguage::Kotlin,
     ];
 
-    pub fn missing(root: &Path, choices: &ProjectChoices) -> Result<Vec<NeededTool>, Failure> {
-        let report = DoctorReport::check(root)?;
-        let mut tools = Self::from_report(&report.toolchains);
+    #[must_use]
+    pub fn missing(toolchains: &[Toolchain], choices: &ProjectChoices) -> Vec<NeededTool> {
+        let mut tools = Self::from_report(toolchains);
         tools.extend(Self::javascript_runtime(choices));
         tools.extend(Self::target_tools(&choices.targets));
         tools.sort();
         tools.dedup();
-        Ok(tools)
+        tools
     }
 
-    pub fn missing_for_project(root: &Path) -> Result<Vec<NeededTool>, Failure> {
-        let report = DoctorReport::check(root)?;
-        let mut tools = Self::from_report(&report.toolchains);
+    #[must_use]
+    pub fn missing_for_project(toolchains: &[Toolchain]) -> Vec<NeededTool> {
+        let mut tools = Self::from_report(toolchains);
         tools.sort();
         tools.dedup();
-        Ok(tools)
+        tools
     }
 
     fn from_report(toolchains: &[Toolchain]) -> Vec<NeededTool> {
