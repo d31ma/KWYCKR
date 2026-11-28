@@ -147,12 +147,15 @@ impl ServerRuntime {
 
     fn spawn_workers(
         &mut self,
-        workers: &[crate::project::ScheduledWorker],
+        workers: &[(
+            crate::project::ScheduledWorker,
+            crate::handler::HandlerSource,
+        )],
         supervisor: &Arc<HandlerSupervisor>,
     ) {
-        for worker in workers {
+        for (worker, source) in workers {
             WorkerRunner::spawn(
-                worker,
+                (worker, source),
                 supervisor,
                 &self.cancellation,
                 &self.stopping,

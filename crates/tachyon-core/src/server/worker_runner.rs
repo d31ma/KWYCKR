@@ -20,7 +20,7 @@ pub(in crate::server) struct WorkerRunner {
 
 impl WorkerRunner {
     pub(in crate::server) fn spawn(
-        worker: &crate::project::ScheduledWorker,
+        (worker, source): (&crate::project::ScheduledWorker, &HandlerSource),
         supervisor: &Arc<HandlerSupervisor>,
         cancellation: &CancellationToken,
         stopping: &CancellationToken,
@@ -28,7 +28,7 @@ impl WorkerRunner {
     ) {
         let runner = Self {
             supervisor: Arc::clone(supervisor),
-            source: worker.source().clone(),
+            source: source.clone(),
             relative: worker.relative().to_owned(),
             interval: Duration::from_secs(worker.every_seconds()),
             runtime_cancellation: cancellation.clone(),

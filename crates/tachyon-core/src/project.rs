@@ -29,7 +29,7 @@ pub use route_node::RouteNode;
 pub(crate) use scheduled_worker::ScheduledWorker;
 pub use view_kind::ViewKind;
 
-use crate::handler::{HandlerSource, OwnedSourceRoot};
+use crate::handler::{DeclaredHandler, OwnedSourceRoot};
 use cap_std::fs::Dir;
 use capture_problem::CaptureProblem;
 use capture_vendor::CaptureVendor;
@@ -54,8 +54,8 @@ pub struct Project {
     route_graph: RouteGraph,
     snapshot: Arc<OwnedSourceRoot>,
     capability: Arc<Dir>,
-    middleware: Option<HandlerSource>,
-    identity: Option<HandlerSource>,
+    middleware: Option<Arc<DeclaredHandler>>,
+    identity: Option<Arc<DeclaredHandler>>,
     topics: dyckr::topic_table::TopicTable,
     workers: Vec<ScheduledWorker>,
     mount: dyckr::routing::MountPath,
@@ -90,11 +90,11 @@ impl Project {
         Arc::clone(&self.capability)
     }
 
-    pub(crate) fn middleware(&self) -> Option<&HandlerSource> {
+    pub(crate) fn middleware(&self) -> Option<&Arc<DeclaredHandler>> {
         self.middleware.as_ref()
     }
 
-    pub(crate) fn identity_provider(&self) -> Option<&HandlerSource> {
+    pub(crate) fn identity_provider(&self) -> Option<&Arc<DeclaredHandler>> {
         self.identity.as_ref()
     }
 
@@ -110,7 +110,7 @@ impl Project {
         &self.mount
     }
 
-    pub(crate) fn invocation_sources(&self) -> impl Iterator<Item = &HandlerSource> + '_ {
+    pub(crate) fn invocation_sources(&self) -> impl Iterator<Item = &Arc<DeclaredHandler>> + '_ {
         self.route_graph
             .routes()
             .iter()
@@ -130,7 +130,6 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::{ProjectDiscovery, ViewKind};
-    use crate::handler::HandlerSource;
     use std::fs;
     use std::path::Path;
     use tempfile::TempDir;
@@ -222,16 +221,17 @@ mod tests {
                 ("server/workers/zeta.py", 20),
             ]
         );
-        let execution_root = project.middleware().expect("middleware").execution_root();
+        let prepared = crate::handler::PreparedProject::prepare(project.clone()).expect("prepared");
+        let execution_root = prepared.middleware().expect("middleware").execution_root();
         assert!(
             project
                 .workers()
                 .iter()
-                .all(|worker| worker.source().execution_root() == execution_root)
+                .all(|worker| prepared.source(worker.source()).execution_root() == execution_root)
         );
         let sources = project
             .invocation_sources()
-            .map(HandlerSource::relative_path)
+            .map(|source| source.relative_path())
             .collect::<Vec<_>>();
         assert_eq!(
             sources,
@@ -499,6 +499,7 @@ mod tests {
         symlink(planted.path(), &root).expect("replace ambient project root");
 
         let project = ProjectDiscovery::discover_opened(canonical, &opened).expect("snapshot");
+        let prepared = crate::handler::PreparedProject::prepare(project.clone()).expect("prepared");
         let routes = project.route_graph().routes();
         assert_eq!(routes.len(), 1);
         assert_eq!(routes[0].route(), "/owned");
@@ -521,7 +522,11 @@ mod tests {
                 method,
             );
             let response = supervisor
-                .invoke(handler.source(), &request, &HandlerCancellation::default())
+                .invoke(
+                    prepared.source(handler.source()),
+                    &request,
+                    &HandlerCancellation::default(),
+                )
                 .await
                 .expect("owned snapshot response");
             let body = response.body.expect("response body").data;

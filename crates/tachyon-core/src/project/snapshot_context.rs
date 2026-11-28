@@ -1,6 +1,6 @@
 use super::CapturedFile;
 use crate::Failure;
-use crate::handler::{HandlerSource, OwnedSourceRoot};
+use crate::handler::{DeclaredHandler, OwnedSourceRoot};
 use cap_std::fs::Dir;
 use std::path::Path;
 use std::sync::Arc;
@@ -17,21 +17,21 @@ impl SnapshotContext<'_> {
         &self,
         relative: &Path,
         bytes: Vec<u8>,
-    ) -> Result<HandlerSource, Failure> {
-        HandlerSource::discover_snapshot(
+    ) -> Result<Arc<DeclaredHandler>, Failure> {
+        DeclaredHandler::declare(
             self.project_root.to_path_buf(),
-            self.project,
             relative,
             bytes,
             Arc::clone(self.source_root),
         )
+        .map(Arc::new)
     }
 
     pub(super) fn middleware(
         &self,
         file: Option<CapturedFile>,
         diagnostics: &mut Vec<Diagnostic>,
-    ) -> Option<HandlerSource> {
+    ) -> Option<Arc<DeclaredHandler>> {
         let file = file?;
         self.discover_handler(&file.relative, file.bytes)
             .map_err(|failure| diagnostics.extend_from_slice(failure.diagnostics()))

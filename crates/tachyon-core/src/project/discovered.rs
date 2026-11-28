@@ -4,13 +4,14 @@ use super::{
     RouteGraph, SnapshotContext, ViewKind, ViewRoute, ViewSource,
 };
 use crate::Failure;
-use crate::handler::HandlerSource;
+use crate::handler::DeclaredHandler;
 use dyckr::failure::{diagnostic, source_span};
 use dyckr::portable_path::PortablePath;
 use dyckr::route_access::RouteAccess;
 use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::path::Path;
+use std::sync::Arc;
 use tachyon_diagnostics::Diagnostic;
 
 #[derive(Debug, Default)]
@@ -34,7 +35,7 @@ impl Discovered {
         self.access.topic_table()
     }
 
-    pub(super) fn identity_provider(&mut self) -> Option<HandlerSource> {
+    pub(super) fn identity_provider(&mut self) -> Option<Arc<DeclaredHandler>> {
         let access = std::mem::take(&mut self.access);
         access.finish(&mut self.diagnostics)
     }
@@ -167,7 +168,7 @@ impl Discovered {
         &mut self,
         context: &SnapshotContext<'_>,
         file: &CapturedFile,
-    ) -> Option<(HandlerSource, BTreeSet<String>)> {
+    ) -> Option<(Arc<DeclaredHandler>, BTreeSet<String>)> {
         let source = self.controller_source(context, file)?;
         let patterns = Self::patterns(&source);
         self.require_routes(&patterns, file)?;
@@ -178,7 +179,7 @@ impl Discovered {
         &mut self,
         context: &SnapshotContext<'_>,
         file: &CapturedFile,
-    ) -> Option<HandlerSource> {
+    ) -> Option<Arc<DeclaredHandler>> {
         let is_error_handler = std::str::from_utf8(&file.bytes)
             .ok()
             .map_or(Ok(false), |text| {
@@ -218,7 +219,7 @@ impl Discovered {
         }
     }
 
-    fn patterns(source: &HandlerSource) -> BTreeSet<String> {
+    fn patterns(source: &Arc<DeclaredHandler>) -> BTreeSet<String> {
         source
             .routes()
             .iter()

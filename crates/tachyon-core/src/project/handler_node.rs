@@ -1,16 +1,17 @@
-use crate::handler::{HandlerLanguage, HandlerSource};
+use crate::handler::{DeclaredHandler, HandlerLanguage};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct HandlerNode {
     pub(super) source_path: String,
     absolute_source_path: PathBuf,
     language: HandlerLanguage,
-    source: HandlerSource,
+    source: Arc<DeclaredHandler>,
 }
 
 impl HandlerNode {
-    pub(super) fn of(source: &HandlerSource) -> Self {
+    pub(super) fn of(source: &Arc<DeclaredHandler>) -> Self {
         Self {
             source_path: String::from(source.relative_path()),
             absolute_source_path: source.absolute_path().to_path_buf(),
@@ -34,7 +35,7 @@ impl HandlerNode {
         self.language
     }
 
-    pub(crate) fn source(&self) -> &HandlerSource {
+    pub(crate) fn source(&self) -> &Arc<DeclaredHandler> {
         &self.source
     }
 

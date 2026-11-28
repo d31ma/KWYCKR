@@ -1,11 +1,12 @@
-use crate::handler::HandlerSource;
+use crate::handler::DeclaredHandler;
+use std::sync::Arc;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct ScheduledWorker {
     pub(super) relative: String,
     pub(super) every_seconds: u64,
     pub(super) initial_seconds: u64,
-    pub(super) source: HandlerSource,
+    pub(super) source: Arc<DeclaredHandler>,
 }
 
 impl ScheduledWorker {
@@ -21,7 +22,7 @@ impl ScheduledWorker {
         self.every_seconds
     }
 
-    pub(crate) const fn source(&self) -> &HandlerSource {
+    pub(crate) const fn source(&self) -> &Arc<DeclaredHandler> {
         &self.source
     }
 }

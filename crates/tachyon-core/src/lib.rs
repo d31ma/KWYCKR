@@ -70,7 +70,7 @@ pub use dyckr::ttid::{created_at_milliseconds as ttid_created_at, generate as ge
 pub use handler::{
     EgressLaunch, EnvironmentPolicy, FirecrackerIsolation, HandlerCancellation, HandlerLanguage,
     HandlerRuntimePrograms, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
-    TopicDeliveries, WarmSettings, Workers, YonIsolationPolicy,
+    PreparedProject, TopicDeliveries, WarmSettings, Workers, YonIsolationPolicy,
 };
 pub use migrate::{MigrationAnalysis, MigrationFix, MigrationFixPlan};
 pub use native::{

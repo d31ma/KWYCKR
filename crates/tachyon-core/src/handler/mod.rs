@@ -34,6 +34,8 @@ pub(crate) use readiness::{
 };
 pub(crate) use route_schema::RouteSchema;
 pub(crate) use source::OwnedSourceRoot;
-pub use source::{HandlerLanguage, HandlerSource};
+pub use source::{DeclaredHandler, HandlerLanguage, HandlerSource};
+mod prepared_project;
+pub use prepared_project::PreparedProject;
 pub use topic_bus::TopicDeliveries;
 pub(crate) use topic_bus::{TopicFolder, TopicLogMove};

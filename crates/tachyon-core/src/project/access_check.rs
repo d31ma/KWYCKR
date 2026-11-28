@@ -1,4 +1,4 @@
-use crate::handler::HandlerSource;
+use crate::handler::DeclaredHandler;
 use cap_std::fs::Dir;
 use dyckr::failure::{diagnostic, source_span};
 use dyckr::plan::{ParameterSource, Route};
@@ -7,11 +7,12 @@ use dyckr::routing::RoutePath;
 use dyckr::topic_table::TopicTable;
 use std::collections::BTreeMap;
 use std::path::Path;
+use std::sync::Arc;
 use tachyon_diagnostics::Diagnostic;
 
 #[derive(Debug, Default)]
 pub(super) struct AccessCheck {
-    identity: Option<HandlerSource>,
+    identity: Option<Arc<DeclaredHandler>>,
     identity_path: String,
     guarded_route: Option<String>,
     topics: BTreeMap<String, (RouteAccess, String)>,
@@ -28,13 +29,18 @@ impl AccessCheck {
     const PUBLIC_IDENTITY_HELP: &'static str = "A @Public route does not ask the identity provider who is calling, so it has no identity to give. Write @SignedIn or @Allow(Role) on this route method, or remove the @FromIdentity parameter.";
     const ROLE_HELP: &'static str = "A role is a type: add an empty class named after the role in server/roles/<Role>.<ext>, for example server/roles/Admin.ts with `export default class Admin {}`.";
 
-    pub(super) fn add_identity(&mut self, source: HandlerSource, path: String) {
+    pub(super) fn add_identity(&mut self, source: Arc<DeclaredHandler>, path: String) {
         self.refuse_second_identity(&path);
         self.identity = Some(source);
         self.identity_path = path;
     }
 
-    pub(super) fn check_routes(&mut self, source: &HandlerSource, path: &str, project: &Dir) {
+    pub(super) fn check_routes(
+        &mut self,
+        source: &Arc<DeclaredHandler>,
+        path: &str,
+        project: &Dir,
+    ) {
         self.check_each_route(source.routes(), path, project);
     }
 
@@ -97,7 +103,10 @@ impl AccessCheck {
         self.push(Self::MISSING_CODE, message, Self::TOPIC_HELP, path);
     }
 
-    pub(super) fn finish(mut self, diagnostics: &mut Vec<Diagnostic>) -> Option<HandlerSource> {
+    pub(super) fn finish(
+        mut self,
+        diagnostics: &mut Vec<Diagnostic>,
+    ) -> Option<Arc<DeclaredHandler>> {
         self.refuse_guard_without_identity();
         diagnostics.append(&mut self.diagnostics);
         self.identity

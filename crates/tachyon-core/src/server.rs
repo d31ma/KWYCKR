@@ -243,11 +243,18 @@ impl DevServer {
     }
 
     fn scheduled_workers(
-        project: &Project,
+        project: &crate::handler::PreparedProject,
         application: &crate::ApplicationConfig,
-    ) -> Vec<crate::project::ScheduledWorker> {
+    ) -> Vec<(
+        crate::project::ScheduledWorker,
+        crate::handler::HandlerSource,
+    )> {
         if application.runs_scheduled_workers() {
-            return project.workers().to_vec();
+            return project
+                .workers()
+                .iter()
+                .map(|worker| (worker.clone(), project.source(worker.source()).clone()))
+                .collect();
         }
         eprintln!(
             "Scheduled workers are off (yon.server.workers is false): {} @Schedule worker(s) will not run.",
@@ -261,15 +268,16 @@ impl DevServer {
         options: &DevServerOptions,
         supervisor: Arc<HandlerSupervisor>,
     ) -> Result<Self, Failure> {
-        let requirements = RuntimeRequirements::from_sources(project.invocation_sources());
+        let prepared = crate::handler::PreparedProject::prepare(project.clone())?;
+        let requirements = RuntimeRequirements::from_sources(prepared.invocation_sources());
         supervisor.preflight(&requirements).await?;
-        let (routes, page_routes) = DispatchRoute::discover(project);
+        let (routes, page_routes) = DispatchRoute::discover(&prepared);
         let (build, output_directory) = Self::prepare_dev_output(project, options).await?;
         let page_routes = DispatchRoute::with_app_pages(page_routes, project, &output_directory);
         let (listener, address) =
             ServerListener::bind(options.host, options.port, "development server").await?;
-        let middleware = project.middleware().cloned().map(Arc::new);
-        let identity = project.identity_provider().cloned().map(Arc::new);
+        let middleware = prepared.middleware().cloned().map(Arc::new);
+        let identity = prepared.identity_provider().cloned().map(Arc::new);
         let build_id = build.as_ref().map(|result| String::from(result.sha256()));
         let hot_updates = HotUpdateHub::new(build_id, project.root()).reached_from(
             options
@@ -296,12 +304,12 @@ impl DevServer {
             crate::handler::TopicFolder::prepare(&project.capability(), supervisor.application())?;
         let runtime = ServerRuntime::new(BackgroundPlan {
             supervisor: Arc::clone(&supervisor),
-            workers: Self::scheduled_workers(project, supervisor.application()),
+            workers: Self::scheduled_workers(&prepared, supervisor.application()),
             watcher,
             topics: crate::handler::TopicDeliveries::with_folder(
                 topic_folder.clone(),
                 &supervisor,
-                project.invocation_sources(),
+                prepared.invocation_sources(),
             ),
         });
         let topic_hub = TopicHub::open(topic_folder, &runtime)?;
@@ -1294,7 +1302,13 @@ mod tests {
         reaper.await.expect("producer reaper settles");
     }
 
-    fn worker_project(application: &str) -> (TempDir, Project, crate::ApplicationConfig) {
+    fn worker_project(
+        application: &str,
+    ) -> (
+        TempDir,
+        crate::handler::PreparedProject,
+        crate::ApplicationConfig,
+    ) {
         let root = tempfile::tempdir().expect("project");
         fs::create_dir_all(root.path().join("server/workers")).expect("workers");
         fs::write(
@@ -1305,7 +1319,8 @@ mod tests {
         fs::write(root.path().join("server/application.json"), application).expect("application");
         fs::create_dir_all(root.path().join("client/pages")).expect("pages");
         fs::write(root.path().join("client/pages/tac.html"), "<main></main>").expect("page");
-        let project = ProjectDiscovery::discover(root.path()).expect("project discovery");
+        let project =
+            crate::handler::PreparedProject::discover(root.path()).expect("project discovery");
         let config = crate::ApplicationConfig::load(root.path()).expect("application config");
         (root, project, config)
     }

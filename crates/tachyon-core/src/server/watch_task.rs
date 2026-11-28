@@ -1,7 +1,7 @@
 use super::SiteBuilder;
 use super::{DevServerOptions, HotUpdateHub, WatchWait};
 use crate::tool_restart::{ToolRestart, ToolUpdate};
-use crate::{BuildResult, Failure, Project, ProjectDiscovery};
+use crate::{BuildResult, Failure, Project};
 use dyckr::hot_update::{SourceAction, SourceChanges, SourceWatcher};
 use futures_util::future::OptionFuture;
 use std::path::{Path, PathBuf};
@@ -307,7 +307,8 @@ impl WatchTask {
     async fn rebuild(&self, changes: &SourceChanges, cancellation: &CancellationToken) -> bool {
         let paths = changes.paths();
         let action = changes.action();
-        let project = ProjectDiscovery::discover(&self.project_root);
+        let project = crate::handler::PreparedProject::discover(&self.project_root)
+            .map(crate::handler::PreparedProject::into_project);
         self.rebuild_project(project, action, paths, cancellation)
             .await
     }

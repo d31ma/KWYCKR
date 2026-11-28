@@ -754,6 +754,29 @@ impl HandlerSource {
 }
 
 impl DeclaredHandler {
+    #[must_use]
+    pub fn relative_path(&self) -> &str {
+        &self.relative_path
+    }
+
+    #[must_use]
+    pub fn absolute_path(&self) -> &Path {
+        &self.absolute_path
+    }
+
+    #[must_use]
+    pub const fn language(&self) -> HandlerLanguage {
+        self.language
+    }
+
+    pub(crate) fn routes(&self) -> &[dyckr::plan::Route] {
+        &self.routes
+    }
+
+    pub(crate) fn models(&self) -> &crate::route_types::ModelTable {
+        &self.models
+    }
+
     pub(crate) fn declare(
         project_root: PathBuf,
         relative_source: &Path,

@@ -1675,6 +1675,7 @@ async fn execute_build_with_package(
         }
         return Ok(());
     }
+    tachyon_core::PreparedProject::discover(project)?;
     if let Some(native) = target.native() {
         return execute_native_build(project, out_dir, native, plan, no_incremental).await;
     }
