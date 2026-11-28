@@ -29,6 +29,14 @@ impl Project {
         "middleware.js",
         "export class Middleware {\n  static before(request) {\n    return new Response('signed out', { status: 401, headers: { 'x-refused': 'yes' } })\n  }\n}\n",
     );
+    const SAME_NAME_MIDDLEWARE: (&'static str, &'static str) = (
+        "middleware.js",
+        "export class Middleware {\n  static after(request) {\n    return new Response(null, { status: 204, headers: { 'cache-control': 'private', 'x-after': 'yes' } })\n  }\n}\n",
+    );
+    const FAILING_MIDDLEWARE: (&'static str, &'static str) = (
+        "middleware.js",
+        "export class Middleware {\n  static after(request) {\n    process.exit(3)\n  }\n}\n",
+    );
     const CHAT_MODEL: (&'static str, &'static str) = (
         "server/models/ChatMessage.py",
         "from dataclasses import dataclass\n\n\n@dataclass\nclass ChatMessage:\n    text: str\n",
@@ -307,4 +315,101 @@ async fn a_topic_stream_and_a_socket_open_through_the_backend() {
     backend.stop().await;
     assert!(topic.starts_with("HTTP/1.1 200"), "{topic}");
     assert!(socket.starts_with("HTTP/1.1 101"), "{socket}");
+}
+
+struct AfterCall;
+
+impl AfterCall {
+    const NAVIGATE: &'static str = "Accept: text/html\r\nSec-Fetch-Mode: navigate\r\n";
+    const PAGE_ANSWER: &'static str = "x-tachyon-backend-call: middleware-after\r\nx-tachyon-status: 200\r\n\
+         x-tachyon-response-content-type: text/html\r\nx-tachyon-response-cache-control: no-store\r\n";
+
+    async fn site_page(root: &Path) -> String {
+        let site = Running::site(root).await;
+        let answer = site.ask(&Running::request("GET /", Self::NAVIGATE)).await;
+        site.stop().await;
+        answer
+    }
+
+    async fn backend_call(root: &Path, headers: &str) -> String {
+        let backend = Running::backend(root).await;
+        let answer = backend
+            .ask(&Running::request("GET /", &Running::signed(headers)))
+            .await;
+        backend.stop().await;
+        answer
+    }
+
+    fn lines_named<'a>(answer: &'a str, name: &str) -> Vec<&'a str> {
+        answer
+            .lines()
+            .filter(|line| line.to_ascii_lowercase().starts_with(&format!("{name}:")))
+            .collect()
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_middleware_header_with_the_name_of_a_real_header_replaces_it_as_before() {
+    let root = Project::with(&[Project::PAGE, Project::VIEW, Project::SAME_NAME_MIDDLEWARE]);
+    let page = AfterCall::site_page(root.path()).await;
+    let call = AfterCall::backend_call(root.path(), AfterCall::PAGE_ANSWER).await;
+    assert_eq!(
+        AfterCall::lines_named(&page, "cache-control"),
+        ["cache-control: private"]
+    );
+    assert_eq!(AfterCall::lines_named(&page, "x-after"), ["x-after: yes"]);
+    assert_eq!(
+        Running::body(&call),
+        r#"[["cache-control","private"],["x-after","yes"]]"#
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_failing_after_middleware_keeps_the_page_answer() {
+    let plain = Project::with(&[Project::PAGE, Project::VIEW]);
+    let failing = Project::with(&[Project::PAGE, Project::VIEW, Project::FAILING_MIDDLEWARE]);
+    let without = AfterCall::site_page(plain.path()).await;
+    let with_failure = AfterCall::site_page(failing.path()).await;
+    let call = AfterCall::backend_call(failing.path(), AfterCall::PAGE_ANSWER).await;
+    assert_eq!(Running::status(&with_failure), Running::status(&without));
+    assert_eq!(Running::body(&with_failure), Running::body(&without));
+    assert_eq!(
+        AfterCall::lines_named(&with_failure, "cache-control"),
+        AfterCall::lines_named(&without, "cache-control")
+    );
+    assert_eq!(
+        Running::header_line(&call, "x-tachyon-backend-call"),
+        Some("x-tachyon-backend-call: add-headers")
+    );
+    assert_eq!(Running::body(&call), "[]");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_unknown_backend_call_value_with_the_secret_is_an_ordinary_request() {
+    let root = Project::with(&[
+        Project::PAGE,
+        Project::VIEW,
+        Project::ITEMS,
+        Project::MIDDLEWARE,
+    ]);
+    let backend = Running::backend(root.path()).await;
+    let answer = backend
+        .ask(&Running::request(
+            "GET /items",
+            &Running::signed(
+                "Accept: application/json\r\nx-tachyon-backend-call: run-anything\r\n",
+            ),
+        ))
+        .await;
+    backend.stop().await;
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+    assert_eq!(Running::body(&answer), "[1,2]");
+    assert_eq!(
+        Running::header_line(&answer, "x-after"),
+        Some("x-after: after-GET")
+    );
+    assert_eq!(
+        Running::header_line(&answer, "x-tachyon-backend-call"),
+        None
+    );
 }
