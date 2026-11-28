@@ -19,6 +19,7 @@ use axum::http::request::Parts;
 use axum::http::response::Parts as ResponseParts;
 use axum::http::{HeaderMap, HeaderValue, Method, Request, Response, StatusCode, Uri};
 use dyckr::routing::{RouteMatch, RouteMethod, match_route};
+use dyckr_source::page_navigation::PageNavigation;
 use serde_json::Value;
 use std::sync::Arc;
 use tachyon_contracts::{
@@ -52,10 +53,6 @@ impl Dispatch {
     pub(in crate::server) const SSE_BRIDGE_BYTES: usize = 16 * 1024;
     pub(in crate::server) const STREAM_EVENT_QUEUE: usize = 2;
     const PAGE_METHODS: [HttpMethod; 2] = [HttpMethod::Get, HttpMethod::Head];
-    const FETCH_MODE: &'static str = "sec-fetch-mode";
-    const NAVIGATE: &'static str = "navigate";
-    const HTML: &'static str = "text/html";
-    const SHARED_PATH_VARY: &'static str = "Sec-Fetch-Mode, Accept";
 
     pub(in crate::server) fn into_router(
         self,
@@ -324,21 +321,16 @@ impl Dispatch {
     }
 
     fn is_page_navigation(request: &Request<Body>) -> bool {
-        let reads = Self::protocol_method(request.method())
-            .is_some_and(|method| Self::PAGE_METHODS.contains(&method));
         let headers = request.headers();
-        let accepts_html = headers
-            .get(ACCEPT)
-            .and_then(|accept| accept.to_str().ok())
-            .is_some_and(|accept| accept.contains(Self::HTML));
-        let asks_for_document = headers
-            .get(Self::FETCH_MODE)
-            .map_or(accepts_html, |mode| mode == Self::NAVIGATE);
-        [reads, asks_for_document] == [true, true]
+        let accept = headers.get(ACCEPT).and_then(|accept| accept.to_str().ok());
+        let fetch_mode = headers
+            .get(PageNavigation::FETCH_MODE)
+            .map(HeaderValue::as_bytes);
+        PageNavigation::is_navigation(request.method().as_str(), accept, fetch_mode)
     }
 
     fn with_shared_path_vary(shared: bool, mut response: Response<Body>) -> Response<Body> {
-        let vary = HeaderValue::from_static(Self::SHARED_PATH_VARY);
+        let vary = HeaderValue::from_static(PageNavigation::SHARED_PATH_VARY);
         response
             .headers_mut()
             .extend(shared.then_some((VARY, vary)));
