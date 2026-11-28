@@ -1,0 +1,87 @@
+use crate::backend_secret::BackendSecret;
+use axum::body::Body;
+use axum::http::header::{CONTENT_TYPE, UPGRADE};
+use axum::http::{HeaderValue, Request, Response, StatusCode};
+use hyper::client::conn::http1::{self, SendRequest};
+use hyper::upgrade::OnUpgrade;
+use hyper_util::rt::TokioIo;
+use std::net::{Ipv4Addr, SocketAddr};
+use std::sync::Arc;
+use tokio::net::TcpStream;
+
+#[derive(Clone, Debug)]
+pub(crate) struct BackendForwarder {
+    address: SocketAddr,
+    secret: Arc<BackendSecret>,
+}
+
+impl BackendForwarder {
+    pub(crate) const UNAVAILABLE: &'static str =
+        "The backend is not answering. Tachyon is starting it again; try again in a moment.\n";
+    const PLAIN_TEXT: &'static str = "text/plain; charset=utf-8";
+
+    pub(crate) fn new(port: u16, secret: Arc<BackendSecret>) -> Self {
+        let address = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
+        Self { address, secret }
+    }
+
+    pub(crate) async fn forward(&self, request: Request<Body>) -> Response<Body> {
+        let request = self.signed(request);
+        let answer = self.exchange(request).await;
+        answer.unwrap_or_else(Self::unavailable)
+    }
+
+    fn signed(&self, mut request: Request<Body>) -> Request<Body> {
+        request
+            .headers_mut()
+            .insert(BackendSecret::HEADER, self.secret.header_value());
+        request
+    }
+
+    async fn exchange(&self, request: Request<Body>) -> Option<Response<Body>> {
+        if request.headers().contains_key(UPGRADE) {
+            return self.tunnel(request).await;
+        }
+        self.plain(request).await
+    }
+
+    async fn plain(&self, request: Request<Body>) -> Option<Response<Body>> {
+        let mut sender = self.connect().await?;
+        let response = sender.send_request(request).await.ok()?;
+        Some(response.map(Body::new))
+    }
+
+    async fn tunnel(&self, mut request: Request<Body>) -> Option<Response<Body>> {
+        let client = hyper::upgrade::on(&mut request);
+        let mut sender = self.connect().await?;
+        let mut response = sender.send_request(request).await.ok()?;
+        let backend = hyper::upgrade::on(&mut response);
+        tokio::spawn(Self::splice(client, backend));
+        Some(response.map(Body::new))
+    }
+
+    async fn splice(client: OnUpgrade, backend: OnUpgrade) {
+        let Ok((client, backend)) = tokio::try_join!(client, backend) else {
+            return;
+        };
+        let mut client = TokioIo::new(client);
+        let mut backend = TokioIo::new(backend);
+        let _copied = tokio::io::copy_bidirectional(&mut client, &mut backend).await;
+    }
+
+    async fn connect(&self) -> Option<SendRequest<Body>> {
+        let stream = TcpStream::connect(self.address).await.ok()?;
+        let (sender, connection) = http1::handshake(TokioIo::new(stream)).await.ok()?;
+        tokio::spawn(connection.with_upgrades());
+        Some(sender)
+    }
+
+    fn unavailable() -> Response<Body> {
+        let mut response = Response::new(Body::from(Self::UNAVAILABLE));
+        *response.status_mut() = StatusCode::BAD_GATEWAY;
+        response
+            .headers_mut()
+            .insert(CONTENT_TYPE, HeaderValue::from_static(Self::PLAIN_TEXT));
+        response
+    }
+}

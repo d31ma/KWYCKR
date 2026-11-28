@@ -22,6 +22,8 @@ use dyckr_source::ruby_source;
 use dyckr_source::tac_cpp;
 use dyckr_source::yon;
 use dyckr_source::yon_cpp;
+#[cfg_attr(not(test), expect(dead_code))]
+mod backend_secret;
 mod check_rejection;
 pub mod client_tests;
 mod companion;
@@ -37,6 +39,7 @@ mod handler;
 mod layer_tests;
 mod migrate;
 mod native;
+mod page_server;
 #[cfg(test)]
 mod renamed_tests;
 #[cfg(test)]

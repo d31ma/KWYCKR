@@ -1,6 +1,11 @@
 mod access_log;
 mod access_verdict;
 mod asset_cache_policy;
+#[cfg_attr(not(test), expect(dead_code))]
+mod backend_guard;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod backend_guard_tests;
 mod built_in_answer;
 mod built_in_case;
 mod built_in_request;
