@@ -189,7 +189,7 @@ How the server runs FYLO:
 ```json
 {
   "datasource": {
-    "driver": "fylo",
+    "driver": "byckr",
     "url": "/srv/catalog"
   }
 }

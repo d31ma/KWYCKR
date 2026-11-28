@@ -4,8 +4,8 @@
 /** @typedef {{ realmLanguages: Record<Realm, string[]>, browserHeld: string[], rules: AnnotationRule[] }} RuleTable */
 
 export class RuleTableParser {
-  static listConstant = /const (\w+): &'static \[&'static str\]\s*=\s*&\[([^\]]*)\]/g
-  static listAlias = /const (\w+): &'static \[&'static str\]\s*=\s*Self::(\w+);/g
+  static listConstant = /const (\w+): &(?:'static )?\[&(?:'static )?str\]\s*=\s*&\[([^\]]*)\]/g
+  static listAlias = /const (\w+): &(?:'static )?\[&(?:'static )?str\]\s*=\s*(?:Self::|crate::realm::)?(\w+);/g
   static quoted = /"([^"]*)"/g
   static ruleList = /const \w+: &'static \[Rule\] = &\[([\s\S]*?)\n {4}\];/g
   static ruleStart = /Rule::(?=new\(|retired\()/
@@ -15,7 +15,7 @@ export class RuleTableParser {
   static presetTac = /tac: AnnotationRules::(\w+)/
   static presetYon = /yon: AnnotationRules::(\w+)/
   static presetCode = /code: (\d+)/
-  static reachArguments = /Self::(\w+),\s*Self::(\w+)/
+  static reachArguments = /(?:Self::|crate::realm::)?(\w+),\s*(?:Self::|crate::realm::)?(\w+)/
   static reachBuilder = 'reach'
   static codeBuilder = 'code'
   static realmLists = { tac: 'TAC', yon: 'YON' }

@@ -25,7 +25,7 @@ Use a release ty built with `--features shipped` for tier 3 (`TAC_BIN=<path>`).
 | `scripts/ci/install-fylo.mjs` | `test:install-fylo` |
 | `scripts/release/server-probe.mjs`, `scripts/supervised-command.mjs`, `scripts/cargo-artifacts.mjs` | `test:server-probe` |
 | `crates/tachyon-core/src/behavior/polyglot/{java,kotlin}_*`, `tests/fixtures/behavior/Jvm*` | `test:behavior-jvm` (needs javac, kotlinc) |
-| `crates/tachyon-core/src/behavior/polyglot/{cs,swift}*` | `test:behavior-native-runtime` (needs dotnet, swiftc) |
+| `DYCKR crates/dyckr-source/src/behavior/polyglot/{cs,swift}*` | `test:behavior-native-runtime` (needs dotnet, swiftc) |
 
 ## Tier 2: Playwright only, no ty build, a few minutes
 

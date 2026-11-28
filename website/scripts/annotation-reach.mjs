@@ -7,7 +7,8 @@ import { RuleTableParser } from './rule-table-parser.mjs'
 /** @typedef {{ annotation: string, code: string }} Refusal */
 
 export class AnnotationReach {
-  static ruleTable = fileURLToPath(new URL('../../crates/tachyon-core/src/annotation_rules.rs', import.meta.url))
+  static ruleTable = fileURLToPath(new URL('../../../DYCKR/crates/dyckr/src/annotation_rule.rs', import.meta.url))
+  static realmTable = fileURLToPath(new URL('../../../DYCKR/crates/dyckr/src/realm.rs', import.meta.url))
   static codePrefix = 'TY'
 
   /** @type {Record<Realm, string[]>} */
@@ -30,7 +31,8 @@ export class AnnotationReach {
 
   /** @returns {AnnotationReach} */
   static load() {
-    return AnnotationReach.parse(readFileSync(AnnotationReach.ruleTable, 'utf8'))
+    const realms = readFileSync(AnnotationReach.realmTable, 'utf8')
+    return AnnotationReach.parse(`${realms}\n${readFileSync(AnnotationReach.ruleTable, 'utf8')}`)
   }
 
   /**
