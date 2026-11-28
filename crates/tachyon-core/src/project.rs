@@ -1,4 +1,6 @@
 mod access_check;
+mod handler_check;
+pub use handler_check::HandlerCheck;
 mod capture_problem;
 mod capture_vendor;
 mod captured_file;
@@ -498,7 +500,8 @@ mod tests {
         }
         symlink(planted.path(), &root).expect("replace ambient project root");
 
-        let project = ProjectDiscovery::discover_opened(canonical, &opened).expect("snapshot");
+        let project =
+            ProjectDiscovery::discover_opened(canonical, &opened, None).expect("snapshot");
         let prepared = crate::handler::PreparedProject::prepare(project.clone()).expect("prepared");
         let routes = project.route_graph().routes();
         assert_eq!(routes.len(), 1);

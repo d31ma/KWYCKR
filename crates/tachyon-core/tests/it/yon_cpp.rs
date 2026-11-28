@@ -86,7 +86,7 @@ private:
 
     fn refusal(controller: &str) -> String {
         let root = Self::with_controller(controller);
-        ProjectDiscovery::discover(root.path())
+        tachyon_core::PreparedProject::discover(root.path())
             .expect_err("the C++ controller is refused")
             .to_string()
     }

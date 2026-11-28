@@ -1,6 +1,7 @@
 use super::{DeclaredHandler, HandlerSource};
-use crate::project::ScheduledWorker;
+use crate::project::{HandlerCheck, ScheduledWorker};
 use crate::{Failure, Project, ProjectDiscovery};
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::Arc;
@@ -14,7 +15,12 @@ pub struct PreparedProject {
 
 impl PreparedProject {
     pub fn discover(root: impl AsRef<Path>) -> Result<Self, Failure> {
-        Self::prepare(ProjectDiscovery::discover(root)?)
+        let preparer = Preparer::default();
+        let project = ProjectDiscovery::discover_checked(root, &preparer)?;
+        Ok(Self {
+            project,
+            sources: preparer.sources.into_inner(),
+        })
     }
 
     pub fn prepare(project: Project) -> Result<Self, Failure> {
@@ -81,5 +87,24 @@ impl PreparedProject {
 
     pub(crate) fn workers(&self) -> &[ScheduledWorker] {
         self.project.workers()
+    }
+}
+
+#[derive(Default)]
+struct Preparer {
+    sources: RefCell<BTreeMap<String, HandlerSource>>,
+}
+
+impl HandlerCheck for Preparer {
+    fn check(
+        &self,
+        handler: &Arc<DeclaredHandler>,
+        project: &cap_std::fs::Dir,
+    ) -> Result<(), Failure> {
+        let source = HandlerSource::prepare(handler, project)?;
+        self.sources
+            .borrow_mut()
+            .insert(String::from(handler.relative_path()), source);
+        Ok(())
     }
 }

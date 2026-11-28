@@ -27,12 +27,28 @@ impl ProjectDiscovery {
                     canonical_root.display()
                 )))
             })?;
-        Self::discover_opened(canonical_root, &project)
+        Self::discover_opened(canonical_root, &project, None)
+    }
+
+    pub fn discover_checked(
+        root: impl AsRef<Path>,
+        check: &dyn super::HandlerCheck,
+    ) -> Result<Project, Failure> {
+        let canonical_root = Self::canonical_root(root.as_ref())?;
+        let project =
+            Dir::open_ambient_dir(&canonical_root, ambient_authority()).map_err(|error| {
+                Failure::one(CaptureProblem::error(format!(
+                    "Cannot open project root '{}': {error}",
+                    canonical_root.display()
+                )))
+            })?;
+        Self::discover_opened(canonical_root, &project, Some(check))
     }
 
     pub(super) fn discover_opened(
         canonical_root: PathBuf,
         project: &Dir,
+        check: Option<&dyn super::HandlerCheck>,
     ) -> Result<Project, Failure> {
         crate::ApplicationConfig::load_directory_for_client(project)?;
         let mut found = Discovered::default();
@@ -53,6 +69,7 @@ impl ProjectDiscovery {
             project_root: &canonical_root,
             project,
             source_root: &source_root,
+            check,
         };
         found.inspect(&context, &captured);
         let topics = found.topic_table();

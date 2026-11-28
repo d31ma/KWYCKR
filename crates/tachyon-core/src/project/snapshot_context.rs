@@ -10,6 +10,7 @@ pub(super) struct SnapshotContext<'a> {
     pub(super) project_root: &'a Path,
     pub(super) project: &'a Dir,
     pub(super) source_root: &'a Arc<OwnedSourceRoot>,
+    pub(super) check: Option<&'a dyn super::HandlerCheck>,
 }
 
 impl SnapshotContext<'_> {
@@ -18,13 +19,16 @@ impl SnapshotContext<'_> {
         relative: &Path,
         bytes: Vec<u8>,
     ) -> Result<Arc<DeclaredHandler>, Failure> {
-        DeclaredHandler::declare(
+        let declared = Arc::new(DeclaredHandler::declare(
             self.project_root.to_path_buf(),
             relative,
             bytes,
             Arc::clone(self.source_root),
-        )
-        .map(Arc::new)
+        )?);
+        if let Some(check) = self.check {
+            check.check(&declared, self.project)?;
+        }
+        Ok(declared)
     }
 
     pub(super) fn middleware(

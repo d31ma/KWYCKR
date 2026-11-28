@@ -81,7 +81,7 @@ pub use server_kind::ServerKind;
 
 use crate::handler::{HandlerSupervisor, RuntimeRequirements};
 use crate::tool_restart::ToolRestart;
-use crate::{BuildResult, Failure, Project, ProjectDiscovery, WebCompiler};
+use crate::{BuildResult, Failure, Project, WebCompiler};
 use access_log::AccessLog;
 use access_verdict::AccessVerdict;
 use asset_cache_policy::AssetCachePolicy;
@@ -166,7 +166,7 @@ impl DevServer {
         options: &DevServerOptions,
     ) -> Result<Self, Failure> {
         Self::validate_dev_exposure(options)?;
-        let project = ProjectDiscovery::discover(project_root)?;
+        let project = crate::handler::PreparedProject::discover(project_root)?.into_project();
         Self::bind_project(&project, options).await
     }
 
@@ -188,7 +188,7 @@ impl DevServer {
         application: crate::ApplicationConfig,
     ) -> Result<Self, Failure> {
         Self::validate_dev_exposure(options)?;
-        let project = ProjectDiscovery::discover(project_root)?;
+        let project = crate::handler::PreparedProject::discover(project_root)?.into_project();
         Self::bind_project_with_application(&project, options, application).await
     }
 

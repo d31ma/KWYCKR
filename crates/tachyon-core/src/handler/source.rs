@@ -837,6 +837,7 @@ impl DeclaredHandler {
                 .is_some_and(|lowered| lowered.contains("__YonEvents"));
         let lowered = with_models(lowered, &program, &models, codecs);
         let streaming_methods = crate::convention::streaming_methods(relative_source, &program);
+        supported_extension(relative_source, &portable)?;
         Ok(Self {
             absolute_path: project_root.join(relative_source),
             project_root,
@@ -2875,6 +2876,26 @@ fn is_middleware(source: &Path) -> bool {
         .is_some_and(|name| name.starts_with("middleware."))
 }
 
+fn supported_extension<'a>(source: &'a Path, portable: &str) -> Result<Option<&'a str>, Failure> {
+    let name = source.file_name().and_then(|name| name.to_str());
+    if matches!(
+        name,
+        Some("yon.js" | "middleware.js" | "yon.py" | "middleware.py")
+    ) {
+        return Ok(None);
+    }
+    let Some(extension) = name.and_then(source_extension) else {
+        return Err(no_adapter(portable, "has no file extension to resolve"));
+    };
+    let supported = crate::convention::YonConvention::EXTENSIONS
+        .iter()
+        .any(|supported| supported.eq_ignore_ascii_case(extension));
+    if !supported {
+        return Err(unsupported_language(portable, extension));
+    }
+    Ok(Some(extension))
+}
+
 fn language(
     source: &Path,
     bytes: &[u8],
@@ -2889,15 +2910,9 @@ fn language(
         Some("yon.py" | "middleware.py") => return Ok(interpreted(HandlerLanguage::Python)),
         _ => {}
     }
-    let Some(extension) = name.and_then(source_extension) else {
+    let Some(extension) = supported_extension(source, portable)? else {
         return Err(no_adapter(portable, "has no file extension to resolve"));
     };
-    let supported = crate::convention::YonConvention::EXTENSIONS
-        .iter()
-        .any(|supported| supported.eq_ignore_ascii_case(extension));
-    if !supported {
-        return Err(unsupported_language(portable, extension));
-    }
     if let Some(language) = interpreted_extension(extension) {
         return Ok(interpreted(language));
     }

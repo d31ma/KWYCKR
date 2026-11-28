@@ -1060,7 +1060,7 @@ fn application_for_server(
             "Use a loopback host or pass --allow-non-loopback.",
         ));
     }
-    let project = tachyon_core::ProjectDiscovery::discover(project)?;
+    let project = tachyon_core::PreparedProject::discover(project)?.into_project();
     let application = ApplicationConfig::load_project_for_server(&project, host, port)?;
     Ok((project, application))
 }
