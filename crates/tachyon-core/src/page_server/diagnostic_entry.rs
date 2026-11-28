@@ -5,7 +5,7 @@ use std::path::Path;
 use tachyon_diagnostics::Diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
-pub(in crate::server) struct DiagnosticEntry {
+pub(crate) struct DiagnosticEntry {
     code: String,
     message: String,
     locations: Vec<String>,
@@ -13,7 +13,7 @@ pub(in crate::server) struct DiagnosticEntry {
 }
 
 impl DiagnosticEntry {
-    pub(in crate::server) fn list(project_root: &Path, failure: &Failure) -> Vec<Self> {
+    pub(crate) fn list(project_root: &Path, failure: &Failure) -> Vec<Self> {
         failure
             .diagnostics()
             .iter()
@@ -21,7 +21,7 @@ impl DiagnosticEntry {
             .collect()
     }
 
-    pub(in crate::server) fn text(entries: &[Self]) -> String {
+    pub(crate) fn text(entries: &[Self]) -> String {
         entries
             .iter()
             .map(Self::entry_text)

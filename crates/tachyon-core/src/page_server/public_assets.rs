@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
-pub(in crate::server) struct PublicAssets {
+pub(crate) struct PublicAssets {
     tables: Vec<PathBuf>,
     stamps: Vec<Option<(SystemTime, u64)>>,
     paths: BTreeSet<String>,
@@ -17,7 +17,7 @@ impl PublicAssets {
     const APP_LIST: &'static str = ".tachyon/apps.json";
     const TABLE_START: &'static str = "const ASSETS = ";
 
-    pub(in crate::server) fn read(root: &Path) -> Self {
+    pub(crate) fn read(root: &Path) -> Self {
         let apps = Self::app_tables(root);
         let mut paths = Self::read_paths(&root.join(Self::WORKER_FILE));
         paths.extend(apps.iter().flat_map(|table| Self::app_paths(table)));
@@ -29,12 +29,12 @@ impl PublicAssets {
         }
     }
 
-    pub(in crate::server) fn is_current(&self, root: &Path) -> bool {
+    pub(crate) fn is_current(&self, root: &Path) -> bool {
         let tables = Self::watched(root, Self::app_tables(root));
         [tables == self.tables, Self::stamps(&tables) == self.stamps] == [true, true]
     }
 
-    pub(in crate::server) fn lists(&self, path: &str) -> bool {
+    pub(crate) fn lists(&self, path: &str) -> bool {
         self.paths.contains(path)
     }
 

@@ -1,4 +1,4 @@
-pub(in crate::server) enum WatchWait {
+pub(crate) enum WatchWait {
     Cancelled,
     Idle,
     Closed,

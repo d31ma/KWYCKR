@@ -10,7 +10,7 @@ use tokio_util::sync::CancellationToken;
 
 type WatchEvent = Result<notify::Event, notify::Error>;
 
-pub(in crate::server) struct WatchTask {
+pub(crate) struct WatchTask {
     project_root: PathBuf,
     builder: SiteBuilder,
     hot_updates: HotUpdateHub,
@@ -24,7 +24,7 @@ impl WatchTask {
     const ROOT_CHECK: Duration = Duration::from_secs(5);
     const NOTICE_DELIVERY: Duration = Duration::from_millis(300);
 
-    pub(in crate::server) fn start(
+    pub(crate) fn start(
         project: &Project,
         options: &DevServerOptions,
         hot_updates: &HotUpdateHub,
@@ -37,7 +37,7 @@ impl WatchTask {
             .transpose()
     }
 
-    pub(in crate::server) async fn run(mut self, cancellation: CancellationToken) {
+    pub(crate) async fn run(mut self, cancellation: CancellationToken) {
         let keep_watching = self.rebuild_first_when_asked(&cancellation).await;
         self.watch_while(keep_watching, &cancellation).await;
     }

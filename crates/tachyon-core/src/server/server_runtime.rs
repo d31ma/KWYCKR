@@ -3,7 +3,7 @@ mod producer_task_state;
 mod producer_tasks;
 
 pub(in crate::server) use background_plan::BackgroundPlan;
-pub(in crate::server) use producer_tasks::ProducerTasks;
+pub(crate) use producer_tasks::ProducerTasks;
 
 use super::WatchTask;
 use super::WorkerRunner;

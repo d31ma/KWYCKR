@@ -12,7 +12,7 @@ use base64::Engine as _;
 use tachyon_contracts::{HandlerBody, HandlerBodyEncoding, HandlerHeaders, HandlerResponse};
 use tower_http::set_header::SetResponseHeaderLayer;
 
-pub(in crate::server) struct ServerResponse;
+pub(crate) struct ServerResponse;
 
 impl ServerResponse {
     const FRAMING_HEADERS: [&'static str; 3] =
@@ -23,7 +23,7 @@ impl ServerResponse {
     ];
     const RETRY_AFTER_SECONDS: &'static str = "1";
 
-    pub(in crate::server) fn text(status: StatusCode, message: &str) -> Response<Body> {
+    pub(crate) fn text(status: StatusCode, message: &str) -> Response<Body> {
         Response::builder()
             .status(status)
             .header(CONTENT_TYPE, "text/plain; charset=utf-8")
@@ -31,7 +31,7 @@ impl ServerResponse {
             .unwrap_or_else(|_| Response::new(Body::empty()))
     }
 
-    pub(in crate::server) fn failure_answer(
+    pub(crate) fn failure_answer(
         kind: &str,
         request_id: &str,
         failure: &Failure,
@@ -64,11 +64,11 @@ impl ServerResponse {
         }
     }
 
-    pub(in crate::server) fn insert_request_id(response: &mut Response<Body>, request_id: &str) {
+    pub(crate) fn insert_request_id(response: &mut Response<Body>, request_id: &str) {
         Self::insert_request_id_value(response, HeaderValue::from_str(request_id).ok());
     }
 
-    pub(in crate::server) fn from_handler(response: HandlerResponse) -> Response<Body> {
+    pub(crate) fn from_handler(response: HandlerResponse) -> Response<Body> {
         let status =
             StatusCode::from_u16(response.status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
         let has_content_type = Self::has_content_type(&response.headers);
@@ -85,7 +85,7 @@ impl ServerResponse {
             })
     }
 
-    pub(in crate::server) fn from_middleware(response: HandlerResponse) -> Response<Body> {
+    pub(crate) fn from_middleware(response: HandlerResponse) -> Response<Body> {
         let status =
             StatusCode::from_u16(response.status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
         let builder =
@@ -112,7 +112,7 @@ impl ServerResponse {
         }
     }
 
-    pub(in crate::server) fn live_script() -> Response<Body> {
+    pub(crate) fn live_script() -> Response<Body> {
         Response::builder()
             .status(StatusCode::OK)
             .header(CONTENT_TYPE, "text/javascript; charset=utf-8")
@@ -125,13 +125,13 @@ impl ServerResponse {
             })
     }
 
-    pub(in crate::server) fn is_framing_header(name: &str) -> bool {
+    pub(crate) fn is_framing_header(name: &str) -> bool {
         Self::FRAMING_HEADERS
             .iter()
             .any(|framing| name.eq_ignore_ascii_case(framing))
     }
 
-    pub(in crate::server) fn defensive_headers(
+    pub(crate) fn defensive_headers(
         application: Router,
         hosts: &dyckr::safety::DeclaredHosts,
     ) -> Router {

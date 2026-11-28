@@ -9,14 +9,14 @@ use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 
 #[derive(Clone, Debug)]
-pub(in crate::server) struct ForwardedHeaders {
+pub(crate) struct ForwardedHeaders {
     trusted: Arc<TrustedProxies>,
 }
 
 impl ForwardedHeaders {
     const FORWARDED_FOR: HeaderName = HeaderName::from_static("x-forwarded-for");
     const FORWARDED_PROTO: HeaderName = HeaderName::from_static("x-forwarded-proto");
-    pub(in crate::server) const REAL_IP: HeaderName = HeaderName::from_static("x-real-ip");
+    pub(crate) const REAL_IP: HeaderName = HeaderName::from_static("x-real-ip");
     const UNTRUSTED: [HeaderName; 7] = [
         FORWARDED,
         Self::FORWARDED_FOR,
@@ -30,13 +30,13 @@ impl ForwardedHeaders {
     const JOINED_SEPARATOR: &'static str = ", ";
     const SCHEME: &'static str = "http";
 
-    pub(in crate::server) fn new(trusted: TrustedProxies) -> Self {
+    pub(crate) fn new(trusted: TrustedProxies) -> Self {
         Self {
             trusted: Arc::new(trusted),
         }
     }
 
-    pub(in crate::server) fn protect(self, application: Router) -> Router {
+    pub(crate) fn protect(self, application: Router) -> Router {
         application.layer(axum::middleware::from_fn_with_state(self, Self::rewrite))
     }
 
@@ -49,7 +49,7 @@ impl ForwardedHeaders {
         next.run(request).await
     }
 
-    pub(in crate::server) fn apply(&self, headers: &mut HeaderMap, peer: Option<IpAddr>) {
+    pub(crate) fn apply(&self, headers: &mut HeaderMap, peer: Option<IpAddr>) {
         let trusted = peer.is_some_and(|peer| self.trusted.contains(peer));
         Self::remove_untrusted(headers, !trusted);
         let hop = peer

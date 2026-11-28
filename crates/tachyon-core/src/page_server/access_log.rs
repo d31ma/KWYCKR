@@ -6,12 +6,12 @@ use axum::middleware::Next;
 use dyckr::sorted_json::SortedJson;
 use std::time::{Duration, Instant};
 
-pub(in crate::server) struct AccessLog;
+pub(crate) struct AccessLog;
 
 impl AccessLog {
     const SETTING: &'static str = "TAC_ACCESS_LOG";
 
-    pub(in crate::server) fn wrap(router: Router) -> Router {
+    pub(crate) fn wrap(router: Router) -> Router {
         let enabled = crate::setting_switch::SettingSwitch::is_set(Self::SETTING);
         Self::wrap_when(router, enabled)
     }
@@ -23,7 +23,7 @@ impl AccessLog {
         router.layer(axum::middleware::from_fn(Self::record))
     }
 
-    pub(in crate::server) fn event(
+    pub(crate) fn event(
         method: &str,
         path: &str,
         response: &Response<Body>,
@@ -69,7 +69,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::AccessLog;
-    use crate::server::HeaderNames;
+    use super::HeaderNames;
     use axum::body::Body;
     use axum::http::{HeaderValue, Response, StatusCode};
     use std::time::Duration;

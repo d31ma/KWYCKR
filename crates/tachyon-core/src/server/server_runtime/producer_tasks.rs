@@ -6,7 +6,7 @@ use std::time::Duration;
 use tokio::task::JoinSet;
 
 #[derive(Clone)]
-pub(in crate::server) struct ProducerTasks {
+pub(crate) struct ProducerTasks {
     inner: Arc<Mutex<ProducerTaskState>>,
 }
 
@@ -22,9 +22,9 @@ impl std::fmt::Debug for ProducerTasks {
 }
 
 impl ProducerTasks {
-    pub(in crate::server) const REAP_INTERVAL: Duration = Duration::from_millis(25);
+    pub(crate) const REAP_INTERVAL: Duration = Duration::from_millis(25);
 
-    pub(in crate::server) fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             inner: Arc::new(Mutex::new(ProducerTaskState {
                 accepting: true,
@@ -33,7 +33,7 @@ impl ProducerTasks {
         }
     }
 
-    pub(in crate::server) fn spawn<F>(&self, task: F) -> bool
+    pub(crate) fn spawn<F>(&self, task: F) -> bool
     where
         F: Future<Output = ()> + Send + 'static,
     {
@@ -42,28 +42,28 @@ impl ProducerTasks {
         Self::spawn_when_accepting(&mut state, task)
     }
 
-    pub(in crate::server) fn close(&self) {
+    pub(crate) fn close(&self) {
         self.state().accepting = false;
     }
 
-    pub(in crate::server) fn take(&self) -> JoinSet<()> {
+    pub(crate) fn take(&self) -> JoinSet<()> {
         let mut state = self.state();
         state.accepting = false;
         std::mem::take(&mut state.tasks)
     }
 
-    pub(in crate::server) fn close_and_abort(&self) {
+    pub(crate) fn close_and_abort(&self) {
         let mut state = self.state();
         state.accepting = false;
         state.tasks.abort_all();
     }
 
-    pub(in crate::server) fn reap_finished(&self) {
+    pub(crate) fn reap_finished(&self) {
         Self::reap(&mut self.state().tasks);
     }
 
     #[cfg(test)]
-    pub(in crate::server) fn len(&self) -> usize {
+    pub(crate) fn len(&self) -> usize {
         self.state().tasks.len()
     }
 

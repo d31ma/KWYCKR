@@ -12,7 +12,7 @@ use dyckr::safety::AppOrigins;
 use std::sync::Arc;
 
 #[derive(Clone, Debug)]
-pub(in crate::server) struct CrossOrigin {
+pub(crate) struct CrossOrigin {
     origins: Arc<AppOrigins>,
 }
 
@@ -23,13 +23,13 @@ impl CrossOrigin {
     const HEADER_SEPARATOR: char = ',';
     const MAX_REQUESTED_HEADERS: usize = 64;
 
-    pub(in crate::server) fn new(origins: &AppOrigins) -> Self {
+    pub(crate) fn new(origins: &AppOrigins) -> Self {
         Self {
             origins: Arc::new(origins.clone()),
         }
     }
 
-    pub(in crate::server) fn protect(self, application: Router) -> Router {
+    pub(crate) fn protect(self, application: Router) -> Router {
         application.layer(axum::middleware::from_fn_with_state(self, Self::answer))
     }
 

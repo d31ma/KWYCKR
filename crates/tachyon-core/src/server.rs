@@ -1,7 +1,5 @@
-mod access_log;
 mod access_verdict;
 mod after_decision;
-mod asset_cache_policy;
 mod backend_call;
 mod backend_guard;
 #[cfg(test)]
@@ -12,45 +10,17 @@ mod built_in_case;
 mod built_in_request;
 mod check_answer;
 mod controller_dispatch;
-mod cross_origin;
-#[cfg(test)]
-#[allow(clippy::expect_used)]
-mod cross_origin_tests;
 mod dev_server_options;
-#[cfg(test)]
-#[allow(clippy::expect_used)]
-mod development_mark_tests;
-mod diagnostic_entry;
 mod dispatch;
 mod dispatch_route;
-mod error_page;
-mod error_page_server;
-mod error_page_wait;
 mod event_stream;
-mod forwarded_headers;
-#[cfg(test)]
-#[allow(clippy::expect_used)]
-mod forwarded_headers_tests;
 mod handler_event_bridge;
-mod header_names;
-mod host_guard;
-#[cfg(test)]
-#[allow(clippy::expect_used)]
-mod host_guard_tests;
-mod hot_update_hub;
 mod identity_answer;
 mod identity_mismatch;
 mod invocation_log;
 mod middleware;
 mod middleware_outcome;
-mod preview_dispatch;
-mod preview_server;
-mod preview_server_options;
 mod protocol_request;
-mod public_assets;
-#[cfg(test)]
-#[allow(clippy::expect_used)]
-mod public_assets_tests;
 mod route_admission;
 mod route_guard;
 mod route_invocation;
@@ -59,13 +29,7 @@ mod server_listener;
 mod server_mode;
 mod server_response;
 mod server_runtime;
-mod site_builder;
 mod socket_dispatch;
-mod source_location;
-mod static_files;
-#[cfg(test)]
-#[allow(clippy::expect_used)]
-mod static_files_tests;
 mod topic_admission;
 mod topic_failure;
 mod topic_files;
@@ -74,60 +38,55 @@ mod topic_replay;
 mod topic_state;
 mod topic_stream;
 mod topic_tailer;
-mod watch_task;
-mod watch_wait;
 mod worker_runner;
 
+pub use crate::page_server::ErrorPageServer;
+pub use crate::page_server::ErrorPageWait;
+pub use crate::page_server::PreviewServer;
+pub use crate::page_server::PreviewServerOptions;
 pub use dev_server_options::DevServerOptions;
-pub use error_page_server::ErrorPageServer;
-pub use error_page_wait::ErrorPageWait;
-pub use preview_server::PreviewServer;
-pub use preview_server_options::PreviewServerOptions;
 pub use route_invocation::RouteInvocation;
 pub use server_kind::ServerKind;
 
 use crate::backend_secret::BackendSecret;
 use crate::handler::{HandlerSupervisor, RuntimeRequirements};
+use crate::page_server::AccessLog;
+use crate::page_server::AssetCachePolicy;
+use crate::page_server::CrossOrigin;
+use crate::page_server::ForwardedHeaders;
+use crate::page_server::HeaderNames;
+use crate::page_server::HostGuard;
+use crate::page_server::HotUpdateHub;
+use crate::page_server::SiteBuilder;
+use crate::page_server::StaticFiles;
+use crate::page_server::WatchTask;
 use crate::tool_restart::ToolRestart;
 use crate::{BuildResult, Failure, Project, WebCompiler};
-use access_log::AccessLog;
 use access_verdict::AccessVerdict;
-use asset_cache_policy::AssetCachePolicy;
 use axum::Router;
 use built_in_answer::BuiltInAnswer;
 use built_in_case::BuiltInCase;
 use built_in_request::BuiltInRequest;
 use check_answer::CheckAnswer;
-use cross_origin::CrossOrigin;
-use diagnostic_entry::DiagnosticEntry;
 use dispatch::Dispatch;
 use dispatch_route::DispatchRoute;
 use dyckr::failure::diagnostic;
-use error_page::ErrorPage;
-use event_stream::EventStream;
-use forwarded_headers::ForwardedHeaders;
+pub(crate) use event_stream::EventStream;
 use futures_util::future::OptionFuture;
 use handler_event_bridge::HandlerEventBridge;
-use header_names::HeaderNames;
-use host_guard::HostGuard;
-use hot_update_hub::HotUpdateHub;
 use identity_answer::IdentityAnswer;
 use identity_mismatch::IdentityMismatch;
 use invocation_log::InvocationLog;
 use middleware::Middleware;
 use middleware_outcome::MiddlewareOutcome;
-use preview_dispatch::PreviewDispatch;
 use protocol_request::ProtocolRequest;
-use public_assets::PublicAssets;
 use route_admission::RouteAdmission;
 pub(crate) use route_guard::RouteGuard;
-use server_listener::ServerListener;
+pub(crate) use server_listener::ServerListener;
 use server_mode::ServerMode;
-use server_response::ServerResponse;
-use server_runtime::{BackgroundPlan, ProducerTasks, ServerRuntime};
-use site_builder::SiteBuilder;
-use source_location::SourceLocation;
-use static_files::StaticFiles;
+pub(crate) use server_response::ServerResponse;
+pub(crate) use server_runtime::ProducerTasks;
+use server_runtime::{BackgroundPlan, ServerRuntime};
 use std::future::{Future, IntoFuture};
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
@@ -143,8 +102,6 @@ use topic_replay::TopicReplay;
 use topic_state::{TopicRecord, TopicState};
 use topic_stream::TopicStream;
 use topic_tailer::TopicTailer;
-use watch_task::WatchTask;
-use watch_wait::WatchWait;
 use worker_runner::WorkerRunner;
 
 pub struct DevServer {

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
 #[derive(Clone, Debug)]
-pub(in crate::server) struct AssetCachePolicy {
+pub(crate) struct AssetCachePolicy {
     root: Option<PathBuf>,
     assets: Arc<Mutex<PublicAssets>>,
 }
@@ -16,7 +16,7 @@ impl AssetCachePolicy {
     const STORED_STATUSES: [StatusCode; 2] = [StatusCode::OK, StatusCode::NOT_MODIFIED];
     const CREDENTIAL_HEADERS: [HeaderName; 2] = [AUTHORIZATION, COOKIE];
 
-    pub(in crate::server) fn new(root: Option<&Path>) -> Self {
+    pub(crate) fn new(root: Option<&Path>) -> Self {
         let assets = root.map(PublicAssets::read).unwrap_or_default();
         Self {
             root: root.map(Path::to_path_buf),
@@ -24,13 +24,13 @@ impl AssetCachePolicy {
         }
     }
 
-    pub(in crate::server) fn is_public_asset(&self, request: &Request<Body>) -> bool {
+    pub(crate) fn is_public_asset(&self, request: &Request<Body>) -> bool {
         let anonymous = Self::is_anonymous(request.headers());
         let listed = self.lists(request.uri());
         [anonymous, listed] == [true, true]
     }
 
-    pub(in crate::server) fn mark(public: bool, mut response: Response<Body>) -> Response<Body> {
+    pub(crate) fn mark(public: bool, mut response: Response<Body>) -> Response<Body> {
         let stored = Self::STORED_STATUSES.contains(&response.status());
         let revalidate = HeaderValue::from_static(Self::REVALIDATE);
         let header = [public, stored] == [true, true];

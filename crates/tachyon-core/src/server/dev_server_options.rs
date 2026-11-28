@@ -44,7 +44,7 @@ impl DevServerOptions {
         }
     }
 
-    pub(in crate::server) fn site_builder(&self) -> super::SiteBuilder {
+    pub(crate) fn site_builder(&self) -> super::SiteBuilder {
         super::SiteBuilder::new(self.build_options(), self.native.clone())
     }
 }

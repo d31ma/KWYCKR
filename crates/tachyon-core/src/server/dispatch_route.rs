@@ -22,7 +22,7 @@ impl DispatchRoute {
             .iter()
             .map(RouteNode::route)
             .collect();
-        let built = super::static_files::StaticFiles::preview_route_patterns(output_directory);
+        let built = crate::page_server::StaticFiles::preview_route_patterns(output_directory);
         let mut all = pages;
         all.extend(
             built

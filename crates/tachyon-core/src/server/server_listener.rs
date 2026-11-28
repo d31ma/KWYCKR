@@ -3,10 +3,10 @@ use dyckr::failure::diagnostic;
 use std::net::{IpAddr, SocketAddr};
 use tokio::net::TcpListener;
 
-pub(in crate::server) struct ServerListener;
+pub(crate) struct ServerListener;
 
 impl ServerListener {
-    pub(in crate::server) fn validate_exposure(
+    pub(crate) fn validate_exposure(
         host: IpAddr,
         allow_non_loopback: bool,
         server_name: &str,
@@ -15,7 +15,7 @@ impl ServerListener {
         Self::check_exposure(loopback, allow_non_loopback, host, server_name)
     }
 
-    pub(in crate::server) async fn bind(
+    pub(crate) async fn bind(
         host: IpAddr,
         port: u16,
         server_name: &str,

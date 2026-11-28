@@ -6,10 +6,10 @@ use tokio::io::{AsyncWriteExt as _, DuplexStream};
 use tokio_util::io::ReaderStream;
 use tokio_util::sync::CancellationToken;
 
-pub(in crate::server) struct EventStream;
+pub(crate) struct EventStream;
 
 impl EventStream {
-    pub(in crate::server) async fn write(
+    pub(crate) async fn write(
         writer: &mut DuplexStream,
         bytes: &[u8],
         cancellation: &CancellationToken,
@@ -17,10 +17,7 @@ impl EventStream {
         Self::write_unless_cancelled(writer, bytes, cancellation).await
     }
 
-    pub(in crate::server) fn response(
-        reader: DuplexStream,
-        failure_message: &str,
-    ) -> Response<Body> {
+    pub(crate) fn response(reader: DuplexStream, failure_message: &str) -> Response<Body> {
         Response::builder()
             .status(StatusCode::OK)
             .header(CONTENT_TYPE, "text/event-stream; charset=utf-8")
@@ -33,7 +30,7 @@ impl EventStream {
             })
     }
 
-    pub(in crate::server) fn topic_response(reader: DuplexStream) -> Response<Body> {
+    pub(crate) fn topic_response(reader: DuplexStream) -> Response<Body> {
         Response::builder()
             .status(StatusCode::OK)
             .header(CONTENT_TYPE, "text/event-stream")
@@ -45,7 +42,7 @@ impl EventStream {
             })
     }
 
-    pub(in crate::server) fn last_event_sequence(request: &Request<Body>) -> Option<u64> {
+    pub(crate) fn last_event_sequence(request: &Request<Body>) -> Option<u64> {
         let value = request.headers().get(HeaderNames::LAST_EVENT_ID)?;
         value.to_str().ok()?.parse::<u64>().ok()
     }

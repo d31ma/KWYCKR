@@ -14,7 +14,7 @@ use tokio::sync::broadcast;
 use tokio_util::sync::CancellationToken;
 
 #[derive(Clone, Debug)]
-pub(in crate::server) struct HotUpdateHub {
+pub(crate) struct HotUpdateHub {
     sender: broadcast::Sender<String>,
     sequence: Arc<AtomicU64>,
     build_id: Arc<RwLock<Option<String>>>,
@@ -25,13 +25,13 @@ pub(in crate::server) struct HotUpdateHub {
 }
 
 impl HotUpdateHub {
-    pub(in crate::server) const LIVE_ENDPOINT: &str = "/.tachyon/live";
-    pub(in crate::server) const HOT_ENDPOINT: &str = "/.tachyon/hot";
-    pub(in crate::server) const LIVE_SCRIPT_ENDPOINT: &str = "/.tachyon/live-reload.js";
-    pub(in crate::server) const LIVE_RELOAD_SCRIPT_TAG: &str =
+    pub(crate) const LIVE_ENDPOINT: &str = "/.tachyon/live";
+    pub(crate) const HOT_ENDPOINT: &str = "/.tachyon/hot";
+    pub(crate) const LIVE_SCRIPT_ENDPOINT: &str = "/.tachyon/live-reload.js";
+    pub(crate) const LIVE_RELOAD_SCRIPT_TAG: &str =
         r#"<script type="module" src="/.tachyon/live-reload.js"></script>"#;
-    pub(in crate::server) const LIVE_RELOAD_CLIENT: &str = include_str!("live-reload.js");
-    pub(in crate::server) const DIAGNOSTICS_ENDPOINT: &str = "/.tachyon/diagnostics";
+    pub(crate) const LIVE_RELOAD_CLIENT: &str = include_str!("live-reload.js");
+    pub(crate) const DIAGNOSTICS_ENDPOINT: &str = "/.tachyon/diagnostics";
     const ORIGIN_META_NAME: &'static str = "tachyon-development-origin";
 
     const ENDPOINTS: [&'static str; 4] = [
@@ -42,7 +42,7 @@ impl HotUpdateHub {
     ];
     const STREAM_BUFFER_BYTES: usize = 16 * 1_024;
 
-    pub(in crate::server) fn new(build_id: Option<String>, project_root: &Path) -> Self {
+    pub(crate) fn new(build_id: Option<String>, project_root: &Path) -> Self {
         let (sender, _) = broadcast::channel(64);
         Self {
             sender,
@@ -55,7 +55,7 @@ impl HotUpdateHub {
         }
     }
 
-    pub(in crate::server) fn reached_from(self, origin: Option<&str>) -> Self {
+    pub(crate) fn reached_from(self, origin: Option<&str>) -> Self {
         let script_tag =
             origin.map_or_else(|| Arc::clone(&self.script_tag), Self::named_script_tag);
         Self { script_tag, ..self }
@@ -70,24 +70,24 @@ impl HotUpdateHub {
         Arc::from([meta.as_str(), Self::LIVE_RELOAD_SCRIPT_TAG].concat())
     }
 
-    pub(in crate::server) fn script_tag(&self) -> &str {
+    pub(crate) fn script_tag(&self) -> &str {
         &self.script_tag
     }
 
-    pub(in crate::server) fn is_endpoint(path: &str) -> bool {
+    pub(crate) fn is_endpoint(path: &str) -> bool {
         Self::ENDPOINTS.contains(&path)
     }
 
-    pub(in crate::server) fn sequence(&self) -> u64 {
+    pub(crate) fn sequence(&self) -> u64 {
         self.sequence.load(Ordering::Acquire)
     }
 
-    pub(in crate::server) fn publish_diagnostics(&self, paths: Vec<String>, failure: &Failure) {
+    pub(crate) fn publish_diagnostics(&self, paths: Vec<String>, failure: &Failure) {
         self.remember_diagnostics(DiagnosticEntry::list(&self.project_root, failure));
         self.publish_report(paths, failure);
     }
 
-    pub(in crate::server) fn publish_rebuild(
+    pub(crate) fn publish_rebuild(
         &self,
         action: SourceAction,
         paths: Vec<String>,
@@ -104,20 +104,20 @@ impl HotUpdateHub {
         );
     }
 
-    pub(in crate::server) fn announce_tool_update(&self, update: &ToolUpdate) {
+    pub(crate) fn announce_tool_update(&self, update: &ToolUpdate) {
         update
             .notice()
             .iter()
             .for_each(|notice| self.announce(notice));
     }
 
-    pub(in crate::server) fn publish_start_diagnostics(&self, failure: &Failure) {
+    pub(crate) fn publish_start_diagnostics(&self, failure: &Failure) {
         let entries = DiagnosticEntry::list(&self.project_root, failure);
         Self::store(&self.start_diagnostics, entries);
         self.publish_report(Vec::new(), failure);
     }
 
-    pub(in crate::server) fn current_diagnostics(&self) -> Vec<DiagnosticEntry> {
+    pub(crate) fn current_diagnostics(&self) -> Vec<DiagnosticEntry> {
         let mut entries = Self::read_entries(&self.start_diagnostics);
         entries.extend(Self::read_entries(&self.current_diagnostics));
         entries
@@ -140,7 +140,7 @@ impl HotUpdateHub {
             .unwrap_or_default()
     }
 
-    pub(in crate::server) fn diagnostics_response(&self) -> Response<Body> {
+    pub(crate) fn diagnostics_response(&self) -> Response<Body> {
         let entries = serde_json::to_string(&self.current_diagnostics())
             .unwrap_or_else(|_| String::from("[]"));
         Response::builder()
@@ -149,7 +149,7 @@ impl HotUpdateHub {
             .unwrap_or_else(|_| Response::new(Body::empty()))
     }
 
-    pub(in crate::server) fn stream(
+    pub(crate) fn stream(
         &self,
         request: &Request<Body>,
         producers: &ProducerTasks,

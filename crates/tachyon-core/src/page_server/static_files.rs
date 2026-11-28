@@ -7,12 +7,12 @@ use std::path::Path;
 use tower::ServiceExt as _;
 use tower_http::services::ServeDir;
 
-pub(in crate::server) struct StaticFiles;
+pub(crate) struct StaticFiles;
 
 impl StaticFiles {
     const MAX_MANIFEST_BYTES: u64 = 4 * 1024 * 1024;
 
-    pub(in crate::server) fn directory(root: &Path, precompressed: bool) -> ServeDir {
+    pub(crate) fn directory(root: &Path, precompressed: bool) -> ServeDir {
         let files = ServeDir::new(root).append_index_html_on_directories(true);
         Self::with_variants(files, precompressed)
     }
@@ -24,7 +24,7 @@ impl StaticFiles {
         files
     }
 
-    pub(in crate::server) async fn serve(
+    pub(crate) async fn serve(
         files: &ServeDir,
         patterns: &[String],
         request: Request<Body>,
@@ -36,7 +36,7 @@ impl StaticFiles {
         Self::serve_fallback(files, response, rewritten, fallback).await
     }
 
-    pub(in crate::server) fn is_html_document(response: &Response<Body>) -> bool {
+    pub(crate) fn is_html_document(response: &Response<Body>) -> bool {
         response
             .headers()
             .get(CONTENT_TYPE)
@@ -44,7 +44,7 @@ impl StaticFiles {
             .is_some_and(|value| value.starts_with("text/html"))
     }
 
-    pub(in crate::server) fn inject_live_reload(document: &str, script_tag: &str) -> String {
+    pub(crate) fn inject_live_reload(document: &str, script_tag: &str) -> String {
         let document =
             document.replacen("<body", "<body data-tachyon-environment=\"development\"", 1);
         document.rfind("</body>").map_or_else(
@@ -59,7 +59,7 @@ impl StaticFiles {
         )
     }
 
-    pub(in crate::server) fn preview_route_patterns(root: &Path) -> Vec<String> {
+    pub(crate) fn preview_route_patterns(root: &Path) -> Vec<String> {
         let path = root.join("route-manifest.json");
         Self::read_manifest(&path)
             .map(|manifest| Self::manifest_routes(&manifest))
@@ -138,7 +138,7 @@ impl StaticFiles {
         serde_json::from_slice::<Value>(&bytes).ok()
     }
 
-    pub(in crate::server) fn is_small_regular_file(metadata: &std::fs::Metadata) -> bool {
+    pub(crate) fn is_small_regular_file(metadata: &std::fs::Metadata) -> bool {
         Self::small_regular_file(metadata)
     }
 

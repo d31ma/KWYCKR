@@ -14,7 +14,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 #[derive(Clone, Debug)]
-pub(in crate::server) struct HostGuard {
+pub(crate) struct HostGuard {
     names: Arc<DeclaredHosts>,
     origin: Option<String>,
     checks: bool,
@@ -29,7 +29,7 @@ impl HostGuard {
     const MALFORMED: &'static str = "Tachyon cannot read the Host header of this request.";
     const SETTING: &'static str = "server.hosts in server/application.json (yon.server.hosts)";
 
-    pub(in crate::server) fn new(bind: IpAddr, hosts: &[String], origin: Option<String>) -> Self {
+    pub(crate) fn new(bind: IpAddr, hosts: &[String], origin: Option<String>) -> Self {
         let names = DeclaredHosts::named(hosts, Self::SETTING);
         let checks = [bind.is_loopback(), !names.is_empty()].contains(&true);
         Self {
@@ -39,18 +39,18 @@ impl HostGuard {
         }
     }
 
-    pub(in crate::server) fn for_project(bind: IpAddr, project: &Dir, hosts: &[String]) -> Self {
+    pub(crate) fn for_project(bind: IpAddr, project: &Dir, hosts: &[String]) -> Self {
         Self::new(bind, hosts, Self::site_origin(project, Self::MANIFEST))
     }
 
-    pub(in crate::server) fn for_bundle(bind: IpAddr, bundle: &Path, hosts: &[String]) -> Self {
+    pub(crate) fn for_bundle(bind: IpAddr, bundle: &Path, hosts: &[String]) -> Self {
         let directory = Dir::open_ambient_dir(bundle, cap_std::ambient_authority()).ok();
         let origin =
             directory.and_then(|directory| Self::site_origin(&directory, Self::PUBLISHED_MANIFEST));
         Self::new(bind, hosts, origin)
     }
 
-    pub(in crate::server) fn protect(self, application: Router) -> Router {
+    pub(crate) fn protect(self, application: Router) -> Router {
         application.layer(axum::middleware::from_fn_with_state(self, Self::check))
     }
 
@@ -61,7 +61,7 @@ impl HostGuard {
         }
     }
 
-    pub(in crate::server) fn refusal_for(&self, headers: &HeaderMap) -> Option<Response<Body>> {
+    pub(crate) fn refusal_for(&self, headers: &HeaderMap) -> Option<Response<Body>> {
         let named = self.checks.then(|| Self::named_host(headers)).flatten()?;
         named.map_or_else(|()| Some(Self::malformed()), |name| self.verdict(&name))
     }

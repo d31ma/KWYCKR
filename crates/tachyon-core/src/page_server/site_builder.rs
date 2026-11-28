@@ -1,20 +1,17 @@
 use crate::{BuildOptions, BuildResult, DevelopmentOrigin, Failure, Project, WebCompiler};
 
 #[derive(Clone, Debug)]
-pub(in crate::server) struct SiteBuilder {
+pub(crate) struct SiteBuilder {
     options: BuildOptions,
     native: Option<DevelopmentOrigin>,
 }
 
 impl SiteBuilder {
-    pub(in crate::server) const fn new(
-        options: BuildOptions,
-        native: Option<DevelopmentOrigin>,
-    ) -> Self {
+    pub(crate) const fn new(options: BuildOptions, native: Option<DevelopmentOrigin>) -> Self {
         Self { options, native }
     }
 
-    pub(in crate::server) async fn build(&self, project: &Project) -> Result<BuildResult, Failure> {
+    pub(crate) async fn build(&self, project: &Project) -> Result<BuildResult, Failure> {
         Self::build_for(project, &self.options, self.native.as_ref()).await
     }
 

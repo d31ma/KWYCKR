@@ -1,10 +1,10 @@
 use std::path::Path;
 use tachyon_diagnostics::SourceSpan;
 
-pub(in crate::server) struct SourceLocation;
+pub(crate) struct SourceLocation;
 
 impl SourceLocation {
-    pub(in crate::server) fn describe(project_root: &Path, span: &SourceSpan) -> String {
+    pub(crate) fn describe(project_root: &Path, span: &SourceSpan) -> String {
         Self::line_number(project_root, span)
             .map_or_else(|| span.file.clone(), |line| format!("{}:{line}", span.file))
     }

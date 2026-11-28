@@ -7,10 +7,10 @@ use axum::http::{Request, Response, StatusCode};
 use tokio_util::sync::CancellationToken;
 
 #[derive(Clone)]
-pub(in crate::server) struct ErrorPage {
-    pub(in crate::server) hot_updates: HotUpdateHub,
-    pub(in crate::server) producers: ProducerTasks,
-    pub(in crate::server) stopping: CancellationToken,
+pub(crate) struct ErrorPage {
+    pub(crate) hot_updates: HotUpdateHub,
+    pub(crate) producers: ProducerTasks,
+    pub(crate) stopping: CancellationToken,
 }
 
 impl ErrorPage {
@@ -30,7 +30,7 @@ impl ErrorPage {
          border-radius: 0.5rem; background: var(--panel); white-space: pre-wrap; \
          overflow-wrap: anywhere; font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }\n";
 
-    pub(in crate::server) fn into_router(self, guard: HostGuard) -> Router {
+    pub(crate) fn into_router(self, guard: HostGuard) -> Router {
         let routes =
             Router::new().fallback(
                 axum::routing::any(
