@@ -1,4 +1,4 @@
-use super::{Input, Prepared};
+use super::Input;
 use crate::Failure;
 use std::path::Path;
 

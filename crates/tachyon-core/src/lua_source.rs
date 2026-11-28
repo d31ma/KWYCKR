@@ -18,12 +18,9 @@ mod runtime_tests;
 mod tests;
 
 pub(crate) use lua_behavior_edits::LuaBehaviorEdits;
-use dyckr::lua_body_sanitizer::LuaBodySanitizer;
 use lua_events::LuaEvents;
 pub(crate) use lua_fields::LuaFields;
 use lua_input::LuaInput;
-pub(crate) use dyckr::lua_lexer::LuaLexer;
-use dyckr::lua_line::LuaLine;
 use lua_lowering::LuaLowering;
 pub(crate) use dyckr::lua_models::LuaModels;
 #[cfg(test)]
@@ -36,11 +33,7 @@ pub(crate) use lua_test_unit::LuaTestUnit;
 use dyckr::lua_types::LuaTypes;
 pub(crate) use lua_view::LuaView;
 pub(crate) use lua_yon::LuaYon;
-use dyckr::shadow_lines::ShadowLines;
-use dyckr::lua_shadow_writer::ShadowWriter;
-use dyckr::lua_writer_mode::WriterMode;
 
-use std::path::Path;
 
 pub(crate) struct LuaSource;
 

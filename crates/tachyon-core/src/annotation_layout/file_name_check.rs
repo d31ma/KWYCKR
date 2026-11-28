@@ -1,6 +1,5 @@
 use super::ClassFileName;
 use crate::Failure;
-use dyckr::annotation_rule::AnnotationRules;
 use dyckr::failure::{diagnostic, source_span};
 use dyckr::model_blocks::ModelBlocks;
 use std::ffi::OsStr;

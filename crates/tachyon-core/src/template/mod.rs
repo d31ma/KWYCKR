@@ -78,7 +78,6 @@ pub(crate) use model::{
     TemplateProgram, TextPart, is_trivia,
 };
 pub(crate) use service::{ServiceDefinition, ServiceRegistry};
-pub(crate) use dyckr::instance_name::instance_name;
 pub(crate) use service_reach::ServiceReach;
 pub(crate) use shipped_script::ShippedScript;
 pub(crate) use view_member_check::ViewMemberCheck;

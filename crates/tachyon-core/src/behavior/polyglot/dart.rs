@@ -1,6 +1,4 @@
-use crate::behavior::HttpClientSourceExt;
 use dyckr::call_style::CallStyle;
-use dyckr::mapper;
 use super::super::testing::{Unit, joined, polyglot_unit};
 use super::string_literal::StringLiteral;
 use super::{Edit, Method, Module, Parameter, Type};

@@ -3,7 +3,6 @@ use super::contract_role::ContractRole;
 use super::fsharp_declaration::FsharpDeclaration;
 use super::fsharp_held_members::FsharpHeldMembers;
 use dyckr::http_client_source::HttpClientSource;
-use crate::behavior::HttpClientSourceExt;
 use std::path::Path;
 
 pub(crate) struct FsharpContract<'a> {

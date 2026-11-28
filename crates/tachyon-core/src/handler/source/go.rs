@@ -1,5 +1,4 @@
 use super::GoNativeModule;
-use crate::annotation_modules::staged_files::StagedFiles;
 use super::{
     CacheDirectory, Compiler, CompilerOutput, EntryClass, Failure, PreparedCommand,
     bounded_command_output, build_once_under_lock, check_compiler_output, compiled_digest,

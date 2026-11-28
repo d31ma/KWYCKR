@@ -1,4 +1,3 @@
-use crate::behavior::HttpClientSourceExt;
 use super::{
     CppAttribute, CppClass, CppFailure, CppMember, CppMemberKind, CppParameter, CppStreamRequest,
 };

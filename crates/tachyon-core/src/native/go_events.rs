@@ -2,7 +2,7 @@ use crate::Failure;
 use dyckr::go::{GoResults, masked_code, parameter_types};
 use crate::events::{EventListener,EventStream, EventType, HeldStreams};
 use dyckr::event_module::EventModule;
-use dyckr::event_method::{EventMethod, EventParameter};
+use dyckr::event_method::EventMethod;
 use dyckr::go_source::{self, GoMethod};
 use dyckr::sorted_json::SortedJson;
 use std::collections::BTreeSet;

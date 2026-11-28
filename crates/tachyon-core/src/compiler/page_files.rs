@@ -1,4 +1,3 @@
-use super::PageHead;
 use dyckr::native_site::SiteSettings;
 
 pub(super) struct PageFiles;

@@ -5,7 +5,7 @@ use crate::behavior::JavaValueType;
 use crate::Failure;
 use crate::events::{EventListener,EventType};
 use dyckr::event_module::EventModule;
-use dyckr::event_method::{EventMethod, EventParameter};
+use dyckr::event_method::EventMethod;
 use dyckr::sorted_json::SortedJson;
 use std::path::Path;
 

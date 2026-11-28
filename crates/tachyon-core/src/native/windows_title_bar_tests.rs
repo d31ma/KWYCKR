@@ -291,4 +291,3 @@ fn the_windows_title_bar_drives_a_real_win32_window() {
     assert!(stdout.contains("win32 title bar:"), "{stdout}");
 }
 
-use dyckr::config_failure::config_failure;

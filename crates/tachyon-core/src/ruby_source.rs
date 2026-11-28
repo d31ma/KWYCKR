@@ -1,7 +1,6 @@
 use crate::Failure;
 use dyckr::ascii_name::AsciiName;
 use dyckr::go_marker_name::GoMarkerName;
-use dyckr::lexical_mask::LexicalMask;
 use dyckr::ruby_lexer::RubyLexer;
 pub(crate) use needed_field::NeededField;
 pub(crate) use ruby_needs::RubyNeeds;
@@ -194,7 +193,7 @@ mod member_tests {
 
 #[cfg(test)]
 mod yard_tests {
-    use dyckr::yard::Yard;
+    
     use dyckr::ascii_name::AsciiName;
 
     fn texts() -> Vec<String> {

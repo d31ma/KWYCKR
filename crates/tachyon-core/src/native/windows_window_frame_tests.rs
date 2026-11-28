@@ -284,4 +284,3 @@ fn the_windows_window_frame_compiles_and_links_against_the_win32_headers() {
     }
 }
 
-use dyckr::config_failure::config_failure;

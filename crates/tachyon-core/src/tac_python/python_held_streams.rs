@@ -1,4 +1,3 @@
-use dyckr::event_method::{EventMethod, EventParameter};
 use super::python_provider_source::PythonProviderSource;
 use crate::Failure;
 use crate::events::{EventStream, HeldStreams};

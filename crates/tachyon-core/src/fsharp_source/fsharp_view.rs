@@ -1,8 +1,4 @@
 pub(crate) use dyckr::fsharp_view::FsharpView;
-use crate::Failure;
-use crate::annotation_rules::AnnotationRulesExt;
-use std::path::{Path, PathBuf};
-use tachyon_diagnostics::{Diagnostic, SourceSpan};
 
 #[cfg(test)]
 mod tests {

@@ -6,7 +6,6 @@ use super::repository_base::RepositoryBase;
 use crate::Failure;
 use crate::annotation_rules::Messages;
 use dyckr::http_client_source::HttpClientSource;
-use crate::behavior::HttpClientSourceExt;
 use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
 

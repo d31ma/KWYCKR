@@ -3,8 +3,6 @@ use dyckr::failure::{diagnostic, source_span};
 use dyckr::piece::Piece;
 use std::path::{Component, Path};
 
-pub(crate) use dyckr::model_blocks::{ModelBlocks};
-use dyckr::model_blocks::model_block::ModelBlock;
 
 mod csharp;
 mod dart;

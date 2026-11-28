@@ -5,7 +5,6 @@ use super::contract_role::ContractRole;
 use super::go_contract_rewrite::GoContractRewrite;
 use super::rust_contract_rewrite::RustContractRewrite;
 use dyckr::http_client_source::HttpClientSource;
-use crate::behavior::HttpClientSourceExt;
 use std::ops::Range;
 use std::path::Path;
 

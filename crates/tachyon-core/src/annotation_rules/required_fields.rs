@@ -1,6 +1,5 @@
 use std::collections::BTreeSet;
 use std::path::Path;
-use crate::annotation_rules::AnnotationRulesExt;
 
 struct DeclaredField {
     name: String,

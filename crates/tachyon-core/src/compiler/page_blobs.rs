@@ -1,4 +1,3 @@
-use super::PageHead;
 use super::page_files::PageFiles;
 use dyckr::native_site::SiteSettings;
 

@@ -98,7 +98,6 @@ mod kotlin_stream_unit_tests;
 mod swift_construct_tests;
 
 pub use crate::method_coverage::test_units::units;
-use crate::method_coverage::test_units::is_test_unit_file;
 
 pub fn run(project: &Path, relative: &Path) -> Result<TestReport, Failure> {
     run_with(project, relative, None)

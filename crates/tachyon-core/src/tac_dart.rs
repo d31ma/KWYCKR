@@ -1,5 +1,4 @@
 use crate::behavior::HttpClientSourceExt;
-use dyckr::event_method::{EventMethod, EventParameter};
 use crate::Failure;
 use crate::events::{EventStream};
 use dyckr::event_module::EventModule;

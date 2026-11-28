@@ -1,4 +1,4 @@
-use super::{FsharpLexer, FsharpSource, SourceLine};
+use super::{FsharpLexer, SourceLine};
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;

@@ -1,4 +1,3 @@
-use dyckr::event_method::{EventMethod, EventParameter};
 use crate::Failure;
 use crate::events::{EventTimer};
 use dyckr::event_module::EventModule;

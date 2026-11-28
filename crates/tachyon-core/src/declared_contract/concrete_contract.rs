@@ -7,7 +7,6 @@ use super::crud_members::CrudMembers;
 use super::member_indent::MemberIndent;
 use crate::annotation_rules::Messages;
 use dyckr::http_client_source::HttpClientSource;
-use crate::behavior::HttpClientSourceExt;
 use std::ops::Range;
 use std::path::Path;
 

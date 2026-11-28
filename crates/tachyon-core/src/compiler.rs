@@ -159,7 +159,6 @@ pub(crate) use artifact_provenance::ArtifactProvenance;
 pub(crate) use build_stage::BuildStage;
 use build_state::BuildState;
 pub(crate) use dyckr::content_digest::ContentDigest;
-pub(crate) use dyckr::content_security_policy::ContentSecurityPolicy;
 pub(crate) use output_path::OutputPath;
 pub(crate) use page_head::PageHead;
 use service_worker::ServiceWorker;
@@ -167,9 +166,7 @@ use site_build::SiteBuild;
 pub(crate) use dyckr::speculation_rules::SpeculationRules;
 use std::io;
 use std::path::{Path, PathBuf};
-pub(crate) use dyckr::style_path::StylePath;
 use style_sources::StyleSources;
-use crate::behavior::ServiceRolesExt;
 pub(crate) use typescript_compiler::TypeScriptCompiler;
 pub(crate) use dyckr::view_transition_guard::ViewTransitionGuard;
 

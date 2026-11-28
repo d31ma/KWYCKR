@@ -6,7 +6,6 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::ops::Range;
-use crate::annotation_rules::AnnotationRulesExt;
 
 pub(crate) struct CppLowering {
     text: String,

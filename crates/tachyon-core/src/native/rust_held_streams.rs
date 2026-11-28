@@ -1,4 +1,3 @@
-use dyckr::event_method::{EventMethod, EventParameter};
 use crate::events::{EventStream, HeldStreams};
 use dyckr::event_module::EventModule;
 use dyckr::native_companion::NativeCompanion;

@@ -24,7 +24,7 @@ use dyckr::annotation_rule::{AnnotationRules, Rule};
 use crate::Failure;
 use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
-use dyckr::realm::{Realm, LANGUAGES, TAC, YON};
+use dyckr::realm::{Realm, LANGUAGES};
 use dyckr::annotation_target::{Target, Arguments};
 
 pub(crate) trait AnnotationRulesExt {

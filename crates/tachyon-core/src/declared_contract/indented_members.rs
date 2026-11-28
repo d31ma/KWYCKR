@@ -1,7 +1,6 @@
 use super::contract_member::ContractMember;
 use super::indented_syntax::IndentedSyntax;
 use dyckr::http_client_source::HttpClientSource;
-use crate::behavior::HttpClientSourceExt;
 use std::ops::Range;
 
 pub(crate) struct IndentedMembers<'a> {

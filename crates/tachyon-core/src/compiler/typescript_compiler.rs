@@ -3,9 +3,8 @@ use super::typescript_cache::TypeScriptCache;
 use crate::Failure;
 use dyckr::external_command::{ToolError, ToolOutput, run as run_tool};
 use dyckr::failure::diagnostic;
-use std::ffi::OsStr;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 #[cfg(test)]
 mod tests;

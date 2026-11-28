@@ -1,9 +1,7 @@
 use crate::behavior::HttpClientSourceExt;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use dyckr::route_types::{ModelTable, RouteTypes, TypeText};
 use dyckr::shape::Shape;
-use serde::Serialize;
 pub(crate) use dyckr::event_stream::EventStream;
 pub(crate) use dyckr::event_type::{EventType, failure};
 pub(crate) use dyckr::event_timer::EventTimer;
@@ -12,7 +10,7 @@ pub(crate) use dyckr::event_resource::EventResource;
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
-use dyckr::event_method::{EventMethod, EventParameter};
+use dyckr::event_method::EventMethod;
 use dyckr::event_module::EventModule;
 use std::path::Path;
 

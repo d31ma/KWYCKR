@@ -1,6 +1,5 @@
 use super::command_probe::CommandProbe;
 use super::{Toolchain, ToolchainState};
-use crate::compiler::TypeScriptCompiler;
 use crate::handler::{RuntimeProbeResult, RuntimeProbeState};
 use dyckr::native_companion::NativeCompanion;
 use std::fs;

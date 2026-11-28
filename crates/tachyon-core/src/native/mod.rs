@@ -365,7 +365,6 @@ mod yon_reach_tests;
 
 pub use android_architecture::AndroidArchitecture;
 pub(crate) use android_ndk::AndroidNdk;
-pub(crate) use dyckr::blob_limits::BlobLimits;
 pub(crate) use dyckr::browser_api_grants::BrowserApiGrants;
 pub use compiler::{
     NativeBuildOptions, NativeBuildResult, NativeCompiler,
@@ -394,7 +393,6 @@ pub(crate) use sibling_folder::SiblingFolder;
 pub(crate) use dyckr::native_site::{CacheRule, PageMetadata, SiteSettings};
 pub(crate) use site_association::SiteAssociation;
 pub(crate) use site_map::SiteMap;
-pub(crate) use dyckr::style_source::StyleSource;
 pub(crate) use swift_web_services::SwiftWebServices;
 pub use target_support::TargetSupport;
 pub(crate) use windows::web_dotnet;

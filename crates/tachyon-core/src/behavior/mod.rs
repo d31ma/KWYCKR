@@ -1,10 +1,10 @@
 use dyckr::behavior_input::Input;
 use dyckr::behavior_marker::Marker;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
+use dyckr::failure::diagnostic;
 use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
-use sha2::{Digest, Sha256};
+use sha2::Digest;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 use std::ops::Range;
@@ -22,27 +22,23 @@ pub(crate) use event_frontend::event_target;
 mod gateway;
 mod http_client;
 mod written_gateway;
-use dyckr::gateway_limits::GatewayLimits;
 pub(crate) use dyckr::gateway::{GatewayDeclaration, GatewayTarget, TargetSignature};
 pub(crate) use gateway::{
     declarations as gateway_declarations, target_failure as gateway_target_failure,
     target_signature as gateway_target_signature,
 };
 pub(crate) use polyglot::{
-    CsharpHelperGraph, DetachedCsharp, DetachedCsharpExt, HelperRole, JavaBuiltins, KotlinBuiltins, LuaBehaviorMethod,
-    LuaBehaviorPlan, NativeStorage, PlannedMethod, PlannedMethodExt, PlannedType, ProviderQualifiers, PythonMembers,
-    SwiftPlatform, gateway_unit_runtime,
+    CsharpHelperGraph, DetachedCsharp, DetachedCsharpExt, HelperRole, LuaBehaviorMethod,
+    LuaBehaviorPlan, NativeStorage, PlannedMethod, PlannedMethodExt, PlannedType, ProviderQualifiers, PythonMembers, gateway_unit_runtime,
 };
 pub(crate) use written_gateway::WrittenGateway;
 #[cfg(test)]
 mod extensions_tests;
 mod jsdoc_signature;
-use dyckr::mapper::{mapping, plan};
 #[cfg(test)]
 mod mapper_tests;
 mod mutations;
 mod own_context;
-pub(crate) use dyckr::native_application_lifetime::NativeApplicationLifetime;
 mod parameters;
 mod polyglot;
 pub(crate) use polyglot::ModelSchema;
@@ -2221,7 +2217,7 @@ fn exchange_policy(
     }
     Ok(policy)
 }
-use dyckr::safe_path::{decode_path, safe_path};
+use dyckr::safe_path::safe_path;
 use crate::annotation_rules::AnnotationRulesExt;
 
 

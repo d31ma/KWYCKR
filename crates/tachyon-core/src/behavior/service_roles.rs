@@ -1,7 +1,6 @@
 pub(crate) use dyckr::service_roles::ServiceRoles;
 use crate::behavior::HttpClientSourceExt;
 use dyckr::behavior_input::Input;
-use dyckr::behavior_marker::Marker;
 use crate::Failure;
 use std::path::Path;
 use crate::annotation_rules::AnnotationRulesExt;
