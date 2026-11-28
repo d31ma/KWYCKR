@@ -174,11 +174,8 @@ impl DevServer {
         project: &Project,
         options: &DevServerOptions,
     ) -> Result<Self, Failure> {
-        let application = crate::ApplicationConfig::load_project_for_server(
-            project,
-            Some(options.host.into()),
-            Some(options.port),
-        )?;
+        let application =
+            project.load_application_for_server(Some(options.host.into()), Some(options.port))?;
         Self::bind_project_with_application(project, options, application).await
     }
 

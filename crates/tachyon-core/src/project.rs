@@ -88,6 +88,14 @@ impl Project {
         self.snapshot.path()
     }
 
+    pub fn load_application_for_server(
+        &self,
+        host: Option<dyckr::safety::ServerHost>,
+        port: Option<u16>,
+    ) -> Result<crate::ApplicationConfig, crate::Failure> {
+        crate::ApplicationConfig::load_directory_for_server(&self.capability(), host, port)
+    }
+
     pub(crate) fn capability(&self) -> Arc<Dir> {
         Arc::clone(&self.capability)
     }

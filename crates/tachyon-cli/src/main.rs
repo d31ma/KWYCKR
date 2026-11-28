@@ -1061,7 +1061,7 @@ fn application_for_server(
         ));
     }
     let project = tachyon_core::PreparedProject::discover(project)?.into_project();
-    let application = ApplicationConfig::load_project_for_server(&project, host, port)?;
+    let application = project.load_application_for_server(host, port)?;
     Ok((project, application))
 }
 

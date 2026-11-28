@@ -10,7 +10,7 @@ repository.workspace = true
 publish = false
 
 [features]
-fuzzing = []
+fuzzing = ["dyckr-source/fuzzing"]
 json-preserve-order = ["serde_json/preserve_order"]
 storage-all = ["storage-mysql", "storage-postgres", "storage-redis", "storage-sqlserver"]
 storage-mysql = ["sqlx/any", "sqlx/mysql", "sqlx/tls-rustls-ring-webpki"]
