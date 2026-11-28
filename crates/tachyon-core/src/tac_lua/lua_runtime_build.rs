@@ -1,7 +1,7 @@
 use super::{LuaRuntimeSources, LuaRuntimeTools};
 use crate::Failure;
-use crate::doctor::Toolchain;
 use crate::web_runtime::EmscriptenTool;
+use dyckr_source::toolchain::Toolchain;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::Duration;

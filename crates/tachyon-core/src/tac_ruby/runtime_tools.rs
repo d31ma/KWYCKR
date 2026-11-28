@@ -1,7 +1,9 @@
 use super::runtime_sources::RubyRuntimeSources;
 use crate::Failure;
-use crate::doctor::{CommandProbe, Toolchain, ToolchainState};
 use crate::web_runtime::EmscriptenTool;
+use dyckr_source::command_probe::CommandProbe;
+use dyckr_source::toolchain::Toolchain;
+use dyckr_source::toolchain_state::ToolchainState;
 use std::fmt::Write as _;
 
 pub(crate) struct RubyRuntimeTools;
@@ -97,7 +99,7 @@ impl RubyRuntimeTools {
 #[cfg(test)]
 mod tests {
     use super::RubyRuntimeTools;
-    use crate::doctor::ToolchainState;
+    use dyckr_source::toolchain_state::ToolchainState;
 
     #[test]
     fn the_readiness_failure_lists_each_missing_tool_with_its_install_steps() {

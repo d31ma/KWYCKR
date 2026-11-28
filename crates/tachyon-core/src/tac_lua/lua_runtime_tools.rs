@@ -1,7 +1,9 @@
 use super::LuaRuntimeSources;
 use crate::Failure;
-use crate::doctor::{CommandProbe, Toolchain, ToolchainState};
 use crate::web_runtime::EmscriptenTool;
+use dyckr_source::command_probe::CommandProbe;
+use dyckr_source::toolchain::Toolchain;
+use dyckr_source::toolchain_state::ToolchainState;
 use std::path::Path;
 
 pub(crate) struct LuaRuntimeTools;

@@ -281,7 +281,7 @@ fn python_missing_opt_in_profile_is_reported_by_doctor_without_installing() {
         .unwrap_or_else(|| panic!("missing-profile row"));
     assert!(matches!(
         row.state,
-        crate::doctor::ToolchainState::Incomplete(_)
+        dyckr_source::toolchain_state::ToolchainState::Incomplete(_)
     ));
     assert!(!root.path().join(".tachyon").exists());
     assert!(

@@ -1,6 +1,6 @@
 use super::runtime_assets::RuntimeAssets;
 use super::{RuntimeDoctor, RuntimeInventory, RuntimeProfile};
-use crate::doctor::ToolchainState;
+use dyckr_source::toolchain_state::ToolchainState;
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 

@@ -1,4 +1,5 @@
-use crate::doctor::{CommandProbe, ToolchainState};
+use dyckr_source::command_probe::CommandProbe;
+use dyckr_source::toolchain_state::ToolchainState;
 
 pub(crate) struct EmscriptenTool {
     minimum: String,

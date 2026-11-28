@@ -1,6 +1,7 @@
-use crate::doctor::{CommandProbe, Toolchain};
 use crate::tac_cpp::CppCompilers;
 use crate::web_runtime::EmscriptenTool;
+use dyckr_source::command_probe::CommandProbe;
+use dyckr_source::toolchain::Toolchain;
 
 pub(crate) struct CppTools;
 

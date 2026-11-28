@@ -1,5 +1,6 @@
 use super::runtime_assets::RuntimeAssets;
-use crate::doctor::{Toolchain, ToolchainState};
+use dyckr_source::toolchain::Toolchain;
+use dyckr_source::toolchain_state::ToolchainState;
 use std::path::Path;
 
 pub(crate) struct RuntimeDoctor;

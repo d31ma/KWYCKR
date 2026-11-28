@@ -1,7 +1,7 @@
 use super::runtime_sources::RubyRuntimeSources;
 use super::runtime_tools::RubyRuntimeTools;
 use crate::Failure;
-use crate::doctor::Toolchain;
+use dyckr_source::toolchain::Toolchain;
 use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
