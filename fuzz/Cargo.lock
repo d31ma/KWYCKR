@@ -367,6 +367,43 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
 
 [[package]]
+name = "dyckr"
+version = "0.0.0-phase4"
+dependencies = [
+ "cap-std",
+ "command-group",
+ "notify",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tachyon-contracts",
+ "tachyon-diagnostics",
+ "tempfile",
+ "tokio",
+ "url",
+]
+
+[[package]]
+name = "dyckr-source"
+version = "0.0.0-phase4"
+dependencies = [
+ "brotli",
+ "cap-fs-ext",
+ "cap-std",
+ "dyckr",
+ "futures-util",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "tachyon-contracts",
+ "tachyon-diagnostics",
+ "tachyon-duplication",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+]
+
+[[package]]
 name = "either"
 version = "1.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1506,6 +1543,8 @@ dependencies = [
  "cap-fs-ext",
  "cap-std",
  "command-group",
+ "dyckr",
+ "dyckr-source",
  "flate2",
  "futures-util",
  "getrandom 0.4.3",
