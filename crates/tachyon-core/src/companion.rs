@@ -26,11 +26,7 @@ pub(crate) fn with_required_constructor(
     source_path: &str,
     needs_all: bool,
 ) -> String {
-    let wanted = declared_service(source_path, source);
-    let name = class_body_named(source, wanted.as_deref())
-        .map(|(name, _)| name)
-        .unwrap_or_default();
-    let constructed = constructed_fields(source, source_path, &name, needs_all);
+    let constructed = class_fields(source, source_path, needs_all);
     dyckr::with_required_constructor::with_required_constructor(
         language,
         source,
@@ -38,6 +34,15 @@ pub(crate) fn with_required_constructor(
         needs_all,
         &constructed,
     )
+}
+
+fn class_fields(source: &str, source_path: &str, needs_all: bool) -> Vec<(String, String)> {
+    let source = dyckr::without_bom::without_bom(source);
+    let wanted = declared_service(source_path, source);
+    let Some((name, _)) = class_body_named(source, wanted.as_deref()) else {
+        return Vec::new();
+    };
+    constructed_fields(source, source_path, &name, needs_all)
 }
 
 fn constructed_fields(
@@ -71,11 +76,7 @@ pub(crate) fn owner_table(
     extra: &str,
     needs_all: bool,
 ) -> Result<String, Failure> {
-    let wanted = declared_service(source_path, source);
-    let name = class_body_named(source, wanted.as_deref())
-        .map(|(name, _)| name)
-        .unwrap_or_default();
-    let constructed = constructed_fields(source, source_path, &name, needs_all);
+    let constructed = class_fields(source, source_path, needs_all);
     dyckr::owner_table::owner_table(
         language,
         source,
@@ -94,8 +95,22 @@ use dyckr::companion_member::{Member, members, typed_parameters};
 mod tests {
     #![allow(clippy::expect_used)]
 
-    use super::{CompanionLanguage, RustGraph, owner_name, owner_table, typed_parameters};
+    use super::{
+        CompanionLanguage, RustGraph, owner_name, owner_table, typed_parameters,
+        with_required_constructor,
+    };
     use crate::Failure;
+    use std::sync::mpsc;
+    use std::thread;
+    use std::time::Duration;
+
+    fn within_five_seconds<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {
+        let (sender, receiver) = mpsc::channel();
+        thread::spawn(move || sender.send(work()));
+        receiver
+            .recv_timeout(Duration::from_secs(5))
+            .expect("the work finished within five seconds")
+    }
 
     struct Sources;
 
@@ -844,6 +859,54 @@ mod tests {
         .expect("a table");
         assert!(generated.contains("TacBridge"), "{generated}");
         assert!(generated.contains("[\"count\"]"), "{generated}");
+    }
+
+    #[test]
+    fn a_byte_order_mark_before_the_class_keeps_its_required_constructor() {
+        let generated = within_five_seconds(|| {
+            with_required_constructor(
+                CompanionLanguage::Kotlin,
+                "\u{feff}class PanelService {\n lateinit var guide: Guide\n}\n",
+                "client/services/PanelService.kt",
+                true,
+            )
+        });
+        assert!(!generated.starts_with('\u{feff}'), "{generated}");
+        assert!(
+            generated
+                .contains("this.guide = tacRead<Guide>(tacRequiredValue(tacProps, \"guide\"))"),
+            "{generated}"
+        );
+    }
+
+    #[test]
+    fn a_byte_order_mark_file_and_a_missing_class_finish_within_five_seconds() {
+        let table = within_five_seconds(|| {
+            owner_table(
+                CompanionLanguage::CSharp,
+                "\u{feff}public class Companion\n{\n    public int Count { get; set; } = 6;\n}\n",
+                "x/tac.cs",
+                &[],
+                "",
+                false,
+            )
+        });
+        assert!(table.expect("a table").contains("[\"count\"]"));
+        let failure = within_five_seconds(|| {
+            owner_table(
+                CompanionLanguage::Swift,
+                "final class Delegate { var count: Int = 1 }\n",
+                "client/services/PanelService.swift",
+                &[],
+                "",
+                false,
+            )
+        });
+        let message = failure.expect_err("absent").to_string();
+        assert!(
+            message.contains("declares no class named 'PanelService'"),
+            "{message}"
+        );
     }
 
     #[test]
