@@ -35,6 +35,8 @@ mod file_picker_page_tests;
 #[cfg(feature = "fuzzing")]
 pub mod fuzzing;
 mod handler;
+#[cfg_attr(not(test), expect(dead_code))]
+mod internal_headers;
 #[cfg(test)]
 mod layer_tests;
 mod migrate;

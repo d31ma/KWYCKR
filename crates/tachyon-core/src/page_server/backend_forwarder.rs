@@ -1,4 +1,5 @@
 use crate::backend_secret::BackendSecret;
+use crate::internal_headers::InternalHeaders;
 use axum::body::Body;
 use axum::http::header::{CONTENT_TYPE, UPGRADE};
 use axum::http::{HeaderValue, Request, Response, StatusCode};
@@ -32,9 +33,9 @@ impl BackendForwarder {
     }
 
     fn signed(&self, mut request: Request<Body>) -> Request<Body> {
-        request
-            .headers_mut()
-            .insert(BackendSecret::HEADER, self.secret.header_value());
+        let headers = request.headers_mut();
+        InternalHeaders::remove_from(headers);
+        headers.insert(BackendSecret::HEADER, self.secret.header_value());
         request
     }
 
