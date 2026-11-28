@@ -10,13 +10,15 @@ use dyckr_source::delegate_forwards;
 use dyckr_source::events;
 use dyckr_source::fsharp_source;
 use dyckr_source::groovy_home;
+use dyckr_source::handler_declaration;
 use dyckr_source::lua_source;
 pub use dyckr_source::method_coverage;
 use dyckr_source::model_layout;
 use dyckr_source::model_sources;
+use dyckr_source::project;
+mod project_discovery;
 use dyckr_source::route_types;
 use dyckr_source::ruby_source;
-use dyckr_source::schedule;
 use dyckr_source::tac_cpp;
 use dyckr_source::yon;
 use dyckr_source::yon_cpp;
@@ -31,12 +33,10 @@ mod file_picker_page_tests;
 #[cfg(feature = "fuzzing")]
 pub mod fuzzing;
 mod handler;
-mod handler_declaration;
 #[cfg(test)]
 mod layer_tests;
 mod migrate;
 mod native;
-mod project;
 #[cfg(test)]
 mod renamed_tests;
 #[cfg(test)]
@@ -80,9 +80,9 @@ pub use native::{
     NativeUiGeneration, ReleasePackaging, TargetSupport, WindowsArchitecture,
 };
 pub use project::{
-    CompanionKind, HandlerNode, NativeCompanion, Project, ProjectDiscovery, RouteGraph, RouteNode,
-    ViewKind,
+    CompanionKind, HandlerNode, NativeCompanion, Project, RouteGraph, RouteNode, ViewKind,
 };
+pub use project_discovery::{PageChecks, ProjectDiscovery};
 pub use scaffold::{
     AdditionResult, AppFeature, AppTarget, Choice, ChoiceAnswers, ChoiceList, ChoicePrompt,
     ProjectAddition, ProjectChoices, RealmChoice, Scaffold, ScaffoldResult, TacLanguage,

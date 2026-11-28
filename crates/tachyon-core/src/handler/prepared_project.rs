@@ -1,5 +1,5 @@
 use super::{DeclaredHandler, HandlerSource};
-use crate::project::{HandlerCheck, ScheduledWorker};
+use crate::project::{DiscoveryChecks, ScheduledWorker};
 use crate::{Failure, Project, ProjectDiscovery};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -95,8 +95,8 @@ struct Preparer {
     sources: RefCell<BTreeMap<String, HandlerSource>>,
 }
 
-impl HandlerCheck for Preparer {
-    fn check(
+impl DiscoveryChecks for Preparer {
+    fn check_handler(
         &self,
         handler: &Arc<DeclaredHandler>,
         project: &cap_std::fs::Dir,
@@ -106,5 +106,13 @@ impl HandlerCheck for Preparer {
             .borrow_mut()
             .insert(String::from(handler.relative_path()), source);
         Ok(())
+    }
+
+    fn check_views<'a>(
+        &self,
+        project: &cap_std::fs::Dir,
+        views: &mut dyn Iterator<Item = (&'a Path, &'a [u8])>,
+    ) -> Vec<Diagnostic> {
+        crate::PageChecks.check_views(project, views)
     }
 }

@@ -10,6 +10,7 @@ mod duplication_tests;
 mod fixture_declaration_tests;
 mod lua_runtime_tests;
 mod model_sources_tests;
+mod project_handler_tests;
 mod receiver_runtime_tests;
 mod receiver_tests;
 mod rust_behavior_tests;

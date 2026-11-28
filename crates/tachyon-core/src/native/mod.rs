@@ -301,7 +301,6 @@ mod rust_service_scopes;
 mod rust_standard_library;
 mod rust_web_module;
 mod service_companions;
-mod sibling_folder;
 mod site_association;
 mod site_map;
 #[cfg(test)]
@@ -373,6 +372,7 @@ pub(crate) use dyckr::browser_api_grants::BrowserApiGrants;
 pub(crate) use dyckr::native_config::WebAppManifest;
 pub(crate) use dyckr::native_site::{CacheRule, PageMetadata, SiteSettings};
 pub(crate) use dyckr::yon_member::YonMember;
+pub(crate) use dyckr_source::sibling_folder::SiblingFolder;
 pub(crate) use go::{
     in_package as go_in_package, module_file as go_module_file,
     publisher_alias as go_publisher_alias, runtime_files as go_runtime_files, web_go,
@@ -389,7 +389,6 @@ pub use release_packaging::ReleasePackaging;
 #[cfg(test)]
 pub(crate) use rust::companion_prelude;
 pub(crate) use rust::{RustCompanion, tac_value_source, web_assembly};
-pub(crate) use sibling_folder::SiblingFolder;
 pub(crate) use site_association::SiteAssociation;
 pub(crate) use site_map::SiteMap;
 pub(crate) use swift_web_services::SwiftWebServices;

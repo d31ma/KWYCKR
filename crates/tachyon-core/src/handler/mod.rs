@@ -3,7 +3,6 @@ mod cache;
 mod egress;
 pub(crate) mod frame;
 mod gateway;
-mod interpreters;
 mod isolation;
 mod process;
 mod readiness;
@@ -17,12 +16,11 @@ pub(crate) fn fuzz_resource_headers(bytes: &[u8]) {
     resources::ResourceAccess::fuzz_headers(bytes);
 }
 
-pub(crate) use crate::handler_declaration::OwnedSourceRoot;
 pub use crate::handler_declaration::{DeclaredHandler, HandlerLanguage};
 pub(crate) use api_reference::ApiReference;
+pub use dyckr_source::interpreters::Workers;
 pub use egress::EgressLaunch;
 pub(crate) use egress::{EgressPump, EgressSetup, NodeProxyGate};
-pub use interpreters::Workers;
 pub use isolation::{FirecrackerIsolation, WarmSettings, YonIsolationPolicy};
 #[cfg(test)]
 pub(crate) use process::InstalledPrograms;
