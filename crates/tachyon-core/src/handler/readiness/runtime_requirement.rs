@@ -21,7 +21,6 @@ impl RuntimeRequirement {
     pub(super) const PROBE_TIME_LIMIT: Duration = Duration::from_secs(30);
     pub(super) const DOTNET_BUILD_TIME_LIMIT: Duration = Duration::from_mins(1);
     pub(super) const PROBE_OUTPUT_BYTES: usize = 64 * 1024;
-    pub(super) const OLDEST_GO_MINOR_VERSION: u32 = 27;
     pub(super) const OLDEST_RUBY_VERSION: (u32, u32) = (3, 3);
     pub(super) const OLDEST_LUA_VERSION: (u32, u32) = (5, 4);
     pub(super) const OLDEST_NODE_PROXY_VERSION: (u32, u32) = (24, 5);

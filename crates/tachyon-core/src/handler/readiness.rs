@@ -375,7 +375,7 @@ mod tests {
             ("node", true),
             ("tool.exe", true),
         ] {
-            let found = super::RuntimeProbe::windows_executable(
+            let found = dyckr_source::program_search::ProgramSearch::windows_executable(
                 directory.path(),
                 std::path::Path::new(program),
             );

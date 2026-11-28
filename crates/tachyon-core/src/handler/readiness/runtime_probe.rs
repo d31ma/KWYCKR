@@ -4,6 +4,8 @@ use super::{
 use crate::Failure;
 use crate::handler::EnvironmentPolicy;
 use dyckr::external_command::{ToolError, ToolOutput, run, run_sync};
+use dyckr_source::go_version::GoVersion;
+use dyckr_source::program_search::ProgramSearch;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
@@ -55,14 +57,7 @@ impl RuntimeProbe {
     }
 
     pub(crate) fn supports_go_version(output: &str) -> bool {
-        output
-            .split_whitespace()
-            .find_map(|word| word.strip_prefix("go1."))
-            .is_some_and(Self::supported_go_minor)
-    }
-
-    pub(super) fn windows_executable(directory: &Path, program: &Path) -> bool {
-        directory.join(Self::windows_name(program)).is_file()
+        GoVersion::supported(output)
     }
 
     async fn probe_each(
@@ -365,13 +360,6 @@ impl RuntimeProbe {
         state
     }
 
-    fn supported_go_minor(version: &str) -> bool {
-        let minor: String = version.chars().take_while(char::is_ascii_digit).collect();
-        minor
-            .parse::<u32>()
-            .is_ok_and(|minor| minor >= RuntimeRequirement::OLDEST_GO_MINOR_VERSION)
-    }
-
     fn probe_without_running(probe: ProbeKind, program: &Path) -> Option<RuntimeProbeState> {
         match probe {
             ProbeKind::File => Some(Self::probe_file(program)),
@@ -407,7 +395,7 @@ impl RuntimeProbe {
     }
 
     pub(crate) fn on_path(paths: &std::ffi::OsStr, program: &Path) -> bool {
-        std::env::split_paths(paths).any(|directory| Self::runnable_in(&directory, program))
+        ProgramSearch::on_path(paths, program)
     }
 
     fn found_state(found: bool) -> RuntimeProbeState {
@@ -415,36 +403,5 @@ impl RuntimeProbe {
             return RuntimeProbeState::Ready;
         }
         RuntimeProbeState::Missing
-    }
-
-    fn runnable_in(directory: &Path, program: &Path) -> bool {
-        if cfg!(windows) {
-            return Self::windows_executable(directory, program);
-        }
-        Self::executable_file(&directory.join(program))
-    }
-
-    fn windows_name(program: &Path) -> std::ffi::OsString {
-        let mut name = program.as_os_str().to_os_string();
-        if !name.as_encoded_bytes().contains(&b'.') {
-            name.push(".exe");
-        }
-        name
-    }
-
-    #[cfg(unix)]
-    fn executable_file(path: &Path) -> bool {
-        fs::metadata(path).is_ok_and(|metadata| Self::is_executable(&metadata))
-    }
-
-    #[cfg(unix)]
-    fn is_executable(metadata: &fs::Metadata) -> bool {
-        use std::os::unix::fs::PermissionsExt;
-        metadata.is_file() && metadata.permissions().mode() & 0o111 != 0
-    }
-
-    #[cfg(not(unix))]
-    fn executable_file(path: &Path) -> bool {
-        path.is_file()
     }
 }

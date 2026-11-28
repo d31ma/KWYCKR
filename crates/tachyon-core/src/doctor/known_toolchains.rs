@@ -308,7 +308,7 @@ impl KnownToolchains {
     }
 
     fn go_state(version: String) -> ToolchainState {
-        if crate::handler::RuntimeProbe::supports_go_version(&version) {
+        if dyckr_source::go_version::GoVersion::supported(&version) {
             return ToolchainState::Ready(version);
         }
         ToolchainState::Incomplete(version)

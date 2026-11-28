@@ -601,7 +601,7 @@ mod tests {
         assert!(entry.install.contains("Go 1.27 or newer"), "{entry:?}");
         if let ToolchainState::Ready(version) = &entry.state {
             assert!(
-                crate::handler::RuntimeProbe::supports_go_version(version),
+                dyckr_source::go_version::GoVersion::supported(version),
                 "{version}"
             );
         }

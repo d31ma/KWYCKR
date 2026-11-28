@@ -2,7 +2,7 @@ use super::CommandProbe;
 use super::ToolchainState;
 use super::keychain_identities::KeychainIdentities;
 use super::sdk_build_tools::SdkBuildTools;
-use crate::handler::RuntimeProbe;
+use dyckr_source::program_search::ProgramSearch;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, Debug)]
@@ -60,7 +60,7 @@ impl TargetProbe {
 
     fn on_path(program: &str) -> ToolchainState {
         let paths = std::env::var_os(Self::PATH).unwrap_or_default();
-        Self::found_state(RuntimeProbe::on_path(&paths, Path::new(program)))
+        Self::found_state(ProgramSearch::on_path(&paths, Path::new(program)))
     }
 
     fn found_state(found: bool) -> ToolchainState {
