@@ -351,80 +351,88 @@ pub(super) struct GatewaySnapshot<'a> {
     pub source_root: &'a Arc<OwnedSourceRoot>,
 }
 
-pub struct HandlerSource {
+pub struct DeclaredHandler {
     project_root: PathBuf,
     relative_path: String,
     absolute_path: PathBuf,
-    execution_relative_path: PathBuf,
+    relative_source: PathBuf,
     streaming_methods: BTreeSet<String>,
     routes: Arc<[dyckr::plan::Route]>,
     models: Arc<crate::route_types::ModelTable>,
     language: HandlerLanguage,
-    interpreter: Vec<String>,
-    prebuilt: bool,
     source_bytes: Arc<[u8]>,
     source_root: Arc<OwnedSourceRoot>,
-    prepared_workspace: Option<Arc<RuntimeWorkspace>>,
-    gateways: Option<Arc<super::gateway::GatewayTable>>,
     topics: Arc<crate::events::TopicUse>,
+    program: String,
+    lowered: Option<String>,
+    annotation_entry: bool,
+    server_models: Arc<ModelSources>,
 }
 
-impl Clone for HandlerSource {
-    fn clone(&self) -> Self {
-        Self {
-            project_root: self.project_root.clone(),
-            relative_path: self.relative_path.clone(),
-            absolute_path: self.absolute_path.clone(),
-            execution_relative_path: self.execution_relative_path.clone(),
-            streaming_methods: self.streaming_methods.clone(),
-            routes: Arc::clone(&self.routes),
-            models: Arc::clone(&self.models),
-            language: self.language,
-            interpreter: self.interpreter.clone(),
-            prebuilt: self.prebuilt,
-            source_bytes: Arc::clone(&self.source_bytes),
-            source_root: Arc::clone(&self.source_root),
-            prepared_workspace: self.prepared_workspace.clone(),
-            gateways: self.gateways.clone(),
-            topics: Arc::clone(&self.topics),
-        }
+impl fmt::Debug for DeclaredHandler {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("DeclaredHandler")
+            .field("project_root", &self.project_root)
+            .field("relative_path", &self.relative_path)
+            .field("absolute_path", &self.absolute_path)
+            .field("streaming_methods", &self.streaming_methods)
+            .field("routes", &self.routes)
+            .field("models", &self.models)
+            .field("language", &self.language)
+            .field("source_bytes", &"<owned>")
+            .field("source_root", &"<owned>")
+            .field("topics", &self.topics)
+            .finish_non_exhaustive()
     }
+}
+
+impl PartialEq for DeclaredHandler {
+    fn eq(&self, other: &Self) -> bool {
+        self.project_root == other.project_root
+            && self.relative_path == other.relative_path
+            && self.absolute_path == other.absolute_path
+            && self.language == other.language
+            && self.source_bytes == other.source_bytes
+    }
+}
+
+impl Eq for DeclaredHandler {}
+
+#[derive(Clone)]
+pub struct HandlerSource {
+    declared: Arc<DeclaredHandler>,
+    execution_relative_path: PathBuf,
+    language: HandlerLanguage,
+    interpreter: Vec<String>,
+    prebuilt: bool,
+    prepared_workspace: Option<Arc<RuntimeWorkspace>>,
+    gateways: Option<Arc<super::gateway::GatewayTable>>,
 }
 
 impl fmt::Debug for HandlerSource {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
             .debug_struct("HandlerSource")
-            .field("project_root", &self.project_root)
-            .field("relative_path", &self.relative_path)
-            .field("absolute_path", &self.absolute_path)
+            .field("declared", &self.declared)
             .field("execution_relative_path", &self.execution_relative_path)
-            .field("streaming_methods", &self.streaming_methods)
-            .field("routes", &self.routes)
-            .field("models", &self.models)
             .field("language", &self.language)
             .field("interpreter", &self.interpreter)
             .field("prebuilt", &self.prebuilt)
-            .field("source_bytes", &"<owned>")
-            .field("source_root", &"<owned>")
             .field(
                 "prepared_workspace",
                 &self.prepared_workspace.as_ref().map(|_| "<owned>"),
             )
             .field("gateways", &self.gateways)
-            .field("topics", &self.topics)
             .finish()
     }
 }
 
 impl PartialEq for HandlerSource {
     fn eq(&self, other: &Self) -> bool {
-        self.project_root == other.project_root
-            && self.relative_path == other.relative_path
-            && self.absolute_path == other.absolute_path
+        self.declared == other.declared
             && self.language == other.language
             && self.prebuilt == other.prebuilt
-            && self.source_bytes == other.source_bytes
     }
 }
 
@@ -521,105 +529,58 @@ impl HandlerSource {
         bytes: Vec<u8>,
         source_root: Arc<OwnedSourceRoot>,
     ) -> Result<Self, Failure> {
-        let relative_source = validate_relative_source(relative_source)?;
-        let portable = portable(relative_source);
-        let contents = validated_source_text(&bytes, &portable)?;
-        let middleware = is_middleware(relative_source);
-        if middleware {
-            crate::annotation_layout::validate(relative_source, contents)?;
-        }
-        let go = GoHandler::is_go(relative_source);
-        let annotation_entry = !middleware && crate::convention::is_yon_language(relative_source);
-        let assembled =
-            if annotation_entry && !dyckr::cpp_source::CppSource::is_cpp(relative_source) {
-                crate::annotation_modules::assemble(
-                    source_root.path(),
-                    relative_source,
-                    contents,
-                    "yon",
-                )?
-            } else {
-                None
-            };
-        let receives_models = annotation_entry || middleware || go;
-        let models = server_models(source_root.path(), relative_source, receives_models)?;
-        let metadata = models.metadata();
-        let has_modules = assembled.is_some();
-        let bytes = assembled.map_or(bytes, String::into_bytes);
-        let contents = std::str::from_utf8(&bytes)
-            .map_err(|_| invalid_source(&portable, "Handler source must be valid UTF-8."))?;
-        let model_program = if annotation_entry {
-            metadata.assembled(relative_source, contents)?
-        } else {
-            contents.to_owned()
-        };
-        let contents = model_program.as_str();
-        let (lowered, mut routes, topics) = if annotation_entry {
-            lower_annotation_entry(
-                source_root.path(),
-                relative_source,
-                contents,
-                &portable,
-                has_modules,
-            )?
-        } else {
-            CppYon::middleware(middleware, relative_source, contents, source_root.path())?
-        };
-        let route_types = route_models(source_root.path(), relative_source, contents, &mut routes)?;
-        let lowered = with_route_converters(lowered, source_root.path(), relative_source, &routes)?;
-        let gateways = if annotation_entry {
+        let declared = DeclaredHandler::declare(project_root, relative_source, bytes, source_root)?;
+        Self::prepare(&Arc::new(declared), project)
+    }
+
+    pub(crate) fn prepare(declared: &Arc<DeclaredHandler>, project: &Dir) -> Result<Self, Failure> {
+        let relative_source = declared.relative_source.as_path();
+        let portable = declared.relative_path.as_str();
+        let source_root = &declared.source_root;
+        let gateways = if declared.annotation_entry {
             let snapshot = GatewaySnapshot {
-                project_root: &project_root,
+                project_root: &declared.project_root,
                 project,
-                source_root: &source_root,
+                source_root,
             };
-            super::gateway::GatewayTable::resolve(&snapshot, relative_source, contents, &portable)?
+            super::gateway::GatewayTable::resolve(
+                &snapshot,
+                relative_source,
+                &declared.program,
+                portable,
+            )?
         } else {
             None
         };
-        let lowered = lowered
-            .map(|source| metadata.without_declarations(relative_source, &source))
-            .transpose()?;
-        let codecs = !routes.is_empty()
-            || lowered
-                .as_deref()
-                .is_some_and(|program| program.contains("__YonEvents"));
-        let lowered = with_models(lowered, contents, &models, codecs);
-        let runtime_bytes = match &lowered {
+        let runtime_bytes = match &declared.lowered {
             Some(source) => source.as_bytes(),
-            None => bytes.as_slice(),
+            None => &declared.source_bytes,
         };
-        let execution_relative_path =
-            execution_path(&source_root, relative_source, lowered.as_deref(), &portable)?;
+        let execution_relative_path = execution_path(
+            source_root,
+            relative_source,
+            declared.lowered.as_deref(),
+            portable,
+        )?;
         let (language, interpreter, prebuilt, prepared_workspace) = language(
             relative_source,
             runtime_bytes,
-            &portable,
+            portable,
             project,
-            &models,
-            &source_root,
+            &declared.server_models,
+            source_root,
         )?;
         if let Some(workspace) = prepared_workspace.as_deref() {
-            validate_runtime_workspace_paths(&interpreter, workspace, &portable)?;
+            validate_runtime_workspace_paths(&interpreter, workspace, portable)?;
         }
-        let absolute_path = project_root.join(relative_source);
-        let streaming_methods = crate::convention::streaming_methods(relative_source, contents);
         Ok(Self {
-            project_root,
-            relative_path: portable,
-            absolute_path,
+            declared: Arc::clone(declared),
             execution_relative_path,
-            streaming_methods,
-            routes: Arc::from(routes),
-            models: Arc::new(route_types),
             language,
             interpreter,
             prebuilt,
-            source_bytes: Arc::from(bytes),
-            source_root,
             prepared_workspace,
             gateways,
-            topics: Arc::new(topics),
         })
     }
 
@@ -652,22 +613,31 @@ impl HandlerSource {
         if let Some(workspace) = prepared_workspace.as_deref() {
             validate_runtime_workspace_paths(&interpreter, workspace, &portable)?;
         }
-        Ok(Self {
+        let declared = DeclaredHandler {
             project_root: snapshot.project_root.to_path_buf(),
             relative_path: portable,
             absolute_path: snapshot.project_root.join(unit),
-            execution_relative_path,
+            relative_source: unit.to_path_buf(),
             streaming_methods: BTreeSet::new(),
             routes: Arc::from(Vec::new()),
             models: Arc::default(),
             language,
-            interpreter,
-            prebuilt,
             source_bytes: Arc::from(assembled.into_bytes()),
             source_root: Arc::clone(source_root),
+            topics: Arc::default(),
+            program: String::new(),
+            lowered: None,
+            annotation_entry: false,
+            server_models: Arc::new(models),
+        };
+        Ok(Self {
+            declared: Arc::new(declared),
+            execution_relative_path,
+            language,
+            interpreter,
+            prebuilt,
             prepared_workspace,
             gateways: None,
-            topics: Arc::default(),
         })
     }
 
@@ -702,17 +672,17 @@ impl HandlerSource {
 
     #[must_use]
     pub fn project_root(&self) -> &Path {
-        &self.project_root
+        &self.declared.project_root
     }
 
     #[must_use]
     pub fn relative_path(&self) -> &str {
-        &self.relative_path
+        &self.declared.relative_path
     }
 
     #[must_use]
     pub fn absolute_path(&self) -> &Path {
-        &self.absolute_path
+        &self.declared.absolute_path
     }
 
     #[must_use]
@@ -732,7 +702,7 @@ impl HandlerSource {
             HttpMethod::Post => "POST",
             HttpMethod::Put => "PUT",
         };
-        self.streaming_methods.contains(name)
+        self.declared.streaming_methods.contains(name)
     }
 
     #[must_use]
@@ -741,16 +711,19 @@ impl HandlerSource {
     }
 
     pub(crate) fn routes(&self) -> &[dyckr::plan::Route] {
-        &self.routes
+        &self.declared.routes
     }
 
     pub(crate) fn models(&self) -> &crate::route_types::ModelTable {
-        &self.models
+        &self.declared.models
     }
 
     #[must_use]
     pub(crate) fn execution_path(&self) -> PathBuf {
-        self.source_root.path().join(&self.execution_relative_path)
+        self.declared
+            .source_root
+            .path()
+            .join(&self.execution_relative_path)
     }
 
     pub(crate) fn execution_relative_path(&self) -> &Path {
@@ -759,12 +732,12 @@ impl HandlerSource {
 
     #[must_use]
     pub(crate) fn execution_root(&self) -> &Path {
-        self.source_root.path()
+        self.declared.source_root.path()
     }
 
     #[must_use]
     pub(crate) fn execution_working_directory(&self) -> &Path {
-        self.source_root.path()
+        self.declared.source_root.path()
     }
 
     pub(crate) fn gateways(&self) -> Option<&Arc<super::gateway::GatewayTable>> {
@@ -772,11 +745,104 @@ impl HandlerSource {
     }
 
     pub(crate) fn topic_listeners(&self) -> &[(String, String)] {
-        &self.topics.listeners
+        &self.declared.topics.listeners
     }
 
     pub(crate) fn topic_names(&self) -> &[String] {
-        &self.topics.topics
+        &self.declared.topics.topics
+    }
+}
+
+impl DeclaredHandler {
+    pub(crate) fn declare(
+        project_root: PathBuf,
+        relative_source: &Path,
+        bytes: Vec<u8>,
+        source_root: Arc<OwnedSourceRoot>,
+    ) -> Result<Self, Failure> {
+        let relative_source = validate_relative_source(relative_source)?;
+        let portable = portable(relative_source);
+        let contents = validated_source_text(&bytes, &portable)?;
+        let middleware = is_middleware(relative_source);
+        if middleware {
+            crate::annotation_layout::validate(relative_source, contents)?;
+        }
+        let go = GoHandler::is_go(relative_source);
+        let annotation_entry = !middleware && crate::convention::is_yon_language(relative_source);
+        let assembled =
+            if annotation_entry && !dyckr::cpp_source::CppSource::is_cpp(relative_source) {
+                crate::annotation_modules::assemble(
+                    source_root.path(),
+                    relative_source,
+                    contents,
+                    "yon",
+                )?
+            } else {
+                None
+            };
+        let receives_models = annotation_entry || middleware || go;
+        let models = server_models(source_root.path(), relative_source, receives_models)?;
+        let metadata = models.metadata();
+        let has_modules = assembled.is_some();
+        let bytes = assembled.map_or(bytes, String::into_bytes);
+        let contents = std::str::from_utf8(&bytes)
+            .map_err(|_| invalid_source(&portable, "Handler source must be valid UTF-8."))?;
+        let program = if annotation_entry {
+            metadata.assembled(relative_source, contents)?
+        } else {
+            contents.to_owned()
+        };
+        let (lowered, mut routes, topics) = if annotation_entry {
+            lower_annotation_entry(
+                source_root.path(),
+                relative_source,
+                &program,
+                &portable,
+                has_modules,
+            )?
+        } else {
+            CppYon::middleware(middleware, relative_source, &program, source_root.path())?
+        };
+        let route_types = route_models(source_root.path(), relative_source, &program, &mut routes)?;
+        let lowered = with_route_converters(lowered, source_root.path(), relative_source, &routes)?;
+        let lowered = lowered
+            .map(|source| metadata.without_declarations(relative_source, &source))
+            .transpose()?;
+        let codecs = !routes.is_empty()
+            || lowered
+                .as_deref()
+                .is_some_and(|lowered| lowered.contains("__YonEvents"));
+        let lowered = with_models(lowered, &program, &models, codecs);
+        let streaming_methods = crate::convention::streaming_methods(relative_source, &program);
+        Ok(Self {
+            absolute_path: project_root.join(relative_source),
+            project_root,
+            relative_path: portable,
+            relative_source: relative_source.to_path_buf(),
+            streaming_methods,
+            routes: Arc::from(routes),
+            models: Arc::new(route_types),
+            language: declared_language(relative_source),
+            source_bytes: Arc::from(bytes),
+            source_root,
+            topics: Arc::new(topics),
+            program,
+            lowered,
+            annotation_entry,
+            server_models: Arc::new(models),
+        })
+    }
+}
+
+fn declared_language(source: &Path) -> HandlerLanguage {
+    let name = source.file_name().and_then(|name| name.to_str());
+    match name {
+        Some("yon.js" | "middleware.js") => HandlerLanguage::JavaScript,
+        Some("yon.py" | "middleware.py") => HandlerLanguage::Python,
+        _ => name
+            .and_then(source_extension)
+            .and_then(interpreted_extension)
+            .unwrap_or(HandlerLanguage::Direct),
     }
 }
 
