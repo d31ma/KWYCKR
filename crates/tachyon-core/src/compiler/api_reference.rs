@@ -1,13 +1,17 @@
-use crate::server::RouteGuard;
 use crate::{Failure, RouteGraph};
 use dyckr::route_access::RouteAccess;
 use dyckr::sorted_json::SortedJson;
+use dyckr_source::route_schema::RouteSchema;
 use serde_json::{Map, Value};
 use std::path::PathBuf;
 
 pub(crate) struct ApiReference;
 
 impl ApiReference {
+    fn shown_without_sign_in(access: &RouteAccess) -> bool {
+        *access == RouteAccess::Public
+    }
+
     const MODEL_REFERENCE: &'static str = "#/models/";
     const ASSETS: [(&'static str, &'static str); 3] = [
         ("index.html", include_str!("../assets/api-docs/index.html")),
@@ -17,7 +21,7 @@ impl ApiReference {
 
     pub(crate) fn published_files(graph: &RouteGraph) -> Result<Vec<(PathBuf, Vec<u8>)>, Failure> {
         let mut models = Map::new();
-        let routes = Self::controller_routes(graph, RouteGuard::allows_anonymous, &mut models);
+        let routes = Self::controller_routes(graph, Self::shown_without_sign_in, &mut models);
         if routes.is_empty() {
             return Ok(Vec::new());
         }
@@ -72,12 +76,12 @@ impl ApiReference {
                         typed.push((mapping, source.models()));
                     }
                 }
-                super::RouteSchema::add_models(models, source.models());
+                RouteSchema::add_models(models, source.models());
             }
             if typed.is_empty() {
                 continue;
             }
-            routes.push(super::RouteSchema::api_route(
+            routes.push(RouteSchema::api_route(
                 route.route(),
                 &route.parameters(),
                 &typed,

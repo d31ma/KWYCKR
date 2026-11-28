@@ -345,7 +345,7 @@ impl<'a> SiteBuild<'a> {
             Self::pretty_json(manifest, "Route Manifest v1")?,
         );
         let api_reference =
-            crate::handler::ApiReference::published_files(self.project.route_graph())?;
+            crate::compiler::ApiReference::published_files(self.project.route_graph())?;
         self.files.extend(api_reference);
         self.add_file(
             ".tachyon/register-sw.js",
@@ -442,7 +442,7 @@ impl<'a> SiteBuild<'a> {
         self.service_notes.extend(app_notes);
         super::ApiBaselineCheck::verify(
             self.snapshot_root,
-            &crate::handler::ApiReference::contract(self.project.route_graph()),
+            &crate::compiler::ApiReference::contract(self.project.route_graph()),
         )?;
         let output_directory = std::mem::take(&mut self.output_directory);
         let stage = BuildStage::create(&output_directory)?;

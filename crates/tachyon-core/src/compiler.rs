@@ -1,4 +1,6 @@
 mod api_baseline;
+mod api_reference;
+pub(crate) use api_reference::ApiReference;
 mod artifact_provenance;
 mod build_options;
 mod build_result;

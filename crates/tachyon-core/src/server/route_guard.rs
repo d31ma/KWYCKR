@@ -37,11 +37,13 @@ impl RouteGuard {
         RouteAdmission::new(refusal, answer.into_identity())
     }
 
+    #[cfg(test)]
     pub(crate) fn allows_anonymous(access: &RouteAccess) -> bool {
         let answer = Self::anonymous_answer(access);
         AccessVerdict::of(access, &answer) == AccessVerdict::Allowed
     }
 
+    #[cfg(test)]
     fn anonymous_answer(access: &RouteAccess) -> IdentityAnswer {
         if access.needs_identity() {
             return IdentityAnswer::Nobody;
@@ -132,6 +134,29 @@ impl RouteGuard {
     ) {
         if let Err(failure) = result {
             InvocationLog::log_handler_failure(Self::LOG_KIND, request, source, failure);
+        }
+    }
+}
+
+#[cfg(test)]
+mod anonymous_rule_tests {
+    use super::RouteGuard;
+    use dyckr::route_access::RouteAccess;
+
+    #[test]
+    fn only_a_public_route_lets_a_caller_in_without_signing_in() {
+        for access in [
+            RouteAccess::Missing,
+            RouteAccess::Public,
+            RouteAccess::SignedIn,
+            RouteAccess::Allow(vec![String::from("Admin")]),
+            RouteAccess::Allow(Vec::new()),
+        ] {
+            assert_eq!(
+                RouteGuard::allows_anonymous(&access),
+                access == RouteAccess::Public,
+                "{access:?}"
+            );
         }
     }
 }

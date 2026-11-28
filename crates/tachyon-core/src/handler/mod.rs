@@ -1,4 +1,3 @@
-mod api_reference;
 mod cache;
 mod egress;
 pub(crate) mod frame;
@@ -7,7 +6,6 @@ mod isolation;
 mod process;
 mod readiness;
 mod resources;
-mod route_schema;
 mod source;
 mod topic_bus;
 
@@ -17,8 +15,8 @@ pub(crate) fn fuzz_resource_headers(bytes: &[u8]) {
 }
 
 pub use crate::handler_declaration::{DeclaredHandler, HandlerLanguage};
-pub(crate) use api_reference::ApiReference;
 pub use dyckr_source::interpreters::Workers;
+pub(crate) use dyckr_source::route_schema::RouteSchema;
 pub use egress::EgressLaunch;
 pub(crate) use egress::{EgressPump, EgressSetup, NodeProxyGate};
 pub use isolation::{FirecrackerIsolation, WarmSettings, YonIsolationPolicy};
@@ -32,7 +30,6 @@ pub(crate) use process::{SocketChannels, SocketInput, SocketOutput};
 pub(crate) use readiness::{
     RuntimeProbe, RuntimeProbeResult, RuntimeProbeState, RuntimeRequirements, YonLanguage,
 };
-pub(crate) use route_schema::RouteSchema;
 pub use source::HandlerSource;
 mod prepared_project;
 pub use prepared_project::PreparedProject;

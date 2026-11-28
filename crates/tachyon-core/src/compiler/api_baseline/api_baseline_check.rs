@@ -19,7 +19,7 @@ impl ApiBaselineCheck {
     pub fn freeze(project_root: impl AsRef<Path>) -> Result<PathBuf, Failure> {
         let root = project_root.as_ref();
         let project = ProjectDiscovery::discover(root)?;
-        let mut api = crate::handler::ApiReference::contract(project.route_graph());
+        let mut api = crate::compiler::ApiReference::contract(project.route_graph());
         api[Self::VERSION_KEY] = Value::String(ApplicationVersion::current(root));
         let path = root.join(Self::BASELINE);
         let text = format!("{}\n", SortedJson::pretty(&api));
