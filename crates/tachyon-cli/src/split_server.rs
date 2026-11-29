@@ -59,8 +59,18 @@ impl SplitServer {
     where
         F: std::future::Future<Output = ()> + Send + 'static,
     {
-        let served = self.frontend.run_until(shutdown).await;
-        self.backend.stop().await;
+        let (stopping, stop_now) = tokio::sync::oneshot::channel::<()>();
+        let backend = self.backend;
+        let backend_stop = tokio::spawn(async move {
+            let _asked = stop_now.await;
+            backend.stop().await;
+        });
+        let signal = async move {
+            shutdown.await;
+            let _told = stopping.send(());
+        };
+        let served = self.frontend.run_until(signal).await;
+        let _stopped = backend_stop.await;
         served
     }
 

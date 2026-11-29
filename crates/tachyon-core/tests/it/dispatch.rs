@@ -1,5 +1,6 @@
 #![allow(clippy::expect_used)]
 
+use crate::support::split_dev::SplitDev;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
@@ -407,7 +408,7 @@ async fn shutdown_closes_active_handler_hot_and_topic_streams_and_reaps_the_hand
         &project.path().join("data/topics/chat.jsonl"),
         "{\"message\":\"owned\"}\n",
     );
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,

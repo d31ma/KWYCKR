@@ -14,6 +14,72 @@ impl SplitProject {
 
     const SLOW: &'static str = "@RequestRoute(\"/slow\")\n@Public\nclass SlowController {\n  static _WAIT_MS = 8000\n\n  @GetRoute\n  getSlow() {\n    return this.#waited()\n  }\n\n  #waited() {\n    const end = Date.now() + SlowController._WAIT_MS\n    while (Date.now() < end) {\n      Math.sqrt(end)\n    }\n    return ['late']\n  }\n}\n";
 
+    const SHORT_SLOW: &'static str = "@RequestRoute(\"/slow\")\n@Public\nclass SlowController {\n  static _WAIT_MS = 3000\n\n  @GetRoute\n  getSlow() {\n    return this.#waited()\n  }\n\n  #waited() {\n    const end = Date.now() + SlowController._WAIT_MS\n    while (Date.now() < end) {\n      Math.sqrt(end)\n    }\n    return ['late']\n  }\n}\n";
+    const FOREVER: &'static str = "import time\n\n\n@request_route(\"/forever\")\n@public\nclass ForeverController:\n    @stream_route\n    def stream(self, request):\n        yield from self._ticks()\n\n    def _ticks(self):\n        while True:\n            yield {\"tick\": 1}\n            time.sleep(1)\n";
+
+    fn create_with(controller: &str, extra: (&str, &str)) -> tempfile::TempDir {
+        let root = Self::create(controller);
+        let (relative, text) = extra;
+        std::fs::write(root.path().join(relative), text).expect("extra controller");
+        root
+    }
+
+    fn python_runs() -> bool {
+        Command::new("python3")
+            .arg("--version")
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .is_ok_and(|status| status.success())
+    }
+
+    fn start_bundled(root: &std::path::Path) -> Child {
+        let bundled = Command::new(env!("CARGO_BIN_EXE_ty"))
+            .arg("bundle")
+            .arg(root)
+            .output()
+            .expect("ty bundle");
+        assert!(
+            bundled.status.success(),
+            "{}",
+            String::from_utf8_lossy(&bundled.stderr)
+        );
+        Command::new(env!("CARGO_BIN_EXE_ty"))
+            .arg("start")
+            .arg(root)
+            .args(["--port", "0"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .expect("spawn ty start")
+    }
+
+    fn open_stream(port: u16) -> TcpStream {
+        let mut stream = TcpStream::connect(("127.0.0.1", port)).expect("connect");
+        let _timeout = stream.set_read_timeout(Some(Duration::from_secs(30)));
+        let request =
+            "GET /forever HTTP/1.1\r\nHost: localhost\r\nAccept: text/event-stream\r\n\r\n";
+        stream.write_all(request.as_bytes()).expect("request");
+        let mut seen = String::new();
+        let mut buffer = [0_u8; 1024];
+        while !seen.contains("tick") {
+            let read = stream.read(&mut buffer).expect("stream");
+            assert!(read > 0, "the stream closed before its first tick: {seen}");
+            seen.push_str(&String::from_utf8_lossy(&buffer[..read]));
+        }
+        stream
+    }
+
+    fn answer_during_shutdown(server: &mut Child, port: u16) -> (String, std::process::ExitStatus) {
+        let slow = std::thread::spawn(move || Self::get(port, "/slow", "application/json"));
+        std::thread::sleep(Duration::from_secs(1));
+        Self::signal(server.id(), "-TERM");
+        let answer = slow.join().expect("slow request");
+        let status = server.wait().expect("server exits");
+        (answer, status)
+    }
+
     fn create_with_slow(controller: &str) -> tempfile::TempDir {
         let root = Self::create(controller);
         std::fs::write(
@@ -346,4 +412,70 @@ fn restarts_that_keep_failing_keep_pages_working_and_answer_502() {
     assert_eq!(problems, 1, "{lines:?}");
     assert!(status.success(), "{status}");
     assert!(SplitProject::ty_children(server.id()).is_empty());
+}
+
+#[cfg(unix)]
+#[test]
+fn sigterm_with_an_open_handler_stream_stops_at_once() {
+    if !SplitProject::python_runs() {
+        return;
+    }
+    let root = SplitProject::create_with(
+        SplitProject::GOOD,
+        (
+            "server/controllers/ForeverController.py",
+            SplitProject::FOREVER,
+        ),
+    );
+    let (mut server, _errors) = SplitProject::serve_watched(root.path());
+    let port = SplitProject::port_of(&mut server);
+    let backends = SplitProject::ty_children(server.id());
+    let _stream = SplitProject::open_stream(port);
+    let signalled = Instant::now();
+    SplitProject::signal(server.id(), "-TERM");
+    let status = server.wait().expect("ty serve exits");
+    let took = signalled.elapsed();
+    assert_eq!(backends.len(), 1, "{backends:?}");
+    assert!(status.success(), "{status}");
+    assert!(took < Duration::from_secs(3), "{took:?}");
+    assert!(
+        SplitProject::gone_within(backends[0], Duration::from_secs(10)),
+        "the backend outlived the server"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn a_slow_request_in_flight_at_shutdown_gets_its_full_answer_from_the_split() {
+    let root = SplitProject::create_with(
+        SplitProject::GOOD,
+        (
+            "server/controllers/SlowController.js",
+            SplitProject::SHORT_SLOW,
+        ),
+    );
+    let (mut server, _errors) = SplitProject::serve_watched(root.path());
+    let port = SplitProject::port_of(&mut server);
+    let (answer, status) = SplitProject::answer_during_shutdown(&mut server, port);
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+    assert!(answer.ends_with("[\"late\"]"), "{answer}");
+    assert!(status.success(), "{status}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_slow_request_in_flight_at_shutdown_gets_its_full_answer_from_ty_start() {
+    let root = SplitProject::create_with(
+        SplitProject::GOOD,
+        (
+            "server/controllers/SlowController.js",
+            SplitProject::SHORT_SLOW,
+        ),
+    );
+    let mut server = SplitProject::start_bundled(root.path());
+    let port = SplitProject::port_of(&mut server);
+    let (answer, status) = SplitProject::answer_during_shutdown(&mut server, port);
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+    assert!(answer.ends_with("[\"late\"]"), "{answer}");
+    assert!(status.success(), "{status}");
 }
