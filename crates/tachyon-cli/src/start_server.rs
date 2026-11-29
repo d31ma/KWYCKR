@@ -76,6 +76,21 @@ mod tests {
     struct RestartProject;
 
     impl RestartProject {
+        const HELPER: &'static str =
+            "start_server::tests::the_in_process_backend_restarts_in_this_process";
+        const ENFORCEMENT: &'static str = "YON_EGRESS_ENFORCEMENT";
+        const PROXY: &'static str = "proxy";
+
+        fn helper_command() -> std::process::Command {
+            let mut command =
+                std::process::Command::new(std::env::current_exe().expect("test binary"));
+            command.args([Self::HELPER, "--exact", "--ignored", "--nocapture"]);
+            if cfg!(windows) {
+                command.env(Self::ENFORCEMENT, Self::PROXY);
+            }
+            command
+        }
+
         const CONTROLLER: &'static str = "@RequestRoute(\"/items\")\n@Public\nclass ItemsController {\n  @GetRoute\n  getItems() { return [1, 2] }\n}\n";
 
         fn create() -> tempfile::TempDir {
@@ -132,8 +147,20 @@ mod tests {
         }
     }
 
+    #[test]
+    fn a_stopped_in_process_backend_is_started_again_and_the_next_request_works() {
+        let output = RestartProject::helper_command()
+            .output()
+            .expect("run the helper test");
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(output.status.success(), "{stdout}{stderr}");
+        assert!(stdout.contains("1 passed"), "{stdout}");
+    }
+
     #[tokio::test(flavor = "multi_thread")]
-    async fn a_stopped_in_process_backend_is_started_again_and_the_next_request_works() {
+    #[ignore = "run by a_stopped_in_process_backend_is_started_again_and_the_next_request_works"]
+    async fn the_in_process_backend_restarts_in_this_process() {
         let root = RestartProject::create();
         let project = PreparedProject::discover(root.path(), &PageChecks)
             .expect("project")

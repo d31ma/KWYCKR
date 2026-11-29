@@ -846,6 +846,23 @@ async fn a_shared_path_keeps_both_vary_headers_on_a_page_and_one_on_an_api_answe
     );
 }
 
+struct PortInUse;
+
+impl PortInUse {
+    const RECORDED: &'static str = "Address already in use (os error 48)";
+    #[cfg(target_os = "macos")]
+    const CODE: i32 = 48;
+    #[cfg(target_os = "linux")]
+    const CODE: i32 = 98;
+    #[cfg(windows)]
+    const CODE: i32 = 10048;
+
+    fn expected(recorded: &str) -> String {
+        let here = std::io::Error::from_raw_os_error(Self::CODE).to_string();
+        recorded.replace(Self::RECORDED, &here)
+    }
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn the_frontend_refuses_a_port_in_use_with_the_same_message_as_today() {
     let root = ParityProject::create();
@@ -885,7 +902,7 @@ async fn the_frontend_refuses_a_port_in_use_with_the_same_message_as_today() {
         split.contains("Cannot bind the development server"),
         "{split}"
     );
-    assert_eq!(split, today);
+    assert_eq!(split, PortInUse::expected(&today));
 }
 
 #[tokio::test(flavor = "multi_thread")]
