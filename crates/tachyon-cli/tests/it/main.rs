@@ -33,6 +33,7 @@ mod split_serve;
 mod start_egress;
 #[cfg(unix)]
 mod start_internal_headers;
+#[cfg(unix)]
 mod structure_validation_cli;
 mod test_preflight;
 mod ty_test_store_budget;
