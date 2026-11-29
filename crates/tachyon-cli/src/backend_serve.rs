@@ -1,6 +1,7 @@
-use std::io::{BufRead, Read, Write};
+use std::io::{BufRead, Write};
 use std::net::IpAddr;
 use std::path::Path;
+use std::time::Duration;
 use tachyon_core::{BackendReady, DevServer, DevServerOptions, Failure};
 
 pub struct BackendServe;
@@ -18,12 +19,13 @@ impl BackendServe {
         let secret = Self::secret_from_input()?;
         let bound = Self::bind(project, (host, port), allow_non_loopback, secret).await;
         let server = Self::announced(bound);
-        let input_closed = Self::input_closed();
+        let stop_request = Self::stop_request();
         server
-            .run_until(async move {
+            .run_until_with_grace(async move {
                 tokio::select! {
-                    _interrupted = tokio::signal::ctrl_c() => {}
-                    _closed = input_closed => {}
+                    _interrupted = tokio::signal::ctrl_c() => None,
+                    () = Self::terminated() => None,
+                    asked = stop_request => asked.ok().flatten(),
                 }
             })
             .await
@@ -95,13 +97,36 @@ impl BackendServe {
         let _flushed = stdout.flush();
     }
 
-    fn input_closed() -> tokio::sync::oneshot::Receiver<()> {
+    fn stop_request() -> tokio::sync::oneshot::Receiver<Option<Duration>> {
         let (closed, receiver) = tokio::sync::oneshot::channel();
         std::thread::spawn(move || {
-            let mut rest = Vec::new();
-            let _read = std::io::stdin().lock().read_to_end(&mut rest);
-            let _sent = closed.send(());
+            let grace = Self::stop_grace_until_closed();
+            let _sent = closed.send(grace);
         });
         receiver
+    }
+
+    fn stop_grace_until_closed() -> Option<Duration> {
+        let stdin = std::io::stdin();
+        let mut grace = None;
+        for line in stdin.lock().lines().map_while(Result::ok) {
+            grace = BackendReady::stop_grace(&line).or(grace);
+        }
+        grace
+    }
+
+    #[cfg(unix)]
+    async fn terminated() {
+        use tokio::signal::unix::{SignalKind, signal};
+        let Ok(mut terminate) = signal(SignalKind::terminate()) else {
+            std::future::pending::<()>().await;
+            return;
+        };
+        let _received = terminate.recv().await;
+    }
+
+    #[cfg(not(unix))]
+    async fn terminated() {
+        std::future::pending::<()>().await;
     }
 }

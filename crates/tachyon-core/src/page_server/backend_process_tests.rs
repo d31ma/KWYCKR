@@ -100,3 +100,24 @@ fn a_backend_that_cannot_start_is_reported() {
         "{failure}"
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn a_stop_line_that_cannot_be_written_is_reported_and_does_not_panic() {
+    let process = BackendProcess::start_with_output(
+        fake_backend("read secret; echo 'tachyon-backend-ready 4321'; exec 0<&-; sleep 1"),
+        Box::new(SharedOutput::default()),
+    )
+    .expect("ready");
+    std::thread::sleep(Duration::from_millis(300));
+    let stopped = process.stop_within(Duration::from_millis(100));
+    let problem = stopped.problem.clone().unwrap_or_default();
+    assert!(
+        problem.contains("cannot give the backend server its stop time"),
+        "{stopped:?}"
+    );
+    assert!(
+        stopped.status.is_some_and(|status| status.success()),
+        "{stopped:?}"
+    );
+}

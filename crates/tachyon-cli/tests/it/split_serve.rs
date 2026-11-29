@@ -46,6 +46,57 @@ impl SplitProject {
         answers
     }
 
+    const OVER_GRACE_SLOW: &'static str = "@RequestRoute(\"/slow\")\n@Public\nclass SlowController {\n  static _WAIT_MS = 5000\n\n  @GetRoute\n  getSlow() {\n    return this.#waited()\n  }\n\n  #waited() {\n    const end = Date.now() + SlowController._WAIT_MS\n    while (Date.now() < end) {\n      Math.sqrt(end)\n    }\n    return ['late']\n  }\n}\n";
+    const GRACE_SECONDS: &'static str = "2";
+
+    fn with_grace(mut command: Command) -> Child {
+        command
+            .env("TAC_SHUTDOWN_GRACE_SECONDS", Self::GRACE_SECONDS)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .expect("spawn ty")
+    }
+
+    fn serve_with_grace(root: &std::path::Path) -> Child {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_ty"));
+        command
+            .args(["serve", "--no-watch", "--port", "0"])
+            .arg(root);
+        Self::with_grace(command)
+    }
+
+    fn start_with_grace(root: &std::path::Path) -> Child {
+        let bundled = Command::new(env!("CARGO_BIN_EXE_ty"))
+            .arg("bundle")
+            .arg(root)
+            .output()
+            .expect("ty bundle");
+        assert!(
+            bundled.status.success(),
+            "{}",
+            String::from_utf8_lossy(&bundled.stderr)
+        );
+        let mut command = Command::new(env!("CARGO_BIN_EXE_ty"));
+        command.arg("start").arg(root).args(["--port", "0"]);
+        Self::with_grace(command)
+    }
+
+    fn over_grace_shutdown(
+        server: &mut Child,
+        port: u16,
+    ) -> (String, Duration, std::process::ExitStatus) {
+        let slow = std::thread::spawn(move || Self::get(port, "/slow", "application/json"));
+        std::thread::sleep(Duration::from_secs(1));
+        let signalled = Instant::now();
+        Self::signal(server.id(), "-TERM");
+        let status = server.wait().expect("server exits");
+        let took = signalled.elapsed();
+        let answer = slow.join().expect("slow request");
+        (answer, took, status)
+    }
+
     fn create_with(controller: &str, extra: (&str, &str)) -> tempfile::TempDir {
         let root = Self::create(controller);
         let (relative, text) = extra;
@@ -609,4 +660,40 @@ fn sigterm_with_an_open_handler_stream_stops_at_once_in_ty_start() {
     let took = signalled.elapsed();
     assert!(status.success(), "{status}");
     assert!(took < Duration::from_secs(3), "{took:?}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_request_slower_than_the_grace_ends_within_one_grace_in_the_split() {
+    let root = SplitProject::create_with(
+        SplitProject::GOOD,
+        (
+            "server/controllers/SlowController.js",
+            SplitProject::OVER_GRACE_SLOW,
+        ),
+    );
+    let mut server = SplitProject::serve_with_grace(root.path());
+    let port = SplitProject::port_of(&mut server);
+    let (answer, took, status) = SplitProject::over_grace_shutdown(&mut server, port);
+    assert!(status.success(), "{status}");
+    assert!(took < Duration::from_millis(3_500), "{took:?}");
+    assert!(answer.starts_with("HTTP/1.1 503"), "{answer}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_request_slower_than_the_grace_ends_within_one_grace_in_ty_start() {
+    let root = SplitProject::create_with(
+        SplitProject::GOOD,
+        (
+            "server/controllers/SlowController.js",
+            SplitProject::OVER_GRACE_SLOW,
+        ),
+    );
+    let mut server = SplitProject::start_with_grace(root.path());
+    let port = SplitProject::port_of(&mut server);
+    let (answer, took, status) = SplitProject::over_grace_shutdown(&mut server, port);
+    assert!(status.success(), "{status}");
+    assert!(took < Duration::from_millis(3_500), "{took:?}");
+    assert!(answer.starts_with("HTTP/1.1 503"), "{answer}");
 }

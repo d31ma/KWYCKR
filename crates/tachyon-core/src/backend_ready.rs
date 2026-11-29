@@ -1,14 +1,27 @@
 use crate::Failure;
+use std::time::Duration;
 
 pub struct BackendReady;
 
 impl BackendReady {
     pub const PREFIX: &'static str = "tachyon-backend-ready ";
     pub const FAILED_PREFIX: &'static str = "tachyon-backend-failed ";
+    pub const STOP_PREFIX: &'static str = "tachyon-backend-stop ";
 
     #[must_use]
     pub fn line(port: u16) -> String {
         format!("{}{port}", Self::PREFIX)
+    }
+
+    #[must_use]
+    pub fn stop_line(grace: Duration) -> String {
+        format!("{}{}", Self::STOP_PREFIX, grace.as_millis())
+    }
+
+    #[must_use]
+    pub fn stop_grace(line: &str) -> Option<Duration> {
+        let millis = line.trim_end().strip_prefix(Self::STOP_PREFIX)?;
+        millis.parse::<u64>().ok().map(Duration::from_millis)
     }
 
     #[must_use]
@@ -39,6 +52,18 @@ mod tests {
     use super::BackendReady;
     use crate::Failure;
     use dyckr::failure::diagnostic;
+
+    #[test]
+    fn a_stop_line_carries_the_grace_in_milliseconds_and_nothing_else_reads_as_one() {
+        let line = BackendReady::stop_line(std::time::Duration::from_millis(1_250));
+        assert_eq!(line, "tachyon-backend-stop 1250");
+        assert_eq!(
+            BackendReady::stop_grace(&format!("{line}\n")),
+            Some(std::time::Duration::from_millis(1_250))
+        );
+        assert_eq!(BackendReady::stop_grace("tachyon-backend-stop soon"), None);
+        assert_eq!(BackendReady::stop_grace("tachyon-backend-ready 4321"), None);
+    }
 
     #[test]
     fn a_failure_line_carries_the_same_failure_and_nothing_else_reads_as_one() {

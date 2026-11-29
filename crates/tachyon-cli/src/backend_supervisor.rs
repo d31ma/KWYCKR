@@ -3,7 +3,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus};
 use std::time::Duration;
-use tachyon_core::{BackendProcess, BackendSwitch, Failure};
+use tachyon_core::{BackendProcess, BackendStopped, BackendSwitch, Failure};
 use tokio::sync::watch;
 use tokio::task::{JoinError, JoinHandle};
 
@@ -34,10 +34,10 @@ impl BackendSupervisor {
         Self { stop, task }
     }
 
-    pub(crate) async fn stop(self) {
+    pub(crate) async fn stop_within(self, grace: Duration) {
         let _sent = self.stop.send(true);
         let current = Self::joined(self.task.await);
-        Self::stop_current(current).await;
+        Self::stop_current(current, grace).await;
     }
 
     fn joined(result: Result<Option<BackendProcess>, JoinError>) -> Option<BackendProcess> {
@@ -172,17 +172,20 @@ impl BackendSupervisor {
         let _flushed = lock.flush();
     }
 
-    async fn stop_current(current: Option<BackendProcess>) {
+    async fn stop_current(current: Option<BackendProcess>, grace: Duration) {
         let Some(backend) = current else {
             return;
         };
-        let stopped = tokio::task::spawn_blocking(move || backend.stop()).await;
+        let stopped = tokio::task::spawn_blocking(move || backend.stop_within(grace)).await;
         Self::report_stop(stopped);
     }
 
-    fn report_stop(stopped: Result<Option<ExitStatus>, JoinError>) {
-        let problem = Self::stop_problem(stopped);
-        if let Some(reason) = problem {
+    fn report_stop(stopped: Result<BackendStopped, JoinError>) {
+        let (status, written) = match stopped {
+            Ok(stopped) => (Ok(stopped.status), stopped.problem),
+            Err(error) => (Err(error), None),
+        };
+        for reason in written.into_iter().chain(Self::stop_problem(status)) {
             Self::log_stop_problem(&reason);
         }
     }

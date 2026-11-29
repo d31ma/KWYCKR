@@ -1,4 +1,5 @@
 use super::BackendLink;
+use super::BackendStopped;
 use crate::Failure;
 use crate::backend_ready::BackendReady;
 use crate::backend_secret::BackendSecret;
@@ -19,6 +20,7 @@ pub struct BackendProcess {
 impl BackendProcess {
     const READY_LIMIT: Duration = Duration::from_mins(10);
     const STOP_LIMIT: Duration = Duration::from_secs(20);
+    const KILL_MARGIN: Duration = Duration::from_secs(5);
     const STOP_POLL: Duration = Duration::from_millis(50);
     const CODE: u16 = 1302;
     #[cfg(windows)]
@@ -72,8 +74,29 @@ impl BackendProcess {
     #[must_use]
     pub fn stop(mut self) -> Option<ExitStatus> {
         drop(self.stdin.take());
-        let exited = self.wait_for_exit();
+        let exited = self.wait_for_exit(Self::STOP_LIMIT);
         exited.or_else(|| self.killed())
+    }
+
+    #[must_use]
+    pub fn stop_within(mut self, grace: Duration) -> BackendStopped {
+        let problem = self.send_stop_line(grace);
+        drop(self.stdin.take());
+        let exited = self.wait_for_exit(grace + Self::KILL_MARGIN);
+        let status = exited.or_else(|| self.killed());
+        BackendStopped { status, problem }
+    }
+
+    fn send_stop_line(&mut self, grace: Duration) -> Option<String> {
+        let line = format!("{}\n", BackendReady::stop_line(grace));
+        let written = self.stdin.as_mut().map(|stdin| {
+            stdin
+                .write_all(line.as_bytes())
+                .and_then(|()| stdin.flush())
+        });
+        written
+            .and_then(Result::err)
+            .map(|error| format!("cannot give the backend server its stop time: {error}"))
     }
 
     fn spawn(command: &mut Command) -> Result<Child, Failure> {
@@ -212,8 +235,8 @@ impl BackendProcess {
         ))
     }
 
-    fn wait_for_exit(&mut self) -> Option<ExitStatus> {
-        let deadline = Instant::now() + Self::STOP_LIMIT;
+    fn wait_for_exit(&mut self, limit: Duration) -> Option<ExitStatus> {
+        let deadline = Instant::now() + limit;
         let mut status = self.exited();
         while status.is_none() && Instant::now() < deadline {
             std::thread::sleep(Self::STOP_POLL);

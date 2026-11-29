@@ -1,5 +1,7 @@
 use crate::backend_supervisor::BackendSupervisor;
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, OnceLock};
+use std::time::{Duration, Instant};
 
 use tachyon_core::{
     ApplicationConfig, BackendProcess, BuildResult, DevServerOptions, Failure, FrontendServer,
@@ -59,9 +61,21 @@ impl SplitServer {
     where
         F: std::future::Future<Output = ()> + Send + 'static,
     {
-        let served = self.frontend.run_until(shutdown).await;
-        self.backend.stop().await;
+        let signalled = Arc::new(OnceLock::new());
+        let noted = Arc::clone(&signalled);
+        let signal = async move {
+            shutdown.await;
+            let _first = noted.set(Instant::now());
+        };
+        let served = self.frontend.run_until(signal).await;
+        let grace = Self::remaining_grace(signalled.get().copied());
+        self.backend.stop_within(grace).await;
         served
+    }
+
+    fn remaining_grace(signalled: Option<Instant>) -> Duration {
+        let grace = FrontendServer::drain_grace();
+        signalled.map_or(grace, |at| grace.saturating_sub(at.elapsed()))
     }
 
     async fn paired(

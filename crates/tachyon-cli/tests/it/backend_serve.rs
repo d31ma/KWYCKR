@@ -14,6 +14,52 @@ impl BackendProject {
 
     const BROKEN_CONTROLLER: &'static str = "@RequestRoute(\"/items\")\n@Public\nclass ItemsController {\n  @GetRoute\n  getItems() { return [2, 2] }\n}\n";
 
+    const SLOW: &'static str = "@RequestRoute(\"/slow\")\n@Public\nclass SlowController {\n  static _WAIT_MS = 3000\n\n  @GetRoute\n  getSlow() {\n    return this.#waited()\n  }\n\n  #waited() {\n    const end = Date.now() + SlowController._WAIT_MS\n    while (Date.now() < end) {\n      Math.sqrt(end)\n    }\n    return ['late']\n  }\n}\n";
+
+    fn create_with_slow() -> tempfile::TempDir {
+        let root = Self::create();
+        std::fs::write(
+            root.path().join("server/controllers/SlowController.js"),
+            Self::SLOW,
+        )
+        .expect("slow controller");
+        root
+    }
+
+    fn slow_answer(port: u16) -> std::thread::JoinHandle<String> {
+        std::thread::spawn(move || {
+            let mut stream = TcpStream::connect(("127.0.0.1", port)).expect("connect");
+            stream
+                .set_read_timeout(Some(Duration::from_secs(30)))
+                .expect("timeout");
+            let request = format!(
+                "GET /slow HTTP/1.1\r\nHost: localhost\r\nAccept: application/json\r\nx-tachyon-backend-secret: {}\r\nConnection: close\r\n\r\n",
+                Self::SECRET
+            );
+            stream.write_all(request.as_bytes()).expect("write");
+            let mut answer = String::new();
+            let _read = stream.read_to_string(&mut answer);
+            answer
+        })
+    }
+
+    fn started_slow() -> (
+        tempfile::TempDir,
+        Child,
+        std::process::ChildStdin,
+        std::thread::JoinHandle<String>,
+    ) {
+        let root = Self::create_with_slow();
+        let mut child = Self::spawn(root.path());
+        let mut input = child.stdin.take().expect("stdin");
+        writeln!(input, "{}", Self::SECRET).expect("secret");
+        let line = Self::first_line(&mut child);
+        let port = BackendReady::port(line.as_bytes()).expect("a ready line with a port");
+        let slow = Self::slow_answer(port);
+        std::thread::sleep(Duration::from_secs(1));
+        (root, child, input, slow)
+    }
+
     fn create_broken() -> tempfile::TempDir {
         let root = Self::create();
         std::fs::write(
@@ -233,4 +279,48 @@ fn the_launcher_gives_back_the_backend_start_failure() {
         "{failure}"
     );
     assert_eq!(String::from_utf8_lossy(&shown.lock().expect("output")), "");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_backend_whose_input_closes_without_a_stop_line_drains_with_the_full_grace() {
+    let (_root, mut child, input, slow) = BackendProject::started_slow();
+    drop(input);
+    let answer = slow.join().expect("slow request");
+    let status = BackendProject::wait_for_exit(&mut child);
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+    assert!(answer.ends_with("[\"late\"]"), "{answer}");
+    assert!(status.success(), "{status}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_backend_that_gets_sigterm_before_a_stop_line_drains_with_the_full_grace() {
+    let (_root, mut child, input, slow) = BackendProject::started_slow();
+    let signalled = Command::new("kill")
+        .args(["-TERM", &child.id().to_string()])
+        .status()
+        .expect("kill");
+    let answer = slow.join().expect("slow request");
+    let status = BackendProject::wait_for_exit(&mut child);
+    drop(input);
+    assert!(signalled.success());
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+    assert!(answer.ends_with("[\"late\"]"), "{answer}");
+    assert!(status.success(), "{status}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_stop_line_with_no_time_left_ends_the_backend_at_once() {
+    let (_root, mut child, mut input, slow) = BackendProject::started_slow();
+    let stopped = Instant::now();
+    writeln!(input, "{}", BackendReady::stop_line(Duration::ZERO)).expect("stop line");
+    drop(input);
+    let status = BackendProject::wait_for_exit(&mut child);
+    let took = stopped.elapsed();
+    let answer = slow.join().expect("slow request");
+    assert!(answer.starts_with("HTTP/1.1 503"), "{answer}");
+    assert!(took < Duration::from_millis(1_800), "{took:?}");
+    assert!(status.success(), "{status}");
 }

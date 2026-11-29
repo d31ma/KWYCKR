@@ -208,9 +208,20 @@ impl DevServer {
         self.build.as_ref()
     }
 
-    pub async fn run_until<F>(mut self, shutdown: F) -> Result<(), Failure>
+    pub async fn run_until<F>(self, shutdown: F) -> Result<(), Failure>
     where
         F: Future<Output = ()> + Send + 'static,
+    {
+        self.run_until_with_grace(async move {
+            shutdown.await;
+            None
+        })
+        .await
+    }
+
+    pub async fn run_until_with_grace<F>(mut self, shutdown: F) -> Result<(), Failure>
+    where
+        F: Future<Output = Option<Duration>> + Send + 'static,
     {
         self.runtime.start();
         let parts = self.listener.take().zip(self.application.take());
@@ -347,7 +358,7 @@ impl DevServer {
         shutdown: F,
     ) -> Result<(), Failure>
     where
-        F: Future<Output = ()> + Send + 'static,
+        F: Future<Output = Option<Duration>> + Send + 'static,
     {
         if let Some((listener, application)) = parts {
             return self.serve_and_stop(listener, application, shutdown).await;
@@ -372,7 +383,7 @@ impl DevServer {
         shutdown: F,
     ) -> Result<(), Failure>
     where
-        F: Future<Output = ()> + Send + 'static,
+        F: Future<Output = Option<Duration>> + Send + 'static,
     {
         let served = Self::serve_until_shutdown(
             listener,
@@ -396,7 +407,7 @@ impl DevServer {
         shutdown: F,
     ) -> Option<std::io::Result<()>>
     where
-        F: Future<Output = ()>,
+        F: Future<Output = Option<Duration>>,
     {
         let draining = runtime.cancellation.clone();
         let served = axum::serve(
@@ -411,7 +422,7 @@ impl DevServer {
         tokio::pin!(shutdown);
         tokio::select! {
             result = &mut served => Some(result),
-            () = &mut shutdown => Self::drain(&mut served, runtime, grace).await,
+            asked = &mut shutdown => Self::drain(&mut served, runtime, asked.unwrap_or(grace)).await,
             () = runtime.cancellation.cancelled() => Self::drain(&mut served, runtime, grace).await,
         }
     }

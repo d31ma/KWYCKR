@@ -9,6 +9,7 @@ mod backend_process;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod backend_process_tests;
+mod backend_stopped;
 mod backend_switch;
 mod backend_target;
 mod cross_origin;
@@ -64,6 +65,7 @@ mod watch_wait;
 
 pub use backend_link::BackendLink;
 pub use backend_process::BackendProcess;
+pub use backend_stopped::BackendStopped;
 pub use backend_switch::BackendSwitch;
 pub use error_page_server::ErrorPageServer;
 pub use error_page_wait::ErrorPageWait;

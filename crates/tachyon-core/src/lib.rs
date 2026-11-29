@@ -88,7 +88,7 @@ pub use native::{
     NativeBuildOptions, NativeBuildResult, NativeCompiler, NativeUiChange, NativeUiContract,
     NativeUiGeneration, ReleasePackaging, TargetSupport, WindowsArchitecture,
 };
-pub use page_server::{BackendLink, BackendProcess, BackendSwitch, FrontendServer};
+pub use page_server::{BackendLink, BackendProcess, BackendStopped, BackendSwitch, FrontendServer};
 pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, RouteGraph, RouteNode, ViewKind,
 };

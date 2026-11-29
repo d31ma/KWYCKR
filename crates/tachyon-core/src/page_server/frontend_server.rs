@@ -80,6 +80,11 @@ impl FrontendServer {
     }
 
     #[must_use]
+    pub fn drain_grace() -> Duration {
+        ServerRuntime::drain_grace()
+    }
+
+    #[must_use]
     pub fn backend_switch(&self) -> BackendSwitch {
         self.backend.clone()
     }
