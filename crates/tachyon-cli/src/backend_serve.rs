@@ -8,12 +8,12 @@ pub struct BackendServe;
 impl BackendServe {
     pub async fn run(
         project: &Path,
-        host: Option<&str>,
-        port: Option<u16>,
+        address: (Option<&str>, Option<u16>),
         allow_non_loopback: bool,
+        kind: ServerKind,
     ) -> Result<(), Failure> {
         let secret = Self::secret_from_input()?;
-        let bound = Self::bind(project, (host, port), allow_non_loopback, secret).await;
+        let bound = Self::bind(project, address, (allow_non_loopback, kind), secret).await;
         let server = Self::announced(bound);
         let stop_request = Self::stop_request();
         server
@@ -30,14 +30,15 @@ impl BackendServe {
     async fn bind(
         project: &Path,
         address: (Option<&str>, Option<u16>),
-        allow_non_loopback: bool,
+        access: (bool, ServerKind),
         secret: String,
     ) -> Result<DevServer, Failure> {
         let (host, port) = address;
+        let (allow_non_loopback, kind) = access;
         let (project, application) =
             crate::application_for_server(project, host, port, allow_non_loopback)?;
         tachyon_core::cache::ensure_runtime()?;
-        DevServer::bind_backend(&project, ServerKind::Development, application, secret).await
+        DevServer::bind_backend(&project, kind, application, secret).await
     }
 
     fn announced(bound: Result<DevServer, Failure>) -> DevServer {

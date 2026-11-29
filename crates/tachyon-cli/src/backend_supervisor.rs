@@ -1,6 +1,7 @@
+use crate::backend_launch::BackendLaunch;
 use crate::restart_log::RestartLog;
-use std::path::{Path, PathBuf};
-use std::process::{Command, ExitStatus};
+use std::path::PathBuf;
+use std::process::ExitStatus;
 use std::time::Duration;
 use tachyon_core::{BackendProcess, BackendStopped, BackendSwitch, Failure};
 use tokio::sync::watch;
@@ -12,16 +13,10 @@ pub(crate) struct BackendSupervisor {
 }
 
 impl BackendSupervisor {
-    pub(crate) fn command(executable: &Path, root: &Path) -> Command {
-        let mut command = Command::new(executable);
-        command.args(["serve", "--backend"]).arg(root);
-        command
-    }
-
     pub(crate) fn watch(
         backend: BackendProcess,
         switch: BackendSwitch,
-        launch: (PathBuf, PathBuf),
+        launch: (BackendLaunch, PathBuf),
     ) -> Self {
         let (stop, stopped) = watch::channel(false);
         let task = tokio::spawn(Self::supervise(backend, switch, launch, stopped));
@@ -44,7 +39,7 @@ impl BackendSupervisor {
     async fn supervise(
         mut backend: BackendProcess,
         switch: BackendSwitch,
-        launch: (PathBuf, PathBuf),
+        launch: (BackendLaunch, PathBuf),
         mut stopped: watch::Receiver<bool>,
     ) -> Option<BackendProcess> {
         loop {
@@ -81,7 +76,7 @@ impl BackendSupervisor {
     }
 
     async fn restarted(
-        launch: &(PathBuf, PathBuf),
+        launch: &(BackendLaunch, PathBuf),
         switch: &BackendSwitch,
         stopped: &mut watch::Receiver<bool>,
         reason: String,
@@ -103,11 +98,11 @@ impl BackendSupervisor {
 
     async fn start_after(
         delay: Duration,
-        launch: &(PathBuf, PathBuf),
+        launch: &(BackendLaunch, PathBuf),
         stopped: &mut watch::Receiver<bool>,
     ) -> Option<Result<BackendProcess, Failure>> {
-        let (executable, root) = launch;
-        let command = Self::command(executable, root);
+        let (backend, root) = launch;
+        let command = backend.command(root);
         let starting = async move {
             tokio::time::sleep(delay).await;
             tokio::task::spawn_blocking(move || BackendProcess::start(command)).await

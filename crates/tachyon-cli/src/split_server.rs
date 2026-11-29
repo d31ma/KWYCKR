@@ -1,5 +1,6 @@
+use crate::backend_launch::BackendLaunch;
 use crate::backend_supervisor::BackendSupervisor;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use tachyon_core::{
@@ -26,12 +27,12 @@ impl SplitServer {
     }
 
     pub(crate) async fn start(
-        executable: &Path,
+        launch: &BackendLaunch,
         project: &Project,
         options: &DevServerOptions,
         application: &ApplicationConfig,
     ) -> Result<Self, Failure> {
-        let command = BackendSupervisor::command(executable, project.root());
+        let command = launch.command(project.root());
         let backend = tokio::task::spawn_blocking(move || BackendProcess::start(command))
             .await
             .map_err(|error| Self::launch_failure(&error))??;
@@ -45,7 +46,7 @@ impl SplitServer {
             },
         )
         .await;
-        let launch = (executable.to_path_buf(), project.root().to_path_buf());
+        let launch = (launch.clone(), project.root().to_path_buf());
         Self::paired(frontend, backend, launch).await
     }
 
@@ -81,7 +82,7 @@ impl SplitServer {
     async fn paired(
         frontend: Result<FrontendServer, Failure>,
         backend: BackendProcess,
-        launch: (PathBuf, PathBuf),
+        launch: (BackendLaunch, PathBuf),
     ) -> Result<Self, Failure> {
         match frontend {
             Ok(frontend) => {

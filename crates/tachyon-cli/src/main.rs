@@ -3,6 +3,7 @@ mod add_options;
 mod add_what;
 mod advice_report;
 mod architecture_choice;
+mod backend_launch;
 mod backend_serve;
 mod backend_supervisor;
 mod coverage_gate;
@@ -315,6 +316,8 @@ enum Command {
         check_project: bool,
         #[arg(long, hide = true)]
         backend: bool,
+        #[arg(long, hide = true, requires = "backend")]
+        production: bool,
         #[arg(help = "Serve the existing bundle without compiling it first", long)]
         no_bundle: bool,
         #[arg(
@@ -838,6 +841,7 @@ async fn execute_dev_command(command: &Command) -> Result<(), Failure> {
         no_self_restart,
         check_project,
         backend,
+        production,
         ..
     } = command
     else {
@@ -850,9 +854,9 @@ async fn execute_dev_command(command: &Command) -> Result<(), Failure> {
     if *backend {
         return backend_serve::BackendServe::run(
             project,
-            host.as_deref(),
-            *port,
+            (host.as_deref(), *port),
             *allow_non_loopback,
+            backend_launch::BackendLaunch::kind(*production),
         )
         .await;
     }
@@ -860,10 +864,10 @@ async fn execute_dev_command(command: &Command) -> Result<(), Failure> {
         .clone()
         .or_else(|| environment_path("TAC_DIST_PATH"))
         .unwrap_or_else(|| PathBuf::from("dist/web"));
-    let production = std::env::var("NODE_ENV").is_ok_and(|value| value == "production");
+    let node_production = std::env::var("NODE_ENV").is_ok_and(|value| value == "production");
     let policy = ServingPolicy {
-        watch: !(*no_watch || production),
-        build: !(*no_bundle || truthy_environment("YON_SKIP_BUNDLE") || production),
+        watch: !(*no_watch || node_production),
+        build: !(*no_bundle || truthy_environment("YON_SKIP_BUNDLE") || node_production),
         self_restart: !no_self_restart,
         command: LongRunningCommand::Serve,
     };
@@ -889,8 +893,11 @@ async fn execute_dev_command(command: &Command) -> Result<(), Failure> {
     let port = application.port().unwrap_or(8080);
     tachyon_core::cache::ensure_runtime()?;
     let options = dev_server_options(host, port, *allow_non_loopback, &output, policy);
-    let executable = SplitServer::executable()?;
-    let server = SplitServer::start(&executable, &project, &options, &application).await?;
+    let launch = backend_launch::BackendLaunch::new(
+        SplitServer::executable()?,
+        backend_launch::BackendLaunch::kind(node_production),
+    );
+    let server = SplitServer::start(&launch, &project, &options, &application).await?;
     let shutdown = ShutdownSignals::install(policy.command);
     serve_dev_server(server, policy, shutdown.wait()).await
 }

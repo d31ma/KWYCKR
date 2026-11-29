@@ -1,4 +1,5 @@
 use crate::advice_report::AdviceReport;
+use crate::backend_launch::BackendLaunch;
 use crate::shutdown::ShutdownSignals;
 use crate::split_server::SplitServer;
 use crate::start_step::StartStep;
@@ -113,7 +114,8 @@ impl ResilientServe {
                 self.policy,
             )
         };
-        let server = SplitServer::start(&self.backend, &project, &options, &application).await?;
+        let launch = BackendLaunch::development(self.backend.clone());
+        let server = SplitServer::start(&launch, &project, &options, &application).await?;
         Self::show_untested(&server, untested);
         self.advice.start_once();
         Ok(server)
