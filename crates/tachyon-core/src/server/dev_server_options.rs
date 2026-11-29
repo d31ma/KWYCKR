@@ -25,7 +25,7 @@ impl Default for DevServerOptions {
             port: 8000,
             allow_non_loopback: false,
             output_directory: PathBuf::from("dist"),
-            watch: true,
+            watch: false,
             build: true,
             restart_executable: None,
             restart_check_arguments: vec![OsString::from("--version")],
@@ -46,5 +46,15 @@ impl DevServerOptions {
 
     pub(crate) fn site_builder(&self) -> super::SiteBuilder {
         super::SiteBuilder::new(self.build_options(), self.native.clone())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::DevServerOptions;
+
+    #[test]
+    fn the_default_options_do_not_watch() {
+        assert!(!DevServerOptions::default().watch);
     }
 }
