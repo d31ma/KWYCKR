@@ -62,8 +62,6 @@ use crate::page_server::HotUpdateHub;
 use crate::page_server::SiteBuilder;
 use crate::page_server::StaticFiles;
 use crate::page_server::{PageRoutes, SiteAddress, SiteOutput};
-use crate::page_server::{WatchSetup, WatchTask};
-use crate::tool_restart::ToolRestart;
 use crate::{BuildResult, Failure, Project};
 use access_verdict::AccessVerdict;
 pub(crate) use after_decision::AfterDecision;
@@ -116,8 +114,6 @@ pub struct DevServer {
     public_host: crate::ServerHost,
     build: Option<BuildResult>,
     runtime: ServerRuntime,
-    tool_restart: Option<ToolRestart>,
-    hot_updates: HotUpdateHub,
     _backend_root: Option<tempfile::TempDir>,
 }
 
@@ -212,15 +208,6 @@ impl DevServer {
         self.build.as_ref()
     }
 
-    #[must_use]
-    pub fn tool_restart(&self) -> Option<ToolRestart> {
-        self.tool_restart.clone()
-    }
-
-    pub fn show_start_diagnostics(&self, failure: &Failure) {
-        self.hot_updates.publish_start_diagnostics(failure);
-    }
-
     pub async fn run_until<F>(mut self, shutdown: F) -> Result<(), Failure>
     where
         F: Future<Output = ()> + Send + 'static,
@@ -267,6 +254,7 @@ impl DevServer {
         mode: ServerMode,
     ) -> Result<Self, Failure> {
         let options = &mode.options(options);
+        ServerMode::refuse_watching(options)?;
         let prepared = crate::handler::PreparedProject::prepare(project.clone())?;
         let requirements = RuntimeRequirements::from_sources(prepared.invocation_sources());
         supervisor.preflight(&requirements).await?;
@@ -282,22 +270,11 @@ impl DevServer {
             ServerListener::bind(options.host, options.port, mode.server_name()).await?;
         let middleware = prepared.middleware().cloned().map(Arc::new);
         let identity = prepared.identity_provider().cloned().map(Arc::new);
-        let hot_updates = WatchSetup::hot_updates(project, options, build.as_ref());
-        let rebuild_first = WatchSetup::rebuilds_first(options, build.as_ref());
-        let tool_restart = WatchSetup::tool_restart(options);
-        let watcher = WatchTask::start(
-            project,
-            options,
-            &hot_updates,
-            rebuild_first,
-            tool_restart.clone(),
-        )?;
         let topic_folder =
             crate::handler::TopicFolder::prepare(&project.capability(), supervisor.application())?;
         let runtime = ServerRuntime::new(BackgroundPlan {
             supervisor: Arc::clone(&supervisor),
             workers: Self::scheduled_workers(&prepared, supervisor.application()),
-            watcher,
             topics: crate::handler::TopicDeliveries::with_folder(
                 topic_folder.clone(),
                 &supervisor,
@@ -309,12 +286,8 @@ impl DevServer {
             routes: Arc::new(routes),
             page_routes: Arc::new(page_routes),
             supervisor: Arc::clone(&supervisor),
-            files: StaticFiles::directory(&output_directory, !options.watch),
-            asset_cache: AssetCachePolicy::new(
-                (!options.watch).then_some(output_directory.as_path()),
-            ),
-            hot_updates: hot_updates.clone(),
-            watch: options.watch,
+            files: StaticFiles::directory(&output_directory, true),
+            asset_cache: AssetCachePolicy::new(Some(output_directory.as_path())),
             middleware,
             identity,
             topic_hub,
@@ -341,8 +314,6 @@ impl DevServer {
             public_host,
             build,
             runtime,
-            tool_restart,
-            hot_updates,
             _backend_root: backend_root,
         })
     }
@@ -471,17 +442,15 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::{
-        DevServer, DevServerOptions, HotUpdateHub, InvocationLog, PreviewServer,
-        PreviewServerOptions, ProducerTasks, ServerResponse, ServerRuntime, StaticFiles,
-        TopicFailure, TopicHub, TopicState, TopicStream, TopicTailer,
+        DevServer, DevServerOptions, InvocationLog, PreviewServer, PreviewServerOptions,
+        ProducerTasks, ServerResponse, ServerRuntime, StaticFiles, TopicFailure, TopicHub,
+        TopicState, TopicStream, TopicTailer,
     };
     use crate::handler::{HandlerRuntimePrograms, HandlerSupervisor, HandlerSupervisorOptions};
     use crate::{Failure, Project, ProjectDiscovery};
     use axum::body::{Body, Bytes, to_bytes};
     use axum::http::{Request, StatusCode};
-    use dyckr::content_digest::hex_digest;
     use dyckr::failure::diagnostic;
-    use sha2::{Digest, Sha256};
     use std::fs;
     use std::io::Write as _;
     use std::net::{IpAddr, Ipv4Addr, TcpListener as StandardTcpListener};
@@ -580,48 +549,6 @@ mod tests {
             watch: false,
             ..DevServerOptions::default()
         }
-    }
-
-    #[tokio::test]
-    async fn hot_update_script_serves_the_event_connection_and_document_lifecycle() {
-        let response = ServerResponse::live_script();
-        assert_eq!(response.status(), StatusCode::OK);
-        assert_eq!(
-            response.headers()["content-type"],
-            "text/javascript; charset=utf-8"
-        );
-        let body = to_bytes(response.into_body(), 16 * 1024)
-            .await
-            .expect("hot update script");
-        let source = std::str::from_utf8(&body).expect("JavaScript source");
-        assert_eq!(source, HotUpdateHub::LIVE_RELOAD_CLIENT);
-        assert_eq!(body.len(), 6821);
-        assert_eq!(
-            hex_digest(Sha256::digest(&body)),
-            "34e8cfaff35d657e684686421cddf4a69c2b231fd7b9fd6e0de7bb1e847d3f80"
-        );
-    }
-
-    #[test]
-    fn a_native_preview_page_names_the_development_server_before_the_hot_update_script() {
-        let root = TempDir::new().expect("project root");
-        let plain = HotUpdateHub::new(None, root.path());
-        assert_eq!(plain.script_tag(), HotUpdateHub::LIVE_RELOAD_SCRIPT_TAG);
-        let native =
-            HotUpdateHub::new(None, root.path()).reached_from(Some("http://127.0.0.1:3000"));
-        let page = StaticFiles::inject_live_reload(
-            "<html><body><main>Page</main></body></html>",
-            native.script_tag(),
-        );
-        assert!(
-            page.contains(
-                r#"<meta name="tachyon-development-origin" content="http://127.0.0.1:3000"><script type="module" src="/.tachyon/live-reload.js"></script>"#
-            ),
-            "{page}"
-        );
-        assert!(
-            HotUpdateHub::LIVE_RELOAD_CLIENT.contains(r#"meta[name="tachyon-development-origin"]"#)
-        );
     }
 
     #[tokio::test]
@@ -1403,6 +1330,7 @@ mod tests {
         write_page_project(root.path());
         let options = DevServerOptions {
             port: 0,
+            watch: false,
             ..DevServerOptions::default()
         };
         let server = DevServer::bind(root.path(), &options)
@@ -1516,11 +1444,30 @@ mod tests {
         let occupied = StandardTcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
         let options = DevServerOptions {
             port: occupied.local_addr().expect("address").port(),
+            watch: false,
             ..DevServerOptions::default()
         };
         let occupied_failure = DevServer::bind(root.path(), &options)
             .await
             .expect_err("occupied");
         assert!(occupied_failure.to_string().contains("TY1302"));
+    }
+
+    #[tokio::test]
+    async fn the_single_process_server_refuses_to_watch_with_a_clear_message() {
+        let root = tempfile::tempdir().expect("project");
+        write_page_project(root.path());
+        let options = DevServerOptions {
+            port: 0,
+            watch: true,
+            ..DevServerOptions::default()
+        };
+        let refused = DevServer::bind(root.path(), &options)
+            .await
+            .expect_err("a watching DevServer");
+        let text = refused.to_string();
+        assert!(text.contains("TY1303"), "{text}");
+        assert!(text.contains("does not watch sources"), "{text}");
+        assert!(text.contains("FrontendServer"), "{text}");
     }
 }

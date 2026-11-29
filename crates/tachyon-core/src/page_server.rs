@@ -38,6 +38,8 @@ mod host_guard;
 #[allow(clippy::expect_used)]
 mod host_guard_tests;
 mod hot_update_hub;
+#[cfg(test)]
+mod hot_update_hub_tests;
 mod live_reload;
 mod page_routes;
 mod preview_dispatch;

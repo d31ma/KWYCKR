@@ -945,7 +945,7 @@ async fn watching_rebuilds_and_survives_a_broken_source() {
     let source = project.path().join("client/components/app/view/tac.html");
     write(&source, "<main aria-label=\"W\"><h1>First</h1></main>");
 
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -1082,7 +1082,7 @@ async fn the_development_server_marks_every_document_and_a_bundle_never_does() {
         &project.path().join("client/components/mark/about/tac.html"),
         "<main aria-label=\"About\"><h1>About</h1></main>",
     );
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -1694,7 +1694,7 @@ async fn dropping_a_bound_server_starts_neither_workers_nor_watcher_rebuilds() {
         r#"{"workers":{"server/workers/drop.py":{"every_seconds":1}}}"#,
     );
 
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,

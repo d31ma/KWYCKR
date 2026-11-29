@@ -2,7 +2,8 @@ use std::future::Future;
 use std::net::SocketAddr;
 use std::path::Path;
 use tachyon_core::{
-    BackendLink, DevServer, DevServerOptions, Failure, FrontendServer, ProjectDiscovery,
+    BackendLink, BuildResult, DevServer, DevServerOptions, Failure, FrontendServer,
+    ProjectDiscovery,
 };
 
 pub struct SplitDev {
@@ -31,6 +32,11 @@ impl SplitDev {
     #[must_use]
     pub fn address(&self) -> SocketAddr {
         self.frontend.address()
+    }
+
+    #[must_use]
+    pub const fn build(&self) -> Option<&BuildResult> {
+        self.frontend.build()
     }
 
     pub async fn run_until<F>(self, shutdown: F) -> Result<(), Failure>

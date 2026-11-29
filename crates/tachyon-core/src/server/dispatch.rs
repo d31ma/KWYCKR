@@ -40,8 +40,6 @@ pub(in crate::server) struct Dispatch {
     pub(in crate::server) supervisor: Arc<HandlerSupervisor>,
     pub(in crate::server) files: ServeDir,
     pub(in crate::server) asset_cache: AssetCachePolicy,
-    pub(in crate::server) hot_updates: HotUpdateHub,
-    pub(in crate::server) watch: bool,
     pub(in crate::server) middleware: Option<Arc<HandlerSource>>,
     pub(in crate::server) identity: Option<Arc<HandlerSource>>,
     pub(in crate::server) topic_hub: TopicHub,
@@ -119,38 +117,7 @@ impl Dispatch {
 
     async fn serve(&self, request: Request<Body>) -> Response<Body> {
         let path = request.uri().path().to_owned();
-        let watched = self.watch_response(&path, &request);
-        self.serve_unless_watched(watched, &path, request).await
-    }
-
-    fn watch_response(&self, path: &str, request: &Request<Body>) -> Option<Response<Body>> {
-        if path == HotUpdateHub::LIVE_ENDPOINT && self.watch {
-            Some(ServerResponse::text(
-                StatusCode::OK,
-                &self.hot_updates.sequence().to_string(),
-            ))
-        } else if path == HotUpdateHub::HOT_ENDPOINT && self.watch {
-            Some(
-                self.hot_updates
-                    .stream(request, &self.producers, &self.cancellation),
-            )
-        } else if path == HotUpdateHub::DIAGNOSTICS_ENDPOINT && self.watch {
-            Some(self.hot_updates.diagnostics_response())
-        } else {
-            None
-        }
-    }
-
-    async fn serve_unless_watched(
-        &self,
-        watched: Option<Response<Body>>,
-        path: &str,
-        request: Request<Body>,
-    ) -> Response<Body> {
-        match watched {
-            Some(response) => response,
-            None => self.serve_with_middleware(path, request).await,
-        }
+        self.serve_with_middleware(&path, request).await
     }
 
     async fn serve_with_middleware(&self, path: &str, request: Request<Body>) -> Response<Body> {
@@ -191,7 +158,7 @@ impl Dispatch {
             .map(|topic| Box::pin(TopicStream::open(self, topic, &request)));
         let answer = Self::opened(topic)
             .await
-            .or_else(|| self.framework_answer(path));
+            .or_else(|| Self::framework_answer(path));
         self.serve_unless_answered(answer, path, request).await
     }
 
@@ -202,14 +169,9 @@ impl Dispatch {
         }
     }
 
-    fn framework_answer(&self, path: &str) -> Option<Response<Body>> {
-        if path == HotUpdateHub::LIVE_SCRIPT_ENDPOINT && self.watch {
-            Some(ServerResponse::live_script())
-        } else if HotUpdateHub::is_endpoint(path) {
-            Some(ServerResponse::text(StatusCode::NOT_FOUND, "Not found."))
-        } else {
-            None
-        }
+    fn framework_answer(path: &str) -> Option<Response<Body>> {
+        let framework = HotUpdateHub::is_endpoint(path);
+        framework.then(|| ServerResponse::text(StatusCode::NOT_FOUND, "Not found."))
     }
 
     async fn serve_unless_answered(
@@ -764,7 +726,6 @@ impl Dispatch {
     }
 
     async fn static_answer(&self, response: Option<Response<Body>>) -> Response<Body> {
-        let script_tag = self.watch.then(|| self.hot_updates.script_tag());
-        LiveReload::static_answer(response, script_tag).await
+        LiveReload::static_answer(response, None).await
     }
 }

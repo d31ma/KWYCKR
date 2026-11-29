@@ -118,21 +118,10 @@ impl Running {
     }
 
     async fn single_process(root: &Path) -> Self {
-        Self::single_process_with(root, &Self::options(), None).await
-    }
-
-    async fn single_process_with(
-        root: &Path,
-        options: &DevServerOptions,
-        start_failure: Option<&Failure>,
-    ) -> Self {
         let project = ProjectDiscovery::discover(root).expect("discover");
-        let server = DevServer::bind_project(&project, options)
+        let server = DevServer::bind_project(&project, &Self::options())
             .await
             .expect("bind the single-process server");
-        if let Some(failure) = start_failure {
-            server.show_start_diagnostics(failure);
-        }
         let port = server.address().port();
         let (stop, stopped) = oneshot::channel::<()>();
         let task = tokio::spawn(server.run_until(async move {
@@ -638,10 +627,46 @@ impl Answers {
         ]
     }
 
+    fn recorded(name: &str) -> Vec<(String, String)> {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/it/fixtures/page_server_parity")
+            .join(format!("{name}.json"));
+        let text =
+            fs::read_to_string(&path).expect("recorded answers from the single-process server");
+        let pairs: Vec<(String, String)> =
+            serde_json::from_str(&text).expect("recorded answers are pairs of label and answer");
+        pairs
+            .into_iter()
+            .map(|(label, answer)| (label, Self::without_build_id(&answer)))
+            .collect()
+    }
+
+    fn without_build_id(text: &str) -> String {
+        const KEY: &str = "\"build_id\":\"";
+        let mut out = String::new();
+        let mut rest = text;
+        while let Some(start) = rest.find(KEY) {
+            let value_start = start + KEY.len();
+            let value_end = rest[value_start..]
+                .find('"')
+                .map_or(rest.len(), |end| value_start + end);
+            out.push_str(&rest[..value_start]);
+            out.push_str(Self::build_id_value(&rest[value_start..value_end]));
+            rest = &rest[value_end..];
+        }
+        out.push_str(rest);
+        out
+    }
+
+    fn build_id_value(value: &str) -> &str {
+        let hex = value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit());
+        if hex { "<build>" } else { value }
+    }
+
     fn watch_normalized(answer: &str, root: &Path) -> String {
         let normalized = Self::normalized(answer);
         let rooted = normalized.replace(&root.display().to_string(), "<root>");
-        Self::without_long_numbers(&rooted)
+        Self::without_build_id(&Self::without_long_numbers(&rooted))
     }
 
     fn without_long_numbers(text: &str) -> String {
@@ -919,13 +944,12 @@ async fn a_page_keeps_its_answer_when_the_backend_does_not_answer_the_middleware
 #[tokio::test(flavor = "multi_thread")]
 async fn watched_endpoints_and_injected_pages_answer_exactly_like_today() {
     let root = ParityProject::create();
-    let single = Running::single_process_with(root.path(), &Running::watching(), None).await;
-    let today = Answers::each_watched(&single, root.path()).await;
-    single.stop().await;
+    let today = Answers::recorded("watched");
     let split = Running::split_with(root.path(), &Running::watching(), None).await;
     let after = Answers::each_watched(&split, root.path()).await;
     split.stop().await;
-    for ((label, expected), (_, actual)) in today.iter().zip(&after) {
+    for ((label, expected), (after_label, actual)) in today.iter().zip(&after) {
+        assert_eq!(label.as_str(), *after_label);
         assert_eq!(actual, expected, "{label}");
     }
     assert_eq!(today.len(), after.len());
@@ -941,15 +965,13 @@ async fn watched_endpoints_and_injected_pages_answer_exactly_like_today() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn a_rebuild_and_a_broken_source_publish_the_same_updates_as_today() {
-    let today_root = ParityProject::create();
-    let single = Running::single_process_with(today_root.path(), &Running::watching(), None).await;
-    let today = Answers::rebuild_story(&single, today_root.path()).await;
-    single.stop().await;
+    let today = Answers::recorded("rebuild");
     let split_root = ParityProject::create();
     let split = Running::split_with(split_root.path(), &Running::watching(), None).await;
     let after = Answers::rebuild_story(&split, split_root.path()).await;
     split.stop().await;
-    for ((label, expected), (_, actual)) in today.iter().zip(&after) {
+    for ((label, expected), (after_label, actual)) in today.iter().zip(&after) {
+        assert_eq!(label.as_str(), *after_label);
         assert_eq!(actual, expected, "{label}");
     }
     assert!(today[0].1.contains("event: hot"), "{}", today[0].1);
@@ -983,10 +1005,7 @@ async fn a_start_failure_and_start_diagnostics_match_today() {
     assert_eq!(refused.to_string(), failure.to_string());
     let root = ParityProject::create();
     let diagnostics = Answers::request("GET /.tachyon/diagnostics", "localhost", "", "");
-    let single =
-        Running::single_process_with(root.path(), &Running::watching(), Some(&failure)).await;
-    let today = Answers::watch_normalized(&single.ask(&diagnostics, 30).await, root.path());
-    single.stop().await;
+    let today = Answers::recorded("start_diagnostics").remove(0).1;
     let split = Running::split_with(root.path(), &Running::watching(), Some(&failure)).await;
     let after = Answers::watch_normalized(&split.ask(&diagnostics, 30).await, root.path());
     split.stop().await;
@@ -1021,4 +1040,20 @@ async fn the_internal_header_list_never_reaches_a_client() {
         assert!(!lowered.contains("x-tachyon-header-list"), "{answer}");
         assert!(!lowered.contains("x-leaked"), "{answer}");
     }
+}
+
+#[test]
+fn the_build_id_is_normalized_only_when_it_is_a_full_hex_digest() {
+    let digest = "a".repeat(64);
+    let good = format!("{{\"build_id\":\"{digest}\",\"x\":1}}");
+    assert_eq!(
+        Answers::without_build_id(&good),
+        "{\"build_id\":\"<build>\",\"x\":1}"
+    );
+    let short = "{\"build_id\":\"abc\"}";
+    assert_eq!(Answers::without_build_id(short), short);
+    let not_hex = format!("{{\"build_id\":\"{}\"}}", "z".repeat(64));
+    assert_eq!(Answers::without_build_id(&not_hex), not_hex);
+    let missing = "{\"kind\":\"reload\"}";
+    assert_eq!(Answers::without_build_id(missing), missing);
 }

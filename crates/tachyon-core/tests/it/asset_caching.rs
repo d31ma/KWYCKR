@@ -1,3 +1,4 @@
+use crate::support::split_dev::SplitDev;
 use std::error::Error;
 use std::fs;
 use std::path::Path;
@@ -132,13 +133,28 @@ async fn assert_private_or_unlisted_answers_are_not_stored(port: u16) -> Outcome
     Ok(())
 }
 
-async fn start_main_server(root: &Path, watch: bool) -> Outcome<(u16, oneshot::Sender<()>)> {
+async fn start_main_server(root: &Path) -> Outcome<(u16, oneshot::Sender<()>)> {
     let options = DevServerOptions {
         port: 0,
-        watch,
+        watch: false,
         ..DevServerOptions::default()
     };
     let server = DevServer::bind(root, &options).await?;
+    let port = server.address().port();
+    let (stop, stopped) = oneshot::channel::<()>();
+    tokio::spawn(server.run_until(async {
+        let _stopped = stopped.await;
+    }));
+    Ok((port, stop))
+}
+
+async fn start_watching_server(root: &Path) -> Outcome<(u16, oneshot::Sender<()>)> {
+    let options = DevServerOptions {
+        port: 0,
+        watch: true,
+        ..DevServerOptions::default()
+    };
+    let server = SplitDev::bind(root, &options).await?;
     let port = server.address().port();
     let (stop, stopped) = oneshot::channel::<()>();
     tokio::spawn(server.run_until(async {
@@ -166,7 +182,7 @@ async fn the_main_server_lets_the_worker_keep_only_listed_public_build_files() -
     let root = tempfile::tempdir()?;
     write_pages(root.path())?;
     write_controller(root.path())?;
-    let (port, stop) = start_main_server(root.path(), false).await?;
+    let (port, stop) = start_main_server(root.path()).await?;
     assert_listed_files_are_revalidated(port).await?;
     assert_private_or_unlisted_answers_are_not_stored(port).await?;
     let api = exchange(port, "/api/items/7", "").await?;
@@ -180,7 +196,7 @@ async fn the_main_server_lets_the_worker_keep_only_listed_public_build_files() -
 async fn the_watching_development_server_stores_nothing() -> Outcome {
     let root = tempfile::tempdir()?;
     write_pages(root.path())?;
-    let (port, stop) = start_main_server(root.path(), true).await?;
+    let (port, stop) = start_watching_server(root.path()).await?;
     for path in [RUNTIME, "/"] {
         assert_not_stored(&exchange(port, path, "").await?, path);
     }

@@ -5,7 +5,6 @@ mod producer_tasks;
 pub(in crate::server) use background_plan::BackgroundPlan;
 pub(crate) use producer_tasks::ProducerTasks;
 
-use super::WatchTask;
 use super::WorkerRunner;
 use crate::handler::HandlerSupervisor;
 use std::sync::Arc;
@@ -138,7 +137,6 @@ impl ServerRuntime {
             plan.topics
                 .run(Arc::clone(&plan.supervisor), self.stopping.clone()),
         );
-        self.spawn_watcher(plan.watcher);
         let producers = self.producers.clone();
         let cancellation = self.cancellation.clone();
         self.tasks
@@ -161,13 +159,6 @@ impl ServerRuntime {
                 &self.stopping,
                 &mut self.tasks,
             );
-        }
-    }
-
-    fn spawn_watcher(&mut self, watcher: Option<WatchTask>) {
-        if let Some(watch) = watcher {
-            let cancellation = self.cancellation.clone();
-            self.tasks.spawn(watch.run(cancellation));
         }
     }
 

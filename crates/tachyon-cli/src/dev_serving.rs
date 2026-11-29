@@ -24,7 +24,7 @@ impl DevServing for DevServer {
     }
 
     fn tool_restart(&self) -> Option<ToolRestart> {
-        Self::tool_restart(self)
+        None
     }
 
     fn run_until<F>(self, shutdown: F) -> impl Future<Output = Result<(), Failure>> + Send
