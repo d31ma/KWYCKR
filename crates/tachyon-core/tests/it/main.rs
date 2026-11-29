@@ -24,6 +24,7 @@ mod error_shapes;
 mod events_fsharp;
 mod first_app_tabs;
 mod forwarded_headers;
+mod frontend_stop;
 mod gateway_classes;
 mod gateway_commands;
 mod go_markers;

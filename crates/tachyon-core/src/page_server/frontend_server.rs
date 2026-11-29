@@ -21,6 +21,7 @@ use axum::Router;
 use dyckr_serve::server_drain::ServerDrain;
 use dyckr_serve::server_listener::ServerListener;
 use dyckr_serve::server_response::ServerResponse;
+use dyckr_serve::stop_window::StopWindow;
 use std::future::{Future, IntoFuture};
 use std::net::SocketAddr;
 use std::path::Path;
@@ -120,16 +121,47 @@ impl FrontendServer {
         self.hot_updates.publish_start_diagnostics(failure);
     }
 
-    pub async fn run_until<F>(mut self, shutdown: F) -> Result<(), Failure>
+    pub async fn run_until<F>(self, shutdown: F) -> Result<(), Failure>
     where
         F: Future<Output = ()> + Send + 'static,
     {
+        self.run_until_stopping(shutdown, |_window| async { Ok(()) })
+            .await
+    }
+
+    pub async fn run_until_stopping<F, S, B>(
+        self,
+        shutdown: F,
+        stop_backend: S,
+    ) -> Result<(), Failure>
+    where
+        F: Future<Output = ()> + Send + 'static,
+        S: FnOnce(StopWindow) -> B,
+        B: Future<Output = Result<(), Failure>>,
+    {
+        let grace = ServerDrain::drain_grace();
+        self.run_until_stopping_with_grace(shutdown, grace, stop_backend)
+            .await
+    }
+
+    pub async fn run_until_stopping_with_grace<F, S, B>(
+        mut self,
+        shutdown: F,
+        grace: Duration,
+        stop_backend: S,
+    ) -> Result<(), Failure>
+    where
+        F: Future<Output = ()> + Send + 'static,
+        S: FnOnce(StopWindow) -> B,
+        B: Future<Output = Result<(), Failure>>,
+    {
         self.runtime.start();
         let parts = self.listener.take().zip(self.application.take());
-        let served = Self::serve(parts, &self.runtime, shutdown).await;
+        let (served, backend, window) =
+            Self::serve(parts, &self.runtime, (shutdown, grace), stop_backend).await;
         self.backend.close_pool();
-        self.runtime.shutdown().await;
-        ServerListener::served_result(served)
+        self.runtime.shutdown_until(window.deadline).await;
+        ServerListener::served_result(served).and(backend)
     }
 
     fn dispatch(
@@ -177,15 +209,22 @@ impl FrontendServer {
         ))
     }
 
-    async fn serve<F>(
+    async fn serve<F, S, B>(
         parts: Option<(TcpListener, Router)>,
         runtime: &FrontendRuntime,
-        shutdown: F,
-    ) -> Option<std::io::Result<()>>
+        shutdown: (F, Duration),
+        stop_backend: S,
+    ) -> (Option<std::io::Result<()>>, Result<(), Failure>, StopWindow)
     where
         F: Future<Output = ()> + Send + 'static,
+        S: FnOnce(StopWindow) -> B,
+        B: Future<Output = Result<(), Failure>>,
     {
-        let (listener, router) = parts?;
+        let (shutdown, grace) = shutdown;
+        let Some((listener, router)) = parts else {
+            let window = StopWindow::after_grace(grace);
+            return (None, stop_backend(window).await, window);
+        };
         let draining = runtime.cancellation.clone();
         let served = axum::serve(
             listener,
@@ -197,24 +236,55 @@ impl FrontendServer {
         .into_future();
         tokio::pin!(served);
         tokio::pin!(shutdown);
-        let grace = ServerDrain::drain_grace();
         tokio::select! {
-            result = &mut served => Some(result),
-            () = &mut shutdown => Self::drain(&mut served, runtime, grace).await,
-            () = runtime.cancellation.cancelled() => Self::drain(&mut served, runtime, grace).await,
+            result = &mut served => {
+                let window = StopWindow::after_grace(grace);
+                (Some(result), stop_backend(window).await, window)
+            }
+            () = &mut shutdown => Self::drain(&mut served, runtime, grace, stop_backend).await,
+            () = runtime.cancellation.cancelled() => {
+                Self::drain(&mut served, runtime, grace, stop_backend).await
+            }
         }
     }
 
-    async fn drain<S>(
+    async fn drain<S, B, F>(
         served: &mut S,
         runtime: &FrontendRuntime,
         grace: Duration,
-    ) -> Option<std::io::Result<()>>
+        stop_backend: B,
+    ) -> (Option<std::io::Result<()>>, Result<(), Failure>, StopWindow)
     where
         S: Future<Output = std::io::Result<()>> + Unpin,
+        B: FnOnce(StopWindow) -> F,
+        F: Future<Output = Result<(), Failure>>,
     {
+        let window = StopWindow::after_grace(grace);
         runtime.producers.close();
         runtime.cancellation.cancel();
-        tokio::time::timeout(grace, &mut *served).await.ok()
+        let drained = tokio::time::timeout_at(window.grace_end, &mut *served)
+            .await
+            .ok();
+        let stopping = stop_backend(window);
+        let (served, backend) = Self::settled(drained, served, stopping, window).await;
+        (served, backend, window)
+    }
+
+    async fn settled<S, F>(
+        drained: Option<std::io::Result<()>>,
+        served: &mut S,
+        stopping: F,
+        window: StopWindow,
+    ) -> (Option<std::io::Result<()>>, Result<(), Failure>)
+    where
+        S: Future<Output = std::io::Result<()>> + Unpin,
+        F: Future<Output = Result<(), Failure>>,
+    {
+        let Some(result) = drained else {
+            let late = tokio::time::timeout_at(window.settle_end(), &mut *served);
+            let (late, backend) = tokio::join!(late, stopping);
+            return (late.ok(), backend);
+        };
+        (Some(result), stopping.await)
     }
 }

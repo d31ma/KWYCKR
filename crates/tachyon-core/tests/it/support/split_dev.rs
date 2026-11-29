@@ -1,8 +1,8 @@
 use std::future::Future;
 use std::net::SocketAddr;
 use std::path::Path;
-use std::sync::{Arc, OnceLock};
-use std::time::{Duration, Instant};
+use std::sync::Arc;
+use std::time::Duration;
 use tachyon_core::{
     ApplicationConfig, BackendLink, BuildResult, DevServer, DevServerOptions, Failure,
     FrontendLinks, FrontendServer, PageChecks, PreparedDiscovery, PreparedProject, Project,
@@ -114,19 +114,11 @@ impl SplitDev {
             self.backend
                 .run_until_with_grace(async move { stopped.await.ok() }),
         );
-        let signalled = Arc::new(OnceLock::new());
-        let noted = Arc::clone(&signalled);
-        let signal = async move {
-            shutdown.await;
-            let _first = noted.set(Instant::now());
-        };
-        let served = self.frontend.run_until(signal).await;
-        let grace = FrontendServer::drain_grace();
-        let left = signalled
-            .get()
-            .map_or(grace, |at: &Instant| grace.saturating_sub(at.elapsed()));
-        let _told = stop.send(left);
-        let backend_served = backend.await.unwrap_or_else(|error| panic!("{error}"));
-        served.and(backend_served)
+        self.frontend
+            .run_until_stopping(shutdown, |window| async move {
+                let _told = stop.send(window.grace_left());
+                backend.await.unwrap_or_else(|error| panic!("{error}"))
+            })
+            .await
     }
 }

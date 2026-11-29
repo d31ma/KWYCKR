@@ -1,8 +1,7 @@
 use crate::local_backend::LocalBackend;
 use crate::local_start::LocalStart;
 use std::future::Future;
-use std::sync::{Arc, Mutex, OnceLock};
-use std::time::{Duration, Instant};
+use std::sync::{Arc, Mutex};
 use tachyon_core::{
     ApplicationConfig, BuildResult, DevServer, DevServerOptions, Failure, FrontendLinks,
     FrontendServer, PreparedDiscovery, Project,
@@ -52,21 +51,9 @@ impl StartServer {
     {
         let switch = self.frontend.backend_switch();
         let backend = LocalBackend::watch(self.first, self.start, switch, self.current);
-        let signalled = Arc::new(OnceLock::new());
-        let noted = Arc::clone(&signalled);
-        let signal = async move {
-            shutdown.await;
-            let _first = noted.set(Instant::now());
-        };
-        let served = self.frontend.run_until(signal).await;
-        let left = Self::remaining_grace(signalled.get().copied());
-        let stopped = backend.stop_within(left).await;
-        served.and(stopped)
-    }
-
-    fn remaining_grace(signalled: Option<Instant>) -> Duration {
-        let grace = FrontendServer::drain_grace();
-        signalled.map_or(grace, |at| grace.saturating_sub(at.elapsed()))
+        self.frontend
+            .run_until_stopping(shutdown, |window| backend.stop_within(window))
+            .await
     }
 
     #[cfg(test)]

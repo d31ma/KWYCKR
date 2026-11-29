@@ -3,7 +3,7 @@ use crate::local_start::LocalStart;
 use crate::restart_log::RestartLog;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
-use tachyon_core::{BackendLink, BackendSwitch, DevServer, Failure, ServerDrain};
+use tachyon_core::{BackendLink, BackendSwitch, DevServer, Failure, StopWindow};
 use tokio::sync::{oneshot, watch};
 use tokio::task::{AbortHandle, JoinError, JoinHandle};
 
@@ -36,11 +36,10 @@ impl LocalBackend {
         }
     }
 
-    pub(crate) async fn stop_within(self, grace: Duration) -> Result<(), Failure> {
-        let _sent = self.stop.send(Some(grace));
+    pub(crate) async fn stop_within(self, window: StopWindow) -> Result<(), Failure> {
+        let _sent = self.stop.send(Some(window.grace_left()));
         let supervisor = self.task.abort_handle();
-        let margin = ServerDrain::SETTLE + ServerDrain::SHUTDOWN;
-        let joined = tokio::time::timeout(grace + margin, self.task).await;
+        let joined = tokio::time::timeout_at(window.deadline, self.task).await;
         Self::finished(joined.ok(), &self.current, &supervisor)
     }
 
@@ -176,5 +175,74 @@ impl LocalBackend {
     #[cfg(test)]
     pub(crate) fn stop_current_for_test(current: &Mutex<Option<AbortHandle>>) {
         Self::abort(current);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::expect_used)]
+
+    use super::LocalBackend;
+    use std::process::Command;
+    use std::sync::{Arc, Mutex};
+    use std::time::Duration;
+    use tachyon_core::StopWindow;
+    use tokio::sync::watch;
+    use tokio::time::Instant;
+
+    struct IgnoredStop;
+
+    impl IgnoredStop {
+        const GRACE: Duration = Duration::from_millis(100);
+        const MARGIN: Duration = Duration::from_millis(50);
+        const GIVE_UP: Duration = Duration::from_secs(1);
+        const HELPER: &'static str =
+            "local_backend::tests::a_backend_that_ignores_the_stop_is_left_at_the_deadline";
+        const EVENT: &'static str = "\"event\":\"runtime.backend_stop_problem\"";
+
+        fn backend() -> LocalBackend {
+            let (stop, _stopped) = watch::channel(None);
+            LocalBackend {
+                stop,
+                task: tokio::spawn(std::future::pending()),
+                current: Arc::new(Mutex::new(None)),
+            }
+        }
+    }
+
+    #[tokio::test]
+    #[ignore = "run by a_backend_that_ignores_the_stop_logs_a_stop_problem"]
+    async fn a_backend_that_ignores_the_stop_is_left_at_the_deadline() {
+        let window = StopWindow::after_grace(IgnoredStop::GRACE);
+        let stopping = IgnoredStop::backend().stop_within(window);
+        let stopped =
+            tokio::time::timeout_at(window.deadline + IgnoredStop::GIVE_UP, stopping).await;
+        let ended = Instant::now();
+        assert!(
+            matches!(stopped, Ok(Ok(()))),
+            "the stop was still waiting one second after the deadline"
+        );
+        assert!(
+            ended >= window.deadline,
+            "the stop ended before the deadline"
+        );
+        assert!(
+            ended <= window.deadline + IgnoredStop::MARGIN,
+            "the stop ended {:?} after the deadline",
+            ended - window.deadline
+        );
+    }
+
+    #[test]
+    fn a_backend_that_ignores_the_stop_logs_a_stop_problem() {
+        let output = Command::new(std::env::current_exe().expect("test binary"))
+            .args([IgnoredStop::HELPER, "--exact", "--ignored", "--nocapture"])
+            .output()
+            .expect("run the helper test");
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(output.status.success(), "{stdout}{stderr}");
+        assert!(stdout.contains("1 passed"), "{stdout}");
+        assert!(stderr.contains(IgnoredStop::EVENT), "{stderr}");
     }
 }
