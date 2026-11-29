@@ -24,9 +24,12 @@ mod phase5_cli;
 mod phase6_cli;
 mod phase7_cli;
 mod preview_resilience;
+mod probe_project;
 mod reconciled_templates;
 mod release_cli;
+mod running_ty;
 mod scaffold_upgrade;
+mod serve_production;
 #[cfg(unix)]
 mod split_serve;
 #[cfg(unix)]
