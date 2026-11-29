@@ -1,5 +1,4 @@
-use serde_json::json;
-use std::io::Write as _;
+use crate::restart_log::RestartLog;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus};
 use std::time::Duration;
@@ -13,11 +12,6 @@ pub(crate) struct BackendSupervisor {
 }
 
 impl BackendSupervisor {
-    const DELAYS_MS: [u64; 5] = [500, 1_000, 2_000, 4_000, 10_000];
-    const EVENT: &'static str = "runtime.backend_restart";
-    const STOP_EVENT: &'static str = "runtime.backend_stop_problem";
-    const START_FAILED: &'static str = "the new backend server did not start";
-
     pub(crate) fn command(executable: &Path, root: &Path) -> Command {
         let mut command = Command::new(executable);
         command.args(["serve", "--backend"]).arg(root);
@@ -42,7 +36,7 @@ impl BackendSupervisor {
 
     fn joined(result: Result<Option<BackendProcess>, JoinError>) -> Option<BackendProcess> {
         result.unwrap_or_else(|error| {
-            Self::log_stop_problem(&format!("the backend supervisor stopped: {error}"));
+            RestartLog::log_stop_problem(&format!("the backend supervisor stopped: {error}"));
             None
         })
     }
@@ -95,21 +89,16 @@ impl BackendSupervisor {
         let mut reason = reason;
         let mut shown = None;
         for attempt in 1_usize.. {
-            let delay = Self::delay(attempt);
-            Self::log_restart(attempt, delay, &reason);
+            let delay = RestartLog::delay(attempt);
+            RestartLog::log_restart(attempt, delay, &reason);
             let started = Self::start_after(delay, launch, stopped).await?;
             match started {
                 Ok(process) => return Some(Self::pointed(process, switch)),
-                Err(failure) => Self::show_once(&mut shown, &failure),
+                Err(failure) => RestartLog::show_once(&mut shown, &failure),
             }
-            reason = String::from(Self::START_FAILED);
+            reason = String::from(RestartLog::START_FAILED);
         }
         None
-    }
-
-    fn delay(attempt: usize) -> Duration {
-        let index = attempt.saturating_sub(1).min(Self::DELAYS_MS.len() - 1);
-        Duration::from_millis(Self::DELAYS_MS[index])
     }
 
     async fn start_after(
@@ -134,44 +123,6 @@ impl BackendSupervisor {
         process
     }
 
-    fn show_once(shown: &mut Option<String>, failure: &Failure) {
-        let text = failure.to_string();
-        if shown.as_deref() != Some(text.as_str()) {
-            eprint!("{text}");
-            *shown = Some(text);
-        }
-    }
-
-    fn log_restart(attempt: usize, delay: Duration, reason: &str) {
-        let delay_ms = u64::try_from(delay.as_millis()).unwrap_or(u64::MAX);
-        let event = json!({
-            "event": Self::EVENT,
-            "event_version": 1,
-            "attempt": attempt,
-            "delay_ms": delay_ms,
-            "reason": reason,
-        });
-        Self::write_event(event);
-    }
-
-    fn log_stop_problem(reason: &str) {
-        let event = json!({
-            "event": Self::STOP_EVENT,
-            "event_version": 1,
-            "reason": reason,
-        });
-        Self::write_event(event);
-    }
-
-    fn write_event(mut event: serde_json::Value) {
-        event.sort_all_objects();
-        let line = serde_json::to_string(&event).unwrap_or_default();
-        let stderr = std::io::stderr();
-        let mut lock = stderr.lock();
-        let _written = writeln!(lock, "{line}");
-        let _flushed = lock.flush();
-    }
-
     async fn stop_current(current: Option<BackendProcess>, grace: Duration) {
         let Some(backend) = current else {
             return;
@@ -186,7 +137,7 @@ impl BackendSupervisor {
             Err(error) => (Err(error), None),
         };
         for reason in written.into_iter().chain(Self::stop_problem(status)) {
-            Self::log_stop_problem(&reason);
+            RestartLog::log_stop_problem(&reason);
         }
     }
 

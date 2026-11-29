@@ -43,7 +43,7 @@ impl Drop for ServerRuntime {
 impl ServerRuntime {
     pub(in crate::server) const ABORT_SETTLEMENT: Duration = Duration::from_millis(500);
     const COOPERATIVE_TASK_SETTLEMENT: Duration = Duration::from_secs(1);
-    pub(in crate::server) const WORKER_CANCELLATION_SETTLE: Duration = Duration::from_secs(1);
+    pub(in crate::server) const WORKER_CANCELLATION_SETTLE: Duration = ServerDrain::SETTLE;
     const YIELD_EVERY: usize = 16;
 
     pub(in crate::server) fn new(plan: BackgroundPlan) -> Self {

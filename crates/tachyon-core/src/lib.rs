@@ -77,6 +77,7 @@ pub use dyckr::migration::{MigrationFinding, MigrationReport, MigrationStatus};
 pub use dyckr::routing::{RouteMatch, match_route};
 pub use dyckr::safety::{LocalHostName, ServerHost};
 pub use dyckr::ttid::{created_at_milliseconds as ttid_created_at, generate as generate_ttid};
+pub use dyckr_serve::server_drain::ServerDrain;
 use dyckr_source::tool_restart;
 pub use dyckr_source::tool_restart::ToolRestart;
 pub use handler::{

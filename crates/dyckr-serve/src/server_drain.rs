@@ -5,6 +5,7 @@ pub struct ServerDrain;
 
 impl ServerDrain {
     pub const SHUTDOWN: Duration = Duration::from_secs(3);
+    pub const SETTLE: Duration = Duration::from_secs(1);
     const DRAIN_SETTING: &'static str = "TAC_SHUTDOWN_GRACE_SECONDS";
     const DEFAULT_DRAIN_SECONDS: u64 = 10;
     const LONGEST_DRAIN_SECONDS: u64 = 300;

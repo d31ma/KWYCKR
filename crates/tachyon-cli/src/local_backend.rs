@@ -1,0 +1,180 @@
+use crate::local_end::LocalEnd;
+use crate::local_start::LocalStart;
+use crate::restart_log::RestartLog;
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
+use tachyon_core::{BackendLink, BackendSwitch, DevServer, Failure, ServerDrain};
+use tokio::sync::{oneshot, watch};
+use tokio::task::{AbortHandle, JoinError, JoinHandle};
+
+type Running = JoinHandle<Result<(), Failure>>;
+type Joined = Result<Result<(), Failure>, JoinError>;
+
+pub(crate) struct LocalBackend {
+    stop: watch::Sender<Option<Duration>>,
+    task: JoinHandle<Result<(), Failure>>,
+    current: Arc<Mutex<Option<AbortHandle>>>,
+}
+
+impl LocalBackend {
+    const FAILURE_CODE: u16 = 1302;
+    const LATE_STOP: &'static str = "the in-process backend server did not stop in time";
+
+    pub(crate) fn watch(
+        first: DevServer,
+        start: LocalStart,
+        switch: BackendSwitch,
+        current: Arc<Mutex<Option<AbortHandle>>>,
+    ) -> Self {
+        let (stop, stopped) = watch::channel(None);
+        let supervised = Self::supervise(first, start, switch, stopped, Arc::clone(&current));
+        let task = tokio::spawn(supervised);
+        Self {
+            stop,
+            task,
+            current,
+        }
+    }
+
+    pub(crate) async fn stop_within(self, grace: Duration) -> Result<(), Failure> {
+        let _sent = self.stop.send(Some(grace));
+        let supervisor = self.task.abort_handle();
+        let margin = ServerDrain::SETTLE + ServerDrain::SHUTDOWN;
+        let joined = tokio::time::timeout(grace + margin, self.task).await;
+        Self::finished(joined.ok(), &self.current, &supervisor)
+    }
+
+    fn finished(
+        joined: Option<Joined>,
+        current: &Mutex<Option<AbortHandle>>,
+        supervisor: &AbortHandle,
+    ) -> Result<(), Failure> {
+        let Some(joined) = joined else {
+            Self::abort(current);
+            supervisor.abort();
+            RestartLog::log_stop_problem(Self::LATE_STOP);
+            return Ok(());
+        };
+        Self::run_result(joined)
+    }
+
+    async fn supervise(
+        first: DevServer,
+        start: LocalStart,
+        switch: BackendSwitch,
+        mut stopped: watch::Receiver<Option<Duration>>,
+        current: Arc<Mutex<Option<AbortHandle>>>,
+    ) -> Result<(), Failure> {
+        let mut backend = first;
+        loop {
+            let (grace, stop_backend) = oneshot::channel::<Duration>();
+            let mut running: Running =
+                tokio::spawn(backend.run_until_with_grace(async move { stop_backend.await.ok() }));
+            Self::remember(&current, &running);
+            let reason = match Self::first_end(&mut running, &mut stopped).await {
+                LocalEnd::Stop(left) => {
+                    let _told = grace.send(left);
+                    return Self::run_result(running.await);
+                }
+                LocalEnd::Ended(reason) => reason,
+            };
+            switch.go_down();
+            let Some(next) = Self::restarted(&start, &switch, &mut stopped, reason).await else {
+                return Ok(());
+            };
+            backend = next;
+        }
+    }
+
+    async fn first_end(
+        running: &mut Running,
+        stopped: &mut watch::Receiver<Option<Duration>>,
+    ) -> LocalEnd {
+        tokio::select! {
+            asked = stopped.wait_for(Option::is_some) => {
+                LocalEnd::Stop(asked.ok().and_then(|grace| *grace).unwrap_or_default())
+            }
+            ended = &mut *running => LocalEnd::Ended(Self::reason(ended)),
+        }
+    }
+
+    fn reason(ended: Joined) -> String {
+        match ended {
+            Ok(Ok(())) => String::from("the in-process backend server stopped"),
+            Ok(Err(failure)) => format!(
+                "the in-process backend server failed: {}",
+                failure.to_string().trim_end()
+            ),
+            Err(error) => format!("the in-process backend server stopped: {error}"),
+        }
+    }
+
+    async fn restarted(
+        start: &LocalStart,
+        switch: &BackendSwitch,
+        stopped: &mut watch::Receiver<Option<Duration>>,
+        reason: String,
+    ) -> Option<DevServer> {
+        let mut reason = reason;
+        let mut shown = None;
+        for attempt in 1_usize.. {
+            let delay = RestartLog::delay(attempt);
+            RestartLog::log_restart(attempt, delay, &reason);
+            match Self::start_after(delay, start, stopped).await? {
+                Ok((backend, link)) => return Some(Self::pointed(backend, link, switch)),
+                Err(failure) => RestartLog::show_once(&mut shown, &failure),
+            }
+            reason = String::from(RestartLog::START_FAILED);
+        }
+        None
+    }
+
+    async fn start_after(
+        delay: Duration,
+        start: &LocalStart,
+        stopped: &mut watch::Receiver<Option<Duration>>,
+    ) -> Option<Result<(DevServer, BackendLink), Failure>> {
+        let starting = async move {
+            tokio::time::sleep(delay).await;
+            start.bind().await
+        };
+        tokio::select! {
+            _stopped = stopped.wait_for(Option::is_some) => None,
+            started = starting => Some(started),
+        }
+    }
+
+    fn pointed(backend: DevServer, link: BackendLink, switch: &BackendSwitch) -> DevServer {
+        switch.point_to(link);
+        backend
+    }
+
+    fn remember(current: &Mutex<Option<AbortHandle>>, running: &Running) {
+        *current.lock().unwrap_or_else(PoisonError::into_inner) = Some(running.abort_handle());
+    }
+
+    fn abort(current: &Mutex<Option<AbortHandle>>) {
+        if let Some(handle) = current
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .as_ref()
+        {
+            handle.abort();
+        }
+    }
+
+    fn run_result(joined: Joined) -> Result<(), Failure> {
+        joined.unwrap_or_else(|error| {
+            Err(crate::cli_failure(
+                Self::FAILURE_CODE,
+                format!("The in-process backend server stopped: {error}."),
+                "Start ty again.",
+            ))
+        })
+    }
+
+    #[cfg(test)]
+    pub(crate) fn stop_current_for_test(current: &Mutex<Option<AbortHandle>>) {
+        Self::abort(current);
+    }
+}
