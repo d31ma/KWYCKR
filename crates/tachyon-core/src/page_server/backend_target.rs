@@ -1,9 +1,12 @@
+use super::backend_pool::BackendPool;
 use crate::backend_secret::BackendSecret;
 use std::net::{Ipv4Addr, SocketAddr};
+use std::sync::Arc;
 
 pub(crate) struct BackendTarget {
     pub(crate) address: SocketAddr,
     pub(crate) secret: BackendSecret,
+    pub(crate) pool: Arc<BackendPool>,
 }
 
 impl BackendTarget {
@@ -11,6 +14,7 @@ impl BackendTarget {
         Self {
             address: SocketAddr::from((Ipv4Addr::LOCALHOST, port)),
             secret,
+            pool: BackendPool::new(),
         }
     }
 }

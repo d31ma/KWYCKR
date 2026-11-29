@@ -123,6 +123,7 @@ impl FrontendServer {
         self.runtime.start();
         let parts = self.listener.take().zip(self.application.take());
         let served = Self::serve(parts, &self.runtime, shutdown).await;
+        self.backend.close_pool();
         self.runtime.shutdown().await;
         ServerListener::served_result(served)
     }

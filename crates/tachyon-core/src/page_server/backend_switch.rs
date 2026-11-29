@@ -36,7 +36,21 @@ impl BackendSwitch {
             .clone()
     }
 
+    pub(crate) fn close_pool(&self) {
+        Self::close_pool_of(self.current());
+    }
+
     fn set(&self, target: Option<Arc<BackendTarget>>) {
-        *self.current.write().unwrap_or_else(PoisonError::into_inner) = target;
+        let replaced = std::mem::replace(
+            &mut *self.current.write().unwrap_or_else(PoisonError::into_inner),
+            target,
+        );
+        Self::close_pool_of(replaced);
+    }
+
+    fn close_pool_of(target: Option<Arc<BackendTarget>>) {
+        if let Some(target) = target {
+            target.pool.close();
+        }
     }
 }

@@ -1,10 +1,14 @@
 use super::BackendSwitch;
 use super::backend_target::BackendTarget;
+use super::forward_attempt::ForwardAttempt;
+use super::pooled_body::PooledBody;
+use super::replay_request::ReplayRequest;
 use crate::backend_secret::BackendSecret;
 use crate::internal_headers::InternalHeaders;
 use axum::body::Body;
 use axum::http::header::{CONNECTION, CONTENT_TYPE, DATE, TRANSFER_ENCODING, UPGRADE};
-use axum::http::{HeaderMap, HeaderValue, Request, Response, StatusCode};
+use axum::http::{HeaderMap, HeaderValue, Method, Request, Response, StatusCode};
+use hyper::body::{Body as HttpBody, Incoming};
 use hyper::client::conn::http1::{self, SendRequest};
 use hyper::upgrade::OnUpgrade;
 use hyper_util::rt::TokioIo;
@@ -21,6 +25,8 @@ impl BackendForwarder {
         "The backend is not answering. Tachyon is starting it again; try again in a moment.\n";
     const PLAIN_TEXT: &'static str = "text/plain; charset=utf-8";
     const KEEP_ALIVE: axum::http::HeaderName = axum::http::HeaderName::from_static("keep-alive");
+    const EVENT_STREAM: &'static str = "text/event-stream";
+    const CLOSE: &'static str = "close";
 
     pub(crate) fn new(port: u16, secret: BackendSecret) -> Self {
         let switch = BackendSwitch::pointing_to(BackendTarget::new(port, secret));
@@ -87,9 +93,115 @@ impl BackendForwarder {
     }
 
     async fn plain(target: &BackendTarget, request: Request<Body>) -> Option<Response<Body>> {
-        let mut sender = Self::connect(target).await?;
-        let response = sender.send_request(request).await.ok()?;
-        Some(Self::without_wire_headers(response.map(Body::new)))
+        let request = Self::without_hop_headers(request);
+        let replay = Self::replay_of(&request);
+        let pooled = Self::pooled_for(target, replay.is_some());
+        let attempt = Self::send(target, pooled, request).await;
+        let response = Self::settled(target, attempt, replay).await?;
+        Some(Self::without_wire_headers(response))
+    }
+
+    fn without_hop_headers(mut request: Request<Body>) -> Request<Body> {
+        let hidden = InternalHeaders::hidden_hops(request.headers_mut());
+        request.headers_mut().extend(hidden);
+        request
+    }
+
+    fn replay_of(request: &Request<Body>) -> Option<ReplayRequest> {
+        let safe = [Method::GET, Method::HEAD].contains(request.method());
+        let empty = request.body().size_hint().exact() == Some(0);
+        ([safe, empty] == [true, true]).then(|| ReplayRequest::copied(request))
+    }
+
+    fn pooled_for(target: &BackendTarget, replayable: bool) -> Option<SendRequest<Body>> {
+        if !replayable {
+            return None;
+        }
+        target.pool.checkout()
+    }
+
+    async fn send(
+        target: &BackendTarget,
+        pooled: Option<SendRequest<Body>>,
+        request: Request<Body>,
+    ) -> ForwardAttempt {
+        match pooled {
+            Some(sender) => Self::answer_on(target, sender, request, ForwardAttempt::Stale).await,
+            None => Self::send_fresh(target, request).await,
+        }
+    }
+
+    async fn send_fresh(target: &BackendTarget, request: Request<Body>) -> ForwardAttempt {
+        let Some(sender) = Self::connect(target).await else {
+            return ForwardAttempt::Failed;
+        };
+        Self::answer_on(target, sender, request, ForwardAttempt::Failed).await
+    }
+
+    async fn answer_on(
+        target: &BackendTarget,
+        mut sender: SendRequest<Body>,
+        request: Request<Body>,
+        on_error: ForwardAttempt,
+    ) -> ForwardAttempt {
+        match sender.send_request(request).await {
+            Ok(response) => ForwardAttempt::Answered(Self::returning(target, sender, response)),
+            Err(_) => on_error,
+        }
+    }
+
+    async fn settled(
+        target: &BackendTarget,
+        attempt: ForwardAttempt,
+        replay: Option<ReplayRequest>,
+    ) -> Option<Response<Body>> {
+        match attempt {
+            ForwardAttempt::Answered(response) => Some(response),
+            ForwardAttempt::Failed => None,
+            ForwardAttempt::Stale => Self::retried(target, replay).await,
+        }
+    }
+
+    async fn retried(
+        target: &BackendTarget,
+        replay: Option<ReplayRequest>,
+    ) -> Option<Response<Body>> {
+        let request = replay?.request();
+        match Self::send_fresh(target, request).await {
+            ForwardAttempt::Answered(response) => Some(response),
+            ForwardAttempt::Stale | ForwardAttempt::Failed => None,
+        }
+    }
+
+    fn returning(
+        target: &BackendTarget,
+        sender: SendRequest<Body>,
+        response: Response<Incoming>,
+    ) -> Response<Body> {
+        if !Self::poolable(response.headers()) {
+            return response.map(Body::new);
+        }
+        let pool = Arc::clone(&target.pool);
+        response.map(|body| Body::new(PooledBody::new(body, sender, pool)))
+    }
+
+    fn poolable(headers: &HeaderMap) -> bool {
+        [Self::is_event_stream(headers), Self::asks_to_close(headers)] == [false, false]
+    }
+
+    fn is_event_stream(headers: &HeaderMap) -> bool {
+        headers
+            .get(CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .is_some_and(|value| value.starts_with(Self::EVENT_STREAM))
+    }
+
+    fn asks_to_close(headers: &HeaderMap) -> bool {
+        headers
+            .get_all(CONNECTION)
+            .iter()
+            .filter_map(|value| value.to_str().ok())
+            .any(|value| value.to_ascii_lowercase().contains(Self::CLOSE))
     }
 
     fn without_wire_headers(mut response: Response<Body>) -> Response<Body> {

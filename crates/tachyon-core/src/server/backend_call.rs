@@ -142,12 +142,14 @@ impl BackendCall {
     fn caller_headers(headers: &HeaderMap) -> HeaderMap {
         let mut headers = headers.clone();
         InternalHeaders::restore_framing(&mut headers);
+        InternalHeaders::restore_hops(&mut headers);
         InternalHeaders::remove_from(&mut headers);
         headers
     }
 
     fn without_internal_headers(mut request: Request<Body>) -> Request<Body> {
         SharedPathMark::keep(&mut request);
+        InternalHeaders::restore_hops(request.headers_mut());
         InternalHeaders::remove_from(request.headers_mut());
         request
     }

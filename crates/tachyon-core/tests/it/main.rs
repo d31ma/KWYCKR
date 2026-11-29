@@ -62,6 +62,7 @@ mod schedule_workers_switch;
 mod server_drain;
 mod single_class_layout;
 mod sockets;
+mod split_hop_headers;
 mod stop_hooks;
 mod structure_validation;
 mod support;

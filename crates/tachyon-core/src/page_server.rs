@@ -5,6 +5,9 @@ mod backend_forwarder;
 #[allow(clippy::expect_used)]
 mod backend_forwarder_tests;
 mod backend_link;
+mod backend_pool;
+#[cfg(test)]
+mod backend_pool_tests;
 mod backend_process;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -24,6 +27,7 @@ mod diagnostic_entry;
 mod error_page;
 mod error_page_server;
 mod error_page_wait;
+mod forward_attempt;
 mod forwarded_headers;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -42,8 +46,10 @@ mod host_guard_tests;
 mod hot_update_hub;
 #[cfg(test)]
 mod hot_update_hub_tests;
+mod idle_sender;
 mod live_reload;
 mod page_routes;
+mod pooled_body;
 mod preview_dispatch;
 mod preview_server;
 mod preview_server_options;
@@ -52,6 +58,7 @@ mod public_assets;
 #[allow(clippy::expect_used)]
 mod public_assets_tests;
 mod rebuild_discovery;
+mod replay_request;
 mod shutdown_cut;
 mod site_address;
 mod site_builder;

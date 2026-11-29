@@ -1,4 +1,4 @@
-use axum::http::header::{CONTENT_LENGTH, TRANSFER_ENCODING};
+use axum::http::header::{CONNECTION, CONTENT_LENGTH, TRANSFER_ENCODING};
 use axum::http::{HeaderMap, HeaderName};
 
 pub struct InternalHeaders;
@@ -11,6 +11,7 @@ impl InternalHeaders {
     pub const HEADER_LIST: &'static str = "x-tachyon-header-list";
     pub const FRAMING_PREFIX: &'static str = "x-tachyon-framing-";
     const FRAMING: [HeaderName; 2] = [CONTENT_LENGTH, TRANSFER_ENCODING];
+    const HOPS: [HeaderName; 2] = [CONNECTION, HeaderName::from_static("keep-alive")];
 
     pub fn remove_from(headers: &mut HeaderMap) {
         let response_names = Self::response_names(headers);
@@ -26,21 +27,54 @@ impl InternalHeaders {
     }
 
     pub fn hidden_framing(headers: &mut HeaderMap) -> HeaderMap {
+        Self::hidden(headers, Self::FRAMING)
+    }
+
+    pub fn restore_framing(headers: &mut HeaderMap) {
+        Self::restore(headers, Self::FRAMING);
+    }
+
+    pub fn hidden_hops(headers: &mut HeaderMap) -> HeaderMap {
+        Self::hidden(headers, Self::HOPS)
+    }
+
+    pub fn restore_hops(headers: &mut HeaderMap) {
+        Self::restore_each_hidden(headers, Self::HOPS);
+    }
+
+    fn hidden(headers: &mut HeaderMap, names: [HeaderName; 2]) -> HeaderMap {
         let mut hidden = HeaderMap::new();
-        for name in Self::FRAMING {
+        for name in names {
             let prefixed = Self::request_name(&name);
             Self::move_values(headers, &name, &mut hidden, &prefixed);
         }
         hidden
     }
 
-    pub fn restore_framing(headers: &mut HeaderMap) {
+    fn restore(headers: &mut HeaderMap, names: [HeaderName; 2]) {
         let mut restored = HeaderMap::new();
-        for name in Self::FRAMING {
+        for name in names {
             headers.remove(&name);
             let prefixed = Self::request_name(&name);
             Self::move_values(headers, &prefixed, &mut restored, &name);
         }
+        headers.extend(restored);
+    }
+
+    fn restore_each_hidden(headers: &mut HeaderMap, names: [HeaderName; 2]) {
+        for name in names {
+            Self::restore_when_hidden(headers, &name);
+        }
+    }
+
+    fn restore_when_hidden(headers: &mut HeaderMap, name: &HeaderName) {
+        let prefixed = Self::request_name(name);
+        if !headers.contains_key(&prefixed) {
+            return;
+        }
+        headers.remove(name);
+        let mut restored = HeaderMap::new();
+        Self::move_values(headers, &prefixed, &mut restored, name);
         headers.extend(restored);
     }
 
@@ -134,6 +168,43 @@ mod tests {
         );
         assert_eq!(arrived.get("x-tachyon-framing-content-length"), None);
         assert_eq!(arrived.get("transfer-encoding"), None);
+        assert_eq!(arrived.len(), 2);
+    }
+
+    #[test]
+    fn hidden_hop_headers_come_back_on_the_backend_side() {
+        let mut sent = HeaderMap::new();
+        sent.insert("connection", HeaderValue::from_static("close"));
+        sent.insert("keep-alive", HeaderValue::from_static("timeout=5"));
+        sent.insert("accept", HeaderValue::from_static("text/html"));
+        let hidden = InternalHeaders::hidden_hops(&mut sent);
+        assert_eq!(sent.get("connection"), None);
+        assert_eq!(sent.get("keep-alive"), None);
+        let mut arrived = sent;
+        arrived.extend(hidden);
+        InternalHeaders::restore_hops(&mut arrived);
+        assert_eq!(
+            arrived.get("connection"),
+            Some(&HeaderValue::from_static("close"))
+        );
+        assert_eq!(
+            arrived.get("keep-alive"),
+            Some(&HeaderValue::from_static("timeout=5"))
+        );
+        assert_eq!(arrived.get("x-tachyon-framing-connection"), None);
+        assert_eq!(arrived.len(), 3);
+    }
+
+    #[test]
+    fn a_wire_upgrade_connection_header_stays_when_nothing_was_hidden() {
+        let mut arrived = HeaderMap::new();
+        arrived.insert("connection", HeaderValue::from_static("upgrade"));
+        arrived.insert("upgrade", HeaderValue::from_static("websocket"));
+        InternalHeaders::restore_hops(&mut arrived);
+        assert_eq!(
+            arrived.get("connection"),
+            Some(&HeaderValue::from_static("upgrade"))
+        );
         assert_eq!(arrived.len(), 2);
     }
 }
