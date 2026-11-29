@@ -1,7 +1,8 @@
-use tachyon_core::{DevServer, ErrorPageServer};
+use crate::split_server::SplitServer;
+use tachyon_core::ErrorPageServer;
 
 pub(crate) enum StartStep {
     Retry(Option<Box<ErrorPageServer>>),
-    Serve(Box<DevServer>),
+    Serve(Box<SplitServer>),
     Stopped,
 }

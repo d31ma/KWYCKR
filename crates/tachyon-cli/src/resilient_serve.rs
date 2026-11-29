@@ -1,11 +1,12 @@
 use crate::advice_report::AdviceReport;
 use crate::shutdown::ShutdownSignals;
+use crate::split_server::SplitServer;
 use crate::start_step::StartStep;
 use crate::{ServingPolicy, restart};
 use std::io::Write as _;
 use std::net::IpAddr;
 use std::path::PathBuf;
-use tachyon_core::{DevServer, DevServerOptions, ErrorPageServer, ErrorPageWait, Failure};
+use tachyon_core::{DevServerOptions, ErrorPageServer, ErrorPageWait, Failure};
 use tokio::sync::watch;
 
 pub(crate) struct ResilientServe {
@@ -18,6 +19,7 @@ pub(crate) struct ResilientServe {
     pub(crate) default_port: u16,
     pub(crate) advice: AdviceReport,
     pub(crate) native: Option<tachyon_core::DevelopmentOrigin>,
+    pub(crate) backend: PathBuf,
 }
 
 impl ResilientServe {
@@ -49,7 +51,7 @@ impl ResilientServe {
 
     async fn after_start(
         &self,
-        started: Result<DevServer, Failure>,
+        started: Result<SplitServer, Failure>,
         error_page: Option<ErrorPageServer>,
         stopped: watch::Receiver<bool>,
     ) -> Result<StartStep, Failure> {
@@ -84,7 +86,10 @@ impl ResilientServe {
         }
     }
 
-    async fn start(&self, error_page: &mut Option<ErrorPageServer>) -> Result<DevServer, Failure> {
+    async fn start(
+        &self,
+        error_page: &mut Option<ErrorPageServer>,
+    ) -> Result<SplitServer, Failure> {
         let (project, application) = crate::application_for_server(
             &self.project,
             self.host.as_deref(),
@@ -108,14 +113,13 @@ impl ResilientServe {
                 self.policy,
             )
         };
-        let server =
-            DevServer::bind_project_with_application(&project, &options, application).await?;
+        let server = SplitServer::start(&self.backend, &project, &options, &application).await?;
         Self::show_untested(&server, untested);
         self.advice.start_once();
         Ok(server)
     }
 
-    fn show_untested(server: &DevServer, untested: Option<Failure>) {
+    fn show_untested(server: &SplitServer, untested: Option<Failure>) {
         if let Some(failure) = untested {
             eprint!("{failure}");
             server.show_start_diagnostics(&failure);
@@ -218,6 +222,17 @@ mod tests {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::time::{Duration, Instant};
 
+    fn built_ty() -> std::path::PathBuf {
+        let tests = std::env::current_exe().expect("test binary");
+        let folder = tests
+            .parent()
+            .and_then(std::path::Path::parent)
+            .expect("target folder");
+        let ty = folder.join(format!("ty{}", std::env::consts::EXE_SUFFIX));
+        assert!(ty.is_file(), "build the ty binary first: {}", ty.display());
+        ty
+    }
+
     fn page_answers(address: &str) -> bool {
         let Ok(mut stream) = std::net::TcpStream::connect(address) else {
             return false;
@@ -267,6 +282,7 @@ mod tests {
                 finished.store(true, Ordering::Release);
             })),
             native: None,
+            backend: built_ty(),
         };
         let running = tokio::spawn(async move { serve.run().await });
         let address = format!("127.0.0.1:{port}");

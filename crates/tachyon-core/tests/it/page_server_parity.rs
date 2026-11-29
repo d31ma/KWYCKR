@@ -295,7 +295,8 @@ impl Answers {
     const NAVIGATE: &'static str = "Sec-Fetch-Mode: navigate\r\nAccept: text/html\r\n";
     const API: &'static str = "Sec-Fetch-Mode: cors\r\nAccept: application/json\r\n";
     const FORGED: &'static str = "X-Tachyon-Shared-Path: 1\r\nX-Tachyon-Framing-Content-Length: 99\r\n\
-        X-Tachyon-Backend-Call: middleware-before\r\nX-Tachyon-Status: 500\r\nX-Tachyon-Response-X-After: forged\r\n";
+        X-Tachyon-Backend-Call: middleware-before\r\nX-Tachyon-Status: 500\r\nX-Tachyon-Response-X-After: forged\r\n\
+        X-Tachyon-Header-List: [[\"x-forged\",\"yes\"]]\r\n";
     const DROPPED: [&'static str; 4] =
         ["date:", "x-tachyon-request-id:", "last-modified:", "etag:"];
 
@@ -316,6 +317,16 @@ impl Answers {
             (
                 "a client sends the internal marks on a plain api path",
                 Self::request("GET /prices", "localhost", &forged_api, ""),
+                30,
+            ),
+            (
+                "head page /",
+                Self::request("HEAD /", "localhost", Self::NAVIGATE, ""),
+                30,
+            ),
+            (
+                "shared /items head navigate",
+                Self::request("HEAD /items", "localhost", Self::NAVIGATE, ""),
                 30,
             ),
             (
@@ -506,6 +517,26 @@ impl Answers {
             (
                 "a client sends the internal marks on a page",
                 Self::request("GET /", "localhost", &forged_page, ""),
+                30,
+            ),
+            (
+                "head page /",
+                Self::request("HEAD /", "localhost", Self::NAVIGATE, ""),
+                30,
+            ),
+            (
+                "shared /items head navigate",
+                Self::request("HEAD /items", "localhost", Self::NAVIGATE, ""),
+                30,
+            ),
+            (
+                "shared /items/ head navigate",
+                Self::request("HEAD /items/", "localhost", Self::NAVIGATE, ""),
+                30,
+            ),
+            (
+                "head api /items",
+                Self::request("HEAD /items", "localhost", Self::API, ""),
                 30,
             ),
         ]
@@ -800,6 +831,16 @@ async fn middleware_that_adds_headers_runs_on_pages_and_apis_exactly_as_today() 
     assert!(posted.contains("x-seen-length: 5"), "{posted}");
     let forged = &today[12].1;
     assert!(forged.contains("x-seen-length: 0"), "{forged}");
+    for (label, answer) in &today[13..] {
+        assert!(answer.contains("x-after: after-HEAD"), "{label} {answer}");
+    }
+    for (label, answer) in &today {
+        assert!(!answer.contains("x-forged"), "{label} {answer}");
+        assert!(
+            !answer.contains("x-tachyon-header-list"),
+            "{label} {answer}"
+        );
+    }
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -923,4 +964,33 @@ async fn a_start_failure_and_start_diagnostics_match_today() {
     split.stop().await;
     assert_eq!(after, today);
     assert!(today.contains("\"code\":\"TY"), "{today}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_internal_header_list_never_reaches_a_client() {
+    let root = ParityProject::create_with(ParityMiddleware::ADDING);
+    fs::write(
+        root.path().join("server/controllers/LeakController.js"),
+        "@RequestRoute(\"/leak\")\n@Public\nclass LeakController {\n  @GetRoute\n  getLeak() { return new Response('leak', { headers: { 'x-tachyon-header-list': '[[\"x-leaked\",\"yes\"]]' } }) }\n}\n",
+    )
+    .expect("leak controller");
+    let split = Running::split(root.path()).await;
+    let mut answers = Vec::new();
+    for (path, headers) in [
+        ("/leak", Answers::API),
+        ("/", Answers::NAVIGATE),
+        ("/items/", Answers::NAVIGATE),
+        ("/items/", Answers::API),
+    ] {
+        let request = Answers::request(&format!("GET {path}"), "localhost", headers, "");
+        answers.push(split.ask(&request, 30).await);
+    }
+    split.stop().await;
+    assert!(answers[0].starts_with("HTTP/1.1 200"), "{}", answers[0]);
+    assert!(answers[1].contains("x-after: after-GET"), "{}", answers[1]);
+    for answer in &answers {
+        let lowered = answer.to_ascii_lowercase();
+        assert!(!lowered.contains("x-tachyon-header-list"), "{answer}");
+        assert!(!lowered.contains("x-leaked"), "{answer}");
+    }
 }

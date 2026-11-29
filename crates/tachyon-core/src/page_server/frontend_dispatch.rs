@@ -4,6 +4,7 @@ use super::frontend_middleware::FrontendMiddleware;
 use super::frontend_target::FrontendTarget;
 use super::{AssetCachePolicy, HotUpdateHub, LiveReload, StaticFiles};
 use crate::http_methods::HttpMethods;
+use crate::internal_headers::InternalHeaders;
 use crate::server::{MiddlewareOutcome, ProducerTasks, RouteVerbs, ServerResponse, TopicHub};
 use axum::body::Body;
 use axum::extract::State;
@@ -36,7 +37,9 @@ impl FrontendDispatch {
     ) -> Response<Body> {
         let path = request.uri().path().to_owned();
         let target = dispatch.target(&path, &request);
-        dispatch.serve_target(target, &path, request).await
+        let mut response = dispatch.serve_target(target, &path, request).await;
+        InternalHeaders::remove_from_answer(response.headers_mut());
+        response
     }
 
     fn target(&self, path: &str, request: &Request<Body>) -> FrontendTarget {

@@ -12,6 +12,18 @@ struct BackendProject;
 impl BackendProject {
     const SECRET: &'static str = "cli-backend-test-secret-7f3a";
 
+    const BROKEN_CONTROLLER: &'static str = "@RequestRoute(\"/items\")\n@Public\nclass ItemsController {\n  @GetRoute\n  getItems() { return [2, 2] }\n}\n";
+
+    fn create_broken() -> tempfile::TempDir {
+        let root = Self::create();
+        std::fs::write(
+            root.path().join("server/controllers/ItemsController.js"),
+            Self::BROKEN_CONTROLLER,
+        )
+        .expect("broken controller");
+        root
+    }
+
     fn create() -> tempfile::TempDir {
         let root = tempfile::tempdir().expect("project");
         for (relative, text) in [
@@ -174,4 +186,51 @@ impl Write for SharedOutput {
     fn flush(&mut self) -> std::io::Result<()> {
         Ok(())
     }
+}
+
+#[cfg(unix)]
+#[test]
+fn ty_serve_backend_reports_a_start_failure_as_one_line_and_prints_nothing_else() {
+    let root = BackendProject::create_broken();
+    let mut child = BackendProject::command(root.path())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn ty serve --backend");
+    let mut input = child.stdin.take().expect("stdin");
+    writeln!(input, "{}", BackendProject::SECRET).expect("secret");
+    let output = child.wait_with_output().expect("the backend stops");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    let lines: Vec<&str> = stdout.lines().collect();
+    assert_eq!(output.status.code(), Some(1), "{stdout}{errors}");
+    assert_eq!(lines.len(), 1, "{stdout}");
+    assert!(
+        lines[0].starts_with(BackendReady::FAILED_PREFIX),
+        "{stdout}"
+    );
+    let failure = BackendReady::failure(lines[0].as_bytes()).expect("a failure");
+    assert!(failure.to_string().contains("appears 2 times"), "{failure}");
+    assert!(!errors.contains("appears 2 times"), "{errors}");
+}
+
+#[cfg(unix)]
+#[test]
+fn the_launcher_gives_back_the_backend_start_failure() {
+    let root = BackendProject::create_broken();
+    let shown = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let started = BackendProcess::start_with_output(
+        BackendProject::command(root.path()),
+        Box::new(SharedOutput(std::sync::Arc::clone(&shown))),
+    );
+    let Err(failure) = started else {
+        panic!("a broken backend must not be ready");
+    };
+    assert!(failure.to_string().contains("appears 2 times"), "{failure}");
+    assert!(
+        !failure.to_string().contains("stopped before it was ready"),
+        "{failure}"
+    );
+    assert_eq!(String::from_utf8_lossy(&shown.lock().expect("output")), "");
 }

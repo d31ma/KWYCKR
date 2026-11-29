@@ -292,7 +292,11 @@ async fn a_middleware_after_call_lists_the_headers_that_the_site_server_adds_to_
         Running::header_line(&answer, "x-tachyon-backend-call"),
         Some("x-tachyon-backend-call: add-headers")
     );
-    assert_eq!(Running::body(&answer), r#"[["x-after","after-GET"]]"#);
+    assert_eq!(
+        Running::header_line(&answer, "x-tachyon-header-list"),
+        Some(r#"x-tachyon-header-list: [["x-after","after-GET"]]"#)
+    );
+    assert_eq!(Running::body(&answer), "");
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -365,8 +369,8 @@ async fn a_middleware_header_with_the_name_of_a_real_header_replaces_it_as_befor
     );
     assert_eq!(AfterCall::lines_named(&page, "x-after"), ["x-after: yes"]);
     assert_eq!(
-        Running::body(&call),
-        r#"[["cache-control","private"],["x-after","yes"]]"#
+        Running::header_line(&call, "x-tachyon-header-list"),
+        Some(r#"x-tachyon-header-list: [["cache-control","private"],["x-after","yes"]]"#)
     );
 }
 
@@ -387,7 +391,11 @@ async fn a_failing_after_middleware_keeps_the_page_answer() {
         Running::header_line(&call, "x-tachyon-backend-call"),
         Some("x-tachyon-backend-call: add-headers")
     );
-    assert_eq!(Running::body(&call), "[]");
+    assert_eq!(
+        Running::header_line(&call, "x-tachyon-header-list"),
+        Some("x-tachyon-header-list: []")
+    );
+    assert_eq!(Running::body(&call), "");
 }
 
 #[tokio::test(flavor = "multi_thread")]

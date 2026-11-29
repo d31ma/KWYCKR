@@ -11,8 +11,6 @@ pub(crate) struct FrontendMiddleware {
 }
 
 impl FrontendMiddleware {
-    const HEADER_LIST_LIMIT: usize = 1024 * 1024;
-
     pub(crate) fn new(forwarder: &BackendForwarder, present: bool) -> Self {
         Self {
             forwarder: present.then(|| forwarder.clone()),
@@ -71,33 +69,35 @@ impl FrontendMiddleware {
         let (request, mut internal) = Self::call(asked, BackendCall::MIDDLEWARE_AFTER);
         Self::add_answered(&mut internal, &response);
         let answer = forwarder.call(request, internal).await;
-        let decision = Self::after_decision(answer).await;
+        let decision = Self::after_decision(answer);
         decision.apply(response)
     }
 
-    async fn after_decision(answer: Option<Response<Body>>) -> AfterDecision {
+    fn after_decision(answer: Option<Response<Body>>) -> AfterDecision {
         let Some(response) = answer else {
             return AfterDecision::keep();
         };
         let marker = Self::marker(&response).map(String::from);
-        Self::decision_for(marker.as_deref(), response).await
+        Self::decision_for(marker.as_deref(), response)
     }
 
-    async fn decision_for(marker: Option<&str>, response: Response<Body>) -> AfterDecision {
+    fn decision_for(marker: Option<&str>, response: Response<Body>) -> AfterDecision {
         match marker {
             Some(BackendCall::REPLACE) => AfterDecision::Replace(Self::without_marker(response)),
             Some(BackendCall::ADD_HEADERS) => {
-                AfterDecision::AddHeaders(Self::header_list(response).await)
+                AfterDecision::AddHeaders(Self::header_list(&response))
             }
             _ => AfterDecision::keep(),
         }
     }
 
-    async fn header_list(response: Response<Body>) -> Vec<(HeaderName, HeaderValue)> {
-        let body = axum::body::to_bytes(response.into_body(), Self::HEADER_LIST_LIMIT)
-            .await
+    fn header_list(response: &Response<Body>) -> Vec<(HeaderName, HeaderValue)> {
+        let list = response
+            .headers()
+            .get(InternalHeaders::HEADER_LIST)
+            .map(HeaderValue::as_bytes)
             .unwrap_or_default();
-        let pairs: Vec<(String, String)> = serde_json::from_slice(&body).unwrap_or_default();
+        let pairs: Vec<(String, String)> = serde_json::from_slice(list).unwrap_or_default();
         pairs.into_iter().filter_map(Self::header_pair).collect()
     }
 

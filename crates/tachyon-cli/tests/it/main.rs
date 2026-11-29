@@ -28,6 +28,8 @@ mod reconciled_templates;
 mod release_cli;
 mod scaffold_upgrade;
 #[cfg(unix)]
+mod split_serve;
+#[cfg(unix)]
 mod structure_validation_cli;
 mod test_preflight;
 mod ty_test_store_budget;

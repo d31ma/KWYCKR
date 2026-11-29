@@ -8,6 +8,7 @@ impl InternalHeaders {
     pub(crate) const STATUS: &'static str = "x-tachyon-status";
     pub(crate) const RESPONSE_PREFIX: &'static str = "x-tachyon-response-";
     pub(crate) const SHARED_PATH: &'static str = "x-tachyon-shared-path";
+    pub(crate) const HEADER_LIST: &'static str = "x-tachyon-header-list";
     pub(crate) const FRAMING_PREFIX: &'static str = "x-tachyon-framing-";
     const FRAMING: [HeaderName; 2] = [CONTENT_LENGTH, TRANSFER_ENCODING];
 
@@ -16,7 +17,12 @@ impl InternalHeaders {
         headers.remove(Self::BACKEND_CALL);
         headers.remove(Self::STATUS);
         headers.remove(Self::SHARED_PATH);
+        headers.remove(Self::HEADER_LIST);
         Self::remove_all(headers, response_names);
+    }
+
+    pub(crate) fn remove_from_answer(headers: &mut HeaderMap) {
+        headers.remove(Self::HEADER_LIST);
     }
 
     pub(crate) fn hidden_framing(headers: &mut HeaderMap) -> HeaderMap {
@@ -90,6 +96,7 @@ mod tests {
         );
         headers.insert("x-tachyon-status", HeaderValue::from_static("204"));
         headers.insert("x-tachyon-shared-path", HeaderValue::from_static("1"));
+        headers.insert("x-tachyon-header-list", HeaderValue::from_static("[]"));
         headers.insert(
             "x-tachyon-framing-content-length",
             HeaderValue::from_static("5"),

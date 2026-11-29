@@ -5,6 +5,7 @@ mod advice_report;
 mod architecture_choice;
 mod backend_serve;
 mod coverage_gate;
+mod dev_serving;
 mod device_choice;
 mod init_choices;
 mod init_command;
@@ -18,6 +19,7 @@ mod resilient_serve;
 mod restart;
 mod shell_bundle;
 mod shutdown;
+mod split_server;
 mod start_step;
 mod test_output;
 mod tool_step;
@@ -48,6 +50,7 @@ use add_what::AddWhat;
 use advice_report::AdviceReport;
 use architecture_choice::ArchitectureChoice;
 use coverage_gate::CoverageGate;
+use dev_serving::DevServing;
 use device_choice::DeviceChoice;
 use init_choices::InitChoices;
 use init_command::InitCommand;
@@ -57,6 +60,7 @@ use release_choice::ReleaseChoice;
 use resilient_serve::ResilientServe;
 use shell_bundle::ShellBundle;
 use shutdown::{LongRunningCommand, ShutdownSignals};
+use split_server::SplitServer;
 use test_output::TestOutput;
 use web_build_report::WebBuildReport;
 
@@ -868,6 +872,7 @@ async fn execute_dev_command(command: &Command) -> Result<(), Failure> {
             default_port: 8080,
             advice: AdviceReport::none(),
             native: None,
+            backend: SplitServer::executable()?,
         }
         .run()
         .await;
@@ -876,16 +881,12 @@ async fn execute_dev_command(command: &Command) -> Result<(), Failure> {
         application_for_server(project, host.as_deref(), *port, *allow_non_loopback)?;
     let host = application.host().unwrap_or(IpAddr::from([127, 0, 0, 1]));
     let port = application.port().unwrap_or(8080);
-    execute_serve(
-        &project,
-        host,
-        port,
-        *allow_non_loopback,
-        &output,
-        policy,
-        application,
-    )
-    .await
+    tachyon_core::cache::ensure_runtime()?;
+    let options = dev_server_options(host, port, *allow_non_loopback, &output, policy);
+    let executable = SplitServer::executable()?;
+    let server = SplitServer::start(&executable, &project, &options, &application).await?;
+    let shutdown = ShutdownSignals::install(policy.command);
+    serve_dev_server(server, policy, shutdown.wait()).await
 }
 
 async fn execute_start_command(command: &Command) -> Result<(), Failure> {
@@ -986,6 +987,7 @@ async fn execute_preview_command(command: &Command) -> Result<(), Failure> {
             default_port: 3000,
             advice,
             native: None,
+            backend: SplitServer::executable()?,
         }
         .run()
         .await;
@@ -1133,7 +1135,7 @@ const fn ready_label(command: LongRunningCommand) -> &'static str {
 }
 
 async fn serve_dev_server(
-    server: DevServer,
+    server: impl DevServing,
     policy: ServingPolicy,
     shutdown: impl std::future::Future<Output = ()> + Send + 'static,
 ) -> Result<(), Failure> {

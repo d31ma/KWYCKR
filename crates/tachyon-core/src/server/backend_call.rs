@@ -5,7 +5,7 @@ use crate::http_methods::HttpMethods;
 use crate::internal_headers::InternalHeaders;
 use axum::body::Body;
 use axum::extract::State;
-use axum::http::header::{CONTENT_TYPE, HeaderName, HeaderValue};
+use axum::http::header::{HeaderName, HeaderValue};
 use axum::http::{HeaderMap, Request, Response, StatusCode, Uri};
 use axum::middleware::Next;
 use tachyon_contracts::HttpMethod;
@@ -19,7 +19,6 @@ impl BackendCall {
     pub(crate) const RESPOND: &'static str = "respond";
     pub(crate) const REPLACE: &'static str = "replace";
     pub(crate) const ADD_HEADERS: &'static str = "add-headers";
-    const JSON: &'static str = "application/json";
 
     pub(in crate::server) async fn answer(
         State(dispatch): State<Dispatch>,
@@ -103,11 +102,12 @@ impl BackendCall {
             .iter()
             .filter_map(|(name, value)| value.to_str().ok().map(|value| (name.as_str(), value)))
             .collect();
-        let body = serde_json::to_vec(&pairs).unwrap_or_default();
-        let mut response = Self::marked(Response::new(Body::from(body)), Self::ADD_HEADERS);
+        let list = serde_json::to_string(&pairs).unwrap_or_else(|_| String::from("[]"));
+        let mut response = Self::marked(Response::new(Body::empty()), Self::ADD_HEADERS);
+        let value = HeaderValue::try_from(list).unwrap_or_else(|_| HeaderValue::from_static("[]"));
         response
             .headers_mut()
-            .insert(CONTENT_TYPE, HeaderValue::from_static(Self::JSON));
+            .insert(InternalHeaders::HEADER_LIST, value);
         response
     }
 

@@ -1,4 +1,3 @@
-use crate::shutdown::{LongRunningCommand, ShutdownSignals};
 use std::io::{BufRead, Read, Write};
 use std::net::IpAddr;
 use std::path::Path;
@@ -17,22 +16,48 @@ impl BackendServe {
         allow_non_loopback: bool,
     ) -> Result<(), Failure> {
         let secret = Self::secret_from_input()?;
-        let (project, application) =
-            crate::application_for_server(project, host, port, allow_non_loopback)?;
-        let options = Self::options(&application, allow_non_loopback);
-        tachyon_core::cache::ensure_runtime()?;
-        let server = DevServer::bind_backend(&project, &options, application, secret).await?;
-        Self::announce(server.address().port());
-        let signals = ShutdownSignals::install(LongRunningCommand::Serve);
+        let bound = Self::bind(project, (host, port), allow_non_loopback, secret).await;
+        let server = Self::announced(bound);
         let input_closed = Self::input_closed();
         server
             .run_until(async move {
                 tokio::select! {
-                    () = signals.wait() => {}
+                    _interrupted = tokio::signal::ctrl_c() => {}
                     _closed = input_closed => {}
                 }
             })
             .await
+    }
+
+    async fn bind(
+        project: &Path,
+        address: (Option<&str>, Option<u16>),
+        allow_non_loopback: bool,
+        secret: String,
+    ) -> Result<DevServer, Failure> {
+        let (host, port) = address;
+        let (project, application) =
+            crate::application_for_server(project, host, port, allow_non_loopback)?;
+        let options = Self::options(&application, allow_non_loopback);
+        tachyon_core::cache::ensure_runtime()?;
+        DevServer::bind_backend(&project, &options, application, secret).await
+    }
+
+    fn announced(bound: Result<DevServer, Failure>) -> DevServer {
+        match bound {
+            Ok(server) => {
+                Self::announce(server.address().port());
+                server
+            }
+            Err(failure) => Self::refuse(&failure),
+        }
+    }
+
+    fn refuse(failure: &Failure) -> ! {
+        let mut stdout = std::io::stdout();
+        let _written = writeln!(stdout, "{}", BackendReady::failed_line(failure));
+        let _flushed = stdout.flush();
+        std::process::exit(1)
     }
 
     fn secret_from_input() -> Result<String, Failure> {

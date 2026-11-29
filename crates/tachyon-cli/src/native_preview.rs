@@ -54,6 +54,7 @@ impl NativePreview {
             default_port: Self::DEFAULT_PORT,
             advice: self.advice,
             native: Some(development),
+            backend: crate::split_server::SplitServer::executable()?,
         }
         .run()
         .await
