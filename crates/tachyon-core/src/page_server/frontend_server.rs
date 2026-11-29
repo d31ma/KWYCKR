@@ -3,12 +3,17 @@ use super::backend_link::BackendLink;
 use super::declared_route::DeclaredRoute;
 use super::frontend_dispatch::FrontendDispatch;
 use super::frontend_middleware::FrontendMiddleware;
+use super::frontend_runtime::FrontendRuntime;
 use super::page_routes::PageRoutes;
 use super::site_address::SiteAddress;
 use super::site_output::SiteOutput;
-use super::{AccessLog, AssetCachePolicy, CrossOrigin, ForwardedHeaders, HostGuard, StaticFiles};
+use super::{
+    AccessLog, AssetCachePolicy, CrossOrigin, ForwardedHeaders, HostGuard, HotUpdateHub,
+    StaticFiles, WatchSetup, WatchTask,
+};
 use crate::backend_secret::BackendSecret;
 use crate::server::{DevServerOptions, ServerListener, ServerResponse, ServerRuntime};
+use crate::tool_restart::ToolRestart;
 use crate::{ApplicationConfig, BuildResult, Failure, Project};
 use axum::Router;
 use std::future::{Future, IntoFuture};
@@ -24,6 +29,9 @@ pub struct FrontendServer {
     address: SocketAddr,
     public_host: crate::ServerHost,
     build: Option<BuildResult>,
+    runtime: FrontendRuntime,
+    tool_restart: Option<ToolRestart>,
+    hot_updates: HotUpdateHub,
 }
 
 impl FrontendServer {
@@ -35,9 +43,25 @@ impl FrontendServer {
     ) -> Result<Self, Failure> {
         SiteAddress::validate_exposure(options)?;
         let (build, output_directory) = SiteOutput::prepare(project, options).await?;
-        let dispatch = Self::dispatch(project, options, &output_directory, backend);
         let (listener, address) =
             ServerListener::bind(options.host, options.port, SiteAddress::SERVER_NAME).await?;
+        let hot_updates = WatchSetup::hot_updates(project, options, build.as_ref());
+        let tool_restart = WatchSetup::tool_restart(options);
+        let rebuild_first = WatchSetup::rebuilds_first(options, build.as_ref());
+        let watcher = WatchTask::start(
+            project,
+            options,
+            &hot_updates,
+            rebuild_first,
+            tool_restart.clone(),
+        )?;
+        let runtime = FrontendRuntime::new(watcher);
+        let dispatch = Self::dispatch(
+            project,
+            options,
+            &output_directory,
+            (backend, &hot_updates, &runtime),
+        );
         let router = Self::router(dispatch, project, options, application);
         Ok(Self {
             listener: Some(listener),
@@ -45,6 +69,9 @@ impl FrontendServer {
             address,
             public_host: SiteAddress::public_host(options, application),
             build,
+            runtime,
+            tool_restart,
+            hot_updates,
         })
     }
 
@@ -63,12 +90,23 @@ impl FrontendServer {
         self.build.as_ref()
     }
 
+    #[must_use]
+    pub fn tool_restart(&self) -> Option<ToolRestart> {
+        self.tool_restart.clone()
+    }
+
+    pub fn show_start_diagnostics(&self, failure: &Failure) {
+        self.hot_updates.publish_start_diagnostics(failure);
+    }
+
     pub async fn run_until<F>(mut self, shutdown: F) -> Result<(), Failure>
     where
         F: Future<Output = ()> + Send + 'static,
     {
+        self.runtime.start();
         let parts = self.listener.take().zip(self.application.take());
-        let served = Self::serve(parts, shutdown).await;
+        let served = Self::serve(parts, &self.runtime, shutdown).await;
+        self.runtime.shutdown().await;
         ServerListener::served_result(served)
     }
 
@@ -76,8 +114,9 @@ impl FrontendServer {
         project: &Project,
         options: &DevServerOptions,
         output_directory: &Path,
-        backend: BackendLink,
+        live: (BackendLink, &HotUpdateHub, &FrontendRuntime),
     ) -> FrontendDispatch {
+        let (backend, hot_updates, runtime) = live;
         let pages =
             PageRoutes::with_app_pages(PageRoutes::of_project(project), project, output_directory);
         let secret = Arc::new(BackendSecret::from_text(backend.secret));
@@ -90,6 +129,9 @@ impl FrontendServer {
             middleware: FrontendMiddleware::new(&forwarder, project.middleware().is_some()),
             forwarder,
             watch: options.watch,
+            hot_updates: hot_updates.clone(),
+            producers: runtime.producers.clone(),
+            cancellation: runtime.cancellation.clone(),
         }
     }
 
@@ -115,38 +157,42 @@ impl FrontendServer {
 
     async fn serve<F>(
         parts: Option<(TcpListener, Router)>,
+        runtime: &FrontendRuntime,
         shutdown: F,
     ) -> Option<std::io::Result<()>>
     where
         F: Future<Output = ()> + Send + 'static,
     {
         let (listener, router) = parts?;
-        let (stop, stopped) = tokio::sync::oneshot::channel::<()>();
+        let draining = runtime.cancellation.clone();
         let served = axum::serve(
             listener,
             router.into_make_service_with_connect_info::<SocketAddr>(),
         )
         .with_graceful_shutdown(async move {
-            let _stopped = stopped.await;
+            draining.cancelled().await;
         })
         .into_future();
         tokio::pin!(served);
         tokio::pin!(shutdown);
+        let grace = ServerRuntime::drain_grace();
         tokio::select! {
             result = &mut served => Some(result),
-            () = &mut shutdown => Self::drain(&mut served, stop, ServerRuntime::drain_grace()).await,
+            () = &mut shutdown => Self::drain(&mut served, runtime, grace).await,
+            () = runtime.cancellation.cancelled() => Self::drain(&mut served, runtime, grace).await,
         }
     }
 
     async fn drain<S>(
         served: &mut S,
-        stop: tokio::sync::oneshot::Sender<()>,
+        runtime: &FrontendRuntime,
         grace: Duration,
     ) -> Option<std::io::Result<()>>
     where
         S: Future<Output = std::io::Result<()>> + Unpin,
     {
-        let _sent = stop.send(());
+        runtime.producers.close();
+        runtime.cancellation.cancel();
         tokio::time::timeout(grace, &mut *served).await.ok()
     }
 }

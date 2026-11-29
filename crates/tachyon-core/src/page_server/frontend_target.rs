@@ -1,5 +1,6 @@
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum FrontendTarget {
+    Watched,
     Backend,
     SharedBackend,
     Framework,

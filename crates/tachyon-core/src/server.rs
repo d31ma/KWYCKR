@@ -61,8 +61,8 @@ use crate::page_server::HostGuard;
 use crate::page_server::HotUpdateHub;
 use crate::page_server::SiteBuilder;
 use crate::page_server::StaticFiles;
-use crate::page_server::WatchTask;
 use crate::page_server::{PageRoutes, SiteAddress, SiteOutput};
+use crate::page_server::{WatchSetup, WatchTask};
 use crate::tool_restart::ToolRestart;
 use crate::{BuildResult, Failure, Project};
 use access_verdict::AccessVerdict;
@@ -282,25 +282,9 @@ impl DevServer {
             ServerListener::bind(options.host, options.port, mode.server_name()).await?;
         let middleware = prepared.middleware().cloned().map(Arc::new);
         let identity = prepared.identity_provider().cloned().map(Arc::new);
-        let build_id = build.as_ref().map(|result| String::from(result.sha256()));
-        let hot_updates = HotUpdateHub::new(build_id, project.root()).reached_from(
-            options
-                .native
-                .as_ref()
-                .map(crate::DevelopmentOrigin::origin),
-        );
-        let rebuild_first = Self::rebuilds_first(options, build.as_ref());
-        let tool_restart = options
-            .restart_executable
-            .clone()
-            .filter(|_| options.watch)
-            .map(|executable| {
-                ToolRestart::watch(
-                    executable,
-                    options.restart_check_arguments.clone(),
-                    env!("CARGO_PKG_VERSION"),
-                )
-            });
+        let hot_updates = WatchSetup::hot_updates(project, options, build.as_ref());
+        let rebuild_first = WatchSetup::rebuilds_first(options, build.as_ref());
+        let tool_restart = WatchSetup::tool_restart(options);
         let watcher = WatchTask::start(
             project,
             options,
@@ -384,10 +368,6 @@ impl DevServer {
             None,
             None,
         ))
-    }
-
-    fn rebuilds_first(options: &DevServerOptions, build: Option<&BuildResult>) -> bool {
-        options.build && build.is_none()
     }
 
     async fn serve_parts<F>(

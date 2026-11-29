@@ -15,13 +15,13 @@ use crate::Failure;
 use crate::backend_secret::BackendSecret;
 use crate::handler::{HandlerCancellation, HandlerSource, HandlerSupervisor};
 use crate::http_methods::HttpMethods;
+use crate::page_server::LiveReload;
 use crate::yon::built_in_error::BuiltInError;
 use axum::Router;
 use axum::body::{Body, Bytes};
 use axum::extract::State;
-use axum::http::header::{ACCEPT, CONTENT_LENGTH, VARY};
+use axum::http::header::{ACCEPT, VARY};
 use axum::http::request::Parts;
-use axum::http::response::Parts as ResponseParts;
 use axum::http::{HeaderMap, HeaderValue, Request, Response, StatusCode, Uri};
 use dyckr::routing::{RouteMatch, RouteMethod, match_route};
 use dyckr_source::page_navigation::PageNavigation;
@@ -54,7 +54,6 @@ pub(in crate::server) struct Dispatch {
 
 impl Dispatch {
     const DRAINED_REQUEST_BYTES: usize = 16 * 1024 * 1024;
-    const MAX_DOCUMENT_BYTES: usize = 16 * 1024 * 1024;
     pub(in crate::server) const SSE_BRIDGE_BYTES: usize = 16 * 1024;
     pub(in crate::server) const STREAM_EVENT_QUEUE: usize = 2;
     const PAGE_METHODS: [HttpMethod; 2] = [HttpMethod::Get, HttpMethod::Head];
@@ -765,61 +764,7 @@ impl Dispatch {
     }
 
     async fn static_answer(&self, response: Option<Response<Body>>) -> Response<Body> {
-        match response {
-            None => ServerResponse::text(
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "Cannot serve generated output.",
-            ),
-            Some(response) => self.with_live_reload(response).await,
-        }
-    }
-
-    async fn with_live_reload(&self, response: Response<Body>) -> Response<Body> {
-        let html = StaticFiles::is_html_document(&response);
-        self.inject_when_watched(html, response).await
-    }
-
-    async fn inject_when_watched(&self, html: bool, response: Response<Body>) -> Response<Body> {
-        if !self.watch || !html {
-            return response;
-        }
-        self.inject(response).await
-    }
-
-    async fn inject(&self, response: Response<Body>) -> Response<Body> {
-        let (parts, body) = response.into_parts();
-        let bytes = axum::body::to_bytes(body, Self::MAX_DOCUMENT_BYTES).await;
-        self.injected(parts, bytes)
-    }
-
-    fn injected(&self, parts: ResponseParts, bytes: Result<Bytes, axum::Error>) -> Response<Body> {
-        match bytes {
-            Err(_) => ServerResponse::text(
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "Generated document is too large to serve.",
-            ),
-            Ok(bytes) => self.injected_document(parts, bytes),
-        }
-    }
-
-    fn injected_document(&self, parts: ResponseParts, bytes: Bytes) -> Response<Body> {
-        let injected = std::str::from_utf8(&bytes).ok().map(|document| {
-            StaticFiles::inject_live_reload(document, self.hot_updates.script_tag())
-        });
-        Self::document_response(parts, bytes, injected)
-    }
-
-    fn document_response(
-        mut parts: ResponseParts,
-        bytes: Bytes,
-        injected: Option<String>,
-    ) -> Response<Body> {
-        match injected {
-            None => Response::from_parts(parts, Body::from(bytes)),
-            Some(document) => {
-                parts.headers.remove(CONTENT_LENGTH);
-                Response::from_parts(parts, Body::from(document))
-            }
-        }
+        let script_tag = self.watch.then(|| self.hot_updates.script_tag());
+        LiveReload::static_answer(response, script_tag).await
     }
 }

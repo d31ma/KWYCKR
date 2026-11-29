@@ -43,7 +43,7 @@ impl Drop for ServerRuntime {
 }
 
 impl ServerRuntime {
-    pub(in crate::server) const SHUTDOWN: Duration = Duration::from_secs(3);
+    pub(crate) const SHUTDOWN: Duration = Duration::from_secs(3);
     pub(in crate::server) const ABORT_SETTLEMENT: Duration = Duration::from_millis(500);
     const COOPERATIVE_TASK_SETTLEMENT: Duration = Duration::from_secs(1);
     pub(in crate::server) const WORKER_CANCELLATION_SETTLE: Duration = Duration::from_secs(1);
@@ -109,7 +109,7 @@ impl ServerRuntime {
             .unwrap_or(hard_deadline)
     }
 
-    pub(in crate::server) async fn reap_producer_tasks(
+    pub(crate) async fn reap_producer_tasks(
         producers: ProducerTasks,
         cancellation: CancellationToken,
     ) {

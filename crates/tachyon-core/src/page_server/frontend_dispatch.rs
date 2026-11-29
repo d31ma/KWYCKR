@@ -2,9 +2,9 @@ use super::backend_forwarder::BackendForwarder;
 use super::declared_route::DeclaredRoute;
 use super::frontend_middleware::FrontendMiddleware;
 use super::frontend_target::FrontendTarget;
-use super::{AssetCachePolicy, HotUpdateHub, StaticFiles};
+use super::{AssetCachePolicy, HotUpdateHub, LiveReload, StaticFiles};
 use crate::http_methods::HttpMethods;
-use crate::server::{MiddlewareOutcome, RouteVerbs, ServerResponse, TopicHub};
+use crate::server::{MiddlewareOutcome, ProducerTasks, RouteVerbs, ServerResponse, TopicHub};
 use axum::body::Body;
 use axum::extract::State;
 use axum::http::header::VARY;
@@ -12,6 +12,7 @@ use axum::http::{HeaderValue, Request, Response, StatusCode};
 use dyckr::routing::{RouteMatch, match_route};
 use dyckr_source::page_navigation::PageNavigation;
 use std::sync::Arc;
+use tokio_util::sync::CancellationToken;
 use tower_http::services::ServeDir;
 
 #[derive(Clone)]
@@ -23,6 +24,9 @@ pub(crate) struct FrontendDispatch {
     pub(crate) forwarder: BackendForwarder,
     pub(crate) middleware: FrontendMiddleware,
     pub(crate) watch: bool,
+    pub(crate) hot_updates: HotUpdateHub,
+    pub(crate) producers: ProducerTasks,
+    pub(crate) cancellation: CancellationToken,
 }
 
 impl FrontendDispatch {
@@ -36,6 +40,23 @@ impl FrontendDispatch {
     }
 
     fn target(&self, path: &str, request: &Request<Body>) -> FrontendTarget {
+        if self.is_watched(path) {
+            return FrontendTarget::Watched;
+        }
+        self.topic_or_rest(path, request)
+    }
+
+    fn is_watched(&self, path: &str) -> bool {
+        let watched = [
+            HotUpdateHub::LIVE_ENDPOINT,
+            HotUpdateHub::HOT_ENDPOINT,
+            HotUpdateHub::DIAGNOSTICS_ENDPOINT,
+        ]
+        .contains(&path);
+        [watched, self.watch] == [true, true]
+    }
+
+    fn topic_or_rest(&self, path: &str, request: &Request<Body>) -> FrontendTarget {
         if path.starts_with(TopicHub::ENDPOINT) {
             return FrontendTarget::Backend;
         }
@@ -139,9 +160,29 @@ impl FrontendDispatch {
         request: Request<Body>,
     ) -> Response<Body> {
         match target {
+            FrontendTarget::Watched => self.serve_watched(path, request).await,
             FrontendTarget::Backend => self.forwarder.forward(request).await,
             FrontendTarget::SharedBackend => self.forwarder.forward_shared_path(request).await,
             own => self.serve_own_with_middleware(own, path, request).await,
+        }
+    }
+
+    async fn serve_watched(&self, path: &str, request: Request<Body>) -> Response<Body> {
+        let asked = FrontendMiddleware::asked(&request);
+        let response = self.watched_answer(path, &request);
+        self.middleware.after(&asked, response).await
+    }
+
+    fn watched_answer(&self, path: &str, request: &Request<Body>) -> Response<Body> {
+        match path {
+            HotUpdateHub::LIVE_ENDPOINT => {
+                ServerResponse::text(StatusCode::OK, &self.hot_updates.sequence().to_string())
+            }
+            HotUpdateHub::HOT_ENDPOINT => {
+                self.hot_updates
+                    .stream(request, &self.producers, &self.cancellation)
+            }
+            _ => self.hot_updates.diagnostics_response(),
         }
     }
 
@@ -209,15 +250,7 @@ impl FrontendDispatch {
 
     async fn serve_static(self, request: Request<Body>) -> Response<Body> {
         let response = StaticFiles::serve(&self.files, &self.page_routes, request).await;
-        Self::static_answer(response)
-    }
-
-    fn static_answer(response: Option<Response<Body>>) -> Response<Body> {
-        response.unwrap_or_else(|| {
-            ServerResponse::text(
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "Cannot serve generated output.",
-            )
-        })
+        let script_tag = self.watch.then(|| self.hot_updates.script_tag());
+        LiveReload::static_answer(response, script_tag).await
     }
 }

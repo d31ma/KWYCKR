@@ -3,7 +3,9 @@
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_core::{BackendLink, DevServer, DevServerOptions, FrontendServer, ProjectDiscovery};
+use tachyon_core::{
+    BackendLink, DevServer, DevServerOptions, Failure, FrontendServer, ProjectDiscovery,
+};
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
 use tokio::sync::oneshot;
@@ -12,7 +14,7 @@ use tokio::task::JoinHandle;
 struct ParityProject;
 
 impl ParityProject {
-    const FILES: [(&'static str, &'static str); 12] = [
+    const FILES: [(&'static str, &'static str); 13] = [
         ("client/pages/tac.html", "<test-view1 />"),
         (
             "client/components/test/view1/tac.html",
@@ -45,6 +47,10 @@ impl ParityProject {
             "from dataclasses import dataclass\n\n\n@topic\n@public\n@dataclass\nclass OrderPlaced:\n    id: str\n",
         ),
         ("client/shared/styles/app.css", "main { color: black; }\n"),
+        (
+            "server/controllers/ReportController.js",
+            "@RequestRoute(\"/report\")\n@Public\nclass ReportController {\n  @GetRoute\n  getReport() { return new Response('<!doctype html><html><head></head><body>report</body></html>', { headers: { 'content-type': 'text/html; charset=utf-8' } }) }\n}\n",
+        ),
         (
             "server/controllers/PricesController.js",
             "@RequestRoute(\"/prices\")\n@Public\nclass PricesController {\n  @GetRoute\n  getPrices() { return [3] }\n}\n",
@@ -103,11 +109,30 @@ impl Running {
         }
     }
 
+    fn watching() -> DevServerOptions {
+        DevServerOptions {
+            port: 0,
+            watch: true,
+            ..DevServerOptions::default()
+        }
+    }
+
     async fn single_process(root: &Path) -> Self {
+        Self::single_process_with(root, &Self::options(), None).await
+    }
+
+    async fn single_process_with(
+        root: &Path,
+        options: &DevServerOptions,
+        start_failure: Option<&Failure>,
+    ) -> Self {
         let project = ProjectDiscovery::discover(root).expect("discover");
-        let server = DevServer::bind_project(&project, &Self::options())
+        let server = DevServer::bind_project(&project, options)
             .await
             .expect("bind the single-process server");
+        if let Some(failure) = start_failure {
+            server.show_start_diagnostics(failure);
+        }
         let port = server.address().port();
         let (stop, stopped) = oneshot::channel::<()>();
         let task = tokio::spawn(server.run_until(async move {
@@ -121,14 +146,21 @@ impl Running {
     }
 
     async fn split(root: &Path) -> Self {
-        let options = Self::options();
+        Self::split_with(root, &Self::options(), None).await
+    }
+
+    async fn split_with(
+        root: &Path,
+        options: &DevServerOptions,
+        start_failure: Option<&Failure>,
+    ) -> Self {
         let project = ProjectDiscovery::discover(root).expect("discover");
         let application = project
             .load_application_for_server(Some(options.host.into()), Some(options.port))
             .expect("application");
         let backend = DevServer::bind_backend(
             &project,
-            &options,
+            options,
             application.clone(),
             String::from(Self::SECRET),
         )
@@ -138,9 +170,12 @@ impl Running {
             port: backend.address().port(),
             secret: String::from(Self::SECRET),
         };
-        let frontend = FrontendServer::bind(&project, &options, &application, link)
+        let frontend = FrontendServer::bind(&project, options, &application, link)
             .await
             .expect("bind the frontend");
+        if let Some(failure) = start_failure {
+            frontend.show_start_diagnostics(failure);
+        }
         let port = frontend.address().port();
         let (backend_stop, backend_stopped) = oneshot::channel::<()>();
         let backend_task = tokio::spawn(backend.run_until(async move {
@@ -155,6 +190,47 @@ impl Running {
             stops: vec![frontend_stop, backend_stop],
             tasks: vec![frontend_task, backend_task],
         }
+    }
+
+    async fn updates(&self) -> TcpStream {
+        let mut socket = TcpStream::connect(("127.0.0.1", self.port))
+            .await
+            .expect("connect");
+        let request =
+            "GET /.tachyon/hot HTTP/1.1\r\nHost: localhost\r\nAccept: text/event-stream\r\n\r\n";
+        socket.write_all(request.as_bytes()).await.expect("write");
+        socket
+    }
+
+    async fn event_with(updates: &mut TcpStream, needle: &str) -> String {
+        let mut seen = String::new();
+        let deadline = tokio::time::Instant::now() + Duration::from_mins(1);
+        let mut buffer = vec![0_u8; 8192];
+        while !seen.contains(needle) && tokio::time::Instant::now() < deadline {
+            let read = tokio::time::timeout(Duration::from_secs(2), updates.read(&mut buffer))
+                .await
+                .ok()
+                .and_then(Result::ok)
+                .unwrap_or(0);
+            seen.push_str(&String::from_utf8_lossy(&buffer[..read]));
+        }
+        seen.split("\n\n")
+            .find(|event| event.contains(needle))
+            .unwrap_or_default()
+            .to_owned()
+    }
+
+    async fn get_until(&self, path: &str, wanted: &str) -> String {
+        let request = Answers::request(&format!("GET {path}"), "localhost", Answers::NAVIGATE, "");
+        let mut answer = String::new();
+        for _ in 0..120 {
+            answer = self.ask(&request, 10).await;
+            if answer.contains(wanted) {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(250)).await;
+        }
+        answer
     }
 
     async fn without_backend(mut self) -> Self {
@@ -475,6 +551,116 @@ impl Answers {
         today
     }
 
+    fn watch_cases() -> Vec<(&'static str, String, u64)> {
+        let stream = "Accept: text/event-stream\r\n";
+        vec![
+            (
+                "page /",
+                Self::request("GET /", "localhost", Self::NAVIGATE, ""),
+                30,
+            ),
+            (
+                "shared /items/ navigate",
+                Self::request("GET /items/", "localhost", Self::NAVIGATE, ""),
+                30,
+            ),
+            (
+                "shared /items/ api",
+                Self::request("GET /items/", "localhost", Self::API, ""),
+                30,
+            ),
+            (
+                "404 navigate",
+                Self::request("GET /nope", "localhost", Self::NAVIGATE, ""),
+                30,
+            ),
+            (
+                "handler html is not injected",
+                Self::request("GET /report", "localhost", Self::NAVIGATE, ""),
+                30,
+            ),
+            (
+                "live-reload script",
+                Self::request("GET /.tachyon/live-reload.js", "localhost", "", ""),
+                30,
+            ),
+            (
+                "live",
+                Self::request("GET /.tachyon/live", "localhost", "", ""),
+                30,
+            ),
+            (
+                "diagnostics",
+                Self::request("GET /.tachyon/diagnostics", "localhost", "", ""),
+                30,
+            ),
+            (
+                "hot",
+                Self::request("GET /.tachyon/hot", "localhost", stream, ""),
+                2,
+            ),
+            (
+                "topic stream",
+                Self::request("GET /.tachyon/topics/order-placed", "localhost", stream, ""),
+                2,
+            ),
+        ]
+    }
+
+    fn watch_normalized(answer: &str, root: &Path) -> String {
+        let normalized = Self::normalized(answer);
+        let rooted = normalized.replace(&root.display().to_string(), "<root>");
+        Self::without_long_numbers(&rooted)
+    }
+
+    fn without_long_numbers(text: &str) -> String {
+        let mut out = String::new();
+        let mut digits = String::new();
+        for character in text.chars() {
+            if character.is_ascii_digit() {
+                digits.push(character);
+                continue;
+            }
+            out.push_str(if digits.len() >= 10 { "<n>" } else { &digits });
+            digits.clear();
+            out.push(character);
+        }
+        out.push_str(if digits.len() >= 10 { "<n>" } else { &digits });
+        out
+    }
+
+    async fn each_watched(running: &Running, root: &Path) -> Vec<(&'static str, String)> {
+        let mut answers = Vec::new();
+        for (label, request, seconds) in Self::watch_cases() {
+            let answer = running.ask(&request, seconds).await;
+            answers.push((label, Self::watch_normalized(&answer, root)));
+        }
+        answers
+    }
+
+    async fn rebuild_story(running: &Running, root: &Path) -> Vec<(&'static str, String)> {
+        let view = root.join("client/components/test/view1/tac.html");
+        let mut updates = running.updates().await;
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        fs::write(&view, "<main>Changed</main>").expect("change the view");
+        let reloaded = Running::event_with(&mut updates, r#""kind":"reload""#).await;
+        let page = running.get_until("/", "Changed").await;
+        fs::write(&view, "<main><logic :else>orphan</logic></main>").expect("break the view");
+        let broken = Running::event_with(&mut updates, r#""kind":"diagnostics""#).await;
+        let shown = running.get_until("/.tachyon/diagnostics", "\"code\"").await;
+        let survived = running.get_until("/", "Changed").await;
+        [
+            ("reload event", reloaded),
+            ("rebuilt page", page),
+            ("diagnostics event", broken),
+            ("diagnostics shown", shown),
+            ("page after a broken source", survived),
+        ]
+        .into_iter()
+        .map(|(label, answer)| (label, Self::watch_normalized(&answer, root)))
+        .collect()
+    }
+
     fn normalized(answer: &str) -> String {
         let (head, body) = answer.split_once("\r\n\r\n").unwrap_or((answer, ""));
         let kept: Vec<&str> = head
@@ -659,4 +845,82 @@ async fn a_page_keeps_its_answer_when_the_backend_does_not_answer_the_middleware
     let after = Answers::normalized(&split.ask(&page, 30).await);
     split.stop().await;
     assert_eq!(after, today);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn watched_endpoints_and_injected_pages_answer_exactly_like_today() {
+    let root = ParityProject::create();
+    let single = Running::single_process_with(root.path(), &Running::watching(), None).await;
+    let today = Answers::each_watched(&single, root.path()).await;
+    single.stop().await;
+    let split = Running::split_with(root.path(), &Running::watching(), None).await;
+    let after = Answers::each_watched(&split, root.path()).await;
+    split.stop().await;
+    for ((label, expected), (_, actual)) in today.iter().zip(&after) {
+        assert_eq!(actual, expected, "{label}");
+    }
+    assert_eq!(today.len(), after.len());
+    assert!(
+        today[0].1.contains("/.tachyon/live-reload.js"),
+        "{}",
+        today[0].1
+    );
+    assert!(!today[4].1.contains("live-reload"), "{}", today[4].1);
+    assert!(today[4].1.contains("report"), "{}", today[4].1);
+    assert!(today[8].1.contains("text/event-stream"), "{}", today[8].1);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_rebuild_and_a_broken_source_publish_the_same_updates_as_today() {
+    let today_root = ParityProject::create();
+    let single = Running::single_process_with(today_root.path(), &Running::watching(), None).await;
+    let today = Answers::rebuild_story(&single, today_root.path()).await;
+    single.stop().await;
+    let split_root = ParityProject::create();
+    let split = Running::split_with(split_root.path(), &Running::watching(), None).await;
+    let after = Answers::rebuild_story(&split, split_root.path()).await;
+    split.stop().await;
+    for ((label, expected), (_, actual)) in today.iter().zip(&after) {
+        assert_eq!(actual, expected, "{label}");
+    }
+    assert!(today[0].1.contains("event: hot"), "{}", today[0].1);
+    assert!(today[1].1.contains("Changed"), "{}", today[1].1);
+    assert!(today[3].1.contains("\"code\":\"TY"), "{}", today[3].1);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_start_failure_and_start_diagnostics_match_today() {
+    let broken = ParityProject::create();
+    fs::write(
+        broken.path().join("client/components/test/view1/tac.html"),
+        "<main><logic :else>orphan</logic></main>",
+    )
+    .expect("break the view");
+    let project = ProjectDiscovery::discover(broken.path()).expect("discover");
+    let options = Running::options();
+    let Err(failure) = DevServer::bind_project(&project, &options).await else {
+        panic!("the single-process server refuses a broken site");
+    };
+    let application = project
+        .load_application_for_server(Some(options.host.into()), Some(options.port))
+        .expect("application");
+    let link = BackendLink {
+        port: 9,
+        secret: String::from("unused"),
+    };
+    let Err(refused) = FrontendServer::bind(&project, &options, &application, link).await else {
+        panic!("the frontend refuses a broken site");
+    };
+    assert_eq!(refused.to_string(), failure.to_string());
+    let root = ParityProject::create();
+    let diagnostics = Answers::request("GET /.tachyon/diagnostics", "localhost", "", "");
+    let single =
+        Running::single_process_with(root.path(), &Running::watching(), Some(&failure)).await;
+    let today = Answers::watch_normalized(&single.ask(&diagnostics, 30).await, root.path());
+    single.stop().await;
+    let split = Running::split_with(root.path(), &Running::watching(), Some(&failure)).await;
+    let after = Answers::watch_normalized(&split.ask(&diagnostics, 30).await, root.path());
+    split.stop().await;
+    assert_eq!(after, today);
+    assert!(today.contains("\"code\":\"TY"), "{today}");
 }
