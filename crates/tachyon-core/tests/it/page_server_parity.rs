@@ -702,7 +702,35 @@ impl Answers {
                     .any(|name| line.to_ascii_lowercase().starts_with(name))
             })
             .collect();
+        let chunked = head
+            .to_ascii_lowercase()
+            .contains("transfer-encoding: chunked");
+        let body = if chunked {
+            Self::dechunked(body)
+        } else {
+            body.to_owned()
+        };
         format!("{}\r\n\r\n{body}", kept.join("\r\n"))
+    }
+
+    fn dechunked(body: &str) -> String {
+        let mut rest = body.as_bytes();
+        let mut joined = Vec::new();
+        while let Some(line_end) = rest.windows(2).position(|pair| pair == b"\r\n") {
+            let size_text = String::from_utf8_lossy(&rest[..line_end]);
+            let Ok(size) = usize::from_str_radix(size_text.trim(), 16) else {
+                break;
+            };
+            let start = line_end + 2;
+            if size == 0 || rest.len() < start + size {
+                rest = &rest[start.min(rest.len())..];
+                break;
+            }
+            joined.extend_from_slice(&rest[start..start + size]);
+            rest = &rest[(start + size + 2).min(rest.len())..];
+        }
+        joined.extend_from_slice(rest);
+        String::from_utf8_lossy(&joined).into_owned()
     }
 
     fn head_only(answer: &str) -> String {

@@ -5,9 +5,9 @@ use std::fs;
 use std::io::{BufRead as _, BufReader, Read as _, Write as _};
 use std::net::TcpStream;
 use std::path::Path;
-use std::process::{ChildStdout, Command, Output, Stdio};
+use std::process::{ChildStderr, ChildStdout, Command, Output, Stdio};
 use std::sync::mpsc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 struct LogCase {
     extension: &'static str,
@@ -233,6 +233,7 @@ struct HandlerLogs;
 
 impl HandlerLogs {
     const READY_SECONDS: u64 = 60;
+    const LOG_LINE_SECONDS: u64 = 10;
 
     fn write_start_files(project: &Path) {
         Self::write(&project.join("client/pages/tac.html"), "<test-view1 />");
@@ -255,6 +256,44 @@ impl HandlerLogs {
             .expect("bounded readiness");
         let start = line.find("http://").expect("ready line names the origin");
         line[start..].trim().trim_end_matches('/').to_owned()
+    }
+
+    fn stderr_lines(stderr: ChildStderr) -> mpsc::Receiver<String> {
+        let (sender, receiver) = mpsc::channel();
+        std::thread::spawn(move || {
+            for line in BufReader::new(stderr).lines().map_while(Result::ok) {
+                let _sent = sender.send(line);
+            }
+        });
+        receiver
+    }
+
+    fn text_until_event(lines: &mpsc::Receiver<String>, name: &str) -> String {
+        let deadline = Instant::now() + Duration::from_secs(Self::LOG_LINE_SECONDS);
+        let mut text = String::new();
+        while Self::events(&text, name).is_empty() && Instant::now() < deadline {
+            if let Ok(line) = lines.recv_timeout(Duration::from_millis(100)) {
+                text.push_str(&line);
+                text.push('\n');
+            }
+        }
+        text
+    }
+
+    fn rest_of(lines: &mpsc::Receiver<String>) -> String {
+        let deadline = Instant::now() + Duration::from_secs(Self::LOG_LINE_SECONDS);
+        let mut text = String::new();
+        while Instant::now() < deadline {
+            match lines.recv_timeout(Duration::from_millis(100)) {
+                Ok(line) => {
+                    text.push_str(&line);
+                    text.push('\n');
+                }
+                Err(mpsc::RecvTimeoutError::Timeout) => {}
+                Err(mpsc::RecvTimeoutError::Disconnected) => break,
+            }
+        }
+        text
     }
 
     fn get(origin: &str, path: &str) -> String {
@@ -450,17 +489,13 @@ fn ty_start_writes_log_lines_to_its_own_standard_error() {
         .stderr(Stdio::piped());
     WindowsEgress::proxied_where_unconfinable(&mut command);
     let mut server = command.spawn().expect("ty start");
+    let lines = HandlerLogs::stderr_lines(server.stderr.take().expect("stderr"));
     let origin = HandlerLogs::origin(server.stdout.take().expect("stdout"));
     let answer = HandlerLogs::get(&origin, "/logs");
+    let mut stderr = HandlerLogs::text_until_event(&lines, "handler.log");
     let _killed = server.kill();
     let _waited = server.wait();
-    let mut stderr = String::new();
-    server
-        .stderr
-        .take()
-        .expect("stderr")
-        .read_to_string(&mut stderr)
-        .expect("server stderr");
+    stderr.push_str(&HandlerLogs::rest_of(&lines));
     assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
     assert!(answer.ends_with("[\"ok\"]"), "{answer}");
     let logs = HandlerLogs::events(&stderr, "handler.log");
