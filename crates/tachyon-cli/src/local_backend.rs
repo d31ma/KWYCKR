@@ -210,7 +210,7 @@ mod tests {
         }
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     #[ignore = "run by a_backend_that_ignores_the_stop_logs_a_stop_problem"]
     async fn a_backend_that_ignores_the_stop_is_left_at_the_deadline() {
         let window = StopWindow::after_grace(IgnoredStop::GRACE);
