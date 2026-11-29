@@ -1,21 +1,32 @@
 #![allow(clippy::expect_used)]
 
+#[cfg(unix)]
 use std::io::{BufRead, BufReader, Read, Write};
+#[cfg(unix)]
 use std::net::TcpStream;
-use std::process::{Child, Command, Stdio};
+#[cfg(unix)]
+use std::process::Child;
+use std::process::{Command, Stdio};
+#[cfg(unix)]
 use std::sync::mpsc;
+#[cfg(unix)]
 use std::time::{Duration, Instant};
+#[cfg(unix)]
 use tachyon_core::{BackendProcess, BackendReady};
 
 struct BackendProject;
 
 impl BackendProject {
+    #[cfg(unix)]
     const SECRET: &'static str = "cli-backend-test-secret-7f3a";
 
+    #[cfg(unix)]
     const BROKEN_CONTROLLER: &'static str = "@RequestRoute(\"/items\")\n@Public\nclass ItemsController {\n  @GetRoute\n  getItems() { return [2, 2] }\n}\n";
 
+    #[cfg(unix)]
     const SLOW: &'static str = "@RequestRoute(\"/slow\")\n@Public\nclass SlowController {\n  static _WAIT_MS = 3000\n\n  @GetRoute\n  getSlow() {\n    return this.#waited()\n  }\n\n  #waited() {\n    const end = Date.now() + SlowController._WAIT_MS\n    while (Date.now() < end) {\n      Math.sqrt(end)\n    }\n    return ['late']\n  }\n}\n";
 
+    #[cfg(unix)]
     fn create_with_slow() -> tempfile::TempDir {
         let root = Self::create();
         std::fs::write(
@@ -26,6 +37,7 @@ impl BackendProject {
         root
     }
 
+    #[cfg(unix)]
     fn slow_answer(port: u16) -> std::thread::JoinHandle<String> {
         std::thread::spawn(move || {
             let mut stream = TcpStream::connect(("127.0.0.1", port)).expect("connect");
@@ -43,6 +55,7 @@ impl BackendProject {
         })
     }
 
+    #[cfg(unix)]
     fn started_slow() -> (
         tempfile::TempDir,
         Child,
@@ -60,6 +73,7 @@ impl BackendProject {
         (root, child, input, slow)
     }
 
+    #[cfg(unix)]
     fn create_broken() -> tempfile::TempDir {
         let root = Self::create();
         std::fs::write(
@@ -96,6 +110,7 @@ impl BackendProject {
         command
     }
 
+    #[cfg(unix)]
     fn spawn(root: &std::path::Path) -> Child {
         Self::command(root)
             .stdin(Stdio::piped())
@@ -105,6 +120,7 @@ impl BackendProject {
             .expect("spawn ty serve --backend")
     }
 
+    #[cfg(unix)]
     fn first_line(child: &mut Child) -> String {
         let stdout = child.stdout.take().expect("stdout");
         let (sender, receiver) = mpsc::channel();
@@ -124,6 +140,7 @@ impl BackendProject {
         line
     }
 
+    #[cfg(unix)]
     fn ask(port: u16, headers: &str) -> String {
         let mut stream = TcpStream::connect(("127.0.0.1", port)).expect("connect");
         stream
@@ -138,6 +155,7 @@ impl BackendProject {
         answer
     }
 
+    #[cfg(unix)]
     fn process_line(pid: u32) -> String {
         let output = Command::new("ps")
             .args(["-o", "pid=,command=", "-p", &pid.to_string()])
@@ -146,6 +164,7 @@ impl BackendProject {
         String::from_utf8_lossy(&output.stdout).trim().to_owned()
     }
 
+    #[cfg(unix)]
     fn wait_for_exit(child: &mut Child) -> std::process::ExitStatus {
         let deadline = Instant::now() + Duration::from_secs(30);
         let mut status = child.try_wait().expect("status");
@@ -221,8 +240,10 @@ fn the_launcher_starts_the_real_backend_and_stops_it() {
     );
 }
 
+#[cfg(unix)]
 struct SharedOutput(std::sync::Arc<std::sync::Mutex<Vec<u8>>>);
 
+#[cfg(unix)]
 impl Write for SharedOutput {
     fn write(&mut self, buffer: &[u8]) -> std::io::Result<usize> {
         self.0.lock().expect("output").extend_from_slice(buffer);
