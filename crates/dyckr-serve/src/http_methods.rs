@@ -1,10 +1,11 @@
 use axum::http::Method;
 use tachyon_contracts::HttpMethod;
 
-pub(crate) struct HttpMethods;
+pub struct HttpMethods;
 
 impl HttpMethods {
-    pub(crate) const fn protocol(method: &Method) -> Option<HttpMethod> {
+    #[must_use]
+    pub const fn protocol(method: &Method) -> Option<HttpMethod> {
         match *method {
             Method::DELETE => Some(HttpMethod::Delete),
             Method::GET => Some(HttpMethod::Get),

@@ -1,7 +1,6 @@
 #![allow(clippy::expect_used)]
 
 use super::{HotUpdateHub, StaticFiles};
-use crate::server::ServerResponse;
 use axum::body::to_bytes;
 use axum::http::StatusCode;
 use dyckr::content_digest::hex_digest;
@@ -10,7 +9,7 @@ use tempfile::TempDir;
 
 #[tokio::test]
 async fn hot_update_script_serves_the_event_connection_and_document_lifecycle() {
-    let response = ServerResponse::live_script();
+    let response = HotUpdateHub::live_script();
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(
         response.headers()["content-type"],

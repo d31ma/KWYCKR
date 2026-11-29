@@ -52,7 +52,7 @@ impl ErrorPage {
                 self.hot_updates
                     .stream(request, &self.producers, &self.stopping)
             }
-            HotUpdateHub::LIVE_SCRIPT_ENDPOINT => ServerResponse::live_script(),
+            HotUpdateHub::LIVE_SCRIPT_ENDPOINT => HotUpdateHub::live_script(),
             HotUpdateHub::DIAGNOSTICS_ENDPOINT => self.hot_updates.diagnostics_response(),
             _ => self.document(),
         }

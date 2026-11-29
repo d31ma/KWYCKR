@@ -1,7 +1,7 @@
 use axum::body::Body;
 use axum::http::Response;
 
-pub(crate) enum MiddlewareOutcome {
+pub enum MiddlewareOutcome {
     Continue,
     Respond(Response<Body>),
 }

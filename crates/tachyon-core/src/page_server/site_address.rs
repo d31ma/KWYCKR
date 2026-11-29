@@ -1,5 +1,6 @@
 use crate::Failure;
-use crate::server::{DevServerOptions, ServerListener};
+use crate::server::DevServerOptions;
+use dyckr_serve::server_listener::ServerListener;
 
 pub(crate) struct SiteAddress;
 

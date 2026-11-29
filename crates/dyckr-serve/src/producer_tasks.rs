@@ -1,12 +1,14 @@
-use super::ServerRuntime;
-use super::producer_task_state::ProducerTaskState;
+use crate::producer_task_state::ProducerTaskState;
+use crate::server_drain::ServerDrain;
 use std::future::Future;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 use tokio::task::JoinSet;
+use tokio::time::Interval;
+use tokio_util::sync::CancellationToken;
 
 #[derive(Clone)]
-pub(crate) struct ProducerTasks {
+pub struct ProducerTasks {
     inner: Arc<Mutex<ProducerTaskState>>,
 }
 
@@ -22,9 +24,11 @@ impl std::fmt::Debug for ProducerTasks {
 }
 
 impl ProducerTasks {
-    pub(crate) const REAP_INTERVAL: Duration = Duration::from_millis(25);
+    pub const REAP_INTERVAL: Duration = Duration::from_millis(25);
 
-    pub(crate) fn new() -> Self {
+    #[allow(clippy::new_without_default)]
+    #[must_use]
+    pub fn new() -> Self {
         Self {
             inner: Arc::new(Mutex::new(ProducerTaskState {
                 accepting: true,
@@ -33,7 +37,7 @@ impl ProducerTasks {
         }
     }
 
-    pub(crate) fn spawn<F>(&self, task: F) -> bool
+    pub fn spawn<F>(&self, task: F) -> bool
     where
         F: Future<Output = ()> + Send + 'static,
     {
@@ -42,28 +46,36 @@ impl ProducerTasks {
         Self::spawn_when_accepting(&mut state, task)
     }
 
-    pub(crate) fn close(&self) {
+    pub fn close(&self) {
         self.state().accepting = false;
     }
 
-    pub(crate) fn take(&self) -> JoinSet<()> {
+    #[must_use]
+    pub fn take(&self) -> JoinSet<()> {
         let mut state = self.state();
         state.accepting = false;
         std::mem::take(&mut state.tasks)
     }
 
-    pub(crate) fn close_and_abort(&self) {
+    pub fn close_and_abort(&self) {
         let mut state = self.state();
         state.accepting = false;
         state.tasks.abort_all();
     }
 
-    pub(crate) fn reap_finished(&self) {
+    pub fn reap_finished(&self) {
         Self::reap(&mut self.state().tasks);
     }
 
-    #[cfg(test)]
-    pub(crate) fn len(&self) -> usize {
+    pub async fn reap_producer_tasks(producers: ProducerTasks, cancellation: CancellationToken) {
+        let mut interval = tokio::time::interval(ProducerTasks::REAP_INTERVAL);
+        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        Self::reap_until_cancelled(&producers, &cancellation, &mut interval).await;
+    }
+    #[cfg(any(test, feature = "test-support"))]
+    #[allow(clippy::len_without_is_empty)]
+    #[must_use]
+    pub fn len(&self) -> usize {
         self.state().tasks.len()
     }
 
@@ -84,7 +96,33 @@ impl ProducerTasks {
 
     fn reap(tasks: &mut JoinSet<()>) {
         while let Some(result) = tasks.try_join_next() {
-            ServerRuntime::report_task("response producer", result);
+            ServerDrain::report_task("response producer", result);
+        }
+    }
+
+    async fn reap_until_cancelled(
+        producers: &ProducerTasks,
+        cancellation: &CancellationToken,
+        interval: &mut Interval,
+    ) {
+        while Self::reap_on_tick(producers, cancellation, interval).await {}
+    }
+
+    async fn reap_on_tick(
+        producers: &ProducerTasks,
+        cancellation: &CancellationToken,
+        interval: &mut Interval,
+    ) -> bool {
+        tokio::select! {
+            biased;
+            () = cancellation.cancelled() => {
+                producers.reap_finished();
+                false
+            }
+            _ = interval.tick() => {
+                producers.reap_finished();
+                true
+            }
         }
     }
 }

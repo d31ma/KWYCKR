@@ -1,20 +1,20 @@
-use crate::Failure;
 use axum::http::HeaderValue;
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use dyckr::failure::Failure;
 use dyckr::failure::diagnostic;
 use std::fmt;
 
-pub(crate) struct BackendSecret {
+pub struct BackendSecret {
     value: String,
 }
 
 impl BackendSecret {
-    pub(crate) const HEADER: &'static str = "x-tachyon-backend-secret";
+    pub const HEADER: &'static str = "x-tachyon-backend-secret";
     const BYTES: usize = 32;
     const HIDDEN: &'static str = "BackendSecret(<hidden>)";
 
-    pub(crate) fn fresh() -> Result<Self, Failure> {
+    pub fn fresh() -> Result<Self, Failure> {
         let mut entropy = [0_u8; Self::BYTES];
         getrandom::fill(&mut entropy).map_err(|_| Self::unavailable())?;
         Ok(Self {
@@ -22,22 +22,25 @@ impl BackendSecret {
         })
     }
 
-    pub(crate) fn from_text(value: String) -> Self {
+    #[must_use]
+    pub fn from_text(value: String) -> Self {
         Self { value }
     }
 
-    pub(crate) fn text(&self) -> &str {
+    #[must_use]
+    pub fn text(&self) -> &str {
         &self.value
     }
 
-    pub(crate) fn header_value(&self) -> HeaderValue {
+    #[must_use]
+    pub fn header_value(&self) -> HeaderValue {
         let mut value =
             HeaderValue::from_str(&self.value).unwrap_or_else(|_| HeaderValue::from_static(""));
         value.set_sensitive(true);
         value
     }
 
-    pub(crate) fn matches(&self, supplied: Option<&HeaderValue>) -> bool {
+    pub fn matches(&self, supplied: Option<&HeaderValue>) -> bool {
         let supplied = supplied.map_or(&[][..], HeaderValue::as_bytes);
         Self::constant_time_equal(supplied, self.value.as_bytes())
     }

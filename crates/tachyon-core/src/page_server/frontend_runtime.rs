@@ -1,5 +1,6 @@
 use super::WatchTask;
-use crate::server::{ProducerTasks, ServerRuntime};
+use dyckr_serve::producer_tasks::ProducerTasks;
+use dyckr_serve::server_drain::ServerDrain;
 use tokio::task::JoinSet;
 use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
@@ -25,7 +26,7 @@ impl FrontendRuntime {
         let watcher = self.watcher.take();
         self.spawn_watcher(watcher);
         let reaper =
-            ServerRuntime::reap_producer_tasks(self.producers.clone(), self.cancellation.clone());
+            ProducerTasks::reap_producer_tasks(self.producers.clone(), self.cancellation.clone());
         self.tasks.spawn(reaper);
     }
 
@@ -33,7 +34,7 @@ impl FrontendRuntime {
         self.cancellation.cancel();
         self.producers.close();
         let mut producers = self.producers.take();
-        let deadline = Instant::now() + ServerRuntime::SHUTDOWN;
+        let deadline = Instant::now() + ServerDrain::SHUTDOWN;
         let joined = Self::join_all(&mut self.tasks, &mut producers);
         let _settled = tokio::time::timeout_at(deadline, joined).await;
         self.tasks.abort_all();

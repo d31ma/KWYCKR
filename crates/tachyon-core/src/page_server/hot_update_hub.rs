@@ -1,9 +1,9 @@
-use super::{DiagnosticEntry, EventStream, ProducerTasks};
+use super::{DiagnosticEntry, EventStream, ProducerTasks, ServerResponse};
 use crate::tool_restart::ToolUpdate;
 use crate::{BuildResult, Failure};
 use axum::body::Body;
 use axum::http::header::CONTENT_TYPE;
-use axum::http::{Request, Response};
+use axum::http::{Request, Response, StatusCode};
 use dyckr::hot_update::SourceAction;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -53,6 +53,19 @@ impl HotUpdateHub {
             start_diagnostics: Arc::new(RwLock::new(Vec::new())),
             script_tag: Arc::from(Self::LIVE_RELOAD_SCRIPT_TAG),
         }
+    }
+
+    pub(crate) fn live_script() -> Response<Body> {
+        Response::builder()
+            .status(StatusCode::OK)
+            .header(CONTENT_TYPE, "text/javascript; charset=utf-8")
+            .body(Body::from(Self::LIVE_RELOAD_CLIENT))
+            .unwrap_or_else(|_| {
+                ServerResponse::text(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "Cannot serve the client.",
+                )
+            })
     }
 
     pub(crate) fn reached_from(self, origin: Option<&str>) -> Self {

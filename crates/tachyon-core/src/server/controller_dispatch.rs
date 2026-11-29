@@ -6,7 +6,7 @@ mod route_arguments;
 mod route_arguments_tests;
 mod route_request;
 mod route_result;
-mod route_verbs;
+use dyckr_serve::route_verbs;
 
 pub(super) use rejection::Rejection;
 pub(super) use route_answer::RouteAnswer;

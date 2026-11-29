@@ -6,12 +6,16 @@ use super::shutdown_cut::ShutdownCut;
 use super::{AssetCachePolicy, HotUpdateHub, LiveReload, StaticFiles};
 use crate::http_methods::HttpMethods;
 use crate::internal_headers::InternalHeaders;
-use crate::server::{MiddlewareOutcome, ProducerTasks, RouteVerbs, ServerResponse, TopicHub};
+use crate::server::TopicHub;
 use axum::body::Body;
 use axum::extract::State;
 use axum::http::header::VARY;
 use axum::http::{HeaderValue, Request, Response, StatusCode};
 use dyckr::routing::{RouteMatch, match_route};
+use dyckr_serve::middleware_outcome::MiddlewareOutcome;
+use dyckr_serve::producer_tasks::ProducerTasks;
+use dyckr_serve::route_verbs::RouteVerbs;
+use dyckr_serve::server_response::ServerResponse;
 use dyckr_source::page_navigation::PageNavigation;
 use std::sync::Arc;
 use tokio_util::sync::CancellationToken;
@@ -241,7 +245,7 @@ impl FrontendDispatch {
     fn framework_answer(&self, path: &str) -> Response<Body> {
         let live_script = [path == HotUpdateHub::LIVE_SCRIPT_ENDPOINT, self.watch];
         if live_script == [true, true] {
-            return ServerResponse::live_script();
+            return HotUpdateHub::live_script();
         }
         ServerResponse::text(StatusCode::NOT_FOUND, "Not found.")
     }

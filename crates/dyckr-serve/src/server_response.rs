@@ -1,6 +1,4 @@
-use super::HeaderNames;
-use super::HotUpdateHub;
-use crate::Failure;
+use crate::header_names::HeaderNames;
 use axum::Router;
 use axum::body::Body;
 use axum::http::header::{
@@ -9,10 +7,11 @@ use axum::http::header::{
 use axum::http::response::Builder;
 use axum::http::{Response, StatusCode};
 use base64::Engine as _;
+use dyckr::failure::Failure;
 use tachyon_contracts::{HandlerBody, HandlerBodyEncoding, HandlerHeaders, HandlerResponse};
 use tower_http::set_header::SetResponseHeaderLayer;
 
-pub(crate) struct ServerResponse;
+pub struct ServerResponse;
 
 impl ServerResponse {
     const FRAMING_HEADERS: [&'static str; 3] =
@@ -23,7 +22,7 @@ impl ServerResponse {
     ];
     const RETRY_AFTER_SECONDS: &'static str = "1";
 
-    pub(crate) fn text(status: StatusCode, message: &str) -> Response<Body> {
+    pub fn text(status: StatusCode, message: &str) -> Response<Body> {
         Response::builder()
             .status(status)
             .header(CONTENT_TYPE, "text/plain; charset=utf-8")
@@ -31,11 +30,8 @@ impl ServerResponse {
             .unwrap_or_else(|_| Response::new(Body::empty()))
     }
 
-    pub(crate) fn failure_answer(
-        kind: &str,
-        request_id: &str,
-        failure: &Failure,
-    ) -> Response<Body> {
+    #[must_use]
+    pub fn failure_answer(kind: &str, request_id: &str, failure: &Failure) -> Response<Body> {
         let status = Self::failure_status(failure);
         let mut response = Self::text(status, &format!("{kind} failed. Reference: {request_id}."));
         Self::insert_request_id(&mut response, request_id);
@@ -64,11 +60,12 @@ impl ServerResponse {
         }
     }
 
-    pub(crate) fn insert_request_id(response: &mut Response<Body>, request_id: &str) {
+    pub fn insert_request_id(response: &mut Response<Body>, request_id: &str) {
         Self::insert_request_id_value(response, HeaderValue::from_str(request_id).ok());
     }
 
-    pub(crate) fn from_handler(response: HandlerResponse) -> Response<Body> {
+    #[must_use]
+    pub fn from_handler(response: HandlerResponse) -> Response<Body> {
         let status =
             StatusCode::from_u16(response.status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
         let has_content_type = Self::has_content_type(&response.headers);
@@ -85,7 +82,8 @@ impl ServerResponse {
             })
     }
 
-    pub(crate) fn from_middleware(response: HandlerResponse) -> Response<Body> {
+    #[must_use]
+    pub fn from_middleware(response: HandlerResponse) -> Response<Body> {
         let status =
             StatusCode::from_u16(response.status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
         let builder =
@@ -112,29 +110,14 @@ impl ServerResponse {
         }
     }
 
-    pub(crate) fn live_script() -> Response<Body> {
-        Response::builder()
-            .status(StatusCode::OK)
-            .header(CONTENT_TYPE, "text/javascript; charset=utf-8")
-            .body(Body::from(HotUpdateHub::LIVE_RELOAD_CLIENT))
-            .unwrap_or_else(|_| {
-                Self::text(
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    "Cannot serve the client.",
-                )
-            })
-    }
-
-    pub(crate) fn is_framing_header(name: &str) -> bool {
+    #[must_use]
+    pub fn is_framing_header(name: &str) -> bool {
         Self::FRAMING_HEADERS
             .iter()
             .any(|framing| name.eq_ignore_ascii_case(framing))
     }
 
-    pub(crate) fn defensive_headers(
-        application: Router,
-        hosts: &dyckr::safety::DeclaredHosts,
-    ) -> Router {
+    pub fn defensive_headers(application: Router, hosts: &dyckr::safety::DeclaredHosts) -> Router {
         application
             .layer(SetResponseHeaderLayer::if_not_present(
                 CACHE_CONTROL,

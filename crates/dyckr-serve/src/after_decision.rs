@@ -1,34 +1,38 @@
-use super::ServerResponse;
+use crate::server_response::ServerResponse;
 use axum::body::Body;
 use axum::http::Response;
 use axum::http::header::{HeaderName, HeaderValue};
 use tachyon_contracts::HandlerResponse;
 
-pub(crate) enum AfterDecision {
+pub enum AfterDecision {
     Replace(Response<Body>),
     AddHeaders(Vec<(HeaderName, HeaderValue)>),
 }
 
 impl AfterDecision {
-    pub(in crate::server) fn from_decision(decision: HandlerResponse) -> Self {
+    #[must_use]
+    pub fn from_decision(decision: HandlerResponse) -> Self {
         if decision.status != 204 {
             return Self::Replace(ServerResponse::from_handler(decision));
         }
         Self::AddHeaders(Self::headers_of(&decision))
     }
 
-    pub(crate) const fn keep() -> Self {
+    #[must_use]
+    pub const fn keep() -> Self {
         Self::AddHeaders(Vec::new())
     }
 
-    pub(crate) fn apply(self, response: Response<Body>) -> Response<Body> {
+    #[must_use]
+    pub fn apply(self, response: Response<Body>) -> Response<Body> {
         match self {
             Self::Replace(replacement) => replacement,
             Self::AddHeaders(headers) => Self::with_headers(response, headers),
         }
     }
 
-    pub(in crate::server) fn with_headers(
+    #[must_use]
+    pub fn with_headers(
         response: Response<Body>,
         headers: Vec<(HeaderName, HeaderValue)>,
     ) -> Response<Body> {

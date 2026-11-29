@@ -1,4 +1,4 @@
-use crate::Failure;
+use dyckr::failure::Failure;
 use std::time::Duration;
 
 pub struct BackendReady;
@@ -50,7 +50,7 @@ impl BackendReady {
 #[cfg(test)]
 mod tests {
     use super::BackendReady;
-    use crate::Failure;
+    use dyckr::failure::Failure;
     use dyckr::failure::diagnostic;
 
     #[test]

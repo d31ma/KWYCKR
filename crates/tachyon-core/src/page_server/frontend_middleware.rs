@@ -1,9 +1,11 @@
 use super::backend_forwarder::BackendForwarder;
 use crate::internal_headers::InternalHeaders;
-use crate::server::{AfterDecision, BackendCall, MiddlewareOutcome};
 use axum::body::Body;
 use axum::http::header::{HeaderName, HeaderValue};
 use axum::http::{HeaderMap, Method, Request, Response, Uri};
+use dyckr_serve::after_decision::AfterDecision;
+use dyckr_serve::backend_call_names::BackendCallNames;
+use dyckr_serve::middleware_outcome::MiddlewareOutcome;
 
 #[derive(Clone, Debug)]
 pub(crate) struct FrontendMiddleware {
@@ -44,14 +46,14 @@ impl FrontendMiddleware {
         let Some(forwarder) = forwarder else {
             return MiddlewareOutcome::Continue;
         };
-        let (request, internal) = Self::call(asked, BackendCall::MIDDLEWARE_BEFORE);
+        let (request, internal) = Self::call(asked, BackendCallNames::MIDDLEWARE_BEFORE);
         let answer = forwarder.call(request, internal).await;
         Self::before_outcome(answer)
     }
 
     fn before_outcome(answer: Option<Response<Body>>) -> MiddlewareOutcome {
         match answer {
-            Some(response) if Self::marker(&response) == Some(BackendCall::RESPOND) => {
+            Some(response) if Self::marker(&response) == Some(BackendCallNames::RESPOND) => {
                 MiddlewareOutcome::Respond(Self::without_marker(response))
             }
             _ => MiddlewareOutcome::Continue,
@@ -66,7 +68,7 @@ impl FrontendMiddleware {
         let Some(forwarder) = forwarder else {
             return response;
         };
-        let (request, mut internal) = Self::call(asked, BackendCall::MIDDLEWARE_AFTER);
+        let (request, mut internal) = Self::call(asked, BackendCallNames::MIDDLEWARE_AFTER);
         Self::add_answered(&mut internal, &response);
         let answer = forwarder.call(request, internal).await;
         let decision = Self::after_decision(answer);
@@ -83,8 +85,10 @@ impl FrontendMiddleware {
 
     fn decision_for(marker: Option<&str>, response: Response<Body>) -> AfterDecision {
         match marker {
-            Some(BackendCall::REPLACE) => AfterDecision::Replace(Self::without_marker(response)),
-            Some(BackendCall::ADD_HEADERS) => {
+            Some(BackendCallNames::REPLACE) => {
+                AfterDecision::Replace(Self::without_marker(response))
+            }
+            Some(BackendCallNames::ADD_HEADERS) => {
                 AfterDecision::AddHeaders(Self::header_list(&response))
             }
             _ => AfterDecision::keep(),

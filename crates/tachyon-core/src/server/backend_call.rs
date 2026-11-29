@@ -8,18 +8,12 @@ use axum::extract::State;
 use axum::http::header::{HeaderName, HeaderValue};
 use axum::http::{HeaderMap, Request, Response, StatusCode, Uri};
 use axum::middleware::Next;
+use dyckr_serve::backend_call_names::BackendCallNames;
 use tachyon_contracts::HttpMethod;
 
 pub(crate) struct BackendCall;
 
 impl BackendCall {
-    pub(crate) const MIDDLEWARE_BEFORE: &'static str = "middleware-before";
-    pub(crate) const MIDDLEWARE_AFTER: &'static str = "middleware-after";
-    pub(crate) const CONTINUE: &'static str = "continue";
-    pub(crate) const RESPOND: &'static str = "respond";
-    pub(crate) const REPLACE: &'static str = "replace";
-    pub(crate) const ADD_HEADERS: &'static str = "add-headers";
-
     pub(in crate::server) async fn answer(
         State(dispatch): State<Dispatch>,
         request: Request<Body>,
@@ -40,8 +34,12 @@ impl BackendCall {
         next: Next,
     ) -> Response<Body> {
         match call {
-            Some(Self::MIDDLEWARE_BEFORE) => Self::before(dispatch, Self::call_of(&request)).await,
-            Some(Self::MIDDLEWARE_AFTER) => Self::after(dispatch, Self::call_of(&request)).await,
+            Some(BackendCallNames::MIDDLEWARE_BEFORE) => {
+                Self::before(dispatch, Self::call_of(&request)).await
+            }
+            Some(BackendCallNames::MIDDLEWARE_AFTER) => {
+                Self::after(dispatch, Self::call_of(&request)).await
+            }
             _ => next.run(Self::without_internal_headers(request)).await,
         }
     }
@@ -61,9 +59,11 @@ impl BackendCall {
     fn before_answer(outcome: MiddlewareOutcome) -> Response<Body> {
         match outcome {
             MiddlewareOutcome::Continue => {
-                Self::marked(Response::new(Body::empty()), Self::CONTINUE)
+                Self::marked(Response::new(Body::empty()), BackendCallNames::CONTINUE)
             }
-            MiddlewareOutcome::Respond(response) => Self::marked(response, Self::RESPOND),
+            MiddlewareOutcome::Respond(response) => {
+                Self::marked(response, BackendCallNames::RESPOND)
+            }
         }
     }
 
@@ -92,7 +92,7 @@ impl BackendCall {
 
     fn after_answer(decision: AfterDecision) -> Response<Body> {
         match decision {
-            AfterDecision::Replace(response) => Self::marked(response, Self::REPLACE),
+            AfterDecision::Replace(response) => Self::marked(response, BackendCallNames::REPLACE),
             AfterDecision::AddHeaders(headers) => Self::header_list(&headers),
         }
     }
@@ -103,7 +103,8 @@ impl BackendCall {
             .filter_map(|(name, value)| value.to_str().ok().map(|value| (name.as_str(), value)))
             .collect();
         let list = serde_json::to_string(&pairs).unwrap_or_else(|_| String::from("[]"));
-        let mut response = Self::marked(Response::new(Body::empty()), Self::ADD_HEADERS);
+        let mut response =
+            Self::marked(Response::new(Body::empty()), BackendCallNames::ADD_HEADERS);
         let value = HeaderValue::try_from(list).unwrap_or_else(|_| HeaderValue::from_static("[]"));
         response
             .headers_mut()

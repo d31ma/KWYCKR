@@ -1,16 +1,15 @@
 mod background_plan;
-mod producer_task_state;
-mod producer_tasks;
 
 pub(in crate::server) use background_plan::BackgroundPlan;
-pub(crate) use producer_tasks::ProducerTasks;
+pub(crate) use dyckr_serve::producer_tasks::ProducerTasks;
 
 use super::WorkerRunner;
 use crate::handler::HandlerSupervisor;
+use dyckr_serve::server_drain::ServerDrain;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::task::{JoinError, JoinSet};
-use tokio::time::{Instant, Interval};
+use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 
 pub(crate) struct ServerRuntime {
@@ -42,14 +41,10 @@ impl Drop for ServerRuntime {
 }
 
 impl ServerRuntime {
-    pub(crate) const SHUTDOWN: Duration = Duration::from_secs(3);
     pub(in crate::server) const ABORT_SETTLEMENT: Duration = Duration::from_millis(500);
     const COOPERATIVE_TASK_SETTLEMENT: Duration = Duration::from_secs(1);
     pub(in crate::server) const WORKER_CANCELLATION_SETTLE: Duration = Duration::from_secs(1);
     const YIELD_EVERY: usize = 16;
-    const DRAIN_SETTING: &'static str = "TAC_SHUTDOWN_GRACE_SECONDS";
-    const DEFAULT_DRAIN_SECONDS: u64 = 10;
-    const LONGEST_DRAIN_SECONDS: u64 = 300;
 
     pub(in crate::server) fn new(plan: BackgroundPlan) -> Self {
         Self {
@@ -69,19 +64,6 @@ impl ServerRuntime {
     pub(in crate::server) fn start(&mut self) {
         let plan = self.plan.take();
         self.start_when_planned(plan);
-    }
-
-    pub(crate) fn drain_grace() -> Duration {
-        Self::drain_grace_from(std::env::var(Self::DRAIN_SETTING).ok().as_deref())
-    }
-
-    pub(in crate::server) fn drain_grace_from(configured: Option<&str>) -> Duration {
-        let seconds = configured
-            .and_then(|value| value.trim().parse::<u64>().ok())
-            .map_or(Self::DEFAULT_DRAIN_SECONDS, |seconds| {
-                seconds.min(Self::LONGEST_DRAIN_SECONDS)
-            });
-        Duration::from_secs(seconds)
     }
 
     pub(in crate::server) async fn shutdown_until(&mut self, hard_deadline: Instant) {
@@ -108,23 +90,6 @@ impl ServerRuntime {
             .unwrap_or(hard_deadline)
     }
 
-    pub(crate) async fn reap_producer_tasks(
-        producers: ProducerTasks,
-        cancellation: CancellationToken,
-    ) {
-        let mut interval = tokio::time::interval(ProducerTasks::REAP_INTERVAL);
-        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-        Self::reap_until_cancelled(&producers, &cancellation, &mut interval).await;
-    }
-
-    fn report_task(kind: &str, result: Result<(), JoinError>) {
-        if let Err(error) = result
-            && !error.is_cancelled()
-        {
-            eprintln!("Development {kind} task failed: {error}");
-        }
-    }
-
     fn start_when_planned(&mut self, plan: Option<BackgroundPlan>) {
         if let Some(plan) = plan {
             self.spawn_background(plan);
@@ -140,7 +105,7 @@ impl ServerRuntime {
         let producers = self.producers.clone();
         let cancellation = self.cancellation.clone();
         self.tasks
-            .spawn(Self::reap_producer_tasks(producers, cancellation));
+            .spawn(ProducerTasks::reap_producer_tasks(producers, cancellation));
     }
 
     fn spawn_workers(
@@ -238,7 +203,7 @@ impl ServerRuntime {
     }
 
     async fn record_joined(kind: &str, result: Result<(), JoinError>, joined: usize) -> usize {
-        Self::report_task(kind, result);
+        ServerDrain::report_task(kind, result);
         let joined = joined + 1;
         Self::yield_every_few(joined).await;
         joined
@@ -247,32 +212,6 @@ impl ServerRuntime {
     async fn yield_every_few(joined: usize) {
         if joined.is_multiple_of(Self::YIELD_EVERY) {
             tokio::task::yield_now().await;
-        }
-    }
-
-    async fn reap_until_cancelled(
-        producers: &ProducerTasks,
-        cancellation: &CancellationToken,
-        interval: &mut Interval,
-    ) {
-        while Self::reap_on_tick(producers, cancellation, interval).await {}
-    }
-
-    async fn reap_on_tick(
-        producers: &ProducerTasks,
-        cancellation: &CancellationToken,
-        interval: &mut Interval,
-    ) -> bool {
-        tokio::select! {
-            biased;
-            () = cancellation.cancelled() => {
-                producers.reap_finished();
-                false
-            }
-            _ = interval.tick() => {
-                producers.reap_finished();
-                true
-            }
         }
     }
 }

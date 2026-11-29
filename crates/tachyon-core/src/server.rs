@@ -1,5 +1,5 @@
 mod access_verdict;
-mod after_decision;
+use dyckr_serve::after_decision;
 mod backend_call;
 mod backend_guard;
 #[cfg(test)]
@@ -10,25 +10,24 @@ mod built_in_case;
 mod built_in_request;
 mod check_answer;
 mod controller_dispatch;
-pub(crate) use controller_dispatch::RouteVerbs;
 mod dev_server_options;
 mod dispatch;
 mod dispatch_route;
-mod event_stream;
+use dyckr_serve::event_stream;
 mod handler_event_bridge;
 mod identity_answer;
 mod identity_mismatch;
 mod invocation_log;
 mod middleware;
-mod middleware_outcome;
+use dyckr_serve::middleware_outcome;
 mod protocol_request;
 mod route_admission;
 mod route_guard;
 mod route_invocation;
 mod server_kind;
-mod server_listener;
+use dyckr_serve::server_listener;
 mod server_mode;
-mod server_response;
+use dyckr_serve::server_response;
 mod server_runtime;
 mod shared_path_mark;
 mod socket_dispatch;
@@ -56,7 +55,6 @@ use crate::page_server::AccessLog;
 use crate::page_server::AssetCachePolicy;
 use crate::page_server::CrossOrigin;
 use crate::page_server::ForwardedHeaders;
-use crate::page_server::HeaderNames;
 use crate::page_server::HostGuard;
 use crate::page_server::HotUpdateHub;
 use crate::page_server::SiteBuilder;
@@ -64,9 +62,7 @@ use crate::page_server::StaticFiles;
 use crate::page_server::{PageRoutes, SiteAddress, SiteOutput};
 use crate::{BuildResult, Failure, Project};
 use access_verdict::AccessVerdict;
-pub(crate) use after_decision::AfterDecision;
 use axum::Router;
-pub(crate) use backend_call::BackendCall;
 use built_in_answer::BuiltInAnswer;
 use built_in_case::BuiltInCase;
 use built_in_request::BuiltInRequest;
@@ -74,6 +70,8 @@ use check_answer::CheckAnswer;
 use dispatch::Dispatch;
 use dispatch_route::DispatchRoute;
 use dyckr::failure::diagnostic;
+use dyckr_serve::header_names::HeaderNames;
+use dyckr_serve::server_drain::ServerDrain;
 pub(crate) use event_stream::EventStream;
 use handler_event_bridge::HandlerEventBridge;
 use identity_answer::IdentityAnswer;
@@ -364,7 +362,7 @@ impl DevServer {
             return self.serve_and_stop(listener, application, shutdown).await;
         }
         self.runtime
-            .shutdown_until(Instant::now() + ServerRuntime::SHUTDOWN)
+            .shutdown_until(Instant::now() + ServerDrain::SHUTDOWN)
             .await;
         Err(Failure::one(diagnostic(
             1303,
@@ -389,12 +387,12 @@ impl DevServer {
             listener,
             application,
             &self.runtime,
-            ServerRuntime::drain_grace(),
+            ServerDrain::drain_grace(),
             shutdown,
         )
         .await;
         self.runtime
-            .shutdown_until(Instant::now() + ServerRuntime::SHUTDOWN)
+            .shutdown_until(Instant::now() + ServerDrain::SHUTDOWN)
             .await;
         ServerListener::served_result(served)
     }
@@ -462,6 +460,7 @@ mod tests {
     use axum::body::{Body, Bytes, to_bytes};
     use axum::http::{Request, StatusCode};
     use dyckr::failure::diagnostic;
+    use dyckr_serve::server_drain::ServerDrain;
     use std::fs;
     use std::io::Write as _;
     use std::net::{IpAddr, Ipv4Addr, TcpListener as StandardTcpListener};
@@ -1021,7 +1020,7 @@ mod tests {
         });
         tokio::task::yield_now().await;
         runtime
-            .shutdown_until(tokio::time::Instant::now() + ServerRuntime::SHUTDOWN)
+            .shutdown_until(tokio::time::Instant::now() + ServerDrain::SHUTDOWN)
             .await;
         assert!(runtime.tasks.is_empty());
     }
@@ -1036,7 +1035,7 @@ mod tests {
             (Some("9999"), 300),
         ] {
             assert_eq!(
-                ServerRuntime::drain_grace_from(configured),
+                ServerDrain::drain_grace_from(configured),
                 Duration::from_secs(seconds),
                 "{configured:?}"
             );
@@ -1129,7 +1128,7 @@ mod tests {
         }
         tokio::task::yield_now().await;
         runtime
-            .shutdown_until(tokio::time::Instant::now() + ServerRuntime::SHUTDOWN)
+            .shutdown_until(tokio::time::Instant::now() + ServerDrain::SHUTDOWN)
             .await;
         marker_task.await.expect("marker task");
         assert!(yielded.load(Ordering::SeqCst));
@@ -1139,7 +1138,7 @@ mod tests {
     async fn completed_producer_records_are_reaped_while_admission_remains_open() {
         let producers = ProducerTasks::new();
         let cancellation = CancellationToken::new();
-        let reaper = tokio::spawn(ServerRuntime::reap_producer_tasks(
+        let reaper = tokio::spawn(ProducerTasks::reap_producer_tasks(
             producers.clone(),
             cancellation.clone(),
         ));

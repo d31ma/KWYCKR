@@ -1,18 +1,18 @@
 use axum::http::header::{CONTENT_LENGTH, TRANSFER_ENCODING};
 use axum::http::{HeaderMap, HeaderName};
 
-pub(crate) struct InternalHeaders;
+pub struct InternalHeaders;
 
 impl InternalHeaders {
-    pub(crate) const BACKEND_CALL: &'static str = "x-tachyon-backend-call";
-    pub(crate) const STATUS: &'static str = "x-tachyon-status";
-    pub(crate) const RESPONSE_PREFIX: &'static str = "x-tachyon-response-";
-    pub(crate) const SHARED_PATH: &'static str = "x-tachyon-shared-path";
-    pub(crate) const HEADER_LIST: &'static str = "x-tachyon-header-list";
-    pub(crate) const FRAMING_PREFIX: &'static str = "x-tachyon-framing-";
+    pub const BACKEND_CALL: &'static str = "x-tachyon-backend-call";
+    pub const STATUS: &'static str = "x-tachyon-status";
+    pub const RESPONSE_PREFIX: &'static str = "x-tachyon-response-";
+    pub const SHARED_PATH: &'static str = "x-tachyon-shared-path";
+    pub const HEADER_LIST: &'static str = "x-tachyon-header-list";
+    pub const FRAMING_PREFIX: &'static str = "x-tachyon-framing-";
     const FRAMING: [HeaderName; 2] = [CONTENT_LENGTH, TRANSFER_ENCODING];
 
-    pub(crate) fn remove_from(headers: &mut HeaderMap) {
+    pub fn remove_from(headers: &mut HeaderMap) {
         let response_names = Self::response_names(headers);
         headers.remove(Self::BACKEND_CALL);
         headers.remove(Self::STATUS);
@@ -21,11 +21,11 @@ impl InternalHeaders {
         Self::remove_all(headers, response_names);
     }
 
-    pub(crate) fn remove_from_answer(headers: &mut HeaderMap) {
+    pub fn remove_from_answer(headers: &mut HeaderMap) {
         headers.remove(Self::HEADER_LIST);
     }
 
-    pub(crate) fn hidden_framing(headers: &mut HeaderMap) -> HeaderMap {
+    pub fn hidden_framing(headers: &mut HeaderMap) -> HeaderMap {
         let mut hidden = HeaderMap::new();
         for name in Self::FRAMING {
             let prefixed = Self::request_name(&name);
@@ -34,7 +34,7 @@ impl InternalHeaders {
         hidden
     }
 
-    pub(crate) fn restore_framing(headers: &mut HeaderMap) {
+    pub fn restore_framing(headers: &mut HeaderMap) {
         let mut restored = HeaderMap::new();
         for name in Self::FRAMING {
             headers.remove(&name);

@@ -1,12 +1,12 @@
-use crate::Failure;
+use dyckr::failure::Failure;
 use dyckr::failure::diagnostic;
 use std::net::{IpAddr, SocketAddr};
 use tokio::net::TcpListener;
 
-pub(crate) struct ServerListener;
+pub struct ServerListener;
 
 impl ServerListener {
-    pub(crate) fn validate_exposure(
+    pub fn validate_exposure(
         host: IpAddr,
         allow_non_loopback: bool,
         server_name: &str,
@@ -15,7 +15,7 @@ impl ServerListener {
         Self::check_exposure(loopback, allow_non_loopback, host, server_name)
     }
 
-    pub(crate) async fn bind(
+    pub async fn bind(
         host: IpAddr,
         port: u16,
         server_name: &str,
@@ -60,7 +60,7 @@ impl ServerListener {
         )))
     }
 
-    pub(crate) fn served_result(served: Option<std::io::Result<()>>) -> Result<(), Failure> {
+    pub fn served_result(served: Option<std::io::Result<()>>) -> Result<(), Failure> {
         match served {
             Some(Ok(())) | None => Ok(()),
             Some(Err(error)) => Err(Failure::one(diagnostic(

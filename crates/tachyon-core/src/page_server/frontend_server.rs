@@ -13,10 +13,13 @@ use super::{
     StaticFiles, WatchSetup, WatchTask,
 };
 use crate::backend_secret::BackendSecret;
-use crate::server::{DevServerOptions, ServerListener, ServerResponse, ServerRuntime};
+use crate::server::DevServerOptions;
 use crate::tool_restart::ToolRestart;
 use crate::{ApplicationConfig, BuildResult, Failure, Project};
 use axum::Router;
+use dyckr_serve::server_drain::ServerDrain;
+use dyckr_serve::server_listener::ServerListener;
+use dyckr_serve::server_response::ServerResponse;
 use std::future::{Future, IntoFuture};
 use std::net::SocketAddr;
 use std::path::Path;
@@ -81,7 +84,7 @@ impl FrontendServer {
 
     #[must_use]
     pub fn drain_grace() -> Duration {
-        ServerRuntime::drain_grace()
+        ServerDrain::drain_grace()
     }
 
     #[must_use]
@@ -189,7 +192,7 @@ impl FrontendServer {
         .into_future();
         tokio::pin!(served);
         tokio::pin!(shutdown);
-        let grace = ServerRuntime::drain_grace();
+        let grace = ServerDrain::drain_grace();
         tokio::select! {
             result = &mut served => Some(result),
             () = &mut shutdown => Self::drain(&mut served, runtime, grace).await,

@@ -1,13 +1,15 @@
-pub(crate) struct SettingSwitch;
+pub struct SettingSwitch;
 
 impl SettingSwitch {
     const TURNED_ON: [&'static str; 2] = ["1", "true"];
 
-    pub(crate) fn is_set(name: &str) -> bool {
+    #[must_use]
+    pub fn is_set(name: &str) -> bool {
         Self::is_on(std::env::var(name).ok().as_deref())
     }
 
-    pub(crate) fn is_on(configured: Option<&str>) -> bool {
+    #[must_use]
+    pub fn is_on(configured: Option<&str>) -> bool {
         configured.is_some_and(|value| {
             Self::TURNED_ON
                 .iter()
