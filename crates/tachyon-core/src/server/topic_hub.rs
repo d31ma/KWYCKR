@@ -20,7 +20,6 @@ pub(crate) struct TopicHub {
 }
 
 impl TopicHub {
-    pub(crate) const ENDPOINT: &str = "/.tachyon/topics/";
     #[cfg(test)]
     pub(in crate::server) const DIRECTORY: &str = "data/topics";
     pub(in crate::server) const MAX_NAME_BYTES: usize = 64;

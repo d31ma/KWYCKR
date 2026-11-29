@@ -29,6 +29,7 @@ mod forwarded_headers;
 #[allow(clippy::expect_used)]
 mod forwarded_headers_tests;
 mod frontend_dispatch;
+mod frontend_links;
 mod frontend_middleware;
 mod frontend_runtime;
 mod frontend_server;
@@ -50,6 +51,7 @@ mod public_assets;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod public_assets_tests;
+mod rebuild_discovery;
 mod shutdown_cut;
 mod site_address;
 mod site_builder;
@@ -59,6 +61,7 @@ mod static_files;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod static_files_tests;
+mod watch_plan;
 mod watch_setup;
 mod watch_task;
 mod watch_wait;
@@ -69,10 +72,12 @@ pub use backend_stopped::BackendStopped;
 pub use backend_switch::BackendSwitch;
 pub use error_page_server::ErrorPageServer;
 pub use error_page_wait::ErrorPageWait;
+pub use frontend_links::FrontendLinks;
 pub use frontend_server::FrontendServer;
 pub(crate) use page_routes::PageRoutes;
 pub use preview_server::PreviewServer;
 pub use preview_server_options::PreviewServerOptions;
+pub use rebuild_discovery::RebuildDiscovery;
 pub(crate) use site_address::SiteAddress;
 pub(crate) use site_output::SiteOutput;
 
@@ -91,6 +96,7 @@ pub(crate) use public_assets::PublicAssets;
 pub(crate) use site_builder::SiteBuilder;
 pub(crate) use source_location::SourceLocation;
 pub(crate) use static_files::StaticFiles;
+pub(crate) use watch_plan::WatchPlan;
 pub(crate) use watch_setup::WatchSetup;
 pub(crate) use watch_task::WatchTask;
 pub(crate) use watch_wait::WatchWait;

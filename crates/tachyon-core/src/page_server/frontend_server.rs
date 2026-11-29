@@ -3,6 +3,7 @@ use super::backend_link::BackendLink;
 use super::backend_switch::BackendSwitch;
 use super::declared_route::DeclaredRoute;
 use super::frontend_dispatch::FrontendDispatch;
+use super::frontend_links::FrontendLinks;
 use super::frontend_middleware::FrontendMiddleware;
 use super::frontend_runtime::FrontendRuntime;
 use super::page_routes::PageRoutes;
@@ -10,7 +11,7 @@ use super::site_address::SiteAddress;
 use super::site_output::SiteOutput;
 use super::{
     AccessLog, AssetCachePolicy, CrossOrigin, ForwardedHeaders, HostGuard, HotUpdateHub,
-    StaticFiles, WatchSetup, WatchTask,
+    StaticFiles, WatchPlan, WatchSetup, WatchTask,
 };
 use crate::backend_secret::BackendSecret;
 use crate::server::DevServerOptions;
@@ -44,7 +45,7 @@ impl FrontendServer {
         project: &Project,
         options: &DevServerOptions,
         application: &ApplicationConfig,
-        backend: BackendLink,
+        links: FrontendLinks,
     ) -> Result<Self, Failure> {
         SiteAddress::validate_exposure(options)?;
         let (build, output_directory) = SiteOutput::prepare(project, options).await?;
@@ -53,19 +54,18 @@ impl FrontendServer {
         let hot_updates = WatchSetup::hot_updates(project, options, build.as_ref());
         let tool_restart = WatchSetup::tool_restart(options);
         let rebuild_first = WatchSetup::rebuilds_first(options, build.as_ref());
-        let watcher = WatchTask::start(
-            project,
-            options,
-            &hot_updates,
+        let plan = WatchPlan {
             rebuild_first,
-            tool_restart.clone(),
-        )?;
+            tool_restart: tool_restart.clone(),
+            discovery: links.discovery,
+        };
+        let watcher = WatchTask::start(project, options, &hot_updates, plan)?;
         let runtime = FrontendRuntime::new(watcher);
         let dispatch = Self::dispatch(
             project,
             options,
             &output_directory,
-            (backend, &hot_updates, &runtime),
+            (links.backend, &hot_updates, &runtime),
         );
         let backend = dispatch.forwarder.switch();
         let router = Self::router(dispatch, project, options, application);

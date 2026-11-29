@@ -6,7 +6,6 @@ use super::shutdown_cut::ShutdownCut;
 use super::{AssetCachePolicy, HotUpdateHub, LiveReload, StaticFiles};
 use crate::http_methods::HttpMethods;
 use crate::internal_headers::InternalHeaders;
-use crate::server::TopicHub;
 use axum::body::Body;
 use axum::extract::State;
 use axum::http::header::VARY;
@@ -16,6 +15,7 @@ use dyckr_serve::middleware_outcome::MiddlewareOutcome;
 use dyckr_serve::producer_tasks::ProducerTasks;
 use dyckr_serve::route_verbs::RouteVerbs;
 use dyckr_serve::server_response::ServerResponse;
+use dyckr_serve::topic_paths::TopicPaths;
 use dyckr_source::page_navigation::PageNavigation;
 use std::sync::Arc;
 use tokio_util::sync::CancellationToken;
@@ -65,7 +65,7 @@ impl FrontendDispatch {
     }
 
     fn topic_or_rest(&self, path: &str, request: &Request<Body>) -> FrontendTarget {
-        if path.starts_with(TopicHub::ENDPOINT) {
+        if path.starts_with(TopicPaths::ENDPOINT) {
             return FrontendTarget::Backend;
         }
         self.framework_or_route(path, request)

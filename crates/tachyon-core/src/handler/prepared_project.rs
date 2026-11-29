@@ -1,6 +1,6 @@
 use super::{DeclaredHandler, HandlerSource};
-use crate::project::{DiscoveryChecks, ScheduledWorker};
-use crate::{Failure, Project, ProjectDiscovery};
+use crate::project::{DiscoveryChecks, ProjectDiscovery, ScheduledWorker};
+use crate::{Failure, Project};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -14,8 +14,8 @@ pub struct PreparedProject {
 }
 
 impl PreparedProject {
-    pub fn discover(root: impl AsRef<Path>) -> Result<Self, Failure> {
-        let preparer = Preparer::default();
+    pub fn discover(root: impl AsRef<Path>, pages: &dyn DiscoveryChecks) -> Result<Self, Failure> {
+        let preparer = Preparer::new(pages);
         let project = ProjectDiscovery::discover_checked(root, &preparer)?;
         Ok(Self {
             project,
@@ -90,12 +90,21 @@ impl PreparedProject {
     }
 }
 
-#[derive(Default)]
-struct Preparer {
+struct Preparer<'a> {
     sources: RefCell<BTreeMap<String, HandlerSource>>,
+    pages: &'a dyn DiscoveryChecks,
 }
 
-impl DiscoveryChecks for Preparer {
+impl<'a> Preparer<'a> {
+    fn new(pages: &'a dyn DiscoveryChecks) -> Self {
+        Self {
+            sources: RefCell::new(BTreeMap::new()),
+            pages,
+        }
+    }
+}
+
+impl DiscoveryChecks for Preparer<'_> {
     fn check_handler(
         &self,
         handler: &Arc<DeclaredHandler>,
@@ -113,6 +122,6 @@ impl DiscoveryChecks for Preparer {
         project: &cap_std::fs::Dir,
         views: &mut dyn Iterator<Item = (&'a Path, &'a [u8])>,
     ) -> Vec<Diagnostic> {
-        crate::PageChecks.check_views(project, views)
+        self.pages.check_views(project, views)
     }
 }

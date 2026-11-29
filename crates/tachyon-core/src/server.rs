@@ -132,7 +132,8 @@ impl DevServer {
         options: &DevServerOptions,
     ) -> Result<Self, Failure> {
         SiteAddress::validate_exposure(options)?;
-        let project = crate::handler::PreparedProject::discover(project_root)?.into_project();
+        let project = crate::handler::PreparedProject::discover(project_root, &crate::PageChecks)?
+            .into_project();
         Self::bind_project(&project, options).await
     }
 
@@ -151,7 +152,8 @@ impl DevServer {
         application: crate::ApplicationConfig,
     ) -> Result<Self, Failure> {
         SiteAddress::validate_exposure(options)?;
-        let project = crate::handler::PreparedProject::discover(project_root)?.into_project();
+        let project = crate::handler::PreparedProject::discover(project_root, &crate::PageChecks)?
+            .into_project();
         Self::bind_project_with_application(&project, options, application).await
     }
 
@@ -1182,8 +1184,8 @@ mod tests {
         fs::write(root.path().join("server/application.json"), application).expect("application");
         fs::create_dir_all(root.path().join("client/pages")).expect("pages");
         fs::write(root.path().join("client/pages/tac.html"), "<main></main>").expect("page");
-        let project =
-            crate::handler::PreparedProject::discover(root.path()).expect("project discovery");
+        let project = crate::handler::PreparedProject::discover(root.path(), &crate::PageChecks)
+            .expect("project discovery");
         let config = crate::ApplicationConfig::load(root.path()).expect("application config");
         (root, project, config)
     }

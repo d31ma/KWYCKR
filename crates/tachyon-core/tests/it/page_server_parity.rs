@@ -2,9 +2,11 @@
 
 use std::fs;
 use std::path::Path;
+use std::sync::Arc;
 use std::time::Duration;
 use tachyon_core::{
-    BackendLink, DevServer, DevServerOptions, Failure, FrontendServer, ProjectDiscovery,
+    BackendLink, DevServer, DevServerOptions, Failure, FrontendLinks, FrontendServer,
+    PreparedDiscovery, ProjectDiscovery,
 };
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
@@ -159,9 +161,17 @@ impl Running {
             port: backend.address().port(),
             secret: String::from(Self::SECRET),
         };
-        let frontend = FrontendServer::bind(&project, options, &application, link)
-            .await
-            .expect("bind the frontend");
+        let frontend = FrontendServer::bind(
+            &project,
+            options,
+            &application,
+            FrontendLinks {
+                backend: link,
+                discovery: Arc::new(PreparedDiscovery),
+            },
+        )
+        .await
+        .expect("bind the frontend");
         if let Some(failure) = start_failure {
             frontend.show_start_diagnostics(failure);
         }
@@ -862,11 +872,19 @@ async fn the_frontend_refuses_a_port_in_use_with_the_same_message_as_today() {
         port: 9,
         secret: String::from("unused"),
     };
-    let split = FrontendServer::bind(&project, &options, &application, link)
-        .await
-        .err()
-        .expect("the frontend refuses the port")
-        .to_string();
+    let split = FrontendServer::bind(
+        &project,
+        &options,
+        &application,
+        FrontendLinks {
+            backend: link,
+            discovery: Arc::new(PreparedDiscovery),
+        },
+    )
+    .await
+    .err()
+    .expect("the frontend refuses the port")
+    .to_string();
     drop(taken);
     assert!(
         split.contains("Cannot bind the development server"),
@@ -999,7 +1017,17 @@ async fn a_start_failure_and_start_diagnostics_match_today() {
         port: 9,
         secret: String::from("unused"),
     };
-    let Err(refused) = FrontendServer::bind(&project, &options, &application, link).await else {
+    let Err(refused) = FrontendServer::bind(
+        &project,
+        &options,
+        &application,
+        FrontendLinks {
+            backend: link,
+            discovery: Arc::new(PreparedDiscovery),
+        },
+    )
+    .await
+    else {
         panic!("the frontend refuses a broken site");
     };
     assert_eq!(refused.to_string(), failure.to_string());

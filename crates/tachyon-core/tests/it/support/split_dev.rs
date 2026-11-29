@@ -1,9 +1,10 @@
 use std::future::Future;
 use std::net::SocketAddr;
 use std::path::Path;
+use std::sync::Arc;
 use tachyon_core::{
-    BackendLink, BuildResult, DevServer, DevServerOptions, Failure, FrontendServer,
-    ProjectDiscovery,
+    BackendLink, BuildResult, DevServer, DevServerOptions, Failure, FrontendLinks, FrontendServer,
+    PreparedDiscovery, ProjectDiscovery,
 };
 
 pub struct SplitDev {
@@ -25,7 +26,16 @@ impl SplitDev {
             port: backend.address().port(),
             secret,
         };
-        let frontend = FrontendServer::bind(&project, options, &application, link).await?;
+        let frontend = FrontendServer::bind(
+            &project,
+            options,
+            &application,
+            FrontendLinks {
+                backend: link,
+                discovery: Arc::new(PreparedDiscovery),
+            },
+        )
+        .await?;
         Ok(Self { frontend, backend })
     }
 

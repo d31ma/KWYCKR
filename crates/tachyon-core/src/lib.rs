@@ -42,6 +42,7 @@ mod layer_tests;
 mod migrate;
 mod native;
 mod page_server;
+mod prepared_discovery;
 #[cfg(test)]
 mod renamed_tests;
 #[cfg(test)]
@@ -88,7 +89,11 @@ pub use native::{
     NativeBuildOptions, NativeBuildResult, NativeCompiler, NativeUiChange, NativeUiContract,
     NativeUiGeneration, ReleasePackaging, TargetSupport, WindowsArchitecture,
 };
-pub use page_server::{BackendLink, BackendProcess, BackendStopped, BackendSwitch, FrontendServer};
+pub use page_server::{
+    BackendLink, BackendProcess, BackendStopped, BackendSwitch, FrontendLinks, FrontendServer,
+    RebuildDiscovery,
+};
+pub use prepared_discovery::PreparedDiscovery;
 pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, RouteGraph, RouteNode, ViewKind,
 };

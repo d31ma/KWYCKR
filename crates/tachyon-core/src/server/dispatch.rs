@@ -24,6 +24,7 @@ use axum::http::header::{ACCEPT, VARY};
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue, Request, Response, StatusCode, Uri};
 use dyckr::routing::{RouteMatch, RouteMethod, match_route};
+use dyckr_serve::topic_paths::TopicPaths;
 use dyckr_source::page_navigation::PageNavigation;
 use serde_json::Value;
 use std::sync::Arc;
@@ -154,7 +155,7 @@ impl Dispatch {
 
     async fn serve_path(&self, path: &str, request: Request<Body>) -> Response<Body> {
         let topic = path
-            .strip_prefix(TopicHub::ENDPOINT)
+            .strip_prefix(TopicPaths::ENDPOINT)
             .map(|topic| Box::pin(TopicStream::open(self, topic, &request)));
         let answer = Self::opened(topic)
             .await

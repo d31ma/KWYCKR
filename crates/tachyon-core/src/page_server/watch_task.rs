@@ -1,10 +1,12 @@
 use super::SiteBuilder;
-use super::{DevServerOptions, HotUpdateHub, WatchWait};
+use super::rebuild_discovery::RebuildDiscovery;
+use super::{DevServerOptions, HotUpdateHub, WatchPlan, WatchWait};
 use crate::tool_restart::{ToolRestart, ToolUpdate};
 use crate::{BuildResult, Failure, Project};
 use dyckr::hot_update::{SourceAction, SourceChanges, SourceWatcher};
 use futures_util::future::OptionFuture;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::Duration;
 use tokio_util::sync::CancellationToken;
 
@@ -17,6 +19,7 @@ pub(crate) struct WatchTask {
     watcher: SourceWatcher,
     rebuild_first: bool,
     tool_restart: Option<ToolRestart>,
+    discovery: Arc<dyn RebuildDiscovery>,
 }
 
 impl WatchTask {
@@ -28,12 +31,11 @@ impl WatchTask {
         project: &Project,
         options: &DevServerOptions,
         hot_updates: &HotUpdateHub,
-        rebuild_first: bool,
-        tool_restart: Option<ToolRestart>,
+        plan: WatchPlan,
     ) -> Result<Option<Self>, Failure> {
         options
             .watch
-            .then(|| Self::watching(project, options, hot_updates, rebuild_first, tool_restart))
+            .then(|| Self::watching(project, options, hot_updates, plan))
             .transpose()
     }
 
@@ -46,8 +48,7 @@ impl WatchTask {
         project: &Project,
         options: &DevServerOptions,
         hot_updates: &HotUpdateHub,
-        rebuild_first: bool,
-        tool_restart: Option<ToolRestart>,
+        plan: WatchPlan,
     ) -> Result<Self, Failure> {
         let project_root = project.root().to_path_buf();
         let watcher = SourceWatcher::start(&project_root)?;
@@ -56,8 +57,9 @@ impl WatchTask {
             builder: options.site_builder(),
             hot_updates: hot_updates.clone(),
             watcher,
-            rebuild_first,
-            tool_restart,
+            rebuild_first: plan.rebuild_first,
+            tool_restart: plan.tool_restart,
+            discovery: plan.discovery,
         })
     }
 
@@ -307,8 +309,7 @@ impl WatchTask {
     async fn rebuild(&self, changes: &SourceChanges, cancellation: &CancellationToken) -> bool {
         let paths = changes.paths();
         let action = changes.action();
-        let project = crate::handler::PreparedProject::discover(&self.project_root)
-            .map(crate::handler::PreparedProject::into_project);
+        let project = self.discovery.discover(&self.project_root);
         self.rebuild_project(project, action, paths, cancellation)
             .await
     }

@@ -1076,7 +1076,8 @@ fn application_for_server(
             "Use a loopback host or pass --allow-non-loopback.",
         ));
     }
-    let project = tachyon_core::PreparedProject::discover(project)?.into_project();
+    let project =
+        tachyon_core::PreparedProject::discover(project, &tachyon_core::PageChecks)?.into_project();
     let application = project.load_application_for_server(host, port)?;
     Ok((project, application))
 }
@@ -1691,7 +1692,7 @@ async fn execute_build_with_package(
         }
         return Ok(());
     }
-    tachyon_core::PreparedProject::discover(project)?;
+    tachyon_core::PreparedProject::discover(project, &tachyon_core::PageChecks)?;
     if let Some(native) = target.native() {
         return execute_native_build(project, out_dir, native, plan, no_incremental).await;
     }

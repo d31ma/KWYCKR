@@ -4,8 +4,8 @@ use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
 use tachyon_core::{
-    ApplicationConfig, BackendProcess, BuildResult, DevServerOptions, Failure, FrontendServer,
-    Project, ToolRestart,
+    ApplicationConfig, BackendProcess, BuildResult, DevServerOptions, Failure, FrontendLinks,
+    FrontendServer, PreparedDiscovery, Project, ToolRestart,
 };
 
 pub(crate) struct SplitServer {
@@ -36,7 +36,16 @@ impl SplitServer {
         let backend = tokio::task::spawn_blocking(move || BackendProcess::start(command))
             .await
             .map_err(|error| Self::launch_failure(&error))??;
-        let frontend = FrontendServer::bind(project, options, application, backend.link()).await;
+        let frontend = FrontendServer::bind(
+            project,
+            options,
+            application,
+            FrontendLinks {
+                backend: backend.link(),
+                discovery: Arc::new(PreparedDiscovery),
+            },
+        )
+        .await;
         let launch = (executable.to_path_buf(), project.root().to_path_buf());
         Self::paired(frontend, backend, launch).await
     }
