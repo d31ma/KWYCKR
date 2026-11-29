@@ -368,11 +368,12 @@ mod tests {
         TopicHub, TopicState, TopicStream, TopicTailer,
     };
     use crate::handler::{HandlerRuntimePrograms, HandlerSupervisor, HandlerSupervisorOptions};
-    use crate::{Failure, Project, ProjectDiscovery};
+    use crate::{Failure, Project};
     use axum::body::{Body, to_bytes};
     use axum::http::{Request, StatusCode};
     use dyckr::failure::diagnostic;
     use dyckr_serve::server_drain::ServerDrain;
+    use dyckr_source::project::{DiscoveryChecks, ProjectDiscovery};
     use std::fs;
     use std::io::Write as _;
     use std::path::{Path, PathBuf};
@@ -381,6 +382,10 @@ mod tests {
     use std::time::{Duration, Instant};
     use tempfile::TempDir;
     use tokio_util::sync::CancellationToken;
+
+    struct NoPageChecks;
+
+    impl DiscoveryChecks for NoPageChecks {}
 
     fn topic_project(root: &Path) -> Arc<cap_std::fs::Dir> {
         Arc::new(
@@ -1072,7 +1077,7 @@ mod tests {
         fs::write(root.path().join("server/application.json"), application).expect("application");
         fs::create_dir_all(root.path().join("client/pages")).expect("pages");
         fs::write(root.path().join("client/pages/tac.html"), "<main></main>").expect("page");
-        let project = crate::handler::PreparedProject::discover(root.path(), &crate::PageChecks)
+        let project = crate::handler::PreparedProject::discover(root.path(), &NoPageChecks)
             .expect("project discovery");
         let config = crate::ApplicationConfig::load(root.path()).expect("application config");
         (root, project, config)

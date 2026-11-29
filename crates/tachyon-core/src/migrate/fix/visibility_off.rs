@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::Path;
 
-pub(super) struct VisibilityOff;
+pub(crate) struct VisibilityOff;
 
 impl VisibilityOff {
     const CLIENT: (&'static str, &'static str) = (
@@ -13,7 +13,7 @@ impl VisibilityOff {
         r#"{"visibility":{"check":false}}"#,
     );
 
-    pub(super) fn write(root: &Path) {
+    pub(crate) fn write(root: &Path) {
         Self::write_settings(root, Self::CLIENT);
         Self::write_settings(root, Self::SERVER);
     }

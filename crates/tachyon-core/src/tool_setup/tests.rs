@@ -414,7 +414,7 @@ fn native_targets_install_the_tools_their_hosts_link() {
 fn every_target_toolchain_row_has_an_install_recipe() {
     use crate::Choice;
 
-    let rows = crate::doctor::TargetToolchains::for_targets(crate::AppTarget::ALL);
+    let rows = crate::tac_doctor::TargetToolchains::for_targets(crate::AppTarget::ALL);
     assert!(!rows.is_empty());
     let mut windows = Vec::new();
     for row in &rows {

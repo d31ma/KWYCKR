@@ -8,18 +8,18 @@ use crate::handler::{
 use std::collections::BTreeSet;
 use std::path::Path;
 
-pub(super) struct BackendToolchains {
+pub(crate) struct BackendToolchains {
     extensions: BTreeSet<String>,
 }
 
 impl BackendToolchains {
-    pub(super) fn discover(root: &Path) -> Result<Self, Failure> {
+    pub(crate) fn discover(root: &Path) -> Result<Self, Failure> {
         let workers = crate::Workers::discover(root)?;
         let extensions = YonDiscovery::extensions(root, &workers);
         Ok(Self { extensions })
     }
 
-    pub(super) fn probe(
+    pub(crate) fn probe(
         &self,
         options: &HandlerSupervisorOptions,
     ) -> Result<Vec<Toolchain>, Failure> {

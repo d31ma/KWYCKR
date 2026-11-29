@@ -9,31 +9,31 @@ impl UnitProject {
         (
             "client/services/CounterService.hpp",
             include_str!(
-                "../../../../website/content/docs/first-app/call-the-server/client/services/CounterService.hpp"
+                "../../../../../website/content/docs/first-app/call-the-server/client/services/CounterService.hpp"
             ),
         ),
         (
             "client/models/Greeting.hpp",
             include_str!(
-                "../../../../website/content/docs/first-app/call-the-server/client/models/Greeting.hpp"
+                "../../../../../website/content/docs/first-app/call-the-server/client/models/Greeting.hpp"
             ),
         ),
         (
             "client/remotes/GreetingClient.hpp",
             include_str!(
-                "../../../../website/content/docs/first-app/call-the-server/client/remotes/GreetingClient.hpp"
+                "../../../../../website/content/docs/first-app/call-the-server/client/remotes/GreetingClient.hpp"
             ),
         ),
         (
             "client/tests/HelloTestSetup.hpp",
             include_str!(
-                "../../../../website/content/docs/first-app/add-tests/client/tests/HelloTestSetup.hpp"
+                "../../../../../website/content/docs/first-app/add-tests/client/tests/HelloTestSetup.hpp"
             ),
         ),
         (
             "client/tests/CounterServiceTest.hpp",
             include_str!(
-                "../../../../website/content/docs/first-app/add-tests/client/tests/CounterServiceTest.hpp"
+                "../../../../../website/content/docs/first-app/add-tests/client/tests/CounterServiceTest.hpp"
             ),
         ),
     ];

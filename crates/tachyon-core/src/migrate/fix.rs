@@ -83,10 +83,6 @@ mod route_tests;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
-mod controller_route_tests;
-
-#[cfg(test)]
-#[allow(clippy::expect_used)]
 mod page_layout_tests;
 
 #[cfg(test)]
@@ -142,7 +138,7 @@ mod type_comment_tests;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
-mod visibility_off;
+pub(crate) mod visibility_off;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct FileChange {

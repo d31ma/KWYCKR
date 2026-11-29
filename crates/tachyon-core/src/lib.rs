@@ -29,20 +29,17 @@ pub mod client_tests;
 mod companion;
 mod compiler;
 mod composed_types;
-pub mod doctor;
 #[cfg(test)]
 mod file_picker_page_tests;
 #[cfg(feature = "fuzzing")]
 pub mod fuzzing;
 mod handler;
+mod joined;
 use dyckr_serve::http_methods;
 use dyckr_serve::internal_headers;
-#[cfg(test)]
-mod layer_tests;
 mod migrate;
 mod native;
 mod page_server;
-mod prepared_discovery;
 #[cfg(test)]
 mod renamed_tests;
 #[cfg(test)]
@@ -52,6 +49,7 @@ mod server;
 use dyckr_serve::setting_switch;
 mod storage;
 mod tac_dart;
+mod tac_doctor;
 mod tac_lua;
 mod tac_python;
 mod tac_ruby;
@@ -61,6 +59,7 @@ pub mod tool_setup;
 mod wasm_release_note;
 mod wasm_release_step;
 mod web_runtime;
+mod yon_doctor;
 #[cfg(feature = "fuzzing")]
 pub mod yon_fuzzing;
 
@@ -86,6 +85,8 @@ pub use handler::{
     HandlerRuntimePrograms, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
     PreparedProject, TopicDeliveries, WarmSettings, Workers, YonIsolationPolicy,
 };
+pub use joined::PreparedDiscovery;
+pub use joined::doctor;
 pub use migrate::{MigrationAnalysis, MigrationFix, MigrationFixPlan};
 pub use native::{
     AndroidArchitecture, DevelopmentOrigin, MacOsArchitecture, NativeAppLaunch, NativeAppSources,
@@ -97,7 +98,6 @@ pub use page_server::{
     ErrorPageWait, FrontendLinks, FrontendServer, PreviewServer, PreviewServerOptions,
     RebuildDiscovery,
 };
-pub use prepared_discovery::PreparedDiscovery;
 pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, RouteGraph, RouteNode, ViewKind,
 };

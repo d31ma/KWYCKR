@@ -49,7 +49,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::SdkBuildTools;
-    use crate::doctor::ToolchainState;
+    use crate::tac_doctor::ToolchainState;
     use std::fs;
 
     #[test]

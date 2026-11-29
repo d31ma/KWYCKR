@@ -1,24 +1,10 @@
-mod backend_toolchains;
-mod client_toolchains;
-mod keychain_identities;
-mod known_toolchains;
-mod release_toolchains;
-mod sdk_build_tools;
-mod service_toolchains;
-mod target_probe;
-mod target_toolchain;
-mod target_toolchains;
-mod yon_discovery;
-
-pub(crate) use dyckr_source::command_probe::CommandProbe;
 pub use dyckr_source::toolchain::Toolchain;
 pub use dyckr_source::toolchain_state::ToolchainState;
-pub(crate) use target_toolchains::TargetToolchains;
 
 use crate::Failure;
 use crate::handler::HandlerSupervisorOptions;
-use backend_toolchains::BackendToolchains;
-use client_toolchains::ClientToolchains;
+use crate::tac_doctor::ClientToolchains;
+use crate::yon_doctor::BackendToolchains;
 use dyckr::failure::{diagnostic, source_span};
 use serde::Serialize;
 use std::fmt::Write as _;
@@ -602,7 +588,7 @@ mod tests {
     }
 
     fn dotnet_web_workload_ready() -> bool {
-        let state = super::known_toolchains::KnownToolchains::dotnet_web().state;
+        let state = crate::tac_doctor::known_toolchains::KnownToolchains::dotnet_web().state;
         let ready = state != ToolchainState::Missing;
         assert!(
             ready || std::env::var_os("CI").is_none(),

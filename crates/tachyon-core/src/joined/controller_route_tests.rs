@@ -1,5 +1,5 @@
-use super::MigrationFix;
 use crate::HandlerSource;
+use crate::MigrationFix;
 use std::fs;
 use std::path::Path;
 

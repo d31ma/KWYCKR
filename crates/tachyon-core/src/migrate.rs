@@ -19,6 +19,8 @@ mod built_converter_tests;
 mod built_role;
 mod env_names;
 mod fix;
+#[cfg(test)]
+pub(crate) use fix::visibility_off::VisibilityOff;
 mod name_advice;
 mod page_component;
 mod page_markup;

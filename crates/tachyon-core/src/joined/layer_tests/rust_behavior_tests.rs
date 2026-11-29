@@ -45,7 +45,7 @@ async fn compile_and_run(
 }
 
 fn contract_service_source() -> String {
-    let fixture = include_str!("../../tests/fixtures/behavior/rust_annotations.yon.rs");
+    let fixture = include_str!("../../../tests/fixtures/behavior/rust_annotations.yon.rs");
     let (providers, _) = fixture
         .split_once("\nstruct Handler;")
         .expect("Yon entry boundary");

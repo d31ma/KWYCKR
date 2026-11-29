@@ -40,7 +40,7 @@ impl KeychainIdentities {
 #[cfg(test)]
 mod tests {
     use super::KeychainIdentities;
-    use crate::doctor::ToolchainState;
+    use crate::tac_doctor::ToolchainState;
 
     fn listing() -> &'static str {
         r#"  1) 1111111111111111111111111111111111111111 "Apple Development: Example (Z9Y8X7W6V5)"

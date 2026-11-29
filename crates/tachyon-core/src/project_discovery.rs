@@ -1,6 +1,6 @@
-use crate::handler::DeclaredHandler;
 use crate::{Failure, Project};
 use cap_std::fs::Dir;
+use dyckr_source::handler_declaration::DeclaredHandler;
 use dyckr_source::project::DiscoveryChecks;
 use std::path::Path;
 use std::sync::Arc;

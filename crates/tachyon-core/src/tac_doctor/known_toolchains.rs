@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 #[cfg(all(test, windows))]
 mod tests;
 
-pub(super) struct KnownToolchains;
+pub(crate) struct KnownToolchains;
 
 impl KnownToolchains {
     pub(super) fn typescript(root: &Path) -> Toolchain {
@@ -97,7 +97,7 @@ impl KnownToolchains {
         }
     }
 
-    pub(super) fn dotnet_web() -> Toolchain {
+    pub(crate) fn dotnet_web() -> Toolchain {
         let installed =
             CommandProbe::output("dotnet", &["workload", "list"]).is_some_and(|listed| {
                 listed
