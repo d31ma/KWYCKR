@@ -17,6 +17,35 @@ impl SplitProject {
     const SHORT_SLOW: &'static str = "@RequestRoute(\"/slow\")\n@Public\nclass SlowController {\n  static _WAIT_MS = 3000\n\n  @GetRoute\n  getSlow() {\n    return this.#waited()\n  }\n\n  #waited() {\n    const end = Date.now() + SlowController._WAIT_MS\n    while (Date.now() < end) {\n      Math.sqrt(end)\n    }\n    return ['late']\n  }\n}\n";
     const FOREVER: &'static str = "import time\n\n\n@request_route(\"/forever\")\n@public\nclass ForeverController:\n    @stream_route\n    def stream(self, request):\n        yield from self._ticks()\n\n    def _ticks(self):\n        while True:\n            yield {\"tick\": 1}\n            time.sleep(1)\n";
 
+    const SLOW_BEFORE_MIDDLEWARE: &'static str = "export class Middleware {\n  static _WAIT_MS = 2000\n\n  static before(request) {\n    Middleware.#waited()\n    return new Response(null, { status: 204 })\n  }\n\n  static after(request) {\n    return new Response(null, { status: 204, headers: { 'x-after': 'yes' } })\n  }\n\n  static #waited() {\n    const end = Date.now() + Middleware._WAIT_MS\n    while (Date.now() < end) {\n      Math.sqrt(end)\n    }\n  }\n}\n";
+
+    fn page_during_shutdown(server: &mut Child, port: u16) -> (String, std::process::ExitStatus) {
+        let page = std::thread::spawn(move || Self::get(port, "/", "text/html"));
+        std::thread::sleep(Duration::from_millis(500));
+        Self::signal(server.id(), "-TERM");
+        let answer = page.join().expect("page request");
+        let status = server.wait().expect("server exits");
+        (answer, status)
+    }
+
+    fn burst_around_shutdown(server: &mut Child, port: u16) -> Vec<String> {
+        let burst = std::thread::spawn(move || {
+            let deadline = Instant::now() + Duration::from_secs(4);
+            let mut answers = Vec::new();
+            while Instant::now() < deadline {
+                let answer = Self::get(port, "/items", "application/json");
+                let first = answer.lines().next().unwrap_or_default().to_owned();
+                answers.push(first);
+            }
+            answers
+        });
+        std::thread::sleep(Duration::from_millis(700));
+        Self::signal(server.id(), "-TERM");
+        let answers = burst.join().expect("burst");
+        let _status = server.wait().expect("server exits");
+        answers
+    }
+
     fn create_with(controller: &str, extra: (&str, &str)) -> tempfile::TempDir {
         let root = Self::create(controller);
         let (relative, text) = extra;
@@ -478,4 +507,106 @@ fn a_slow_request_in_flight_at_shutdown_gets_its_full_answer_from_ty_start() {
     assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
     assert!(answer.ends_with("[\"late\"]"), "{answer}");
     assert!(status.success(), "{status}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_page_in_flight_at_shutdown_keeps_its_after_middleware_header_in_the_split() {
+    let root = SplitProject::create_with(
+        SplitProject::GOOD,
+        ("middleware.js", SplitProject::SLOW_BEFORE_MIDDLEWARE),
+    );
+    let (mut server, _errors) = SplitProject::serve_watched(root.path());
+    let port = SplitProject::port_of(&mut server);
+    let (answer, status) = SplitProject::page_during_shutdown(&mut server, port);
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+    assert!(
+        answer.to_ascii_lowercase().contains("x-after: yes"),
+        "{answer}"
+    );
+    assert!(status.success(), "{status}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_page_in_flight_at_shutdown_keeps_its_after_middleware_header_in_ty_start() {
+    let root = SplitProject::create_with(
+        SplitProject::GOOD,
+        ("middleware.js", SplitProject::SLOW_BEFORE_MIDDLEWARE),
+    );
+    let mut server = SplitProject::start_bundled(root.path());
+    let port = SplitProject::port_of(&mut server);
+    let (answer, status) = SplitProject::page_during_shutdown(&mut server, port);
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+    assert!(
+        answer.to_ascii_lowercase().contains("x-after: yes"),
+        "{answer}"
+    );
+    assert!(status.success(), "{status}");
+}
+
+#[cfg(unix)]
+#[test]
+fn requests_sent_around_shutdown_get_a_full_answer_or_no_connection_never_a_502_from_the_split() {
+    let root = SplitProject::create(SplitProject::GOOD);
+    let (mut server, _errors) = SplitProject::serve_watched(root.path());
+    let port = SplitProject::port_of(&mut server);
+    let answers = SplitProject::burst_around_shutdown(&mut server, port);
+    let answered: Vec<&String> = answers
+        .iter()
+        .filter(|line| line.starts_with("HTTP/"))
+        .collect();
+    assert!(
+        answered.iter().any(|line| line.starts_with("HTTP/1.1 200")),
+        "{answers:?}"
+    );
+    assert!(
+        answered.iter().all(|line| line.starts_with("HTTP/1.1 200")),
+        "{answered:?}"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn requests_sent_around_shutdown_get_a_full_answer_or_no_connection_never_a_502_from_ty_start() {
+    let root = SplitProject::create(SplitProject::GOOD);
+    let mut server = SplitProject::start_bundled(root.path());
+    let port = SplitProject::port_of(&mut server);
+    let answers = SplitProject::burst_around_shutdown(&mut server, port);
+    let answered: Vec<&String> = answers
+        .iter()
+        .filter(|line| line.starts_with("HTTP/"))
+        .collect();
+    assert!(
+        answered.iter().any(|line| line.starts_with("HTTP/1.1 200")),
+        "{answers:?}"
+    );
+    assert!(
+        answered.iter().all(|line| line.starts_with("HTTP/1.1 200")),
+        "{answered:?}"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn sigterm_with_an_open_handler_stream_stops_at_once_in_ty_start() {
+    if !SplitProject::python_runs() {
+        return;
+    }
+    let root = SplitProject::create_with(
+        SplitProject::GOOD,
+        (
+            "server/controllers/ForeverController.py",
+            SplitProject::FOREVER,
+        ),
+    );
+    let mut server = SplitProject::start_bundled(root.path());
+    let port = SplitProject::port_of(&mut server);
+    let _stream = SplitProject::open_stream(port);
+    let signalled = Instant::now();
+    SplitProject::signal(server.id(), "-TERM");
+    let status = server.wait().expect("ty start exits");
+    let took = signalled.elapsed();
+    assert!(status.success(), "{status}");
+    assert!(took < Duration::from_secs(3), "{took:?}");
 }

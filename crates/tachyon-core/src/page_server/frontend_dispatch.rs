@@ -2,6 +2,7 @@ use super::backend_forwarder::BackendForwarder;
 use super::declared_route::DeclaredRoute;
 use super::frontend_middleware::FrontendMiddleware;
 use super::frontend_target::FrontendTarget;
+use super::shutdown_cut::ShutdownCut;
 use super::{AssetCachePolicy, HotUpdateHub, LiveReload, StaticFiles};
 use crate::http_methods::HttpMethods;
 use crate::internal_headers::InternalHeaders;
@@ -164,10 +165,16 @@ impl FrontendDispatch {
     ) -> Response<Body> {
         match target {
             FrontendTarget::Watched => self.serve_watched(path, request).await,
-            FrontendTarget::Backend => self.forwarder.forward(request).await,
-            FrontendTarget::SharedBackend => self.forwarder.forward_shared_path(request).await,
+            FrontendTarget::Backend => self.cut_on_shutdown(self.forwarder.forward(request).await),
+            FrontendTarget::SharedBackend => {
+                self.cut_on_shutdown(self.forwarder.forward_shared_path(request).await)
+            }
             own => self.serve_own_with_middleware(own, path, request).await,
         }
+    }
+
+    fn cut_on_shutdown(&self, response: Response<Body>) -> Response<Body> {
+        ShutdownCut::event_stream(response, &self.cancellation)
     }
 
     async fn serve_watched(&self, path: &str, request: Request<Body>) -> Response<Body> {

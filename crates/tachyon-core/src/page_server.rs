@@ -47,6 +47,7 @@ mod public_assets;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod public_assets_tests;
+mod shutdown_cut;
 mod site_address;
 mod site_builder;
 mod site_output;

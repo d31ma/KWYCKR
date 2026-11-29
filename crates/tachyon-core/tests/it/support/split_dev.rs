@@ -41,11 +41,8 @@ impl SplitDev {
         let backend = tokio::spawn(self.backend.run_until(async move {
             let _asked = stop_now.await;
         }));
-        let signal = async move {
-            shutdown.await;
-            let _told = stopping.send(());
-        };
-        let served = self.frontend.run_until(signal).await;
+        let served = self.frontend.run_until(shutdown).await;
+        let _told = stopping.send(());
         let backend_served = backend.await.unwrap_or_else(|error| panic!("{error}"));
         served.and(backend_served)
     }
