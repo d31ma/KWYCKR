@@ -1,3 +1,4 @@
+#[cfg(unix)]
 mod application_project_tests;
 mod browser_interop_tests;
 mod cohesion_tests;

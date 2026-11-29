@@ -2,6 +2,7 @@ use super::backend_process::BackendProcess;
 use std::io::Write;
 use std::process::Command;
 use std::sync::{Arc, Mutex};
+#[cfg(unix)]
 use std::time::{Duration, Instant};
 
 #[derive(Clone, Default)]
@@ -9,6 +10,7 @@ struct SharedOutput {
     bytes: Arc<Mutex<Vec<u8>>>,
 }
 
+#[cfg(unix)]
 impl SharedOutput {
     fn text(&self) -> String {
         String::from_utf8_lossy(&self.bytes.lock().expect("output")).into_owned()

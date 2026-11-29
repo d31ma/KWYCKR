@@ -87,7 +87,9 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::NativeRouteIndexBuild;
-    use dyckr::native_route_index::{NativeRouteIndex, NativeRouteIndexEntry};
+    use dyckr::native_route_index::NativeRouteIndex;
+    #[cfg(unix)]
+    use dyckr::native_route_index::NativeRouteIndexEntry;
 
     #[test]
     fn an_entry_route_without_a_document_is_a_diagnostic() {
