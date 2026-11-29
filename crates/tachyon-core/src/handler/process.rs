@@ -45,6 +45,7 @@ mod warm_ready;
 mod warm_response;
 mod warm_start;
 mod warm_stderr;
+mod warm_stderr_state;
 mod warm_stop;
 mod warm_stream;
 mod warm_stream_end;

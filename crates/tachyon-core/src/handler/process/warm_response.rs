@@ -13,7 +13,7 @@ impl WarmResponse {
         context: &WarmContext,
     ) -> WarmAnswer<HandlerResponse> {
         let parsed = Self::parse(frame, context).await;
-        let stderr = process.take_stderr();
+        let stderr = process.take_stderr_after(&context.label);
         let checked = stderr.check_diagnostics().and(parsed);
         stderr.surface_events(&context.label);
         let relay_failed = stderr.reports_relay_failure(&context.label.request_id);

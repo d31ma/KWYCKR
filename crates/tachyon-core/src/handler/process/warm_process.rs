@@ -1,6 +1,6 @@
 use super::{
-    AdapterFiles, Drained, HandlerSupervisor, ProcessReaper, WarmFrames, WarmKey, WarmOutput,
-    WarmReady, WarmStart, WarmStderr, WarmStop,
+    AdapterFiles, Drained, HandlerCallLabel, HandlerSupervisor, ProcessReaper, WarmFrames, WarmKey,
+    WarmOutput, WarmReady, WarmStart, WarmStderr, WarmStop,
 };
 use crate::Failure;
 use crate::handler::HandlerSource;
@@ -78,7 +78,7 @@ impl WarmProcess {
     }
 
     pub(super) fn begin_request(&mut self) {
-        let _earlier = self.stderr.take();
+        self.stderr.begin();
     }
 
     pub(super) fn finish_request(&mut self) {
@@ -103,6 +103,10 @@ impl WarmProcess {
 
     pub(super) fn take_stderr(&self) -> Drained {
         self.stderr.take()
+    }
+
+    pub(super) fn take_stderr_after(&self, label: &HandlerCallLabel) -> Drained {
+        self.stderr.take_after(label)
     }
 
     pub(super) async fn cancel(

@@ -4,7 +4,7 @@ pub(super) struct WarmStreamEnd;
 
 impl WarmStreamEnd {
     pub(super) async fn complete(process: WarmProcess, context: &WarmContext) -> WarmAnswer<()> {
-        let stderr = process.take_stderr();
+        let stderr = process.take_stderr_after(&context.label);
         stderr.report_output(&context.label);
         let checked = stderr.check_diagnostics();
         let relay_failed = stderr.reports_relay_failure(&context.label.request_id);

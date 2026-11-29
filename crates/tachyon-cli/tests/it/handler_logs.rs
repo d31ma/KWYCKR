@@ -504,3 +504,41 @@ fn ty_start_writes_log_lines_to_its_own_standard_error() {
     assert_eq!(logs[0]["route"], "/logs");
     assert_eq!(logs[0]["handler"], "server/controllers/LogsController.js");
 }
+
+#[test]
+fn a_log_line_written_after_the_answer_is_still_reported_with_its_route() {
+    let case = LogCase::JAVASCRIPT;
+    if !case.available() {
+        return;
+    }
+    let project = case.project();
+    HandlerLogs::write_start_files(project.path());
+    HandlerLogs::write(
+        &project.path().join("server/controllers/LateController.js"),
+        "@RequestRoute('/late')\n@Public\nexport class LateController {\n  static _DELAY_MS = 200\n\n  /** @returns {string[]} */\n  @GetRoute\n  getLate() {\n    setTimeout(() => YonLog.info('after the answer', { late: true }), LateController._DELAY_MS)\n    return ['ok']\n  }\n}\n",
+    );
+    let mut command = Command::new(env!("CARGO_BIN_EXE_ty"));
+    command
+        .arg("start")
+        .arg(project.path())
+        .args(["--host", "127.0.0.1", "--port", "0"])
+        .env_remove("YON_PROFILE")
+        .env_remove("TAC_HANDLER_LOG_LEVEL")
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    WindowsEgress::proxied_where_unconfinable(&mut command);
+    let mut server = command.spawn().expect("ty start");
+    let lines = HandlerLogs::stderr_lines(server.stderr.take().expect("stderr"));
+    let origin = HandlerLogs::origin(server.stdout.take().expect("stdout"));
+    let answer = HandlerLogs::get(&origin, "/late");
+    let mut stderr = HandlerLogs::text_until_event(&lines, "handler.log");
+    let _killed = server.kill();
+    let _waited = server.wait();
+    stderr.push_str(&HandlerLogs::rest_of(&lines));
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+    let logs = HandlerLogs::events(&stderr, "handler.log");
+    assert_eq!(logs.len(), 1, "{stderr}");
+    assert_eq!(logs[0]["message"], "after the answer");
+    assert_eq!(logs[0]["route"], "/late");
+    assert_eq!(logs[0]["handler"], "server/controllers/LateController.js");
+}
