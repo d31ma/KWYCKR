@@ -75,12 +75,12 @@ fn a_cpp_test_unit_names_its_setup() {
 
 #[test]
 fn doctor_lists_emscripten_and_the_test_compiler_for_cpp_services() {
-    let rows = crate::tac_web::CppTools::toolchains();
+    let rows = kwyckr::test_support::tac_web::CppTools::toolchains();
     let commands: Vec<&str> = rows.iter().map(|row| row.command.as_str()).collect();
     assert_eq!(
         commands,
         [
-            crate::web_runtime::EmscriptenTool::EMCC,
+            kwyckr::test_support::web_runtime::EmscriptenTool::EMCC,
             crate::tac_cpp::CppCompilers::test_compiler().as_str()
         ]
     );

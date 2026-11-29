@@ -5,11 +5,11 @@ import { createServer } from 'node:http'
 import { chromium, firefox, webkit } from 'playwright'
 
 class StreamsBrowserCheck {
-  static template = new URL('../crates/tachyon-core/src/template/application-events.js', import.meta.url)
+  static template = new URL('../crates/kwyckr/src/template/application-events.js', import.meta.url)
 
-  static report = new URL('../crates/tachyon-core/src/template/tac-stream-report.js', import.meta.url)
+  static report = new URL('../crates/kwyckr/src/template/tac-stream-report.js', import.meta.url)
 
-  static query = new URL('../crates/tachyon-core/src/template/tac-stream-query.js', import.meta.url)
+  static query = new URL('../crates/kwyckr/src/template/tac-stream-query.js', import.meta.url)
 
   static engines = [chromium, firefox, webkit]
 

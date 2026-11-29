@@ -26,14 +26,14 @@ specialities as the task requires.
 
 Own the server runtime, route handling, middleware, HTTP lifecycle, WebSocket
 support, and polyglot execution model. The current implementation includes
-the server, handler, and Yon modules under `crates/tachyon-core/src/`.
+the server, handler, and Yon modules under `crates/kyckr/src/`.
 Design for concurrency, resource management, and protocol correctness.
 Keep server behavior stable, observable, and performant under load.
 
 ### Core Infrastructure Engineer
 
 Own the compiler pipeline, CLI tooling, bundling, and build-time transforms.
-The current implementation includes `crates/tachyon-core/src/compiler/`
+The current implementation includes `crates/kwyckr/src/compiler/`
 and `crates/tachyon-cli/`. Design module resolution, file-system routing,
 and artifact generation. Keep incremental builds fast, dependency tracking
 correct, and output consistent across target environments.
@@ -42,7 +42,7 @@ correct, and output consistent across target environments.
 
 Own the runtime client layer: DOM updates, reactive state, component lifecycles,
 and the polyglot template engine. The current implementation includes
-the Tac web and behavior modules under `crates/tachyon-core/src/`.
+the Tac web modules under `crates/kwyckr/src/`.
 Keep rendering behavior predictable and efficient. Preserve Tac's documented
 browser-rendered HTML contract and its absence of server-side rendering.
 

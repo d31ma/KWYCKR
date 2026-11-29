@@ -86,7 +86,7 @@ async function buildRust(scratch, unit, prelude) {
 }
 
 async function buildSwift(scratch, unit, prelude) {
-  const json = await readFile(join(NativeEventsTest.root,'crates/tachyon-core/src/native/apple_json.swift'),'utf8');
+  const json = await readFile(join(NativeEventsTest.root,'crates/kwyckr/src/native/apple_json.swift'),'utf8');
   const main = `\nTacBridge.emit = { payload in precondition(tacNativeInvoke("{\\"op\\":\\"host-dispose\\"}").contains("busy")); print("E" + payload) }\nwhile let line = readLine() { print("R" + tacNativeInvoke(line)) }\n`;
   await writeFile(join(scratch,'main.swift'),'import Foundation\n'+json+unit+prelude+main);
   run(scratch, 'swiftc',[join(scratch,'main.swift'),'-o',join(scratch,'swift-owner')]);

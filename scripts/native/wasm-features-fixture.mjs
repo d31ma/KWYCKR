@@ -361,7 +361,7 @@ class WebApisCheck {
 class DocumentTitleCheck {
   static languages = ['kt']
   static needsYon = false
-  static fixture = fileURLToPath(new URL('../../crates/tachyon-core/tests/fixtures/tac-document-title/client', import.meta.url))
+  static fixture = fileURLToPath(new URL('../../crates/kwyckr/tests/fixtures/tac-document-title/client', import.meta.url))
   static harness = `<main aria-label="DocumentTitle in the app">
   <button on:click="harness.second = true">Show second Kotlin owner</button>
   <button on:click="harness.first = false">Dispose first Kotlin owner</button>

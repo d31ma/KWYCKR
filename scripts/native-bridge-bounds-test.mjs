@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { runInNewContext } from 'node:vm'
 
 class NativeBridgeBoundsCheck {
-  static source = new URL('../crates/tachyon-core/src/template/tac-client.js', import.meta.url)
+  static source = new URL('../crates/kwyckr/src/template/tac-client.js', import.meta.url)
   static limit = 65536
 
   static async run() {

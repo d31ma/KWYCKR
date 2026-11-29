@@ -7,9 +7,9 @@ class Budget {
 }
 
 async function loadApplicationEvents() {
-  const source = await readFile(new URL('../crates/tachyon-core/src/template/application-events.js', import.meta.url), 'utf8')
+  const source = await readFile(new URL('../crates/kwyckr/src/template/application-events.js', import.meta.url), 'utf8')
   assert.ok(Buffer.byteLength(source) <= Budget.bytes, `application-events.js must stay within ${Budget.bytes} bytes`)
-  const query = await readFile(new URL('../crates/tachyon-core/src/template/tac-stream-query.js', import.meta.url), 'utf8')
+  const query = await readFile(new URL('../crates/kwyckr/src/template/tac-stream-query.js', import.meta.url), 'utf8')
   const moduleUrl = `data:text/javascript;base64,${Buffer.from(`${source}\n${query}\nexport { TacApplicationEvents }`).toString('base64')}`
   const { TacApplicationEvents } = await import(moduleUrl)
   return TacApplicationEvents

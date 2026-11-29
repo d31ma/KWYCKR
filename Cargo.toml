@@ -5,6 +5,8 @@ members = [
   "crates/tachyon-cli",
   "crates/dyckr-serve",
   "crates/tachyon-compression",
+  "crates/kwyckr",
+  "crates/kyckr",
   "crates/tachyon-core",
   "tools/cohesion-scan",
 ]
@@ -21,6 +23,8 @@ repository = "https://github.com/d31ma/TACHYON"
 cap-fs-ext = "4.0.2"
 dyckr-serve = { path = "crates/dyckr-serve", version = "=0.0.0-phase4" }
 cohesion-scan = { path = "tools/cohesion-scan", version = "=0.0.0-phase4" }
+kwyckr = { path = "crates/kwyckr", version = "=0.0.0-phase4" }
+kyckr = { path = "crates/kyckr", version = "=0.0.0-phase4" }
 cap-std = "4.0.2"
 notify = "8.2.0"
 serde = { version = "1.0.229", features = ["derive"] }

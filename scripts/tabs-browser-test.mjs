@@ -5,7 +5,7 @@ import { createServer } from 'node:http'
 import { chromium, firefox, webkit } from 'playwright'
 
 class TabsBrowserCheck {
-  static sources = ['tac-web.js', 'tac-storage.js', 'tac-locks.js', 'tac-client.js'].map((name) => new URL(`../crates/tachyon-core/src/template/${name}`, import.meta.url))
+  static sources = ['tac-web.js', 'tac-storage.js', 'tac-locks.js', 'tac-client.js'].map((name) => new URL(`../crates/kwyckr/src/template/${name}`, import.meta.url))
 
   static engines = [chromium, firefox, webkit]
 

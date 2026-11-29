@@ -41,7 +41,7 @@ class SecretController {
   }
 
   static source(relative) {
-    return readFileSync(path.join(this.repository, 'crates/tachyon-core/src', relative), 'utf8')
+    return readFileSync(path.join(this.repository, 'crates/kwyckr/src', relative), 'utf8')
   }
 
   static scripts() {

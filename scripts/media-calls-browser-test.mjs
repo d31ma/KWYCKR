@@ -7,7 +7,7 @@ import { createServer } from 'node:http'
 import { chromium, firefox, webkit } from 'playwright'
 
 class MediaCallsBrowserCheck {
-  static template = (name) => new URL(`../crates/tachyon-core/src/template/${name}`, import.meta.url)
+  static template = (name) => new URL(`../crates/kwyckr/src/template/${name}`, import.meta.url)
 
   static files = { '/tac-peers.js': 'tac-peers.js', '/tac-media.js': 'tac-media.js', '/tac-media-view.js': 'tac-media-view.js' }
 

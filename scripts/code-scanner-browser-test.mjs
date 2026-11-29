@@ -5,9 +5,9 @@ import { createServer } from 'node:http'
 import { chromium, firefox, webkit } from 'playwright'
 
 class CodeScannerBrowserCheck {
-  static template = new URL('../crates/tachyon-core/src/template/', import.meta.url)
+  static template = new URL('../crates/kwyckr/src/template/', import.meta.url)
   static sources = { '/tac-web.js': 'tac-web.js', '/tac-code-scanner.js': 'tac-code-scanner.js', '/tac-qr-decoder.js': 'vendor/jsQR.js' }
-  static fixture = new URL('../crates/tachyon-core/tests/fixtures/code-scanner/qr.txt', import.meta.url)
+  static fixture = new URL('../crates/kwyckr/tests/fixtures/code-scanner/qr.txt', import.meta.url)
   static text = 'tachyon-link:7Q2f-9wXk'
   static engines = [chromium, firefox, webkit]
 

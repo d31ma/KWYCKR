@@ -172,7 +172,7 @@ the whole workspace:
 
 ```text
 cargo llvm-cov --workspace --all-features --locked \
-  --ignore-filename-regex 'crates/tachyon-core/src/native/(compiler|macos)\.rs' \
+  --ignore-filename-regex 'crates/kwyckr/src/native/(compiler|macos)\.rs' \
   --fail-under-lines 80 --fail-under-functions 80 --fail-under-regions 80
 ```
 

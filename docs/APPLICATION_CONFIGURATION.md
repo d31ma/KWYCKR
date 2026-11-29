@@ -223,7 +223,7 @@ It prints nothing for a member that the manifest does not declare. Run
 `ty bundle --explain-targets` (optionally with `--target ios` or a comma list)
 to print the whole list for your project; each declared member is marked
 `(declared)`. The list is one table,
-`crates/tachyon-core/src/native/target_support.json` (ADR 0102), and the
+`crates/kwyckr/src/native/target_support.json` (ADR 0102), and the
 website shows it as one tab per target.
 
 ### Signing a release package

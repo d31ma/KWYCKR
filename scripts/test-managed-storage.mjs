@@ -51,9 +51,9 @@ function command(program, args, options = {}) {
 async function buildTests() {
   if (process.env.TAC_STORAGE_TEST_BINARY) return resolve(process.env.TAC_STORAGE_TEST_BINARY)
   console.log('Building the core test executable once...')
-  const output = command('cargo', ['test', '-p', 'tachyon-core', '--lib', '--features', 'storage-all', '--no-run', '--locked', '--message-format=json'], { timeout: 1_200_000 })
+  const output = command('cargo', ['test', '-p', 'kyckr', '--lib', '--features', 'storage-all', '--no-run', '--locked', '--message-format=json'], { timeout: 1_200_000 })
   const artifacts = output.split('\n').map(line => { try { return JSON.parse(line) } catch { return null } })
-  const executable = artifacts.find(item => item?.reason === 'compiler-artifact' && item.target?.name === 'tachyon_core' && item.profile?.test && item.executable)?.executable
+  const executable = artifacts.find(item => item?.reason === 'compiler-artifact' && item.target?.name === 'kyckr' && item.profile?.test && item.executable)?.executable
   if (!executable) throw new Error('Cargo did not report the core test executable.')
   return executable
 }

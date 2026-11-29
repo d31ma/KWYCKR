@@ -69,7 +69,8 @@ impl GroovyMemberCheck {
 
 #[tokio::test]
 async fn groovy_bare_service_calls_are_recorded_by_runtime() {
-    if !crate::required_toolchain::RequiredToolchain::answers("groovyc", "--version") {
+    if !kwyckr::test_support::required_toolchain::RequiredToolchain::answers("groovyc", "--version")
+    {
         return;
     }
     GroovyMemberCheck::run().await;

@@ -47,7 +47,10 @@ impl UnitProject {
             .arg("--version")
             .output()
             .is_ok_and(|output| output.status.success());
-        crate::required_toolchain::RequiredToolchain::checked("the C++ test compiler", found)
+        kwyckr::test_support::required_toolchain::RequiredToolchain::checked(
+            "the C++ test compiler",
+            found,
+        )
     }
 
     fn write(root: &Path, files: &[(&str, &str)]) {

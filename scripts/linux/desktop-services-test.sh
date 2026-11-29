@@ -96,7 +96,7 @@ start_geoclue() {
 
 build_tests() {
   echo '==> building the Linux host tests'
-  cargo test --locked -p tachyon-core --lib --no-run
+  cargo test --locked -p kwyckr --lib --no-run
 }
 
 run_with_desktop_services() {
@@ -114,7 +114,7 @@ run_with_desktop_services() {
       echo "notification server: $(gdbus call --session -d org.freedesktop.Notifications -o /org/freedesktop/Notifications -m org.freedesktop.Notifications.GetServerInformation)"
       "$GEOCLUE_AGENT" >"$STATE/agent.log" 2>&1 &
       services="$services $!"
-      cargo test --locked -p tachyon-core --lib linux_browser_apis_reach_geoclue_and_the_notification_server -- --ignored --test-threads=1 --nocapture
+      cargo test --locked -p kwyckr --lib linux_browser_apis_reach_geoclue_and_the_notification_server -- --ignored --test-threads=1 --nocapture
       dunstctl close-all
       sleep 0.5
       dunstctl history >"$STATE/history.json"
@@ -130,7 +130,7 @@ run_with_the_desktop_notification_server() {
   "$GEOCLUE_AGENT" >"$STATE/agent.log" 2>&1 &
   SERVICE_PIDS="$SERVICE_PIDS $!"
   LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 GDK_DEBUG=no-portals \
-    cargo test --locked -p tachyon-core --lib linux_browser_apis_reach_geoclue_and_the_notification_server -- --ignored --test-threads=1 --nocapture
+    cargo test --locked -p kwyckr --lib linux_browser_apis_reach_geoclue_and_the_notification_server -- --ignored --test-threads=1 --nocapture
   take_screenshot notification
 }
 

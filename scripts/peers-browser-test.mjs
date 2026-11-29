@@ -7,7 +7,7 @@ import { createServer } from 'node:http'
 import { chromium, firefox, webkit } from 'playwright'
 
 class PeersBrowserCheck {
-  static sources = ['tac-web.js', 'tac-peers.js'].map((name) => new URL(`../crates/tachyon-core/src/template/${name}`, import.meta.url))
+  static sources = ['tac-web.js', 'tac-peers.js'].map((name) => new URL(`../crates/kwyckr/src/template/${name}`, import.meta.url))
   static turnPort = 34780
   static turnSecret = randomBytes(24).toString('hex')
   static mostMessage = 32768

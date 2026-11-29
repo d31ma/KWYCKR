@@ -130,7 +130,7 @@ impl DescribedSource {
     fn dart_program(&self) -> String {
         let root = self.project();
         let path = self.path();
-        crate::tac_dart::prepare(root.path(), Path::new(&path), self.source)
+        kwyckr::test_support::tac_dart::prepare(root.path(), Path::new(&path), self.source)
             .unwrap_or_else(|error| panic!("{}: {error:?}", self.extension))
             .source
     }

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { runInNewContext } from 'node:vm'
 
 class BrowserHttpRuntimeCheck {
-  static source = new URL('../crates/tachyon-core/src/template/tac-http.js', import.meta.url)
+  static source = new URL('../crates/kwyckr/src/template/tac-http.js', import.meta.url)
 
   static request(values = {}) {
     return JSON.stringify({ method: 'GET', path: '/api/greeting', query: {}, headers: {}, redirect: 'error',

@@ -1,6 +1,4 @@
-use crate::handler::PreparedProject;
-use crate::page_server::RebuildDiscovery;
-use crate::{Failure, PageChecks, Project};
+use crate::{Failure, PageChecks, PreparedProject, Project, RebuildDiscovery};
 use std::path::Path;
 
 #[derive(Clone, Copy, Debug, Default)]

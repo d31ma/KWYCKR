@@ -13,13 +13,13 @@ fn a_yon_lua_socket_reports_a_deep_message_and_keeps_a_null_message() {
         "runtime.lua",
         &[
             dyckr_source::shared_runtimes::SharedRuntimes::LUA_JSON,
-            include_str!("../../handler/preludes/yon.lua"),
+            include_str!("../../../../kyckr/src/handler/preludes/yon.lua"),
         ],
     );
     let handler = program.file(
         "handler.lua",
         &[include_str!(
-            "../../../tests/fixtures/lua/socket_contract.lua"
+            "../../../../kwyckr/tests/fixtures/lua/socket_contract.lua"
         )],
     );
     let deep = format!("{}{}", "[".repeat(100), "]".repeat(100));

@@ -81,6 +81,7 @@ fn checked_in_fixtures_declare_one_behavior_bearing_type() {
     let mut unused: Vec<&str> = EXEMPT.iter().map(|(path, _)| *path).collect();
     let roots = [
         crate_root.join("tests/fixtures"),
+        crate_root.join("../kwyckr/tests/fixtures"),
         crate_root.join("../../types/tests"),
     ];
     for path in annotated_sources(&roots) {

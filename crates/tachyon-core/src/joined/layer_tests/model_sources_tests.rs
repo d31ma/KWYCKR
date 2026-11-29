@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use crate::tac_web::WebLanguage;
+use kwyckr::test_support::tac_web::WebLanguage;
 
 use dyckr::node_driver::NodeDriver;
 
@@ -132,7 +132,7 @@ fn available(program: &str, flag: &str) -> bool {
 fn web_assembly_target_installed() -> bool {
     let Ok(output) = Command::new("rustc")
         .args(["--print", "target-libdir", "--target"])
-        .arg(crate::native::RustCompanion::WEB_TARGET)
+        .arg(kwyckr::test_support::native::RustCompanion::WEB_TARGET)
         .output()
     else {
         return false;
@@ -208,10 +208,15 @@ async fn build_web_service(root: &Path, language: WebLanguage, extension: &str) 
         language,
         source,
     )];
-    let jobs = crate::tac_web::BuildJobs::new(1);
-    let published = crate::tac_web::build_all(root, &services, &jobs, crate::BuildProfile::Release)
-        .await
-        .expect("the web service builds with its models");
+    let jobs = kwyckr::test_support::tac_web::BuildJobs::new(1);
+    let published = kwyckr::test_support::tac_web::build_all(
+        root,
+        &services,
+        &jobs,
+        crate::BuildProfile::Release,
+    )
+    .await
+    .expect("the web service builds with its models");
     publish(root, published.files);
 }
 
@@ -262,7 +267,7 @@ async fn a_ruby_web_service_uses_a_model() {
         eprintln!("skipping: node is unavailable");
         return;
     }
-    if let Some(reason) = crate::tac_ruby::RubyRuntimeBuild::unavailable_reason() {
+    if let Some(reason) = kwyckr::test_support::tac_ruby::RubyRuntimeBuild::unavailable_reason() {
         eprintln!("skipping: {reason}");
         return;
     }
@@ -279,7 +284,7 @@ async fn a_lua_web_service_uses_a_model() {
         eprintln!("skipping: node is unavailable");
         return;
     }
-    if let Some(reason) = crate::tac_lua::LuaRuntimeBuild::unavailable_reason() {
+    if let Some(reason) = kwyckr::test_support::tac_lua::LuaRuntimeBuild::unavailable_reason() {
         eprintln!("skipping: {reason}");
         return;
     }
@@ -315,7 +320,7 @@ async fn a_kotlin_web_assembly_service_uses_a_model() {
 
 #[tokio::test]
 async fn a_swift_web_assembly_service_uses_a_model() {
-    if !crate::tac_web::swift_tests::swift_web_ready() {
+    if !kwyckr::test_support::tac_web::swift_tests::swift_web_ready() {
         eprintln!("skipping: the Swift SDK for WebAssembly or node is unavailable");
         return;
     }
@@ -327,7 +332,7 @@ async fn a_swift_web_assembly_service_uses_a_model() {
 
 #[tokio::test]
 async fn a_java_web_assembly_service_uses_a_model() {
-    if !crate::native::JavaWebServices::teavm_installed()
+    if !kwyckr::test_support::native::JavaWebServices::teavm_installed()
         || !available("javac", "-version")
         || !available("node", "--version")
     {
@@ -381,7 +386,7 @@ async fn dart_browser_services_share_a_model() {
         ("ShelfService", shelf.as_path()),
     ];
     let instances = ["guide", "shelf"].map(String::from).into_iter().collect();
-    let published = crate::tac_dart::build_all(
+    let published = kwyckr::test_support::tac_dart::build_all(
         root.path(),
         &services,
         &instances,

@@ -73,7 +73,7 @@ impl ContractService {{
 }
 
 fn native_bridge_program(lowered: &str, table: &str) -> String {
-    let prelude = crate::native::companion_prelude();
+    let prelude = kwyckr::test_support::native::companion_prelude();
     format!(
         r###"{lowered}
 {table}
@@ -102,7 +102,7 @@ async fn rust_tac_behaviors_execute_through_the_native_companion_bridge() {
     )
     .expect("native lowering")
     .expect("annotated native source");
-    let table = crate::companion::owner_table(
+    let table = kwyckr::test_support::companion::owner_table(
         dyckr::companion_language::CompanionLanguage::Rust,
         &lowered,
         "client/services/ContractService.rs",

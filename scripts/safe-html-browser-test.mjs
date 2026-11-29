@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
 class SafeHtmlCheck {
-  static source = new URL('../crates/tachyon-core/src/template/tac-safe-html.js', import.meta.url)
+  static source = new URL('../crates/kwyckr/src/template/tac-safe-html.js', import.meta.url)
 
   static attacks = [
     '<script>window.__pwned = 1</script>',

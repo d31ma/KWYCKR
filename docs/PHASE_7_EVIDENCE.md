@@ -51,7 +51,7 @@ diagnostic 1301. It no longer reparents or aborts. The impossible-state panic
 is gone, not merely unreachable.
 
 - The exact crashing bytes are a unit regression test in
-  `crates/tachyon-core/src/template/frontend.rs`.
+  `crates/kwyckr/src/template/frontend.rs`.
 - `fuzz/corpus/template_frontend/seed-open-slot` keeps the shape in the
   permanent corpus.
 - Minimization cannot reduce the artifact any further, because it no longer

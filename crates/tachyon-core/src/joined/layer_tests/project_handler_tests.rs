@@ -64,7 +64,8 @@ fn middleware_and_worker_schedules_share_one_ordered_owned_snapshot() {
             ("server/workers/zeta.py", 20),
         ]
     );
-    let prepared = crate::handler::PreparedProject::prepare(project.clone()).expect("prepared");
+    let prepared =
+        kyckr::test_support::handler::PreparedProject::prepare(project.clone()).expect("prepared");
     let execution_root = prepared.middleware().expect("middleware").execution_root();
     assert!(
         project
@@ -140,7 +141,8 @@ async fn opened_project_discovery_and_execution_ignore_planted_views_and_routes(
     symlink(planted.path(), &root).expect("replace ambient project root");
 
     let project = ProjectDiscovery::discover_opened(canonical, &opened, None).expect("snapshot");
-    let prepared = crate::handler::PreparedProject::prepare(project.clone()).expect("prepared");
+    let prepared =
+        kyckr::test_support::handler::PreparedProject::prepare(project.clone()).expect("prepared");
     let routes = project.route_graph().routes();
     assert_eq!(routes.len(), 1);
     assert_eq!(routes[0].route(), "/owned");

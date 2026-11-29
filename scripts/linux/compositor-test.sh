@@ -26,7 +26,7 @@ use_private_folders() {
 
 build_tests() {
   echo '==> building the Linux host tests'
-  cargo test --locked -p tachyon-core --lib --no-run
+  cargo test --locked -p kwyckr --lib --no-run
 }
 
 in_mutter() {
@@ -46,12 +46,12 @@ in_mutter() {
     export GIO_USE_VFS=local GIO_USE_VOLUME_MONITOR=unix
     filter=$1
     shift
-    cargo test --locked -p tachyon-core --lib "$filter" -- --ignored --test-threads=1 "$@"
+    cargo test --locked -p kwyckr --lib "$filter" -- --ignored --test-threads=1 "$@"
   ' bash "$@"
 }
 
 title_bar_tests() {
-  cargo test --locked -p tachyon-core --lib native::linux_title_bar_tests:: -- --ignored --list --format terse 2>/dev/null |
+  cargo test --locked -p kwyckr --lib native::linux_title_bar_tests:: -- --ignored --list --format terse 2>/dev/null |
     sed -n 's/: test$//p'
 }
 
@@ -76,10 +76,10 @@ run_in_wslg() {
   dbus-run-session -- env -u DISPLAY WAYLAND_DISPLAY="$socket" GDK_BACKEND=wayland \
     LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 GDK_DEBUG=no-portals bash -c '
     set -euo pipefail
-    cargo test --locked -p tachyon-core --lib native::linux_ -- --ignored --test-threads=1 \
+    cargo test --locked -p kwyckr --lib native::linux_ -- --ignored --test-threads=1 \
       --skip linux_browser_api_tests --skip linux_file_picker_tests --skip linux_recorder_tests --skip linux_package_tests \
       --skip linux_title_bar_tests
-    cargo test --locked -p tachyon-core --lib the_linux_ -- --ignored --test-threads=1
+    cargo test --locked -p kwyckr --lib the_linux_ -- --ignored --test-threads=1
   '
 }
 
@@ -100,8 +100,8 @@ run_under_compositing_x11() {
       done
       [[ $owner =~ ^[1-9][0-9]*$ ]] || { echo "xfwm4 did not start compositing (_NET_WM_CM_S0 owner: ${owner:-none})" >&2; cat "$STATE/xfwm4.log" >&2; exit 1; }
       echo "xfwm4 owns _NET_WM_CM_S0 (window $owner)"
-      cargo test --locked -p tachyon-core --lib native::linux_title_bar_tests -- --ignored --test-threads=1
-      cargo test --locked -p tachyon-core --lib native::linux_window_control_tests -- --ignored --test-threads=1
+      cargo test --locked -p kwyckr --lib native::linux_title_bar_tests -- --ignored --test-threads=1
+      cargo test --locked -p kwyckr --lib native::linux_window_control_tests -- --ignored --test-threads=1
     '
 }
 
@@ -124,8 +124,8 @@ run_in_desktop() {
   fi
   export LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 GDK_DEBUG=no-portals
   export GIO_USE_VFS=local GIO_USE_VOLUME_MONITOR=unix
-  cargo test --locked -p tachyon-core --lib native::linux_ -- --ignored --test-threads=1 --nocapture "${skipped[@]}"
-  cargo test --locked -p tachyon-core --lib the_linux_ -- --ignored --test-threads=1
+  cargo test --locked -p kwyckr --lib native::linux_ -- --ignored --test-threads=1 --nocapture "${skipped[@]}"
+  cargo test --locked -p kwyckr --lib the_linux_ -- --ignored --test-threads=1
 }
 
 compositor_owner() {

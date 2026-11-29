@@ -154,7 +154,7 @@ class IgnoredBrowserGates {
    */
   static run(test, environment) {
     const name = `${IgnoredBrowserGates.module}::${test}`
-    const arguments_ = ['test', '--locked', '-p', 'tachyon-core', '--lib', name, '--', '--ignored', '--exact']
+    const arguments_ = ['test', '--locked', '-p', 'kwyckr', '--lib', name, '--', '--ignored', '--exact']
     const started = Date.now()
     return new Promise(resolve => {
       const child = spawn('cargo', arguments_, { cwd: IgnoredBrowserGates.repo, env: environment, stdio: 'inherit', detached: true })

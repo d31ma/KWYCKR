@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { chromium, firefox, webkit } from 'playwright'
 
 class FocusBrowserCheck {
-  static sources = ['tac-focus.js', 'tac-web.js'].map((name) => new URL(`../crates/tachyon-core/src/template/${name}`, import.meta.url))
+  static sources = ['tac-focus.js', 'tac-web.js'].map((name) => new URL(`../crates/kwyckr/src/template/${name}`, import.meta.url))
 
   static engines = [chromium, firefox, webkit]
 

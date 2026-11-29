@@ -928,6 +928,72 @@ dependencies = [
 ]
 
 [[package]]
+name = "kwyckr"
+version = "0.0.0-phase4"
+dependencies = [
+ "axum",
+ "base64",
+ "brotli",
+ "cap-fs-ext",
+ "cap-std",
+ "command-group",
+ "dyckr",
+ "dyckr-serve",
+ "dyckr-source",
+ "flate2",
+ "futures-util",
+ "html5gum",
+ "hyper",
+ "hyper-util",
+ "idna_adapter",
+ "notify",
+ "serde",
+ "serde_json",
+ "sha1 0.11.0",
+ "sha2 0.11.0",
+ "tachyon-compression",
+ "tachyon-contracts",
+ "tachyon-diagnostics",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "tower",
+ "tower-http",
+ "url",
+]
+
+[[package]]
+name = "kyckr"
+version = "0.0.0-phase4"
+dependencies = [
+ "axum",
+ "cap-fs-ext",
+ "cap-std",
+ "command-group",
+ "dyckr",
+ "dyckr-serve",
+ "dyckr-source",
+ "futures-util",
+ "getrandom 0.4.3",
+ "idna_adapter",
+ "landlock",
+ "libc",
+ "seccompiler",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "sqlx",
+ "tachyon-contracts",
+ "tachyon-diagnostics",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "tower",
+ "tower-http",
+ "url",
+]
+
+[[package]]
 name = "landlock"
 version = "0.4.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1560,41 +1626,13 @@ dependencies = [
 name = "tachyon-core"
 version = "0.0.0-phase4"
 dependencies = [
- "axum",
- "base64",
- "brotli",
- "cap-fs-ext",
- "cap-std",
- "command-group",
  "dyckr",
  "dyckr-serve",
  "dyckr-source",
- "flate2",
- "futures-util",
- "getrandom 0.4.3",
- "html5gum",
- "hyper",
- "hyper-util",
- "idna_adapter",
- "landlock",
- "libc",
- "notify",
- "seccompiler",
+ "kwyckr",
+ "kyckr",
  "serde",
  "serde_json",
- "sha1 0.11.0",
- "sha2 0.11.0",
- "sqlx",
- "tachyon-compression",
- "tachyon-contracts",
- "tachyon-diagnostics",
- "tachyon-duplication",
- "tempfile",
- "tokio",
- "tokio-util",
- "tower",
- "tower-http",
- "url",
 ]
 
 [[package]]

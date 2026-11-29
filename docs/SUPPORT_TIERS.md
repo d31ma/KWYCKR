@@ -1844,7 +1844,7 @@ stands in for it. (Superseded: BR2, below, ran Safari 27 on macOS and Safari
 `scripts/code-scanner-browser-test.mjs` ran on the macOS test machine in
 Playwright's Chromium, Firefox and WebKit. Each engine got a camera made from
 a canvas that shows a real QR code
-(`crates/tachyon-core/tests/fixtures/code-scanner/qr.txt`), and the shipped
+(`crates/kwyckr/tests/fixtures/code-scanner/qr.txt`), and the shipped
 page read it: Chromium with `BarcodeDetector` and again with it removed (jsQR),
 Firefox and WebKit with jsQR. The run also checked the drawn view (closed
 shadow root, reason, Cancel with the focus), Cancel and Escape as `cancelled`,

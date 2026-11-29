@@ -48,7 +48,7 @@ class CryptoBrowserCheck {
   static filled = (size, value) => Buffer.alloc(size, value).toString('base64url')
 
   static async run() {
-    const files = Object.fromEntries(await Promise.all(Object.entries(CryptoBrowserCheck.sources).map(async ([path, name]) => [path, await readFile(new URL(`../crates/tachyon-core/src/template/${name}`, import.meta.url), 'utf8')])))
+    const files = Object.fromEntries(await Promise.all(Object.entries(CryptoBrowserCheck.sources).map(async ([path, name]) => [path, await readFile(new URL(`../crates/kwyckr/src/template/${name}`, import.meta.url), 'utf8')])))
     const server = createServer((request, response) => {
       const script = files[request.url]
       response.writeHead(200, { 'content-type': script ? 'text/javascript' : 'text/html' })

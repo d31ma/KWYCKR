@@ -208,7 +208,7 @@ jobs:
         run: cargo nextest run --workspace --all-targets --features shipped --locked --no-tests=fail
 
       - name: Run the storage tests without the optional storage drivers
-        run: "cargo nextest run -p tachyon-core --lib --locked --no-tests=fail storage::"
+        run: "cargo nextest run -p kyckr --lib --locked --no-tests=fail storage::"
 
       - name: Execute target-native companion behavior through the built CLI
         run: node scripts/native/companion-test.mjs
@@ -1079,7 +1079,7 @@ jobs:
       - name: Execute Swift web services, Swift test units and Apple async companions
         if: matrix.part == 'gates'
         run: |
-          cargo test --locked -p tachyon-core --lib -- \
+          cargo test --locked -p kwyckr -p tachyon-core --lib -- \
             tac_web::swift_tests:: a_swift_web_service_ web_fake_tests::a_swift \
             a_swift_native_companion tac_web::swift_helper_tests:: tac_web::swift_named_tests:: \
             --test-threads=1
@@ -1089,14 +1089,14 @@ jobs:
         run: |
           export PATH="${JAVA_HOME_21_arm64}/bin:${PATH}"
           javac -version
-          cargo test --locked -p tachyon-core --lib -- \
+          cargo test --locked -p kwyckr -p tachyon-core --lib -- \
             tac_web::java_tests:: tac_web::java_behavior_tests:: a_java_web_service_ \
             --test-threads=1
 
       - name: Execute Kotlin web services on Kotlin/Wasm
         if: matrix.part == 'gates'
         run: |
-          cargo test --locked -p tachyon-core --lib -- \
+          cargo test --locked -p kwyckr --lib -- \
             tac_web::kotlin_tests:: model_sources::tests::a_kotlin_web_assembly_service_uses_a_model \
             --test-threads=1
         env:
@@ -1128,7 +1128,7 @@ jobs:
       - name: Verify activation-owned native events in all four companion languages
         if: matrix.part == 'gates'
         run: |
-          cargo test --locked -p tachyon-core --lib native::events::tests::native_event_owner_units_are_emitted -- --exact
+          cargo test --locked -p kwyckr --lib native::events::tests::native_event_owner_units_are_emitted -- --exact
           node scripts/native/events-test.mjs rs swift kt cs
         env:
           TAC_NATIVE_EVENT_FIXTURES: ${{ runner.temp }}/native-event-owners
@@ -1557,21 +1557,21 @@ jobs:
 
       - name: Run the library suite under AddressSanitizer
         run: >-
-          cargo +nightly-2026-07-20 test -p tachyon-core --lib
+          cargo +nightly-2026-07-20 test -p kwyckr -p kyckr -p tachyon-core --lib
           -Zbuild-std
           --target x86_64-unknown-linux-gnu
           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-Zsanitizer=address"]'
 
       - name: Run the library suite under LeakSanitizer
         run: >-
-          cargo +nightly-2026-07-20 test -p tachyon-core --lib
+          cargo +nightly-2026-07-20 test -p kwyckr -p kyckr -p tachyon-core --lib
           -Zbuild-std
           --target x86_64-unknown-linux-gnu
           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-Zsanitizer=leak"]'
 
       - name: Run the library suite under ThreadSanitizer
         run: >-
-          cargo +nightly-2026-07-20 test -p tachyon-core --lib
+          cargo +nightly-2026-07-20 test -p kwyckr -p kyckr -p tachyon-core --lib
           -Zbuild-std
           --target x86_64-unknown-linux-gnu
           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-Zsanitizer=thread"]'
@@ -1794,7 +1794,7 @@ jobs:
           --workspace
           --all-features
           --locked
-          --ignore-filename-regex 'crates/tachyon-core/src/native/(compiler|macos)\.rs'
+          --ignore-filename-regex 'crates/kwyckr/src/native/(compiler|macos)\.rs'
           --fail-under-lines 80
           --fail-under-functions 80
           --fail-under-regions 80

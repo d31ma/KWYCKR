@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 assert.equal(process.platform, 'darwin', 'Apple protocol qualification requires Xcode');
 class AppleProtocolTest {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-  static native = path.join(AppleProtocolTest.repo, 'crates/tachyon-core/src/native');
+  static native = path.join(AppleProtocolTest.repo, 'crates/kwyckr/src/native');
 }
 
 /**

@@ -22,7 +22,7 @@ Qualification includes these tests:
 Review these:
 
 - the Rust implementation under `crates/`;
-- the generated native hosts under `crates/tachyon-core/src/native/`;
+- the generated native hosts under `crates/kwyckr/src/native/`;
 - the public contracts under `api/`.
 
 The archived JavaScript release is **not** in scope. It is not present in this

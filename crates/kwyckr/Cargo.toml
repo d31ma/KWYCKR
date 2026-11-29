@@ -1,0 +1,57 @@
+[package]
+name = "kwyckr"
+description = "Tac: page compilation, native targets, scaffolding and the development frontend for Tachyon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+fuzzing = ["dyckr-source/fuzzing"]
+test-support = []
+
+[dependencies]
+dyckr = { version = "=0.1.0-wip.4f8d1f4", registry = "dyckr" }
+dyckr-source = { version = "=0.1.0-wip.4f8d1f4", registry = "dyckr" }
+dyckr-serve.workspace = true
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
+base64 = "0.22.1"
+cap-fs-ext.workspace = true
+cap-std.workspace = true
+command-group = { version = "5.0.1", features = ["with-tokio"] }
+html5gum = { version = "0.8.4", default-features = false }
+futures-util = { version = "0.3.31", default-features = false, features = ["io", "std"] }
+hyper = { version = "1.11.0", default-features = false, features = ["client", "http1"] }
+hyper-util = { version = "0.1.20", default-features = false, features = ["tokio"] }
+# Pins url's IDNA back end to unicode-rs (full UTS 46, as with ICU4X) instead of
+# ICU4X, which pulls in about 20 more packages. Not used directly.
+idna_adapter = "~1.1.0"
+url = "2.5.8"
+notify.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha1 = "0.11.0"
+sha2.workspace = true
+tachyon-compression.workspace = true
+tachyon-contracts = { version = "=0.1.0-wip.4f8d1f4", registry = "dyckr" }
+tachyon-diagnostics = { version = "=0.1.0-wip.4f8d1f4", registry = "dyckr" }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["fs", "io-util", "net", "process", "rt", "signal", "sync", "time"] }
+tokio-util = { workspace = true, features = ["io", "rt"] }
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
+tower-http = { version = "0.7.0", features = ["fs", "set-header"] }
+brotli = { version = "9.0.0", default-features = false, features = ["std"] }
+flate2 = { version = "1.1.10", default-features = false, features = ["rust_backend"] }
+
+[dev-dependencies]
+dyckr-serve = { workspace = true, features = ["test-support"] }
+dyckr-source = { version = "=0.1.0-wip.4f8d1f4", registry = "dyckr", features = ["test-support"] }
+jsonschema = { version = "0.58.6", default-features = false }
+futures-util = { version = "0.3.31", default-features = false, features = ["io", "std", "sink"] }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

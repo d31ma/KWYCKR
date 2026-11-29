@@ -4,8 +4,11 @@ About 70 `bun run test:*` checks in `package.json` are not part of nextest.
 They run in full only in the local release gates and
 on GitHub CI for release pull requests. So a change that touches a file listed
 below runs the matching checks itself, in its own gates and in its merge batch
-recheck. Paths under `template/` mean `crates/tachyon-core/src/template/`; paths
-under `src/` mean `crates/tachyon-core/src/`.
+recheck. Paths under `template/` mean `crates/kwyckr/src/template/`. Paths
+under `src/` mean the `src/` folder of the crate that holds the file:
+`crates/kyckr/src/` for the Yon side (handler, server, storage),
+`crates/kwyckr/src/` for the Tac side, and `crates/tachyon-core/src/` for
+the code that joins them.
 
 Rule: if the slice changes a path in the left column, run the right column in the
 slice's own gates (and in the batch recheck when any slice of the batch changes it).

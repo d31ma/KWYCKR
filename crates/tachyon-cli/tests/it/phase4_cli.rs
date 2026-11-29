@@ -146,7 +146,7 @@ fn multiple_native_services_compile_and_swift_lifetimes_hold() {
     let json_helper = stage.join("AppleJSON.swift");
     write(
         &json_helper,
-        include_str!("../../../tachyon-core/src/native/apple_json.swift"),
+        include_str!("../../../kwyckr/src/native/apple_json.swift"),
     );
     let compiled = run(Command::new("/usr/bin/xcrun")
         .arg("swiftc")

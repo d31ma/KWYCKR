@@ -6,7 +6,7 @@ import { createServer } from 'node:http'
 import { chromium, firefox, webkit } from 'playwright'
 
 class BlobsBrowserCheck {
-  static template = new URL('../crates/tachyon-core/src/template/', import.meta.url)
+  static template = new URL('../crates/kwyckr/src/template/', import.meta.url)
 
   static bundles = {
     '/tac-files.js': ['tac-random-id.js', 'tac-sha256.js', 'tac-transfer.js', 'tac-files.js'],

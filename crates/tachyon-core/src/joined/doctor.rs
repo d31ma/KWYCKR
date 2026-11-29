@@ -1,11 +1,10 @@
 pub use dyckr_source::toolchain::Toolchain;
 pub use dyckr_source::toolchain_state::ToolchainState;
 
-use crate::Failure;
-use crate::handler::HandlerSupervisorOptions;
-use crate::tac_doctor::ClientToolchains;
-use crate::yon_doctor::BackendToolchains;
+use crate::{Failure, HandlerSupervisorOptions};
 use dyckr::failure::{diagnostic, source_span};
+use kwyckr::ClientToolchains;
+use kyckr::BackendToolchains;
 use serde::Serialize;
 use std::fmt::Write as _;
 use std::path::Path;
@@ -111,7 +110,9 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::{DoctorReport, Toolchain, ToolchainState, check};
-    use crate::handler::{HandlerRuntimePrograms, HandlerSupervisorOptions, InstalledPrograms};
+    use kyckr::test_support::handler::{
+        HandlerRuntimePrograms, HandlerSupervisorOptions, InstalledPrograms,
+    };
     use std::fs;
     use std::path::{Path, PathBuf};
     use tempfile::TempDir;
@@ -259,7 +260,7 @@ mod tests {
         assert!(web.required, "{web:?}");
         assert!(web.install.contains("TAC_SWIFT_WASM_SDK"), "{web:?}");
         assert!(report.to_text().contains("swiftc + TAC_SWIFT_WASM_SDK"));
-        if !crate::tac_web::swift_tests::swift_web_ready()
+        if !kwyckr::test_support::tac_web::swift_tests::swift_web_ready()
             || !dyckr::wasm_optimizer::WasmOptimizer::is_installed()
         {
             eprintln!(
@@ -523,7 +524,7 @@ mod tests {
         )]);
         let report = check(root.path()).expect("report");
         let commands = command_names(&report);
-        let built = crate::tac_lua::LuaRuntimeBuild::cached_path().is_file();
+        let built = kwyckr::test_support::tac_lua::LuaRuntimeBuild::cached_path().is_file();
         let first = ["emcc", "tachyon-lua.wasm"][usize::from(built)];
         assert!(commands[0].starts_with(first), "{commands:?}");
         assert!(commands.contains(&"lua"), "{commands:?}");
@@ -541,7 +542,7 @@ mod tests {
         )]);
         let report = check(root.path()).expect("report");
         let commands = command_names(&report);
-        if crate::tac_ruby::RubyRuntimeBuild::cached_path().is_file() {
+        if kwyckr::test_support::tac_ruby::RubyRuntimeBuild::cached_path().is_file() {
             assert_eq!(commands, ["tachyon-ruby.wasm"], "{:?}", report.toolchains);
         } else {
             assert!(
@@ -588,7 +589,8 @@ mod tests {
     }
 
     fn dotnet_web_workload_ready() -> bool {
-        let state = crate::tac_doctor::known_toolchains::KnownToolchains::dotnet_web().state;
+        let state =
+            kwyckr::test_support::tac_doctor::known_toolchains::KnownToolchains::dotnet_web().state;
         let ready = state != ToolchainState::Missing;
         assert!(
             ready || std::env::var_os("CI").is_none(),

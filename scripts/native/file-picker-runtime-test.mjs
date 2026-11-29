@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 
 class FilePickerRuntimeCheck {
-  static source = readFileSync(new URL('../../crates/tachyon-core/src/template/tac-native.js', import.meta.url), 'utf8')
+  static source = readFileSync(new URL('../../crates/kwyckr/src/template/tac-native.js', import.meta.url), 'utf8')
 
   static async run() {
     const context = { AbortController, TacWebApis: { randomUuid: () => globalThis.crypto.randomUUID() } }

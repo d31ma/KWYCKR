@@ -44,7 +44,7 @@ class NativeWindowExamples {
     console.log(`retained native example artifacts: ${root}`)
     for (const [extension, target] of Object.entries(NativeWindowExamples.cases)) await NativeWindowExamples.stage(root, extension, target)
     const test = 'native::native_window_example_tests::staged_native_window_examples_use_supervised_tools'
-    const output = await NativeWindowExamples.command('cargo', ['test', '-p', 'tachyon-core', '--lib', '--all-features', test, '--locked', '--', '--exact', '--ignored', '--nocapture', '--test-threads=1'], NativeWindowExamples.testRepo, { ...process.env, ...NativeWindowExamples.noBuildServers, TAC_NATIVE_WINDOW_OUT: root })
+    const output = await NativeWindowExamples.command('cargo', ['test', '-p', 'kwyckr', '--lib', '--all-features', test, '--locked', '--', '--exact', '--ignored', '--nocapture', '--test-threads=1'], NativeWindowExamples.testRepo, { ...process.env, ...NativeWindowExamples.noBuildServers, TAC_NATIVE_WINDOW_OUT: root })
     assert.match(output, /test result: ok\. 1 passed; 0 failed;/, 'exact supervised verification test must execute')
     console.log(output.trim())
   }

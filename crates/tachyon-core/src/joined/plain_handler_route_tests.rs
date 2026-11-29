@@ -1,7 +1,7 @@
 use crate::HandlerSource;
 use crate::MigrationFix;
 use crate::MigrationFixPlan;
-use crate::migrate::VisibilityOff;
+use kwyckr::test_support::migrate::VisibilityOff;
 use std::fs;
 use std::path::Path;
 use tempfile::TempDir;

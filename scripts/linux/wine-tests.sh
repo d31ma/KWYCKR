@@ -40,5 +40,5 @@ fi
 
 export LANG=C.UTF-8 WINEDEBUG=-all
 xvfb-run -a -s "-screen 0 1920x1080x24" \
-  cargo test --locked -p tachyon-core --lib -- \
+  cargo test --locked -p kwyckr --lib -- \
   --include-ignored --exact --test-threads=1 "${selected[@]/#/native::}"
