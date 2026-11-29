@@ -4,7 +4,7 @@ use crate::support::split_dev::SplitDev;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_core::{DevServer, DevServerOptions};
+use tachyon_core::DevServerOptions;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 
@@ -113,7 +113,7 @@ async fn models_enforce_captured_request_contracts_before_handler_dispatch() {
         &declaration,
         &typed_items_source().replace("{number}", "{string}"),
     );
-    let server = DevServer::bind_project(
+    let server = SplitDev::bind_project(
         &captured,
         &DevServerOptions {
             port: 0,
@@ -208,7 +208,7 @@ async fn invalid_route_models_are_refused_before_publishing_output() {
             &root.path().join("server/controllers/ItemsController.js"),
             &typed_items_source().replace("{Item}", &format!("{{{model}}}")),
         );
-        let failure = DevServer::bind(
+        let failure = SplitDev::bind(
             root.path(),
             &DevServerOptions {
                 port: 0,
@@ -288,7 +288,7 @@ async fn a_generator_handler_is_served_as_server_sent_events() {
          def _ticks(self):\n        for tick in range(1, 4):\n            \
          yield {\"tick\": tick}\n",
     );
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -341,7 +341,7 @@ async fn a_fast_finite_stream_delivers_every_event_in_exact_order() {
          def _sequences(self):\n        for sequence in range(64):\n            \
          yield {\"sequence\": sequence}\n",
     );
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -510,7 +510,7 @@ async fn disconnecting_a_stream_client_reaps_its_handler_without_stopping_the_se
             "from pathlib import Path\nimport os\nimport time\n@request_route('/infinite')\n@public\nclass InfiniteController:\n    @stream_route\n    def stream(self, _request):\n        Path({pid_path:?}).write_text(str(os.getpid()))\n        yield from self._forever()\n\n    def _forever(self):\n        while True:\n            yield {{\"event\": \"active\"}}\n            time.sleep(0.03)\n"
         ),
     );
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -577,7 +577,7 @@ async fn a_php_generator_streams_through_the_direct_protocol() {
          }\n    }\n}\n",
     );
 
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -632,7 +632,7 @@ async fn a_stream_failure_does_not_expose_handler_error_text() {
         "@request_route('/fail')\n@public\nclass FailController:\n    @stream_route\n    def stream(self, request):\n        raise RuntimeError(\"before-first-secret\")\n        yield None\n",
     );
 
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -715,7 +715,7 @@ async fn requests_reach_supervised_handlers_with_bound_parameters() {
     let project = tempfile::tempdir().expect("project");
     write_project(project.path());
 
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -819,7 +819,7 @@ export class HtmlController {
 }",
     );
 
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -890,7 +890,7 @@ async fn a_project_without_handlers_still_serves_generated_output() {
         "<main><h1>Dynamic documentation template</h1></main>",
     );
 
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -1025,7 +1025,7 @@ async fn no_watch_serves_documents_untouched() {
         &project.path().join("client/components/test/view9/tac.html"),
         "<main aria-label=\"P\"><h1>Plain</h1></main>",
     );
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -1162,7 +1162,7 @@ async fn unsupported_route_languages_are_reached_through_relay() {
          puts JSON.generate({ status: 200, body: JSON.generate({ hello: name }) })\n",
     );
 
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -1209,7 +1209,7 @@ async fn an_unrunnable_handler_extension_fails_closed() {
         "// no interpreter registered, not executable\n",
     );
 
-    let error = DevServer::bind(
+    let error = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -1264,7 +1264,7 @@ class Middleware {
 ",
     );
 
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -1337,7 +1337,7 @@ class Middleware {
 ",
     );
 
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -1407,7 +1407,7 @@ final class Middleware
 }
 ",
     );
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -1469,7 +1469,7 @@ fn write_middleware_project(root: &Path, model: (&str, &str), middleware: (&str,
 }
 
 async fn get_once(project: &Path, path: &str) -> String {
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project,
         &DevServerOptions {
             port: 0,
@@ -1621,7 +1621,7 @@ async fn startup_uses_one_owned_snapshot_for_build_middleware_and_scheduled_work
         r#"{"workers":{"server/workers/heartbeat.py":{"every_seconds":86400}}}"#,
     );
 
-    let server = DevServer::bind_project(
+    let server = SplitDev::bind_project(
         &project,
         &DevServerOptions {
             port: 0,
@@ -1754,7 +1754,7 @@ async fn shutdown_cancels_and_reaps_a_hung_worker_within_the_server_bound() {
         &project.path().join(".tachyonrc"),
         r#"{"workers":{"server/workers/hung.py":{"every_seconds":1}}}"#,
     );
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -1826,7 +1826,7 @@ async fn a_failing_worker_does_not_stop_the_http_server() {
         &project.path().join(".tachyonrc"),
         r#"{"workers":{"server/workers/fails.py":{"every_seconds":1}}}"#,
     );
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -1882,7 +1882,7 @@ async fn removed_arbitrary_language_workers_fail_closed() {
         "puts '{\"status\":200}'\n",
     );
 
-    let failure = DevServer::bind(
+    let failure = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -1915,7 +1915,7 @@ async fn topics_stream_as_server_sent_events_with_a_resumable_cursor() {
     let old_log = project.path().join(".tachyon/topics/chat.jsonl");
     write(&old_log, "{\"seq\":1}\n{\"seq\":2}\n");
 
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -2033,7 +2033,7 @@ async fn a_dart_async_generator_streams_through_the_direct_protocol() {
          await Future<void>.delayed(const Duration(milliseconds: 5));\n      yield {'tock': tock};\n    }\n  }\n}\n",
     );
 
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,
@@ -2258,7 +2258,7 @@ async fn a_go_route_middleware_and_worker_run_under_the_server() {
     let marker_directory = tempfile::tempdir().expect("marker directory");
     let marker = marker_directory.path().join("go-worker");
     GoProject::write(project.path(), &marker);
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,

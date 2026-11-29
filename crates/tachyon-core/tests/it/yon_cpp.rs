@@ -1,11 +1,12 @@
 #![allow(clippy::expect_used)]
 
+use crate::support::split_dev::SplitDev;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
 use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
-    DevServer, DevServerOptions, HandlerCancellation, HandlerSource, HandlerSupervisor,
+    DevServerOptions, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions, ProjectDiscovery,
 };
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
@@ -141,7 +142,7 @@ async fn a_cpp_controller_answers_typed_routes_through_clang() {
     }
     let root = CppProject::with_controller(CppProject::CONTROLLER);
     let project = ProjectDiscovery::discover(root.path()).expect("discovery");
-    let server = DevServer::bind_project(
+    let server = SplitDev::bind_project(
         &project,
         &DevServerOptions {
             port: 0,
@@ -208,7 +209,7 @@ async fn a_cpp_controller_calls_a_server_shared_helper() {
         "#pragma once\n#include <string>\n#include \"../shared/OrderNames.hpp\"\n\nclass [[RequestRoute(\"/labels\")]] [[Public]] LabelController {\npublic:\n    [[GetRoute(\"/{item}\")]]\n    std::string getLabel([[FromPath]] std::string item) { return OrderNames::label(item); }\n};\n",
     );
     let project = ProjectDiscovery::discover(root.path()).expect("discovery");
-    let server = DevServer::bind_project(
+    let server = SplitDev::bind_project(
         &project,
         &DevServerOptions {
             port: 0,
@@ -352,7 +353,7 @@ async fn a_cpp_stream_route_sends_each_item_and_then_the_end_event() {
         .expect("source");
     assert!(source.streams_method(HttpMethod::Get));
     let project = ProjectDiscovery::discover(root.path()).expect("discovery");
-    let server = DevServer::bind_project(
+    let server = SplitDev::bind_project(
         &project,
         &DevServerOptions {
             port: 0,
@@ -472,7 +473,7 @@ async fn a_cpp_controller_reaches_its_services_helpers_and_events() {
     }
     let root = CppRoles::project();
     let project = ProjectDiscovery::discover(root.path()).expect("discovery");
-    let server = DevServer::bind_project(
+    let server = SplitDev::bind_project(
         &project,
         &DevServerOptions {
             port: 0,
@@ -661,7 +662,7 @@ async fn a_cpp_controller_binds_settings_and_opens_a_setup_context() {
     }
     let root = CppContext::project();
     let project = ProjectDiscovery::discover(root.path()).expect("discovery");
-    let server = DevServer::bind_project(
+    let server = SplitDev::bind_project(
         &project,
         &DevServerOptions {
             port: 0,
@@ -840,7 +841,7 @@ async fn a_cpp_controller_reaches_cached_services_and_stores() {
     }
     let root = CppStores::project();
     let project = ProjectDiscovery::discover(root.path()).expect("discovery");
-    let server = DevServer::bind_project(
+    let server = SplitDev::bind_project(
         &project,
         &DevServerOptions {
             port: 0,

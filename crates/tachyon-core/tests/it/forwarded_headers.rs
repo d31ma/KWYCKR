@@ -1,9 +1,10 @@
 #![allow(clippy::expect_used)]
 
+use crate::support::split_dev::SplitDev;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_core::{DevServer, DevServerOptions};
+use tachyon_core::DevServerOptions;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::sync::oneshot;
@@ -44,7 +45,7 @@ export class EchoController {
             watch: false,
             ..DevServerOptions::default()
         };
-        let server = DevServer::bind(project, &options).await.expect("bind");
+        let server = SplitDev::bind(project, &options).await.expect("bind");
         let port = server.address().port();
         let (stop, wait) = oneshot::channel::<()>();
         tokio::spawn(server.run_until(async {

@@ -10,18 +10,14 @@ pub(in crate::server) struct DispatchRoute {
 }
 
 impl DispatchRoute {
-    pub(in crate::server) fn discover(
-        prepared: &crate::handler::PreparedProject,
-    ) -> (Vec<Self>, Vec<String>) {
+    pub(in crate::server) fn discover(prepared: &crate::handler::PreparedProject) -> Vec<Self> {
         let project = prepared.project();
-        let page_routes = crate::page_server::PageRoutes::of_project(project);
-        let routes = project
+        project
             .route_graph()
             .routes()
             .iter()
             .flat_map(|route| Self::from_route_node(prepared, route))
-            .collect();
-        (routes, page_routes)
+            .collect()
     }
 
     fn from_route_node(prepared: &crate::handler::PreparedProject, route: &RouteNode) -> Vec<Self> {

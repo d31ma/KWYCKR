@@ -20,6 +20,7 @@ mod cross_origin;
 #[allow(clippy::expect_used)]
 mod cross_origin_tests;
 mod declared_route;
+mod dev_server_options;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod development_mark_tests;
@@ -49,6 +50,8 @@ mod hot_update_hub_tests;
 mod idle_sender;
 mod live_reload;
 mod page_routes;
+#[cfg(test)]
+mod page_serving_tests;
 mod pooled_body;
 mod preview_dispatch;
 mod preview_server;
@@ -77,16 +80,14 @@ pub use backend_link::BackendLink;
 pub use backend_process::BackendProcess;
 pub use backend_stopped::BackendStopped;
 pub use backend_switch::BackendSwitch;
+pub use dev_server_options::DevServerOptions;
 pub use error_page_server::ErrorPageServer;
 pub use error_page_wait::ErrorPageWait;
 pub use frontend_links::FrontendLinks;
 pub use frontend_server::FrontendServer;
-pub(crate) use page_routes::PageRoutes;
 pub use preview_server::PreviewServer;
 pub use preview_server_options::PreviewServerOptions;
 pub use rebuild_discovery::RebuildDiscovery;
-pub(crate) use site_address::SiteAddress;
-pub(crate) use site_output::SiteOutput;
 
 pub(crate) use access_log::AccessLog;
 pub(crate) use asset_cache_policy::AssetCachePolicy;
@@ -108,7 +109,6 @@ pub(crate) use watch_setup::WatchSetup;
 pub(crate) use watch_task::WatchTask;
 pub(crate) use watch_wait::WatchWait;
 
-use crate::server::DevServerOptions;
 use dyckr_serve::event_stream::EventStream;
 use dyckr_serve::producer_tasks::ProducerTasks;
 use dyckr_serve::server_listener::ServerListener;

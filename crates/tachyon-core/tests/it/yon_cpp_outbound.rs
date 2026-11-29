@@ -1,8 +1,9 @@
 #![allow(clippy::expect_used)]
 
 use super::yon_cpp::{CppProject, Exchange};
+use crate::support::split_dev::SplitDev;
 use std::path::Path;
-use tachyon_core::{DevServer, DevServerOptions, ProjectDiscovery};
+use tachyon_core::{DevServerOptions, ProjectDiscovery};
 
 struct CppOutbound;
 
@@ -156,7 +157,7 @@ public:
 
     async fn answers(root: &Path, requests: &[(&str, &str, Option<&str>)]) -> Vec<String> {
         let project = ProjectDiscovery::discover(root).expect("discovery");
-        let server = DevServer::bind_project(
+        let server = SplitDev::bind_project(
             &project,
             &DevServerOptions {
                 port: 0,

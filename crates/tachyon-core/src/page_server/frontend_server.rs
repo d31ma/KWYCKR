@@ -1,3 +1,4 @@
+use super::DevServerOptions;
 use super::backend_forwarder::BackendForwarder;
 use super::backend_link::BackendLink;
 use super::backend_switch::BackendSwitch;
@@ -14,7 +15,6 @@ use super::{
     StaticFiles, WatchPlan, WatchSetup, WatchTask,
 };
 use crate::backend_secret::BackendSecret;
-use crate::server::DevServerOptions;
 use crate::tool_restart::ToolRestart;
 use crate::{ApplicationConfig, BuildResult, Failure, Project};
 use axum::Router;
@@ -80,6 +80,10 @@ impl FrontendServer {
             hot_updates,
             backend,
         })
+    }
+
+    pub fn check_exposure(options: &DevServerOptions) -> Result<(), Failure> {
+        SiteAddress::validate_exposure(options)
     }
 
     #[must_use]

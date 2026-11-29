@@ -2,13 +2,14 @@
 
 use crate::support::one_test_per_case::one_test_per_case;
 use crate::support::published_files::PublishedFiles;
+use crate::support::split_dev::SplitDev;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
-    ApplicationConfig, ComposedTypes, DevServer, DevServerOptions, HandlerCancellation,
-    HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, ProjectDiscovery,
+    ApplicationConfig, ComposedTypes, DevServerOptions, HandlerCancellation, HandlerSource,
+    HandlerSupervisor, HandlerSupervisorOptions, ProjectDiscovery,
 };
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
@@ -403,7 +404,7 @@ struct Server {
 
 impl Server {
     async fn start(root: &Path) -> Self {
-        let server = DevServer::bind(
+        let server = SplitDev::bind(
             root,
             &DevServerOptions {
                 port: 0,

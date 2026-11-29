@@ -4,7 +4,7 @@ use std::fs;
 use std::path::Path;
 use std::time::Duration;
 use tachyon_core::{
-    BuildOptions, DevServer, DevServerOptions, PreviewServer, PreviewServerOptions, WebCompiler,
+    BuildOptions, DevServerOptions, PreviewServer, PreviewServerOptions, WebCompiler,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
@@ -139,7 +139,7 @@ async fn start_main_server(root: &Path) -> Outcome<(u16, oneshot::Sender<()>)> {
         watch: false,
         ..DevServerOptions::default()
     };
-    let server = DevServer::bind(root, &options).await?;
+    let server = SplitDev::bind(root, &options).await?;
     let port = server.address().port();
     let (stop, stopped) = oneshot::channel::<()>();
     tokio::spawn(server.run_until(async {

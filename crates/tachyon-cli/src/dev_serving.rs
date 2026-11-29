@@ -1,6 +1,7 @@
 use crate::split_server::SplitServer;
+use crate::start_server::StartServer;
 use std::future::Future;
-use tachyon_core::{BuildResult, DevServer, Failure, ToolRestart};
+use tachyon_core::{BuildResult, Failure, ToolRestart};
 
 pub(crate) trait DevServing {
     fn url(&self) -> String;
@@ -14,7 +15,7 @@ pub(crate) trait DevServing {
         F: Future<Output = ()> + Send + 'static;
 }
 
-impl DevServing for DevServer {
+impl DevServing for StartServer {
     fn url(&self) -> String {
         Self::url(self)
     }

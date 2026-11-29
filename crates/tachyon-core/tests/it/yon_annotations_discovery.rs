@@ -1,11 +1,12 @@
 #![allow(clippy::expect_used)]
 
+use crate::support::split_dev::SplitDev;
 use crate::support::yon_layout;
 
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_core::{DevServer, DevServerOptions, Project, ProjectDiscovery};
+use tachyon_core::{DevServerOptions, Project, ProjectDiscovery};
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
 
@@ -94,7 +95,7 @@ async fn service_shared_imports_use_the_captured_source_snapshot() {
 }
 
 async fn assert_snapshot_response(project: &Project) {
-    let server = DevServer::bind_project(
+    let server = SplitDev::bind_project(
         project,
         &DevServerOptions {
             port: 0,

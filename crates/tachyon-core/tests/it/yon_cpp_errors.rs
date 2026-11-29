@@ -1,9 +1,10 @@
 #![allow(clippy::expect_used)]
 
+use crate::support::split_dev::SplitDev;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_core::{DevServer, DevServerOptions, ProjectDiscovery};
+use tachyon_core::{DevServerOptions, ProjectDiscovery};
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
 
@@ -213,7 +214,7 @@ async fn cpp_error_handlers_identity_and_native_types_answer_through_clang() {
     }
     let root = ErrorProject::project();
     let project = ProjectDiscovery::discover(root.path()).expect("discovery");
-    let server = DevServer::bind_project(
+    let server = SplitDev::bind_project(
         &project,
         &DevServerOptions {
             port: 0,

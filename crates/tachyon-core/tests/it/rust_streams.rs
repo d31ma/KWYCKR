@@ -1,9 +1,10 @@
 #![allow(clippy::expect_used)]
 
+use crate::support::split_dev::SplitDev;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::Duration;
-use tachyon_core::{DevServer, DevServerOptions, HandlerSource};
+use tachyon_core::{DevServerOptions, HandlerSource};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 
@@ -55,7 +56,7 @@ impl RustStreams {
     }
 
     async fn serve(root: &Path) -> (u16, tokio::sync::oneshot::Sender<()>) {
-        let server = DevServer::bind(
+        let server = SplitDev::bind(
             root,
             &DevServerOptions {
                 port: 0,

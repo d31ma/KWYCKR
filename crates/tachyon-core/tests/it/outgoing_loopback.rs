@@ -1,12 +1,13 @@
 #![allow(clippy::expect_used)]
 
 use crate::support::program_probe::ProgramProbe;
+use crate::support::split_dev::SplitDev;
 use std::fs;
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
-use tachyon_core::{DevServer, DevServerOptions, ServerKind};
+use tachyon_core::{DevServerOptions, ServerKind};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 
@@ -326,7 +327,7 @@ class ProbeController {
 
     pub(super) async fn production_refusal(file: &str, source: &str) -> Option<String> {
         let project = Self::project(file, source, Self::DATA_SOURCE);
-        DevServer::bind(project.path(), &Self::options(ServerKind::Production))
+        SplitDev::bind_as(project.path(), &Self::options(), ServerKind::Production)
             .await
             .err()
             .map(|failure| failure.to_string())
@@ -340,7 +341,7 @@ class ProbeController {
         kind: ServerKind,
     ) -> String {
         let project = Self::project(file, source, application);
-        let server = DevServer::bind(project.path(), &Self::options(kind))
+        let server = SplitDev::bind_as(project.path(), &Self::options(), kind)
             .await
             .expect("bind");
         let port = server.address().port();
@@ -363,11 +364,10 @@ class ProbeController {
         project
     }
 
-    pub(super) fn options(kind: ServerKind) -> DevServerOptions {
+    pub(super) fn options() -> DevServerOptions {
         DevServerOptions {
             port: 0,
             watch: false,
-            kind,
             ..DevServerOptions::default()
         }
     }

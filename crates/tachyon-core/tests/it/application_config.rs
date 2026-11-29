@@ -1,13 +1,14 @@
 #![allow(clippy::expect_used)]
 
+use crate::support::split_dev::SplitDev;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
 use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
-    ApplicationConfig, BuildOptions, DevServer, DevServerOptions, HandlerCancellation,
-    HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, ProjectDiscovery, WebCompiler,
+    ApplicationConfig, BuildOptions, DevServerOptions, HandlerCancellation, HandlerSource,
+    HandlerSupervisor, HandlerSupervisorOptions, ProjectDiscovery, WebCompiler,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -542,7 +543,7 @@ async fn explicit_library_server_options_supersede_invalid_file_endpoints() {
         r#"{"server":{"host":"invalid-host","port":"invalid-port"}}"#,
     );
     let project = ProjectDiscovery::discover(root.path()).expect("discovery");
-    let server = DevServer::bind_project(
+    let server = SplitDev::bind_project(
         &project,
         &DevServerOptions {
             port: 0,
@@ -569,7 +570,7 @@ async fn http_dispatch_uses_the_supplied_configuration_snapshot() {
     controller(root.path());
     write(root.path(), "server/application.json", "{}");
     write(root.path(), ".env", "not valid dotenv");
-    let server = DevServer::bind_with_application(
+    let server = SplitDev::bind_with_application(
         root.path(),
         &DevServerOptions {
             port: 0,
@@ -632,7 +633,7 @@ async fn library_binding_reads_configuration_from_the_retained_project_capabilit
         "server/application.json",
         r#"{"datasource":{"driver":"sqlite","url":"sqlite::memory:"},"catalog":{"origin":"replacement"}}"#,
     );
-    let server = DevServer::bind_project(
+    let server = SplitDev::bind_project(
         &project,
         &DevServerOptions {
             port: 0,

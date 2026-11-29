@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use tachyon_core::{
     BackendLink, DevServer, DevServerOptions, Failure, FrontendLinks, FrontendServer,
-    PreparedDiscovery, ProjectDiscovery,
+    PreparedDiscovery, ProjectDiscovery, ServerKind,
 };
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
@@ -119,23 +119,6 @@ impl Running {
         }
     }
 
-    async fn single_process(root: &Path) -> Self {
-        let project = ProjectDiscovery::discover(root).expect("discover");
-        let server = DevServer::bind_project(&project, &Self::options())
-            .await
-            .expect("bind the single-process server");
-        let port = server.address().port();
-        let (stop, stopped) = oneshot::channel::<()>();
-        let task = tokio::spawn(server.run_until(async move {
-            let _stopped = stopped.await;
-        }));
-        Self {
-            port,
-            stops: vec![stop],
-            tasks: vec![task],
-        }
-    }
-
     async fn split(root: &Path) -> Self {
         Self::split_with(root, &Self::options(), None).await
     }
@@ -151,7 +134,7 @@ impl Running {
             .expect("application");
         let backend = DevServer::bind_backend(
             &project,
-            options,
+            ServerKind::Development,
             application.clone(),
             String::from(Self::SECRET),
         )
@@ -566,19 +549,33 @@ impl Answers {
         answers
     }
 
-    async fn compare_with(middleware: (&str, &str)) -> Vec<(&'static str, String)> {
+    async fn compare_with(middleware: (&str, &str), recording: &str) -> Vec<(String, String)> {
         let root = ParityProject::create_with(middleware);
-        let single = Running::single_process(root.path()).await;
-        let today = Self::each(&single, Self::middleware_cases()).await;
-        single.stop().await;
+        let today = Self::recorded(recording);
         let split = Running::split(root.path()).await;
-        let after = Self::each(&split, Self::middleware_cases()).await;
+        let after = Self::recorded_forms(
+            Self::each(&split, Self::middleware_cases()).await,
+            root.path(),
+        );
         split.stop().await;
-        for ((label, expected), (_, actual)) in today.iter().zip(&after) {
+        for ((label, expected), (after_label, actual)) in today.iter().zip(&after) {
+            assert_eq!(label, after_label);
             assert_eq!(actual, expected, "{label}");
         }
         assert_eq!(today.len(), after.len());
         today
+    }
+
+    fn recorded_form(text: &str, root: &Path) -> String {
+        let rooted = text.replace(&root.display().to_string(), "<root>");
+        Self::without_long_numbers(&Self::without_build_id(&rooted))
+    }
+
+    fn recorded_forms(answers: Vec<(&'static str, String)>, root: &Path) -> Vec<(String, String)> {
+        answers
+            .into_iter()
+            .map(|(label, answer)| (label.to_owned(), Self::recorded_form(&answer, root)))
+            .collect()
     }
 
     fn watch_cases() -> Vec<(&'static str, String, u64)> {
@@ -809,13 +806,12 @@ impl Answers {
 #[tokio::test(flavor = "multi_thread")]
 async fn the_frontend_and_backend_answer_exactly_like_the_single_process_server() {
     let root = ParityProject::create();
-    let single = Running::single_process(root.path()).await;
-    let today = Answers::all(&single).await;
-    single.stop().await;
+    let today = Answers::recorded("single_all");
     let split = Running::split(root.path()).await;
-    let after = Answers::all(&split).await;
+    let after = Answers::recorded_forms(Answers::all(&split).await, root.path());
     split.stop().await;
-    for ((label, expected), (_, actual)) in today.iter().zip(&after) {
+    for ((label, expected), (after_label, actual)) in today.iter().zip(&after) {
+        assert_eq!(label, after_label);
         assert_eq!(actual, expected, "{label}");
     }
     assert_eq!(today.len(), after.len());
@@ -864,10 +860,7 @@ async fn the_frontend_refuses_a_port_in_use_with_the_same_message_as_today() {
     let application = project
         .load_application_for_server(Some(options.host.into()), Some(options.port))
         .expect("application");
-    let Err(refused) = DevServer::bind_project(&project, &options).await else {
-        panic!("the single-process server refuses the port");
-    };
-    let today = refused.to_string();
+    let today = Answers::recorded("port_in_use").remove(0).1;
     let link = BackendLink {
         port: 9,
         secret: String::from("unused"),
@@ -884,7 +877,9 @@ async fn the_frontend_refuses_a_port_in_use_with_the_same_message_as_today() {
     .await
     .err()
     .expect("the frontend refuses the port")
-    .to_string();
+    .to_string()
+    .replace(&port.to_string(), "<port>");
+    let split = Answers::recorded_form(&split, root.path());
     drop(taken);
     assert!(
         split.contains("Cannot bind the development server"),
@@ -895,7 +890,7 @@ async fn the_frontend_refuses_a_port_in_use_with_the_same_message_as_today() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn middleware_that_adds_headers_runs_on_pages_and_apis_exactly_as_today() {
-    let today = Answers::compare_with(ParityMiddleware::ADDING).await;
+    let today = Answers::compare_with(ParityMiddleware::ADDING, "middleware_adding").await;
     let page = &today[0].1;
     assert!(page.contains("x-after: after-GET"), "{page}");
     let posted = &today[1].1;
@@ -916,7 +911,7 @@ async fn middleware_that_adds_headers_runs_on_pages_and_apis_exactly_as_today() 
 
 #[tokio::test(flavor = "multi_thread")]
 async fn an_after_middleware_vary_header_replaces_the_shared_path_vary_as_today() {
-    let today = Answers::compare_with(ParityMiddleware::ADDING).await;
+    let today = Answers::compare_with(ParityMiddleware::ADDING, "middleware_adding").await;
     for (label, answer) in [&today[2], &today[3]] {
         assert_eq!(Answers::vary_lines(answer), ["vary: origin"], "{label}");
     }
@@ -924,7 +919,7 @@ async fn an_after_middleware_vary_header_replaces_the_shared_path_vary_as_today(
 
 #[tokio::test(flavor = "multi_thread")]
 async fn an_after_middleware_that_replaces_the_answer_leaves_no_vary_as_today() {
-    let today = Answers::compare_with(ParityMiddleware::REPLACING).await;
+    let today = Answers::compare_with(ParityMiddleware::REPLACING, "middleware_replacing").await;
     for (label, answer) in [&today[2], &today[3]] {
         assert!(Answers::vary_lines(answer).is_empty(), "{label} {answer}");
     }
@@ -932,7 +927,7 @@ async fn an_after_middleware_that_replaces_the_answer_leaves_no_vary_as_today() 
 
 #[tokio::test(flavor = "multi_thread")]
 async fn middleware_that_refuses_answers_pages_and_apis_exactly_as_today() {
-    let today = Answers::compare_with(ParityMiddleware::REFUSING).await;
+    let today = Answers::compare_with(ParityMiddleware::REFUSING, "middleware_refusing").await;
     let posted = &today[1].1;
     assert!(posted.starts_with("HTTP/1.1 401"), "{posted}");
     assert!(posted.contains("x-refused: 5"), "{posted}");
@@ -940,7 +935,7 @@ async fn middleware_that_refuses_answers_pages_and_apis_exactly_as_today() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn middleware_that_replaces_answers_pages_and_apis_exactly_as_today() {
-    let today = Answers::compare_with(ParityMiddleware::REPLACING).await;
+    let today = Answers::compare_with(ParityMiddleware::REPLACING, "middleware_replacing").await;
     let page = &today[0].1;
     assert!(page.starts_with("HTTP/1.1 203"), "{page}");
 }
@@ -948,13 +943,13 @@ async fn middleware_that_replaces_answers_pages_and_apis_exactly_as_today() {
 #[tokio::test(flavor = "multi_thread")]
 async fn a_page_keeps_its_answer_when_the_backend_does_not_answer_the_middleware_calls() {
     let page = Answers::request("GET /", "localhost", Answers::NAVIGATE, "");
-    let plain = ParityProject::create();
-    let single = Running::single_process(plain.path()).await;
-    let today = Answers::normalized(&single.ask(&page, 30).await);
-    single.stop().await;
+    let today = Answers::recorded("page_plain").remove(0).1;
     let root = ParityProject::create_with(ParityMiddleware::ADDING);
     let split = Running::split(root.path()).await.without_backend().await;
-    let after = Answers::normalized(&split.ask(&page, 30).await);
+    let after = Answers::recorded_form(
+        &Answers::normalized(&split.ask(&page, 30).await),
+        root.path(),
+    );
     split.stop().await;
     assert_eq!(after, today);
 }
@@ -1007,9 +1002,7 @@ async fn a_start_failure_and_start_diagnostics_match_today() {
     .expect("break the view");
     let project = ProjectDiscovery::discover(broken.path()).expect("discover");
     let options = Running::options();
-    let Err(failure) = DevServer::bind_project(&project, &options).await else {
-        panic!("the single-process server refuses a broken site");
-    };
+    let today_failure = Answers::recorded("start_failure").remove(0).1;
     let application = project
         .load_application_for_server(Some(options.host.into()), Some(options.port))
         .expect("application");
@@ -1030,7 +1023,11 @@ async fn a_start_failure_and_start_diagnostics_match_today() {
     else {
         panic!("the frontend refuses a broken site");
     };
-    assert_eq!(refused.to_string(), failure.to_string());
+    assert_eq!(
+        Answers::recorded_form(&refused.to_string(), broken.path()),
+        today_failure
+    );
+    let failure = refused;
     let root = ParityProject::create();
     let diagnostics = Answers::request("GET /.tachyon/diagnostics", "localhost", "", "");
     let today = Answers::recorded("start_diagnostics").remove(0).1;

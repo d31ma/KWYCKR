@@ -10,7 +10,6 @@ mod built_in_case;
 mod built_in_request;
 mod check_answer;
 mod controller_dispatch;
-mod dev_server_options;
 mod dispatch;
 mod dispatch_route;
 use dyckr_serve::event_stream;
@@ -26,7 +25,6 @@ mod route_guard;
 mod route_invocation;
 mod server_kind;
 use dyckr_serve::server_listener;
-mod server_mode;
 use dyckr_serve::server_response;
 mod server_runtime;
 mod shared_path_mark;
@@ -41,26 +39,12 @@ mod topic_stream;
 mod topic_tailer;
 mod worker_runner;
 
-pub use crate::page_server::ErrorPageServer;
-pub use crate::page_server::ErrorPageWait;
-pub use crate::page_server::PreviewServer;
-pub use crate::page_server::PreviewServerOptions;
-pub use dev_server_options::DevServerOptions;
 pub use route_invocation::RouteInvocation;
 pub use server_kind::ServerKind;
 
 use crate::backend_secret::BackendSecret;
 use crate::handler::{HandlerSupervisor, RuntimeRequirements};
-use crate::page_server::AccessLog;
-use crate::page_server::AssetCachePolicy;
-use crate::page_server::CrossOrigin;
-use crate::page_server::ForwardedHeaders;
-use crate::page_server::HostGuard;
-use crate::page_server::HotUpdateHub;
-use crate::page_server::SiteBuilder;
-use crate::page_server::StaticFiles;
-use crate::page_server::{PageRoutes, SiteAddress, SiteOutput};
-use crate::{BuildResult, Failure, Project};
+use crate::{Failure, Project};
 use access_verdict::AccessVerdict;
 use axum::Router;
 use built_in_answer::BuiltInAnswer;
@@ -83,14 +67,13 @@ use protocol_request::ProtocolRequest;
 use route_admission::RouteAdmission;
 pub(crate) use route_guard::RouteGuard;
 pub(crate) use server_listener::ServerListener;
-use server_mode::ServerMode;
 pub(crate) use server_response::ServerResponse;
 use server_runtime::BackgroundPlan;
 pub(crate) use server_runtime::ProducerTasks;
 pub(crate) use server_runtime::ServerRuntime;
 use std::future::{Future, IntoFuture};
 use std::net::SocketAddr;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::net::TcpListener;
@@ -103,16 +86,15 @@ use topic_replay::TopicReplay;
 use topic_state::{TopicRecord, TopicState};
 use topic_stream::TopicStream;
 use topic_tailer::TopicTailer;
+use tower_http::services::ServeDir;
 use worker_runner::WorkerRunner;
 
 pub struct DevServer {
     listener: Option<TcpListener>,
     application: Option<Router>,
     address: SocketAddr,
-    public_host: crate::ServerHost,
-    build: Option<BuildResult>,
     runtime: ServerRuntime,
-    _backend_root: Option<tempfile::TempDir>,
+    _backend_root: tempfile::TempDir,
 }
 
 impl std::fmt::Debug for DevServer {
@@ -120,92 +102,46 @@ impl std::fmt::Debug for DevServer {
         formatter
             .debug_struct("DevServer")
             .field("address", &self.address)
-            .field("build", &self.build)
             .field("background_started", &self.runtime.started())
             .finish_non_exhaustive()
     }
 }
 
 impl DevServer {
-    pub async fn bind(
-        project_root: impl AsRef<Path>,
-        options: &DevServerOptions,
-    ) -> Result<Self, Failure> {
-        SiteAddress::validate_exposure(options)?;
-        let project = crate::handler::PreparedProject::discover(project_root, &crate::PageChecks)?
-            .into_project();
-        Self::bind_project(&project, options).await
-    }
-
-    pub async fn bind_project(
-        project: &Project,
-        options: &DevServerOptions,
-    ) -> Result<Self, Failure> {
-        let application =
-            project.load_application_for_server(Some(options.host.into()), Some(options.port))?;
-        Self::bind_project_with_application(project, options, application).await
-    }
-
-    pub async fn bind_with_application(
-        project_root: impl AsRef<Path>,
-        options: &DevServerOptions,
-        application: crate::ApplicationConfig,
-    ) -> Result<Self, Failure> {
-        SiteAddress::validate_exposure(options)?;
-        let project = crate::handler::PreparedProject::discover(project_root, &crate::PageChecks)?
-            .into_project();
-        Self::bind_project_with_application(&project, options, application).await
-    }
-
-    pub async fn bind_project_with_application(
-        project: &Project,
-        options: &DevServerOptions,
-        application: crate::ApplicationConfig,
-    ) -> Result<Self, Failure> {
-        Self::bind_in_mode(project, options, application, ServerMode::Site).await
-    }
+    const SERVER_NAME: &'static str = "backend server";
+    const LOOPBACK: [u8; 4] = [127, 0, 0, 1];
+    const EPHEMERAL_PORT: u16 = 0;
 
     pub async fn bind_backend(
         project: &Project,
-        options: &DevServerOptions,
+        kind: ServerKind,
         application: crate::ApplicationConfig,
         secret: String,
     ) -> Result<Self, Failure> {
-        let mode = ServerMode::Backend(Arc::new(BackendSecret::from_text(secret)));
-        Self::bind_in_mode(project, options, application, mode).await
+        let secret = Arc::new(BackendSecret::from_text(secret));
+        let supervisor = Self::supervisor(project, kind, application).await?;
+        Self::bind_with_supervisor(project, supervisor, secret).await
     }
 
-    async fn bind_in_mode(
+    async fn supervisor(
         project: &Project,
-        options: &DevServerOptions,
+        kind: ServerKind,
         application: crate::ApplicationConfig,
-        mode: ServerMode,
-    ) -> Result<Self, Failure> {
-        SiteAddress::validate_exposure(options)?;
+    ) -> Result<Arc<HandlerSupervisor>, Failure> {
         let mut policy = crate::HandlerSupervisorOptions::from_environment()?;
         let private = application.private_hosts().clone();
         policy.application = application;
         let supervisor = Arc::new(HandlerSupervisor::new(policy)?);
         let hosts = dyckr::safety::DeclaredHosts::yon(&project.capability()).with_private(private);
         supervisor
-            .guard_outgoing_requests(hosts, options.kind == ServerKind::Production)
+            .guard_outgoing_requests(hosts, kind == ServerKind::Production)
             .await?;
-        Self::bind_with_supervisor_in_mode(project, options, supervisor, mode).await
+        Ok(supervisor)
     }
 
     #[must_use]
     pub const fn address(&self) -> SocketAddr {
         self.address
-    }
-
-    #[must_use]
-    pub fn url(&self) -> String {
-        self.public_host.url(self.address)
-    }
-
-    #[must_use]
-    pub const fn build(&self) -> Option<&BuildResult> {
-        self.build.as_ref()
     }
 
     pub async fn run_until<F>(self, shutdown: F) -> Result<(), Failure>
@@ -250,35 +186,30 @@ impl DevServer {
     }
 
     #[cfg(test)]
-    async fn bind_project_with_supervisor(
+    async fn bind_backend_with_supervisor(
         project: &Project,
-        options: &DevServerOptions,
         supervisor: Arc<HandlerSupervisor>,
     ) -> Result<Self, Failure> {
-        Self::bind_with_supervisor_in_mode(project, options, supervisor, ServerMode::Site).await
+        let secret = Arc::new(BackendSecret::from_text(String::from("test-secret")));
+        Self::bind_with_supervisor(project, supervisor, secret).await
     }
 
-    async fn bind_with_supervisor_in_mode(
+    async fn bind_with_supervisor(
         project: &Project,
-        options: &DevServerOptions,
         supervisor: Arc<HandlerSupervisor>,
-        mode: ServerMode,
+        secret: Arc<BackendSecret>,
     ) -> Result<Self, Failure> {
-        let options = &mode.options(options);
-        ServerMode::refuse_watching(options)?;
         let prepared = crate::handler::PreparedProject::prepare(project.clone())?;
         let requirements = RuntimeRequirements::from_sources(prepared.invocation_sources());
         supervisor.preflight(&requirements).await?;
-        let (routes, page_routes) = DispatchRoute::discover(&prepared);
-        let (build, output_directory, backend_root) =
-            Self::output_for(project, options, &mode).await?;
-        let page_routes = mode.page_routes(PageRoutes::with_app_pages(
-            page_routes,
-            project,
-            &output_directory,
-        ));
-        let (listener, address) =
-            ServerListener::bind(options.host, options.port, mode.server_name()).await?;
+        let routes = DispatchRoute::discover(&prepared);
+        let empty = tempfile::tempdir().map_err(|error| Self::backend_folder_failure(&error))?;
+        let (listener, address) = ServerListener::bind(
+            Self::LOOPBACK.into(),
+            Self::EPHEMERAL_PORT,
+            Self::SERVER_NAME,
+        )
+        .await?;
         let middleware = prepared.middleware().cloned().map(Arc::new);
         let identity = prepared.identity_provider().cloned().map(Arc::new);
         let topic_folder =
@@ -295,10 +226,8 @@ impl DevServer {
         let topic_hub = TopicHub::open(topic_folder, &runtime)?;
         let dispatch_state = Dispatch {
             routes: Arc::new(routes),
-            page_routes: Arc::new(page_routes),
             supervisor: Arc::clone(&supervisor),
-            files: StaticFiles::directory(&output_directory, true),
-            asset_cache: AssetCachePolicy::new(Some(output_directory.as_path())),
+            files: Self::empty_files(empty.path()),
             middleware,
             identity,
             topic_hub,
@@ -308,39 +237,21 @@ impl DevServer {
             stopping: runtime.stopping.clone(),
             producers: runtime.producers.clone(),
         };
-        let page_hosts = dyckr::safety::DeclaredHosts::tac(&project.capability());
-        let guard = HostGuard::for_project(
-            options.host,
-            &project.capability(),
-            supervisor.application().hosts(),
-        );
-        let edge = ForwardedHeaders::new(supervisor.application().trusted_proxies().clone());
-        let cross = CrossOrigin::new(&SiteAddress::app_origins(options, supervisor.application()));
-        let application = mode.router(dispatch_state, &page_hosts, (guard, edge, cross));
-        let public_host = SiteAddress::public_host(options, supervisor.application());
+        let application = dispatch_state.into_backend_router(secret);
         Ok(Self {
             listener: Some(listener),
             application: Some(application),
             address,
-            public_host,
-            build,
             runtime,
-            _backend_root: backend_root,
+            _backend_root: empty,
         })
     }
 
-    async fn output_for(
-        project: &Project,
-        options: &DevServerOptions,
-        mode: &ServerMode,
-    ) -> Result<(Option<BuildResult>, PathBuf, Option<tempfile::TempDir>), Failure> {
-        if mode.serves_pages() {
-            let (build, output_directory) = SiteOutput::prepare(project, options).await?;
-            return Ok((build, output_directory, None));
-        }
-        let empty = tempfile::tempdir().map_err(|error| Self::backend_folder_failure(&error))?;
-        let output_directory = empty.path().to_path_buf();
-        Ok((None, output_directory, Some(empty)))
+    fn empty_files(root: &Path) -> ServeDir {
+        ServeDir::new(root)
+            .append_index_html_on_directories(true)
+            .precompressed_br()
+            .precompressed_gzip()
     }
 
     fn backend_folder_failure(error: &std::io::Error) -> Failure {
@@ -453,26 +364,23 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::{
-        DevServer, DevServerOptions, InvocationLog, PreviewServer, PreviewServerOptions,
-        ProducerTasks, ServerResponse, ServerRuntime, StaticFiles, TopicFailure, TopicHub,
-        TopicState, TopicStream, TopicTailer,
+        DevServer, InvocationLog, ProducerTasks, ServerResponse, ServerRuntime, TopicFailure,
+        TopicHub, TopicState, TopicStream, TopicTailer,
     };
     use crate::handler::{HandlerRuntimePrograms, HandlerSupervisor, HandlerSupervisorOptions};
     use crate::{Failure, Project, ProjectDiscovery};
-    use axum::body::{Body, Bytes, to_bytes};
+    use axum::body::{Body, to_bytes};
     use axum::http::{Request, StatusCode};
     use dyckr::failure::diagnostic;
     use dyckr_serve::server_drain::ServerDrain;
     use std::fs;
     use std::io::Write as _;
-    use std::net::{IpAddr, Ipv4Addr, TcpListener as StandardTcpListener};
     use std::path::{Path, PathBuf};
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::time::{Duration, Instant};
     use tempfile::TempDir;
     use tokio_util::sync::CancellationToken;
-    use tower_http::services::ServeDir;
 
     fn topic_project(root: &Path) -> Arc<cap_std::fs::Dir> {
         Arc::new(
@@ -540,26 +448,6 @@ mod tests {
             tasks: tokio::task::JoinSet::new(),
             producers: ProducerTasks::new(),
             plan: None,
-        }
-    }
-
-    fn write_page_project(root: &Path) {
-        for (relative, contents) in [
-            ("client/pages/tac.html", "<page-view />"),
-            ("client/components/page/view/tac.html", "<main>Page</main>"),
-        ] {
-            let source = root.join(relative);
-            fs::create_dir_all(source.parent().expect("parent")).expect("directory");
-            fs::write(source, contents).expect("source");
-        }
-    }
-
-    fn unbuilt_options() -> DevServerOptions {
-        DevServerOptions {
-            port: 0,
-            build: false,
-            watch: false,
-            ..DevServerOptions::default()
         }
     }
 
@@ -1302,59 +1190,6 @@ mod tests {
         assert!(!event.contains("configured Yon"));
     }
 
-    async fn generated_body(files: &ServeDir, patterns: &[String], uri: &str) -> Bytes {
-        let request = Request::builder()
-            .uri(uri)
-            .body(Body::empty())
-            .expect("request");
-        let response = StaticFiles::serve(files, patterns, request)
-            .await
-            .expect("response");
-        to_bytes(response.into_body(), 1024).await.expect("body")
-    }
-
-    #[tokio::test]
-    async fn generated_assets_take_precedence_over_dynamic_page_patterns() {
-        let root = tempfile::tempdir().expect("bundle");
-        fs::create_dir_all(root.path().join("docs/_topic")).expect("dynamic directory");
-        fs::write(
-            root.path().join("docs/_topic/index.html"),
-            "<main>Dynamic topic</main>",
-        )
-        .expect("dynamic page");
-        fs::write(
-            root.path().join("docs/client.js"),
-            "document.title = 'Static client';",
-        )
-        .expect("static asset");
-        let files = ServeDir::new(root.path()).append_index_html_on_directories(true);
-        let patterns = vec![String::from("/docs/_topic")];
-
-        let asset = generated_body(&files, &patterns, "/docs/client.js").await;
-        assert_eq!(asset, "document.title = 'Static client';");
-        let dynamic = generated_body(&files, &patterns, "/docs/introduction").await;
-        assert_eq!(dynamic, "<main>Dynamic topic</main>");
-    }
-
-    #[tokio::test]
-    async fn ephemeral_loopback_binding_reports_the_real_address() {
-        let root = tempfile::tempdir().expect("project");
-        write_page_project(root.path());
-        let options = DevServerOptions {
-            port: 0,
-            watch: false,
-            ..DevServerOptions::default()
-        };
-        let server = DevServer::bind(root.path(), &options)
-            .await
-            .expect("server");
-        assert!(server.address().ip().is_loopback());
-        assert_ne!(server.address().port(), 0);
-        let build = server.build().expect("initial build evidence");
-        assert_eq!(build.route_count(), 1);
-        server.run_until(async {}).await.expect("clean shutdown");
-    }
-
     fn dynamic_route_project() -> (TempDir, Project) {
         let root = tempfile::tempdir().expect("dynamic project");
         let route = root.path().join("server/controllers/HomeController.js");
@@ -1398,88 +1233,18 @@ mod tests {
         );
 
         let (_dynamic_root, dynamic) = dynamic_route_project();
-        let failure = DevServer::bind_project_with_supervisor(
-            &dynamic,
-            &unbuilt_options(),
-            Arc::clone(&supervisor),
-        )
-        .await
-        .expect_err("readiness fails before missing output is inspected");
+        let failure = DevServer::bind_backend_with_supervisor(&dynamic, Arc::clone(&supervisor))
+            .await
+            .expect_err("readiness fails before missing output is inspected");
         let rendered = failure.to_string();
         assert!(rendered.contains("TY2112"), "{rendered}");
         assert!(!rendered.contains("TY1304"), "{rendered}");
         assert!(!rendered.contains(missing_runtime), "{rendered}");
 
         let (_static_root, static_project) = static_output_project();
-        let server = DevServer::bind_project_with_supervisor(
-            &static_project,
-            &unbuilt_options(),
-            supervisor,
-        )
-        .await
-        .expect("static project starts without a Yon runtime");
+        let server = DevServer::bind_backend_with_supervisor(&static_project, supervisor)
+            .await
+            .expect("static project starts without a Yon runtime");
         drop(server);
-    }
-
-    #[tokio::test]
-    async fn preview_serves_existing_output_without_rebuilding_it() {
-        let root = tempfile::tempdir().expect("bundle");
-        let index = root.path().join("index.html");
-        fs::write(&index, "<main>Published</main>").expect("output");
-        let before = fs::read(&index).expect("before");
-        let options = PreviewServerOptions {
-            port: 0,
-            ..PreviewServerOptions::default()
-        };
-        let server = PreviewServer::bind(root.path(), &options)
-            .await
-            .expect("preview");
-        assert_eq!(server.root(), root.path());
-        assert_ne!(server.address().port(), 0);
-        assert_eq!(fs::read(&index).expect("after"), before);
-        server.run_until(async {}).await.expect("clean shutdown");
-    }
-
-    #[tokio::test]
-    async fn unsafe_and_occupied_bindings_have_stable_diagnostics() {
-        let root = tempfile::tempdir().expect("project");
-        let unsafe_options = DevServerOptions {
-            host: IpAddr::V4(Ipv4Addr::UNSPECIFIED),
-            ..DevServerOptions::default()
-        };
-        let unsafe_failure = DevServer::bind(root.path(), &unsafe_options)
-            .await
-            .expect_err("unsafe bind");
-        assert!(unsafe_failure.to_string().contains("TY1301"));
-
-        write_page_project(root.path());
-        let occupied = StandardTcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
-        let options = DevServerOptions {
-            port: occupied.local_addr().expect("address").port(),
-            watch: false,
-            ..DevServerOptions::default()
-        };
-        let occupied_failure = DevServer::bind(root.path(), &options)
-            .await
-            .expect_err("occupied");
-        assert!(occupied_failure.to_string().contains("TY1302"));
-    }
-
-    #[tokio::test]
-    async fn the_single_process_server_refuses_to_watch_with_a_clear_message() {
-        let root = tempfile::tempdir().expect("project");
-        write_page_project(root.path());
-        let options = DevServerOptions {
-            port: 0,
-            watch: true,
-            ..DevServerOptions::default()
-        };
-        let refused = DevServer::bind(root.path(), &options)
-            .await
-            .expect_err("a watching DevServer");
-        let text = refused.to_string();
-        assert!(text.contains("TY1303"), "{text}");
-        assert!(text.contains("does not watch sources"), "{text}");
-        assert!(text.contains("FrontendServer"), "{text}");
     }
 }

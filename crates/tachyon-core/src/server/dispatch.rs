@@ -6,24 +6,23 @@ use super::controller_dispatch::{
 use super::shared_path_mark::SharedPathMark;
 use super::socket_dispatch::{SocketHub, SocketSession};
 use super::{
-    AssetCachePolicy, BuiltInAnswer, BuiltInCase, BuiltInRequest, CheckAnswer, CrossOrigin,
-    DispatchRoute, ForwardedHeaders, HandlerEventBridge, HostGuard, HotUpdateHub, InvocationLog,
-    Middleware, MiddlewareOutcome, ProducerTasks, ProtocolRequest, RouteAdmission, RouteGuard,
-    ServerResponse, StaticFiles, TopicHub, TopicStream,
+    BuiltInAnswer, BuiltInCase, BuiltInRequest, CheckAnswer, DispatchRoute, HandlerEventBridge,
+    InvocationLog, Middleware, MiddlewareOutcome, ProducerTasks, ProtocolRequest, RouteAdmission,
+    RouteGuard, ServerResponse, TopicHub, TopicStream,
 };
 use crate::Failure;
 use crate::backend_secret::BackendSecret;
 use crate::handler::{HandlerCancellation, HandlerSource, HandlerSupervisor};
 use crate::http_methods::HttpMethods;
-use crate::page_server::LiveReload;
 use crate::yon::built_in_error::BuiltInError;
 use axum::Router;
 use axum::body::{Body, Bytes};
 use axum::extract::State;
-use axum::http::header::{ACCEPT, VARY};
+use axum::http::header::VARY;
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue, Request, Response, StatusCode, Uri};
 use dyckr::routing::{RouteMatch, RouteMethod, match_route};
+use dyckr_serve::framework_paths::FrameworkPaths;
 use dyckr_serve::topic_paths::TopicPaths;
 use dyckr_source::page_navigation::PageNavigation;
 use serde_json::Value;
@@ -32,15 +31,14 @@ use tachyon_contracts::{
     HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
 };
 use tokio_util::sync::CancellationToken;
+use tower::ServiceExt as _;
 use tower_http::services::ServeDir;
 
 #[derive(Clone)]
 pub(in crate::server) struct Dispatch {
     pub(in crate::server) routes: Arc<Vec<DispatchRoute>>,
-    pub(in crate::server) page_routes: Arc<Vec<String>>,
     pub(in crate::server) supervisor: Arc<HandlerSupervisor>,
     pub(in crate::server) files: ServeDir,
-    pub(in crate::server) asset_cache: AssetCachePolicy,
     pub(in crate::server) middleware: Option<Arc<HandlerSource>>,
     pub(in crate::server) identity: Option<Arc<HandlerSource>>,
     pub(in crate::server) topic_hub: TopicHub,
@@ -55,19 +53,6 @@ impl Dispatch {
     const DRAINED_REQUEST_BYTES: usize = 16 * 1024 * 1024;
     pub(in crate::server) const SSE_BRIDGE_BYTES: usize = 16 * 1024;
     pub(in crate::server) const STREAM_EVENT_QUEUE: usize = 2;
-    const PAGE_METHODS: [HttpMethod; 2] = [HttpMethod::Get, HttpMethod::Head];
-
-    pub(in crate::server) fn into_router(
-        self,
-        hosts: &dyckr::safety::DeclaredHosts,
-        guard: HostGuard,
-        edge: ForwardedHeaders,
-        cross: CrossOrigin,
-    ) -> Router {
-        let routes = Router::new().fallback(axum::routing::any(Self::handle).with_state(self));
-        let routes = guard.protect(cross.protect(routes));
-        ServerResponse::defensive_headers(edge.protect(routes), hosts)
-    }
 
     pub(in crate::server) fn into_backend_router(self, secret: Arc<BackendSecret>) -> Router {
         let calls = self.clone();
@@ -171,7 +156,7 @@ impl Dispatch {
     }
 
     fn framework_answer(path: &str) -> Option<Response<Body>> {
-        let framework = HotUpdateHub::is_endpoint(path);
+        let framework = FrameworkPaths::is_endpoint(path);
         framework.then(|| ServerResponse::text(StatusCode::NOT_FOUND, "Not found."))
     }
 
@@ -198,7 +183,7 @@ impl Dispatch {
         request: Request<Body>,
     ) -> Response<Body> {
         match found {
-            None => self.clone().serve_public_static(request).await,
+            None => self.clone().serve_unrouted(request).await,
             Some((entries, matched)) => self.serve_mapped_route(&entries, matched, request).await,
         }
     }
@@ -267,14 +252,8 @@ impl Dispatch {
         matched: RouteMatch,
         request: Request<Body>,
     ) -> Response<Body> {
-        let serves_pages = self.page_routes.contains(&matched.route);
-        let shared = SharedPathMark::is_shared(serves_pages, &request);
-        let navigation = [serves_pages, Self::is_page_navigation(&request)] == [true, true];
-        let response = if navigation {
-            self.clone().serve_static(request).await
-        } else {
-            self.serve_api_route(entries, matched, request).await
-        };
+        let shared = SharedPathMark::is_shared(false, &request);
+        let response = self.serve_api_route(entries, matched, request).await;
         Self::with_shared_path_vary(shared, response)
     }
 
@@ -287,15 +266,6 @@ impl Dispatch {
         let method = HttpMethods::protocol(request.method());
         self.serve_known_method(method, entries, matched, request)
             .await
-    }
-
-    fn is_page_navigation(request: &Request<Body>) -> bool {
-        let headers = request.headers();
-        let accept = headers.get(ACCEPT).and_then(|accept| accept.to_str().ok());
-        let fetch_mode = headers
-            .get(PageNavigation::FETCH_MODE)
-            .map(HeaderValue::as_bytes);
-        PageNavigation::is_navigation(request.method().as_str(), accept, fetch_mode)
     }
 
     fn with_shared_path_vary(shared: bool, mut response: Response<Body>) -> Response<Body> {
@@ -362,35 +332,24 @@ impl Dispatch {
         let mappings: Vec<&dyckr::plan::Route> =
             entries.iter().map(|entry| entry.mapping.as_ref()).collect();
         let verbs = RouteVerbs::allowed(&mappings);
-        let serves_page = self.page_routes.contains(&matched.route);
-        self.answer_by_verb(
-            method,
-            serves_page,
-            &verbs,
-            entries,
-            &matched.route,
-            request,
-        )
-        .await
+        self.answer_by_verb(method, &verbs, entries, &matched.route, request)
+            .await
     }
 
     async fn answer_by_verb(
         &self,
         method: HttpMethod,
-        serves_page: bool,
         verbs: &[HttpMethod],
         entries: &[&DispatchRoute],
         route: &str,
         request: Request<Body>,
     ) -> Response<Body> {
         if method == HttpMethod::Options {
-            self.answer_options(entries, route, request.uri(), request.headers())
-                .await
-        } else if serves_page && Self::PAGE_METHODS.contains(&method) {
-            self.clone().serve_static(request).await
-        } else {
-            RouteAnswer::method_not_allowed(verbs)
+            return self
+                .answer_options(entries, route, request.uri(), request.headers())
+                .await;
         }
+        RouteAnswer::method_not_allowed(verbs)
     }
 
     async fn answer_options(
@@ -715,18 +674,8 @@ impl Dispatch {
         }
     }
 
-    async fn serve_public_static(self, request: Request<Body>) -> Response<Body> {
-        let public = self.asset_cache.is_public_asset(&request);
-        let response = self.serve_static(request).await;
-        AssetCachePolicy::mark(public, response)
-    }
-
-    async fn serve_static(self, request: Request<Body>) -> Response<Body> {
-        let response = StaticFiles::serve(&self.files, &self.page_routes, request).await;
-        self.static_answer(response).await
-    }
-
-    async fn static_answer(&self, response: Option<Response<Body>>) -> Response<Body> {
-        LiveReload::static_answer(response, None).await
+    async fn serve_unrouted(self, request: Request<Body>) -> Response<Body> {
+        let Ok(response) = self.files.oneshot(request).await;
+        response.map(Body::new)
     }
 }

@@ -1,10 +1,11 @@
 #![allow(clippy::expect_used)]
 
+use crate::support::split_dev::SplitDev;
 use futures_util::{SinkExt as _, StreamExt as _};
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_core::{DevServer, DevServerOptions};
+use tachyon_core::DevServerOptions;
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
 use tokio_tungstenite::tungstenite::Message;
@@ -1101,7 +1102,7 @@ impl Server {
     async fn start(chat: &ChatProject) -> Self {
         let project = tempfile::tempdir().expect("project");
         chat.create(project.path());
-        let server = DevServer::bind(
+        let server = SplitDev::bind(
             project.path(),
             &DevServerOptions {
                 port: 0,

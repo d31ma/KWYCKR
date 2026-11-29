@@ -1,9 +1,10 @@
 #![allow(clippy::expect_used)]
 
+use crate::support::split_dev::SplitDev;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_core::{DevServer, DevServerOptions};
+use tachyon_core::DevServerOptions;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 
@@ -52,7 +53,7 @@ async fn read_response(mut stream: TcpStream) -> String {
 async fn shutdown_lets_an_in_flight_request_finish_before_the_server_stops() {
     let project = tempfile::tempdir().expect("project");
     write_slow_project(project.path());
-    let server = DevServer::bind(
+    let server = SplitDev::bind(
         project.path(),
         &DevServerOptions {
             port: 0,

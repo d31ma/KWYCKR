@@ -5,6 +5,7 @@ use axum::http::header::{FORWARDED, HeaderName};
 use axum::http::{HeaderMap, HeaderValue, Response};
 use axum::middleware::Next;
 use dyckr::safety::TrustedProxies;
+use dyckr_serve::header_names::HeaderNames;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 
@@ -16,7 +17,7 @@ pub(crate) struct ForwardedHeaders {
 impl ForwardedHeaders {
     const FORWARDED_FOR: HeaderName = HeaderName::from_static("x-forwarded-for");
     const FORWARDED_PROTO: HeaderName = HeaderName::from_static("x-forwarded-proto");
-    pub(crate) const REAL_IP: HeaderName = HeaderName::from_static("x-real-ip");
+    pub(crate) const REAL_IP: HeaderName = HeaderNames::REAL_IP;
     const UNTRUSTED: [HeaderName; 7] = [
         FORWARDED,
         Self::FORWARDED_FOR,

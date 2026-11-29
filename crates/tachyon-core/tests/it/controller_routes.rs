@@ -1,11 +1,12 @@
 #![allow(clippy::expect_used)]
 
+use crate::support::split_dev::SplitDev;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
 use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
-    DevServer, DevServerOptions, HandlerCancellation, HandlerSource, HandlerSupervisor,
+    DevServerOptions, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions, ProjectDiscovery,
 };
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
@@ -220,7 +221,7 @@ async fn serve_orders(
     tokio::task::JoinHandle<Result<(), tachyon_core::Failure>>,
 ) {
     let project = ProjectDiscovery::discover(root).expect("discovery");
-    let server = DevServer::bind_project(
+    let server = SplitDev::bind_project(
         &project,
         &DevServerOptions {
             port: 0,

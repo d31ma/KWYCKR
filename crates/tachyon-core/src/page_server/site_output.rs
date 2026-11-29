@@ -1,4 +1,4 @@
-use crate::server::DevServerOptions;
+use super::DevServerOptions;
 use crate::{BuildResult, Failure, Project, WebCompiler};
 use dyckr::failure::diagnostic;
 use futures_util::future::OptionFuture;

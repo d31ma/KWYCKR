@@ -1,6 +1,6 @@
 use super::{
-    Dispatch, EventStream, ForwardedHeaders, RouteGuard, ServerResponse, TopicAdmission,
-    TopicFailure, TopicHub, TopicRecord, TopicReplay, TopicState,
+    Dispatch, EventStream, HeaderNames, RouteGuard, ServerResponse, TopicAdmission, TopicFailure,
+    TopicHub, TopicRecord, TopicReplay, TopicState,
 };
 use axum::body::Body;
 use axum::http::{HeaderMap, Request, Response, StatusCode, Uri};
@@ -23,7 +23,7 @@ impl TopicStream {
         let requested = Self::requested_position(request);
         let client = request
             .headers()
-            .get(ForwardedHeaders::REAL_IP)
+            .get(HeaderNames::REAL_IP)
             .and_then(|value| value.to_str().ok())
             .unwrap_or_default()
             .to_owned();

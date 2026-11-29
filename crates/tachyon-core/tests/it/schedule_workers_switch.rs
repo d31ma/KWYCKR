@@ -1,9 +1,10 @@
 #![allow(clippy::expect_used)]
 
 use crate::support::program_probe::ProgramProbe;
+use crate::support::split_dev::SplitDev;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_core::{DevServer, DevServerOptions, ProjectDiscovery};
+use tachyon_core::{DevServerOptions, ProjectDiscovery};
 
 struct WorkersSwitch;
 
@@ -48,7 +49,7 @@ impl WorkersSwitch {
             "<main aria-label=\"Workers\"><h1>Workers</h1></main>",
         );
         let project = ProjectDiscovery::discover(root.path()).expect("project discovery");
-        let server = DevServer::bind_project(
+        let server = SplitDev::bind_project(
             &project,
             &DevServerOptions {
                 port: 0,

@@ -21,6 +21,7 @@ mod restart;
 mod shell_bundle;
 mod shutdown;
 mod split_server;
+mod start_server;
 mod start_step;
 mod test_output;
 mod tool_step;
@@ -38,9 +39,9 @@ use tachyon_contracts::{
     HttpMethod, NativeTarget,
 };
 use tachyon_core::{
-    ApiBaselineCheck, AppTarget, ApplicationConfig, BuildOptions, ComposedTypes, DevServer,
-    DevServerOptions, EnvironmentPolicy, Failure, HandlerCancellation, HandlerRuntimePrograms,
-    HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, MigrationAnalysis, MigrationFix,
+    ApiBaselineCheck, AppTarget, ApplicationConfig, BuildOptions, ComposedTypes, DevServerOptions,
+    EnvironmentPolicy, Failure, HandlerCancellation, HandlerRuntimePrograms, HandlerSource,
+    HandlerSupervisor, HandlerSupervisorOptions, MigrationAnalysis, MigrationFix,
     NativeBuildOptions, NativeCompiler, PreviewServer, PreviewServerOptions, RouteInvocation,
     ServerHost, TargetSupport, WebCompiler, method_coverage::RecordedCalls,
 };
@@ -1093,7 +1094,7 @@ async fn execute_serve(
 ) -> Result<(), Failure> {
     tachyon_core::cache::ensure_runtime()?;
     let options = dev_server_options(host, port, allow_non_loopback, out_dir, policy);
-    let server = DevServer::bind_project_with_application(project, &options, application).await?;
+    let server = start_server::StartServer::bind(project, &options, application).await?;
     let shutdown = ShutdownSignals::install(policy.command);
     serve_dev_server(server, policy, shutdown.wait()).await
 }
@@ -1121,10 +1122,6 @@ fn dev_server_options(
             .skip(1)
             .chain([std::ffi::OsString::from("--check-project")])
             .collect(),
-        kind: [
-            tachyon_core::ServerKind::Development,
-            tachyon_core::ServerKind::Production,
-        ][usize::from(policy.command == LongRunningCommand::Start)],
     }
 }
 

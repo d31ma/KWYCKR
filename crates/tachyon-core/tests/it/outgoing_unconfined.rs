@@ -1,7 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use super::outgoing_loopback::LoopbackProbe;
-use tachyon_core::{DevServer, ServerKind};
+use crate::support::split_dev::SplitDev;
+use tachyon_core::ServerKind;
 
 struct UnconfinedProbe;
 
@@ -48,9 +49,10 @@ async fn a_development_server_starts_and_answers_where_handlers_cannot_be_confin
         LoopbackProbe::DATA_SOURCE,
     )
     .expect("application");
-    DevServer::bind(
+    SplitDev::bind_as(
         project.path(),
-        &LoopbackProbe::options(ServerKind::Development),
+        &LoopbackProbe::options(),
+        ServerKind::Development,
     )
     .await
     .expect("ty serve starts with a handler.egress_unenforced warning");

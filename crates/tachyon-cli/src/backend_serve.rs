@@ -1,15 +1,11 @@
 use std::io::{BufRead, Write};
-use std::net::IpAddr;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_core::{BackendReady, DevServer, DevServerOptions, Failure};
+use tachyon_core::{BackendReady, DevServer, Failure, ServerKind};
 
 pub struct BackendServe;
 
 impl BackendServe {
-    const LOOPBACK: [u8; 4] = [127, 0, 0, 1];
-    const DEFAULT_PORT: u16 = 8080;
-
     pub async fn run(
         project: &Path,
         host: Option<&str>,
@@ -40,9 +36,8 @@ impl BackendServe {
         let (host, port) = address;
         let (project, application) =
             crate::application_for_server(project, host, port, allow_non_loopback)?;
-        let options = Self::options(&application, allow_non_loopback);
         tachyon_core::cache::ensure_runtime()?;
-        DevServer::bind_backend(&project, &options, application, secret).await
+        DevServer::bind_backend(&project, ServerKind::Development, application, secret).await
     }
 
     fn announced(bound: Result<DevServer, Failure>) -> DevServer {
@@ -78,17 +73,6 @@ impl BackendServe {
             "The backend server needs its secret on standard input.",
             "Start the backend through `ty serve`; it is not meant to be run by hand.",
         ))
-    }
-
-    fn options(application: &tachyon_core::ApplicationConfig, allow: bool) -> DevServerOptions {
-        DevServerOptions {
-            host: application.host().unwrap_or(IpAddr::from(Self::LOOPBACK)),
-            port: application.port().unwrap_or(Self::DEFAULT_PORT),
-            allow_non_loopback: allow,
-            watch: false,
-            build: false,
-            ..DevServerOptions::default()
-        }
     }
 
     fn announce(port: u16) {

@@ -1,9 +1,10 @@
 #![allow(clippy::expect_used)]
 
+use crate::support::split_dev::SplitDev;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_core::{DevServer, DevServerOptions, ProjectDiscovery};
+use tachyon_core::{DevServerOptions, ProjectDiscovery};
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
 
@@ -77,7 +78,7 @@ impl GoPackageTypes {
             watch: false,
             ..DevServerOptions::default()
         };
-        let server = DevServer::bind_project(&project, &options)
+        let server = SplitDev::bind_project(&project, &options)
             .await
             .expect("bind");
         let port = server.address().port();

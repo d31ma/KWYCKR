@@ -67,6 +67,7 @@ pub mod yon_fuzzing;
 pub use annotation_layout::SimplerForms;
 pub use application::ApplicationConfig;
 pub use backend_ready::BackendReady;
+pub use backend_secret::BackendSecret;
 pub use compiler::{
     ApiBaselineCheck, BuildOptions, BuildProfile, BuildResult, CompressionTotals, WebCompiler,
 };
@@ -90,7 +91,8 @@ pub use native::{
     NativeUiGeneration, ReleasePackaging, TargetSupport, WindowsArchitecture,
 };
 pub use page_server::{
-    BackendLink, BackendProcess, BackendStopped, BackendSwitch, FrontendLinks, FrontendServer,
+    BackendLink, BackendProcess, BackendStopped, BackendSwitch, DevServerOptions, ErrorPageServer,
+    ErrorPageWait, FrontendLinks, FrontendServer, PreviewServer, PreviewServerOptions,
     RebuildDiscovery,
 };
 pub use prepared_discovery::PreparedDiscovery;
@@ -103,7 +105,4 @@ pub use scaffold::{
     ProjectAddition, ProjectChoices, RealmChoice, Scaffold, ScaffoldResult, TacLanguage,
     YonLanguage,
 };
-pub use server::{
-    DevServer, DevServerOptions, ErrorPageServer, ErrorPageWait, PreviewServer,
-    PreviewServerOptions, RouteInvocation, ServerKind,
-};
+pub use server::{DevServer, RouteInvocation, ServerKind};

@@ -1,0 +1,70 @@
+[
+  [
+    "page /",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: GET\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\nreplaced"
+  ],
+  [
+    "post to a page with a body",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: POST\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\nreplaced"
+  ],
+  [
+    "shared /items/ navigate",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: GET\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\nreplaced"
+  ],
+  [
+    "shared /items/ api",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: GET\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\nreplaced"
+  ],
+  [
+    "api post /items",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: POST\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\nreplaced"
+  ],
+  [
+    "get /orders/ api falls back to the page",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: GET\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\nreplaced"
+  ],
+  [
+    "options /items",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: OPTIONS\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\nreplaced"
+  ],
+  [
+    "404 navigate",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: GET\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\nreplaced"
+  ],
+  [
+    "404 api",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: GET\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\nreplaced"
+  ],
+  [
+    "live-reload script",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: GET\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\nreplaced"
+  ],
+  [
+    "unknown framework path",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: GET\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\nreplaced"
+  ],
+  [
+    "a client sends the internal marks on a plain api path",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: GET\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\nreplaced"
+  ],
+  [
+    "a client sends the internal marks on a page",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: GET\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\nreplaced"
+  ],
+  [
+    "head page /",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: HEAD\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\n"
+  ],
+  [
+    "shared /items head navigate",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: HEAD\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\n"
+  ],
+  [
+    "shared /items/ head navigate",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: HEAD\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\n"
+  ],
+  [
+    "head api /items",
+    "HTTP/1.1 203 Non Authoritative Information\r\ncontent-type: text/plain;charset=UTF-8\r\nx-replaced: HEAD\r\ncontent-length: 8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\nconnection: close\r\n\r\n"
+  ]
+]

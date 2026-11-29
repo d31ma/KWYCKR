@@ -5,6 +5,7 @@ use axum::body::Body;
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{Request, Response, StatusCode};
 use dyckr::hot_update::SourceAction;
+use dyckr_serve::framework_paths::FrameworkPaths;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, RwLock};
@@ -25,21 +26,15 @@ pub(crate) struct HotUpdateHub {
 }
 
 impl HotUpdateHub {
-    pub(crate) const LIVE_ENDPOINT: &str = "/.tachyon/live";
-    pub(crate) const HOT_ENDPOINT: &str = "/.tachyon/hot";
-    pub(crate) const LIVE_SCRIPT_ENDPOINT: &str = "/.tachyon/live-reload.js";
+    pub(crate) const LIVE_ENDPOINT: &str = FrameworkPaths::LIVE;
+    pub(crate) const HOT_ENDPOINT: &str = FrameworkPaths::HOT;
+    pub(crate) const LIVE_SCRIPT_ENDPOINT: &str = FrameworkPaths::LIVE_SCRIPT;
     pub(crate) const LIVE_RELOAD_SCRIPT_TAG: &str =
         r#"<script type="module" src="/.tachyon/live-reload.js"></script>"#;
     pub(crate) const LIVE_RELOAD_CLIENT: &str = include_str!("live-reload.js");
-    pub(crate) const DIAGNOSTICS_ENDPOINT: &str = "/.tachyon/diagnostics";
+    pub(crate) const DIAGNOSTICS_ENDPOINT: &str = FrameworkPaths::DIAGNOSTICS;
     const ORIGIN_META_NAME: &'static str = "tachyon-development-origin";
 
-    const ENDPOINTS: [&'static str; 4] = [
-        Self::LIVE_ENDPOINT,
-        Self::HOT_ENDPOINT,
-        Self::LIVE_SCRIPT_ENDPOINT,
-        Self::DIAGNOSTICS_ENDPOINT,
-    ];
     const STREAM_BUFFER_BYTES: usize = 16 * 1_024;
 
     pub(crate) fn new(build_id: Option<String>, project_root: &Path) -> Self {
@@ -88,7 +83,7 @@ impl HotUpdateHub {
     }
 
     pub(crate) fn is_endpoint(path: &str) -> bool {
-        Self::ENDPOINTS.contains(&path)
+        FrameworkPaths::is_endpoint(path)
     }
 
     pub(crate) fn sequence(&self) -> u64 {

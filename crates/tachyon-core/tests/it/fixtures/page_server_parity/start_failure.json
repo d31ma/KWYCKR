@@ -1,0 +1,6 @@
+[
+  [
+    "start failure",
+    "error[TY1302]: <logic> requires exactly one of :if, :else-if, or else.\n  --> client/components/test/view1/tac.html:6..19\n  help: Use <logic :if=\"expression\">, <logic :else-if=\"expression\">, <logic else>, or <loop :for=\"item of items\">.\n\nerror[TY1304]: Dynamic attribute name is invalid.\n  --> client/components/test/view1/tac.html:13..18\n  help: Use a valid dynamic attribute name; write a conditional fallback as <logic else>.\n"
+  ]
+]

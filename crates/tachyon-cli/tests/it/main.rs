@@ -30,6 +30,7 @@ mod scaffold_upgrade;
 #[cfg(unix)]
 mod split_serve;
 #[cfg(unix)]
+mod start_internal_headers;
 mod structure_validation_cli;
 mod test_preflight;
 mod ty_test_store_budget;

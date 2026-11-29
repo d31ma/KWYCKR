@@ -61,6 +61,7 @@ mod rust_streams;
 mod schedule_workers_switch;
 mod server_drain;
 mod single_class_layout;
+mod site_binding;
 mod sockets;
 mod split_hop_headers;
 mod stop_hooks;

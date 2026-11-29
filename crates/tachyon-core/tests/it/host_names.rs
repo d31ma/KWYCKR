@@ -1,11 +1,12 @@
 #![allow(clippy::expect_used)]
 
+use crate::support::split_dev::SplitDev;
 use std::fs;
 use std::future::Future;
 use std::path::Path;
 use std::time::Duration;
 use tachyon_core::{
-    DevServer, DevServerOptions, ErrorPageServer, Failure, PreviewServer, PreviewServerOptions,
+    DevServerOptions, ErrorPageServer, Failure, PreviewServer, PreviewServerOptions,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
@@ -168,7 +169,7 @@ async fn the_development_server_refuses_foreign_host_names_before_routing() {
         watch: false,
         ..DevServerOptions::default()
     };
-    let server = DevServer::bind(project.path(), &options)
+    let server = SplitDev::bind(project.path(), &options)
         .await
         .expect("bind");
     let port = server.address().port();

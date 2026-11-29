@@ -2,11 +2,12 @@
 
 use crate::support::one_test_per_case::one_test_per_case;
 use crate::support::program_probe::ProgramProbe;
+use crate::support::split_dev::SplitDev;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 use tachyon_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 use tachyon_core::{
-    DevServer, DevServerOptions, HandlerCancellation, HandlerSource, HandlerSupervisor,
+    DevServerOptions, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions, ProjectDiscovery,
 };
 
@@ -277,7 +278,7 @@ impl ScheduledWorker {
         self.write(root.path(), Self::EVERY_SECOND, &ticks);
         let project = ProjectDiscovery::discover(root.path())
             .unwrap_or_else(|failure| panic!("{}: {failure}", self.extension));
-        let server = DevServer::bind_project(
+        let server = SplitDev::bind_project(
             &project,
             &DevServerOptions {
                 port: 0,

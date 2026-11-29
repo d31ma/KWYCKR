@@ -1,9 +1,10 @@
 #![allow(clippy::expect_used)]
 
+use crate::support::split_dev::SplitDev;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_core::{DevServer, DevServerOptions, ProjectDiscovery};
+use tachyon_core::{DevServer, DevServerOptions, ProjectDiscovery, ServerKind};
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
 use tokio::sync::oneshot;
@@ -84,19 +85,32 @@ impl Running {
         let application = project
             .load_application_for_server(Some(options.host.into()), Some(options.port))
             .expect("application");
-        let server =
-            DevServer::bind_backend(&project, &options, application, String::from(Self::SECRET))
-                .await
-                .expect("bind backend");
+        let server = DevServer::bind_backend(
+            &project,
+            ServerKind::Development,
+            application,
+            String::from(Self::SECRET),
+        )
+        .await
+        .expect("bind backend");
         Self::run(server)
     }
 
     async fn site(root: &Path) -> Self {
         let project = ProjectDiscovery::discover(root).expect("discover");
-        let server = DevServer::bind_project(&project, &Self::options())
+        let server = SplitDev::bind_project(&project, &Self::options())
             .await
             .expect("bind site");
-        Self::run(server)
+        Self::run_split(server)
+    }
+
+    fn run_split(server: SplitDev) -> Self {
+        let port = server.address().port();
+        let (stop, stopped) = oneshot::channel();
+        let task = tokio::spawn(server.run_until(async {
+            let _ = stopped.await;
+        }));
+        Self { port, stop, task }
     }
 
     fn run(server: DevServer) -> Self {

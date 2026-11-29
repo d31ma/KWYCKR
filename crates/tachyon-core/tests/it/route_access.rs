@@ -1,10 +1,11 @@
 #![allow(clippy::expect_used)]
 
 use crate::support::one_test_per_case::one_test_per_case;
+use crate::support::split_dev::SplitDev;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_core::{ApiBaselineCheck, DevServer, DevServerOptions, ProjectDiscovery};
+use tachyon_core::{ApiBaselineCheck, DevServerOptions, ProjectDiscovery};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 
@@ -364,7 +365,7 @@ struct Server {
 impl Server {
     async fn start(root: &Path) -> Self {
         let project = ProjectDiscovery::discover(root).expect("project with access rules");
-        let server = DevServer::bind_project(
+        let server = SplitDev::bind_project(
             &project,
             &DevServerOptions {
                 port: 0,

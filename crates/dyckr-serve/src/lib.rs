@@ -3,6 +3,7 @@ pub mod backend_call_names;
 pub mod backend_ready;
 pub mod backend_secret;
 pub mod event_stream;
+pub mod framework_paths;
 pub mod header_names;
 pub mod http_methods;
 pub mod internal_headers;

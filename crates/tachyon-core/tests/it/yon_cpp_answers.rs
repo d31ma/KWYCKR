@@ -1,8 +1,9 @@
 #![allow(clippy::expect_used)]
 
 use super::yon_cpp::{CppProject, Exchange};
+use crate::support::split_dev::SplitDev;
 use std::time::Duration;
-use tachyon_core::{DevServer, DevServerOptions, ProjectDiscovery};
+use tachyon_core::{DevServerOptions, ProjectDiscovery};
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
 
@@ -74,7 +75,7 @@ async fn a_cpp_answer_repairs_broken_text_keeps_raw_bytes_and_refuses_deep_bodie
         AnswerProject::CONTROLLER,
     );
     let project = ProjectDiscovery::discover(root.path()).expect("discovery");
-    let server = DevServer::bind_project(
+    let server = SplitDev::bind_project(
         &project,
         &DevServerOptions {
             port: 0,
