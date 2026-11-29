@@ -1,5 +1,6 @@
 #![allow(clippy::expect_used)]
 
+use crate::windows_egress::WindowsEgress;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
 use std::process::{Child, Command, Stdio};
@@ -80,6 +81,7 @@ impl SplitProject {
         );
         let mut command = Command::new(env!("CARGO_BIN_EXE_ty"));
         command.arg("start").arg(root).args(["--port", "0"]);
+        WindowsEgress::proxied_where_unconfinable(&mut command);
         Self::with_grace(command)
     }
 
@@ -124,10 +126,10 @@ impl SplitProject {
             "{}",
             String::from_utf8_lossy(&bundled.stderr)
         );
-        Command::new(env!("CARGO_BIN_EXE_ty"))
-            .arg("start")
-            .arg(root)
-            .args(["--port", "0"])
+        let mut command = Command::new(env!("CARGO_BIN_EXE_ty"));
+        command.arg("start").arg(root).args(["--port", "0"]);
+        WindowsEgress::proxied_where_unconfinable(&mut command);
+        command
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -677,7 +679,10 @@ fn a_request_slower_than_the_grace_ends_within_one_grace_in_the_split() {
     let (answer, took, status) = SplitProject::over_grace_shutdown(&mut server, port);
     assert!(status.success(), "{status}");
     assert!(took < Duration::from_millis(3_500), "{took:?}");
-    assert!(answer.starts_with("HTTP/1.1 503"), "{answer}");
+    assert!(
+        answer.starts_with("HTTP/1.1 503"),
+        "took {took:?}, answer {answer:?}"
+    );
 }
 
 #[cfg(unix)]
@@ -695,5 +700,8 @@ fn a_request_slower_than_the_grace_ends_within_one_grace_in_ty_start() {
     let (answer, took, status) = SplitProject::over_grace_shutdown(&mut server, port);
     assert!(status.success(), "{status}");
     assert!(took < Duration::from_millis(3_500), "{took:?}");
-    assert!(answer.starts_with("HTTP/1.1 503"), "{answer}");
+    assert!(
+        answer.starts_with("HTTP/1.1 503"),
+        "took {took:?}, answer {answer:?}"
+    );
 }

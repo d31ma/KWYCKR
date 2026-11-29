@@ -1,5 +1,6 @@
 #![allow(clippy::expect_used)]
 
+use crate::windows_egress::WindowsEgress;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
 use std::process::{Command, Stdio};
@@ -14,10 +15,10 @@ impl StartedProject {
     fn handler_answer(name: &str, value: &str) -> (String, Vec<String>) {
         let root = Self::create();
         Self::bundle(root.path());
-        let mut child = Command::new(env!("CARGO_BIN_EXE_ty"))
-            .arg("start")
-            .arg(root.path())
-            .args(["--port", "0"])
+        let mut command = Command::new(env!("CARGO_BIN_EXE_ty"));
+        command.arg("start").arg(root.path()).args(["--port", "0"]);
+        WindowsEgress::proxied_where_unconfinable(&mut command);
+        let mut child = command
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
