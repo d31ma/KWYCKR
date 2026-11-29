@@ -8,6 +8,15 @@ use std::process::{Child, ChildStdout, Command, Stdio};
 use std::sync::mpsc;
 use std::time::Duration;
 
+struct RunningChild(Child);
+
+impl Drop for RunningChild {
+    fn drop(&mut self) {
+        let _killed = self.0.kill();
+        let _waited = self.0.wait();
+    }
+}
+
 struct TimedProject {
     workspace: tempfile::TempDir,
 }
@@ -101,8 +110,8 @@ class WritesController:
         format!("/{}", url.trim_start_matches('/'))
     }
 
-    fn hold_root(&self) -> Child {
-        let mut holder = Command::new("fylo")
+    fn hold_root(&self) -> RunningChild {
+        let holder = Command::new("fylo")
             .args(["exec", "--loop", "--root"])
             .arg(self.root())
             .stdin(Stdio::piped())
@@ -110,10 +119,11 @@ class WritesController:
             .stderr(Stdio::null())
             .spawn()
             .expect("second fylo loop");
+        let mut holder = RunningChild(holder);
         let request = r#"{"op":"createCollection","collection":"hd-events"}"#;
-        writeln!(holder.stdin.as_mut().expect("input"), "{request}").expect("request");
+        writeln!(holder.0.stdin.as_mut().expect("input"), "{request}").expect("request");
         let mut answer = String::new();
-        BufReader::new(holder.stdout.as_mut().expect("output"))
+        BufReader::new(holder.0.stdout.as_mut().expect("output"))
             .read_line(&mut answer)
             .expect("answer");
         assert!(answer.contains(r#""ok":true"#), "{answer}");
@@ -123,14 +133,15 @@ class WritesController:
     fn start_and_get(&self, profile: Option<&str>) -> (String, String) {
         let (mut server, origin) = self.start(profile);
         let answer = Self::get(&origin, "/events");
-        let _killed = server.kill();
+        let _killed = server.0.kill();
         (answer, Self::finish(server))
     }
 
-    fn finish(mut server: Child) -> String {
-        let _waited = server.wait();
+    fn finish(mut server: RunningChild) -> String {
+        let _waited = server.0.wait();
         let mut stderr = String::new();
         server
+            .0
             .stderr
             .take()
             .expect("stderr")
@@ -139,7 +150,7 @@ class WritesController:
         stderr
     }
 
-    fn start(&self, profile: Option<&str>) -> (Child, String) {
+    fn start(&self, profile: Option<&str>) -> (RunningChild, String) {
         let mut command = Command::new(env!("CARGO_BIN_EXE_ty"));
         command
             .arg("start")
@@ -152,8 +163,8 @@ class WritesController:
             command.env("YON_PROFILE", profile);
         }
         WindowsEgress::proxied_where_unconfinable(&mut command);
-        let mut server = command.spawn().expect("ty start");
-        let origin = Self::origin(server.stdout.take().expect("stdout"));
+        let mut server = RunningChild(command.spawn().expect("ty start"));
+        let origin = Self::origin(server.0.stdout.take().expect("stdout"));
         (server, origin)
     }
 
@@ -237,8 +248,8 @@ fn ty_start_logs_a_slow_store_call_with_its_wait_time() {
     let project = TimedProject::new(&serde_json::json!({}));
     let mut holder = project.hold_root();
     let (answer, stderr) = project.start_and_get(None);
-    holder.kill().expect("stop second fylo loop");
-    holder.wait().expect("reap second fylo loop");
+    holder.0.kill().expect("stop second fylo loop");
+    holder.0.wait().expect("reap second fylo loop");
     assert!(!answer.starts_with("HTTP/1.1 200"), "{answer}");
     TimedProject::assert_slow_line_after_a_held_root(&stderr);
 }
@@ -251,8 +262,8 @@ fn the_lambda_setup_of_mesail_logs_the_same_slow_line() {
     let project = TimedProject::like_mesail_lambda();
     let mut holder = project.hold_root();
     let (answer, stderr) = project.start_and_get(Some("lambda"));
-    holder.kill().expect("stop second fylo loop");
-    holder.wait().expect("reap second fylo loop");
+    holder.0.kill().expect("stop second fylo loop");
+    holder.0.wait().expect("reap second fylo loop");
     assert!(!answer.starts_with("HTTP/1.1 200"), "{answer}");
     TimedProject::assert_slow_line_after_a_held_root(&stderr);
 }
@@ -397,9 +408,9 @@ fn sigterm_closes_an_idle_fylo_and_ty_exits() {
     let answer = TimedProject::get(&origin, "/events");
     assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
     let fylo = Signals::fylo_of(&project.root()).expect("ty started fylo");
-    assert!(Signals::send("-TERM", &server.id().to_string()));
+    assert!(Signals::send("-TERM", &server.0.id().to_string()));
     assert!(
-        Signals::exits_within(&mut server, Duration::from_secs(3)),
+        Signals::exits_within(&mut server.0, Duration::from_secs(3)),
         "ty exits after SIGTERM"
     );
     let stderr = TimedProject::finish(server);
@@ -422,10 +433,10 @@ fn sigterm_during_a_write_keeps_the_write_and_ty_exits() {
     assert!(Signals::send("-STOP", &fylo));
     let writer = std::thread::spawn(move || TimedProject::get(&origin, "/writes"));
     std::thread::sleep(Duration::from_millis(300));
-    assert!(Signals::send("-TERM", &server.id().to_string()));
+    assert!(Signals::send("-TERM", &server.0.id().to_string()));
     std::thread::sleep(Duration::from_millis(300));
     assert!(Signals::send("-CONT", &fylo));
-    let exited = Signals::exits_within(&mut server, Duration::from_secs(4));
+    let exited = Signals::exits_within(&mut server.0, Duration::from_secs(4));
     let written = writer.join().expect("writer thread");
     assert!(exited, "ty exits after SIGTERM");
     let stderr = TimedProject::finish(server);
