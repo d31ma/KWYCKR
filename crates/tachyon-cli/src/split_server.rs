@@ -1,5 +1,5 @@
+use crate::backend_supervisor::BackendSupervisor;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use tachyon_core::{
     ApplicationConfig, BackendProcess, BuildResult, DevServerOptions, Failure, FrontendServer,
@@ -8,7 +8,7 @@ use tachyon_core::{
 
 pub(crate) struct SplitServer {
     frontend: FrontendServer,
-    backend: BackendProcess,
+    backend: BackendSupervisor,
 }
 
 impl SplitServer {
@@ -30,12 +30,13 @@ impl SplitServer {
         options: &DevServerOptions,
         application: &ApplicationConfig,
     ) -> Result<Self, Failure> {
-        let command = Self::backend_command(executable, project.root());
+        let command = BackendSupervisor::command(executable, project.root());
         let backend = tokio::task::spawn_blocking(move || BackendProcess::start(command))
             .await
             .map_err(|error| Self::launch_failure(&error))??;
         let frontend = FrontendServer::bind(project, options, application, backend.link()).await;
-        Self::paired(frontend, backend).await
+        let launch = (executable.to_path_buf(), project.root().to_path_buf());
+        Self::paired(frontend, backend, launch).await
     }
 
     pub(crate) fn url(&self) -> String {
@@ -59,22 +60,20 @@ impl SplitServer {
         F: std::future::Future<Output = ()> + Send + 'static,
     {
         let served = self.frontend.run_until(shutdown).await;
-        Self::stop_backend(self.backend).await;
+        self.backend.stop().await;
         served
-    }
-
-    fn backend_command(executable: &Path, root: &Path) -> Command {
-        let mut command = Command::new(executable);
-        command.args(["serve", "--backend"]).arg(root);
-        command
     }
 
     async fn paired(
         frontend: Result<FrontendServer, Failure>,
         backend: BackendProcess,
+        launch: (PathBuf, PathBuf),
     ) -> Result<Self, Failure> {
         match frontend {
-            Ok(frontend) => Ok(Self { frontend, backend }),
+            Ok(frontend) => {
+                let backend = BackendSupervisor::watch(backend, frontend.backend_switch(), launch);
+                Ok(Self { frontend, backend })
+            }
             Err(failure) => {
                 Self::stop_backend(backend).await;
                 Err(failure)

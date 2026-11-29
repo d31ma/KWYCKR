@@ -13,6 +13,7 @@ pub struct BackendProcess {
     stdin: Option<ChildStdin>,
     port: u16,
     secret: String,
+    output_closed: Option<tokio::sync::oneshot::Receiver<()>>,
 }
 
 impl BackendProcess {
@@ -34,14 +35,20 @@ impl BackendProcess {
         let secret = BackendSecret::fresh()?;
         let mut child = Self::spawn(&mut command)?;
         let stdin = Self::send_secret(&mut child, &secret)?;
-        let ready = Self::relay(&mut child, output)?;
+        let (closed, output_closed) = tokio::sync::oneshot::channel();
+        let ready = Self::relay(&mut child, output, closed)?;
         let port = Self::wait_ready(&mut child, &ready)?;
         Ok(Self {
             child,
             stdin: Some(stdin),
             port,
             secret: String::from(secret.text()),
+            output_closed: Some(output_closed),
         })
+    }
+
+    pub fn output_closed(&mut self) -> Option<tokio::sync::oneshot::Receiver<()>> {
+        self.output_closed.take()
     }
 
     #[must_use]
@@ -114,6 +121,7 @@ impl BackendProcess {
     fn relay(
         child: &mut Child,
         output: Box<dyn Write + Send>,
+        closed: tokio::sync::oneshot::Sender<()>,
     ) -> Result<Receiver<Result<u16, Failure>>, Failure> {
         let Some(stdout) = child.stdout.take() else {
             return Err(Self::abandon(
@@ -122,7 +130,10 @@ impl BackendProcess {
             ));
         };
         let (sender, ready) = mpsc::channel();
-        std::thread::spawn(move || Self::copy_lines(stdout, output, sender));
+        std::thread::spawn(move || {
+            Self::copy_lines(stdout, output, sender);
+            let _told = closed.send(());
+        });
         Ok(ready)
     }
 

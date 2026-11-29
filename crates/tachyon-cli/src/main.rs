@@ -4,6 +4,7 @@ mod add_what;
 mod advice_report;
 mod architecture_choice;
 mod backend_serve;
+mod backend_supervisor;
 mod coverage_gate;
 mod dev_serving;
 mod device_choice;

@@ -1,6 +1,7 @@
 #![allow(clippy::expect_used)]
 
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpStream;
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
@@ -10,6 +11,18 @@ struct SplitProject;
 impl SplitProject {
     const GOOD: &'static str = "@RequestRoute(\"/items\")\n@Public\nclass ItemsController {\n  @GetRoute\n  getItems() { return [1, 2] }\n}\n";
     const BROKEN: &'static str = "@RequestRoute(\"/items\")\n@Public\nclass ItemsController {\n  @GetRoute\n  getItems() { return [2, 2] }\n}\n";
+
+    const SLOW: &'static str = "@RequestRoute(\"/slow\")\n@Public\nclass SlowController {\n  static _WAIT_MS = 8000\n\n  @GetRoute\n  getSlow() {\n    return this.#waited()\n  }\n\n  #waited() {\n    const end = Date.now() + SlowController._WAIT_MS\n    while (Date.now() < end) {\n      Math.sqrt(end)\n    }\n    return ['late']\n  }\n}\n";
+
+    fn create_with_slow(controller: &str) -> tempfile::TempDir {
+        let root = Self::create(controller);
+        std::fs::write(
+            root.path().join("server/controllers/SlowController.js"),
+            Self::SLOW,
+        )
+        .expect("slow controller");
+        root
+    }
 
     fn create(controller: &str) -> tempfile::TempDir {
         let root = tempfile::tempdir().expect("project");
@@ -37,6 +50,87 @@ impl SplitProject {
             .stderr(Stdio::null())
             .spawn()
             .expect("spawn ty serve")
+    }
+
+    fn serve_watched(root: &std::path::Path) -> (Child, mpsc::Receiver<String>) {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_ty"))
+            .args(["serve", "--no-watch", "--port", "0"])
+            .arg(root)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .expect("spawn ty serve");
+        let stderr = child.stderr.take().expect("stderr");
+        let (sender, receiver) = mpsc::channel();
+        std::thread::spawn(move || {
+            for line in BufReader::new(stderr).lines().map_while(Result::ok) {
+                let _sent = sender.send(line);
+            }
+        });
+        (child, receiver)
+    }
+
+    fn port_of(child: &mut Child) -> u16 {
+        let stdout = child.stdout.take().expect("stdout");
+        let (sender, receiver) = mpsc::channel();
+        std::thread::spawn(move || {
+            for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+                let _sent = sender.send(line);
+            }
+        });
+        let deadline = Instant::now() + Duration::from_mins(5);
+        while Instant::now() < deadline {
+            let line = match receiver.recv_timeout(Duration::from_secs(1)) {
+                Ok(line) => line,
+                Err(mpsc::RecvTimeoutError::Timeout) => continue,
+                Err(mpsc::RecvTimeoutError::Disconnected) => break,
+            };
+            let port = line
+                .split(" ready at http://127.0.0.1:")
+                .nth(1)
+                .and_then(|rest| rest.trim_end_matches('/').parse::<u16>().ok());
+            if let Some(port) = port {
+                return port;
+            }
+        }
+        panic!("ty serve never said it was ready");
+    }
+
+    fn get(port: u16, path: &str, accept: &str) -> String {
+        let Ok(mut stream) = TcpStream::connect(("127.0.0.1", port)) else {
+            return String::from("no connection");
+        };
+        let _timeout = stream.set_read_timeout(Some(Duration::from_secs(30)));
+        let request = format!(
+            "GET {path} HTTP/1.1\r\nHost: localhost\r\nAccept: {accept}\r\nSec-Fetch-Mode: cors\r\nConnection: close\r\n\r\n"
+        );
+        let _written = stream.write_all(request.as_bytes());
+        let mut answer = String::new();
+        let _read = stream.read_to_string(&mut answer);
+        answer
+    }
+
+    fn get_until(port: u16, path: &str, wanted: &str) -> String {
+        let deadline = Instant::now() + Duration::from_mins(1);
+        let mut answer = Self::get(port, path, "application/json");
+        while !answer.starts_with(wanted) && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(200));
+            answer = Self::get(port, path, "application/json");
+        }
+        answer
+    }
+
+    fn restart_lines(
+        receiver: &mpsc::Receiver<String>,
+        lines: &mut Vec<String>,
+    ) -> Vec<serde_json::Value> {
+        lines.extend(receiver.try_iter());
+        lines
+            .iter()
+            .filter(|line| line.contains("runtime.backend_restart"))
+            .filter_map(|line| serde_json::from_str(line).ok())
+            .collect()
     }
 
     fn wait_ready(child: &mut Child) {
@@ -155,4 +249,101 @@ fn a_backend_start_failure_shows_its_problem_once() {
         "{}",
         String::from_utf8_lossy(&output.stdout)
     );
+}
+
+#[cfg(unix)]
+#[test]
+fn a_killed_backend_is_started_again_while_pages_keep_answering() {
+    let root = SplitProject::create_with_slow(SplitProject::GOOD);
+    let (mut server, errors) = SplitProject::serve_watched(root.path());
+    let port = SplitProject::port_of(&mut server);
+    let first = SplitProject::ty_children(server.id());
+    let in_flight = std::thread::spawn(move || {
+        let started = Instant::now();
+        let answer = SplitProject::get(port, "/slow", "application/json");
+        (answer, started.elapsed())
+    });
+    std::thread::sleep(Duration::from_millis(1_500));
+    SplitProject::signal(first[0], "-KILL");
+    let (cut, cut_took) = in_flight.join().expect("in-flight request");
+    let page = SplitProject::get(port, "/", "text/html");
+    let api_down = SplitProject::get(port, "/items", "application/json");
+    let api_back = SplitProject::get_until(port, "/items", "HTTP/1.1 200");
+    let second = SplitProject::ty_children(server.id());
+    let command = SplitProject::command_of(second[0]);
+    let mut lines = Vec::new();
+    let restarts = SplitProject::restart_lines(&errors, &mut lines);
+    SplitProject::signal(server.id(), "-TERM");
+    let status = server.wait().expect("ty serve exits");
+    assert_eq!(first.len(), 1, "{first:?}");
+    assert!(cut.starts_with("HTTP/1.1 502"), "{cut}");
+    assert!(cut_took < Duration::from_secs(5), "{cut_took:?}");
+    assert!(page.starts_with("HTTP/1.1 200"), "{page}");
+    assert!(api_down.starts_with("HTTP/1.1 502"), "{api_down}");
+    assert!(api_back.starts_with("HTTP/1.1 200"), "{api_back}");
+    assert!(api_back.ends_with("[1,2]"), "{api_back}");
+    assert_eq!(second.len(), 1, "{second:?}");
+    assert_ne!(second[0], first[0]);
+    let canonical = std::fs::canonicalize(root.path()).expect("canonical root");
+    assert!(
+        command.ends_with(&format!("serve --backend {}", canonical.display())),
+        "{command}"
+    );
+    assert_eq!(restarts.len(), 1, "{lines:?}");
+    let restart = restarts[0].as_object().expect("an object");
+    let mut keys: Vec<&str> = restart.keys().map(String::as_str).collect();
+    keys.sort_unstable();
+    assert_eq!(
+        keys,
+        ["attempt", "delay_ms", "event", "event_version", "reason"]
+    );
+    assert_eq!(restart["attempt"], 1);
+    assert_eq!(restart["delay_ms"], 500);
+    assert!(status.success(), "{status}");
+    assert!(
+        SplitProject::gone_within(second[0], Duration::from_secs(10)),
+        "the restarted backend outlived the server"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn restarts_that_keep_failing_keep_pages_working_and_answer_502() {
+    let root = SplitProject::create(SplitProject::GOOD);
+    let (mut server, errors) = SplitProject::serve_watched(root.path());
+    let port = SplitProject::port_of(&mut server);
+    let first = SplitProject::ty_children(server.id());
+    std::fs::write(
+        root.path().join("server/controllers/ItemsController.js"),
+        SplitProject::BROKEN,
+    )
+    .expect("break the controller");
+    SplitProject::signal(first[0], "-KILL");
+    let mut lines = Vec::new();
+    let deadline = Instant::now() + Duration::from_mins(1);
+    let mut restarts = SplitProject::restart_lines(&errors, &mut lines);
+    while restarts.len() < 3 && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(200));
+        restarts = SplitProject::restart_lines(&errors, &mut lines);
+    }
+    let page = SplitProject::get(port, "/", "text/html");
+    let api = SplitProject::get(port, "/items", "application/json");
+    SplitProject::signal(server.id(), "-TERM");
+    let status = server.wait().expect("ty serve exits");
+    lines.extend(errors.try_iter());
+    let delays: Vec<u64> = restarts
+        .iter()
+        .filter_map(|restart| restart["delay_ms"].as_u64())
+        .collect();
+    let problems = lines
+        .iter()
+        .filter(|line| line.contains("appears 2 times"))
+        .count();
+    assert!(page.starts_with("HTTP/1.1 200"), "{page}");
+    assert!(api.starts_with("HTTP/1.1 502"), "{api}");
+    assert!(api.ends_with("try again in a moment.\n"), "{api}");
+    assert_eq!(delays[..3], [500, 1_000, 2_000], "{lines:?}");
+    assert_eq!(problems, 1, "{lines:?}");
+    assert!(status.success(), "{status}");
+    assert!(SplitProject::ty_children(server.id()).is_empty());
 }

@@ -1,3 +1,5 @@
+use super::BackendSwitch;
+use super::backend_target::BackendTarget;
 use crate::backend_secret::BackendSecret;
 use crate::internal_headers::InternalHeaders;
 use axum::body::Body;
@@ -6,14 +8,12 @@ use axum::http::{HeaderMap, HeaderValue, Request, Response, StatusCode};
 use hyper::client::conn::http1::{self, SendRequest};
 use hyper::upgrade::OnUpgrade;
 use hyper_util::rt::TokioIo;
-use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::Arc;
 use tokio::net::TcpStream;
 
 #[derive(Clone, Debug)]
 pub(crate) struct BackendForwarder {
-    address: SocketAddr,
-    secret: Arc<BackendSecret>,
+    switch: BackendSwitch,
 }
 
 impl BackendForwarder {
@@ -22,9 +22,13 @@ impl BackendForwarder {
     const PLAIN_TEXT: &'static str = "text/plain; charset=utf-8";
     const KEEP_ALIVE: axum::http::HeaderName = axum::http::HeaderName::from_static("keep-alive");
 
-    pub(crate) fn new(port: u16, secret: Arc<BackendSecret>) -> Self {
-        let address = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
-        Self { address, secret }
+    pub(crate) fn new(port: u16, secret: BackendSecret) -> Self {
+        let switch = BackendSwitch::pointing_to(BackendTarget::new(port, secret));
+        Self { switch }
+    }
+
+    pub(crate) fn switch(&self) -> BackendSwitch {
+        self.switch.clone()
     }
 
     pub(crate) async fn forward(&self, request: Request<Body>) -> Response<Body> {
@@ -38,9 +42,19 @@ impl BackendForwarder {
     }
 
     async fn forward_with(&self, request: Request<Body>, internal: HeaderMap) -> Response<Body> {
-        let request = self.signed(request, internal);
-        let answer = self.exchange(request).await;
+        let target = self.switch.current();
+        let answer = Self::forward_to(target, request, internal).await;
         answer.unwrap_or_else(Self::unavailable)
+    }
+
+    async fn forward_to(
+        target: Option<Arc<BackendTarget>>,
+        request: Request<Body>,
+        internal: HeaderMap,
+    ) -> Option<Response<Body>> {
+        let target = target?;
+        let request = Self::signed(&target, request, internal);
+        Self::exchange(&target, request).await
     }
 
     pub(crate) async fn call(
@@ -48,27 +62,32 @@ impl BackendForwarder {
         request: Request<Body>,
         internal: HeaderMap,
     ) -> Option<Response<Body>> {
-        let request = self.signed(request, internal);
-        self.plain(request).await
+        let target = self.switch.current()?;
+        let request = Self::signed(&target, request, internal);
+        Self::plain(&target, request).await
     }
 
-    fn signed(&self, mut request: Request<Body>, internal: HeaderMap) -> Request<Body> {
+    fn signed(
+        target: &BackendTarget,
+        mut request: Request<Body>,
+        internal: HeaderMap,
+    ) -> Request<Body> {
         let headers = request.headers_mut();
         InternalHeaders::remove_from(headers);
         headers.extend(internal);
-        headers.insert(BackendSecret::HEADER, self.secret.header_value());
+        headers.insert(BackendSecret::HEADER, target.secret.header_value());
         request
     }
 
-    async fn exchange(&self, request: Request<Body>) -> Option<Response<Body>> {
+    async fn exchange(target: &BackendTarget, request: Request<Body>) -> Option<Response<Body>> {
         if request.headers().contains_key(UPGRADE) {
-            return self.tunnel(request).await;
+            return Self::tunnel(target, request).await;
         }
-        self.plain(request).await
+        Self::plain(target, request).await
     }
 
-    async fn plain(&self, request: Request<Body>) -> Option<Response<Body>> {
-        let mut sender = self.connect().await?;
+    async fn plain(target: &BackendTarget, request: Request<Body>) -> Option<Response<Body>> {
+        let mut sender = Self::connect(target).await?;
         let response = sender.send_request(request).await.ok()?;
         Some(Self::without_wire_headers(response.map(Body::new)))
     }
@@ -89,9 +108,9 @@ impl BackendForwarder {
         }
     }
 
-    async fn tunnel(&self, mut request: Request<Body>) -> Option<Response<Body>> {
+    async fn tunnel(target: &BackendTarget, mut request: Request<Body>) -> Option<Response<Body>> {
         let client = hyper::upgrade::on(&mut request);
-        let mut sender = self.connect().await?;
+        let mut sender = Self::connect(target).await?;
         let mut response = sender.send_request(request).await.ok()?;
         let backend = hyper::upgrade::on(&mut response);
         tokio::spawn(Self::splice(client, backend));
@@ -107,8 +126,8 @@ impl BackendForwarder {
         let _copied = tokio::io::copy_bidirectional(&mut client, &mut backend).await;
     }
 
-    async fn connect(&self) -> Option<SendRequest<Body>> {
-        let stream = TcpStream::connect(self.address).await.ok()?;
+    async fn connect(target: &BackendTarget) -> Option<SendRequest<Body>> {
+        let stream = TcpStream::connect(target.address).await.ok()?;
         let (sender, connection) = http1::handshake(TokioIo::new(stream)).await.ok()?;
         tokio::spawn(connection.with_upgrades());
         Some(sender)

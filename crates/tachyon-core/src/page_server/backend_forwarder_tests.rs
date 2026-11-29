@@ -1,3 +1,4 @@
+use super::BackendLink;
 use super::backend_forwarder::BackendForwarder;
 use crate::backend_secret::BackendSecret;
 use axum::Router;
@@ -7,7 +8,6 @@ use axum::http::{HeaderMap, Request};
 use axum::response::Response;
 use axum::routing::{get, post};
 use std::net::SocketAddr;
-use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
@@ -33,8 +33,12 @@ impl Servers {
     }
 
     async fn frontend(backend: SocketAddr) -> SocketAddr {
-        let secret = Arc::new(BackendSecret::from_text(String::from(Self::SECRET)));
+        let secret = BackendSecret::from_text(String::from(Self::SECRET));
         let forwarder = BackendForwarder::new(backend.port(), secret);
+        Self::frontend_of(forwarder).await
+    }
+
+    async fn frontend_of(forwarder: BackendForwarder) -> SocketAddr {
         let app = Router::new().fallback(move |request: Request<Body>| {
             let forwarder = forwarder.clone();
             async move { forwarder.forward(request).await }
@@ -269,4 +273,47 @@ async fn a_backend_that_does_not_answer_gives_the_same_502_every_time() {
         first.split("\r\n\r\n").nth(1),
         second.split("\r\n\r\n").nth(1)
     );
+}
+
+#[tokio::test]
+async fn the_switch_moves_the_port_and_the_secret_together_and_a_down_backend_answers_502_at_once()
+{
+    let first = Servers::backend().await;
+    let second = Servers::backend().await;
+    let secret = BackendSecret::from_text(String::from(Servers::SECRET));
+    let forwarder = BackendForwarder::new(first.port(), secret);
+    let switch = forwarder.switch();
+    let frontend = Servers::frontend_of(forwarder).await;
+    let seen = "GET /seen HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
+    let before = Client::exchange(frontend, seen).await;
+    switch.go_down();
+    let started = std::time::Instant::now();
+    let down = Client::exchange(frontend, seen).await;
+    let down_took = started.elapsed();
+    switch.point_to(BackendLink {
+        port: second.port(),
+        secret: String::from("a-different-secret"),
+    });
+    let moved = Client::exchange(frontend, seen).await;
+    switch.point_to(BackendLink {
+        port: second.port(),
+        secret: String::from(Servers::SECRET),
+    });
+    let back = Client::exchange(frontend, seen).await;
+    assert!(
+        before.ends_with("signed=true client=none internal=[]"),
+        "{before}"
+    );
+    assert!(down.starts_with("HTTP/1.1 502"), "{down}");
+    assert!(down.ends_with(BackendForwarder::UNAVAILABLE), "{down}");
+    assert!(down_took < Duration::from_secs(1), "{down_took:?}");
+    assert!(
+        moved.ends_with("signed=false client=none internal=[]"),
+        "{moved}"
+    );
+    assert!(
+        back.ends_with("signed=true client=none internal=[]"),
+        "{back}"
+    );
+    assert_eq!(switch.port(), Some(second.port()));
 }

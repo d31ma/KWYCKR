@@ -1,0 +1,25 @@
+use crate::backend_secret::BackendSecret;
+use std::net::{Ipv4Addr, SocketAddr};
+
+pub(crate) struct BackendTarget {
+    pub(crate) address: SocketAddr,
+    pub(crate) secret: BackendSecret,
+}
+
+impl BackendTarget {
+    pub(crate) fn new(port: u16, secret: BackendSecret) -> Self {
+        Self {
+            address: SocketAddr::from((Ipv4Addr::LOCALHOST, port)),
+            secret,
+        }
+    }
+}
+
+impl std::fmt::Debug for BackendTarget {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("BackendTarget")
+            .field("address", &self.address)
+            .finish_non_exhaustive()
+    }
+}

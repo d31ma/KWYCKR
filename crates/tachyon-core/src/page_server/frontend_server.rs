@@ -1,5 +1,6 @@
 use super::backend_forwarder::BackendForwarder;
 use super::backend_link::BackendLink;
+use super::backend_switch::BackendSwitch;
 use super::declared_route::DeclaredRoute;
 use super::frontend_dispatch::FrontendDispatch;
 use super::frontend_middleware::FrontendMiddleware;
@@ -32,6 +33,7 @@ pub struct FrontendServer {
     runtime: FrontendRuntime,
     tool_restart: Option<ToolRestart>,
     hot_updates: HotUpdateHub,
+    backend: BackendSwitch,
 }
 
 impl FrontendServer {
@@ -62,6 +64,7 @@ impl FrontendServer {
             &output_directory,
             (backend, &hot_updates, &runtime),
         );
+        let backend = dispatch.forwarder.switch();
         let router = Self::router(dispatch, project, options, application);
         Ok(Self {
             listener: Some(listener),
@@ -72,7 +75,13 @@ impl FrontendServer {
             runtime,
             tool_restart,
             hot_updates,
+            backend,
         })
+    }
+
+    #[must_use]
+    pub fn backend_switch(&self) -> BackendSwitch {
+        self.backend.clone()
     }
 
     #[must_use]
@@ -119,7 +128,7 @@ impl FrontendServer {
         let (backend, hot_updates, runtime) = live;
         let pages =
             PageRoutes::with_app_pages(PageRoutes::of_project(project), project, output_directory);
-        let secret = Arc::new(BackendSecret::from_text(backend.secret));
+        let secret = BackendSecret::from_text(backend.secret);
         let forwarder = BackendForwarder::new(backend.port, secret);
         FrontendDispatch {
             routes: Arc::new(DeclaredRoute::discover(project)),
