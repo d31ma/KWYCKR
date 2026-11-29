@@ -666,7 +666,7 @@ impl Answers {
     fn watch_normalized(answer: &str, root: &Path) -> String {
         let normalized = Self::normalized(answer);
         let rooted = normalized.replace(&root.display().to_string(), "<root>");
-        Self::without_build_id(&Self::without_long_numbers(&rooted))
+        Self::without_long_numbers(&Self::without_build_id(&rooted))
     }
 
     fn without_long_numbers(text: &str) -> String {
@@ -1056,4 +1056,16 @@ fn the_build_id_is_normalized_only_when_it_is_a_full_hex_digest() {
     assert_eq!(Answers::without_build_id(&not_hex), not_hex);
     let missing = "{\"kind\":\"reload\"}";
     assert_eq!(Answers::without_build_id(missing), missing);
+}
+
+#[test]
+fn a_build_id_with_a_long_run_of_digits_is_still_normalized() {
+    let digest = format!("{}{}", "1234567890123", "a".repeat(51));
+    let answer =
+        format!("HTTP/1.1 200 OK\r\n\r\n{{\"build_id\":\"{digest}\",\"sequence\":1764000000000}}");
+    let normalized = Answers::watch_normalized(&answer, Path::new("/nowhere"));
+    assert!(
+        normalized.ends_with("{\"build_id\":\"<build>\",\"sequence\":<n>}"),
+        "{normalized}"
+    );
 }
