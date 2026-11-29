@@ -2,6 +2,7 @@ use super::backend_forwarder::BackendForwarder;
 use super::backend_link::BackendLink;
 use super::declared_route::DeclaredRoute;
 use super::frontend_dispatch::FrontendDispatch;
+use super::frontend_middleware::FrontendMiddleware;
 use super::page_routes::PageRoutes;
 use super::site_address::SiteAddress;
 use super::site_output::SiteOutput;
@@ -80,12 +81,14 @@ impl FrontendServer {
         let pages =
             PageRoutes::with_app_pages(PageRoutes::of_project(project), project, output_directory);
         let secret = Arc::new(BackendSecret::from_text(backend.secret));
+        let forwarder = BackendForwarder::new(backend.port, secret);
         FrontendDispatch {
             routes: Arc::new(DeclaredRoute::discover(project)),
             page_routes: Arc::new(pages),
             files: StaticFiles::directory(output_directory, !options.watch),
             asset_cache: AssetCachePolicy::new((!options.watch).then_some(output_directory)),
-            forwarder: BackendForwarder::new(backend.port, secret),
+            middleware: FrontendMiddleware::new(&forwarder, project.middleware().is_some()),
+            forwarder,
             watch: options.watch,
         }
     }

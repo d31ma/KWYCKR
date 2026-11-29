@@ -1,4 +1,5 @@
 use super::after_decision::AfterDecision;
+use super::shared_path_mark::SharedPathMark;
 use super::{Dispatch, Middleware, MiddlewareOutcome};
 use crate::http_methods::HttpMethods;
 use crate::internal_headers::InternalHeaders;
@@ -9,15 +10,15 @@ use axum::http::{HeaderMap, Request, Response, StatusCode, Uri};
 use axum::middleware::Next;
 use tachyon_contracts::HttpMethod;
 
-pub(in crate::server) struct BackendCall;
+pub(crate) struct BackendCall;
 
 impl BackendCall {
-    pub(in crate::server) const MIDDLEWARE_BEFORE: &'static str = "middleware-before";
-    pub(in crate::server) const MIDDLEWARE_AFTER: &'static str = "middleware-after";
-    pub(in crate::server) const CONTINUE: &'static str = "continue";
-    pub(in crate::server) const RESPOND: &'static str = "respond";
-    pub(in crate::server) const REPLACE: &'static str = "replace";
-    pub(in crate::server) const ADD_HEADERS: &'static str = "add-headers";
+    pub(crate) const MIDDLEWARE_BEFORE: &'static str = "middleware-before";
+    pub(crate) const MIDDLEWARE_AFTER: &'static str = "middleware-after";
+    pub(crate) const CONTINUE: &'static str = "continue";
+    pub(crate) const RESPOND: &'static str = "respond";
+    pub(crate) const REPLACE: &'static str = "replace";
+    pub(crate) const ADD_HEADERS: &'static str = "add-headers";
     const JSON: &'static str = "application/json";
 
     pub(in crate::server) async fn answer(
@@ -139,11 +140,13 @@ impl BackendCall {
 
     fn caller_headers(headers: &HeaderMap) -> HeaderMap {
         let mut headers = headers.clone();
+        InternalHeaders::restore_framing(&mut headers);
         InternalHeaders::remove_from(&mut headers);
         headers
     }
 
     fn without_internal_headers(mut request: Request<Body>) -> Request<Body> {
+        SharedPathMark::keep(&mut request);
         InternalHeaders::remove_from(request.headers_mut());
         request
     }

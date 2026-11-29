@@ -1,11 +1,13 @@
 use super::backend_forwarder::BackendForwarder;
 use super::declared_route::DeclaredRoute;
+use super::frontend_middleware::FrontendMiddleware;
+use super::frontend_target::FrontendTarget;
 use super::{AssetCachePolicy, HotUpdateHub, StaticFiles};
 use crate::http_methods::HttpMethods;
-use crate::server::{RouteVerbs, ServerResponse, TopicHub};
+use crate::server::{MiddlewareOutcome, RouteVerbs, ServerResponse, TopicHub};
 use axum::body::Body;
 use axum::extract::State;
-use axum::http::header::{CONTENT_LENGTH, VARY};
+use axum::http::header::VARY;
 use axum::http::{HeaderValue, Request, Response, StatusCode};
 use dyckr::routing::{RouteMatch, match_route};
 use dyckr_source::page_navigation::PageNavigation;
@@ -19,6 +21,7 @@ pub(crate) struct FrontendDispatch {
     pub(crate) files: ServeDir,
     pub(crate) asset_cache: AssetCachePolicy,
     pub(crate) forwarder: BackendForwarder,
+    pub(crate) middleware: FrontendMiddleware,
     pub(crate) watch: bool,
 }
 
@@ -28,42 +31,32 @@ impl FrontendDispatch {
         request: Request<Body>,
     ) -> Response<Body> {
         let path = request.uri().path().to_owned();
-        dispatch.serve_path(&path, request).await
+        let target = dispatch.target(&path, &request);
+        dispatch.serve_target(target, &path, request).await
     }
 
-    async fn serve_path(&self, path: &str, request: Request<Body>) -> Response<Body> {
+    fn target(&self, path: &str, request: &Request<Body>) -> FrontendTarget {
         if path.starts_with(TopicHub::ENDPOINT) {
-            return self.forwarder.forward(request).await;
+            return FrontendTarget::Backend;
         }
-        let answer = self.framework_answer(path);
-        self.serve_unless_answered(answer, path, request).await
+        self.framework_or_route(path, request)
     }
 
-    fn framework_answer(&self, path: &str) -> Option<Response<Body>> {
-        if path == HotUpdateHub::LIVE_SCRIPT_ENDPOINT && self.watch {
-            Some(ServerResponse::live_script())
-        } else if HotUpdateHub::is_endpoint(path) {
-            Some(ServerResponse::text(StatusCode::NOT_FOUND, "Not found."))
-        } else {
-            None
+    fn framework_or_route(&self, path: &str, request: &Request<Body>) -> FrontendTarget {
+        if self.is_framework(path) {
+            return FrontendTarget::Framework;
         }
+        self.route_target(path, request)
     }
 
-    async fn serve_unless_answered(
-        &self,
-        answer: Option<Response<Body>>,
-        path: &str,
-        request: Request<Body>,
-    ) -> Response<Body> {
-        match answer {
-            Some(response) => response,
-            None => self.serve_route_or_file(path, request).await,
-        }
+    fn is_framework(&self, path: &str) -> bool {
+        let live_script = [path == HotUpdateHub::LIVE_SCRIPT_ENDPOINT, self.watch];
+        live_script == [true, true] || HotUpdateHub::is_endpoint(path)
     }
 
-    async fn serve_route_or_file(&self, path: &str, request: Request<Body>) -> Response<Body> {
+    fn route_target(&self, path: &str, request: &Request<Body>) -> FrontendTarget {
         let found = self.find_route(path);
-        self.serve_found(found, request).await
+        self.found_target(found, request)
     }
 
     fn find_route(&self, path: &str) -> Option<(Vec<&DeclaredRoute>, RouteMatch)> {
@@ -78,51 +71,39 @@ impl FrontendDispatch {
         found.then_some((entries, matched))
     }
 
-    async fn serve_found(
+    fn found_target(
         &self,
         found: Option<(Vec<&DeclaredRoute>, RouteMatch)>,
-        request: Request<Body>,
-    ) -> Response<Body> {
+        request: &Request<Body>,
+    ) -> FrontendTarget {
         match found {
-            None => self.clone().serve_public_static(request).await,
-            Some((entries, matched)) => self.serve_mapped(&entries, &matched, request).await,
+            None => FrontendTarget::File,
+            Some((entries, matched)) => self.mapped_target(&entries, &matched, request),
         }
     }
 
-    async fn serve_mapped(
+    fn mapped_target(
         &self,
         entries: &[&DeclaredRoute],
         matched: &RouteMatch,
-        request: Request<Body>,
-    ) -> Response<Body> {
+        request: &Request<Body>,
+    ) -> FrontendTarget {
         let socket = entries.iter().any(|entry| entry.mapping.socket.is_some());
         if socket {
-            return self.forwarder.forward(request).await;
+            return FrontendTarget::Backend;
         }
-        self.serve_http_route(entries, matched, request).await
+        self.http_target(entries, matched, request)
     }
 
-    async fn serve_http_route(
+    fn http_target(
         &self,
         entries: &[&DeclaredRoute],
         matched: &RouteMatch,
-        request: Request<Body>,
-    ) -> Response<Body> {
+        request: &Request<Body>,
+    ) -> FrontendTarget {
         let shared = self.page_routes.contains(&matched.route);
-        let page = [shared, Self::asks_for_page(entries, &request)] == [true, true];
-        let response = self.page_or_forward(page, request).await;
-        let response = Self::with_shared_path_vary(shared, response);
-        Self::with_length_last([shared, page] == [true, false], response)
-    }
-
-    fn with_length_last(forwarded_shared: bool, mut response: Response<Body>) -> Response<Body> {
-        if !forwarded_shared {
-            return response;
-        }
-        let headers = response.headers_mut();
-        let length = headers.remove(CONTENT_LENGTH);
-        headers.extend(length.map(|value| (CONTENT_LENGTH, value)));
-        response
+        let page = [shared, Self::asks_for_page(entries, request)] == [true, true];
+        FrontendTarget::of_http_route(shared, page)
     }
 
     fn asks_for_page(entries: &[&DeclaredRoute], request: &Request<Body>) -> bool {
@@ -151,18 +132,72 @@ impl FrontendDispatch {
         PageNavigation::is_navigation(request.method().as_str(), accept, fetch_mode)
     }
 
-    async fn page_or_forward(&self, page: bool, request: Request<Body>) -> Response<Body> {
-        if page {
-            return self.clone().serve_static(request).await;
+    async fn serve_target(
+        &self,
+        target: FrontendTarget,
+        path: &str,
+        request: Request<Body>,
+    ) -> Response<Body> {
+        match target {
+            FrontendTarget::Backend => self.forwarder.forward(request).await,
+            FrontendTarget::SharedBackend => self.forwarder.forward_shared_path(request).await,
+            own => self.serve_own_with_middleware(own, path, request).await,
         }
-        self.forwarder.forward(request).await
     }
 
-    fn with_shared_path_vary(shared: bool, mut response: Response<Body>) -> Response<Body> {
+    async fn serve_own_with_middleware(
+        &self,
+        target: FrontendTarget,
+        path: &str,
+        request: Request<Body>,
+    ) -> Response<Body> {
+        let asked = FrontendMiddleware::asked(&request);
+        let outcome = self.middleware.before(&asked).await;
+        let response = self
+            .serve_unless_responded(outcome, target, path, request)
+            .await;
+        self.middleware.after(&asked, response).await
+    }
+
+    async fn serve_unless_responded(
+        &self,
+        outcome: MiddlewareOutcome,
+        target: FrontendTarget,
+        path: &str,
+        request: Request<Body>,
+    ) -> Response<Body> {
+        match outcome {
+            MiddlewareOutcome::Respond(response) => response,
+            MiddlewareOutcome::Continue => self.serve_own(target, path, request).await,
+        }
+    }
+
+    async fn serve_own(
+        &self,
+        target: FrontendTarget,
+        path: &str,
+        request: Request<Body>,
+    ) -> Response<Body> {
+        match target {
+            FrontendTarget::Framework => self.framework_answer(path),
+            FrontendTarget::SharedPage => {
+                Self::with_shared_path_vary(self.clone().serve_static(request).await)
+            }
+            _ => self.clone().serve_public_static(request).await,
+        }
+    }
+
+    fn framework_answer(&self, path: &str) -> Response<Body> {
+        let live_script = [path == HotUpdateHub::LIVE_SCRIPT_ENDPOINT, self.watch];
+        if live_script == [true, true] {
+            return ServerResponse::live_script();
+        }
+        ServerResponse::text(StatusCode::NOT_FOUND, "Not found.")
+    }
+
+    fn with_shared_path_vary(mut response: Response<Body>) -> Response<Body> {
         let vary = HeaderValue::from_static(PageNavigation::SHARED_PATH_VARY);
-        response
-            .headers_mut()
-            .extend(shared.then_some((VARY, vary)));
+        response.headers_mut().append(VARY, vary);
         response
     }
 

@@ -3,6 +3,7 @@ use super::backend_guard::BackendGuard;
 use super::controller_dispatch::{
     RouteAnswer, RouteArguments, RouteRequest, RouteResult, RouteVerbs,
 };
+use super::shared_path_mark::SharedPathMark;
 use super::socket_dispatch::{SocketHub, SocketSession};
 use super::{
     AssetCachePolicy, BuiltInAnswer, BuiltInCase, BuiltInRequest, CheckAnswer, CrossOrigin,
@@ -304,8 +305,9 @@ impl Dispatch {
         matched: RouteMatch,
         request: Request<Body>,
     ) -> Response<Body> {
-        let shared = self.page_routes.contains(&matched.route);
-        let navigation = [shared, Self::is_page_navigation(&request)] == [true, true];
+        let serves_pages = self.page_routes.contains(&matched.route);
+        let shared = SharedPathMark::is_shared(serves_pages, &request);
+        let navigation = [serves_pages, Self::is_page_navigation(&request)] == [true, true];
         let response = if navigation {
             self.clone().serve_static(request).await
         } else {

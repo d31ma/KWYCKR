@@ -26,7 +26,9 @@ mod forwarded_headers;
 #[allow(clippy::expect_used)]
 mod forwarded_headers_tests;
 mod frontend_dispatch;
+mod frontend_middleware;
 mod frontend_server;
+mod frontend_target;
 mod header_names;
 mod host_guard;
 #[cfg(test)]

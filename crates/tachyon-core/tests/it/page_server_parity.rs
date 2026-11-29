@@ -12,7 +12,7 @@ use tokio::task::JoinHandle;
 struct ParityProject;
 
 impl ParityProject {
-    const FILES: [(&'static str, &'static str); 11] = [
+    const FILES: [(&'static str, &'static str); 12] = [
         ("client/pages/tac.html", "<test-view1 />"),
         (
             "client/components/test/view1/tac.html",
@@ -45,6 +45,10 @@ impl ParityProject {
             "from dataclasses import dataclass\n\n\n@topic\n@public\n@dataclass\nclass OrderPlaced:\n    id: str\n",
         ),
         ("client/shared/styles/app.css", "main { color: black; }\n"),
+        (
+            "server/controllers/PricesController.js",
+            "@RequestRoute(\"/prices\")\n@Public\nclass PricesController {\n  @GetRoute\n  getPrices() { return [3] }\n}\n",
+        ),
     ];
 
     fn create() -> tempfile::TempDir {
@@ -56,6 +60,30 @@ impl ParityProject {
         }
         root
     }
+
+    fn create_with(middleware: (&str, &str)) -> tempfile::TempDir {
+        let root = Self::create();
+        let (relative, text) = middleware;
+        fs::write(root.path().join(relative), text).expect("middleware");
+        root
+    }
+}
+
+struct ParityMiddleware;
+
+impl ParityMiddleware {
+    const ADDING: (&'static str, &'static str) = (
+        "middleware.js",
+        "export class Middleware {\n  static before(request) {\n    return new Response(null, { status: 204, headers: { 'x-before': 'dropped' } })\n  }\n\n  static after(request) {\n    return new Response(null, { status: 204, headers: { 'x-after': `after-${request.method}`, 'x-seen-length': request.headers.get('content-length') ?? 'none', 'vary': 'Origin' } })\n  }\n}\n",
+    );
+    const REFUSING: (&'static str, &'static str) = (
+        "middleware.js",
+        "export class Middleware {\n  static before(request) {\n    return new Response('signed out', { status: 401, headers: { 'x-refused': request.headers.get('content-length') ?? 'none' } })\n  }\n}\n",
+    );
+    const REPLACING: (&'static str, &'static str) = (
+        "middleware.js",
+        "export class Middleware {\n  static after(request) {\n    return new Response('replaced', { status: 203, headers: { 'x-replaced': `${request.method}` } })\n  }\n}\n",
+    );
 }
 
 struct Running {
@@ -129,6 +157,14 @@ impl Running {
         }
     }
 
+    async fn without_backend(mut self) -> Self {
+        let backend_stop = self.stops.pop().expect("backend stop");
+        let backend_task = self.tasks.pop().expect("backend task");
+        let _sent = backend_stop.send(());
+        backend_task.await.expect("task").expect("shutdown");
+        self
+    }
+
     async fn stop(self) {
         for stop in self.stops {
             let _sent = stop.send(());
@@ -182,6 +218,8 @@ struct Answers;
 impl Answers {
     const NAVIGATE: &'static str = "Sec-Fetch-Mode: navigate\r\nAccept: text/html\r\n";
     const API: &'static str = "Sec-Fetch-Mode: cors\r\nAccept: application/json\r\n";
+    const FORGED: &'static str = "X-Tachyon-Shared-Path: 1\r\nX-Tachyon-Framing-Content-Length: 99\r\n\
+        X-Tachyon-Backend-Call: middleware-before\r\nX-Tachyon-Status: 500\r\nX-Tachyon-Response-X-After: forged\r\n";
     const DROPPED: [&'static str; 4] =
         ["date:", "x-tachyon-request-id:", "last-modified:", "etag:"];
 
@@ -197,7 +235,13 @@ impl Answers {
     }
 
     fn page_cases() -> Vec<(&'static str, String, u64)> {
+        let forged_api = format!("{}{}", Self::API, Self::FORGED);
         vec![
+            (
+                "a client sends the internal marks on a plain api path",
+                Self::request("GET /prices", "localhost", &forged_api, ""),
+                30,
+            ),
             (
                 "page /",
                 Self::request("GET /", "localhost", Self::NAVIGATE, ""),
@@ -318,6 +362,119 @@ impl Answers {
         ]
     }
 
+    fn middleware_cases() -> Vec<(&'static str, String, u64)> {
+        let api_post = format!("{}Content-Type: application/json\r\n", Self::API);
+        let forged_api = format!("{}{}", Self::API, Self::FORGED);
+        let forged_page = format!("{}{}", Self::NAVIGATE, Self::FORGED);
+        vec![
+            (
+                "page /",
+                Self::request("GET /", "localhost", Self::NAVIGATE, ""),
+                30,
+            ),
+            (
+                "post to a page with a body",
+                Self::request("POST /", "localhost", Self::NAVIGATE, "hello"),
+                30,
+            ),
+            (
+                "shared /items/ navigate",
+                Self::request("GET /items/", "localhost", Self::NAVIGATE, ""),
+                30,
+            ),
+            (
+                "shared /items/ api",
+                Self::request("GET /items/", "localhost", Self::API, ""),
+                30,
+            ),
+            (
+                "api post /items",
+                Self::request("POST /items", "localhost", &api_post, "{\"a\":1}"),
+                30,
+            ),
+            (
+                "get /orders/ api falls back to the page",
+                Self::request("GET /orders/", "localhost", Self::API, ""),
+                30,
+            ),
+            (
+                "options /items",
+                Self::request("OPTIONS /items", "localhost", Self::API, ""),
+                30,
+            ),
+            (
+                "404 navigate",
+                Self::request("GET /nope", "localhost", Self::NAVIGATE, ""),
+                30,
+            ),
+            (
+                "404 api",
+                Self::request("GET /nope", "localhost", Self::API, ""),
+                30,
+            ),
+            (
+                "live-reload script",
+                Self::request("GET /.tachyon/live-reload.js", "localhost", "", ""),
+                30,
+            ),
+            (
+                "unknown framework path",
+                Self::request("GET /.tachyon/unknown", "localhost", Self::API, ""),
+                30,
+            ),
+            (
+                "a client sends the internal marks on a plain api path",
+                Self::request("GET /prices", "localhost", &forged_api, ""),
+                30,
+            ),
+            (
+                "a client sends the internal marks on a page",
+                Self::request("GET /", "localhost", &forged_page, ""),
+                30,
+            ),
+        ]
+    }
+
+    fn vary_lines(answer: &str) -> Vec<String> {
+        answer
+            .split("\r\n\r\n")
+            .next()
+            .unwrap_or_default()
+            .lines()
+            .filter(|line| line.to_ascii_lowercase().starts_with("vary:"))
+            .map(str::to_ascii_lowercase)
+            .collect()
+    }
+
+    async fn each(
+        running: &Running,
+        cases: Vec<(&'static str, String, u64)>,
+    ) -> Vec<(&'static str, String)> {
+        let mut answers = Vec::new();
+        for (label, request, seconds) in cases {
+            answers.push((
+                label,
+                Self::normalized(&running.ask(&request, seconds).await),
+            ));
+        }
+        answers
+    }
+
+    async fn compare_with(middleware: (&str, &str)) -> Vec<(&'static str, String)> {
+        let root = ParityProject::create_with(middleware);
+        let single = Running::single_process(root.path()).await;
+        let today = Self::each(&single, Self::middleware_cases()).await;
+        single.stop().await;
+        let split = Running::split(root.path()).await;
+        let after = Self::each(&split, Self::middleware_cases()).await;
+        split.stop().await;
+        for ((label, expected), (_, actual)) in today.iter().zip(&after) {
+            assert_eq!(actual, expected, "{label}");
+        }
+        assert_eq!(today.len(), after.len());
+        today
+    }
+
     fn normalized(answer: &str) -> String {
         let (head, body) = answer.split_once("\r\n\r\n").unwrap_or((answer, ""));
         let kept: Vec<&str> = head
@@ -401,22 +558,16 @@ async fn a_shared_path_keeps_both_vary_headers_on_a_page_and_one_on_an_api_answe
         )
         .await;
     split.stop().await;
-    let vary = |answer: &str| -> Vec<String> {
-        answer
-            .split("\r\n\r\n")
-            .next()
-            .unwrap_or_default()
-            .lines()
-            .filter(|line| line.to_ascii_lowercase().starts_with("vary:"))
-            .map(str::to_ascii_lowercase)
-            .collect()
-    };
     assert_eq!(
-        vary(&page),
+        Answers::vary_lines(&page),
         ["vary: accept-encoding", "vary: sec-fetch-mode, accept"],
         "{page}"
     );
-    assert_eq!(vary(&api), ["vary: sec-fetch-mode, accept"], "{api}");
+    assert_eq!(
+        Answers::vary_lines(&api),
+        ["vary: sec-fetch-mode, accept"],
+        "{api}"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -452,4 +603,60 @@ async fn the_frontend_refuses_a_port_in_use_with_the_same_message_as_today() {
         "{split}"
     );
     assert_eq!(split, today);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn middleware_that_adds_headers_runs_on_pages_and_apis_exactly_as_today() {
+    let today = Answers::compare_with(ParityMiddleware::ADDING).await;
+    let page = &today[0].1;
+    assert!(page.contains("x-after: after-GET"), "{page}");
+    let posted = &today[1].1;
+    assert!(posted.contains("x-seen-length: 5"), "{posted}");
+    let forged = &today[12].1;
+    assert!(forged.contains("x-seen-length: 0"), "{forged}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_after_middleware_vary_header_replaces_the_shared_path_vary_as_today() {
+    let today = Answers::compare_with(ParityMiddleware::ADDING).await;
+    for (label, answer) in [&today[2], &today[3]] {
+        assert_eq!(Answers::vary_lines(answer), ["vary: origin"], "{label}");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_after_middleware_that_replaces_the_answer_leaves_no_vary_as_today() {
+    let today = Answers::compare_with(ParityMiddleware::REPLACING).await;
+    for (label, answer) in [&today[2], &today[3]] {
+        assert!(Answers::vary_lines(answer).is_empty(), "{label} {answer}");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn middleware_that_refuses_answers_pages_and_apis_exactly_as_today() {
+    let today = Answers::compare_with(ParityMiddleware::REFUSING).await;
+    let posted = &today[1].1;
+    assert!(posted.starts_with("HTTP/1.1 401"), "{posted}");
+    assert!(posted.contains("x-refused: 5"), "{posted}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn middleware_that_replaces_answers_pages_and_apis_exactly_as_today() {
+    let today = Answers::compare_with(ParityMiddleware::REPLACING).await;
+    let page = &today[0].1;
+    assert!(page.starts_with("HTTP/1.1 203"), "{page}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_page_keeps_its_answer_when_the_backend_does_not_answer_the_middleware_calls() {
+    let page = Answers::request("GET /", "localhost", Answers::NAVIGATE, "");
+    let plain = ParityProject::create();
+    let single = Running::single_process(plain.path()).await;
+    let today = Answers::normalized(&single.ask(&page, 30).await);
+    single.stop().await;
+    let root = ParityProject::create_with(ParityMiddleware::ADDING);
+    let split = Running::split(root.path()).await.without_backend().await;
+    let after = Answers::normalized(&split.ask(&page, 30).await);
+    split.stop().await;
+    assert_eq!(after, today);
 }

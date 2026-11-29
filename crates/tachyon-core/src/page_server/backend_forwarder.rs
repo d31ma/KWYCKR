@@ -2,7 +2,7 @@ use crate::backend_secret::BackendSecret;
 use crate::internal_headers::InternalHeaders;
 use axum::body::Body;
 use axum::http::header::{CONNECTION, CONTENT_TYPE, DATE, TRANSFER_ENCODING, UPGRADE};
-use axum::http::{HeaderValue, Request, Response, StatusCode};
+use axum::http::{HeaderMap, HeaderValue, Request, Response, StatusCode};
 use hyper::client::conn::http1::{self, SendRequest};
 use hyper::upgrade::OnUpgrade;
 use hyper_util::rt::TokioIo;
@@ -28,14 +28,34 @@ impl BackendForwarder {
     }
 
     pub(crate) async fn forward(&self, request: Request<Body>) -> Response<Body> {
-        let request = self.signed(request);
+        self.forward_with(request, HeaderMap::new()).await
+    }
+
+    pub(crate) async fn forward_shared_path(&self, request: Request<Body>) -> Response<Body> {
+        let mut internal = HeaderMap::new();
+        internal.insert(InternalHeaders::SHARED_PATH, HeaderValue::from_static("1"));
+        self.forward_with(request, internal).await
+    }
+
+    async fn forward_with(&self, request: Request<Body>, internal: HeaderMap) -> Response<Body> {
+        let request = self.signed(request, internal);
         let answer = self.exchange(request).await;
         answer.unwrap_or_else(Self::unavailable)
     }
 
-    fn signed(&self, mut request: Request<Body>) -> Request<Body> {
+    pub(crate) async fn call(
+        &self,
+        request: Request<Body>,
+        internal: HeaderMap,
+    ) -> Option<Response<Body>> {
+        let request = self.signed(request, internal);
+        self.plain(request).await
+    }
+
+    fn signed(&self, mut request: Request<Body>, internal: HeaderMap) -> Request<Body> {
         let headers = request.headers_mut();
         InternalHeaders::remove_from(headers);
+        headers.extend(internal);
         headers.insert(BackendSecret::HEADER, self.secret.header_value());
         request
     }

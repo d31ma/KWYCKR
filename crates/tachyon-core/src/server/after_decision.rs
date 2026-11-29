@@ -4,7 +4,7 @@ use axum::http::Response;
 use axum::http::header::{HeaderName, HeaderValue};
 use tachyon_contracts::HandlerResponse;
 
-pub(in crate::server) enum AfterDecision {
+pub(crate) enum AfterDecision {
     Replace(Response<Body>),
     AddHeaders(Vec<(HeaderName, HeaderValue)>),
 }
@@ -17,11 +17,11 @@ impl AfterDecision {
         Self::AddHeaders(Self::headers_of(&decision))
     }
 
-    pub(in crate::server) const fn keep() -> Self {
+    pub(crate) const fn keep() -> Self {
         Self::AddHeaders(Vec::new())
     }
 
-    pub(in crate::server) fn apply(self, response: Response<Body>) -> Response<Body> {
+    pub(crate) fn apply(self, response: Response<Body>) -> Response<Body> {
         match self {
             Self::Replace(replacement) => replacement,
             Self::AddHeaders(headers) => Self::with_headers(response, headers),
