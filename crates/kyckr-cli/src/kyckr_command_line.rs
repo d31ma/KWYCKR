@@ -1,4 +1,5 @@
 use crate::kyckr_command::KyckrCommand;
+use crate::server_test_command::ServerTestCommand;
 use clap::{CommandFactory, Parser};
 use dyckr_cli::{CacheCommand, DiagnosticFormat};
 use kyckr::{EgressLaunch, Failure};
@@ -46,6 +47,9 @@ impl KyckrCommandLine {
         match command {
             KyckrCommand::Handler { command } => Box::pin(command.execute()).await,
             KyckrCommand::Cache { command } => CacheCommand::run(command.as_ref()),
+            KyckrCommand::Test { project, coverage } => {
+                Box::pin(ServerTestCommand::execute(project, *coverage)).await
+            }
         }
     }
 }

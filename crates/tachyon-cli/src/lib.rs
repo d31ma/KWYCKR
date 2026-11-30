@@ -6,6 +6,7 @@ mod architecture_choice;
 mod backend_launch;
 mod backend_serve;
 mod backend_supervisor;
+mod client_test_runner;
 mod dev_serving;
 mod device_choice;
 mod init_choices;

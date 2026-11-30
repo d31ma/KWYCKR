@@ -4,13 +4,10 @@ use std::io::Write;
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
-use tachyon_contracts::{
-    HandlerProtocolError, HandlerRequest, HandlerResponse, HttpMethod, NativeTarget,
-};
+use tachyon_contracts::NativeTarget;
 use tachyon_core::{
     ApiBaselineCheck, AppTarget, ApplicationConfig, BuildOptions, ComposedTypes, DevServerOptions,
-    Failure, HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
-    MigrationAnalysis, MigrationFix, NativeBuildOptions, NativeCompiler, PreviewServer,
+    Failure, MigrationAnalysis, MigrationFix, NativeBuildOptions, NativeCompiler, PreviewServer,
     PreviewServerOptions, ServerHost, TargetSupport, WebCompiler, method_coverage::RecordedCalls,
 };
 
@@ -19,6 +16,7 @@ use crate::add_command::AddCommand;
 use crate::add_what::AddWhat;
 use crate::advice_report::AdviceReport;
 use crate::architecture_choice::ArchitectureChoice;
+use crate::client_test_runner::ClientTestRunner;
 use crate::coverage_gate::CoverageGate;
 use crate::dev_serving::DevServing;
 use crate::device_choice::DeviceChoice;
@@ -33,8 +31,8 @@ use crate::shutdown::{LongRunningCommand, ShutdownSignals};
 use crate::split_server::SplitServer;
 use crate::test_output::TestOutput;
 use crate::web_build_report::WebBuildReport;
-use dyckr_cli::{CacheCommand, DiagnosticFormat};
-use kyckr_cli::HandlerCommand;
+use dyckr_cli::{CacheCommand, DiagnosticFormat, TestResults};
+use kyckr_cli::{HandlerCommand, ServerTestRunner};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
 pub(crate) enum BuildTarget {
@@ -1671,214 +1669,17 @@ async fn run_test_units(
     project: &Path,
     output: TestOutput,
 ) -> Result<Option<TestResults>, Failure> {
-    let units = test_units(project);
+    let units = ServerTestRunner::units(project);
     let client = tachyon_core::client_tests::units(project, "client");
     if units.is_empty() && client.is_empty() {
         return Ok(None);
     }
-    let supervisor = HandlerSupervisor::new(HandlerSupervisorOptions {
-        application: ApplicationConfig::load(project)?,
-        ..HandlerSupervisorOptions::from_environment()?
-    })?
-    .timing_each_store_call();
-    let extensions = units
-        .iter()
-        .filter_map(|relative| relative.extension().and_then(|value| value.to_str()))
-        .map(str::to_owned)
-        .collect::<std::collections::BTreeSet<_>>();
-    supervisor
-        .preflight_languages(extensions.iter().map(String::as_str))
-        .await?;
-    let mut sources = Vec::new();
-    for relative in &units {
-        sources.push(HandlerSource::discover(project, relative)?);
-    }
-    supervisor.preflight_gateways(&sources).await?;
     let mut results = TestResults::new(output);
-    for (relative, source) in units.iter().zip(&sources) {
-        results.run_server_unit(relative, source, &supervisor).await;
-    }
+    ServerTestRunner::run(project, &units, &mut results).await?;
     for relative in client {
-        results.run_client_unit(project, &relative);
+        ClientTestRunner::run_unit(project, &relative, &mut results);
     }
     Ok(Some(results))
-}
-
-struct TestResults {
-    passed: usize,
-    failed: usize,
-    calls: RecordedCalls,
-    output: TestOutput,
-}
-
-impl TestResults {
-    fn new(output: TestOutput) -> Self {
-        Self {
-            passed: 0,
-            failed: 0,
-            calls: RecordedCalls::default(),
-            output,
-        }
-    }
-
-    async fn run_server_unit(
-        &mut self,
-        relative: &Path,
-        source: &HandlerSource,
-        supervisor: &HandlerSupervisor,
-    ) {
-        let portable = relative.to_string_lossy().replace('\\', "/");
-        let response = supervisor
-            .invoke(
-                source,
-                &HandlerRequest::route("ty-test", "/", HttpMethod::Post),
-                &HandlerCancellation::default(),
-            )
-            .await
-            .unwrap_or_else(|failure| Self::unit_did_not_answer(&failure));
-        let language = relative
-            .extension()
-            .and_then(|value| value.to_str())
-            .unwrap_or_default();
-        self.calls
-            .add_unit("server", language, response.error.is_none());
-        if let Some(error) = response.error {
-            self.failed += 1;
-            self.output
-                .failure(&format!("FAIL {portable}: {}", error.message));
-            return;
-        }
-        let report = response
-            .body
-            .and_then(|body| serde_json::from_str::<serde_json::Value>(&body.data).ok())
-            .unwrap_or_default();
-        let unit = report["unit"].as_str().unwrap_or(&portable);
-        for case in report["cases"].as_array().into_iter().flatten() {
-            let name = case["name"].as_str().unwrap_or("<case>");
-            self.record(
-                unit,
-                name,
-                case["passed"] == serde_json::Value::Bool(true),
-                case["error"].as_str(),
-            );
-            let called: Vec<String> = case["called"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(|key| key.as_str().map(str::to_owned))
-                .collect();
-            self.calls.add("server", &format!("{unit}.{name}"), &called);
-        }
-    }
-
-    fn unit_did_not_answer(failure: &Failure) -> HandlerResponse {
-        let diagnostic = &failure.diagnostics()[0];
-        HandlerResponse::error(
-            "ty-test",
-            500,
-            HandlerProtocolError::new(
-                diagnostic.code.to_string(),
-                format!("{}: {}", diagnostic.code, diagnostic.message),
-            ),
-        )
-    }
-
-    fn run_client_unit(&mut self, project: &Path, relative: &Path) {
-        let portable = relative.to_string_lossy().replace('\\', "/");
-        let language = relative
-            .extension()
-            .and_then(|value| value.to_str())
-            .unwrap_or_default();
-        let outcome = tachyon_core::client_tests::run(project, relative);
-        self.calls.add_unit("client", language, outcome.is_ok());
-        let report = match outcome {
-            Ok(report) => report,
-            Err(failure) => {
-                self.failed += 1;
-                self.output.failure(&format!(
-                    "FAIL {portable}: {}",
-                    failure.diagnostics()[0].message
-                ));
-                return;
-            }
-        };
-        for case in report.cases {
-            self.record(&report.unit, &case.name, case.passed, case.error.as_deref());
-            let first_case = format!("{}.{}", report.unit, case.name);
-            self.calls.add("client", &first_case, &case.called);
-        }
-    }
-
-    fn record(&mut self, unit: &str, name: &str, passed: bool, error: Option<&str>) {
-        if passed {
-            self.passed += 1;
-            self.output.line(&format!("  ok  {unit}.{name}"));
-            return;
-        }
-        self.failed += 1;
-        let reason = error.unwrap_or("failed");
-        self.output
-            .failure(&format!("FAIL {unit}.{name}: {reason}"));
-    }
-
-    fn preview_calls(self) -> Result<RecordedCalls, Failure> {
-        if self.failed == 0 {
-            return Ok(self.calls);
-        }
-        Err(Self::failed_cases())
-    }
-
-    fn finish(&self, project: &Path, coverage: bool) -> Result<(), Failure> {
-        println!("{} passed, {} failed.", self.passed, self.failed);
-        let mut calls = self.calls.clone();
-        calls.set_successful(self.failed == 0);
-        calls.write(project)?;
-        let uncovered = CoverageGate::print_test_report(project, self.calls.clone(), coverage)?;
-        if self.failed == 0 && !uncovered {
-            return Ok(());
-        }
-        if self.failed == 0 {
-            return Err(CliFailure::create(
-                2022,
-                "One or more public methods of an annotated class were not called by a test case.",
-                "Call each listed method from a test* case, or drop the class-level annotation.",
-            ));
-        }
-        Err(Self::failed_cases())
-    }
-
-    fn failed_cases() -> Failure {
-        CliFailure::create(
-            2020,
-            "One or more test cases failed.",
-            "Fix the reported cases, or run one unit with ty handler invoke for its full output.",
-        )
-    }
-}
-
-fn test_units(project: &Path) -> Vec<PathBuf> {
-    let mut units = Vec::new();
-    let mut pending = vec![PathBuf::from("server/tests")];
-    while let Some(relative) = pending.pop() {
-        let Ok(entries) = std::fs::read_dir(project.join(&relative)) else {
-            continue;
-        };
-        for entry in entries.flatten() {
-            let name = entry.file_name();
-            let Some(name) = name.to_str() else { continue };
-            let child = relative.join(name);
-            if entry.path().is_dir() {
-                pending.push(child);
-                continue;
-            }
-            let stem = Path::new(name).file_stem().and_then(|value| value.to_str());
-            if stem.is_some_and(|stem| stem.ends_with("Test")) {
-                units.push(child);
-            }
-        }
-    }
-    units.sort();
-    units
 }
 
 fn print_simpler_forms(project: &Path) {
