@@ -1382,6 +1382,8 @@ version = "0.0.0-phase4"
 dependencies = [
  "clap",
  "dyckr-cli",
+ "dyckr-serve",
+ "dyckr-source",
  "kyckr",
  "serde_json",
  "tachyon-contracts",

@@ -27,4 +27,20 @@ pub enum KyckrCommand {
         )]
         coverage: bool,
     },
+    #[command(
+        about = "Serve the project's Yon backend on loopback. It writes the rendezvous file a frontend reads, unless --key-file is given"
+    )]
+    Serve {
+        #[arg(help = "Project root", default_value = ".")]
+        project: PathBuf,
+        #[arg(help = "Run as a production server", long)]
+        production: bool,
+        #[arg(help = "Loopback port to listen on; a free port when left out", long)]
+        port: Option<u16>,
+        #[arg(
+            help = "Read the backend secret from this file (mode 0600) and write no rendezvous file",
+            long
+        )]
+        key_file: Option<PathBuf>,
+    },
 }
