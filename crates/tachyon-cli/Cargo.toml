@@ -9,6 +9,10 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+[lib]
+name = "tachyon_cli"
+path = "src/lib.rs"
+
 [[bin]]
 name = "ty"
 path = "src/main.rs"
