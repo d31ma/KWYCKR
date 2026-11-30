@@ -10,13 +10,13 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-dyckr = { version = "=0.1.0-wip.4f8d1f4", registry = "dyckr" }
+dyckr = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "4f8d1f48fb3735985bb9e1efdf37a7168c703355" }
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
 base64 = "0.22.1"
 getrandom = "0.4.2"
 serde_json.workspace = true
-tachyon-contracts = { version = "=0.1.0-wip.4f8d1f4", registry = "dyckr" }
-tachyon-diagnostics = { version = "=0.1.0-wip.4f8d1f4", registry = "dyckr" }
+tachyon-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "4f8d1f48fb3735985bb9e1efdf37a7168c703355" }
+tachyon-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "4f8d1f48fb3735985bb9e1efdf37a7168c703355" }
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "time"] }
 tokio-util = { workspace = true, features = ["io"] }
 tower-http = { version = "0.7.0", features = ["set-header"] }
