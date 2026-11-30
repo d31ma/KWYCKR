@@ -2,7 +2,7 @@
   "schema": 1,
   "handler": "docs/storage/fylo-documents-and-queue/server/controllers/EventsController.groovy",
   "inputs": {
-    "docs/storage/fylo-documents-and-queue/server/application.json": "bb3908b49fc41b54152dd8adbe7b3d776f77616dd9ea6577df9787f85d8dda46",
+    "docs/storage/fylo-documents-and-queue/server/application.json": "5d1cd0af89010661c7b1d54b9040d7b51276a9311ee48480f117d1c1990f352a",
     "docs/storage/fylo-documents-and-queue/server/controllers/EventsController.groovy": "26c76f2621ed568b169d5dc191fa652aaaff203b4d85e93d0e925106fcd58132",
     "docs/storage/fylo-documents-and-queue/server/services/EventService.groovy": "6716c3cdfddf08a2369518998c630694d18e9eb446366e60b21065f4e5530817"
   },

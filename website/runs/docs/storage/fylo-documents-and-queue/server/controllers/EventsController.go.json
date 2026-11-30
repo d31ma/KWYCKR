@@ -2,7 +2,7 @@
   "schema": 1,
   "handler": "docs/storage/fylo-documents-and-queue/server/controllers/EventsController.go",
   "inputs": {
-    "docs/storage/fylo-documents-and-queue/server/application.json": "bb3908b49fc41b54152dd8adbe7b3d776f77616dd9ea6577df9787f85d8dda46",
+    "docs/storage/fylo-documents-and-queue/server/application.json": "5d1cd0af89010661c7b1d54b9040d7b51276a9311ee48480f117d1c1990f352a",
     "docs/storage/fylo-documents-and-queue/server/controllers/EventsController.go": "0398087751fd2f26abf1e642efc58927006fbb4f6284cfe7284918a6bdd60d61",
     "docs/storage/fylo-documents-and-queue/server/models/Event.go": "7d89d3358d326878016afe200278828b59e979bd4f633c68643fe5ca3af2e0dd",
     "docs/storage/fylo-documents-and-queue/server/models/EventReport.go": "0703ed7c853a6b7bf083fcc479b15d2a75544e73f59ecef7a4336450f1cd0f9b",

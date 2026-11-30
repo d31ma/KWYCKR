@@ -2,7 +2,7 @@
   "schema": 1,
   "handler": "docs/storage/fylo-documents-and-queue/server/controllers/EventsController.java",
   "inputs": {
-    "docs/storage/fylo-documents-and-queue/server/application.json": "bb3908b49fc41b54152dd8adbe7b3d776f77616dd9ea6577df9787f85d8dda46",
+    "docs/storage/fylo-documents-and-queue/server/application.json": "5d1cd0af89010661c7b1d54b9040d7b51276a9311ee48480f117d1c1990f352a",
     "docs/storage/fylo-documents-and-queue/server/controllers/EventsController.java": "bb3297b7befbf5267b7e0fc832ec736f5cdb97fd54e76c838e869132c5533965",
     "docs/storage/fylo-documents-and-queue/server/services/EventService.java": "1a57608bb34a27fb7ce61d2a638a9ffa0d6cc5c927a306e03c5a6c92b3888b93"
   },
