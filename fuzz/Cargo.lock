@@ -369,7 +369,7 @@ checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
 [[package]]
 name = "dyckr"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=4f8d1f48fb3735985bb9e1efdf37a7168c703355#4f8d1f48fb3735985bb9e1efdf37a7168c703355"
+source = "git+https://github.com/d31ma/DYCKR?rev=8396beebe0bf827cc53792b7c222584bf2c6b5a8#8396beebe0bf827cc53792b7c222584bf2c6b5a8"
 dependencies = [
  "cap-std",
  "command-group",
@@ -403,7 +403,7 @@ dependencies = [
 [[package]]
 name = "dyckr-source"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=4f8d1f48fb3735985bb9e1efdf37a7168c703355#4f8d1f48fb3735985bb9e1efdf37a7168c703355"
+source = "git+https://github.com/d31ma/DYCKR?rev=8396beebe0bf827cc53792b7c222584bf2c6b5a8#8396beebe0bf827cc53792b7c222584bf2c6b5a8"
 dependencies = [
  "brotli",
  "cap-fs-ext",
@@ -1612,7 +1612,7 @@ dependencies = [
 [[package]]
 name = "tachyon-contracts"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=4f8d1f48fb3735985bb9e1efdf37a7168c703355#4f8d1f48fb3735985bb9e1efdf37a7168c703355"
+source = "git+https://github.com/d31ma/DYCKR?rev=8396beebe0bf827cc53792b7c222584bf2c6b5a8#8396beebe0bf827cc53792b7c222584bf2c6b5a8"
 dependencies = [
  "serde",
  "serde_json",
@@ -1635,7 +1635,7 @@ dependencies = [
 [[package]]
 name = "tachyon-diagnostics"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=4f8d1f48fb3735985bb9e1efdf37a7168c703355#4f8d1f48fb3735985bb9e1efdf37a7168c703355"
+source = "git+https://github.com/d31ma/DYCKR?rev=8396beebe0bf827cc53792b7c222584bf2c6b5a8#8396beebe0bf827cc53792b7c222584bf2c6b5a8"
 dependencies = [
  "serde",
 ]
@@ -1643,7 +1643,7 @@ dependencies = [
 [[package]]
 name = "tachyon-duplication"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=4f8d1f48fb3735985bb9e1efdf37a7168c703355#4f8d1f48fb3735985bb9e1efdf37a7168c703355"
+source = "git+https://github.com/d31ma/DYCKR?rev=8396beebe0bf827cc53792b7c222584bf2c6b5a8#8396beebe0bf827cc53792b7c222584bf2c6b5a8"
 
 [[package]]
 name = "tachyon-fuzz"

@@ -32,7 +32,7 @@ serde_json = "1.0.151"
 sha2 = "0.11.0"
 tachyon-compression = { path = "crates/tachyon-compression", version = "=0.0.0-phase4" }
 tachyon-core = { path = "crates/tachyon-core", version = "=0.0.0-phase4" }
-tachyon-duplication = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "4f8d1f48fb3735985bb9e1efdf37a7168c703355" }
+tachyon-duplication = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "8396beebe0bf827cc53792b7c222584bf2c6b5a8" }
 tempfile = "3.27.0"
 tokio = "1.53.1"
 tokio-util = "0.7.19"
