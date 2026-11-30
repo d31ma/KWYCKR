@@ -1,0 +1,41 @@
+[package]
+name = "kyckr-cli"
+description = "KYCKR, the Yon backend command set and the kyckr binary"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "kyckr_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "kyckr"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6.4", default-features = false, features = ["derive", "error-context", "help", "std", "suggestions", "usage"] }
+dyckr-cli.workspace = true
+kyckr.workspace = true
+serde_json.workspace = true
+tachyon-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b" }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal"] }
+
+[features]
+shipped = ["storage-all"]
+storage-all = ["kyckr/storage-all"]
+storage-mysql = ["kyckr/storage-mysql"]
+storage-postgres = ["kyckr/storage-postgres"]
+storage-redis = ["kyckr/storage-redis"]
+storage-sqlserver = ["kyckr/storage-sqlserver"]
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

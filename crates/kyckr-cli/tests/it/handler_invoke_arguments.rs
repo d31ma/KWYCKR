@@ -49,7 +49,7 @@ export class ItemsController {
 }
 
 fn invoke(project: &Path, arguments: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_ty"))
+    Command::new(env!("CARGO_BIN_EXE_kyckr"))
         .args(["handler", "invoke", CONTROLLER])
         .arg("--project")
         .arg(project)

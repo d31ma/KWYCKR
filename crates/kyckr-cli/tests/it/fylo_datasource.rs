@@ -268,7 +268,7 @@ class EventsController:
     }
 
     fn invoke(&self, controller: &str) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_ty"))
+        Command::new(env!("CARGO_BIN_EXE_kyckr"))
             .args(["handler", "invoke", controller])
             .arg("--project")
             .arg(self.project())
@@ -287,7 +287,7 @@ class EventsController:
     }
 
     fn report(&self, controller: &str) -> serde_json::Value {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_ty"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_kyckr"));
         command
             .args(["handler", "invoke", controller])
             .arg("--project")

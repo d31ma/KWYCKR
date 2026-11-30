@@ -4,6 +4,7 @@ exclude = ["fuzz"]
 members = [
   "crates/tachyon-cli",
   "crates/dyckr-cli",
+  "crates/kyckr-cli",
   "crates/tachyon-compression",
   "crates/kwyckr",
   "crates/kyckr",
@@ -26,6 +27,7 @@ dyckr-cli = { path = "crates/dyckr-cli", version = "=0.0.0-phase4" }
 cohesion-scan = { path = "tools/cohesion-scan", version = "=0.0.0-phase4" }
 kwyckr = { path = "crates/kwyckr", version = "=0.0.0-phase4" }
 kyckr = { path = "crates/kyckr", version = "=0.0.0-phase4" }
+kyckr-cli = { path = "crates/kyckr-cli", version = "=0.0.0-phase4" }
 cap-std = "4.0.2"
 notify = "8.2.0"
 serde = { version = "1.0.229", features = ["derive"] }

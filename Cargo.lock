@@ -582,6 +582,7 @@ dependencies = [
 name = "dyckr-cli"
 version = "0.0.0-phase4"
 dependencies = [
+ "clap",
  "dyckr",
  "dyckr-source",
  "serde_json",
@@ -1373,6 +1374,19 @@ dependencies = [
  "tower-http",
  "url",
  "webpki-roots",
+]
+
+[[package]]
+name = "kyckr-cli"
+version = "0.0.0-phase4"
+dependencies = [
+ "clap",
+ "dyckr-cli",
+ "kyckr",
+ "serde_json",
+ "tachyon-contracts",
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]
@@ -2459,6 +2473,7 @@ dependencies = [
  "dyckr",
  "dyckr-cli",
  "jsonschema",
+ "kyckr-cli",
  "serde_json",
  "tachyon-contracts",
  "tachyon-core",

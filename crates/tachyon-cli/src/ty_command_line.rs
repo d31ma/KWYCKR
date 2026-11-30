@@ -3,18 +3,15 @@ use std::hash::{Hash as _, Hasher as _};
 use std::io::Write;
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
-use std::str::FromStr;
 use std::time::Duration;
 use tachyon_contracts::{
-    HandlerBody, HandlerBodyEncoding, HandlerProtocolError, HandlerRequest, HandlerResponse,
-    HttpMethod, NativeTarget,
+    HandlerProtocolError, HandlerRequest, HandlerResponse, HttpMethod, NativeTarget,
 };
 use tachyon_core::{
     ApiBaselineCheck, AppTarget, ApplicationConfig, BuildOptions, ComposedTypes, DevServerOptions,
-    EnvironmentPolicy, Failure, HandlerCancellation, HandlerRuntimePrograms, HandlerSource,
-    HandlerSupervisor, HandlerSupervisorOptions, MigrationAnalysis, MigrationFix,
-    NativeBuildOptions, NativeCompiler, PreviewServer, PreviewServerOptions, RouteInvocation,
-    ServerHost, TargetSupport, WebCompiler, method_coverage::RecordedCalls,
+    Failure, HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
+    MigrationAnalysis, MigrationFix, NativeBuildOptions, NativeCompiler, PreviewServer,
+    PreviewServerOptions, ServerHost, TargetSupport, WebCompiler, method_coverage::RecordedCalls,
 };
 
 use crate::CliFailure;
@@ -36,12 +33,8 @@ use crate::shutdown::{LongRunningCommand, ShutdownSignals};
 use crate::split_server::SplitServer;
 use crate::test_output::TestOutput;
 use crate::web_build_report::WebBuildReport;
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
-enum DiagnosticFormat {
-    Human,
-    Json,
-}
+use dyckr_cli::{CacheCommand, DiagnosticFormat};
+use kyckr_cli::HandlerCommand;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
 pub(crate) enum BuildTarget {
@@ -434,14 +427,6 @@ enum Command {
 }
 
 #[derive(Debug, Subcommand)]
-enum CacheCommand {
-    #[command(about = "Report where the cache lives and what it holds")]
-    Status,
-    #[command(about = "Remove the runtime and build caches")]
-    Clean,
-}
-
-#[derive(Debug, Subcommand)]
 enum ApiCommand {
     #[command(
         about = "Save the current API as the baseline in server/api-baseline.json",
@@ -482,111 +467,6 @@ enum MigrateCommand {
     },
 }
 
-#[derive(Debug, Subcommand)]
-enum HandlerCommand {
-    #[command(
-        about = "Invoke one Yon handler through Handler Protocol v1",
-        long_about = "Invoke one Yon handler through Handler Protocol v1.\n\nFor an annotated controller, the command binds @FromPath, @FromQuery, @FromHeader, @FromCookie and @FromBody arguments with the same code as the server, from --target (or --route when there is no --target), --header and --body. A value that does not match its model gets the same 400 answer as the server, and the controller does not run. A plain Handler gets the request without arguments.\n\nThis is a local operator tool. It does not run the identity provider, the route access rules (@Public, @SignedIn, @Allow) or the root middleware, so it can call routes that the server would refuse. It has no identity to give, so a route method with a @FromIdentity parameter does not run here: the command answers 400 with the part `identity`."
-    )]
-    Invoke {
-        #[arg(help = "Project-relative controller or worker source file")]
-        source: PathBuf,
-        #[arg(help = "Tachyon project root", long, default_value = ".")]
-        project: PathBuf,
-        #[arg(
-            help = "Canonical route supplied to the handler",
-            long,
-            default_value = "/"
-        )]
-        route: String,
-        #[arg(
-            help = "Concrete request target with an optional query, for example /items/42?limit=3; the matching route is found from it",
-            long,
-            conflicts_with = "route"
-        )]
-        target: Option<String>,
-        #[arg(help = "Uppercase HTTP method", long, value_enum, ignore_case = true, default_value_t = CliHttpMethod::Get)]
-        method: CliHttpMethod,
-        #[arg(
-            help = "Stable request correlation identifier",
-            long,
-            default_value = "cli_request"
-        )]
-        request_id: String,
-        #[arg(help = "Optional UTF-8 request body", long)]
-        body: Option<String>,
-        #[arg(
-            help = "Repeated Handler Protocol header in `name=value` form",
-            long = "header"
-        )]
-        headers: Vec<HeaderArgument>,
-        #[arg(help = "Complete invocation deadline in milliseconds", long, default_value_t = 30_000, value_parser = clap::value_parser!(u64).range(1..=300_000))]
-        timeout_ms: u64,
-        #[arg(
-            help = "Environment variable the handler may inherit; ty's own TAC_*, TACHYON_*, YON_* and proxy variables are refused",
-            long = "allow-env"
-        )]
-        allow_environment: Vec<String>,
-        #[arg(
-            help = "Decorator-capable JavaScript executable name or path (node, or bun when only Bun is installed)",
-            long
-        )]
-        javascript_runtime: Option<PathBuf>,
-        #[arg(help = "`CPython` executable name or path", long)]
-        python_runtime: Option<PathBuf>,
-        #[arg(help = "Ruby executable name or path", long)]
-        ruby_runtime: Option<PathBuf>,
-    },
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
-enum CliHttpMethod {
-    Delete,
-    Get,
-    Head,
-    Options,
-    Patch,
-    Post,
-    Put,
-}
-
-impl From<CliHttpMethod> for HttpMethod {
-    fn from(method: CliHttpMethod) -> Self {
-        match method {
-            CliHttpMethod::Delete => Self::Delete,
-            CliHttpMethod::Get => Self::Get,
-            CliHttpMethod::Head => Self::Head,
-            CliHttpMethod::Options => Self::Options,
-            CliHttpMethod::Patch => Self::Patch,
-            CliHttpMethod::Post => Self::Post,
-            CliHttpMethod::Put => Self::Put,
-        }
-    }
-}
-
-#[derive(Clone, Debug, Eq, PartialEq)]
-struct HeaderArgument {
-    name: String,
-    value: String,
-}
-
-impl FromStr for HeaderArgument {
-    type Err = String;
-
-    fn from_str(value: &str) -> Result<Self, Self::Err> {
-        let Some((name, value)) = value.split_once('=') else {
-            return Err(String::from("header must use name=value"));
-        };
-        if name.is_empty() {
-            return Err(String::from("header name cannot be empty"));
-        }
-        Ok(Self {
-            name: String::from(name),
-            value: String::from(value),
-        })
-    }
-}
-
 pub async fn run() {
     tachyon_core::EgressLaunch::run_if_requested();
     let cli = Cli::parse();
@@ -602,7 +482,7 @@ pub async fn run() {
     };
     let result = execute(command).await;
     if let Err(failure) = result {
-        print_failure(&failure, cli.diagnostic_format);
+        cli.diagnostic_format.print_failure(&failure);
         std::process::exit(1);
     }
 }
@@ -641,13 +521,13 @@ async fn execute(command: &Command) -> Result<(), Failure> {
             }
             execute_doctor(project, *json, *release)
         }
-        Command::Cache { command } => execute_cache(command.as_ref()),
+        Command::Cache { command } => CacheCommand::run(command.as_ref()),
         Command::Test { project, coverage } => execute_test(project, *coverage).await,
         Command::Types { project } => execute_types(project),
         Command::Api {
             command: ApiCommand::Freeze { project },
         } => execute_api_freeze(project),
-        Command::Handler { command } => execute_handler(command).await,
+        Command::Handler { command } => command.execute().await,
         Command::Migrate { command } => execute_migrate(command),
         Command::Help { command } => {
             execute_help(command.as_deref());
@@ -1727,28 +1607,6 @@ fn execute_doctor(project: &PathBuf, json: bool, release: bool) -> Result<(), Fa
     Ok(())
 }
 
-fn execute_cache(command: Option<&CacheCommand>) -> Result<(), Failure> {
-    if matches!(command, Some(CacheCommand::Clean)) {
-        let removed = tachyon_core::cache::clean()?;
-        println!(
-            "Cleared Tachyon runtime and build caches under {}",
-            removed.root.display()
-        );
-        return Ok(());
-    }
-
-    let status = tachyon_core::cache::status();
-    println!(
-        "Tachyon cache\n  Root: {}\n  Runtime entries: {}",
-        status.root.display(),
-        status.runtime_entries
-    );
-    for (folder, entries) in &status.build_entries {
-        println!("  Build cache {folder}: {entries} entries");
-    }
-    Ok(())
-}
-
 fn execute_migrate(command: &MigrateCommand) -> Result<(), Failure> {
     match command {
         MigrateCommand::Check {
@@ -2023,124 +1881,6 @@ fn test_units(project: &Path) -> Vec<PathBuf> {
     units
 }
 
-async fn execute_handler(command: &HandlerCommand) -> Result<(), Failure> {
-    let HandlerCommand::Invoke {
-        source,
-        project,
-        method,
-        ..
-    } = command;
-    let (source, application) = HandlerSource::discover_with_application(project, source)?;
-    if source.streams_method(HttpMethod::from(*method)) {
-        return Err(CliFailure::create(
-            2006,
-            "handler invoke cannot represent a multi-frame generator response.",
-            "Use ty preview or ty start and request this method over HTTP/SSE.",
-        ));
-    }
-    let supervisor = command.supervisor(application)?;
-    let request = command.request();
-    let cancellation = handler_cancellation();
-    let response = RouteInvocation::new(&source, &supervisor)
-        .invoke(request, command.target(), &cancellation)
-        .await?;
-    let stdout = std::io::stdout();
-    let mut lock = stdout.lock();
-    if serde_json::to_writer_pretty(&mut lock, &response).is_err() {
-        return Ok(());
-    }
-    let _newline_result = writeln!(lock);
-    Ok(())
-}
-
-impl HandlerCommand {
-    fn supervisor(&self, application: ApplicationConfig) -> Result<HandlerSupervisor, Failure> {
-        let Self::Invoke {
-            allow_environment,
-            javascript_runtime,
-            python_runtime,
-            ruby_runtime,
-            timeout_ms,
-            ..
-        } = self;
-        let environment = EnvironmentPolicy::from_operator_names(allow_environment.clone())?;
-        let mut runtimes = HandlerRuntimePrograms::default();
-        if let Some(javascript_runtime) = javascript_runtime {
-            runtimes.javascript.clone_from(javascript_runtime);
-        }
-        if let Some(python_runtime) = python_runtime {
-            runtimes.python.clone_from(python_runtime);
-        }
-        if let Some(ruby_runtime) = ruby_runtime {
-            runtimes.ruby.clone_from(ruby_runtime);
-        }
-        let mut options = HandlerSupervisorOptions::from_environment()?;
-        options.default_timeout = Duration::from_millis(*timeout_ms);
-        options.runtimes = runtimes;
-        options.environment = environment;
-        options.application = application;
-        HandlerSupervisor::new(options)
-    }
-
-    fn target(&self) -> Option<&str> {
-        let Self::Invoke { target, .. } = self;
-        target.as_deref()
-    }
-
-    fn request(&self) -> HandlerRequest {
-        let Self::Invoke {
-            request_id,
-            route,
-            method,
-            timeout_ms,
-            headers,
-            body,
-            ..
-        } = self;
-        let mut request =
-            HandlerRequest::route(request_id.clone(), route.clone(), HttpMethod::from(*method));
-        request.deadline_ms = Some(*timeout_ms);
-        for header in headers {
-            request
-                .headers
-                .entry(header.name.clone())
-                .or_default()
-                .push(header.value.clone());
-        }
-        request.body = body.as_ref().map(|data| HandlerBody {
-            encoding: HandlerBodyEncoding::Utf8,
-            data: data.clone(),
-        });
-        request
-    }
-}
-
-fn handler_cancellation() -> HandlerCancellation {
-    let cancellation = HandlerCancellation::default();
-    let signal = cancellation.clone();
-    tokio::spawn(async move {
-        if tokio::signal::ctrl_c().await.is_ok() {
-            signal.cancel();
-        }
-    });
-    cancellation
-}
-
 fn print_simpler_forms(project: &Path) {
     eprint!("{}", tachyon_core::SimplerForms::report(project));
-}
-
-fn print_failure(failure: &Failure, format: DiagnosticFormat) {
-    match format {
-        DiagnosticFormat::Human => eprint!("{failure}"),
-        DiagnosticFormat::Json => {
-            let stderr = std::io::stderr();
-            let mut lock = stderr.lock();
-            if serde_json::to_writer_pretty(&mut lock, &failure.report()).is_err() {
-                eprint!("{failure}");
-                return;
-            }
-            let _newline_result = writeln!(lock);
-        }
-    }
 }

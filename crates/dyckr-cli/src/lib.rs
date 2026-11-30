@@ -1,9 +1,13 @@
+mod cache_command;
 mod cli_failure;
 pub mod coverage_gate;
+mod diagnostic_format;
 pub mod local_end;
 pub mod restart;
 pub mod restart_log;
 pub mod shutdown;
 pub mod test_output;
 
+pub use cache_command::CacheCommand;
 pub use cli_failure::CliFailure;
+pub use diagnostic_format::DiagnosticFormat;
