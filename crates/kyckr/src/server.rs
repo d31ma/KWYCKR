@@ -545,7 +545,7 @@ mod tests {
         tokio::time::timeout(Duration::from_secs(1), async {
             loop {
                 producers.reap_finished();
-                if producers.len() == 0 {
+                if producers.is_empty() {
                     break;
                 }
                 tokio::task::yield_now().await;
@@ -1042,7 +1042,7 @@ mod tests {
         }
         assert!(producers.spawn(async { panic!("producer panic canary") }));
         tokio::time::timeout(Duration::from_secs(1), async {
-            while producers.len() != 0 {
+            while !producers.is_empty() {
                 tokio::time::sleep(Duration::from_millis(5)).await;
             }
         })
@@ -1050,7 +1050,7 @@ mod tests {
         .expect("completed response tasks are continuously reaped");
         assert!(producers.spawn(async {}), "admission remains open");
         tokio::time::timeout(Duration::from_secs(1), async {
-            while producers.len() != 0 {
+            while !producers.is_empty() {
                 tokio::time::sleep(Duration::from_millis(5)).await;
             }
         })
