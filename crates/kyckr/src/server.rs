@@ -1,10 +1,12 @@
 mod access_verdict;
 use dyckr_serve::after_decision;
+mod backend_binding;
 mod backend_call;
 mod backend_guard;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod backend_guard_tests;
+mod backend_life;
 mod built_in_answer;
 mod built_in_case;
 mod built_in_request;
@@ -17,6 +19,7 @@ mod handler_event_bridge;
 mod identity_answer;
 mod identity_mismatch;
 mod invocation_log;
+mod life_view;
 mod middleware;
 use dyckr_serve::middleware_outcome;
 mod protocol_request;
@@ -29,6 +32,7 @@ use dyckr_serve::server_response;
 mod server_runtime;
 mod shared_path_mark;
 mod socket_dispatch;
+mod status_answer;
 mod topic_admission;
 mod topic_failure;
 mod topic_files;
@@ -39,6 +43,9 @@ mod topic_stream;
 mod topic_tailer;
 mod worker_runner;
 
+pub use backend_binding::BackendBinding;
+pub use backend_life::BackendLife;
+pub use life_view::LifeView;
 pub use route_invocation::RouteInvocation;
 pub use server_kind::ServerKind;
 
@@ -123,6 +130,22 @@ impl DevServer {
         Self::bind_with_supervisor(project, supervisor, secret).await
     }
 
+    pub async fn bind_backend_for(
+        project: &Project,
+        binding: BackendBinding,
+    ) -> Result<Self, Failure> {
+        let secret = Arc::new(BackendSecret::from_text(binding.secret));
+        let supervisor = Self::supervisor(project, binding.kind, binding.application).await?;
+        let mut server =
+            Self::bind_with_supervisor_on(project, supervisor, Arc::clone(&secret), binding.port)
+                .await?;
+        server.application = server
+            .application
+            .take()
+            .map(|router| status_answer::StatusAnswer::router(secret, binding.life).merge(router));
+        Ok(server)
+    }
+
     async fn supervisor(
         project: &Project,
         kind: ServerKind,
@@ -199,17 +222,22 @@ impl DevServer {
         supervisor: Arc<HandlerSupervisor>,
         secret: Arc<BackendSecret>,
     ) -> Result<Self, Failure> {
+        Self::bind_with_supervisor_on(project, supervisor, secret, Self::EPHEMERAL_PORT).await
+    }
+
+    async fn bind_with_supervisor_on(
+        project: &Project,
+        supervisor: Arc<HandlerSupervisor>,
+        secret: Arc<BackendSecret>,
+        port: u16,
+    ) -> Result<Self, Failure> {
         let prepared = crate::handler::PreparedProject::prepare(project.clone())?;
         let requirements = RuntimeRequirements::from_sources(prepared.invocation_sources());
         supervisor.preflight(&requirements).await?;
         let routes = DispatchRoute::discover(&prepared);
         let empty = tempfile::tempdir().map_err(|error| Self::backend_folder_failure(&error))?;
-        let (listener, address) = ServerListener::bind(
-            Self::LOOPBACK.into(),
-            Self::EPHEMERAL_PORT,
-            Self::SERVER_NAME,
-        )
-        .await?;
+        let (listener, address) =
+            ServerListener::bind(Self::LOOPBACK.into(), port, Self::SERVER_NAME).await?;
         let middleware = prepared.middleware().cloned().map(Arc::new);
         let identity = prepared.identity_provider().cloned().map(Arc::new);
         let topic_folder =

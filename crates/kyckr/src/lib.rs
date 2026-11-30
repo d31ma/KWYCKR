@@ -50,5 +50,5 @@ pub use handler::{
 pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, RouteGraph, RouteNode, ViewKind,
 };
-pub use server::{DevServer, RouteInvocation, ServerKind};
+pub use server::{BackendBinding, BackendLife, DevServer, LifeView, RouteInvocation, ServerKind};
 pub use yon_doctor::BackendToolchains;

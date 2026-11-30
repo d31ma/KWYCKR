@@ -1,3 +1,4 @@
+use crate::product_info::ProductInfo;
 use dyckr_cli::CliFailure;
 use dyckr_serve::backend_record::BackendRecord;
 use dyckr_serve::key_file::KeyFile;
@@ -7,7 +8,6 @@ use kyckr::{BackendSecret, Failure};
 use std::io;
 use std::net::SocketAddr;
 use std::path::Path;
-use tachyon_contracts::{PRODUCT_VERSION, ProductIdentity, ProductName};
 
 pub enum BackendAccess {
     Rendezvous {
@@ -89,7 +89,7 @@ impl BackendAccess {
     fn write_record(&self, address: SocketAddr, secret: &BackendSecret) -> Result<(), Failure> {
         match self {
             Self::Rendezvous { folder, .. } => {
-                BackendRecord::new(&Self::identity(), address.to_string(), secret)
+                BackendRecord::new(&ProductInfo::identity(), address.to_string(), secret)
                     .write(folder)
                     .map_err(|error| Self::folder_failure(&error))
             }
@@ -103,14 +103,6 @@ impl BackendAccess {
                 BackendRecord::remove(folder).map_err(|error| Self::folder_failure(&error))
             }
             Self::KeyFile => Ok(()),
-        }
-    }
-
-    fn identity() -> ProductIdentity {
-        ProductIdentity {
-            name: ProductName::Kyckr,
-            version: PRODUCT_VERSION.to_owned(),
-            commit: None,
         }
     }
 

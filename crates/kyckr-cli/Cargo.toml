@@ -26,7 +26,7 @@ dyckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCK
 kyckr.workspace = true
 serde_json.workspace = true
 tachyon-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b" }
-tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal"] }
+tokio = { workspace = true, features = ["io-std", "io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 
 [features]
 shipped = ["storage-all"]

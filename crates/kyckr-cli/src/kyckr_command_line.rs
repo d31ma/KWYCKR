@@ -1,5 +1,6 @@
 use crate::kyckr_command::KyckrCommand;
 use crate::serve_command::ServeCommand;
+use crate::serve_options::ServeOptions;
 use crate::server_test_command::ServerTestCommand;
 use clap::{CommandFactory, Parser};
 use dyckr_cli::{CacheCommand, DiagnosticFormat};
@@ -56,14 +57,15 @@ impl KyckrCommandLine {
                 production,
                 port,
                 key_file,
+                control,
             } => {
-                Box::pin(ServeCommand::execute(
-                    project,
-                    *production,
-                    *port,
-                    key_file.as_deref(),
-                ))
-                .await
+                let options = ServeOptions {
+                    production: *production,
+                    port: *port,
+                    key_file: key_file.clone(),
+                    control: *control,
+                };
+                Box::pin(ServeCommand::execute(project, &options)).await
             }
         }
     }
