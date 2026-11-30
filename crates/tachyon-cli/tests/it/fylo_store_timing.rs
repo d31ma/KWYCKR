@@ -23,6 +23,8 @@ struct TimedProject {
 
 impl TimedProject {
     const READY_SECONDS: u64 = 120;
+    #[cfg(unix)]
+    const STOP_SECONDS: u64 = 10;
     const CONTROLLER: &'static str = r#"from typing import Annotated
 
 @request_route("/events")
@@ -132,8 +134,22 @@ class WritesController:
     fn start_and_get(&self, profile: Option<&str>) -> (String, String) {
         let (mut server, origin) = self.start(profile);
         let answer = Self::get(&origin, "/events");
-        let _killed = server.0.kill();
+        Self::stop(&mut server.0);
         (answer, Self::finish(server))
+    }
+
+    #[cfg(unix)]
+    fn stop(server: &mut Child) {
+        assert!(Signals::send("-TERM", &server.id().to_string()));
+        assert!(
+            Signals::exits_within(server, Duration::from_secs(Self::STOP_SECONDS)),
+            "ty start exits after SIGTERM"
+        );
+    }
+
+    #[cfg(not(unix))]
+    fn stop(server: &mut Child) {
+        let _killed = server.kill();
     }
 
     fn finish(mut server: RunningChild) -> String {
