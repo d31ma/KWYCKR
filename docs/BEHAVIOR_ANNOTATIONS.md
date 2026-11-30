@@ -218,7 +218,7 @@ Rules for every declaration:
   evaluated JavaScript expressions.
 - Invalid declarations fail before execution with `TY1308`.
 - Every annotation checks what it is written on (ADR 0056). One rule table,
-  `crates/tachyon-core/src/annotation_rules.rs`, says for each annotation
+  DYCKR `crates/dyckr-source/src/annotation_rules.rs`, says for each annotation
   whether it goes on a class, a method, a field or a parameter, whether it
   takes arguments, which Tac and Yon languages it reaches, which annotation it
   needs beside it or on its class, and which ones it cannot share a member
@@ -1760,8 +1760,8 @@ this context explicitly.
 
 Complete examples: [Java](../crates/tachyon-core/tests/fixtures/behavior/authored/java/server),
 [Kotlin](../crates/tachyon-core/tests/fixtures/behavior/authored/kt/server),
-[Java adapters](../crates/tachyon-core/tests/fixtures/behavior/JvmRuntime.java), and
-[Kotlin adapters](../crates/tachyon-core/tests/fixtures/behavior/JvmRuntime.kt).
+Java adapters (DYCKR `crates/dyckr-source/tests/fixtures/behavior/JvmRuntime.java`), and
+Kotlin adapters (DYCKR `crates/dyckr-source/tests/fixtures/behavior/JvmRuntime.kt`).
 
 ### C#
 
@@ -1804,7 +1804,7 @@ class CatalogOwner {
   application objects.
 
 Fixtures: the [annotated fixture](../crates/tachyon-core/tests/fixtures/behavior/csharp-annotations.cs)
-and the [adapter contract fixture](../crates/tachyon-core/tests/fixtures/behavior/csharp-runtime.cs).
+and the adapter contract fixture (DYCKR `crates/dyckr-source/tests/fixtures/behavior/csharp-runtime.cs`).
 The [configuration](../crates/tachyon-core/tests/fixtures/behavior/csharp-configuration.cs)
 and [validation](../crates/tachyon-core/tests/fixtures/behavior/csharp-validation.cs)
 fixtures show native schema markers and factory calls.
@@ -1849,7 +1849,7 @@ func useCatalog() throws {
 - Errors expose `code` and an optional `path`.
 
 Fixtures: the [annotated fixture](../crates/tachyon-core/tests/fixtures/behavior/swift-annotations.swift)
-and the [adapter contract fixture](../crates/tachyon-core/tests/fixtures/behavior/swift-runtime.swift).
+and the adapter contract fixture (DYCKR `crates/dyckr-source/tests/fixtures/behavior/swift-runtime.swift`).
 The [configuration](../crates/tachyon-core/tests/fixtures/behavior/swift-configuration.swift)
 and [validation](../crates/tachyon-core/tests/fixtures/behavior/swift-validation.swift)
 fixtures show typed native calls.

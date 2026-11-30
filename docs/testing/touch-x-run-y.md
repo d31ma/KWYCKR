@@ -22,12 +22,12 @@ Use a release ty built with `--features shipped` for tier 3 (`TAC_BIN=<path>`).
 | `template/tac-stream-report.js` | `test:streams-browser` and `test:application-events` |
 | `template/tac-stream-query.js` | `test:streams-browser` and `test:application-events` |
 | `template/tac-client.js` | `test:native-task-answers`, `test:native-bridge-bounds` (and tier 3 below) |
-| `crates/tachyon-core/src/behavior/runtime.js` | `test:behavior-runtime` |
+| `DYCKR crates/dyckr-source/src/behavior/runtime.js` | `test:behavior-runtime` |
 | `scripts/python-tac-public-assets.mjs` | `test:python-tac-public-assets` |
 | `scripts/site-deploy.mjs` | `test:site-deploy` |
 | `scripts/ci/install-fylo.mjs` | `test:install-fylo` |
 | `scripts/release/server-probe.mjs`, `scripts/supervised-command.mjs`, `scripts/cargo-artifacts.mjs` | `test:server-probe` |
-| `crates/tachyon-core/src/behavior/polyglot/{java,kotlin}_*`, `tests/fixtures/behavior/Jvm*` | `test:behavior-jvm` (needs javac, kotlinc) |
+| `DYCKR crates/dyckr-source/src/behavior/polyglot/{java,kotlin}_*`, `DYCKR crates/dyckr-source/tests/fixtures/behavior/Jvm*` | `test:behavior-jvm` (needs javac, kotlinc) |
 | `DYCKR crates/dyckr-source/src/behavior/polyglot/{cs,swift}*` | `test:behavior-native-runtime` (needs dotnet, swiftc) |
 
 ## Tier 2: Playwright only, no ty build, a few minutes
