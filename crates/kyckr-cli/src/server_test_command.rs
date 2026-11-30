@@ -1,13 +1,13 @@
 use crate::server_test_runner::ServerTestRunner;
 use dyckr_cli::test_output::TestOutput;
 use dyckr_cli::{CliFailure, TestResults};
-use kyckr::method_coverage::RecordedCalls;
 use kyckr::{Failure, SimplerForms};
 use std::path::{Path, PathBuf};
 
 pub struct ServerTestCommand;
 
 impl ServerTestCommand {
+    const PRODUCT: &'static str = "kyckr";
     const NO_UNITS: &'static str =
         "No test units found. Place <Name>Test.<ext> under server/tests.";
 
@@ -15,7 +15,6 @@ impl ServerTestCommand {
         let resolved = Self::resolve(project)?;
         let project = resolved.as_path();
         eprint!("{}", SimplerForms::report(project));
-        RecordedCalls::invalidate(project)?;
         let units = ServerTestRunner::units(project);
         Self::run_units(project, &units, coverage).await
     }
@@ -37,6 +36,6 @@ impl ServerTestCommand {
         }
         let mut results = TestResults::new(TestOutput::Terminal);
         ServerTestRunner::run(project, units, &mut results).await?;
-        results.finish(project, coverage)
+        results.report(project, coverage, Self::PRODUCT)
     }
 }

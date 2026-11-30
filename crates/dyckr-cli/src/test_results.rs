@@ -13,6 +13,8 @@ pub struct TestResults {
 }
 
 impl TestResults {
+    const TY_PRODUCT: &'static str = "ty";
+
     #[must_use]
     pub fn new(output: TestOutput) -> Self {
         Self {
@@ -52,33 +54,46 @@ impl TestResults {
         if self.failed == 0 {
             return Ok(self.calls);
         }
-        Err(Self::failed_cases())
+        Err(Self::failed_cases(Self::TY_PRODUCT))
     }
 
     pub fn finish(&self, project: &Path, coverage: bool) -> Result<(), Failure> {
-        println!("{} passed, {} failed.", self.passed, self.failed);
+        self.print_summary();
         let mut calls = self.calls.clone();
         calls.set_successful(self.failed == 0);
         calls.write(project)?;
+        self.verdict(project, coverage, Self::TY_PRODUCT)
+    }
+
+    pub fn report(&self, project: &Path, coverage: bool, product: &str) -> Result<(), Failure> {
+        self.print_summary();
+        self.verdict(project, coverage, product)
+    }
+
+    fn print_summary(&self) {
+        println!("{} passed, {} failed.", self.passed, self.failed);
+    }
+
+    fn verdict(&self, project: &Path, coverage: bool, product: &str) -> Result<(), Failure> {
         let uncovered = CoverageGate::print_test_report(project, self.calls.clone(), coverage)?;
-        if self.failed == 0 && !uncovered {
-            return Ok(());
-        }
-        if self.failed == 0 {
-            return Err(CliFailure::create(
+        match (self.failed == 0, uncovered) {
+            (true, false) => Ok(()),
+            (true, true) => Err(CliFailure::create(
                 2022,
                 "One or more public methods of an annotated class were not called by a test case.",
                 "Call each listed method from a test* case, or drop the class-level annotation.",
-            ));
+            )),
+            (false, _) => Err(Self::failed_cases(product)),
         }
-        Err(Self::failed_cases())
     }
 
-    fn failed_cases() -> Failure {
+    fn failed_cases(product: &str) -> Failure {
         CliFailure::create(
             2020,
             "One or more test cases failed.",
-            "Fix the reported cases, or run one unit with ty handler invoke for its full output.",
+            format!(
+                "Fix the reported cases, or run one unit with {product} handler invoke for its full output."
+            ),
         )
     }
 }
