@@ -5,7 +5,7 @@ use std::pin::Pin;
 use tokio::sync::oneshot;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum LongRunningCommand {
+pub enum LongRunningCommand {
     Serve,
     Start,
     Preview,
@@ -24,12 +24,12 @@ impl LongRunningCommand {
 }
 
 #[must_use]
-pub(crate) struct ShutdownSignals {
+pub struct ShutdownSignals {
     requested: oneshot::Receiver<()>,
 }
 
 impl ShutdownSignals {
-    pub(crate) fn install(command: LongRunningCommand) -> Self {
+    pub fn install(command: LongRunningCommand) -> Self {
         install_with(
             command,
             PlatformSignalSource::register(),
@@ -38,7 +38,7 @@ impl ShutdownSignals {
         )
     }
 
-    pub(crate) async fn wait(self) {
+    pub async fn wait(self) {
         if self.requested.await.is_err() {
             pending::<()>().await;
         }

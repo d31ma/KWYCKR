@@ -1,15 +1,15 @@
 #[derive(Clone, Copy)]
-pub(crate) enum TestOutput {
+pub enum TestOutput {
     Terminal,
     Quiet,
 }
 
 impl TestOutput {
-    pub(crate) fn line(self, line: &str) {
+    pub fn line(self, line: &str) {
         self.write(line);
     }
 
-    pub(crate) fn failure(self, line: &str) {
+    pub fn failure(self, line: &str) {
         self.write_failure(line);
     }
 

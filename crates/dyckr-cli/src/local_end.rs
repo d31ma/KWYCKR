@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-pub(crate) enum LocalEnd {
+pub enum LocalEnd {
     Stop(Duration),
     Ended(String),
 }

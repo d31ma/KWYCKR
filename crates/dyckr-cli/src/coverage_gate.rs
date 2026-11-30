@@ -1,13 +1,13 @@
+use dyckr::failure::Failure;
+use dyckr_source::method_coverage::{CoverageReport, CoverageText, RecordedCalls};
 use std::path::Path;
-use tachyon_core::Failure;
-use tachyon_core::method_coverage::{CoverageReport, CoverageText, RecordedCalls};
 
-pub(crate) struct CoverageGate;
+pub struct CoverageGate;
 
 impl CoverageGate {
     const UNTESTED: u16 = 2023;
 
-    pub(crate) fn print_test_report(
+    pub fn print_test_report(
         project: &Path,
         calls: RecordedCalls,
         strict: bool,
@@ -18,7 +18,7 @@ impl CoverageGate {
         Ok([strict, has_uncovered] == [true, true])
     }
 
-    pub(crate) fn refuse_untested(project: &Path, calls: RecordedCalls) -> Result<(), Failure> {
+    pub fn refuse_untested(project: &Path, calls: RecordedCalls) -> Result<(), Failure> {
         let report = CoverageReport::build(project, calls)?;
         Self::verdict(&report)
     }
@@ -53,7 +53,7 @@ impl CoverageGate {
         if uncovered == 0 {
             return Ok(());
         }
-        Err(crate::cli_failure(
+        Err(crate::CliFailure::create(
             Self::UNTESTED,
             format!(
                 "{uncovered} of {} public methods on annotated classes were not called by any test case:\n{}",

@@ -1,0 +1,23 @@
+[package]
+name = "dyckr-cli"
+description = "Command-line helpers shared by the Tac and Yon command sets: shutdown signals, restarts, test output and failures"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+dyckr = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b" }
+dyckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b" }
+serde_json.workspace = true
+tachyon-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b" }
+tokio = { workspace = true, features = ["signal", "sync"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "test-util"] }
+
+[lints]
+workspace = true

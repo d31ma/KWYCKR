@@ -40,7 +40,7 @@ impl ArchitectureChoice {
     }
 
     fn refusal(self) -> Failure {
-        crate::cli_failure(
+        crate::CliFailure::create(
             1001,
             format!(
                 "--arch {} cannot be honored by any target being built.",

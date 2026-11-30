@@ -3,6 +3,7 @@ resolver = "3"
 exclude = ["fuzz"]
 members = [
   "crates/tachyon-cli",
+  "crates/dyckr-cli",
   "crates/tachyon-compression",
   "crates/kwyckr",
   "crates/kyckr",
@@ -21,6 +22,7 @@ repository = "https://github.com/d31ma/TACHYON"
 [workspace.dependencies]
 cap-fs-ext = "4.0.2"
 dyckr-serve = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b" }
+dyckr-cli = { path = "crates/dyckr-cli", version = "=0.0.0-phase4" }
 cohesion-scan = { path = "tools/cohesion-scan", version = "=0.0.0-phase4" }
 kwyckr = { path = "crates/kwyckr", version = "=0.0.0-phase4" }
 kyckr = { path = "crates/kyckr", version = "=0.0.0-phase4" }

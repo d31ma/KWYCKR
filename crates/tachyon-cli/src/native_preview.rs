@@ -90,7 +90,7 @@ impl NativePreview {
     }
 
     fn port_refusal() -> Failure {
-        crate::cli_failure(
+        crate::CliFailure::create(
             1301,
             "The native preview needs a fixed port, because the app is built to reach it.",
             "Pass --port with a free port number, such as --port 3000.",
@@ -98,7 +98,7 @@ impl NativePreview {
     }
 
     fn host_refusal() -> Failure {
-        crate::cli_failure(
+        crate::CliFailure::create(
             1301,
             "The native preview app reaches the development server on this machine's loopback address.",
             "Use a loopback host such as 127.0.0.1, or leave out --host.",

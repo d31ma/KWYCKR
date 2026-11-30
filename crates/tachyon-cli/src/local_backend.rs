@@ -164,7 +164,7 @@ impl LocalBackend {
 
     fn run_result(joined: Joined) -> Result<(), Failure> {
         joined.unwrap_or_else(|error| {
-            Err(crate::cli_failure(
+            Err(crate::CliFailure::create(
                 Self::FAILURE_CODE,
                 format!("The in-process backend server stopped: {error}."),
                 "Start ty again.",

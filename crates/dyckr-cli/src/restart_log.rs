@@ -1,22 +1,23 @@
+use dyckr::failure::Failure;
 use serde_json::json;
 use std::io::Write as _;
 use std::time::Duration;
-use tachyon_core::Failure;
 
-pub(crate) struct RestartLog;
+pub struct RestartLog;
 
 impl RestartLog {
     const DELAYS_MS: [u64; 5] = [500, 1_000, 2_000, 4_000, 10_000];
     const EVENT: &'static str = "runtime.backend_restart";
     const STOP_EVENT: &'static str = "runtime.backend_stop_problem";
-    pub(crate) const START_FAILED: &'static str = "the new backend server did not start";
+    pub const START_FAILED: &'static str = "the new backend server did not start";
 
-    pub(crate) fn delay(attempt: usize) -> Duration {
+    #[must_use]
+    pub fn delay(attempt: usize) -> Duration {
         let index = attempt.saturating_sub(1).min(Self::DELAYS_MS.len() - 1);
         Duration::from_millis(Self::DELAYS_MS[index])
     }
 
-    pub(crate) fn show_once(shown: &mut Option<String>, failure: &Failure) {
+    pub fn show_once(shown: &mut Option<String>, failure: &Failure) {
         let text = failure.to_string();
         if shown.as_deref() != Some(text.as_str()) {
             eprint!("{text}");
@@ -24,7 +25,7 @@ impl RestartLog {
         }
     }
 
-    pub(crate) fn log_restart(attempt: usize, delay: Duration, reason: &str) {
+    pub fn log_restart(attempt: usize, delay: Duration, reason: &str) {
         let delay_ms = u64::try_from(delay.as_millis()).unwrap_or(u64::MAX);
         let event = json!({
             "event": Self::EVENT,
@@ -36,7 +37,7 @@ impl RestartLog {
         Self::write_event(event);
     }
 
-    pub(crate) fn log_stop_problem(reason: &str) {
+    pub fn log_stop_problem(reason: &str) {
         let event = json!({
             "event": Self::STOP_EVENT,
             "event_version": 1,

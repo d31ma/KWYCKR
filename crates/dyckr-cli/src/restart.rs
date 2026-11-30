@@ -1,13 +1,15 @@
+use dyckr::failure::Failure;
+use dyckr_source::tool_restart::ToolRestart;
 use std::io::Write as _;
 use std::process::Command;
-use tachyon_core::{Failure, ToolRestart};
 
-pub(crate) struct SelfRestart;
+pub struct SelfRestart;
 
 impl SelfRestart {
     const FAILURE_CODE: u16 = 1321;
 
-    pub(crate) fn replace_process(tool_restart: &ToolRestart) -> Failure {
+    #[must_use]
+    pub fn replace_process(tool_restart: &ToolRestart) -> Failure {
         println!("{}", ToolRestart::RESTART_MESSAGE);
         let _flush_result = std::io::stdout().flush();
         let mut command = Command::new(tool_restart.executable());
@@ -30,7 +32,7 @@ impl SelfRestart {
     }
 
     fn failure(error: &std::io::Error) -> Failure {
-        crate::cli_failure(
+        crate::CliFailure::create(
             Self::FAILURE_CODE,
             format!("Tachyon was updated on disk, but the new version cannot start: {error}."),
             "Rebuild ty and start the preview again.",

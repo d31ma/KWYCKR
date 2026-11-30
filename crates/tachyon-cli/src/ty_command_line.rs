@@ -16,8 +16,8 @@ use tachyon_core::{
     NativeBuildOptions, NativeCompiler, PreviewServer, PreviewServerOptions, RouteInvocation,
     ServerHost, TargetSupport, WebCompiler, method_coverage::RecordedCalls,
 };
-use tachyon_diagnostics::{Diagnostic, DiagnosticCode, Severity};
 
+use crate::CliFailure;
 use crate::add_command::AddCommand;
 use crate::add_what::AddWhat;
 use crate::advice_report::AdviceReport;
@@ -1047,7 +1047,7 @@ pub(crate) fn application_for_server(
             .as_ref()
             .is_some_and(|host| !host.address().is_loopback())
     {
-        return Err(cli_failure(
+        return Err(CliFailure::create(
             1301,
             "Refusing to expose the server without explicit permission.",
             "Use a loopback host or pass --allow-non-loopback.",
@@ -1361,7 +1361,7 @@ fn parse_target(value: &str) -> Result<BuildTarget, Failure> {
         "windows" | "win" | "win32" => Ok(BuildTarget::Windows),
         "android" => Ok(BuildTarget::Android),
         "all" => Ok(BuildTarget::All),
-        _ => Err(cli_failure(
+        _ => Err(CliFailure::create(
             1001,
             format!("Unknown bundle target '{value}'."),
             "Use web, macos, windows, linux, android, ios, or all.",
@@ -1373,7 +1373,7 @@ fn require_one_target(targets: &[BuildTarget], command: &str) -> Result<BuildTar
     if let [target] = targets {
         return Ok(*target);
     }
-    Err(cli_failure(
+    Err(CliFailure::create(
         1001,
         format!("The {command} command requires exactly one target."),
         format!("Pass one target with `ty {command} --target <target>`."),
@@ -1388,7 +1388,7 @@ fn require_one_native_target(
     if target.native().is_some() {
         return Ok(target);
     }
-    Err(cli_failure(
+    Err(CliFailure::create(
         1001,
         format!("The {command} command requires a native target."),
         "Use macos, windows, linux, android, or ios.",
@@ -1409,7 +1409,7 @@ fn reject_render_mode(explicit: Option<&str>) -> Result<(), Failure> {
     if explicit.is_some()
         || std::env::var("TAC_RENDER_MODE").is_ok_and(|value| !value.trim().is_empty())
     {
-        return Err(cli_failure(
+        return Err(CliFailure::create(
             1001,
             "--render-mode and TAC_RENDER_MODE have been removed.",
             "Native targets always host the client-rendered bundle in the platform web view; use target-native page companions for platform behavior (ADR 0019).",
@@ -1433,7 +1433,7 @@ pub(crate) fn resolve_host(
         return Ok(ServerHost::from(IpAddr::from([127, 0, 0, 1])));
     };
     ServerHost::parse(&value).ok_or_else(|| {
-        cli_failure(
+        CliFailure::create(
             1302,
             format!("Invalid host address '{value}'."),
             "Use an IPv4 or IPv6 address, localhost, or a name under .localhost.",
@@ -1458,25 +1458,11 @@ fn resolve_port(
         return Ok(default);
     };
     value.parse().map_err(|_| {
-        cli_failure(
+        CliFailure::create(
             1302,
             format!("Invalid port '{value}' from {name}."),
             "Use a TCP port from 0 through 65535.",
         )
-    })
-}
-
-pub(crate) fn cli_failure(
-    number: u16,
-    message: impl Into<String>,
-    help: impl Into<String>,
-) -> Failure {
-    Failure::one(Diagnostic {
-        code: DiagnosticCode::from_number(number).unwrap_or_else(|| unreachable!()),
-        severity: Severity::Error,
-        message: message.into(),
-        help: Some(help.into()),
-        spans: Vec::new(),
     })
 }
 
@@ -1530,7 +1516,7 @@ impl PreviewBundleWatcher {
             return Ok(());
         };
         task.await.map_err(|error| {
-            cli_failure(
+            CliFailure::create(
                 1303,
                 format!("Preview rebuild watcher stopped unexpectedly: {error}"),
                 "Restart the preview server.",
@@ -1806,7 +1792,7 @@ fn execute_migrate_check(
 
 async fn execute_test(project: &Path, coverage: bool) -> Result<(), Failure> {
     let resolved = project.canonicalize().map_err(|error| {
-        cli_failure(
+        CliFailure::create(
             2021,
             format!("Cannot resolve the project directory: {error}"),
             "Pass a directory that exists, or run the command inside the project.",
@@ -1994,7 +1980,7 @@ impl TestResults {
             return Ok(());
         }
         if self.failed == 0 {
-            return Err(cli_failure(
+            return Err(CliFailure::create(
                 2022,
                 "One or more public methods of an annotated class were not called by a test case.",
                 "Call each listed method from a test* case, or drop the class-level annotation.",
@@ -2004,7 +1990,7 @@ impl TestResults {
     }
 
     fn failed_cases() -> Failure {
-        cli_failure(
+        CliFailure::create(
             2020,
             "One or more test cases failed.",
             "Fix the reported cases, or run one unit with ty handler invoke for its full output.",
@@ -2046,7 +2032,7 @@ async fn execute_handler(command: &HandlerCommand) -> Result<(), Failure> {
     } = command;
     let (source, application) = HandlerSource::discover_with_application(project, source)?;
     if source.streams_method(HttpMethod::from(*method)) {
-        return Err(cli_failure(
+        return Err(CliFailure::create(
             2006,
             "handler invoke cannot represent a multi-frame generator response.",
             "Use ty preview or ty start and request this method over HTTP/SSE.",

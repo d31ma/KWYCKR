@@ -69,7 +69,7 @@ impl BackendServe {
         if [read, !secret.is_empty()] == [true, true] {
             return Ok(secret);
         }
-        Err(crate::cli_failure(
+        Err(crate::CliFailure::create(
             1302,
             "The backend server needs its secret on standard input.",
             "Start the backend through `ty serve`; it is not meant to be run by hand.",

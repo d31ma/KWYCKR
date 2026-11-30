@@ -28,7 +28,7 @@ impl ShellBundle {
         if targets == [BuildTarget::Web] {
             return Ok(());
         }
-        Err(crate::cli_failure(
+        Err(crate::CliFailure::create(
             Self::TARGET_CODE,
             "bundle --shell-only builds the web shell only.",
             "Drop --target, or use --target web.",

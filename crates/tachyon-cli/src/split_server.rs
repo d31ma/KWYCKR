@@ -18,7 +18,7 @@ impl SplitServer {
 
     pub(crate) fn executable() -> Result<PathBuf, Failure> {
         std::env::current_exe().map_err(|error| {
-            crate::cli_failure(
+            crate::CliFailure::create(
                 Self::FAILURE_CODE,
                 format!("Cannot find the running ty to start the backend server: {error}."),
                 "Start ty again from its installed path.",
@@ -101,7 +101,7 @@ impl SplitServer {
     }
 
     fn launch_failure(error: &tokio::task::JoinError) -> Failure {
-        crate::cli_failure(
+        crate::CliFailure::create(
             Self::FAILURE_CODE,
             format!("The backend server launcher stopped: {error}."),
             "Start ty again.",
