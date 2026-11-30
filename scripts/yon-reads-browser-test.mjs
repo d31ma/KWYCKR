@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer as createHttpServer } from 'node:http'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -40,14 +41,36 @@ class SecretController {
 `,
   }
 
+  static #dyckrSource = null
+
   static source(relative) {
     return readFileSync(path.join(this.repository, 'crates/kwyckr/src', relative), 'utf8')
+  }
+
+  static dyckrSource() {
+    if (this.#dyckrSource) return this.#dyckrSource
+    this.#dyckrSource = this.dyckrSourceFolder()
+    return this.#dyckrSource
+  }
+
+  static dyckrSourceFolder() {
+    const result = spawnSync('cargo', ['metadata', '--format-version', '1', '--locked', '--offline'], { cwd: this.repository, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
+    if (result.status !== 0) throw new Error(`cargo metadata --locked --offline failed, so the dyckr-source package cannot be found: ${result.stderr || result.error?.message}`)
+    const found = JSON.parse(result.stdout).packages.find((one) => one.name === 'dyckr-source')
+    if (!found) throw new Error('cargo metadata lists no dyckr-source package')
+    return path.dirname(found.manifest_path)
+  }
+
+  static behaviorSource(relative) {
+    const file = path.join(this.dyckrSource(), 'src', relative)
+    if (!existsSync(file)) throw new Error(`dyckr-source has no ${relative}: ${file} is missing`)
+    return readFileSync(file, 'utf8')
   }
 
   static scripts() {
     return {
       '/tac-http.js': this.source('template/tac-http.js'),
-      '/client-runtime.js': `${this.source('behavior/client_runtime.js')}\nglobalThis.exchange = __tachyon_client_exchange__\n`,
+      '/client-runtime.js': `${this.behaviorSource('behavior/client_runtime.js')}\nglobalThis.exchange = __tachyon_client_exchange__\n`,
       '/tac-yon-reads.js': this.source('template/tac-yon-reads.js').replace('__CACHE_RULES__', this.rules),
     }
   }
