@@ -1,8 +1,8 @@
 use crate::Failure;
+pub(crate) use crate::kotlin_members::KotlinMembers;
 use dyckr::declared_service::declared_service;
 use dyckr::event_module::EventModule;
 use dyckr::kotlin_member::KotlinMember;
-pub(crate) use dyckr::kotlin_members::KotlinMembers;
 use std::collections::BTreeSet;
 use std::path::Path;
 

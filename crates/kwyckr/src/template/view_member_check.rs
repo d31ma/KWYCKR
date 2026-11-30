@@ -1,8 +1,8 @@
 use super::{ServiceDefinition, ServiceRegistry};
 use crate::Failure;
+use crate::go::GoTable;
 use crate::tac_web::WebLanguage;
 use dyckr::failure::{diagnostic, source_span};
-use dyckr::go::GoTable;
 use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};

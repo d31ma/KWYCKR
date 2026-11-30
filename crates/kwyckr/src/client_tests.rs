@@ -145,7 +145,7 @@ pub fn run_with(
     let models = ModelSources::read(project, "client", extension)?;
     if extension == "go" {
         return run_go(
-            &dyckr::go::without_markers(&lowered, &portable)?,
+            &crate::go::without_markers(&lowered, &portable)?,
             &go_unit_name(&source, &portable)?,
             &models,
             &portable,
@@ -369,7 +369,7 @@ fn unit_name(source: &str, portable: &str) -> Result<String, Failure> {
 }
 
 fn go_unit_name(source: &str, portable: &str) -> Result<String, Failure> {
-    let code = dyckr::go::masked_code(source, portable)?;
+    let code = crate::go::masked_code(source, portable)?;
     for declared in dyckr::go_source::types(&code) {
         if declared.kind == dyckr::go_source::GoTypeKind::Struct {
             return Ok(declared.name);

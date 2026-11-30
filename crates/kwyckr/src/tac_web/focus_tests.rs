@@ -354,7 +354,7 @@ process.exit(0)
     }
 
     fn answers(program: &str, argument: &str) -> bool {
-        dyckr::program_probe::ProgramProbe::answers(program, argument)
+        crate::program_probe::ProgramProbe::answers(program, argument)
             && dyckr::node_driver::NodeDriver::available()
     }
 

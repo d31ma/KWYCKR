@@ -23,7 +23,7 @@ impl Programs {
     fn emscripten_ready() -> bool {
         let compiler = CppWasmProgram::compiler();
         let found =
-            dyckr::program_probe::ProgramProbe::answers(&compiler.to_string_lossy(), "--version");
+            crate::program_probe::ProgramProbe::answers(&compiler.to_string_lossy(), "--version");
         assert!(
             found || std::env::var_os("CI").is_none(),
             "em++ is installed in CI, so this test must run there instead of skipping"

@@ -32,7 +32,7 @@ impl CppStopPage {
          process.exit(0)\n";
 
     fn ready() -> bool {
-        let compiler = dyckr::program_probe::ProgramProbe::answers("em++", "--version");
+        let compiler = crate::program_probe::ProgramProbe::answers("em++", "--version");
         crate::required_toolchain::RequiredToolchain::checked(
             "em++ and node",
             [compiler, NodeDriver::available()] == [true, true],

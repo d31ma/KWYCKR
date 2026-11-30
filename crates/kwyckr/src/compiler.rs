@@ -673,7 +673,7 @@ pub(crate) fn resolve_output_path(root: &Path, path: &Path) -> Result<PathBuf, F
 }
 
 pub(crate) fn publish(stage: tempfile::TempDir, destination: &Path) -> io::Result<()> {
-    dyckr::publish::Publish::publish(stage, destination)
+    crate::publish::Publish::publish(stage, destination)
 }
 
 #[cfg(test)]
@@ -900,7 +900,7 @@ mod tests {
 
     fn typescript_available() -> bool {
         let program =
-            dyckr::typescript_program::TypeScriptProgram::program(Path::new("/nonexistent"));
+            crate::typescript_program::TypeScriptProgram::program(Path::new("/nonexistent"));
         let Ok(output) = std::process::Command::new(program)
             .arg("--version")
             .output()

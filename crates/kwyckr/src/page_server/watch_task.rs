@@ -1,9 +1,9 @@
 use super::SiteBuilder;
 use super::rebuild_discovery::RebuildDiscovery;
 use super::{DevServerOptions, HotUpdateHub, WatchPlan, WatchWait};
+use crate::hot_update::{SourceAction, SourceChanges, SourceWatcher};
 use crate::tool_restart::{ToolRestart, ToolUpdate};
 use crate::{BuildResult, Failure, Project};
-use dyckr::hot_update::{SourceAction, SourceChanges, SourceWatcher};
 use futures_util::future::OptionFuture;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

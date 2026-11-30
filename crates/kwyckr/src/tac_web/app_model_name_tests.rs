@@ -311,7 +311,7 @@ async fn a_java_app_model_named_like_a_built_in_event_wins() {
 
 #[tokio::test]
 async fn a_cpp_app_model_named_like_a_built_in_event_wins() {
-    let ready = dyckr::program_probe::ProgramProbe::answers("em++", "--version");
+    let ready = crate::program_probe::ProgramProbe::answers("em++", "--version");
     if ShadowingApp::skipped(ready, "em++") {
         return;
     }

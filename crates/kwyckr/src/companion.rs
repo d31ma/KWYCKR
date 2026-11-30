@@ -11,13 +11,13 @@ mod kotlin_members;
 mod kotlin_members_tests;
 pub(crate) use kotlin_members::{KotlinMembers, KotlinMembersExt};
 
+#[cfg(test)]
+use crate::owner_name::owner_name;
+pub(crate) use crate::rust_graph::RustGraph;
 use dyckr::companion_language::CompanionLanguage;
 use dyckr::companion_syntax::class_body_named;
 pub(crate) use dyckr::csharp_model_type::CsharpModelType;
 use dyckr::declared_service::declared_service;
-#[cfg(test)]
-use dyckr::owner_name::owner_name;
-pub(crate) use dyckr::rust_graph::RustGraph;
 pub(crate) use dyckr::rust_model_type::rust_read;
 
 pub(crate) fn with_required_constructor(
@@ -27,7 +27,7 @@ pub(crate) fn with_required_constructor(
     needs_all: bool,
 ) -> String {
     let constructed = class_fields(source, source_path, needs_all);
-    dyckr::with_required_constructor::with_required_constructor(
+    crate::with_required_constructor::with_required_constructor(
         language,
         source,
         source_path,
@@ -59,7 +59,7 @@ fn constructed_fields(
     fields
         .into_iter()
         .filter(|(_, kind)| {
-            dyckr::constructor_field_policy::ConstructorFieldPolicy::accepts(
+            crate::constructor_field_policy::ConstructorFieldPolicy::accepts(
                 source_path,
                 kind,
                 needs_all,
@@ -77,7 +77,7 @@ pub fn owner_table(
     needs_all: bool,
 ) -> Result<String, Failure> {
     let constructed = class_fields(source, source_path, needs_all);
-    dyckr::owner_table::owner_table(
+    crate::owner_table::owner_table(
         language,
         source,
         source_path,

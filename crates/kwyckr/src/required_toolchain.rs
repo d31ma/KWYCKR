@@ -1,4 +1,4 @@
-use dyckr::program_probe::ProgramProbe;
+use crate::program_probe::ProgramProbe;
 #[cfg(test)]
 use std::path::{Path, PathBuf};
 
@@ -17,7 +17,7 @@ impl RequiredToolchain {
     #[cfg(test)]
     pub(crate) fn typescript() -> Option<PathBuf> {
         let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let program = dyckr::typescript_program::TypeScriptProgram::program(&workspace);
+        let program = crate::typescript_program::TypeScriptProgram::program(&workspace);
         let found = ProgramProbe::answers(&program.to_string_lossy(), "--version");
         Self::checked("tsc", found).then_some(program)
     }

@@ -28,16 +28,30 @@ pub mod client_tests;
 mod companion;
 mod compiler;
 mod composed_types;
+pub mod constructor_field_policy;
 #[cfg(test)]
 mod file_picker_page_tests;
+pub mod fsharp_source_consts;
+pub mod fsharp_task_members;
 #[cfg(feature = "fuzzing")]
 pub mod fuzzing;
+pub mod go;
+pub mod hot_update;
+pub mod kotlin_header;
+pub mod kotlin_members;
+pub mod linkage;
 mod migrate;
 mod native;
+pub mod owner_name;
+pub mod owner_table;
 mod page_server;
+pub mod program_probe;
 mod project_discovery;
+pub mod publish;
 #[cfg(any(test, feature = "test-support"))]
 mod required_toolchain;
+pub mod rust_companion_output;
+pub mod rust_graph;
 mod scaffold;
 mod tac_dart;
 mod tac_doctor;
@@ -51,9 +65,12 @@ pub mod test_support;
 #[cfg(test)]
 use dyckr_source::yon_cpp;
 pub mod tool_setup;
+pub mod typescript_program;
+pub mod wasm_optimizer;
 mod wasm_release_note;
 mod wasm_release_step;
 mod web_runtime;
+pub mod with_required_constructor;
 
 pub use annotation_layout::SimplerForms;
 pub use application::ApplicationConfig;

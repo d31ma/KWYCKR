@@ -126,7 +126,7 @@ impl Sources {
 }
 
 fn available(program: &str, flag: &str) -> bool {
-    dyckr::program_probe::ProgramProbe::answers(program, flag)
+    kwyckr::program_probe::ProgramProbe::answers(program, flag)
 }
 
 fn web_assembly_target_installed() -> bool {
