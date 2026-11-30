@@ -23,10 +23,15 @@ impl std::fmt::Debug for ProducerTasks {
     }
 }
 
+impl Default for ProducerTasks {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl ProducerTasks {
     pub const REAP_INTERVAL: Duration = Duration::from_millis(25);
 
-    #[allow(clippy::new_without_default)]
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -73,10 +78,15 @@ impl ProducerTasks {
         Self::reap_until_cancelled(&producers, &cancellation, &mut interval).await;
     }
     #[cfg(any(test, feature = "test-support"))]
-    #[allow(clippy::len_without_is_empty)]
     #[must_use]
     pub fn len(&self) -> usize {
         self.state().tasks.len()
+    }
+
+    #[cfg(any(test, feature = "test-support"))]
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.state().tasks.is_empty()
     }
 
     fn state(&self) -> MutexGuard<'_, ProducerTaskState> {
