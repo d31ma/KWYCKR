@@ -60,8 +60,10 @@ run_in_mutter() {
   export TAC_WAYLAND_DISPLAY_NAME=tachyon-wayland
   mutter --version
   in_mutter native::linux_ --skip linux_browser_apis_reach_geoclue_and_the_notification_server --skip linux_package_tests \
-    --skip linux_title_bar_tests
+    --skip linux_title_bar_tests --skip linux_screen_sharing_needs_the_screen_grant_and_a_screen_cast_portal
   in_mutter the_linux_
+  echo '==> running the screen sharing test in its own mutter session, because an earlier web view starts the real portal, which then owns the name its fake ScreenCast portal needs'
+  in_mutter native::linux_media_permission_tests::linux_screen_sharing_needs_the_screen_grant_and_a_screen_cast_portal --exact
   echo '==> running each title bar test in its own mutter session, because earlier tests leave the pointer and the window elsewhere'
   local test
   for test in $(title_bar_tests); do
