@@ -21,8 +21,8 @@ storage-sqlserver = ["kyckr/storage-sqlserver"]
 [dependencies]
 kwyckr.workspace = true
 kyckr.workspace = true
-dyckr = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "8396beebe0bf827cc53792b7c222584bf2c6b5a8" }
-dyckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "8396beebe0bf827cc53792b7c222584bf2c6b5a8" }
+dyckr = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "312043edaf5d3b652b27f380fe100a9e3369db56" }
+dyckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "312043edaf5d3b652b27f380fe100a9e3369db56" }
 dyckr-serve.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -33,11 +33,11 @@ tokio-util = { workspace = true, features = ["io", "rt"] }
 kwyckr = { workspace = true, features = ["test-support"] }
 kyckr = { workspace = true, features = ["test-support"] }
 dyckr-serve = { workspace = true, features = ["test-support"] }
-dyckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "8396beebe0bf827cc53792b7c222584bf2c6b5a8", features = ["test-support"] }
+dyckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "312043edaf5d3b652b27f380fe100a9e3369db56", features = ["test-support"] }
 futures-util = { version = "0.3.31", default-features = false, features = ["io", "std", "sink"] }
 tokio-tungstenite = { version = "0.29.0", default-features = false, features = ["connect", "handshake"] }
 cap-std.workspace = true
-tachyon-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "8396beebe0bf827cc53792b7c222584bf2c6b5a8" }
+tachyon-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "312043edaf5d3b652b27f380fe100a9e3369db56" }
 tempfile.workspace = true
 tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "process", "rt", "rt-multi-thread", "signal", "sync", "time"] }
 
