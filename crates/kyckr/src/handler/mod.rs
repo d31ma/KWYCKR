@@ -20,7 +20,7 @@ pub(crate) use dyckr_source::route_schema::RouteSchema;
 pub use egress::EgressLaunch;
 pub(crate) use egress::{EgressPump, EgressSetup, NodeProxyGate};
 pub use isolation::{FirecrackerIsolation, WarmSettings, YonIsolationPolicy};
-#[cfg(feature = "test-support")]
+#[cfg(any(test, feature = "test-support"))]
 pub use process::InstalledPrograms;
 pub use process::{
     EnvironmentPolicy, HandlerCancellation, HandlerEvent, HandlerRuntimePrograms,

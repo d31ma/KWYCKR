@@ -387,7 +387,7 @@ pub use native_ui_contract::NativeUiContract;
 pub use native_ui_generation::NativeUiGeneration;
 pub use release_packaging::ReleasePackaging;
 pub use rust::RustCompanion;
-#[cfg(feature = "test-support")]
+#[cfg(any(test, feature = "test-support"))]
 pub use rust::companion_prelude;
 pub(crate) use rust::{tac_value_source, web_assembly};
 pub(crate) use site_association::SiteAssociation;

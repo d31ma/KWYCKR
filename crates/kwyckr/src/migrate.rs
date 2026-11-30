@@ -19,7 +19,7 @@ mod built_converter_tests;
 mod built_role;
 mod env_names;
 mod fix;
-#[cfg(feature = "test-support")]
+#[cfg(any(test, feature = "test-support"))]
 pub use fix::visibility_off::VisibilityOff;
 mod name_advice;
 mod page_component;
