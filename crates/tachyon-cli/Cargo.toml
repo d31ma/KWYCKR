@@ -20,10 +20,10 @@ path = "src/main.rs"
 [dependencies]
 clap = { version = "4.6.4", default-features = false, features = ["derive", "error-context", "help", "std", "suggestions", "usage"] }
 serde_json.workspace = true
-tachyon-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "312043edaf5d3b652b27f380fe100a9e3369db56" }
-dyckr = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "312043edaf5d3b652b27f380fe100a9e3369db56" }
+tachyon-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b" }
+dyckr = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b" }
 tachyon-core.workspace = true
-tachyon-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "312043edaf5d3b652b27f380fe100a9e3369db56" }
+tachyon-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b" }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal", "sync"] }
 
 [features]

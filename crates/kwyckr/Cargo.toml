@@ -14,8 +14,8 @@ fuzzing = ["dyckr-source/fuzzing"]
 test-support = []
 
 [dependencies]
-dyckr = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "312043edaf5d3b652b27f380fe100a9e3369db56" }
-dyckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "312043edaf5d3b652b27f380fe100a9e3369db56" }
+dyckr = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b" }
+dyckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b" }
 dyckr-serve.workspace = true
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "ws"] }
 base64 = "0.22.1"
@@ -36,8 +36,8 @@ serde_json.workspace = true
 sha1 = "0.11.0"
 sha2.workspace = true
 tachyon-compression.workspace = true
-tachyon-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "312043edaf5d3b652b27f380fe100a9e3369db56" }
-tachyon-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "312043edaf5d3b652b27f380fe100a9e3369db56" }
+tachyon-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b" }
+tachyon-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b" }
 tempfile.workspace = true
 tokio = { workspace = true, features = ["fs", "io-util", "net", "process", "rt", "signal", "sync", "time"] }
 tokio-util = { workspace = true, features = ["io", "rt"] }
@@ -48,7 +48,7 @@ flate2 = { version = "1.1.10", default-features = false, features = ["rust_backe
 
 [dev-dependencies]
 dyckr-serve = { workspace = true, features = ["test-support"] }
-dyckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "312043edaf5d3b652b27f380fe100a9e3369db56", features = ["test-support"] }
+dyckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b", features = ["test-support"] }
 jsonschema = { version = "0.58.6", default-features = false }
 futures-util = { version = "0.3.31", default-features = false, features = ["io", "std", "sink"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

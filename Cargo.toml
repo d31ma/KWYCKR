@@ -3,7 +3,6 @@ resolver = "3"
 exclude = ["fuzz"]
 members = [
   "crates/tachyon-cli",
-  "crates/dyckr-serve",
   "crates/tachyon-compression",
   "crates/kwyckr",
   "crates/kyckr",
@@ -21,7 +20,7 @@ repository = "https://github.com/d31ma/TACHYON"
 
 [workspace.dependencies]
 cap-fs-ext = "4.0.2"
-dyckr-serve = { path = "crates/dyckr-serve", version = "=0.0.0-phase4" }
+dyckr-serve = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b" }
 cohesion-scan = { path = "tools/cohesion-scan", version = "=0.0.0-phase4" }
 kwyckr = { path = "crates/kwyckr", version = "=0.0.0-phase4" }
 kyckr = { path = "crates/kyckr", version = "=0.0.0-phase4" }
@@ -32,7 +31,7 @@ serde_json = "1.0.151"
 sha2 = "0.11.0"
 tachyon-compression = { path = "crates/tachyon-compression", version = "=0.0.0-phase4" }
 tachyon-core = { path = "crates/tachyon-core", version = "=0.0.0-phase4" }
-tachyon-duplication = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "312043edaf5d3b652b27f380fe100a9e3369db56" }
+tachyon-duplication = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b" }
 tempfile = "3.27.0"
 tokio = "1.53.1"
 tokio-util = "0.7.19"

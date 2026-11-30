@@ -563,7 +563,7 @@ checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
 [[package]]
 name = "dyckr"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=312043edaf5d3b652b27f380fe100a9e3369db56#312043edaf5d3b652b27f380fe100a9e3369db56"
+source = "git+https://github.com/d31ma/DYCKR?rev=f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b#f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b"
 dependencies = [
  "cap-std",
  "command-group",
@@ -581,11 +581,13 @@ dependencies = [
 [[package]]
 name = "dyckr-serve"
 version = "0.0.0-phase4"
+source = "git+https://github.com/d31ma/DYCKR?rev=f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b#f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b"
 dependencies = [
  "axum",
  "base64",
  "dyckr",
  "getrandom 0.4.3",
+ "serde",
  "serde_json",
  "tachyon-contracts",
  "tachyon-diagnostics",
@@ -597,7 +599,7 @@ dependencies = [
 [[package]]
 name = "dyckr-source"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=312043edaf5d3b652b27f380fe100a9e3369db56#312043edaf5d3b652b27f380fe100a9e3369db56"
+source = "git+https://github.com/d31ma/DYCKR?rev=f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b#f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b"
 dependencies = [
  "brotli",
  "cap-fs-ext",
@@ -2463,7 +2465,7 @@ dependencies = [
 [[package]]
 name = "tachyon-contracts"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=312043edaf5d3b652b27f380fe100a9e3369db56#312043edaf5d3b652b27f380fe100a9e3369db56"
+source = "git+https://github.com/d31ma/DYCKR?rev=f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b#f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b"
 dependencies = [
  "serde",
  "serde_json",
@@ -2494,7 +2496,7 @@ dependencies = [
 [[package]]
 name = "tachyon-diagnostics"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=312043edaf5d3b652b27f380fe100a9e3369db56#312043edaf5d3b652b27f380fe100a9e3369db56"
+source = "git+https://github.com/d31ma/DYCKR?rev=f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b#f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b"
 dependencies = [
  "serde",
 ]
@@ -2502,7 +2504,7 @@ dependencies = [
 [[package]]
 name = "tachyon-duplication"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=312043edaf5d3b652b27f380fe100a9e3369db56#312043edaf5d3b652b27f380fe100a9e3369db56"
+source = "git+https://github.com/d31ma/DYCKR?rev=f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b#f6c3b1bf53383a1adfd3eb8d819b6fecc3a3663b"
 
 [[package]]
 name = "tempfile"
