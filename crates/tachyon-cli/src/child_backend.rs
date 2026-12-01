@@ -1,7 +1,7 @@
 use crate::backend_launch::BackendLaunch;
 use crate::coverage_gate::CoverageGate;
 use crate::split_server::SplitServer;
-use crate::ty_command_line::record_test_calls;
+use crate::ty_test::TyTest;
 use kwyckr_cli::{BackendSource, HostChoice, ServeRequest};
 use std::future::Future;
 use std::path::Path;
@@ -27,7 +27,7 @@ impl ChildBackend {
     async fn tested(project: &Path) -> Result<(), Failure> {
         let calls = match RecordedCalls::read_current(project) {
             Some(calls) => calls,
-            None => record_test_calls(project).await?,
+            None => TyTest::record_calls(project).await?,
         };
         CoverageGate::refuse_untested(project, calls)
     }
