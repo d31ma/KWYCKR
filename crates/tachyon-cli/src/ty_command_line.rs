@@ -1,77 +1,33 @@
-use clap::{CommandFactory, Parser, Subcommand, ValueEnum};
-use std::hash::{Hash as _, Hasher as _};
+use clap::{CommandFactory, Parser, Subcommand};
 use std::io::Write;
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
-use tachyon_contracts::NativeTarget;
 use tachyon_core::{
-    ApiBaselineCheck, AppTarget, ApplicationConfig, BuildOptions, ComposedTypes, DevServerOptions,
-    Failure, MigrationAnalysis, MigrationFix, NativeBuildOptions, NativeCompiler, PreviewServer,
-    PreviewServerOptions, ServerHost, TargetSupport, WebCompiler, method_coverage::RecordedCalls,
+    ApplicationConfig, ComposedTypes, DevServerOptions, Failure, PreviewServer,
+    PreviewServerOptions, ServerHost, method_coverage::RecordedCalls,
 };
 
 use crate::CliFailure;
 use crate::add_command::AddCommand;
 use crate::add_what::AddWhat;
 use crate::advice_report::AdviceReport;
-use crate::architecture_choice::ArchitectureChoice;
-use crate::client_test_runner::ClientTestRunner;
 use crate::coverage_gate::CoverageGate;
 use crate::dev_serving::DevServing;
-use crate::device_choice::DeviceChoice;
 use crate::init_choices::InitChoices;
 use crate::init_command::InitCommand;
-use crate::package_architectures::PackageArchitectures;
-use crate::package_plan::PackagePlan;
-use crate::release_choice::ReleaseChoice;
 use crate::resilient_serve::ResilientServe;
-use crate::shell_bundle::ShellBundle;
 use crate::shutdown::{LongRunningCommand, ShutdownSignals};
 use crate::split_server::SplitServer;
 use crate::test_output::TestOutput;
-use crate::web_build_report::WebBuildReport;
+use crate::ty_host::TyHost;
 use dyckr_cli::{CacheCommand, DiagnosticFormat, TestResults};
+use kwyckr_cli::{
+    ApiCommand, BuildArgs, BuildCommand, BuildTarget, BundleArgs, BundleCommand, ClientTestRunner,
+    EnvironmentValue, MigrateCommand, NativeBundleArgs, NativeBundleCommand, SourceFingerprint,
+    TargetBuild, TargetList, TypesCommand,
+};
 use kyckr_cli::{HandlerCommand, ServerTestRunner};
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
-pub(crate) enum BuildTarget {
-    #[value(alias = "browser")]
-    Web,
-    #[value(aliases = ["mac", "darwin", "osx"])]
-    Macos,
-    Ios,
-    Linux,
-    #[value(aliases = ["win", "win32"])]
-    Windows,
-    Android,
-    All,
-}
-
-impl BuildTarget {
-    pub(crate) const fn app_target(self) -> Option<AppTarget> {
-        match self {
-            Self::All => None,
-            Self::Web => Some(AppTarget::Web),
-            Self::Macos => Some(AppTarget::Macos),
-            Self::Ios => Some(AppTarget::Ios),
-            Self::Linux => Some(AppTarget::Linux),
-            Self::Windows => Some(AppTarget::Windows),
-            Self::Android => Some(AppTarget::Android),
-        }
-    }
-
-    pub(crate) const fn native(self) -> Option<NativeTarget> {
-        match self {
-            Self::Web | Self::All => None,
-            Self::Macos => Some(NativeTarget::Macos),
-            Self::Ios => Some(NativeTarget::Ios),
-            Self::Linux => Some(NativeTarget::Linux),
-            Self::Windows => Some(NativeTarget::Windows),
-            Self::Android => Some(NativeTarget::Android),
-        }
-    }
-}
 
 #[derive(Debug, Parser)]
 #[command(
@@ -121,130 +77,11 @@ enum Command {
         what: AddWhat,
     },
     #[command(about = "Build client and native artifacts", display_order = 3)]
-    Bundle {
-        #[arg(help = "Tachyon project root", default_value = ".")]
-        project: PathBuf,
-        #[arg(
-            help = "Project-relative output directory. Defaults to dist/web for web and dist for native targets",
-            long
-        )]
-        out_dir: Option<PathBuf>,
-        #[arg(help = "Disable verified incremental route reuse", long)]
-        no_incremental: bool,
-        #[arg(
-            help = "Rebuild when project sources change",
-            long,
-            visible_alias = "bundle-watch"
-        )]
-        watch: bool,
-        #[arg(help = "Packaging target; native targets host the client-rendered bundle", long, visible_alias = "targets", value_enum, value_delimiter = ',', num_args = 1..)]
-        target: Vec<BuildTarget>,
-        #[arg(
-            help = "Stage one native host without invoking the platform packager",
-            long
-        )]
-        native: bool,
-        #[arg(
-            help = "Native app architecture: x64 or arm64 for Windows, macOS and Android, or universal for macOS and Android. Defaults to the build machine's architecture, and to universal (arm64-v8a and x86_64) for Android",
-            long,
-            value_enum
-        )]
-        arch: Option<ArchitectureChoice>,
-        #[arg(
-            help = "Build release packages. Android builds an APK and an AAB signed with the keystore in TAC_ANDROID_KEYSTORE; macOS builds a Developer ID-signed, notarized .dmg for the team in TAC_APPLE_TEAM_ID; Linux builds an AppImage and a .deb; Windows builds an MSIX package signed with the certificate in TAC_WINDOWS_CERTIFICATE or TAC_WINDOWS_CERTIFICATE_THUMBPRINT; iOS builds an .ipa for App Store Connect signed with the App Store profile in TAC_IOS_PROVISIONING_PROFILE",
-            long
-        )]
-        release: bool,
-        #[arg(
-            help = "Build the iOS app for a physical iPhone or iPad instead of the simulator, signed with the development or ad hoc profile in TAC_IOS_PROVISIONING_PROFILE",
-            long
-        )]
-        device: bool,
-        #[arg(
-            help = "Compatibility switch; native hosts are always generated now",
-            long,
-            hide = true
-        )]
-        skip_native_host: bool,
-        #[arg(
-            help = "Start a watcher without performing its initial build",
-            long,
-            hide = true
-        )]
-        skip_initial_build: bool,
-        #[arg(
-            help = "Compatibility switch; strict-CSP safety is always enforced",
-            long,
-            hide = true
-        )]
-        csp_check: bool,
-        #[arg(
-            help = "Compatibility switch; packaging is already enabled by default",
-            long,
-            hide = true
-        )]
-        package: bool,
-        #[arg(
-            help = "Stage native source and resources without invoking the platform packager",
-            long,
-            hide = true
-        )]
-        skip_package: bool,
-        #[arg(
-            help = "Deprecated render-mode switch; rendering is fixed by the target contract",
-            long,
-            hide = true
-        )]
-        render_mode: Option<String>,
-        #[arg(
-            help = "Print what each client/manifest.json member does on each target, then stop. Without --target, prints every target",
-            long
-        )]
-        explain_targets: bool,
-        #[arg(
-            help = "For a shell with tac.apps: build only the shell (its pages, the service worker, the web app manifest and the list of page apps). Each page app is built and deployed apart",
-            long
-        )]
-        shell_only: bool,
-    },
+    Bundle(BundleArgs),
     #[command(about = "Rewrite-internal deterministic build command", hide = true)]
-    Build {
-        #[arg(help = "Tachyon project root", default_value = ".")]
-        project: PathBuf,
-        #[arg(
-            help = "Project-relative output directory",
-            long,
-            default_value = "dist"
-        )]
-        out_dir: PathBuf,
-        #[arg(help = "Disable verified incremental route reuse", long)]
-        no_incremental: bool,
-        #[arg(help = "Packaging target; native targets host the client-rendered bundle", long, value_enum, default_value_t = BuildTarget::Web)]
-        target: BuildTarget,
-    },
+    Build(BuildArgs),
     #[command(about = "Generate a native host application", display_order = 4)]
-    NativeBundle {
-        #[arg(help = "Tachyon project root", default_value = ".")]
-        project: PathBuf,
-        #[arg(help = "Project-relative output directory", long)]
-        out_dir: Option<PathBuf>,
-        #[arg(help = "Disable verified incremental route reuse", long)]
-        no_incremental: bool,
-        #[arg(help = "Native packaging target", long, visible_alias = "targets", value_enum, value_delimiter = ',', num_args = 1..)]
-        target: Vec<BuildTarget>,
-        #[arg(
-            help = "Native app architecture: x64 or arm64 for Windows, macOS and Android, or universal for macOS and Android. Defaults to the build machine's architecture, and to universal (arm64-v8a and x86_64) for Android",
-            long,
-            value_enum
-        )]
-        arch: Option<ArchitectureChoice>,
-        #[arg(
-            help = "Deprecated render-mode switch; rendering is fixed by the target contract",
-            long,
-            hide = true
-        )]
-        render_mode: Option<String>,
-    },
+    NativeBundle(NativeBundleArgs),
     #[command(
         about = "Run the Tachyon server",
         name = "serve",
@@ -424,47 +261,6 @@ enum Command {
     },
 }
 
-#[derive(Debug, Subcommand)]
-enum ApiCommand {
-    #[command(
-        about = "Save the current API as the baseline in server/api-baseline.json",
-        long_about = "Save the current API as the baseline in server/api-baseline.json.\n\nRun it after a release and commit the file. Every later build compares its API with this baseline and fails when a route, method, field or model is removed, a type is narrowed, a new required field appears or a status changes, unless the major number of tac.application.version is higher than the baseline's (ADR 0074)."
-    )]
-    Freeze {
-        #[arg(help = "Tachyon project root", default_value = ".")]
-        project: PathBuf,
-    },
-}
-
-#[derive(Debug, Subcommand)]
-enum MigrateCommand {
-    #[command(about = "Report every construct that this implementation does not yet support")]
-    Check {
-        #[arg(help = "Tachyon project root", default_value = ".")]
-        project: PathBuf,
-        #[arg(
-            help = "Emit the machine-readable report instead of the human summary",
-            long
-        )]
-        json: bool,
-        #[arg(
-            help = "Exit successfully even when unsupported constructs are found",
-            long
-        )]
-        allow_unsupported: bool,
-    },
-    #[command(
-        about = "Print the automatic fixes for Tachyon's breaking changes and the manual steps",
-        long_about = "Print the automatic fixes for Tachyon's breaking changes and the manual steps.\n\nThe fixes delete imports from 'tachyon:behaviors' (ADR 0046) and turn an old root middleware class Handler, whose HTTP method functions all hold the same code, into class Middleware with before(request) and after(request) (ADR 0044). They rename old annotations to their plain English names in every language, move files from the renamed role folders repositories/, configurations/ and mappers/ to stores/, setups/ and converters/, and rename the moved role types and test setups everywhere they are named (ADR 0047). They rename a class file after its one class, or the class after its file when other files use the file name, and split a models file with several models into one file per model, next to the old file (ADR 0067). Files that break the one-class rule, and imports, middleware or moves that cannot be changed safely, are listed as manual steps. Nothing is written without --write. Files are only moved inside client/ and server/, never deleted, and symbolic links are never followed."
-    )]
-    Fix {
-        #[arg(help = "Tachyon project root", default_value = ".")]
-        project: PathBuf,
-        #[arg(help = "Write the printed changes to the project files", long)]
-        write: bool,
-    },
-}
-
 pub async fn run() {
     tachyon_core::EgressLaunch::run_if_requested();
     let cli = Cli::parse();
@@ -493,17 +289,9 @@ async fn execute(command: &Command) -> Result<(), Failure> {
             choices,
         } => InitCommand::run(target, name.as_deref(), choices),
         Command::Add { what } => AddCommand::run(what),
-        Command::Bundle { .. } => execute_bundle_command(command).await,
-        Command::Build {
-            project,
-            out_dir,
-            no_incremental,
-            target,
-        } => {
-            print_simpler_forms(project);
-            execute_build(project, out_dir, *no_incremental, *target).await
-        }
-        Command::NativeBundle { .. } => execute_native_bundle_command(command).await,
+        Command::Bundle(args) => BundleCommand::execute(args, &TyHost::HOST).await,
+        Command::Build(args) => BuildCommand::execute(args, &TyHost::HOST).await,
+        Command::NativeBundle(args) => NativeBundleCommand::execute(args, &TyHost::HOST).await,
         Command::Dev { .. } => execute_dev_command(command).await,
         Command::Start { .. } => execute_start_command(command).await,
         Command::Preview { .. } => execute_preview_command(command).await,
@@ -521,32 +309,15 @@ async fn execute(command: &Command) -> Result<(), Failure> {
         }
         Command::Cache { command } => CacheCommand::run(command.as_ref()),
         Command::Test { project, coverage } => execute_test(project, *coverage).await,
-        Command::Types { project } => execute_types(project),
-        Command::Api {
-            command: ApiCommand::Freeze { project },
-        } => execute_api_freeze(project),
+        Command::Types { project } => TypesCommand::execute(project),
+        Command::Api { command } => command.execute(),
         Command::Handler { command } => command.execute().await,
-        Command::Migrate { command } => execute_migrate(command),
+        Command::Migrate { command } => command.execute(),
         Command::Help { command } => {
             execute_help(command.as_deref());
             Ok(())
         }
     }
-}
-
-fn execute_api_freeze(project: &Path) -> Result<(), Failure> {
-    let path = ApiBaselineCheck::freeze(project)?;
-    println!("Wrote the API baseline {}", path.display());
-    Ok(())
-}
-
-fn execute_types(project: &Path) -> Result<(), Failure> {
-    ComposedTypes::write(project)?;
-    println!(
-        "Wrote .tachyon/types/client/composed.d.ts and .tachyon/types/server/composed.d.ts in {}",
-        project.display()
-    );
-    Ok(())
 }
 
 fn execute_help(command: Option<&str>) {
@@ -560,116 +331,6 @@ fn execute_help(command: Option<&str>) {
     }
     let _ = root.print_long_help();
     println!();
-}
-
-async fn execute_bundle_command(command: &Command) -> Result<(), Failure> {
-    let Command::Bundle {
-        project,
-        out_dir,
-        no_incremental,
-        watch,
-        target,
-        native,
-        arch,
-        release,
-        device,
-        skip_initial_build,
-        render_mode,
-        skip_package,
-        explain_targets,
-        shell_only,
-        ..
-    } = command
-    else {
-        unreachable!();
-    };
-    reject_render_mode(render_mode.as_deref())?;
-    if *explain_targets {
-        let requested = resolve_targets(target, &[], Some(BuildTarget::All))?;
-        let chosen: Vec<AppTarget> = requested
-            .iter()
-            .filter_map(|requested| requested.app_target())
-            .collect();
-        print!("{}", TargetSupport::explain(project, &chosen)?);
-        return Ok(());
-    }
-    let targets = resolve_targets(
-        target,
-        &["TAC_BUNDLE_TARGET", "TAC_TARGET"],
-        if *native {
-            None
-        } else {
-            Some(BuildTarget::Web)
-        },
-    )?;
-    if *native {
-        require_one_native_target(&targets, "bundle --native")?;
-    }
-    let architectures = ArchitectureChoice::for_targets(*arch, &targets)?;
-    print_architecture_notes(*arch, &targets)?;
-    let release = ReleaseChoice::for_targets(*release, *native || *skip_package, &targets)?;
-    let device = DeviceChoice::for_targets(*device, *native || *skip_package, &targets)?;
-    DeviceChoice::print_note(device, &targets);
-    let output = bundle_output(out_dir.as_deref(), &targets);
-    if *shell_only {
-        return ShellBundle::execute(project, &output, &targets, *no_incremental).await;
-    }
-    let options = BundleExecution {
-        no_incremental: *no_incremental,
-        watch: *watch,
-        initial_build: if *skip_initial_build {
-            InitialBuild::Skip
-        } else {
-            InitialBuild::Run
-        },
-        plan: PackagePlan {
-            package: !*skip_package && !*native,
-            release,
-            device,
-            architectures,
-        },
-    };
-    execute_bundle(project, &output, &targets, options).await
-}
-
-fn print_architecture_notes(
-    choice: Option<ArchitectureChoice>,
-    targets: &[BuildTarget],
-) -> Result<(), Failure> {
-    for note in ArchitectureChoice::notes(choice, targets)? {
-        println!("{note}");
-    }
-    Ok(())
-}
-
-async fn execute_native_bundle_command(command: &Command) -> Result<(), Failure> {
-    let Command::NativeBundle {
-        project,
-        out_dir,
-        no_incremental,
-        target,
-        arch,
-        render_mode,
-    } = command
-    else {
-        unreachable!();
-    };
-    reject_render_mode(render_mode.as_deref())?;
-    let targets = resolve_targets(target, &["TAC_BUNDLE_TARGET", "TAC_TARGET"], None)?;
-    let target = require_one_native_target(&targets, "native-bundle")?;
-    let architectures = ArchitectureChoice::for_targets(*arch, &targets)?;
-    print_architecture_notes(*arch, &targets)?;
-    let output = out_dir
-        .clone()
-        .or_else(|| environment_path("TAC_DIST_PATH"))
-        .unwrap_or_else(|| PathBuf::from("dist"));
-    let plan = PackagePlan {
-        package: false,
-        release: false,
-        device: false,
-        architectures,
-    };
-    execute_build_with_package(project, &output, *no_incremental, target, plan).await
 }
 
 async fn execute_dev_command(command: &Command) -> Result<(), Failure> {
@@ -705,12 +366,12 @@ async fn execute_dev_command(command: &Command) -> Result<(), Failure> {
     }
     let output = out_dir
         .clone()
-        .or_else(|| environment_path("TAC_DIST_PATH"))
+        .or_else(|| EnvironmentValue::path("TAC_DIST_PATH"))
         .unwrap_or_else(|| PathBuf::from("dist/web"));
     let node_production = std::env::var("NODE_ENV").is_ok_and(|value| value == "production");
     let policy = ServingPolicy {
         watch: !(*no_watch || node_production),
-        build: !(*no_bundle || truthy_environment("YON_SKIP_BUNDLE") || node_production),
+        build: !(*no_bundle || EnvironmentValue::truthy("YON_SKIP_BUNDLE") || node_production),
         self_restart: !no_self_restart,
         command: LongRunningCommand::Serve,
     };
@@ -762,7 +423,7 @@ async fn execute_start_command(command: &Command) -> Result<(), Failure> {
     let port = application.port().unwrap_or(8080);
     let output = out_dir
         .clone()
-        .or_else(|| environment_path("TAC_DIST_PATH"))
+        .or_else(|| EnvironmentValue::path("TAC_DIST_PATH"))
         .unwrap_or_else(|| PathBuf::from("dist/web"));
     execute_serve(
         &project,
@@ -803,12 +464,12 @@ async fn execute_preview_command(command: &Command) -> Result<(), Failure> {
             .map(|_| ());
     }
     let explicit_targets: Vec<_> = target.iter().copied().collect();
-    let targets = resolve_targets(
+    let targets = TargetList::resolve(
         &explicit_targets,
         &["TAC_PREVIEW_TARGET", "TAC_TARGET"],
         Some(BuildTarget::Web),
     )?;
-    let target = require_one_target(&targets, "preview")?;
+    let target = TargetList::require_one(&targets, "preview", &TyHost::HOST)?;
     let advice = AdviceReport::simpler_forms(project);
     if let Some(native) = target.native().filter(|_| !*static_only) {
         return crate::native_preview::NativePreview {
@@ -824,7 +485,7 @@ async fn execute_preview_command(command: &Command) -> Result<(), Failure> {
     }
     if target == BuildTarget::Web && !static_only {
         let output = if out_dir == Path::new("dist") {
-            environment_path("TAC_DIST_PATH").unwrap_or_else(|| PathBuf::from("dist/web"))
+            EnvironmentValue::path("TAC_DIST_PATH").unwrap_or_else(|| PathBuf::from("dist/web"))
         } else {
             out_dir.clone()
         };
@@ -859,20 +520,6 @@ async fn execute_preview_command(command: &Command) -> Result<(), Failure> {
         target,
     )
     .await
-}
-
-#[derive(Clone, Copy)]
-struct BundleExecution {
-    no_incremental: bool,
-    watch: bool,
-    initial_build: InitialBuild,
-    plan: PackagePlan,
-}
-
-#[derive(Clone, Copy, Eq, PartialEq)]
-enum InitialBuild {
-    Run,
-    Skip,
 }
 
 pub(crate) async fn require_tested_methods(
@@ -1098,204 +745,6 @@ async fn execute_preview(
     watcher_result
 }
 
-async fn execute_bundle(
-    project: &Path,
-    out_dir: &Path,
-    targets: &[BuildTarget],
-    options: BundleExecution,
-) -> Result<(), Failure> {
-    tachyon_core::cache::ensure_runtime()?;
-    if !options.watch || options.initial_build == InitialBuild::Run {
-        execute_build_targets(project, out_dir, targets, options).await?;
-    }
-    if !options.watch {
-        return Ok(());
-    }
-
-    let shutdown = ShutdownSignals::install(LongRunningCommand::BundleWatch);
-    println!("Watching sources and rebuilding the bundle.");
-    let mut fingerprint = source_fingerprint(project);
-    let shutdown = shutdown.wait();
-    tokio::pin!(shutdown);
-    loop {
-        tokio::select! {
-            () = &mut shutdown => return Ok(()),
-            () = tokio::time::sleep(Duration::from_millis(400)) => {
-                let next = source_fingerprint(project);
-                if next == fingerprint {
-                    continue;
-                }
-                fingerprint = next;
-                if let Err(failure) = execute_build_targets(project, out_dir, targets, options).await {
-                    eprint!("{failure}");
-                }
-            }
-        }
-    }
-}
-
-async fn execute_build_targets(
-    project: &Path,
-    out_dir: &Path,
-    targets: &[BuildTarget],
-    options: BundleExecution,
-) -> Result<(), Failure> {
-    let plan = options.plan;
-    let multiple = targets.len() > 1;
-    for target in targets {
-        let output = if multiple && *target == BuildTarget::Web {
-            out_dir.join(target_directory(BuildTarget::Web))
-        } else {
-            out_dir.to_path_buf()
-        };
-        execute_build_with_package(project, &output, options.no_incremental, *target, plan).await?;
-    }
-    Ok(())
-}
-
-const fn target_directory(target: BuildTarget) -> &'static str {
-    match target {
-        BuildTarget::Web => "web",
-        BuildTarget::Macos => "macos",
-        BuildTarget::Ios => "ios",
-        BuildTarget::Linux => "linux",
-        BuildTarget::Windows => "windows",
-        BuildTarget::Android => "android",
-        BuildTarget::All => "all",
-    }
-}
-
-fn bundle_output(explicit: Option<&Path>, targets: &[BuildTarget]) -> PathBuf {
-    if let Some(output) = explicit {
-        return output.to_path_buf();
-    }
-    if let Some(output) = environment_path("TAC_DIST_PATH") {
-        return output;
-    }
-    if targets == [BuildTarget::Web] {
-        PathBuf::from("dist/web")
-    } else {
-        PathBuf::from("dist")
-    }
-}
-
-fn resolve_targets(
-    explicit: &[BuildTarget],
-    environment_names: &[&str],
-    default: Option<BuildTarget>,
-) -> Result<Vec<BuildTarget>, Failure> {
-    let requested = if explicit.is_empty() {
-        let environment = environment_names.iter().find_map(|name| {
-            std::env::var(name)
-                .ok()
-                .filter(|value| !value.trim().is_empty())
-        });
-        if let Some(environment) = environment {
-            parse_target_list(&environment)?
-        } else {
-            default.into_iter().collect()
-        }
-    } else {
-        explicit.to_vec()
-    };
-
-    let mut resolved = Vec::new();
-    for target in requested {
-        let expansion: &[BuildTarget] = if target == BuildTarget::All {
-            &[
-                BuildTarget::Web,
-                BuildTarget::Macos,
-                BuildTarget::Windows,
-                BuildTarget::Linux,
-                BuildTarget::Android,
-                BuildTarget::Ios,
-            ]
-        } else {
-            std::slice::from_ref(&target)
-        };
-        for expanded in expansion {
-            if !resolved.contains(expanded) {
-                resolved.push(*expanded);
-            }
-        }
-    }
-    Ok(resolved)
-}
-
-fn parse_target_list(value: &str) -> Result<Vec<BuildTarget>, Failure> {
-    value
-        .split(|character: char| character == ',' || character.is_ascii_whitespace())
-        .filter(|part| !part.is_empty())
-        .map(parse_target)
-        .collect()
-}
-
-fn parse_target(value: &str) -> Result<BuildTarget, Failure> {
-    match value.to_ascii_lowercase().as_str() {
-        "web" | "browser" => Ok(BuildTarget::Web),
-        "macos" | "mac" | "darwin" | "osx" => Ok(BuildTarget::Macos),
-        "ios" => Ok(BuildTarget::Ios),
-        "linux" => Ok(BuildTarget::Linux),
-        "windows" | "win" | "win32" => Ok(BuildTarget::Windows),
-        "android" => Ok(BuildTarget::Android),
-        "all" => Ok(BuildTarget::All),
-        _ => Err(CliFailure::create(
-            1001,
-            format!("Unknown bundle target '{value}'."),
-            "Use web, macos, windows, linux, android, ios, or all.",
-        )),
-    }
-}
-
-fn require_one_target(targets: &[BuildTarget], command: &str) -> Result<BuildTarget, Failure> {
-    if let [target] = targets {
-        return Ok(*target);
-    }
-    Err(CliFailure::create(
-        1001,
-        format!("The {command} command requires exactly one target."),
-        format!("Pass one target with `ty {command} --target <target>`."),
-    ))
-}
-
-fn require_one_native_target(
-    targets: &[BuildTarget],
-    command: &str,
-) -> Result<BuildTarget, Failure> {
-    let target = require_one_target(targets, command)?;
-    if target.native().is_some() {
-        return Ok(target);
-    }
-    Err(CliFailure::create(
-        1001,
-        format!("The {command} command requires a native target."),
-        "Use macos, windows, linux, android, or ios.",
-    ))
-}
-
-fn environment_path(name: &str) -> Option<PathBuf> {
-    std::env::var_os(name)
-        .filter(|value| !value.is_empty())
-        .map(PathBuf::from)
-}
-
-fn truthy_environment(name: &str) -> bool {
-    std::env::var(name).is_ok_and(|value| matches!(value.as_str(), "1" | "true"))
-}
-
-fn reject_render_mode(explicit: Option<&str>) -> Result<(), Failure> {
-    if explicit.is_some()
-        || std::env::var("TAC_RENDER_MODE").is_ok_and(|value| !value.trim().is_empty())
-    {
-        return Err(CliFailure::create(
-            1001,
-            "--render-mode and TAC_RENDER_MODE have been removed.",
-            "Native targets always host the client-rendered bundle in the platform web view; use target-native page companions for platform behavior (ADR 0019).",
-        ));
-    }
-    Ok(())
-}
-
 pub(crate) fn resolve_host(
     explicit: Option<&str>,
     environment_names: &[&str],
@@ -1352,7 +801,7 @@ struct PreviewBundleWatcher {
 impl PreviewBundleWatcher {
     fn start(project: PathBuf, out_dir: PathBuf, target: BuildTarget) -> Self {
         let (cancellation, mut cancelled) = tokio::sync::watch::channel(false);
-        let mut fingerprint = source_fingerprint(&project);
+        let mut fingerprint = SourceFingerprint::of(&project);
         let task = tokio::spawn(async move {
             loop {
                 tokio::select! {
@@ -1360,7 +809,7 @@ impl PreviewBundleWatcher {
                     () = preview_watcher_cancelled(&mut cancelled) => return,
                     () = tokio::time::sleep(Duration::from_millis(400)) => {}
                 }
-                let next = source_fingerprint(&project);
+                let next = SourceFingerprint::of(&project);
                 if next == fingerprint {
                     continue;
                 }
@@ -1423,34 +872,6 @@ async fn preview_watcher_cancelled(cancelled: &mut tokio::sync::watch::Receiver<
     }
 }
 
-fn source_fingerprint(project: &Path) -> u64 {
-    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    let mut pending = vec![project.join("client"), project.join("server")];
-    pending.push(project.join("package.json"));
-    while let Some(current) = pending.pop() {
-        let Ok(metadata) = std::fs::symlink_metadata(&current) else {
-            continue;
-        };
-        if metadata.is_dir() {
-            let Ok(entries) = std::fs::read_dir(&current) else {
-                continue;
-            };
-            let mut children: Vec<_> = entries.flatten().map(|entry| entry.path()).collect();
-            children.sort();
-            pending.extend(children);
-            continue;
-        }
-        current.hash(&mut hasher);
-        metadata.len().hash(&mut hasher);
-        if let Ok(modified) = metadata.modified()
-            && let Ok(elapsed) = modified.duration_since(std::time::UNIX_EPOCH)
-        {
-            elapsed.as_nanos().hash(&mut hasher);
-        }
-    }
-    hasher.finish()
-}
-
 fn preview_build_output(out_dir: &Path, target: BuildTarget) -> PathBuf {
     if target == BuildTarget::Web && out_dir == Path::new("dist") {
         out_dir.join("web")
@@ -1501,93 +922,6 @@ fn resolve_preview_root(project: &Path, out_dir: &Path, target: BuildTarget) -> 
     target_root
 }
 
-async fn execute_build(
-    project: &Path,
-    out_dir: &Path,
-    no_incremental: bool,
-    target: BuildTarget,
-) -> Result<(), Failure> {
-    let plan = PackagePlan {
-        package: true,
-        release: false,
-        device: false,
-        architectures: PackageArchitectures::default(),
-    };
-    execute_build_with_package(project, out_dir, no_incremental, target, plan).await
-}
-
-async fn execute_build_with_package(
-    project: &Path,
-    out_dir: &Path,
-    no_incremental: bool,
-    target: BuildTarget,
-    plan: PackagePlan,
-) -> Result<(), Failure> {
-    if target == BuildTarget::All {
-        execute_web_build(project, &out_dir.join("web"), no_incremental).await?;
-        for native in [
-            NativeTarget::Macos,
-            NativeTarget::Windows,
-            NativeTarget::Linux,
-            NativeTarget::Android,
-            NativeTarget::Ios,
-        ] {
-            execute_native_build(project, out_dir, native, plan, no_incremental).await?;
-        }
-        return Ok(());
-    }
-    tachyon_core::PreparedProject::discover(project, &tachyon_core::PageChecks)?;
-    if let Some(native) = target.native() {
-        return execute_native_build(project, out_dir, native, plan, no_incremental).await;
-    }
-
-    execute_web_build(project, out_dir, no_incremental).await
-}
-
-async fn execute_web_build(
-    project: &Path,
-    out_dir: &Path,
-    no_incremental: bool,
-) -> Result<(), Failure> {
-    let result = WebCompiler::build_async(
-        project,
-        &BuildOptions {
-            output_directory: out_dir.to_path_buf(),
-            incremental: !no_incremental,
-            ..BuildOptions::default()
-        },
-    )
-    .await?;
-    WebBuildReport::print(project, &result)
-}
-
-async fn execute_native_build(
-    project: &Path,
-    out_dir: &Path,
-    native: NativeTarget,
-    plan: PackagePlan,
-    no_incremental: bool,
-) -> Result<(), Failure> {
-    let result = NativeCompiler::build_async(
-        project,
-        &NativeBuildOptions {
-            output_directory: out_dir.to_path_buf(),
-            target: native,
-            package: plan.package,
-            release: plan.release,
-            device: plan.device,
-            windows_architecture: plan.architectures.windows,
-            macos_architecture: plan.architectures.macos,
-            android_architecture: plan.architectures.android,
-            incremental: !no_incremental,
-            development_origin: None,
-        },
-    )
-    .await?;
-    crate::native_build_report::NativeBuildReport::print(native, &result);
-    Ok(())
-}
-
 fn execute_doctor(project: &PathBuf, json: bool, release: bool) -> Result<(), Failure> {
     let report = tachyon_core::doctor::DoctorReport::check_for_release(project, release)?;
     if json {
@@ -1603,47 +937,6 @@ fn execute_doctor(project: &PathBuf, json: bool, release: bool) -> Result<(), Fa
         std::process::exit(1);
     }
     Ok(())
-}
-
-fn execute_migrate(command: &MigrateCommand) -> Result<(), Failure> {
-    match command {
-        MigrateCommand::Check {
-            project,
-            json,
-            allow_unsupported,
-        } => execute_migrate_check(project, *json, *allow_unsupported),
-        MigrateCommand::Fix { project, write } => execute_migrate_fix(project, *write),
-    }
-}
-
-fn execute_migrate_fix(project: &Path, write: bool) -> Result<(), Failure> {
-    let plan = MigrationFix::plan(project)?;
-    if write {
-        plan.write(project)?;
-    }
-    print!("{}", plan.to_text(write));
-    Ok(())
-}
-
-fn execute_migrate_check(
-    project: &Path,
-    json: bool,
-    allow_unsupported: bool,
-) -> Result<(), Failure> {
-    let report = MigrationAnalysis::check(project)?;
-    if json {
-        let stdout = std::io::stdout();
-        let mut lock = stdout.lock();
-        if serde_json::to_writer_pretty(&mut lock, &report).is_ok() {
-            let _newline_result = writeln!(lock);
-        }
-    } else {
-        print!("{}", report.to_text());
-    }
-    if allow_unsupported {
-        return Ok(());
-    }
-    report.unsupported_failure().map_or(Ok(()), Err)
 }
 
 async fn execute_test(project: &Path, coverage: bool) -> Result<(), Failure> {
@@ -1680,6 +973,20 @@ async fn run_test_units(
         ClientTestRunner::run_unit(project, &relative, &mut results);
     }
     Ok(Some(results))
+}
+
+async fn execute_build(
+    project: &Path,
+    out_dir: &Path,
+    no_incremental: bool,
+    target: BuildTarget,
+) -> Result<(), Failure> {
+    let build = TargetBuild {
+        host: &TyHost::HOST,
+        project,
+        no_incremental,
+    };
+    build.build(out_dir, target).await
 }
 
 fn print_simpler_forms(project: &Path) {

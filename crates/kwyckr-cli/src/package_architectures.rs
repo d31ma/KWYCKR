@@ -1,4 +1,4 @@
-use tachyon_core::{AndroidArchitecture, MacOsArchitecture, WindowsArchitecture};
+use kwyckr::{AndroidArchitecture, MacOsArchitecture, WindowsArchitecture};
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct PackageArchitectures {

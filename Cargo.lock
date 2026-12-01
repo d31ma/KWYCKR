@@ -1342,6 +1342,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "kwyckr-cli"
+version = "0.0.0-phase4"
+dependencies = [
+ "clap",
+ "dyckr",
+ "dyckr-cli",
+ "jsonschema",
+ "kwyckr",
+ "serde_json",
+ "tachyon-contracts",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "kyckr"
 version = "0.0.0-phase4"
 dependencies = [
@@ -2475,6 +2490,7 @@ dependencies = [
  "dyckr",
  "dyckr-cli",
  "jsonschema",
+ "kwyckr-cli",
  "kyckr-cli",
  "serde_json",
  "tachyon-contracts",

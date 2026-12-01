@@ -1,0 +1,18 @@
+use crate::build_args::BuildArgs;
+use crate::command_host::CommandHost;
+use crate::target_build::TargetBuild;
+use kwyckr::{Failure, SimplerForms};
+
+pub struct BuildCommand;
+
+impl BuildCommand {
+    pub async fn execute(args: &BuildArgs, host: &CommandHost) -> Result<(), Failure> {
+        eprint!("{}", SimplerForms::report(&args.project));
+        let build = TargetBuild {
+            host,
+            project: &args.project,
+            no_incremental: args.no_incremental,
+        };
+        build.build(&args.out_dir, args.target).await
+    }
+}

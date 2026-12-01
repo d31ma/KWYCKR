@@ -1,14 +1,14 @@
-use crate::BuildTarget;
+use crate::build_target::BuildTarget;
 use crate::web_build_report::WebBuildReport;
+use kwyckr::{BuildOptions, Failure, WebCompiler};
 use std::path::Path;
-use tachyon_core::{BuildOptions, Failure, WebCompiler};
 
-pub(crate) struct ShellBundle;
+pub struct ShellBundle;
 
 impl ShellBundle {
     const TARGET_CODE: u16 = 1001;
 
-    pub(crate) async fn execute(
+    pub async fn execute(
         project: &Path,
         out_dir: &Path,
         targets: &[BuildTarget],
@@ -28,7 +28,7 @@ impl ShellBundle {
         if targets == [BuildTarget::Web] {
             return Ok(());
         }
-        Err(crate::CliFailure::create(
+        Err(dyckr_cli::CliFailure::create(
             Self::TARGET_CODE,
             "bundle --shell-only builds the web shell only.",
             "Drop --target, or use --target web.",

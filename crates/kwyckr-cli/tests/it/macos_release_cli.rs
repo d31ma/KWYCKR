@@ -35,7 +35,7 @@ impl MacOsReleaseCli {
     }
 
     fn bundle(project: &Path, environment: &[(&str, &str)]) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_ty"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_kwyckr"));
         command
             .arg("bundle")
             .arg(project)

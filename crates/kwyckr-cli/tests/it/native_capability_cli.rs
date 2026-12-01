@@ -38,7 +38,7 @@ impl PickerProject {
     }
 
     fn bundle(&self, arguments: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_ty"))
+        Command::new(env!("CARGO_BIN_EXE_kwyckr"))
             .arg("bundle")
             .arg(self.root.path())
             .args(arguments)

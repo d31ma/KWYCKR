@@ -35,7 +35,7 @@ impl IosDeviceCli {
     }
 
     fn command(project: &Path, arguments: &[&str]) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_ty"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_kwyckr"));
         command.arg("bundle").arg(project).args(arguments);
         for name in Self::SIGNING {
             command.env_remove(name);

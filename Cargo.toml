@@ -5,6 +5,7 @@ members = [
   "crates/tachyon-cli",
   "crates/dyckr-cli",
   "crates/kyckr-cli",
+  "crates/kwyckr-cli",
   "crates/tachyon-compression",
   "crates/kwyckr",
   "crates/kyckr",
@@ -26,6 +27,7 @@ dyckr-serve = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR
 dyckr-cli = { path = "crates/dyckr-cli", version = "=0.0.0-phase4" }
 cohesion-scan = { path = "tools/cohesion-scan", version = "=0.0.0-phase4" }
 kwyckr = { path = "crates/kwyckr", version = "=0.0.0-phase4" }
+kwyckr-cli = { path = "crates/kwyckr-cli", version = "=0.0.0-phase4" }
 kyckr = { path = "crates/kyckr", version = "=0.0.0-phase4" }
 kyckr-cli = { path = "crates/kyckr-cli", version = "=0.0.0-phase4" }
 cap-std = "4.0.2"

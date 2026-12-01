@@ -1,4 +1,4 @@
-use crate::native_build_report::NativeBuildReport;
+use kwyckr_cli::NativeBuildReport;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use tachyon_core::{

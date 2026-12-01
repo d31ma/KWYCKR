@@ -1,10 +1,10 @@
+use kwyckr::NativeBuildResult;
 use tachyon_contracts::NativeTarget;
-use tachyon_core::NativeBuildResult;
 
-pub(crate) struct NativeBuildReport;
+pub struct NativeBuildReport;
 
 impl NativeBuildReport {
-    pub(crate) fn print(native: NativeTarget, result: &NativeBuildResult) {
+    pub fn print(native: NativeTarget, result: &NativeBuildResult) {
         println!(
             "Built {} app hosting {} routes to {} ({}) compiled={} reused={}",
             dyckr::native_companion::native_target_directory(native),

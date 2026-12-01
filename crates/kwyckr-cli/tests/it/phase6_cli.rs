@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 fn ty() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_ty"))
+    Command::new(env!("CARGO_BIN_EXE_kwyckr"))
 }
 
 fn run(command: &mut Command) -> Output {

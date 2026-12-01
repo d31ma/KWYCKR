@@ -1,10 +1,10 @@
+use kwyckr::{AppTarget, BuildResult, Failure, TargetSupport};
 use std::path::Path;
-use tachyon_core::{AppTarget, BuildResult, Failure, TargetSupport};
 
-pub(crate) struct WebBuildReport;
+pub struct WebBuildReport;
 
 impl WebBuildReport {
-    pub(crate) fn print(project: &Path, result: &BuildResult) -> Result<(), Failure> {
+    pub fn print(project: &Path, result: &BuildResult) -> Result<(), Failure> {
         println!(
             "Built {} {} to {} ({}) compiled={} reused={}",
             result.route_count(),

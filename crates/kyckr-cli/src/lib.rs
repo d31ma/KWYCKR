@@ -10,7 +10,6 @@ mod kyckr_command;
 mod kyckr_command_line;
 mod life_lines;
 mod product_info;
-mod project_root;
 mod serve_command;
 mod serve_options;
 mod server_test_command;

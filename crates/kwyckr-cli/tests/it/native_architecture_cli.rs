@@ -28,7 +28,7 @@ impl NativeArchitectureCli {
     }
 
     fn bundle(project: &Path, arguments: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_ty"))
+        Command::new(env!("CARGO_BIN_EXE_kwyckr"))
             .arg("bundle")
             .arg(project)
             .args(arguments)

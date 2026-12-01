@@ -1,16 +1,16 @@
 use dyckr_cli::TestResults;
 use std::path::Path;
 
-pub(crate) struct ClientTestRunner;
+pub struct ClientTestRunner;
 
 impl ClientTestRunner {
-    pub(crate) fn run_unit(project: &Path, relative: &Path, results: &mut TestResults) {
+    pub fn run_unit(project: &Path, relative: &Path, results: &mut TestResults) {
         let portable = relative.to_string_lossy().replace('\\', "/");
         let language = relative
             .extension()
             .and_then(|value| value.to_str())
             .unwrap_or_default();
-        let outcome = tachyon_core::client_tests::run(project, relative);
+        let outcome = kwyckr::client_tests::run(project, relative);
         results.add_unit("client", language, outcome.is_ok());
         let report = match outcome {
             Ok(report) => report,

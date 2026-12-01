@@ -2,9 +2,9 @@ use crate::backend_access::BackendAccess;
 use crate::backend_checks::BackendChecks;
 use crate::control_link::ControlLink;
 use crate::life_lines::LifeLines;
-use crate::project_root::ProjectRoot;
 use crate::serve_options::ServeOptions;
 use crate::stop_request::StopRequest;
+use dyckr_cli::ProjectRoot;
 use dyckr_cli::shutdown::{LongRunningCommand, ShutdownSignals};
 use kyckr::{
     BackendBinding, BackendLife, BackendSecret, DevServer, Failure, PreparedProject, ServerHost,

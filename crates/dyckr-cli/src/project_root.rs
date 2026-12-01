@@ -1,5 +1,5 @@
-use dyckr_cli::CliFailure;
-use kyckr::Failure;
+use crate::cli_failure::CliFailure;
+use dyckr::failure::Failure;
 use std::path::{Path, PathBuf};
 
 pub struct ProjectRoot;

@@ -11,7 +11,7 @@ fn build(source: &str) -> (tempfile::TempDir, Output) {
     let component = project.path().join("client/components/app/view");
     fs::create_dir_all(&component).expect("component");
     fs::write(component.join("tac.html"), source).expect("view");
-    let output = Command::new(env!("CARGO_BIN_EXE_ty"))
+    let output = Command::new(env!("CARGO_BIN_EXE_kwyckr"))
         .arg("build")
         .arg(project.path())
         .output()

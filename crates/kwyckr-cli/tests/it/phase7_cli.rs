@@ -6,7 +6,7 @@ use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
 fn ty() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_ty"))
+    Command::new(env!("CARGO_BIN_EXE_kwyckr"))
 }
 
 fn run(command: &mut Command) -> Output {

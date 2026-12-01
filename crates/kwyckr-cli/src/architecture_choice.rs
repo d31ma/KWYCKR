@@ -1,7 +1,7 @@
-use crate::BuildTarget;
+use crate::build_target::BuildTarget;
 use crate::package_architectures::PackageArchitectures;
 use clap::ValueEnum;
-use tachyon_core::{
+use kwyckr::{
     AndroidArchitecture, AppTarget, Failure, MacOsArchitecture, TargetSupport, WindowsArchitecture,
 };
 
@@ -40,7 +40,7 @@ impl ArchitectureChoice {
     }
 
     fn refusal(self) -> Failure {
-        crate::CliFailure::create(
+        dyckr_cli::CliFailure::create(
             1001,
             format!(
                 "--arch {} cannot be honored by any target being built.",
