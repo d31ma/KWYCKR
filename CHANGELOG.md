@@ -728,9 +728,11 @@ machine contracts have their own, independent major versions.
 
 ### Changed
 
-- The datasource driver is now `byckr`; the driver name `fylo` is no longer
-  accepted. KYCKR runs the storage program as `byckr`, and still finds a
-  program named `fylo` on PATH as a fallback for one release.
+- The datasource driver is now `byckr`: configuration no longer accepts the
+  datasource name `fylo`. KYCKR runs the storage program as `byckr`, and for
+  one release still finds the `fylo` program on PATH as a fallback. KYCKR
+  picks the storage program once per process: after installing `byckr` or
+  `fylo`, restart the server.
 - **Behavior change: Android apps fill foldable and large screens and keep
   their page across a rotation or a fold** (ADR 0052 and ADR 0097 amendments,
   TAC-FOLD-ANDROID). The generated Android activity declares
