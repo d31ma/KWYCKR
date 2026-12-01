@@ -1,20 +1,21 @@
 use crate::add_options::AddOptions;
 use crate::add_what::AddWhat;
+use crate::command_host::CommandHost;
 use crate::tool_step::ToolStep;
-use std::io::IsTerminal;
-use tachyon_core::{
+use kwyckr::{
     AdditionResult, AppFeature, AppTarget, ChoiceList, Failure, ProjectAddition, RealmChoice,
 };
+use std::io::IsTerminal;
 
 pub struct AddCommand;
 
 impl AddCommand {
-    pub fn run(what: &AddWhat) -> Result<(), Failure> {
+    pub fn run(what: &AddWhat, host: &CommandHost) -> Result<(), Failure> {
         let (result, options) = Self::added(what)?;
         Self::print(&result);
         let terminal = std::io::stdin().is_terminal();
         ToolStep::print_notes(&result.choices);
-        ToolStep::run(
+        ToolStep { host }.run(
             &options.project,
             &result.choices,
             options.skip_tools,

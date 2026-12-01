@@ -9,13 +9,9 @@ use tachyon_core::{
 };
 
 use crate::CliFailure;
-use crate::add_command::AddCommand;
-use crate::add_what::AddWhat;
 use crate::advice_report::AdviceReport;
 use crate::coverage_gate::CoverageGate;
 use crate::dev_serving::DevServing;
-use crate::init_choices::InitChoices;
-use crate::init_command::InitCommand;
 use crate::resilient_serve::ResilientServe;
 use crate::shutdown::{LongRunningCommand, ShutdownSignals};
 use crate::split_server::SplitServer;
@@ -23,9 +19,10 @@ use crate::test_output::TestOutput;
 use crate::ty_host::TyHost;
 use dyckr_cli::{CacheCommand, DiagnosticFormat, TestResults};
 use kwyckr_cli::{
-    ApiCommand, BuildArgs, BuildCommand, BuildTarget, BundleArgs, BundleCommand, ClientTestRunner,
-    EnvironmentValue, MigrateCommand, NativeBundleArgs, NativeBundleCommand, SourceFingerprint,
-    TargetBuild, TargetList, TypesCommand,
+    AddCommand, AddWhat, ApiCommand, BuildArgs, BuildCommand, BuildTarget, BundleArgs,
+    BundleCommand, ClientTestRunner, DoctorArgs, EnvironmentValue, InitArgs, InitCommand,
+    MigrateCommand, NativeBundleArgs, NativeBundleCommand, SourceFingerprint, TargetBuild,
+    TargetList, ToolStep, TypesCommand,
 };
 use kyckr_cli::{HandlerCommand, ServerTestRunner};
 
@@ -56,18 +53,7 @@ enum Command {
         about = "Create a new Tachyon app. In a terminal it asks questions; every answer is also an option",
         display_order = 1
     )]
-    Init {
-        #[arg(help = "Missing or empty target directory", default_value = ".")]
-        target: PathBuf,
-        #[arg(
-            help = "Human-readable application name",
-            long,
-            visible_alias = "app-name"
-        )]
-        name: Option<String>,
-        #[command(flatten)]
-        choices: InitChoices,
-    },
+    Init(InitArgs),
     #[command(
         about = "Add a language, a target or an example to an existing app",
         display_order = 2
@@ -188,32 +174,7 @@ enum Command {
         about = "Report whether this machine has the toolchains a project needs",
         after_help = "Exit status:\n  0  every toolchain the project needs to build and serve is ready\n  1  a needed toolchain is missing or too old, or the project cannot be read\n\nToolchains needed only to bundle or release a native target are reported as info and do not change the exit status. With --release, those of the targets this machine can build are needed too."
     )]
-    Doctor {
-        #[arg(help = "Tachyon project root", default_value = ".")]
-        project: PathBuf,
-        #[arg(
-            help = "Emit the machine-readable report instead of the human summary",
-            long
-        )]
-        json: bool,
-        #[arg(
-            help = "Offer to install each missing tool that Tachyon can install, then report",
-            long,
-            conflicts_with = "json"
-        )]
-        install: bool,
-        #[arg(
-            help = "With --install, install every missing tool without asking",
-            long,
-            requires = "install"
-        )]
-        yes: bool,
-        #[arg(
-            help = "Also need the tools that build and sign a release of each declared native target that this machine can build",
-            long
-        )]
-        release: bool,
-    },
+    Doctor(DoctorArgs),
     #[command(about = "Inspect or clear the installation cache", display_order = 6)]
     Cache {
         #[command(subcommand)]
@@ -283,29 +244,27 @@ pub async fn run() {
 
 async fn execute(command: &Command) -> Result<(), Failure> {
     match command {
-        Command::Init {
-            target,
-            name,
-            choices,
-        } => InitCommand::run(target, name.as_deref(), choices),
-        Command::Add { what } => AddCommand::run(what),
+        Command::Init(args) => InitCommand::run(
+            &args.target,
+            args.name.as_deref(),
+            &args.choices,
+            &TyHost::HOST,
+        ),
+        Command::Add { what } => AddCommand::run(what, &TyHost::HOST),
         Command::Bundle(args) => BundleCommand::execute(args, &TyHost::HOST).await,
         Command::Build(args) => BuildCommand::execute(args, &TyHost::HOST).await,
         Command::NativeBundle(args) => NativeBundleCommand::execute(args, &TyHost::HOST).await,
         Command::Dev { .. } => execute_dev_command(command).await,
         Command::Start { .. } => execute_start_command(command).await,
         Command::Preview { .. } => execute_preview_command(command).await,
-        Command::Doctor {
-            project,
-            json,
-            install,
-            yes,
-            release,
-        } => {
-            if *install {
-                crate::tool_step::ToolStep::install_for_project(project, *yes)?;
+        Command::Doctor(args) => {
+            if args.install.install {
+                ToolStep {
+                    host: &TyHost::HOST,
+                }
+                .install_for_project(&args.project, args.install.yes)?;
             }
-            execute_doctor(project, *json, *release)
+            execute_doctor(&args.project, args.json, args.release)
         }
         Command::Cache { command } => CacheCommand::run(command.as_ref()),
         Command::Test { project, coverage } => execute_test(project, *coverage).await,

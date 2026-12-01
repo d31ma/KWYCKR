@@ -1,6 +1,9 @@
+use crate::add_what::AddWhat;
 use crate::api_command::ApiCommand;
 use crate::build_args::BuildArgs;
 use crate::bundle_args::BundleArgs;
+use crate::doctor_args::DoctorArgs;
+use crate::init_args::InitArgs;
 use crate::migrate_command::MigrateCommand;
 use crate::native_bundle_args::NativeBundleArgs;
 use clap::Subcommand;
@@ -9,12 +12,30 @@ use std::path::PathBuf;
 
 #[derive(Debug, Subcommand)]
 pub enum KwyckrCommand {
+    #[command(
+        about = "Create a new Tachyon app. In a terminal it asks questions; every answer is also an option",
+        display_order = 1
+    )]
+    Init(Box<InitArgs>),
+    #[command(
+        about = "Add a language, a target or an example to an existing app",
+        display_order = 2
+    )]
+    Add {
+        #[command(subcommand)]
+        what: AddWhat,
+    },
     #[command(about = "Build client and native artifacts", display_order = 3)]
     Bundle(Box<BundleArgs>),
     #[command(about = "Rewrite-internal deterministic build command", hide = true)]
     Build(BuildArgs),
     #[command(about = "Generate a native host application", display_order = 4)]
     NativeBundle(NativeBundleArgs),
+    #[command(
+        about = "Report whether this machine has the client toolchains a project needs",
+        after_help = "Exit status:\n  0  every client toolchain the project needs to build is ready\n  1  a needed toolchain is missing or too old, or the project cannot be read\n\nThe backend's toolchains are checked by kyckr doctor. Toolchains needed only to bundle or release a native target are reported as info and do not change the exit status. With --release, those of the targets this machine can build are needed too."
+    )]
+    Doctor(DoctorArgs),
     #[command(about = "Inspect or clear the installation cache", display_order = 6)]
     Cache {
         #[command(subcommand)]

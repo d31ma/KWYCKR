@@ -1,26 +1,30 @@
-use std::io::IsTerminal;
-use std::path::Path;
-use tachyon_core::tool_setup::{
+use crate::command_host::CommandHost;
+use kwyckr::tool_setup::{
     Consent, InstallContext, InstallRecipes, NeededTool, SystemRunner, ToolCheck, ToolSetup,
 };
-use tachyon_core::{Failure, ProjectChoices};
+use kwyckr::{Failure, ProjectChoices};
+use std::io::IsTerminal;
+use std::path::Path;
 
-pub struct ToolStep;
+pub struct ToolStep<'a> {
+    pub host: &'a CommandHost,
+}
 
-impl ToolStep {
+impl ToolStep<'_> {
     pub fn run(
+        &self,
         root: &Path,
         choices: &ProjectChoices,
         skip: bool,
         consent: Consent,
     ) -> Result<(), Failure> {
-        Self::run_unless_skipped(root, choices, skip, consent)
+        self.run_unless_skipped(root, choices, skip, consent)
     }
 
-    pub fn install_for_project(root: &Path, answer_yes: bool) -> Result<(), Failure> {
+    pub fn install_for_project(&self, root: &Path, answer_yes: bool) -> Result<(), Failure> {
         println!("Checking the tools that this project needs...");
-        let report = tachyon_core::doctor::DoctorReport::check(root)?;
-        let missing = ToolCheck::missing_for_project(&report.toolchains);
+        let toolchains = (self.host.toolchains)(root)?;
+        let missing = ToolCheck::missing_for_project(&toolchains);
         let consent = Consent::from_options(answer_yes, std::io::stdin().is_terminal());
         Self::setup(root, &missing, consent)
     }
@@ -36,6 +40,7 @@ impl ToolStep {
     }
 
     fn run_unless_skipped(
+        &self,
         root: &Path,
         choices: &ProjectChoices,
         skip: bool,
@@ -44,13 +49,18 @@ impl ToolStep {
         if skip {
             return Ok(());
         }
-        Self::check(root, choices, consent)
+        self.check(root, choices, consent)
     }
 
-    fn check(root: &Path, choices: &ProjectChoices, consent: Consent) -> Result<(), Failure> {
+    fn check(
+        &self,
+        root: &Path,
+        choices: &ProjectChoices,
+        consent: Consent,
+    ) -> Result<(), Failure> {
         println!("\nChecking the tools that this app needs...");
-        let report = tachyon_core::doctor::DoctorReport::check(root)?;
-        let missing = ToolCheck::missing(&report.toolchains, choices);
+        let toolchains = (self.host.toolchains)(root)?;
+        let missing = ToolCheck::missing(&toolchains, choices);
         Self::setup(root, &missing, consent)
     }
 

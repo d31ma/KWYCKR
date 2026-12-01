@@ -1,15 +1,21 @@
+use crate::command_host::CommandHost;
 use crate::init_choices::InitChoices;
 use crate::tool_step::ToolStep;
+use kwyckr::{ChoicePrompt, ComposedTypes, Failure, ProjectChoices, Scaffold};
 use std::io::IsTerminal;
 use std::path::Path;
-use tachyon_core::{ChoicePrompt, ComposedTypes, Failure, ProjectChoices, Scaffold};
 
 pub struct InitCommand;
 
 impl InitCommand {
     const NAME_VARIABLE: &'static str = "TAC_APP_NAME";
 
-    pub fn run(target: &Path, name: Option<&str>, flags: &InitChoices) -> Result<(), Failure> {
+    pub fn run(
+        target: &Path,
+        name: Option<&str>,
+        flags: &InitChoices,
+        host: &CommandHost,
+    ) -> Result<(), Failure> {
         let environment_name = std::env::var(Self::NAME_VARIABLE).ok();
         let name = name.or(environment_name.as_deref());
         let terminal = std::io::stdin().is_terminal();
@@ -22,15 +28,17 @@ impl InitCommand {
             result.root().display()
         );
         ToolStep::print_notes(&choices);
-        ToolStep::run(
+        ToolStep { host }.run(
             result.root(),
             &choices,
             flags.skip_tools,
             flags.consent(terminal),
         )?;
         println!(
-            "\nNext:\n  cd {}\n  ty test --coverage\n  ty preview",
-            result.root().display()
+            "\nNext:\n  cd {}\n  {} test --coverage\n  {} preview",
+            result.root().display(),
+            host.name,
+            host.name
         );
         Ok(())
     }

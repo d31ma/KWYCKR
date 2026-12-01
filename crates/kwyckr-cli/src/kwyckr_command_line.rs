@@ -1,7 +1,10 @@
+use crate::add_command::AddCommand;
 use crate::build_command::BuildCommand;
 use crate::bundle_command::BundleCommand;
+use crate::client_doctor_command::ClientDoctorCommand;
 use crate::client_test_command::ClientTestCommand;
 use crate::command_host::CommandHost;
+use crate::init_command::InitCommand;
 use crate::kwyckr_command::KwyckrCommand;
 use crate::native_bundle_command::NativeBundleCommand;
 use crate::types_command::TypesCommand;
@@ -50,6 +53,11 @@ impl KwyckrCommandLine {
     async fn execute(command: &KwyckrCommand) -> Result<(), Failure> {
         let host = CommandHost::KWYCKR;
         match command {
+            KwyckrCommand::Init(args) => {
+                InitCommand::run(&args.target, args.name.as_deref(), &args.choices, &host)
+            }
+            KwyckrCommand::Add { what } => AddCommand::run(what, &host),
+            KwyckrCommand::Doctor(args) => ClientDoctorCommand::execute(args, &host),
             KwyckrCommand::Bundle(args) => Box::pin(BundleCommand::execute(args, &host)).await,
             KwyckrCommand::Build(args) => Box::pin(BuildCommand::execute(args, &host)).await,
             KwyckrCommand::NativeBundle(args) => {

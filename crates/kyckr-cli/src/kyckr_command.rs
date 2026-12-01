@@ -17,6 +17,19 @@ pub enum KyckrCommand {
         command: Option<CacheCommand>,
     },
     #[command(
+        about = "Report whether this machine has the backend toolchains a project needs",
+        after_help = "Exit status:\n  0  every backend toolchain the project needs is ready\n  1  a needed toolchain is missing or too old, or the project cannot be read\n\nThe client's toolchains are checked by kwyckr doctor."
+    )]
+    Doctor {
+        #[arg(help = "Tachyon project root", default_value = ".")]
+        project: PathBuf,
+        #[arg(
+            help = "Emit the machine-readable report instead of the human summary",
+            long
+        )]
+        json: bool,
+    },
+    #[command(
         about = "Run the server `Test` units under server/tests. It does not write composed types, a Tac artifact"
     )]
     Test {

@@ -1,7 +1,6 @@
 mod api_cli;
 mod application_config;
 mod backend_serve;
-mod composed_types_cli;
 mod executed_coverage;
 mod fylo_store_timing;
 mod handler_environment;
@@ -25,8 +24,6 @@ mod split_serve;
 mod start_egress;
 #[cfg(unix)]
 mod start_internal_headers;
-#[cfg(unix)]
-mod structure_validation_cli;
 mod test_preflight;
 mod ty_test_store_budget;
 mod windows_egress;

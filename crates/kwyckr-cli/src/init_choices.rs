@@ -1,6 +1,6 @@
 use clap::Args;
-use tachyon_core::ChoiceAnswers;
-use tachyon_core::tool_setup::Consent;
+use kwyckr::ChoiceAnswers;
+use kwyckr::tool_setup::Consent;
 
 #[derive(Clone, Debug, Args)]
 pub struct InitChoices {
@@ -33,21 +33,23 @@ pub struct InitChoices {
         short = 'y',
         help = "Use the default for every question that has no option, and install every missing tool"
     )]
-    pub(crate) yes: bool,
+    pub yes: bool,
     #[arg(long, help = "Ask the questions even when the input is not a terminal")]
-    pub(crate) interactive: bool,
+    pub interactive: bool,
     #[arg(
         long,
         help = "Do not check or install the tools that the project needs"
     )]
-    pub(crate) skip_tools: bool,
+    pub skip_tools: bool,
 }
 
 impl InitChoices {
+    #[must_use]
     pub fn should_ask(&self, terminal: bool) -> bool {
         self.asks(terminal)
     }
 
+    #[must_use]
     pub fn consent(&self, terminal: bool) -> Consent {
         Consent::from_options(self.yes, self.can_ask(terminal))
     }
@@ -61,6 +63,7 @@ impl InitChoices {
         self.interactive || quiet_terminal
     }
 
+    #[must_use]
     pub fn answers(&self) -> ChoiceAnswers {
         ChoiceAnswers {
             realm: self.realm.clone(),

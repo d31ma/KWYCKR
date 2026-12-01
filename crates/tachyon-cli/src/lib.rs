@@ -1,13 +1,8 @@
-mod add_command;
-mod add_options;
-mod add_what;
 mod advice_report;
 mod backend_launch;
 mod backend_serve;
 mod backend_supervisor;
 mod dev_serving;
-mod init_choices;
-mod init_command;
 mod local_backend;
 mod local_start;
 mod native_app_keeper;
@@ -16,7 +11,6 @@ mod resilient_serve;
 mod split_server;
 mod start_server;
 mod start_step;
-mod tool_step;
 mod ty_command_line;
 mod ty_host;
 

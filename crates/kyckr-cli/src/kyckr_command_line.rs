@@ -1,3 +1,4 @@
+use crate::backend_doctor_command::BackendDoctorCommand;
 use crate::kyckr_command::KyckrCommand;
 use crate::serve_command::ServeCommand;
 use crate::serve_options::ServeOptions;
@@ -49,6 +50,7 @@ impl KyckrCommandLine {
         match command {
             KyckrCommand::Handler { command } => Box::pin(command.execute()).await,
             KyckrCommand::Cache { command } => CacheCommand::run(command.as_ref()),
+            KyckrCommand::Doctor { project, json } => BackendDoctorCommand::execute(project, *json),
             KyckrCommand::Test { project, coverage } => {
                 Box::pin(ServerTestCommand::execute(project, *coverage)).await
             }

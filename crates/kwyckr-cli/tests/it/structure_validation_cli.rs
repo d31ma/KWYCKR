@@ -30,7 +30,7 @@ impl ToolTrap {
     }
 
     fn bundle(&self, project: &Path) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_ty"))
+        Command::new(env!("CARGO_BIN_EXE_kwyckr"))
             .arg("bundle")
             .arg(project)
             .env("PATH", format!("{}:/usr/bin:/bin", self.folder.display()))
@@ -45,7 +45,7 @@ impl ToolTrap {
 
 fn initialized(workspace: &Path, name: &str) -> PathBuf {
     let project = workspace.join(name);
-    let output = Command::new(env!("CARGO_BIN_EXE_ty"))
+    let output = Command::new(env!("CARGO_BIN_EXE_kwyckr"))
         .arg("init")
         .arg(&project)
         .args(["--realm", "client", "--tac", "js,dart", "--skip-tools"])

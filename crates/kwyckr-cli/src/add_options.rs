@@ -1,6 +1,6 @@
 use clap::Args;
+use kwyckr::tool_setup::Consent;
 use std::path::PathBuf;
-use tachyon_core::tool_setup::Consent;
 
 #[derive(Clone, Debug, Args)]
 pub struct AddOptions {
@@ -16,6 +16,7 @@ pub struct AddOptions {
 }
 
 impl AddOptions {
+    #[must_use]
     pub fn consent(&self, terminal: bool) -> Consent {
         Consent::from_options(self.yes, terminal)
     }
