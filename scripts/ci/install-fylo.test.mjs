@@ -17,7 +17,7 @@ class PinnedBuildFixture {
   }
 
   /**
-   * @param {{ protocol?: number, pinnedSum?: string, link?: boolean, missing?: boolean }} options
+   * @param {{ protocol?: number, pinnedSum?: string, link?: boolean, missing?: boolean, byckr?: { text: string, link?: boolean } }} options
    * @returns {{ script: string, builds: string, install: string }}
    */
   static create(options) {
@@ -28,6 +28,7 @@ class PinnedBuildFixture {
     const text = PinnedBuildFixture.standInFylo(options.protocol ?? 1);
     const sum = createHash('sha256').update(text).digest('hex');
     PinnedBuildFixture.writeExecutable(folder, text, options);
+    PinnedBuildFixture.writeByckr(folder, options.byckr);
     const script = join(work, 'install-fylo.mjs');
     writeFileSync(script, PinnedBuildFixture.pinnedScript(options.pinnedSum ?? sum));
     return { script, builds, install: join(work, 'installed') };
@@ -40,6 +41,20 @@ class PinnedBuildFixture {
     writeFileSync(target, text);
     chmodSync(target, 0o755);
     if (options.link) symlinkSync(target, join(folder, 'fylo'));
+  }
+
+  /** @param {string} folder @param {{ text: string, link?: boolean } | undefined} byckr */
+  static writeByckr(folder, byckr) {
+    if (!byckr) return;
+    const target = byckr.link ? join(folder, 'real-byckr') : join(folder, 'byckr');
+    writeFileSync(target, byckr.text);
+    chmodSync(target, 0o755);
+    if (byckr.link) symlinkSync(target, join(folder, 'byckr'));
+  }
+
+  /** @param {string} text */
+  static sum(text) {
+    return createHash('sha256').update(text).digest('hex');
   }
 
   /** @param {string} sum */
@@ -84,7 +99,7 @@ describe('install-fylo build pin', { skip: process.platform === 'win32' }, () =>
     const fixture = PinnedBuildFixture.create({});
     const answer = PinnedBuildFixture.run(fixture, fixture.install);
     assert.equal(answer.ok, true, answer.text);
-    assert.match(answer.text, /Verified FYLO abc1234 stand-in\/fylo: checksum and machine protocol 1/);
+    assert.match(answer.text, /Verified BYCKR abc1234 stand-in\/fylo: checksum and machine protocol 1 \(installed as byckr and fylo\)/);
     assert.equal(existsSync(join(fixture.install, 'probe-root')), false);
   });
 
@@ -115,5 +130,43 @@ describe('install-fylo build pin', { skip: process.platform === 'win32' }, () =>
     const answer = PinnedBuildFixture.run(fixture, fixture.install);
     assert.equal(answer.ok, false);
     assert.match(answer.text, /machine-protocol 1 capability probe/);
+  });
+  test('installs both byckr and fylo from a build folder that has only fylo', () => {
+    const fixture = PinnedBuildFixture.create({});
+    const answer = PinnedBuildFixture.run(fixture, fixture.install);
+    const fylo = readFileSync(join(fixture.install, 'fylo'), 'utf8');
+    const byckr = readFileSync(join(fixture.install, 'byckr'), 'utf8');
+    assert.equal(answer.ok, true, answer.text);
+    assert.equal(byckr, fylo);
+    assert.equal(byckr, PinnedBuildFixture.standInFylo(1));
+  });
+
+  test('reads byckr when the build folder has both byckr and fylo', () => {
+    const byckrText = `${PinnedBuildFixture.standInFylo(1)}# byckr\n`;
+    const fixture = PinnedBuildFixture.create({
+      pinnedSum: PinnedBuildFixture.sum(byckrText),
+      byckr: { text: byckrText },
+    });
+    const answer = PinnedBuildFixture.run(fixture, fixture.install);
+    assert.equal(answer.ok, true, answer.text);
+    assert.match(answer.text, /Verified BYCKR abc1234 stand-in\/byckr:/);
+    assert.equal(readFileSync(join(fixture.install, 'byckr'), 'utf8'), byckrText);
+    assert.equal(readFileSync(join(fixture.install, 'fylo'), 'utf8'), byckrText);
+  });
+
+  test('refuses a byckr that is a link', () => {
+    const fixture = PinnedBuildFixture.create({ byckr: { text: PinnedBuildFixture.standInFylo(1), link: true } });
+    const answer = PinnedBuildFixture.run(fixture, fixture.install);
+    assert.equal(answer.ok, false);
+    assert.match(answer.text, /not a link/);
+    assert.equal(existsSync(fixture.install), false);
+  });
+
+  test('refuses a byckr whose checksum differs from the pin and writes nothing', () => {
+    const fixture = PinnedBuildFixture.create({ byckr: { text: `${PinnedBuildFixture.standInFylo(1)}# other\n` } });
+    const answer = PinnedBuildFixture.run(fixture, fixture.install);
+    assert.equal(answer.ok, false);
+    assert.match(answer.text, /FYLO checksum mismatch/);
+    assert.equal(existsSync(fixture.install), false);
   });
 });

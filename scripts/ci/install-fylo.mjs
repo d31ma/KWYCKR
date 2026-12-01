@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { chmod, mkdir, writeFile, appendFile, rm, lstat, readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { resolve, join } from 'node:path';
+import { resolve, join, basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 class FyloPin {
@@ -64,11 +64,18 @@ async function readBuild(platform) {
   if (!/^[0-9a-f]{7,40}$/.test(FyloPin.build.commit)) throw new Error('The FYLO develop build pin names no FYLO commit');
   const [folder, file, digest] = target;
   if (!/^[0-9a-f]{64}$/.test(digest)) throw new Error(`The FYLO develop build pin has no SHA-256 for ${platform}`);
-  const path = join(FyloPin.buildsFolder(), FyloPin.build.commit, folder, file);
+  const path = await buildFile(join(FyloPin.buildsFolder(), FyloPin.build.commit, folder), file);
   const info = await lstat(path).catch(() => null);
   if (!info?.isFile()) throw new Error(`The pinned FYLO develop build is missing: ${path} (it must be a real file, not a link)`);
   if (info.size > 64 * 1024 * 1024) throw new Error('The FYLO develop build exceeds its size budget');
-  return { bytes: await readFile(path), digest, name: `${FyloPin.build.commit} ${folder}/${file}` };
+  return { bytes: await readFile(path), digest, name: `${FyloPin.build.commit} ${folder}/${basename(path)}` };
+}
+
+/** @param {string} folder @param {string} file @returns {Promise<string>} */
+async function buildFile(folder, file) {
+  const renamed = join(folder, file.replace(/^fylo/, 'byckr'));
+  const present = await lstat(renamed).catch(() => null);
+  return present ? renamed : join(folder, file);
 }
 
 async function readRelease(platform) {
@@ -80,10 +87,13 @@ async function readRelease(platform) {
 
 async function installExecutable(directory, bytes) {
   await mkdir(directory, { recursive: true });
-  const executable = join(directory, process.platform === 'win32' ? 'fylo.exe' : 'fylo');
-  await writeFile(executable, bytes, { flag: 'wx', mode: 0o755 });
-  await chmod(executable, 0o755);
-  return executable;
+  const suffix = process.platform === 'win32' ? '.exe' : '';
+  for (const name of ['byckr', 'fylo']) {
+    const executable = join(directory, `${name}${suffix}`);
+    await writeFile(executable, bytes, { flag: 'wx', mode: 0o755 });
+    await chmod(executable, 0o755);
+  }
+  return join(directory, `byckr${suffix}`);
 }
 
 async function probeExecutable(executable, directory, protocol) {
@@ -122,7 +132,7 @@ async function main() {
   const executable = await installExecutable(directory, pinned.bytes);
   await probeExecutable(executable, directory, protocol);
   if (process.env.GITHUB_PATH) await appendFile(process.env.GITHUB_PATH, `${directory}\n`);
-  console.log(`Verified FYLO ${pinned.name}: checksum and machine protocol ${protocol}`);
+  console.log(`Verified BYCKR ${pinned.name}: checksum and machine protocol ${protocol} (installed as byckr and fylo)`);
 }
 
 await main();
