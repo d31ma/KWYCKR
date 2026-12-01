@@ -20,6 +20,7 @@ import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { ensureBundle } from './helpers/ensure-bundle.js'
+import { PinnedCrates } from '../scripts/pinned-crates.mjs'
 
 class Patterns {
   static needs = /[@#[<]+Needs(\(\))?[\s\]>]|Annotated\[[^\]]*\bneeds\b/
@@ -930,6 +931,10 @@ describe('documentation structure', () => {
     const rustFiles = []
     for (const crate of ['kwyckr', 'kyckr', 'tachyon-core']) {
       const source = fileURLToPath(new URL(`../../crates/${crate}/src`, import.meta.url))
+      rustFiles.push(...(await listFiles(source)).filter((file) => file.name.endsWith('.rs')))
+    }
+    for (const crate of ['dyckr', 'dyckr-source', 'dyckr-serve']) {
+      const source = PinnedCrates.source(crate)
       rustFiles.push(...(await listFiles(source)).filter((file) => file.name.endsWith('.rs')))
     }
     const corpus = flatten(
