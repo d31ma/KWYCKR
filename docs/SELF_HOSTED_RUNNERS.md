@@ -53,7 +53,7 @@ also has a `self_hosted_labels` value. Job names, artifact names, and every
 
 The repository policy test
 `self_hosted_runners_serve_only_opted_in_branch_pushes` in
-`crates/tachyon-contracts/tests/repository_policy.rs` fails when a job in
+`tools/cohesion-scan/tests/repository_policy.rs` fails when a job in
 `rust-ci.yml` can reach a self-hosted runner without this guard, or when any
 other workflow names a self-hosted runner.
 

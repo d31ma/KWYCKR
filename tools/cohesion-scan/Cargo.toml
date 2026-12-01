@@ -19,3 +19,7 @@ syn = { version = "3.0.3", default-features = false, features = ["full", "parsin
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+tachyon-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "3889b22b47f03b6608798defcebd81d1129acf56" }
+yaml-rust2 = { version = "0.13.0", default-features = false }
