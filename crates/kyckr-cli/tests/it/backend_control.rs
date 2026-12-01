@@ -7,19 +7,23 @@ use std::process::{ChildStdin, Stdio};
 use std::time::Duration;
 use tachyon_contracts::{LauncherErrorCode, LauncherMessage, ProductName, ProductState};
 
-struct ControlledBackend {
-    backend: RunningBackend,
-    stdin: ChildStdin,
-    connection: LauncherConnection,
+pub(crate) struct ControlledBackend {
+    pub(crate) backend: RunningBackend,
+    pub(crate) stdin: ChildStdin,
+    pub(crate) connection: LauncherConnection,
 }
 
 impl ControlledBackend {
-    const GONE_SECONDS: u64 = 30;
+    pub(crate) const GONE_SECONDS: u64 = 30;
 
-    fn start(project: &BackendProject, launcher: &FakeLauncher) -> Result<Self, Box<dyn Error>> {
+    pub(crate) fn start(
+        project: &BackendProject,
+        launcher: &FakeLauncher,
+        stdout: Stdio,
+    ) -> Result<Self, Box<dyn Error>> {
         let address = launcher.address()?;
         let mut command = project.command(&["--control", address.as_str()]);
-        command.stdin(Stdio::piped());
+        command.stdin(Stdio::piped()).stdout(stdout);
         let mut backend = RunningBackend::start(command)?;
         let mut stdin = backend.stdin()?;
         writeln!(stdin, "{}", FakeLauncher::TOKEN)?;
@@ -31,9 +35,12 @@ impl ControlledBackend {
         })
     }
 
-    fn linked(project: &BackendProject) -> Result<(Self, FakeLauncher, String), Box<dyn Error>> {
+    pub(crate) fn linked(
+        project: &BackendProject,
+        stdout: Stdio,
+    ) -> Result<(Self, FakeLauncher, String), Box<dyn Error>> {
         let launcher = FakeLauncher::new()?;
-        let mut controlled = Self::start(project, &launcher)?;
+        let mut controlled = Self::start(project, &launcher, stdout)?;
         let _hello = controlled.connection.receive()?;
         controlled.connection.ready()?;
         let _starting = controlled.connection.receive_event()?;
@@ -42,7 +49,7 @@ impl ControlledBackend {
         Ok((controlled, launcher, address))
     }
 
-    fn secret(project: &BackendProject) -> Result<String, Box<dyn Error>> {
+    pub(crate) fn secret(project: &BackendProject) -> Result<String, Box<dyn Error>> {
         let record: serde_json::Value =
             serde_json::from_slice(&std::fs::read(project.only_record()?)?)?;
         Ok(record["secret"]
@@ -51,7 +58,18 @@ impl ControlledBackend {
             .to_owned())
     }
 
-    fn get_status(address: &str, secret: Option<&str>) -> Result<(u16, String), Box<dyn Error>> {
+    pub(crate) fn get_status(
+        address: &str,
+        secret: Option<&str>,
+    ) -> Result<(u16, String), Box<dyn Error>> {
+        Self::get(address, "/.yckr/status", secret)
+    }
+
+    pub(crate) fn get(
+        address: &str,
+        path: &str,
+        secret: Option<&str>,
+    ) -> Result<(u16, String), Box<dyn Error>> {
         let header = secret.map_or_else(String::new, |value| {
             format!("x-tachyon-backend-secret: {value}\r\n")
         });
@@ -59,7 +77,7 @@ impl ControlledBackend {
         stream.set_read_timeout(Some(Duration::from_secs(10)))?;
         write!(
             stream,
-            "GET /.yckr/status HTTP/1.1\r\nHost: 127.0.0.1\r\n{header}Connection: close\r\n\r\n"
+            "GET {path} HTTP/1.1\r\nHost: 127.0.0.1\r\n{header}Connection: close\r\n\r\n"
         )?;
         let mut answer = String::new();
         stream.read_to_string(&mut answer)?;
@@ -81,7 +99,7 @@ impl ControlledBackend {
 fn the_control_socket_says_hello_reports_ready_and_obeys_status_and_shutdown() -> TestResult {
     let project = BackendProject::new()?;
     let launcher = FakeLauncher::new()?;
-    let mut controlled = ControlledBackend::start(&project, &launcher)?;
+    let mut controlled = ControlledBackend::start(&project, &launcher, Stdio::null())?;
     let LauncherMessage::Hello(hello) = controlled.connection.receive()? else {
         return Err("the first message is not hello".into());
     };
@@ -130,7 +148,7 @@ fn the_control_socket_says_hello_reports_ready_and_obeys_status_and_shutdown() -
 #[test]
 fn the_status_route_answers_401_without_the_secret_and_200_with_it() -> TestResult {
     let project = BackendProject::new()?;
-    let (mut controlled, _launcher, address) = ControlledBackend::linked(&project)?;
+    let (mut controlled, _launcher, address) = ControlledBackend::linked(&project, Stdio::null())?;
     let secret = ControlledBackend::secret(&project)?;
     let (missing, _body) = ControlledBackend::get_status(&address, None)?;
     let (wrong, _body) = ControlledBackend::get_status(&address, Some(FakeLauncher::TOKEN))?;
@@ -161,7 +179,7 @@ fn the_status_route_answers_401_without_the_secret_and_200_with_it() -> TestResu
 #[test]
 fn a_frontend_that_stops_polling_is_reported_gone_after_three_missed_polls() -> TestResult {
     let project = BackendProject::new()?;
-    let (mut controlled, _launcher, address) = ControlledBackend::linked(&project)?;
+    let (mut controlled, _launcher, address) = ControlledBackend::linked(&project, Stdio::null())?;
     let secret = ControlledBackend::secret(&project)?;
     let (allowed, _body) = ControlledBackend::get_status(&address, Some(&secret))?;
     let linked = controlled.connection.receive_event()?;
@@ -186,7 +204,7 @@ fn a_frontend_that_stops_polling_is_reported_gone_after_three_missed_polls() -> 
 #[test]
 fn a_closed_control_connection_stops_kyckr() -> TestResult {
     let project = BackendProject::new()?;
-    let (mut controlled, _launcher, _address) = ControlledBackend::linked(&project)?;
+    let (mut controlled, _launcher, _address) = ControlledBackend::linked(&project, Stdio::null())?;
     controlled.connection.close();
     let exited = controlled
         .backend
@@ -202,7 +220,7 @@ fn a_closed_control_connection_stops_kyckr() -> TestResult {
 fn a_launcher_that_refuses_the_token_stops_kyckr_with_exit_one() -> TestResult {
     let project = BackendProject::new()?;
     let launcher = FakeLauncher::new()?;
-    let mut controlled = ControlledBackend::start(&project, &launcher)?;
+    let mut controlled = ControlledBackend::start(&project, &launcher, Stdio::null())?;
     let _hello = controlled.connection.receive()?;
     controlled.connection.send(&LauncherMessage::Error(
         tachyon_contracts::LauncherError::new(

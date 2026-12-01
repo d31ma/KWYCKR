@@ -18,6 +18,8 @@ impl BackendProject {
     pub(crate) const RECORD_FILE: &'static str = "backend.json";
     pub(crate) const KEY_FILE: &'static str = "backend.key";
     pub(crate) const VALID_KEY: &'static str = "fixture_token_not_a_secret_0000000000000000";
+    pub(crate) const PROBE: &'static str = "KYCKR_NEVER_RULE_PROBE";
+    pub(crate) const PROBE_VALUE: &'static str = "the_environment_is_visible";
 
     pub(crate) fn new() -> Result<Self, Box<dyn Error>> {
         let project = Self {
@@ -55,6 +57,7 @@ impl BackendProject {
             .env("HOME", self.home.path())
             .env("LOCALAPPDATA", self.home.path())
             .env_remove("XDG_RUNTIME_DIR")
+            .env(Self::PROBE, Self::PROBE_VALUE)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::piped());
@@ -157,6 +160,12 @@ impl RunningBackend {
 
     pub(crate) fn exited(&mut self) -> Result<Option<ExitStatus>, Box<dyn Error>> {
         Self::exited_within(&mut self.child, Duration::from_secs(Self::STOP_SECONDS))
+    }
+
+    pub(crate) fn all_lines(&mut self) -> Vec<String> {
+        let mut lines = self.seen.clone();
+        lines.extend(self.lines.try_iter());
+        lines
     }
 
     pub(crate) fn pid(&self) -> u32 {

@@ -8,6 +8,7 @@ impl EgressLaunch {
     #[cfg(target_os = "linux")]
     const END: &'static str = "--";
     const REFUSED_STATUS: i32 = 126;
+    const LAUNCHER_NAMES: [&'static str; 2] = ["ty", "kyckr"];
     #[cfg(target_os = "linux")]
     const MISSING_STATUS: i32 = 127;
 
@@ -15,6 +16,15 @@ impl EgressLaunch {
         let mut arguments = std::env::args_os().skip(1);
         let requested = arguments.next().as_deref() == Some(OsStr::new(Self::SWITCH));
         Self::launch_when(requested, arguments);
+    }
+
+    #[must_use]
+    pub fn accepts_launcher(name: &OsStr) -> bool {
+        Self::is_launcher_name(name.to_str())
+    }
+
+    fn is_launcher_name(name: Option<&str>) -> bool {
+        name.is_some_and(|text| Self::LAUNCHER_NAMES.contains(&text))
     }
 
     fn launch_when(requested: bool, arguments: impl Iterator<Item = OsString>) {
@@ -37,22 +47,18 @@ impl EgressLaunch {
     #[cfg(target_os = "linux")]
     fn launcher() -> Result<std::path::PathBuf, String> {
         let current = std::env::current_exe().map_err(|error| error.to_string())?;
-        let name = Self::launcher_name();
-        if current.file_name() == Some(name) {
+        if current.file_name().is_some_and(Self::accepts_launcher) {
             return Ok(current);
         }
         current
             .ancestors()
             .skip(1)
             .take(2)
-            .map(|directory| directory.join(name))
+            .flat_map(|directory| Self::LAUNCHER_NAMES.map(|name| directory.join(name)))
             .find(|candidate| candidate.is_file())
-            .ok_or_else(|| String::from("the ty program that confines handlers was not found"))
-    }
-
-    #[cfg(target_os = "linux")]
-    fn launcher_name() -> &'static OsStr {
-        OsStr::new("ty")
+            .ok_or_else(|| {
+                String::from("the ty or kyckr program that confines handlers was not found")
+            })
     }
 
     #[cfg(target_os = "linux")]
