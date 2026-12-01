@@ -20,6 +20,8 @@ mod frontend_support;
 mod frontend_switch;
 mod help_names;
 mod ios_device_cli;
+#[cfg(unix)]
+mod linked_start_stop;
 mod macos_release_cli;
 mod native_architecture_cli;
 mod native_capability_cli;

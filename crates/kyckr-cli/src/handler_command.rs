@@ -1,6 +1,7 @@
 use crate::cli_http_method::CliHttpMethod;
 use crate::header_argument::HeaderArgument;
 use clap::Subcommand;
+use dyckr_cli::platform_signals::PlatformSignals;
 use dyckr_cli::{CliFailure, CommandWords};
 use kyckr::{
     ApplicationConfig, EnvironmentPolicy, Failure, HandlerCancellation, HandlerRuntimePrograms,
@@ -8,6 +9,8 @@ use kyckr::{
 };
 use std::io::Write as _;
 use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use tachyon_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 
@@ -69,7 +72,11 @@ pub enum HandlerCommand {
 }
 
 impl HandlerCommand {
+    const TERMINATED_EXIT: i32 = 143;
+    const TERMINATED_CODE: u16 = 2115;
+
     pub async fn execute(&self, words: CommandWords) -> Result<(), Failure> {
+        let signals = PlatformSignals::listen()?;
         let Self::Invoke {
             source,
             project,
@@ -89,13 +96,16 @@ impl HandlerCommand {
         }
         let supervisor = self.supervisor(application)?;
         let request = self.request();
-        let cancellation = Self::cancellation();
-        let response = Box::pin(RouteInvocation::new(&source, &supervisor).invoke(
+        let (cancellation, terminated) = Self::cancellation(signals);
+        let answered = Box::pin(RouteInvocation::new(&source, &supervisor).invoke(
             request,
             self.target(),
             &cancellation,
         ))
-        .await?;
+        .await;
+        Self::note_child_terminated(&answered, &terminated);
+        Self::exit_when_terminated(&terminated);
+        let response = answered?;
         let stdout = std::io::stdout();
         let mut lock = stdout.lock();
         if serde_json::to_writer_pretty(&mut lock, &response).is_err() {
@@ -165,14 +175,41 @@ impl HandlerCommand {
         request
     }
 
-    fn cancellation() -> HandlerCancellation {
+    fn cancellation(mut signals: PlatformSignals) -> (HandlerCancellation, Arc<AtomicBool>) {
         let cancellation = HandlerCancellation::default();
+        let terminated = Arc::new(AtomicBool::new(false));
         let signal = cancellation.clone();
+        let seen = Arc::clone(&terminated);
         tokio::spawn(async move {
-            if tokio::signal::ctrl_c().await.is_ok() {
-                signal.cancel();
-            }
+            let terminate = signals.terminate_requested().await;
+            seen.store(terminate, Ordering::SeqCst);
+            signal.cancel();
         });
-        cancellation
+        (cancellation, terminated)
+    }
+
+    fn note_child_terminated<T>(answered: &Result<T, Failure>, terminated: &AtomicBool) {
+        terminated.fetch_or(Self::is_terminate(answered), Ordering::SeqCst);
+    }
+
+    fn is_terminate<T>(answered: &Result<T, Failure>) -> bool {
+        answered
+            .as_ref()
+            .err()
+            .is_some_and(Self::only_terminate_code)
+    }
+
+    fn only_terminate_code(failure: &Failure) -> bool {
+        failure
+            .diagnostics()
+            .iter()
+            .map(|diagnostic| diagnostic.code.number())
+            .eq([Self::TERMINATED_CODE])
+    }
+
+    fn exit_when_terminated(terminated: &AtomicBool) {
+        if terminated.load(Ordering::SeqCst) {
+            std::process::exit(Self::TERMINATED_EXIT);
+        }
     }
 }

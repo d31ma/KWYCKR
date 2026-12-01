@@ -33,7 +33,7 @@ pub struct TyPreviewArgs {
 }
 impl TyPreviewArgs {
     pub async fn execute(&self) -> Result<(), Failure> {
-        DevPreview {
+        let preview = DevPreview {
             request: self.address.request(&self.project),
             switches: PreviewSwitches {
                 out_dir: self.switches.out_dir.clone(),
@@ -47,8 +47,7 @@ impl TyPreviewArgs {
             source: ChildBackend {
                 launch: BackendLaunch::development(SplitServer::executable()?),
             },
-        }
-        .run()
-        .await
+        };
+        Box::pin(preview.run()).await
     }
 }

@@ -3,4 +3,5 @@ pub(crate) enum RuntimeProbeState {
     Ready,
     Missing,
     Incomplete,
+    Stopped,
 }

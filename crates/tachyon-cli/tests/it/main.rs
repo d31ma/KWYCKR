@@ -1,6 +1,10 @@
 mod api_cli;
 mod application_config;
 mod backend_serve;
+#[cfg(unix)]
+mod backend_start_stop;
+#[cfg(windows)]
+mod backend_start_stop_windows;
 mod executed_coverage;
 mod fylo_store_timing;
 mod handler_environment;

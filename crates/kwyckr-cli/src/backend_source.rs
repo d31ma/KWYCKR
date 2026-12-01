@@ -3,6 +3,7 @@ use crate::serve_request::ServeRequest;
 use kwyckr::{ApplicationConfig, DevServerOptions, Failure, Project};
 use std::future::Future;
 use std::path::Path;
+use tokio::sync::watch;
 
 pub trait BackendSource: Send + Sync {
     type Server: DevServing + Send;
@@ -18,6 +19,7 @@ pub trait BackendSource: Send + Sync {
         project: &Project,
         options: &DevServerOptions,
         application: &ApplicationConfig,
+        stop: watch::Receiver<bool>,
     ) -> impl Future<Output = Result<Self::Server, Failure>> + Send;
 
     fn show_start_diagnostics(server: &Self::Server, failure: &Failure);

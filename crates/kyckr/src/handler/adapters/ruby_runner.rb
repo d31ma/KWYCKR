@@ -1250,6 +1250,8 @@ class YonRunner
   end
 
   def self.main(arguments)
+    trap("INT", "SYSTEM_DEFAULT")
+    trap("TERM", "SYSTEM_DEFAULT")
     started_at = YonClock.now
     environment = YonRelayProgram.environment(ENV.to_h)
     YonRunnerFrames.take_standard_input

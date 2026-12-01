@@ -1,6 +1,7 @@
 use crate::backend_launch::BackendLaunch;
 use crate::backend_serve::BackendServe;
 use crate::child_backend::ChildBackend;
+use crate::command_exit::CommandExit;
 use crate::split_server::SplitServer;
 use crate::ty_backend_child::TyBackendChild;
 use crate::ty_serve_switches::TyServeSwitches;
@@ -29,7 +30,7 @@ pub struct TyServeArgs {
     pub bundle_watch: bool,
 }
 impl TyServeArgs {
-    pub async fn execute(&self) -> Result<(), Failure> {
+    pub async fn execute(&self) -> Result<CommandExit, Failure> {
         Box::pin(self.chosen(self.backend_mode())).await
     }
 
@@ -37,14 +38,14 @@ impl TyServeArgs {
         [self.child.backend, !self.switches.check_project] == [true, true]
     }
 
-    async fn chosen(&self, backend_mode: bool) -> Result<(), Failure> {
+    async fn chosen(&self, backend_mode: bool) -> Result<CommandExit, Failure> {
         if backend_mode {
             return self.backend_child().await;
         }
-        self.development().await
+        self.development().await.map(|()| CommandExit::DONE)
     }
 
-    async fn backend_child(&self) -> Result<(), Failure> {
+    async fn backend_child(&self) -> Result<CommandExit, Failure> {
         BackendServe::run(
             &self.project,
             (self.address.host.as_deref(), self.address.port),

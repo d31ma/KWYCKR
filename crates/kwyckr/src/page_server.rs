@@ -13,6 +13,8 @@ mod backend_process;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod backend_process_tests;
+mod backend_start_answer;
+mod backend_stop_line;
 mod backend_stopped;
 mod backend_switch;
 mod backend_target;
@@ -68,6 +70,8 @@ mod site_address;
 mod site_builder;
 mod site_output;
 mod source_location;
+mod start_control;
+mod start_stop;
 mod static_files;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -80,6 +84,7 @@ mod watch_wait;
 pub use backend_absence::BackendAbsence;
 pub use backend_link::BackendLink;
 pub use backend_process::BackendProcess;
+pub use backend_stop_line::BackendStopLine;
 pub use backend_stopped::BackendStopped;
 pub use backend_switch::BackendSwitch;
 pub use dev_server_options::DevServerOptions;
@@ -90,9 +95,11 @@ pub use frontend_server::FrontendServer;
 pub use preview_server::PreviewServer;
 pub use preview_server_options::PreviewServerOptions;
 pub use rebuild_discovery::RebuildDiscovery;
+pub use start_stop::StartStop;
 
 pub(crate) use access_log::AccessLog;
 pub(crate) use asset_cache_policy::AssetCachePolicy;
+use backend_start_answer::BackendStartAnswer;
 pub(crate) use cross_origin::CrossOrigin;
 pub(crate) use diagnostic_entry::DiagnosticEntry;
 pub(crate) use error_page::ErrorPage;
@@ -105,6 +112,7 @@ pub(crate) use preview_dispatch::PreviewDispatch;
 pub(crate) use public_assets::PublicAssets;
 pub(crate) use site_builder::SiteBuilder;
 pub(crate) use source_location::SourceLocation;
+use start_control::StartControl;
 pub(crate) use static_files::StaticFiles;
 pub(crate) use watch_plan::WatchPlan;
 pub(crate) use watch_setup::WatchSetup;

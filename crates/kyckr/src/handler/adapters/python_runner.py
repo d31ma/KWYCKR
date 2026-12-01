@@ -13,6 +13,7 @@ import json
 import os
 import queue
 import re
+import signal
 import struct
 import subprocess
 import sys
@@ -1029,6 +1030,7 @@ def serve_warm(environment):
 
 
 def main():
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
     environment = relay_environment(os.environ)
     threading.Thread(target=read_frames, daemon=True).start()
     if RunnerState.warm:

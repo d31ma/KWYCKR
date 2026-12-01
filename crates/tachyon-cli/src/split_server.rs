@@ -5,10 +5,13 @@ use std::future::Future;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use kwyckr_cli::{StartStopped, StopRequest};
 use tachyon_core::{
     ApplicationConfig, BackendAbsence, BackendProcess, BuildResult, DevServerOptions, Failure,
-    FrontendLinks, FrontendServer, PreparedDiscovery, Project, ToolRestart,
+    FrontendLinks, FrontendServer, PreparedDiscovery, Project, StartStop, ToolRestart,
 };
+use tokio::sync::watch;
+use tokio::task::{JoinError, JoinHandle};
 
 pub(crate) struct SplitServer {
     frontend: FrontendServer,
@@ -29,26 +32,22 @@ impl SplitServer {
     }
 
     pub(crate) async fn start(
-        launch: &BackendLaunch,
+        launch: (&BackendLaunch, watch::Receiver<bool>),
         project: &Project,
         options: &DevServerOptions,
         application: &ApplicationConfig,
     ) -> Result<Self, Failure> {
+        let (launch, stop) = launch;
         let command = launch.command(project.root());
-        let backend = tokio::task::spawn_blocking(move || BackendProcess::start(command))
-            .await
-            .map_err(|error| Self::launch_failure(&error))??;
-        let frontend = FrontendServer::bind(
-            project,
-            options,
-            application,
-            FrontendLinks {
-                backend: Some(backend.link()),
-                discovery: Arc::new(PreparedDiscovery),
-                absence: BackendAbsence::Restarting,
-            },
-        )
-        .await;
+        let started = Self::started_backend(command, stop.clone()).await;
+        let backend = started.map_err(|error| Self::launch_failure(&error))??;
+        let links = FrontendLinks {
+            backend: Some(backend.link()),
+            discovery: Arc::new(PreparedDiscovery),
+            absence: BackendAbsence::Restarting,
+        };
+        let bind = FrontendServer::bind(project, options, application, links);
+        let frontend = StopRequest::race(bind, stop).await;
         let launch = (launch.clone(), project.root().to_path_buf());
         Self::paired(frontend, backend, launch).await
     }
@@ -97,6 +96,39 @@ impl SplitServer {
                 Err(failure)
             }
         }
+    }
+
+    async fn started_backend(
+        command: std::process::Command,
+        stop: watch::Receiver<bool>,
+    ) -> Result<Result<BackendProcess, Failure>, JoinError> {
+        let flag = StartStop::default();
+        let shared = flag.clone();
+        let mut starting =
+            tokio::task::spawn_blocking(move || BackendProcess::start(command, shared));
+        tokio::select! {
+            started = &mut starting => started,
+            () = StopRequest::wait(stop) => Self::stopped_start(starting, &flag).await,
+        }
+    }
+
+    async fn stopped_start(
+        starting: JoinHandle<Result<BackendProcess, Failure>>,
+        flag: &StartStop,
+    ) -> Result<Result<BackendProcess, Failure>, JoinError> {
+        flag.set();
+        let started = starting.await?;
+        Ok(Self::unless_ready(started).await)
+    }
+
+    async fn unless_ready(
+        started: Result<BackendProcess, Failure>,
+    ) -> Result<BackendProcess, Failure> {
+        let Ok(backend) = started else {
+            return Err(StartStopped::failure());
+        };
+        Self::stop_backend(backend).await;
+        Err(StartStopped::failure())
     }
 
     async fn stop_backend(backend: BackendProcess) {

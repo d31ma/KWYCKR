@@ -47,6 +47,9 @@ impl BackendToolchains {
             RuntimeProbeState::Incomplete => ToolchainState::Incomplete(String::from(
                 "deployment readiness probe did not complete successfully",
             )),
+            RuntimeProbeState::Stopped => ToolchainState::Incomplete(String::from(
+                "deployment readiness probe was stopped by a stop signal",
+            )),
         }
     }
 }

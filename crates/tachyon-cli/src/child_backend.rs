@@ -9,6 +9,7 @@ use tachyon_core::method_coverage::RecordedCalls;
 use tachyon_core::{
     ApplicationConfig, DevServerOptions, Failure, PageChecks, PreparedProject, Project,
 };
+use tokio::sync::watch;
 
 pub(crate) struct ChildBackend {
     pub(crate) launch: BackendLaunch,
@@ -51,8 +52,9 @@ impl BackendSource for ChildBackend {
         project: &Project,
         options: &DevServerOptions,
         application: &ApplicationConfig,
+        stop: watch::Receiver<bool>,
     ) -> impl Future<Output = Result<Self::Server, Failure>> + Send {
-        SplitServer::start(&self.launch, project, options, application)
+        SplitServer::start((&self.launch, stop), project, options, application)
     }
 
     fn show_start_diagnostics(server: &Self::Server, failure: &Failure) {

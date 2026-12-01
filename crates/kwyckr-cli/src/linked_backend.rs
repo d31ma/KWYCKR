@@ -5,12 +5,14 @@ use crate::launcher_link::LauncherLink;
 use crate::link_plan::LinkPlan;
 use crate::linked_server::LinkedServer;
 use crate::serve_request::ServeRequest;
+use crate::stop_request::StopRequest;
 use dyckr_cli::coverage_gate::CoverageGate;
 use dyckr_cli::{CliFailure, CommandWords};
 use kwyckr::method_coverage::RecordedCalls;
 use kwyckr::{ApplicationConfig, DevServerOptions, Failure, Project, ProjectDiscovery};
 use std::future::Future;
 use std::path::Path;
+use tokio::sync::watch;
 
 pub struct LinkedBackend {
     plan: LinkPlan,
@@ -61,8 +63,12 @@ impl BackendSource for LinkedBackend {
         project: &Project,
         options: &DevServerOptions,
         application: &ApplicationConfig,
+        stop: watch::Receiver<bool>,
     ) -> impl Future<Output = Result<Self::Server, Failure>> + Send {
-        LinkedServer::start(&self.plan, project, options, application)
+        StopRequest::race(
+            LinkedServer::start(&self.plan, project, options, application),
+            stop,
+        )
     }
 
     fn supervised(&self) -> bool {

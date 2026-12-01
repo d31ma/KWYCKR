@@ -44,6 +44,12 @@ impl RuntimeProbeResult {
                 Some(help.to_owned()),
                 None,
             )),
+            RuntimeProbeState::Stopped => Some(diagnostic(
+                2116,
+                "Start-up was stopped by a stop signal.",
+                None,
+                None,
+            )),
         }
     }
 

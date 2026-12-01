@@ -1,9 +1,10 @@
 use crate::backend_launch::BackendLaunch;
 use crate::restart_log::RestartLog;
+use std::future::Future;
 use std::path::PathBuf;
 use std::process::ExitStatus;
 use std::time::Duration;
-use tachyon_core::{BackendProcess, BackendStopped, BackendSwitch, Failure};
+use tachyon_core::{BackendProcess, BackendStopped, BackendSwitch, Failure, StartStop};
 use tokio::sync::watch;
 use tokio::task::{JoinError, JoinHandle};
 
@@ -101,16 +102,56 @@ impl BackendSupervisor {
         launch: &(BackendLaunch, PathBuf),
         stopped: &mut watch::Receiver<bool>,
     ) -> Option<Result<BackendProcess, Failure>> {
+        let slept = Self::slept(delay, stopped).await;
+        let started = Self::start_raced(launch, stopped);
+        Self::started_after(slept, started).await
+    }
+
+    async fn slept(delay: Duration, stopped: &mut watch::Receiver<bool>) -> Option<()> {
+        tokio::select! {
+            () = Self::stop_seen(stopped) => None,
+            () = tokio::time::sleep(delay) => Some(()),
+        }
+    }
+
+    async fn started_after<T>(
+        slept: Option<()>,
+        started: impl Future<Output = Option<T>>,
+    ) -> Option<T> {
+        slept?;
+        started.await
+    }
+
+    async fn start_raced(
+        launch: &(BackendLaunch, PathBuf),
+        stopped: &mut watch::Receiver<bool>,
+    ) -> Option<Result<BackendProcess, Failure>> {
         let (backend, root) = launch;
         let command = backend.command(root);
-        let starting = async move {
-            tokio::time::sleep(delay).await;
-            tokio::task::spawn_blocking(move || BackendProcess::start(command)).await
-        };
+        let flag = StartStop::default();
+        let shared = flag.clone();
+        let mut starting =
+            tokio::task::spawn_blocking(move || BackendProcess::start(command, shared));
         tokio::select! {
-            _stopped = stopped.wait_for(|stop| *stop) => None,
-            started = starting => started.ok(),
+            started = &mut starting => started.ok(),
+            () = Self::stop_seen(stopped) => Self::abandoned(starting, &flag).await,
         }
+    }
+
+    async fn stop_seen(stopped: &mut watch::Receiver<bool>) {
+        let _seen = stopped.wait_for(|stop| *stop).await.is_ok();
+    }
+
+    async fn abandoned(
+        starting: JoinHandle<Result<BackendProcess, Failure>>,
+        flag: &StartStop,
+    ) -> Option<Result<BackendProcess, Failure>> {
+        flag.set();
+        let Ok(Ok(backend)) = starting.await else {
+            return None;
+        };
+        let _status = Self::reap(backend).await;
+        None
     }
 
     fn pointed(process: BackendProcess, switch: &BackendSwitch) -> BackendProcess {

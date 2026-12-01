@@ -1,3 +1,4 @@
+use crate::command_exit::CommandExit;
 use crate::ty_command::TyCommand;
 use crate::ty_doctor::TyDoctor;
 use crate::ty_help::TyHelp;
@@ -96,9 +97,9 @@ impl TyCommandLine {
             TyCommand::NativeBundle(args) => {
                 NativeBundleCommand::execute(args, &TyHost::HOST).await
             }
-            TyCommand::Dev(args) => args.execute().await,
+            TyCommand::Dev(args) => args.execute().await.map(CommandExit::apply),
             TyCommand::Start(args) => args.execute().await,
-            TyCommand::Preview(args) => args.execute().await,
+            TyCommand::Preview(args) => Box::pin(args.execute()).await,
             TyCommand::Doctor(args) => TyDoctor::execute(args),
             TyCommand::Cache { command } => CacheCommand::run(command.as_ref()),
             TyCommand::Test { project, coverage } => TyTest::execute(project, *coverage).await,

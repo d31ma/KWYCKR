@@ -364,4 +364,24 @@ mod tests {
             .await;
         assert!(finished.is_ok(), "{finished:?}");
     }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_socket_handler_ended_by_sigint_reads_as_cancelled() {
+        use std::os::unix::process::ExitStatusExt as _;
+        let stderr = super::Drained {
+            bytes: Vec::new(),
+            overflow: false,
+            read_error: false,
+        };
+        let status = std::process::ExitStatus::from_raw(2);
+        let failure = SocketProcess::socket_outcome(Ok(Some(status)), Ok(stderr))
+            .err()
+            .map(|failure| failure.to_string())
+            .unwrap_or_default();
+        assert!(
+            failure.contains("Handler invocation was cancelled."),
+            "{failure}"
+        );
+    }
 }

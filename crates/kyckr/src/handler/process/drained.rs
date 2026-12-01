@@ -1,5 +1,6 @@
 use super::{
     HandlerCallLabel, HandlerLogLevel, HandlerLogRecord, HandlerLogRecords, ProcessFailure,
+    StopExit, StopKind,
 };
 use crate::Failure;
 use crate::handler::frame::HandlerFrame;
@@ -69,6 +70,7 @@ impl Drained {
         stdout: &Self,
         stderr: &Self,
     ) -> Result<(), Failure> {
+        Self::check_stop(status)?;
         stdout.check_stdout_fits()?;
         stdout.check_stdout_complete()?;
         stderr.check_stderr_complete()?;
@@ -89,6 +91,26 @@ impl Drained {
     }
 
     pub(super) fn exit_failure(&self, status: ExitStatus) -> Failure {
+        Self::stop_failure(status).unwrap_or_else(|| self.crash_failure(status))
+    }
+
+    fn check_stop(status: ExitStatus) -> Result<(), Failure> {
+        Self::stop_failure(status).map_or(Ok(()), Err)
+    }
+
+    fn stop_failure(status: ExitStatus) -> Option<Failure> {
+        StopExit::of(status).map(Self::stopped)
+    }
+
+    fn stopped(kind: StopKind) -> Failure {
+        match kind {
+            StopKind::Interrupt => ProcessFailure::cancelled(),
+            #[cfg(unix)]
+            StopKind::Terminate => ProcessFailure::terminated(),
+        }
+    }
+
+    fn crash_failure(&self, status: ExitStatus) -> Failure {
         let suffix = Self::sideband_suffix(&Self::bounded_sideband(&self.bytes));
         Failure::one(diagnostic(
             2104,
@@ -462,5 +484,63 @@ mod tests {
         assert_eq!(event["stderr"], "before\nafter");
         let only_logs = "{\"event\":\"yon.log\",\"level\":\"info\",\"message\":\"logged\"}\n";
         assert!(stderr(only_logs, 1024).stderr_event(&label()).is_none());
+    }
+
+    #[cfg(unix)]
+    fn status(raw: i32) -> ExitStatus {
+        use std::os::unix::process::ExitStatusExt as _;
+        ExitStatus::from_raw(raw)
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_handler_ended_by_sigint_reads_as_cancelled() {
+        let failure = stderr("", 1024).exit_failure(status(2));
+        assert!(
+            failure
+                .to_string()
+                .contains("Handler invocation was cancelled."),
+            "{failure}"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_handler_ended_by_sigterm_reads_as_a_terminate_request() {
+        let failure = stderr("", 1024).exit_failure(status(15));
+        assert!(
+            failure
+                .to_string()
+                .contains("stopped by a terminate request"),
+            "{failure}"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_handler_that_exits_with_code_three_still_reads_as_a_crash() {
+        let failure = stderr("", 1024).exit_failure(status(3 << 8));
+        assert!(
+            failure.to_string().contains("exited unsuccessfully"),
+            "{failure}"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_stop_wins_over_a_cut_stdout() {
+        let cut = Drained {
+            bytes: Vec::new(),
+            overflow: false,
+            read_error: true,
+        };
+        let failure = Drained::validate_output(status(2), &cut, &stderr("", 1024))
+            .err()
+            .map(|failure| failure.to_string())
+            .unwrap_or_default();
+        assert!(
+            failure.contains("Handler invocation was cancelled."),
+            "{failure}"
+        );
     }
 }

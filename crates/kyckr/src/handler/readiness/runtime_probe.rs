@@ -3,6 +3,7 @@ use super::{
 };
 use crate::Failure;
 use crate::handler::EnvironmentPolicy;
+use crate::handler::process::StopExit;
 use dyckr::external_command::{ToolError, ToolOutput, run, run_sync};
 use dyckr_source::go_version::GoVersion;
 use dyckr_source::program_search::ProgramSearch;
@@ -308,7 +309,13 @@ impl RuntimeProbe {
         if output.status.success() {
             return RuntimeProbeState::Ready;
         }
-        RuntimeProbeState::Incomplete
+        Self::failed_state(output.status)
+    }
+
+    fn failed_state(status: std::process::ExitStatus) -> RuntimeProbeState {
+        StopExit::of(status).map_or(RuntimeProbeState::Incomplete, |_| {
+            RuntimeProbeState::Stopped
+        })
     }
 
     fn error_state(error: ToolError) -> RuntimeProbeState {

@@ -26,6 +26,8 @@ mod running_stream;
 mod runtime_identity;
 mod socket;
 mod started_process;
+mod stop_exit;
+mod stop_kind;
 mod stream_events;
 mod stream_frame;
 mod stream_process_outcome;
@@ -65,6 +67,8 @@ pub use handler_runtime_programs_tests::InstalledPrograms;
 pub use handler_supervisor_options::HandlerSupervisorOptions;
 pub(in crate::handler) use process_reaper::ProcessReaper;
 pub(crate) use socket::{SocketChannels, SocketInput, SocketOutput};
+pub(in crate::handler) use stop_exit::StopExit;
+pub(in crate::handler) use stop_kind::StopKind;
 
 use super::frame::{FrameLimits, FramePrefix, HandlerFrame};
 use super::gateway::{GatewayCallSetup, GatewayCalls, GatewayTable};

@@ -12,7 +12,7 @@ use std::sync::mpsc;
 #[cfg(unix)]
 use std::time::{Duration, Instant};
 #[cfg(unix)]
-use tachyon_core::{BackendProcess, BackendReady};
+use tachyon_core::{BackendProcess, BackendReady, StartStop};
 
 struct BackendProject;
 
@@ -227,6 +227,7 @@ fn the_launcher_starts_the_real_backend_and_stops_it() {
     let process = BackendProcess::start_with_output(
         BackendProject::command(root.path()),
         Box::new(SharedOutput(std::sync::Arc::clone(&shown))),
+        StartStop::default(),
     )
     .expect("the backend is ready");
     let refused = BackendProject::ask(process.port(), "");
@@ -290,6 +291,7 @@ fn the_launcher_gives_back_the_backend_start_failure() {
     let started = BackendProcess::start_with_output(
         BackendProject::command(root.path()),
         Box::new(SharedOutput(std::sync::Arc::clone(&shown))),
+        StartStop::default(),
     );
     let Err(failure) = started else {
         panic!("a broken backend must not be ready");
@@ -315,11 +317,10 @@ fn a_backend_whose_input_closes_without_a_stop_line_drains_with_the_full_grace()
 }
 
 #[cfg(unix)]
-#[test]
-fn a_backend_that_gets_sigterm_before_a_stop_line_drains_with_the_full_grace() {
+fn drains_on(signal: &str) {
     let (_root, mut child, input, slow) = BackendProject::started_slow();
     let signalled = Command::new("kill")
-        .args(["-TERM", &child.id().to_string()])
+        .args([&format!("-{signal}"), &child.id().to_string()])
         .status()
         .expect("kill");
     let answer = slow.join().expect("slow request");
@@ -329,6 +330,19 @@ fn a_backend_that_gets_sigterm_before_a_stop_line_drains_with_the_full_grace() {
     assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
     assert!(answer.ends_with("[\"late\"]"), "{answer}");
     assert!(status.success(), "{status}");
+    assert_eq!(status.code(), Some(0), "{status}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_backend_that_gets_sigterm_before_a_stop_line_drains_with_the_full_grace() {
+    drains_on("TERM");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_backend_that_gets_sigint_before_a_stop_line_drains_with_the_full_grace() {
+    drains_on("INT");
 }
 
 #[cfg(unix)]

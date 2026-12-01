@@ -12,6 +12,10 @@ mod backend_support;
 mod fake_launcher;
 mod fylo_datasource;
 mod handler_invoke_arguments;
+#[cfg(unix)]
+mod handler_invoke_signals;
+#[cfg(windows)]
+mod handler_invoke_signals_windows;
 mod help_names;
 #[cfg(unix)]
 mod never_rule;

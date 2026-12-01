@@ -1,5 +1,6 @@
 use super::BackendLink;
 use super::BackendStopped;
+use super::{BackendStartAnswer, BackendStopLine, StartControl, StartStop};
 use crate::Failure;
 use crate::backend_ready::BackendReady;
 use crate::backend_secret::BackendSecret;
@@ -23,26 +24,39 @@ impl BackendProcess {
     const KILL_MARGIN: Duration = Duration::from_secs(5);
     const STOP_POLL: Duration = Duration::from_millis(50);
     const CODE: u16 = 1302;
+    const STOPPED_CODE: u16 = 2116;
     #[cfg(windows)]
     const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
 
-    pub fn start(command: Command) -> Result<Self, Failure> {
-        Self::start_with_output(command, Box::new(std::io::stdout()))
+    pub fn start(command: Command, stop: StartStop) -> Result<Self, Failure> {
+        Self::start_with_output(command, Box::new(std::io::stdout()), stop)
     }
 
     pub fn start_with_output(
+        command: Command,
+        output: Box<dyn Write + Send>,
+        stop: StartStop,
+    ) -> Result<Self, Failure> {
+        Self::start_within(command, output, stop, Self::READY_LIMIT)
+    }
+
+    pub(super) fn start_within(
         mut command: Command,
         output: Box<dyn Write + Send>,
+        stop: StartStop,
+        limit: Duration,
     ) -> Result<Self, Failure> {
+        let deadline = Instant::now() + limit;
         let secret = BackendSecret::fresh()?;
         let mut child = Self::spawn(&mut command)?;
         let stdin = Self::send_secret(&mut child, &secret)?;
         let (closed, output_closed) = tokio::sync::oneshot::channel();
         let ready = Self::relay(&mut child, output, closed)?;
-        let port = Self::wait_ready(&mut child, &ready)?;
+        let mut control = StartControl::new(stdin, stop);
+        let port = Self::wait_ready_until(&mut child, &ready, &mut control, deadline)?;
         Ok(Self {
             child,
-            stdin: Some(stdin),
+            stdin: control.into_stdin(),
             port,
             secret: String::from(secret.text()),
             output_closed: Some(output_closed),
@@ -145,7 +159,7 @@ impl BackendProcess {
         child: &mut Child,
         output: Box<dyn Write + Send>,
         closed: tokio::sync::oneshot::Sender<()>,
-    ) -> Result<Receiver<Result<u16, Failure>>, Failure> {
+    ) -> Result<Receiver<BackendStartAnswer>, Failure> {
         let Some(stdout) = child.stdout.take() else {
             return Err(Self::abandon(
                 child,
@@ -163,7 +177,7 @@ impl BackendProcess {
     fn copy_lines(
         stdout: ChildStdout,
         mut output: Box<dyn Write + Send>,
-        sender: Sender<Result<u16, Failure>>,
+        sender: Sender<BackendStartAnswer>,
     ) {
         let mut reader = BufReader::new(stdout);
         let mut sender = Some(sender);
@@ -181,8 +195,8 @@ impl BackendProcess {
     fn pass_line(
         line: &[u8],
         output: &mut Box<dyn Write + Send>,
-        sender: Option<Sender<Result<u16, Failure>>>,
-    ) -> Option<Sender<Result<u16, Failure>>> {
+        sender: Option<Sender<BackendStartAnswer>>,
+    ) -> Option<Sender<BackendStartAnswer>> {
         let start = sender.as_ref().and_then(|_| Self::start_answer(line));
         let Some(answer) = start else {
             let _written = output.write_all(line).and_then(|()| output.flush());
@@ -192,24 +206,94 @@ impl BackendProcess {
         None
     }
 
-    fn start_answer(line: &[u8]) -> Option<Result<u16, Failure>> {
-        let ready = BackendReady::port(line).map(Ok);
-        ready.or_else(|| BackendReady::failure(line).map(Err))
+    fn start_answer(line: &[u8]) -> Option<BackendStartAnswer> {
+        let ready = BackendReady::port(line).map(BackendStartAnswer::Ready);
+        ready
+            .or_else(|| BackendReady::failure(line).map(BackendStartAnswer::Failed))
+            .or_else(|| BackendStopLine::is(line).then_some(BackendStartAnswer::Stopped))
     }
 
-    fn wait_ready(
+    fn wait_ready_until(
         child: &mut Child,
-        ready: &Receiver<Result<u16, Failure>>,
+        ready: &Receiver<BackendStartAnswer>,
+        control: &mut StartControl,
+        deadline: Instant,
     ) -> Result<u16, Failure> {
-        match ready.recv_timeout(Self::READY_LIMIT) {
-            Ok(Ok(port)) => Ok(port),
-            Ok(Err(failure)) => Err(Self::failed_start(child, failure)),
-            Err(RecvTimeoutError::Disconnected) => Err(Self::stopped_early(child)),
-            Err(RecvTimeoutError::Timeout) => Err(Self::abandon(
+        let answer = Self::next_answer(ready, control, deadline);
+        Self::answered(child, answer, control.stopped())
+    }
+
+    fn next_answer(
+        ready: &Receiver<BackendStartAnswer>,
+        control: &mut StartControl,
+        deadline: Instant,
+    ) -> Result<BackendStartAnswer, RecvTimeoutError> {
+        let mut answer = Self::poll_answer(ready, deadline);
+        while Self::keeps_waiting(&answer, deadline) {
+            control.close_when_stopped();
+            answer = Self::poll_answer(ready, deadline);
+        }
+        answer
+    }
+
+    fn poll_answer(
+        ready: &Receiver<BackendStartAnswer>,
+        deadline: Instant,
+    ) -> Result<BackendStartAnswer, RecvTimeoutError> {
+        let left = deadline.saturating_duration_since(Instant::now());
+        ready.recv_timeout(left.min(Self::STOP_POLL))
+    }
+
+    fn keeps_waiting(
+        answer: &Result<BackendStartAnswer, RecvTimeoutError>,
+        deadline: Instant,
+    ) -> bool {
+        let timed_out = matches!(answer, Err(RecvTimeoutError::Timeout));
+        [timed_out, Instant::now() < deadline] == [true, true]
+    }
+
+    fn answered(
+        child: &mut Child,
+        answer: Result<BackendStartAnswer, RecvTimeoutError>,
+        stopped: bool,
+    ) -> Result<u16, Failure> {
+        match answer {
+            Ok(BackendStartAnswer::Ready(port)) => Ok(port),
+            Ok(BackendStartAnswer::Failed(failure)) => Err(Self::failed_start(child, failure)),
+            Ok(BackendStartAnswer::Stopped) => Err(Self::failed_start(child, Self::stopped())),
+            Err(error) => Err(Self::unanswered(child, error, stopped)),
+        }
+    }
+
+    fn unanswered(child: &mut Child, error: RecvTimeoutError, stopped: bool) -> Failure {
+        let failure = Self::no_answer(child, error);
+        Self::stop_or(failure, stopped)
+    }
+
+    fn no_answer(child: &mut Child, error: RecvTimeoutError) -> Failure {
+        match error {
+            RecvTimeoutError::Disconnected => Self::stopped_early(child),
+            RecvTimeoutError::Timeout => Self::abandon(
                 child,
                 "The backend server did not say it was ready within 10 minutes.",
-            )),
+            ),
         }
+    }
+
+    fn stop_or(failure: Failure, stopped: bool) -> Failure {
+        if stopped {
+            return Self::stopped();
+        }
+        failure
+    }
+
+    fn stopped() -> Failure {
+        Failure::one(diagnostic(
+            Self::STOPPED_CODE,
+            "Start-up was stopped by a stop signal.",
+            None,
+            None,
+        ))
     }
 
     fn failed_start(child: &mut Child, failure: Failure) -> Failure {

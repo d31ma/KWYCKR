@@ -6,8 +6,10 @@ use crate::serve_loop::ServeLoop;
 use crate::serve_request::ServeRequest;
 use crate::serving_policy::ServingPolicy;
 use crate::start_step::StartStep;
+use crate::start_stopped::StartStopped;
 use dyckr_cli::restart::SelfRestart;
 use dyckr_cli::shutdown::ShutdownSignals;
+use dyckr_cli::signals_announcement::SignalsAnnouncement;
 use kwyckr::{
     ApplicationConfig, DevServerOptions, DevelopmentOrigin, ErrorPageServer, ErrorPageWait, Failure,
 };
@@ -43,12 +45,28 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
     }
 
     pub async fn run_once(&self) -> Result<(), Failure> {
+        let (stopped, announcement) = Self::quiet_stop_signal(self.policy);
         let (project, application) = self.source.application(&self.request)?;
         let options = self.options(&application);
         kwyckr::cache::ensure_runtime()?;
-        let server = self.source.start(&project, &options, &application).await?;
-        let shutdown = ShutdownSignals::install(self.policy.command);
-        ServeLoop::run(server, self.policy, shutdown.wait()).await
+        let started = self
+            .source
+            .start(&project, &options, &application, stopped.clone())
+            .await;
+        Self::serve_started(started, self.policy, (stopped, announcement)).await
+    }
+
+    async fn serve_started(
+        started: Result<B::Server, Failure>,
+        policy: ServingPolicy,
+        stop: (watch::Receiver<bool>, SignalsAnnouncement),
+    ) -> Result<(), Failure> {
+        let (stopped, announcement) = stop;
+        match started {
+            Ok(server) => Self::serve_announced(server, policy, stopped, announcement).await,
+            Err(failure) if StartStopped::is(&failure) => Ok(()),
+            Err(failure) => Err(failure),
+        }
     }
 
     pub fn check(&self) -> Result<(), Failure> {
@@ -74,7 +92,7 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
         stopped: watch::Receiver<bool>,
     ) -> Result<StartStep<B::Server>, Failure> {
         let mut error_page = error_page;
-        let started = self.start(&mut error_page).await;
+        let started = self.start(&mut error_page, stopped.clone()).await;
         self.after_start(started, error_page, stopped).await
     }
 
@@ -86,6 +104,7 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
     ) -> Result<StartStep<B::Server>, Failure> {
         match started {
             Ok(server) => Ok(StartStep::Serve(Box::new(server))),
+            Err(failure) if StartStopped::is(&failure) => Ok(StartStep::Stopped),
             Err(failure) => self.show_problem(error_page, &failure, stopped).await,
         }
     }
@@ -115,13 +134,20 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
         }
     }
 
-    async fn start(&self, error_page: &mut Option<ErrorPageServer>) -> Result<B::Server, Failure> {
+    async fn start(
+        &self,
+        error_page: &mut Option<ErrorPageServer>,
+        stop: watch::Receiver<bool>,
+    ) -> Result<B::Server, Failure> {
         let (project, application) = self.source.application(&self.request)?;
         let options = self.options(&application);
         let untested = self.untested(project.root()).await;
         Self::stop_page(error_page.take()).await;
         kwyckr::cache::ensure_runtime()?;
-        let server = self.source.start(&project, &options, &application).await?;
+        let server = self
+            .source
+            .start(&project, &options, &application, stop)
+            .await?;
         Self::show_untested(&server, untested);
         self.advice.start_once();
         Ok(server)
@@ -222,14 +248,30 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
         }
     }
 
+    async fn serve_announced(
+        server: B::Server,
+        policy: ServingPolicy,
+        stopped: watch::Receiver<bool>,
+        announcement: SignalsAnnouncement,
+    ) -> Result<(), Failure> {
+        announcement.announce();
+        ServeLoop::run(server, policy, Self::stopped(stopped)).await
+    }
+
     fn stop_signal(policy: ServingPolicy) -> watch::Receiver<bool> {
+        let (stopped, announcement) = Self::quiet_stop_signal(policy);
+        announcement.announce();
+        stopped
+    }
+
+    fn quiet_stop_signal(policy: ServingPolicy) -> (watch::Receiver<bool>, SignalsAnnouncement) {
         let (sender, stopped) = watch::channel(false);
-        let signals = ShutdownSignals::install(policy.command);
+        let (signals, announcement) = ShutdownSignals::install_unannounced(policy.command);
         tokio::spawn(async move {
             signals.wait().await;
             let _sent = sender.send(true);
         });
-        stopped
+        (stopped, announcement)
     }
 
     async fn stopped(mut stopped: watch::Receiver<bool>) {

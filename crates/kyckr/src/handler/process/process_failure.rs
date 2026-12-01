@@ -26,6 +26,18 @@ impl ProcessFailure {
         ))
     }
 
+    #[cfg(unix)]
+    pub(super) fn terminated() -> Failure {
+        Failure::one(diagnostic(
+            2115,
+            "Handler invocation was stopped by a terminate request.",
+            Some(String::from(
+                "Retry only if the caller still needs the result.",
+            )),
+            None,
+        ))
+    }
+
     pub(super) fn stopped_accepting_work() -> Failure {
         Failure::one(diagnostic(
             2101,

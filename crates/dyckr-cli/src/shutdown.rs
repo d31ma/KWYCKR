@@ -4,6 +4,11 @@ use std::io::{self, Write as _};
 use std::pin::Pin;
 use tokio::sync::oneshot;
 
+use crate::platform_signals::PlatformSignals;
+use crate::signal_name::SignalName;
+use crate::signal_registration::SignalRegistration;
+use crate::signals_announcement::SignalsAnnouncement;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum LongRunningCommand {
     Serve,
@@ -32,10 +37,20 @@ impl ShutdownSignals {
     pub fn install(command: LongRunningCommand) -> Self {
         install_with(
             command,
-            PlatformSignalSource::register(),
+            PlatformSignals::register(),
             StderrEvents,
             ProcessExit,
         )
+    }
+
+    pub fn install_unannounced(command: LongRunningCommand) -> (Self, SignalsAnnouncement) {
+        let (signals, events) = install_quietly(
+            command,
+            PlatformSignals::register(),
+            StderrEvents,
+            ProcessExit,
+        );
+        (signals, SignalsAnnouncement::new(events))
     }
 
     pub async fn wait(self) {
@@ -45,238 +60,28 @@ impl ShutdownSignals {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-enum SignalName {
-    #[cfg(unix)]
-    SigInt,
-    #[cfg(unix)]
-    SigTerm,
-    #[cfg(windows)]
-    CtrlC,
-    #[cfg(windows)]
-    CtrlBreak,
-    #[cfg(windows)]
-    CtrlClose,
-    #[cfg(windows)]
-    CtrlLogoff,
-    #[cfg(windows)]
-    CtrlShutdown,
-}
-
-impl SignalName {
-    const fn as_str(self) -> &'static str {
-        match self {
-            #[cfg(unix)]
-            Self::SigInt => "SIGINT",
-            #[cfg(unix)]
-            Self::SigTerm => "SIGTERM",
-            #[cfg(windows)]
-            Self::CtrlC => "CTRL_C",
-            #[cfg(windows)]
-            Self::CtrlBreak => "CTRL_BREAK",
-            #[cfg(windows)]
-            Self::CtrlClose => "CTRL_CLOSE",
-            #[cfg(windows)]
-            Self::CtrlLogoff => "CTRL_LOGOFF",
-            #[cfg(windows)]
-            Self::CtrlShutdown => "CTRL_SHUTDOWN",
-        }
-    }
-
-    const fn code(self) -> i32 {
-        match self {
-            #[cfg(unix)]
-            Self::SigInt => 2,
-            #[cfg(unix)]
-            Self::SigTerm => 15,
-            #[cfg(windows)]
-            Self::CtrlC => 0,
-            #[cfg(windows)]
-            Self::CtrlBreak => 1,
-            #[cfg(windows)]
-            Self::CtrlClose => 2,
-            #[cfg(windows)]
-            Self::CtrlLogoff => 5,
-            #[cfg(windows)]
-            Self::CtrlShutdown => 6,
-        }
-    }
-
-    const fn forced_exit_code(self) -> i32 {
-        match self {
-            #[cfg(unix)]
-            Self::SigInt => 130,
-            #[cfg(unix)]
-            Self::SigTerm => 143,
-            #[cfg(windows)]
-            Self::CtrlC => 130,
-            #[cfg(windows)]
-            Self::CtrlBreak => 131,
-            #[cfg(windows)]
-            Self::CtrlClose | Self::CtrlLogoff | Self::CtrlShutdown => 130,
-        }
-    }
-}
-
-#[derive(Clone, Debug)]
-struct SignalRegistration {
-    signal: SignalName,
-    failure: Option<RegistrationFailure>,
-}
-
-impl SignalRegistration {
-    const fn installed(signal: SignalName) -> Self {
-        Self {
-            signal,
-            failure: None,
-        }
-    }
-
-    fn unavailable(signal: SignalName, error: &io::Error) -> Self {
-        Self {
-            signal,
-            failure: Some(RegistrationFailure {
-                error_kind: format!("{:?}", error.kind()).to_ascii_lowercase(),
-                raw_os_error: error.raw_os_error(),
-            }),
-        }
-    }
-}
-
-#[derive(Clone, Debug)]
-struct RegistrationFailure {
-    error_kind: String,
-    raw_os_error: Option<i32>,
-}
-
-fn registration<T>(signal: SignalName, result: io::Result<T>) -> (Option<T>, SignalRegistration) {
-    match result {
-        Ok(receiver) => (Some(receiver), SignalRegistration::installed(signal)),
-        Err(error) => (None, SignalRegistration::unavailable(signal, &error)),
-    }
-}
-
-trait SignalSource: Send + 'static {
+pub(crate) trait SignalSource: Send + 'static {
     fn registrations(&self) -> &[SignalRegistration];
 
     fn receive(&mut self) -> Pin<Box<dyn Future<Output = SignalName> + Send + '_>>;
 }
 
-struct PlatformSignalSource {
-    registrations: Vec<SignalRegistration>,
-    #[cfg(unix)]
-    sigint: Option<tokio::signal::unix::Signal>,
-    #[cfg(unix)]
-    sigterm: Option<tokio::signal::unix::Signal>,
-    #[cfg(windows)]
-    ctrl_c: Option<tokio::signal::windows::CtrlC>,
-    #[cfg(windows)]
-    ctrl_break: Option<tokio::signal::windows::CtrlBreak>,
-    #[cfg(windows)]
-    ctrl_close: Option<tokio::signal::windows::CtrlClose>,
-    #[cfg(windows)]
-    ctrl_logoff: Option<tokio::signal::windows::CtrlLogoff>,
-    #[cfg(windows)]
-    ctrl_shutdown: Option<tokio::signal::windows::CtrlShutdown>,
-}
-
-impl PlatformSignalSource {
-    #[cfg(unix)]
-    fn register() -> Self {
-        use tokio::signal::unix::{SignalKind, signal};
-
-        let (sigint, sigint_registration) =
-            registration(SignalName::SigInt, signal(SignalKind::interrupt()));
-        let (sigterm, sigterm_registration) =
-            registration(SignalName::SigTerm, signal(SignalKind::terminate()));
-        Self {
-            registrations: vec![sigint_registration, sigterm_registration],
-            sigint,
-            sigterm,
-        }
-    }
-
-    #[cfg(windows)]
-    fn register() -> Self {
-        use tokio::signal::windows::{ctrl_break, ctrl_c, ctrl_close, ctrl_logoff, ctrl_shutdown};
-
-        let (ctrl_c, ctrl_c_registration) = registration(SignalName::CtrlC, ctrl_c());
-        let (ctrl_break, ctrl_break_registration) =
-            registration(SignalName::CtrlBreak, ctrl_break());
-        let (ctrl_close, ctrl_close_registration) =
-            registration(SignalName::CtrlClose, ctrl_close());
-        let (ctrl_logoff, ctrl_logoff_registration) =
-            registration(SignalName::CtrlLogoff, ctrl_logoff());
-        let (ctrl_shutdown, ctrl_shutdown_registration) =
-            registration(SignalName::CtrlShutdown, ctrl_shutdown());
-        Self {
-            registrations: vec![
-                ctrl_c_registration,
-                ctrl_break_registration,
-                ctrl_close_registration,
-                ctrl_logoff_registration,
-                ctrl_shutdown_registration,
-            ],
-            ctrl_c,
-            ctrl_break,
-            ctrl_close,
-            ctrl_logoff,
-            ctrl_shutdown,
-        }
-    }
-
-    #[cfg(unix)]
-    async fn receive_platform(&mut self) -> SignalName {
-        tokio::select! {
-            () = receive_signal(&mut self.sigint, |signal| Box::pin(signal.recv())) => SignalName::SigInt,
-            () = receive_signal(&mut self.sigterm, |signal| Box::pin(signal.recv())) => SignalName::SigTerm,
-        }
-    }
-
-    #[cfg(windows)]
-    async fn receive_platform(&mut self) -> SignalName {
-        tokio::select! {
-            () = receive_signal(&mut self.ctrl_c, |event| Box::pin(event.recv())) => SignalName::CtrlC,
-            () = receive_signal(&mut self.ctrl_break, |event| Box::pin(event.recv())) => SignalName::CtrlBreak,
-            () = receive_signal(&mut self.ctrl_close, |event| Box::pin(event.recv())) => SignalName::CtrlClose,
-            () = receive_signal(&mut self.ctrl_logoff, |event| Box::pin(event.recv())) => SignalName::CtrlLogoff,
-            () = receive_signal(&mut self.ctrl_shutdown, |event| Box::pin(event.recv())) => SignalName::CtrlShutdown,
-        }
-    }
-}
-
-impl SignalSource for PlatformSignalSource {
+impl SignalSource for PlatformSignals {
     fn registrations(&self) -> &[SignalRegistration] {
-        &self.registrations
+        self.registration_list()
     }
 
     fn receive(&mut self) -> Pin<Box<dyn Future<Output = SignalName> + Send + '_>> {
-        Box::pin(self.receive_platform())
+        Box::pin(self.next_signal())
     }
 }
 
-#[allow(clippy::type_complexity)]
-async fn receive_signal<Event>(
-    receiver: &mut Option<Event>,
-    next: for<'event> fn(
-        &'event mut Event,
-    ) -> Pin<Box<dyn Future<Output = Option<()>> + Send + 'event>>,
-) {
-    let Some(receiver) = receiver else {
-        pending::<()>().await;
-        return;
-    };
-    if next(receiver).await.is_none() {
-        pending::<()>().await;
-    }
-}
-
-trait SignalEventWriter: Clone + Send + Sync + 'static {
+pub(crate) trait SignalEventWriter: Clone + Send + Sync + 'static {
     fn write(&self, event: &Value);
 }
 
 #[derive(Clone, Copy)]
-struct StderrEvents;
+pub(crate) struct StderrEvents;
 
 impl SignalEventWriter for StderrEvents {
     fn write(&self, event: &Value) {
@@ -306,7 +111,7 @@ impl ProcessTerminator for ProcessExit {
 
 fn install_with<S, W, P>(
     command: LongRunningCommand,
-    mut source: S,
+    source: S,
     writer: W,
     terminator: P,
 ) -> ShutdownSignals
@@ -315,7 +120,30 @@ where
     W: SignalEventWriter,
     P: ProcessTerminator,
 {
-    write_registration_events(command, source.registrations(), &writer);
+    let announcer = writer.clone();
+    let (signals, events) = install_quietly(command, source, writer, terminator);
+    write_events(&announcer, &events);
+    signals
+}
+
+pub(crate) fn write_events<W: SignalEventWriter>(writer: &W, events: &[Value]) {
+    for event in events {
+        writer.write(event);
+    }
+}
+
+fn install_quietly<S, W, P>(
+    command: LongRunningCommand,
+    mut source: S,
+    writer: W,
+    terminator: P,
+) -> (ShutdownSignals, Vec<Value>)
+where
+    S: SignalSource,
+    W: SignalEventWriter,
+    P: ProcessTerminator,
+{
+    let events = registration_events(command, source.registrations());
     let (requested, receiver) = oneshot::channel();
     tokio::spawn(async move {
         let first = source.receive().await;
@@ -336,21 +164,22 @@ where
         ));
         terminator.exit(second.forced_exit_code());
     });
-    ShutdownSignals {
+    let signals = ShutdownSignals {
         requested: receiver,
-    }
+    };
+    (signals, events)
 }
 
-fn write_registration_events<W: SignalEventWriter>(
+fn registration_events(
     command: LongRunningCommand,
     registrations: &[SignalRegistration],
-    writer: &W,
-) {
+) -> Vec<Value> {
+    let mut events = Vec::new();
     for registration in registrations {
         let Some(failure) = &registration.failure else {
             continue;
         };
-        writer.write(&json!({
+        events.push(json!({
             "event": "runtime.signal_handler_unavailable",
             "event_version": 1,
             "command": command.as_str(),
@@ -370,7 +199,7 @@ fn write_registration_events<W: SignalEventWriter>(
         .filter(|registration| registration.failure.is_some())
         .map(|registration| registration.signal.as_str())
         .collect::<Vec<_>>();
-    writer.write(&json!({
+    events.push(json!({
         "event": "runtime.signal_handlers_ready",
         "event_version": 1,
         "command": command.as_str(),
@@ -378,6 +207,7 @@ fn write_registration_events<W: SignalEventWriter>(
         "installed": installed,
         "unavailable": unavailable,
     }));
+    events
 }
 
 fn shutdown_event(
@@ -475,7 +305,7 @@ mod tests {
     #[cfg(windows)]
     #[tokio::test]
     async fn windows_registers_console_close_logoff_and_shutdown_too() {
-        let source = super::PlatformSignalSource::register();
+        let source = crate::platform_signals::PlatformSignals::register();
         let names: Vec<&str> = source
             .registrations()
             .iter()

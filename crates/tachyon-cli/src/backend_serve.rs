@@ -1,9 +1,15 @@
+use crate::backend_stop_watch::BackendStopWatch;
+use crate::backend_stops::BackendStops;
+use crate::bind_outcome::BindOutcome;
+use crate::bind_phase::BindPhase;
 use crate::child_backend::ChildBackend;
-use kwyckr_cli::ServeRequest;
+use crate::command_exit::CommandExit;
+use kwyckr_cli::{ServeRequest, StartStopped};
+use std::future::Future;
 use std::io::{BufRead, Write};
 use std::path::Path;
-use std::time::Duration;
-use tachyon_core::{BackendReady, DevServer, Failure, ServerKind};
+use std::pin::Pin;
+use tachyon_core::{BackendReady, BackendStopLine, DevServer, Failure, ServerKind};
 
 pub struct BackendServe;
 
@@ -13,20 +19,14 @@ impl BackendServe {
         address: (Option<&str>, Option<u16>),
         allow_non_loopback: bool,
         kind: ServerKind,
-    ) -> Result<(), Failure> {
+    ) -> Result<CommandExit, Failure> {
+        let outcome = BindOutcome::default();
+        let (stops, input) = BackendStopWatch::start(outcome.clone())?;
         let secret = Self::secret_from_input()?;
-        let bound = Self::bind(project, address, (allow_non_loopback, kind), secret).await;
-        let server = Self::announced(bound);
-        let stop_request = Self::stop_request();
-        server
-            .run_until_with_grace(async move {
-                tokio::select! {
-                    _interrupted = tokio::signal::ctrl_c() => None,
-                    () = Self::terminated() => None,
-                    asked = stop_request => asked.ok().flatten(),
-                }
-            })
-            .await
+        input.watch();
+        let bind = Self::bind(project, address, (allow_non_loopback, kind), secret);
+        let phase = Self::race(bind, stops.clone()).await;
+        Self::after_bind(phase, &outcome, stops).await
     }
 
     async fn bind(
@@ -48,13 +48,70 @@ impl BackendServe {
         DevServer::bind_backend(&project, kind, application, secret).await
     }
 
-    fn announced(bound: Result<DevServer, Failure>) -> DevServer {
-        match bound {
-            Ok(server) => {
-                Self::announce(server.address().port());
-                server
+    async fn race(
+        bind: impl Future<Output = Result<DevServer, Failure>>,
+        stops: BackendStops,
+    ) -> BindPhase {
+        let mut bind = Box::pin(bind);
+        tokio::select! {
+            bound = &mut bind => BindPhase::Bound(bound),
+            _grace = stops.clone().first_grace() => Self::stopping(bind.as_mut(), stops).await,
+        }
+    }
+
+    async fn stopping(
+        bind: Pin<&mut (impl Future<Output = Result<DevServer, Failure>> + ?Sized)>,
+        stops: BackendStops,
+    ) -> BindPhase {
+        tokio::select! {
+            bound = bind => BindPhase::StoppedAfter(bound),
+            () = tokio::time::sleep(BackendStopWatch::BIND_STOP_LIMIT) => BindPhase::Cut,
+            event = stops.forced() => BindPhase::Forced(event),
+        }
+    }
+
+    async fn after_bind(
+        phase: BindPhase,
+        outcome: &BindOutcome,
+        stops: BackendStops,
+    ) -> Result<CommandExit, Failure> {
+        match phase {
+            BindPhase::Bound(Ok(server)) if outcome.claim_serving() => {
+                Self::serve(server, stops).await
             }
-            Err(failure) => Self::refuse(&failure),
+            BindPhase::Bound(Ok(server)) | BindPhase::StoppedAfter(Ok(server)) => {
+                Self::stop_server(server, outcome).await
+            }
+            BindPhase::Bound(Err(failure)) => Ok(Self::failed(&failure, outcome)),
+            BindPhase::StoppedAfter(Err(_)) | BindPhase::Cut => Ok(Self::stopped(outcome)),
+            BindPhase::Forced(event) => Ok(CommandExit::code(event.forced_exit_code())),
+        }
+    }
+
+    async fn serve(server: DevServer, stops: BackendStops) -> Result<CommandExit, Failure> {
+        Self::announce(server.address().port());
+        server.run_until_with_grace(stops.first_grace()).await?;
+        Ok(CommandExit::DONE)
+    }
+
+    async fn stop_server(server: DevServer, outcome: &BindOutcome) -> Result<CommandExit, Failure> {
+        server.run_until_with_grace(async { None }).await?;
+        Ok(Self::stopped(outcome))
+    }
+
+    fn failed(failure: &Failure, outcome: &BindOutcome) -> CommandExit {
+        let refused = Self::claims_failure(failure, outcome);
+        Self::refuse_when(refused, failure);
+        Self::stopped(outcome)
+    }
+
+    fn claims_failure(failure: &Failure, outcome: &BindOutcome) -> bool {
+        !StartStopped::is(failure) && outcome.claim_failed()
+    }
+
+    fn refuse_when(refused: bool, failure: &Failure) {
+        if refused {
+            Self::refuse(failure);
         }
     }
 
@@ -63,6 +120,19 @@ impl BackendServe {
         let _written = writeln!(stdout, "{}", BackendReady::failed_line(failure));
         let _flushed = stdout.flush();
         std::process::exit(1)
+    }
+
+    fn stopped(outcome: &BindOutcome) -> CommandExit {
+        Self::write_stop_line_when(outcome.claim_stopping());
+        CommandExit::DONE
+    }
+
+    fn write_stop_line_when(claimed: bool) {
+        if claimed {
+            let mut stdout = std::io::stdout();
+            let _written = writeln!(stdout, "{}", BackendStopLine::line());
+            let _flushed = stdout.flush();
+        }
     }
 
     fn secret_from_input() -> Result<String, Failure> {
@@ -87,38 +157,5 @@ impl BackendServe {
         let mut stdout = std::io::stdout();
         let _written = writeln!(stdout, "{}", BackendReady::line(port));
         let _flushed = stdout.flush();
-    }
-
-    fn stop_request() -> tokio::sync::oneshot::Receiver<Option<Duration>> {
-        let (closed, receiver) = tokio::sync::oneshot::channel();
-        std::thread::spawn(move || {
-            let grace = Self::stop_grace_until_closed();
-            let _sent = closed.send(grace);
-        });
-        receiver
-    }
-
-    fn stop_grace_until_closed() -> Option<Duration> {
-        let stdin = std::io::stdin();
-        let mut grace = None;
-        for line in stdin.lock().lines().map_while(Result::ok) {
-            grace = BackendReady::stop_grace(&line).or(grace);
-        }
-        grace
-    }
-
-    #[cfg(unix)]
-    async fn terminated() {
-        use tokio::signal::unix::{SignalKind, signal};
-        let Ok(mut terminate) = signal(SignalKind::terminate()) else {
-            std::future::pending::<()>().await;
-            return;
-        };
-        let _received = terminate.recv().await;
-    }
-
-    #[cfg(not(unix))]
-    async fn terminated() {
-        std::future::pending::<()>().await;
     }
 }
