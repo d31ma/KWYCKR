@@ -23,6 +23,11 @@ impl StopProject {
     const FAILED_LINE: &'static str = "tachyon-backend-failed";
     const CONTROLLER: &'static str = "@RequestRoute(\"/items\")\n@Public\nclass ItemsController {\n  @GetRoute\n  getItems() { return [1, 2] }\n}\n";
     const PROBE_WAIT: Duration = Duration::from_mins(1);
+    const SLOW_COMMAND: &'static str = "sleep 12";
+    const SLOW_TOOL: &'static str = "#!/bin/sh\ncase \"$1\" in version) echo 'go version go1.27.3 darwin/arm64'; exit 0;; esac\nexec sleep 12\n";
+    const GO_CONTROLLER: &'static str = "// @RequestRoute(\"/stock\")\n// @Public\ntype StockController struct {\n}\n\n// @GetRoute\nfunc (controller *StockController) GetStock() any {\n\treturn []int{1, 2}\n}\n";
+    const SLOW_CHECK: &'static str = "#!/bin/sh\nexec sleep 12\n";
+    const CUT_BOUND: Duration = Duration::from_secs(13);
     const BIND_STOP_BOUND: Duration = Duration::from_secs(16);
 
     fn create(slow: bool) -> Result<Self, Box<dyn Error>> {
@@ -79,6 +84,72 @@ impl StopProject {
         Ok(Self::children_of(parent)?
             .into_iter()
             .filter(|pid| Some(*pid) != backend)
+            .collect())
+    }
+
+    fn create_with_slow_tool(
+        name: &str,
+        body: &str,
+        extra: &[(&str, &str)],
+    ) -> Result<Self, Box<dyn Error>> {
+        let project = Self::create(false)?;
+        for (relative, text) in extra {
+            let path = project.root.path().join(relative);
+            std::fs::create_dir_all(path.parent().ok_or("parent folder")?)?;
+            std::fs::write(path, text)?;
+        }
+        let tool = project.tools.path().join(name);
+        std::fs::write(&tool, body)?;
+        std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o755))?;
+        Ok(project)
+    }
+
+    fn create_with_slow_go() -> Result<Self, Box<dyn Error>> {
+        Self::create_with_slow_tool(
+            "go",
+            Self::SLOW_TOOL,
+            &[("server/controllers/StockController.go", Self::GO_CONTROLLER)],
+        )
+    }
+
+    fn create_with_slow_byckr() -> Result<Self, Box<dyn Error>> {
+        let project = Self::create_with_slow_tool("byckr", Self::SLOW_CHECK, &[])?;
+        let store = project.tools.path().join("fylo-root");
+        std::fs::create_dir_all(&store)?;
+        let settings = format!(
+            "{{\"datasource\": {{\"driver\": \"byckr\", \"url\": \"{}\"}}}}",
+            std::fs::canonicalize(&store)?.display()
+        );
+        std::fs::write(
+            project.root.path().join("server/application.json"),
+            settings,
+        )?;
+        Ok(project)
+    }
+
+    fn slow_child_of(parent: u32) -> Result<u32, Box<dyn Error>> {
+        let deadline = Instant::now() + Self::PROBE_WAIT;
+        let mut found = Self::sleeping_children(parent)?;
+        while found.is_empty() && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(50));
+            found = Self::sleeping_children(parent)?;
+        }
+        Ok(found.first().copied().ok_or("no slow tool process")?)
+    }
+
+    fn sleeping_children(parent: u32) -> Result<Vec<u32>, Box<dyn Error>> {
+        let listing = Command::new("ps")
+            .args(["-A", "-ww", "-o", "pid=,ppid=,command="])
+            .output()?;
+        Ok(String::from_utf8_lossy(&listing.stdout)
+            .lines()
+            .filter(|line| line.ends_with(Self::SLOW_COMMAND))
+            .filter_map(|line| {
+                let mut fields = line.split_whitespace();
+                let process: u32 = fields.next()?.parse().ok()?;
+                let owner: u32 = fields.next()?.parse().ok()?;
+                (owner == parent).then_some(process)
+            })
             .collect())
     }
 
@@ -478,4 +549,29 @@ fn a_stop_during_the_site_build_ends_ty_serve_quietly_and_ends_tsc() -> Result<(
     let ended = StopProject::ended(server, Duration::from_secs(40))?;
     StopProject::assert_quiet_stop(&ended);
     StopProject::gone_within(&[backend, tsc], Duration::from_secs(1))
+}
+
+#[test]
+fn a_stop_during_a_slow_handler_compile_ends_the_backend_at_the_cut() -> Result<(), Box<dyn Error>>
+{
+    let project = StopProject::create_with_slow_go()?;
+    let (backend, _input) = project.backend()?;
+    let _compiler = StopProject::slow_child_of(backend.id())?;
+    StopProject::send("INT", backend.id())?;
+    let ended = StopProject::ended(backend, StopProject::CUT_BOUND)?;
+    StopProject::assert_stopped(&ended);
+    assert!(ended.took < StopProject::CUT_BOUND, "{:?}", ended.took);
+    Ok(())
+}
+
+#[test]
+fn a_stop_while_the_storage_program_check_hangs_ends_the_backend_at_the_cut()
+-> Result<(), Box<dyn Error>> {
+    let project = StopProject::create_with_slow_byckr()?;
+    let (backend, _input) = project.backend()?;
+    let check = StopProject::slow_child_of(backend.id())?;
+    StopProject::send("INT", backend.id())?;
+    let ended = StopProject::ended(backend, StopProject::CUT_BOUND)?;
+    StopProject::assert_stopped(&ended);
+    StopProject::gone_within(&[check], Duration::from_secs(1))
 }

@@ -231,7 +231,7 @@ impl DevServer {
         secret: Arc<BackendSecret>,
         port: u16,
     ) -> Result<Self, Failure> {
-        let prepared = crate::handler::PreparedProject::prepare(project.clone())?;
+        let prepared = Self::prepared_off_thread(project.clone()).await?;
         let requirements = RuntimeRequirements::from_sources(prepared.invocation_sources());
         supervisor.preflight(&requirements).await?;
         let routes = DispatchRoute::discover(&prepared);
@@ -280,6 +280,24 @@ impl DevServer {
             .append_index_html_on_directories(true)
             .precompressed_br()
             .precompressed_gzip()
+    }
+
+    async fn prepared_off_thread(
+        project: Project,
+    ) -> Result<crate::handler::PreparedProject, Failure> {
+        let prepared =
+            tokio::task::spawn_blocking(move || crate::handler::PreparedProject::prepare(project))
+                .await;
+        prepared.unwrap_or_else(|error| Err(Self::prepare_step_failure(&error)))
+    }
+
+    fn prepare_step_failure(error: &tokio::task::JoinError) -> Failure {
+        Failure::one(diagnostic(
+            1302,
+            format!("The backend server's handler preparation stopped: {error}"),
+            None,
+            None,
+        ))
     }
 
     fn backend_folder_failure(error: &std::io::Error) -> Failure {

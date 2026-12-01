@@ -9,7 +9,10 @@ use std::future::Future;
 use std::io::{BufRead, Write};
 use std::path::Path;
 use std::pin::Pin;
-use tachyon_core::{BackendReady, BackendStopLine, DevServer, Failure, ServerKind};
+use tachyon_core::{
+    ApplicationConfig, BackendReady, BackendStopLine, DevServer, Failure, Project, ServerKind,
+};
+use tokio::task::JoinError;
 
 pub struct BackendServe;
 
@@ -43,9 +46,29 @@ impl BackendServe {
             port,
             allow_non_loopback,
         };
-        let (project, application) = ChildBackend::joined_application(&request)?;
-        tachyon_core::cache::ensure_runtime()?;
+        let (project, application) = Self::joined_off_thread(request).await?;
         DevServer::bind_backend(&project, kind, application, secret).await
+    }
+
+    async fn joined_off_thread(
+        request: ServeRequest,
+    ) -> Result<(Project, ApplicationConfig), Failure> {
+        let joined = tokio::task::spawn_blocking(move || Self::joined_and_ready(&request)).await;
+        joined.unwrap_or_else(|error| Err(Self::start_step_failure(&error)))
+    }
+
+    fn joined_and_ready(request: &ServeRequest) -> Result<(Project, ApplicationConfig), Failure> {
+        let joined = ChildBackend::joined_application(request)?;
+        tachyon_core::cache::ensure_runtime()?;
+        Ok(joined)
+    }
+
+    fn start_step_failure(error: &JoinError) -> Failure {
+        crate::CliFailure::create(
+            1302,
+            format!("The backend server's start-up step stopped: {error}."),
+            "Start ty serve again.",
+        )
     }
 
     async fn race(
@@ -124,7 +147,7 @@ impl BackendServe {
 
     fn stopped(outcome: &BindOutcome) -> CommandExit {
         Self::write_stop_line_when(outcome.claim_stopping());
-        CommandExit::DONE
+        CommandExit::STOPPED
     }
 
     fn write_stop_line_when(claimed: bool) {
