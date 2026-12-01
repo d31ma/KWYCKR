@@ -47,5 +47,5 @@ Start with:
 most used framework and design pattern in each supported language.
 
 Decisions that are hard to undo are in [`adr/`](adr/). Public machine
-contracts are in [`../api/`](../api/). The `tachyon-contracts` test suite runs
-them as tests.
+contracts are in DYCKR at rev 3889b22, folder `api/` (the revision KWYCKR
+pins). DYCKR's `tachyon-contracts` test suite runs them as tests.

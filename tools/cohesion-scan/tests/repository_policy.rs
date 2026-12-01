@@ -880,7 +880,6 @@ fn foundation_document_links_resolve_locally() -> Result<(), Box<dyn std::error:
     documents.push(root.join("GOVERNANCE.md"));
     documents.push(root.join("SECURITY.md"));
     documents.push(root.join("SUPPORT.md"));
-    documents.push(root.join("api/README.md"));
 
     for document in documents {
         let contents = fs::read_to_string(&document)?;
