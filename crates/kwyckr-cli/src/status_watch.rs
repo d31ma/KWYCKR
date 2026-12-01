@@ -1,8 +1,10 @@
+use crate::frontend_life::FrontendLife;
 use crate::peer_link::PeerLink;
 use crate::record_follow::RecordFollow;
 use crate::status_call::StatusCall;
 use dyckr_serve::status_route::StatusRoute;
 use kwyckr::BackendSwitch;
+use std::sync::Arc;
 use std::time::Duration;
 
 pub struct StatusWatch {
@@ -10,6 +12,7 @@ pub struct StatusWatch {
     pub link: Option<PeerLink>,
     pub answering: bool,
     pub follow: Option<RecordFollow>,
+    pub life: Arc<FrontendLife>,
 }
 
 impl StatusWatch {
@@ -40,6 +43,7 @@ impl StatusWatch {
         };
         let now = StatusCall::ask(link.address, &link.secret).await.is_some();
         Self::report(self.answering, now);
+        self.life.answering(self.answering, now);
         self.answering = now;
     }
 

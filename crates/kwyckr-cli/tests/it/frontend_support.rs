@@ -211,6 +211,14 @@ impl RunningProcess {
         self.seen.clone()
     }
 
+    pub(crate) fn stdin(&mut self) -> Result<std::process::ChildStdin, Box<dyn Error>> {
+        Ok(self
+            .child
+            .stdin
+            .take()
+            .ok_or("the process has no piped stdin")?)
+    }
+
     pub(crate) fn pid(&self) -> u32 {
         self.child.id()
     }

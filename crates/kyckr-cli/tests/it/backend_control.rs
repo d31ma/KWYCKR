@@ -258,3 +258,24 @@ fn kyckr_serve_listens_on_the_port_it_is_given() -> TestResult {
     assert!(status.success(), "{status}");
     Ok(())
 }
+
+#[test]
+fn kyckr_serve_refuses_a_non_loopback_control_address_before_stdin_is_read() -> TestResult {
+    let project = BackendProject::new()?;
+    let mut command = project.command(&["--control", "192.0.2.1:9"]);
+    command.stdin(Stdio::piped());
+    let mut backend = RunningBackend::start(command)?;
+    let stdin = backend.stdin()?;
+    let exited = backend
+        .exited()?
+        .ok_or("kyckr did not exit for a non-loopback control address")?;
+    let refusal = backend.wait_for(
+        "needs a loopback address",
+        Duration::from_secs(RunningBackend::REFUSAL_SECONDS),
+    );
+    assert_eq!(exited.code(), Some(1), "{refusal:?}");
+    assert!(refusal.is_ok(), "{refusal:?}");
+    assert!(project.records()?.is_empty());
+    drop(stdin);
+    Ok(())
+}

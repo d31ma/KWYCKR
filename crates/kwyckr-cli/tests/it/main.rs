@@ -1,6 +1,11 @@
 mod client_tests;
 mod composed_types_cli;
 #[cfg(unix)]
+#[path = "../../../kyckr-cli/tests/it/fake_launcher.rs"]
+mod fake_launcher;
+#[cfg(unix)]
+mod frontend_control;
+#[cfg(unix)]
 mod frontend_key_file;
 #[cfg(windows)]
 mod frontend_key_file_windows;

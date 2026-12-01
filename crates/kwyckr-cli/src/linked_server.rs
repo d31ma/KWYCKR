@@ -1,6 +1,8 @@
-use crate::backend_choice::BackendChoice;
 use crate::dev_serving::DevServing;
 use crate::frontend_discovery::FrontendDiscovery;
+use crate::frontend_life::FrontendLife;
+use crate::launcher_link::LauncherLink;
+use crate::link_plan::LinkPlan;
 use crate::linked_peer::LinkedPeer;
 use crate::peer_link::PeerLink;
 use crate::status_poll::StatusPoll;
@@ -17,11 +19,12 @@ use tachyon_contracts::PRODUCT_VERSION;
 pub struct LinkedServer {
     frontend: FrontendServer,
     poll: StatusPoll,
+    launcher: LauncherLink,
 }
 
 impl LinkedServer {
     pub async fn start(
-        choice: &BackendChoice,
+        plan: &LinkPlan,
         project: &Project,
         options: &DevServerOptions,
         application: &ApplicationConfig,
@@ -29,15 +32,24 @@ impl LinkedServer {
         let root = project.root();
         let frontend =
             FrontendServer::bind(project, options, application, Self::links(root)).await?;
-        let peer = choice.find(root).await;
-        let link = Self::link(&frontend, peer, root);
+        let launcher = plan.launcher.clone();
+        launcher.life.bound_at(frontend.url());
+        let peer = plan.choice.find(root).await;
+        let link = Self::link(&frontend, peer, root, &launcher.life);
         let poll = StatusPoll::start(StatusWatch {
             switch: frontend.backend_switch(),
             answering: link.is_some(),
-            follow: choice.follow(root, link.is_none()),
+            follow: plan
+                .choice
+                .follow(root, link.is_none(), Arc::clone(&launcher.life)),
+            life: Arc::clone(&launcher.life),
             link,
         });
-        Ok(Self { frontend, poll })
+        Ok(Self {
+            frontend,
+            poll,
+            launcher,
+        })
     }
 
     pub fn show_start_diagnostics(&self, failure: &Failure) {
@@ -54,8 +66,14 @@ impl LinkedServer {
         }
     }
 
-    fn link(frontend: &FrontendServer, peer: Option<LinkedPeer>, root: &Path) -> Option<PeerLink> {
+    fn link(
+        frontend: &FrontendServer,
+        peer: Option<LinkedPeer>,
+        root: &Path,
+        life: &FrontendLife,
+    ) -> Option<PeerLink> {
         let Some(peer) = peer else {
+            life.no_backend();
             eprintln!(
                 "yckr: kwyckr {PRODUCT_VERSION} ready at {}, no backend: start it with kyckr serve {}",
                 frontend.url(),
@@ -63,10 +81,10 @@ impl LinkedServer {
             );
             return None;
         };
-        Some(Self::linked(frontend, peer))
+        Some(Self::linked(frontend, peer, life))
     }
 
-    fn linked(frontend: &FrontendServer, peer: LinkedPeer) -> PeerLink {
+    fn linked(frontend: &FrontendServer, peer: LinkedPeer, life: &FrontendLife) -> PeerLink {
         frontend
             .backend_switch()
             .point_to_address(peer.address, peer.secret.text().to_owned());
@@ -76,6 +94,7 @@ impl LinkedServer {
             peer.status.version,
             peer.address
         );
+        life.linked(&peer.status.version, peer.address, FrontendLife::LINKED_TO);
         PeerLink {
             address: peer.address,
             secret: peer.secret,
@@ -86,8 +105,16 @@ impl LinkedServer {
     where
         F: Future<Output = ()> + Send + 'static,
     {
-        let Self { frontend, poll } = self;
-        let result = frontend.run_until(shutdown).await;
+        let Self {
+            frontend,
+            poll,
+            launcher,
+        } = self;
+        let stopped = launcher.clone().stopped(shutdown);
+        let result = tokio::select! {
+            result = frontend.run_until(stopped) => result,
+            () = launcher.grace_elapsed() => Ok(()),
+        };
         drop(poll);
         result
     }

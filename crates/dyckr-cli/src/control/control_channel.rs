@@ -96,7 +96,7 @@ impl ControlChannel {
 
     async fn report<S: ControlSource>(&mut self, view: &S::View, source: &S) -> bool {
         let event = source.event(view);
-        let open = event.state != ProductState::Stopping;
+        let open = !matches!(event.state, ProductState::Stopping | ProductState::Failed);
         let sent = self.send(&LauncherMessage::Event(event)).await;
         [sent.is_ok(), open] == [true, true]
     }

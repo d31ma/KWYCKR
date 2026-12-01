@@ -11,7 +11,8 @@ pub struct PreviewSwitches {
     pub out_dir: PathBuf,
     #[arg(
         help = "Preview existing static files only, without building",
-        long = "static"
+        long = "static",
+        conflicts_with = "control"
     )]
     pub static_only: bool,
     #[arg(

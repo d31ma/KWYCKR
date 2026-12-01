@@ -1,6 +1,8 @@
 use crate::address_args::AddressArgs;
 use crate::backend_choice::BackendChoice;
+use crate::control_args::ControlArgs;
 use crate::dev_serve::DevServe;
+use crate::launcher_session::LauncherSession;
 use crate::linked_backend::LinkedBackend;
 use crate::serving_policy::ServingPolicy;
 use clap::Args;
@@ -27,23 +29,30 @@ pub struct StartArgs {
         value_name = "PATH"
     )]
     pub key_file: Option<PathBuf>,
+    #[command(flatten)]
+    pub launcher: ControlArgs,
 }
 
 impl StartArgs {
     const MISSING_BACKEND: &'static str = "kwyckr start needs --backend <url> and --key-file <path>: production uses an explicit backend.";
     const MISSING_BACKEND_EXIT: i32 = 2;
+    const COMMAND: &'static str = "kwyckr start";
 
     pub async fn execute(&self) -> Result<(), Failure> {
         let choice = Self::explicit(self.backend.as_deref(), self.key_file.as_deref())?;
-        DevServe {
-            request: self.address.request(&self.project),
-            out_dir: self.out_dir.clone(),
-            policy: ServingPolicy::start(),
-            check_project: false,
-            source: LinkedBackend::new(choice),
-        }
-        .run()
-        .await
+        let session = LauncherSession::start(Self::COMMAND, self.launcher.control).await?;
+        let served = Box::pin(
+            DevServe {
+                request: self.address.request(&self.project),
+                out_dir: self.out_dir.clone(),
+                policy: ServingPolicy::start(),
+                check_project: false,
+                source: LinkedBackend::new(choice, session.link()),
+            }
+            .run(),
+        )
+        .await;
+        session.finish(served).await
     }
 
     fn explicit(backend: Option<&str>, key_file: Option<&Path>) -> Result<BackendChoice, Failure> {

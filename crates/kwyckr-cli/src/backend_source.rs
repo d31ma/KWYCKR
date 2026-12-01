@@ -21,4 +21,8 @@ pub trait BackendSource: Send + Sync {
     ) -> impl Future<Output = Result<Self::Server, Failure>> + Send;
 
     fn show_start_diagnostics(server: &Self::Server, failure: &Failure);
+
+    fn supervised(&self) -> bool {
+        false
+    }
 }

@@ -30,6 +30,13 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
     const LOOPBACK: IpAddr = IpAddr::V4(Ipv4Addr::LOCALHOST);
 
     pub async fn run(&self) -> Result<(), Failure> {
+        self.run_chosen(self.source.supervised()).await
+    }
+
+    async fn run_chosen(&self, supervised: bool) -> Result<(), Failure> {
+        if supervised {
+            return self.run_once().await;
+        }
         let stopped = Self::stop_signal(self.policy);
         let step = self.first_server(&stopped).await?;
         self.serve_step(step, stopped).await

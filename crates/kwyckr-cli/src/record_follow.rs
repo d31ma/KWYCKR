@@ -1,13 +1,16 @@
+use crate::frontend_life::FrontendLife;
 use crate::peer_link::PeerLink;
 use crate::record_reader::RecordReader;
 use crate::status_call::StatusCall;
 use dyckr_serve::backend_status::BackendStatus;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 pub struct RecordFollow {
     root: PathBuf,
     refused: Option<PeerLink>,
     unusable: bool,
+    life: Arc<FrontendLife>,
 }
 
 impl RecordFollow {
@@ -15,11 +18,12 @@ impl RecordFollow {
     const LINK_WORDS: [&'static str; 2] = ["linked to", "switched to"];
 
     #[must_use]
-    pub const fn new(root: PathBuf, unusable: bool) -> Self {
+    pub const fn new(root: PathBuf, unusable: bool, life: Arc<FrontendLife>) -> Self {
         Self {
             root,
             refused: None,
             unusable,
+            life,
         }
     }
 
@@ -57,6 +61,7 @@ impl RecordFollow {
             "yckr: {words} kyckr {} at {}",
             status.version, candidate.address
         );
+        self.life.linked(&status.version, candidate.address, words);
         Some(candidate)
     }
 

@@ -20,6 +20,9 @@ pub struct ControlLink {
 impl ControlLink {
     const REFUSED: u16 = 1302;
     const FINISH_WAIT: Duration = Duration::from_secs(1);
+    const READY_WAIT: Duration = Duration::from_secs(10);
+    const LOOPBACK_HELP: &'static str =
+        "Pass the loopback address that yckr gives, such as 127.0.0.1:<port>.";
 
     pub async fn start<S: ControlSource>(
         command: &str,
@@ -59,18 +62,50 @@ impl ControlLink {
         source: Arc<S>,
         stop: UnboundedSender<Duration>,
     ) -> Result<Self, Failure> {
+        let address = Self::loopback_only(command, address)?;
         let token = ControlToken::read(command)?;
         StdinWatch::spawn(stop.clone());
-        let mut channel = Self::handshake(address, source.as_ref(), token)
-            .await
-            .map_err(|error| Self::failure(command, &error))?;
-        let first = channel
-            .first_message()
+        let (channel, first) = Self::answered_in_time(address, source.as_ref(), token)
             .await
             .map_err(|error| Self::failure(command, &error))?;
         Self::require_ready(command, first)?;
         let task = tokio::spawn(channel.serve(source, stop));
         Ok(Self { task: Some(task) })
+    }
+
+    fn loopback_only(command: &str, address: SocketAddr) -> Result<SocketAddr, Failure> {
+        Self::allowed(address)
+            .then_some(address)
+            .ok_or_else(|| Self::not_loopback(command, address))
+    }
+
+    fn allowed(address: SocketAddr) -> bool {
+        address.ip().is_loopback()
+    }
+
+    async fn answered_in_time<S: ControlSource>(
+        address: SocketAddr,
+        source: &S,
+        token: String,
+    ) -> io::Result<(ControlChannel, LauncherMessage)> {
+        tokio::time::timeout(Self::READY_WAIT, Self::answered(address, source, token))
+            .await
+            .map_err(|_elapsed| {
+                io::Error::other(format!(
+                    "the launcher did not answer with ready within {} s",
+                    Self::READY_WAIT.as_secs()
+                ))
+            })?
+    }
+
+    async fn answered<S: ControlSource>(
+        address: SocketAddr,
+        source: &S,
+        token: String,
+    ) -> io::Result<(ControlChannel, LauncherMessage)> {
+        let mut channel = Self::handshake(address, source, token).await?;
+        let first = channel.first_message().await?;
+        Ok((channel, first))
     }
 
     async fn handshake<S: ControlSource>(
@@ -97,11 +132,43 @@ impl ControlLink {
         }
     }
 
+    fn not_loopback(command: &str, address: SocketAddr) -> Failure {
+        CliFailure::create(
+            Self::REFUSED,
+            format!(
+                "{command} --control needs a loopback address (127.0.0.0/8 or ::1); {address} is not one."
+            ),
+            Self::LOOPBACK_HELP,
+        )
+    }
+
     fn failure(command: &str, error: &io::Error) -> Failure {
         CliFailure::create(
             Self::REFUSED,
             format!("The control connection to the launcher failed: {error}"),
             format!("Start {command} --control through yckr, which listens on that address."),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ControlLink;
+    use std::net::SocketAddr;
+
+    fn allowed(text: &str) -> bool {
+        let address: SocketAddr = text.parse().unwrap_or_else(|_| unreachable!());
+        ControlLink::allowed(address)
+    }
+
+    #[test]
+    fn the_control_address_must_be_loopback() {
+        assert!(allowed("127.0.0.1:4000"));
+        assert!(allowed("127.5.6.7:4000"));
+        assert!(allowed("[::1]:4000"));
+        assert!(!allowed("10.0.0.1:4000"));
+        assert!(!allowed("0.0.0.0:4000"));
+        assert!(!allowed("[::]:4000"));
+        assert!(!allowed("[::ffff:127.0.0.1]:4000"));
     }
 }

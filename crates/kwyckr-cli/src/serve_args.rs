@@ -1,7 +1,9 @@
 use crate::address_args::AddressArgs;
 use crate::backend_args::BackendArgs;
 use crate::backend_choice::BackendChoice;
+use crate::control_args::ControlArgs;
 use crate::dev_serve::DevServe;
+use crate::launcher_session::LauncherSession;
 use crate::linked_backend::LinkedBackend;
 use crate::serve_switches::ServeSwitches;
 use crate::serving_policy::ServingPolicy;
@@ -27,23 +29,31 @@ pub struct ServeArgs {
     pub bundle_watch: bool,
     #[command(flatten)]
     pub backend: BackendArgs,
+    #[command(flatten)]
+    pub launcher: ControlArgs,
 }
 
 impl ServeArgs {
+    const COMMAND: &'static str = "kwyckr serve";
+
     pub async fn execute(&self) -> Result<(), Failure> {
         let choice = BackendChoice::from_args(&self.backend)?;
-        DevServe {
-            request: self.address.request(&self.project),
-            out_dir: self.switches.out_dir.clone(),
-            policy: ServingPolicy::serve(
-                self.switches.no_watch,
-                self.no_bundle,
-                self.switches.no_self_restart,
-            ),
-            check_project: self.switches.check_project,
-            source: LinkedBackend::new(choice),
-        }
-        .run()
-        .await
+        let session = LauncherSession::start(Self::COMMAND, self.launcher.control).await?;
+        let served = Box::pin(
+            DevServe {
+                request: self.address.request(&self.project),
+                out_dir: self.switches.out_dir.clone(),
+                policy: ServingPolicy::serve(
+                    self.switches.no_watch,
+                    self.no_bundle,
+                    session.no_self_restart(self.switches.no_self_restart),
+                ),
+                check_project: self.switches.check_project,
+                source: LinkedBackend::new(choice, session.link()),
+            }
+            .run(),
+        )
+        .await;
+        session.finish(served).await
     }
 }

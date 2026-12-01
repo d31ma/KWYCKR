@@ -3,7 +3,9 @@ use crate::backend_args::BackendArgs;
 use crate::backend_choice::BackendChoice;
 use crate::build_target::BuildTarget;
 use crate::command_host::CommandHost;
+use crate::control_args::ControlArgs;
 use crate::dev_preview::DevPreview;
+use crate::launcher_session::LauncherSession;
 use crate::linked_backend::LinkedBackend;
 use crate::preview_switches::PreviewSwitches;
 use clap::Args;
@@ -34,20 +36,30 @@ pub struct PreviewArgs {
     pub skip_native_checks: bool,
     #[command(flatten)]
     pub backend: BackendArgs,
+    #[command(flatten)]
+    pub launcher: ControlArgs,
 }
 
 impl PreviewArgs {
+    const COMMAND: &'static str = "kwyckr preview";
+
     pub async fn execute(&self) -> Result<(), Failure> {
         let choice = BackendChoice::from_args(&self.backend)?;
-        DevPreview {
-            request: self.address.request(&self.project),
-            switches: self.switches.clone(),
-            check_project: self.check_project,
-            target: self.target,
-            host: CommandHost::KWYCKR,
-            source: LinkedBackend::new(choice),
-        }
-        .run()
-        .await
+        let session = LauncherSession::start(Self::COMMAND, self.launcher.control).await?;
+        let mut switches = self.switches.clone();
+        switches.no_self_restart = session.no_self_restart(switches.no_self_restart);
+        let previewed = Box::pin(
+            DevPreview {
+                request: self.address.request(&self.project),
+                switches,
+                check_project: self.check_project,
+                target: self.target,
+                host: CommandHost::KWYCKR,
+                source: LinkedBackend::new(choice, session.link()),
+            }
+            .run(),
+        )
+        .await;
+        session.finish(previewed).await
     }
 }

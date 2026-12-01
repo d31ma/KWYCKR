@@ -1,4 +1,5 @@
 use crate::backend_args::BackendArgs;
+use crate::frontend_life::FrontendLife;
 use crate::linked_peer::LinkedPeer;
 use crate::record_follow::RecordFollow;
 use crate::record_reader::RecordReader;
@@ -9,6 +10,7 @@ use kwyckr::{BackendSecret, Failure};
 use std::io;
 use std::net::{SocketAddr, ToSocketAddrs as _};
 use std::path::Path;
+use std::sync::Arc;
 
 pub enum BackendChoice {
     Rendezvous,
@@ -37,8 +39,13 @@ impl BackendChoice {
     }
 
     #[must_use]
-    pub fn follow(&self, root: &Path, unusable: bool) -> Option<RecordFollow> {
-        self.followed(root, unusable)
+    pub fn follow(
+        &self,
+        root: &Path,
+        unusable: bool,
+        life: Arc<FrontendLife>,
+    ) -> Option<RecordFollow> {
+        self.followed(root, unusable, life)
     }
 
     fn chosen(backend: Option<&str>, key_file: Option<&Path>) -> Result<Self, Failure> {
@@ -73,9 +80,14 @@ impl BackendChoice {
         }
     }
 
-    fn followed(&self, root: &Path, unusable: bool) -> Option<RecordFollow> {
+    fn followed(
+        &self,
+        root: &Path,
+        unusable: bool,
+        life: Arc<FrontendLife>,
+    ) -> Option<RecordFollow> {
         match self {
-            Self::Rendezvous => Some(RecordFollow::new(root.to_path_buf(), unusable)),
+            Self::Rendezvous => Some(RecordFollow::new(root.to_path_buf(), unusable, life)),
             Self::Given { .. } => None,
         }
     }

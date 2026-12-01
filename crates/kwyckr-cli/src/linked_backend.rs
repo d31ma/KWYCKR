@@ -1,6 +1,8 @@
 use crate::backend_choice::BackendChoice;
 use crate::backend_source::BackendSource;
 use crate::host_choice::HostChoice;
+use crate::launcher_link::LauncherLink;
+use crate::link_plan::LinkPlan;
 use crate::linked_server::LinkedServer;
 use crate::serve_request::ServeRequest;
 use dyckr_cli::CliFailure;
@@ -11,15 +13,17 @@ use std::future::Future;
 use std::path::Path;
 
 pub struct LinkedBackend {
-    choice: BackendChoice,
+    plan: LinkPlan,
 }
 
 impl LinkedBackend {
     const UNTESTED: u16 = 2023;
 
     #[must_use]
-    pub const fn new(choice: BackendChoice) -> Self {
-        Self { choice }
+    pub const fn new(choice: BackendChoice, launcher: LauncherLink) -> Self {
+        Self {
+            plan: LinkPlan { choice, launcher },
+        }
     }
 
     fn tested(project: &Path) -> Result<(), Failure> {
@@ -58,7 +62,11 @@ impl BackendSource for LinkedBackend {
         options: &DevServerOptions,
         application: &ApplicationConfig,
     ) -> impl Future<Output = Result<Self::Server, Failure>> + Send {
-        LinkedServer::start(&self.choice, project, options, application)
+        LinkedServer::start(&self.plan, project, options, application)
+    }
+
+    fn supervised(&self) -> bool {
+        self.plan.launcher.life.supervised()
     }
 
     fn show_start_diagnostics(server: &Self::Server, failure: &Failure) {
