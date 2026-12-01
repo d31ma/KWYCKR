@@ -1,34 +1,37 @@
-use crate::ServingPolicy;
 use crate::advice_report::AdviceReport;
+use crate::backend_source::BackendSource;
 use crate::native_app_keeper::NativeAppKeeper;
 use crate::resilient_serve::ResilientServe;
-use crate::shutdown::LongRunningCommand;
-use std::net::IpAddr;
+use crate::serve_request::ServeRequest;
+use crate::serving_policy::ServingPolicy;
+use dyckr_cli::CliFailure;
+use kwyckr::{ApplicationConfig, DevelopmentOrigin, Failure};
+use std::net::{IpAddr, Ipv4Addr};
 use std::path::PathBuf;
 use tachyon_contracts::NativeTarget;
-use tachyon_core::{DevelopmentOrigin, Failure};
 use tokio::sync::watch;
 
-pub(crate) struct NativePreview {
-    pub(crate) project: PathBuf,
-    pub(crate) host: Option<String>,
-    pub(crate) port: Option<u16>,
-    pub(crate) allow_non_loopback: bool,
-    pub(crate) target: NativeTarget,
-    pub(crate) advice: AdviceReport,
+pub struct NativePreview<B: BackendSource> {
+    pub request: ServeRequest,
+    pub target: NativeTarget,
+    pub advice: AdviceReport,
+    pub source: B,
 }
 
-impl NativePreview {
+impl<B: BackendSource + 'static> NativePreview<B> {
     const DEFAULT_PORT: u16 = 3000;
     const PAGE_OUTPUT: &'static str = "dist/preview/pages";
+    const REFUSED: u16 = 1301;
+    const LOOPBACK: IpAddr = IpAddr::V4(Ipv4Addr::LOCALHOST);
 
-    pub(crate) async fn run(self) -> Result<(), Failure> {
+    pub async fn run(self) -> Result<(), Failure> {
         let development = self.development_origin()?;
         let (stop, stopped) = watch::channel(false);
         let app = tokio::spawn(NativeAppKeeper::keep_running(
-            self.project.clone(),
+            self.request.project.clone(),
             development.clone(),
             stopped,
+            B::TOOL,
         ));
         let served = Box::pin(self.serve(development)).await;
         stop.send_replace(true);
@@ -38,45 +41,34 @@ impl NativePreview {
 
     async fn serve(self, development: DevelopmentOrigin) -> Result<(), Failure> {
         ResilientServe {
-            project: self.project,
-            host: self.host,
-            port: self.port,
-            allow_non_loopback: self.allow_non_loopback,
+            request: self.request,
             output: PathBuf::from(Self::PAGE_OUTPUT).join(
                 dyckr::native_companion::native_target_directory(self.target),
             ),
-            policy: ServingPolicy {
-                watch: true,
-                build: true,
-                self_restart: false,
-                command: LongRunningCommand::Preview,
-            },
+            policy: ServingPolicy::preview(false),
             default_port: Self::DEFAULT_PORT,
             advice: self.advice,
             native: Some(development),
-            backend: crate::split_server::SplitServer::executable()?,
+            source: self.source,
         }
         .run()
         .await
     }
 
     fn development_origin(&self) -> Result<DevelopmentOrigin, Failure> {
-        let application = crate::application_for_server(
-            &self.project,
-            self.host.as_deref(),
-            self.port,
-            self.allow_non_loopback,
-        )
-        .ok()
-        .map(|(_, application)| application);
+        let application = self
+            .source
+            .application(&self.request)
+            .ok()
+            .map(|(_, application)| application);
         let address = application
             .as_ref()
-            .and_then(tachyon_core::ApplicationConfig::host)
-            .unwrap_or(IpAddr::from([127, 0, 0, 1]));
+            .and_then(ApplicationConfig::host)
+            .unwrap_or(Self::LOOPBACK);
         let port = application
             .as_ref()
-            .and_then(tachyon_core::ApplicationConfig::port)
-            .or(self.port)
+            .and_then(ApplicationConfig::port)
+            .or(self.request.port)
             .unwrap_or(Self::DEFAULT_PORT);
         let remote = !address.is_loopback() & !address.is_unspecified();
         [
@@ -90,16 +82,16 @@ impl NativePreview {
     }
 
     fn port_refusal() -> Failure {
-        crate::CliFailure::create(
-            1301,
+        CliFailure::create(
+            Self::REFUSED,
             "The native preview needs a fixed port, because the app is built to reach it.",
             "Pass --port with a free port number, such as --port 3000.",
         )
     }
 
     fn host_refusal() -> Failure {
-        crate::CliFailure::create(
-            1301,
+        CliFailure::create(
+            Self::REFUSED,
             "The native preview app reaches the development server on this machine's loopback address.",
             "Use a loopback host such as 127.0.0.1, or leave out --host.",
         )

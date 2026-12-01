@@ -1,32 +1,36 @@
+use kwyckr::SimplerForms;
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 
 type AdvicePass = Box<dyn FnOnce() + Send>;
 
 #[derive(Clone)]
-pub(crate) struct AdviceReport {
+pub struct AdviceReport {
     pending: Arc<Mutex<Option<AdvicePass>>>,
 }
 
 impl AdviceReport {
-    pub(crate) fn simpler_forms(project: &Path) -> Self {
+    #[must_use]
+    pub fn simpler_forms(project: &Path) -> Self {
         let project = project.to_path_buf();
         Self::new(Box::new(move || {
-            eprint!("{}", tachyon_core::SimplerForms::report(&project));
+            eprint!("{}", SimplerForms::report(&project));
         }))
     }
 
-    pub(crate) fn none() -> Self {
+    #[must_use]
+    pub fn none() -> Self {
         Self::new(Box::new(|| {}))
     }
 
-    pub(crate) fn new(pass: AdvicePass) -> Self {
+    #[must_use]
+    pub fn new(pass: AdvicePass) -> Self {
         Self {
             pending: Arc::new(Mutex::new(Some(pass))),
         }
     }
 
-    pub(crate) fn start_once(&self) {
+    pub fn start_once(&self) {
         let pass = self
             .pending
             .lock()

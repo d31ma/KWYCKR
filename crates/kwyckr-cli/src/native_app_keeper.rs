@@ -1,14 +1,15 @@
-use kwyckr_cli::NativeBuildReport;
-use std::path::{Path, PathBuf};
-use std::time::Duration;
-use tachyon_core::{
+use crate::native_build_report::NativeBuildReport;
+use kwyckr::{
     DevelopmentOrigin, Failure, NativeAppLaunch, NativeAppSources, NativeBuildOptions,
     NativeBuildResult, NativeCompiler,
 };
+use std::path::{Path, PathBuf};
+use std::time::Duration;
 use tokio::sync::watch;
 
-pub(crate) struct NativeAppKeeper {
+pub struct NativeAppKeeper {
     project: PathBuf,
+    tool: &'static str,
     development: DevelopmentOrigin,
     stopped: watch::Receiver<bool>,
     running: Option<NativeAppLaunch>,
@@ -21,13 +22,15 @@ impl NativeAppKeeper {
     const POLL: Duration = Duration::from_millis(500);
     const SERVER_WAIT: Duration = Duration::from_mins(5);
 
-    pub(crate) async fn keep_running(
+    pub async fn keep_running(
         project: PathBuf,
         development: DevelopmentOrigin,
         stopped: watch::Receiver<bool>,
+        tool: &'static str,
     ) {
         let mut keeper = Self {
             project,
+            tool,
             development,
             stopped,
             running: None,
@@ -62,8 +65,9 @@ impl NativeAppKeeper {
             .is_some_and(NativeAppLaunch::has_exited);
         if [exited, !self.exit_reported] == [true, true] {
             println!(
-                "The {} app closed. ty preview keeps serving; save a source file to start it again.",
-                self.target_name()
+                "The {} app closed. {} preview keeps serving; save a source file to start it again.",
+                self.target_name(),
+                self.tool
             );
         }
         self.exit_reported |= exited;
@@ -117,7 +121,10 @@ impl NativeAppKeeper {
             .is_ok();
         let late = tokio::time::Instant::now() >= deadline;
         late.then(|| {
-            eprintln!("The development server did not start, so ty preview did not open the app.");
+            eprintln!(
+                "The development server did not start, so {} preview did not open the app.",
+                self.tool
+            );
         });
         if [*reached, late].contains(&true) {
             return false;
@@ -133,7 +140,7 @@ impl NativeAppKeeper {
         let build = self
             .build()
             .await
-            .map_err(|failure| Self::build_failed(&failure))
+            .map_err(|failure| self.build_failed(&failure))
             .ok()?;
         NativeBuildReport::print(self.development.target(), &build);
         NativeAppLaunch::start(&build, &self.development)
@@ -143,9 +150,12 @@ impl NativeAppKeeper {
             .ok()
     }
 
-    fn build_failed(failure: &Failure) {
+    fn build_failed(&self, failure: &Failure) {
         eprint!("{failure}");
-        eprintln!("Fix the problem and save; ty preview builds the app again.");
+        eprintln!(
+            "Fix the problem and save; {} preview builds the app again.",
+            self.tool
+        );
     }
 
     fn opened(&self, app: NativeAppLaunch) -> NativeAppLaunch {

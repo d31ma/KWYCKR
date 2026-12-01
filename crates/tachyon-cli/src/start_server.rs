@@ -1,10 +1,11 @@
 use crate::local_backend::LocalBackend;
 use crate::local_start::LocalStart;
+use kwyckr_cli::DevServing;
 use std::future::Future;
 use std::sync::{Arc, Mutex};
 use tachyon_core::{
     ApplicationConfig, BackendAbsence, BuildResult, DevServer, DevServerOptions, Failure,
-    FrontendLinks, FrontendServer, PreparedDiscovery, Project,
+    FrontendLinks, FrontendServer, PreparedDiscovery, Project, ToolRestart,
 };
 use tokio::task::AbortHandle;
 
@@ -60,6 +61,27 @@ impl StartServer {
     #[cfg(test)]
     fn test_handles(&self) -> (Arc<Mutex<Option<AbortHandle>>>, tachyon_core::BackendSwitch) {
         (Arc::clone(&self.current), self.frontend.backend_switch())
+    }
+}
+
+impl DevServing for StartServer {
+    fn url(&self) -> String {
+        Self::url(self)
+    }
+
+    fn build(&self) -> Option<&BuildResult> {
+        Self::build(self)
+    }
+
+    fn tool_restart(&self) -> Option<ToolRestart> {
+        None
+    }
+
+    fn run_until<F>(self, shutdown: F) -> impl Future<Output = Result<(), Failure>> + Send
+    where
+        F: Future<Output = ()> + Send + 'static,
+    {
+        Self::run_until(self, shutdown)
     }
 }
 

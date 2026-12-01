@@ -1,5 +1,13 @@
 mod client_tests;
 mod composed_types_cli;
+#[cfg(unix)]
+mod frontend_key_file;
+#[cfg(windows)]
+mod frontend_key_file_windows;
+#[cfg(unix)]
+mod frontend_link;
+#[cfg(unix)]
+mod frontend_support;
 mod ios_device_cli;
 mod macos_release_cli;
 mod native_architecture_cli;
@@ -9,7 +17,12 @@ mod one_test_per_case;
 mod phase4_cli;
 mod phase6_cli;
 mod phase7_cli;
+#[cfg(unix)]
+#[path = "../../../kyckr-cli/tests/it/process_tree.rs"]
+mod process_tree;
 mod reconciled_templates;
 mod release_cli;
+#[cfg(unix)]
+mod static_preview_cli;
 #[cfg(unix)]
 mod structure_validation_cli;

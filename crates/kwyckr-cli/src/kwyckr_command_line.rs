@@ -63,6 +63,8 @@ impl KwyckrCommandLine {
             KwyckrCommand::NativeBundle(args) => {
                 Box::pin(NativeBundleCommand::execute(args, &host)).await
             }
+            KwyckrCommand::Serve(args) => Box::pin(args.execute()).await,
+            KwyckrCommand::Preview(args) => Box::pin(args.execute()).await,
             KwyckrCommand::Cache { command } => CacheCommand::run(command.as_ref()),
             KwyckrCommand::Test { project, coverage } => {
                 ClientTestCommand::execute(project, *coverage)

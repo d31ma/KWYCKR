@@ -1,5 +1,7 @@
 use crate::backend_launch::BackendLaunch;
 use crate::backend_supervisor::BackendSupervisor;
+use kwyckr_cli::DevServing;
+use std::future::Future;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -69,7 +71,7 @@ impl SplitServer {
 
     pub(crate) async fn run_until<F>(self, shutdown: F) -> Result<(), Failure>
     where
-        F: std::future::Future<Output = ()> + Send + 'static,
+        F: Future<Output = ()> + Send + 'static,
     {
         let Self { frontend, backend } = self;
         frontend
@@ -107,5 +109,26 @@ impl SplitServer {
             format!("The backend server launcher stopped: {error}."),
             "Start ty again.",
         )
+    }
+}
+
+impl DevServing for SplitServer {
+    fn url(&self) -> String {
+        Self::url(self)
+    }
+
+    fn build(&self) -> Option<&BuildResult> {
+        Self::build(self)
+    }
+
+    fn tool_restart(&self) -> Option<ToolRestart> {
+        Self::tool_restart(self)
+    }
+
+    fn run_until<F>(self, shutdown: F) -> impl Future<Output = Result<(), Failure>> + Send
+    where
+        F: Future<Output = ()> + Send + 'static,
+    {
+        Self::run_until(self, shutdown)
     }
 }

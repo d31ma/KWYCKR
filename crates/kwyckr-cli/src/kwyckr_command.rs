@@ -6,6 +6,8 @@ use crate::doctor_args::DoctorArgs;
 use crate::init_args::InitArgs;
 use crate::migrate_command::MigrateCommand;
 use crate::native_bundle_args::NativeBundleArgs;
+use crate::preview_args::PreviewArgs;
+use crate::serve_args::ServeArgs;
 use clap::Subcommand;
 use dyckr_cli::CacheCommand;
 use std::path::PathBuf;
@@ -31,6 +33,18 @@ pub enum KwyckrCommand {
     Build(BuildArgs),
     #[command(about = "Generate a native host application", display_order = 4)]
     NativeBundle(NativeBundleArgs),
+    #[command(
+        about = "Run the Tac development frontend; it links to a running kyckr backend and never starts one",
+        name = "serve",
+        alias = "dev",
+        display_order = 2
+    )]
+    Serve(Box<ServeArgs>),
+    #[command(
+        about = "Run the Tac development frontend for a target, or preview an existing static bundle",
+        display_order = 5
+    )]
+    Preview(Box<PreviewArgs>),
     #[command(
         about = "Report whether this machine has the client toolchains a project needs",
         after_help = "Exit status:\n  0  every client toolchain the project needs to build is ready\n  1  a needed toolchain is missing or too old, or the project cannot be read\n\nThe backend's toolchains are checked by kyckr doctor. Toolchains needed only to bundle or release a native target are reported as info and do not change the exit status. With --release, those of the targets this machine can build are needed too."

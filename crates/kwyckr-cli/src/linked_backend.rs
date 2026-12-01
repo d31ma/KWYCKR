@@ -1,0 +1,67 @@
+use crate::backend_choice::BackendChoice;
+use crate::backend_source::BackendSource;
+use crate::host_choice::HostChoice;
+use crate::linked_server::LinkedServer;
+use crate::serve_request::ServeRequest;
+use dyckr_cli::CliFailure;
+use dyckr_cli::coverage_gate::CoverageGate;
+use kwyckr::method_coverage::RecordedCalls;
+use kwyckr::{ApplicationConfig, DevServerOptions, Failure, Project, ProjectDiscovery};
+use std::future::Future;
+use std::path::Path;
+
+pub struct LinkedBackend {
+    choice: BackendChoice,
+}
+
+impl LinkedBackend {
+    const UNTESTED: u16 = 2023;
+
+    #[must_use]
+    pub const fn new(choice: BackendChoice) -> Self {
+        Self { choice }
+    }
+
+    fn tested(project: &Path) -> Result<(), Failure> {
+        let calls = RecordedCalls::read_current(project).ok_or_else(Self::missing_record)?;
+        CoverageGate::refuse_untested(project, calls)
+    }
+
+    fn missing_record() -> Failure {
+        CliFailure::create(
+            Self::UNTESTED,
+            "This project has no current coverage record, so kwyckr preview cannot check that every public method was tested.",
+            "Run ty test first: kwyckr preview needs the coverage record that ty test writes.",
+        )
+    }
+}
+
+impl BackendSource for LinkedBackend {
+    type Server = LinkedServer;
+
+    const TOOL: &'static str = "kwyckr";
+
+    fn application(&self, request: &ServeRequest) -> Result<(Project, ApplicationConfig), Failure> {
+        let host = HostChoice::checked(request.host.as_deref(), request.allow_non_loopback)?;
+        let project = ProjectDiscovery::discover(&request.project)?;
+        let application = project.load_application_for_server(host, request.port)?;
+        Ok((project, application))
+    }
+
+    fn require_tested(&self, project: &Path) -> impl Future<Output = Result<(), Failure>> + Send {
+        std::future::ready(Self::tested(project))
+    }
+
+    fn start(
+        &self,
+        project: &Project,
+        options: &DevServerOptions,
+        application: &ApplicationConfig,
+    ) -> impl Future<Output = Result<Self::Server, Failure>> + Send {
+        LinkedServer::start(&self.choice, project, options, application)
+    }
+
+    fn show_start_diagnostics(server: &Self::Server, failure: &Failure) {
+        server.show_start_diagnostics(failure);
+    }
+}

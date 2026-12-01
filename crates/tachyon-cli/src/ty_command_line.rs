@@ -2,17 +2,11 @@ use clap::{CommandFactory, Parser, Subcommand};
 use std::io::Write;
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
-use std::time::Duration;
-use tachyon_core::{
-    ApplicationConfig, ComposedTypes, DevServerOptions, Failure, PreviewServer,
-    PreviewServerOptions, ServerHost, method_coverage::RecordedCalls,
-};
+use tachyon_core::{ComposedTypes, Failure, method_coverage::RecordedCalls};
 
 use crate::CliFailure;
-use crate::advice_report::AdviceReport;
-use crate::coverage_gate::CoverageGate;
-use crate::dev_serving::DevServing;
-use crate::resilient_serve::ResilientServe;
+use crate::backend_launch::BackendLaunch;
+use crate::child_backend::ChildBackend;
 use crate::shutdown::{LongRunningCommand, ShutdownSignals};
 use crate::split_server::SplitServer;
 use crate::test_output::TestOutput;
@@ -20,9 +14,9 @@ use crate::ty_host::TyHost;
 use dyckr_cli::{CacheCommand, DiagnosticFormat, TestResults};
 use kwyckr_cli::{
     AddCommand, AddWhat, ApiCommand, BuildArgs, BuildCommand, BuildTarget, BundleArgs,
-    BundleCommand, ClientTestRunner, DoctorArgs, EnvironmentValue, InitArgs, InitCommand,
-    MigrateCommand, NativeBundleArgs, NativeBundleCommand, SourceFingerprint, TargetBuild,
-    TargetList, ToolStep, TypesCommand,
+    BundleCommand, ClientTestRunner, DevOptions, DevPreview, DevServe, DoctorArgs, InitArgs,
+    InitCommand, MigrateCommand, NativeBundleArgs, NativeBundleCommand, PreviewSwitches, ServeLoop,
+    ServeRequest, ServingPolicy, ToolStep, TypesCommand,
 };
 use kyckr_cli::{HandlerCommand, ServerTestRunner};
 
@@ -310,59 +304,28 @@ async fn execute_dev_command(command: &Command) -> Result<(), Failure> {
     else {
         unreachable!();
     };
-    if *check_project {
-        return application_for_server(project, host.as_deref(), *port, *allow_non_loopback)
-            .map(|_| ());
-    }
-    if *backend {
+    if *backend && !*check_project {
         return crate::backend_serve::BackendServe::run(
             project,
             (host.as_deref(), *port),
             *allow_non_loopback,
-            crate::backend_launch::BackendLaunch::kind(*production),
+            BackendLaunch::kind(*production),
         )
         .await;
     }
-    let output = out_dir
-        .clone()
-        .or_else(|| EnvironmentValue::path("TAC_DIST_PATH"))
-        .unwrap_or_else(|| PathBuf::from("dist/web"));
-    let node_production = std::env::var("NODE_ENV").is_ok_and(|value| value == "production");
-    let policy = ServingPolicy {
-        watch: !(*no_watch || node_production),
-        build: !(*no_bundle || EnvironmentValue::truthy("YON_SKIP_BUNDLE") || node_production),
-        self_restart: !no_self_restart,
-        command: LongRunningCommand::Serve,
-    };
-    if policy.watch {
-        return ResilientServe {
-            project: project.clone(),
-            host: host.clone(),
-            port: *port,
-            allow_non_loopback: *allow_non_loopback,
-            output,
-            policy,
-            default_port: 8080,
-            advice: AdviceReport::none(),
-            native: None,
-            backend: SplitServer::executable()?,
-        }
-        .run()
-        .await;
-    }
-    let (project, application) =
-        application_for_server(project, host.as_deref(), *port, *allow_non_loopback)?;
-    let host = application.host().unwrap_or(IpAddr::from([127, 0, 0, 1]));
-    let port = application.port().unwrap_or(8080);
-    tachyon_core::cache::ensure_runtime()?;
-    let options = dev_server_options(host, port, *allow_non_loopback, &output, policy);
-    let launch = crate::backend_launch::BackendLaunch::new(
+    let launch = BackendLaunch::new(
         SplitServer::executable()?,
-        crate::backend_launch::BackendLaunch::kind(node_production),
+        BackendLaunch::kind(ServingPolicy::node_production()),
     );
-    let server = SplitServer::start(&launch, &project, &options, &application).await?;
-    let shutdown = ShutdownSignals::install(policy.command);
-    serve_dev_server(server, policy, shutdown.wait()).await
+    DevServe {
+        request: serve_request(project, host.as_ref(), *port, *allow_non_loopback),
+        out_dir: out_dir.clone(),
+        policy: ServingPolicy::serve(*no_watch, *no_bundle, *no_self_restart),
+        check_project: *check_project,
+        source: ChildBackend { launch },
+    }
+    .run()
+    .await
 }
 
 async fn execute_start_command(command: &Command) -> Result<(), Failure> {
@@ -376,29 +339,27 @@ async fn execute_start_command(command: &Command) -> Result<(), Failure> {
     else {
         unreachable!();
     };
-    let (project, application) =
-        application_for_server(project, host.as_deref(), *port, *allow_non_loopback)?;
-    let host = application.host().unwrap_or(IpAddr::from([127, 0, 0, 1]));
-    let port = application.port().unwrap_or(8080);
-    let output = out_dir
-        .clone()
-        .or_else(|| EnvironmentValue::path("TAC_DIST_PATH"))
-        .unwrap_or_else(|| PathBuf::from("dist/web"));
-    execute_serve(
-        &project,
-        host,
-        port,
-        *allow_non_loopback,
-        &output,
-        ServingPolicy {
-            watch: false,
-            build: false,
-            self_restart: false,
-            command: LongRunningCommand::Start,
-        },
-        application,
-    )
-    .await
+    let request = serve_request(project, host.as_ref(), *port, *allow_non_loopback);
+    let (project, application) = ChildBackend::joined_application(&request)?;
+    let policy = ServingPolicy {
+        watch: false,
+        build: false,
+        self_restart: false,
+        command: LongRunningCommand::Start,
+    };
+    let output = DevOptions::default_output(out_dir.clone());
+    let options = DevOptions {
+        host: application.host().unwrap_or(IpAddr::from([127, 0, 0, 1])),
+        port: application.port().unwrap_or(8080),
+        allow_non_loopback: *allow_non_loopback,
+        output: &output,
+        policy,
+    }
+    .server_options();
+    tachyon_core::cache::ensure_runtime()?;
+    let server = crate::start_server::StartServer::bind(&project, &options, application).await?;
+    let shutdown = ShutdownSignals::install(policy.command);
+    ServeLoop::run(server, policy, shutdown.wait()).await
 }
 
 async fn execute_preview_command(command: &Command) -> Result<(), Failure> {
@@ -418,86 +379,40 @@ async fn execute_preview_command(command: &Command) -> Result<(), Failure> {
     else {
         unreachable!();
     };
-    if *check_project {
-        return application_for_server(project, host.as_deref(), *port, *allow_non_loopback)
-            .map(|_| ());
+    DevPreview {
+        request: serve_request(project, host.as_ref(), *port, *allow_non_loopback),
+        switches: PreviewSwitches {
+            out_dir: out_dir.clone(),
+            static_only: *static_only,
+            watch: *watch,
+            no_self_restart: *no_self_restart,
+        },
+        check_project: *check_project,
+        target: *target,
+        host: TyHost::HOST,
+        source: ChildBackend {
+            launch: BackendLaunch::development(SplitServer::executable()?),
+        },
     }
-    let explicit_targets: Vec<_> = target.iter().copied().collect();
-    let targets = TargetList::resolve(
-        &explicit_targets,
-        &["TAC_PREVIEW_TARGET", "TAC_TARGET"],
-        Some(BuildTarget::Web),
-    )?;
-    let target = TargetList::require_one(&targets, "preview", &TyHost::HOST)?;
-    let advice = AdviceReport::simpler_forms(project);
-    if let Some(native) = target.native().filter(|_| !*static_only) {
-        return crate::native_preview::NativePreview {
-            project: project.clone(),
-            host: host.clone(),
-            port: *port,
-            allow_non_loopback: *allow_non_loopback,
-            target: native,
-            advice,
-        }
-        .run()
-        .await;
-    }
-    if target == BuildTarget::Web && !static_only {
-        let output = if out_dir == Path::new("dist") {
-            EnvironmentValue::path("TAC_DIST_PATH").unwrap_or_else(|| PathBuf::from("dist/web"))
-        } else {
-            out_dir.clone()
-        };
-        return ResilientServe {
-            project: project.clone(),
-            host: host.clone(),
-            port: *port,
-            allow_non_loopback: *allow_non_loopback,
-            output,
-            policy: ServingPolicy {
-                watch: true,
-                build: true,
-                self_restart: !no_self_restart,
-                command: LongRunningCommand::Preview,
-            },
-            default_port: 3000,
-            advice,
-            native: None,
-            backend: SplitServer::executable()?,
-        }
-        .run()
-        .await;
-    }
-    advice.start_once();
-    execute_preview(
-        project,
-        resolve_host(host.as_deref(), &[])?,
-        resolve_port(*port, &[], 3000)?,
-        *allow_non_loopback,
-        out_dir,
-        *watch,
-        target,
-    )
+    .run()
     .await
 }
 
-pub(crate) async fn require_tested_methods(
+fn serve_request(
     project: &Path,
-    command: LongRunningCommand,
-) -> Result<(), Failure> {
-    if command != LongRunningCommand::Preview
-        || std::env::var("TAC_ALLOW_UNTESTED").is_ok_and(|value| value == "1")
-    {
-        return Ok(());
+    host: Option<&String>,
+    port: Option<u16>,
+    allow_non_loopback: bool,
+) -> ServeRequest {
+    ServeRequest {
+        project: project.to_path_buf(),
+        host: host.cloned(),
+        port,
+        allow_non_loopback,
     }
-    let calls = match RecordedCalls::read_current(project) {
-        Some(calls) => calls,
-        None => record_test_calls(project).await?,
-    };
-    CoverageGate::refuse_untested(project, calls)
 }
 
-async fn record_test_calls(project: &Path) -> Result<RecordedCalls, Failure> {
+pub(crate) async fn record_test_calls(project: &Path) -> Result<RecordedCalls, Failure> {
     ComposedTypes::write(project)?;
     RecordedCalls::invalidate(project)?;
     let mut calls = match run_test_units(project, TestOutput::Quiet).await? {
@@ -507,378 +422,6 @@ async fn record_test_calls(project: &Path) -> Result<RecordedCalls, Failure> {
     calls.set_successful(true);
     calls.write(project)?;
     Ok(calls)
-}
-
-#[derive(Clone, Copy)]
-pub(crate) struct ServingPolicy {
-    pub(crate) watch: bool,
-    pub(crate) build: bool,
-    pub(crate) self_restart: bool,
-    pub(crate) command: LongRunningCommand,
-}
-
-pub(crate) fn application_for_server(
-    project: &Path,
-    host: Option<&str>,
-    port: Option<u16>,
-    allow_non_loopback: bool,
-) -> Result<(tachyon_core::Project, ApplicationConfig), Failure> {
-    let host = host
-        .map(|value| resolve_host(Some(value), &[]))
-        .transpose()?;
-    if !allow_non_loopback
-        && host
-            .as_ref()
-            .is_some_and(|host| !host.address().is_loopback())
-    {
-        return Err(CliFailure::create(
-            1301,
-            "Refusing to expose the server without explicit permission.",
-            "Use a loopback host or pass --allow-non-loopback.",
-        ));
-    }
-    let project =
-        tachyon_core::PreparedProject::discover(project, &tachyon_core::PageChecks)?.into_project();
-    let application = project.load_application_for_server(host, port)?;
-    Ok((project, application))
-}
-
-async fn execute_serve(
-    project: &tachyon_core::Project,
-    host: IpAddr,
-    port: u16,
-    allow_non_loopback: bool,
-    out_dir: &Path,
-    policy: ServingPolicy,
-    application: ApplicationConfig,
-) -> Result<(), Failure> {
-    tachyon_core::cache::ensure_runtime()?;
-    let options = dev_server_options(host, port, allow_non_loopback, out_dir, policy);
-    let server = crate::start_server::StartServer::bind(project, &options, application).await?;
-    let shutdown = ShutdownSignals::install(policy.command);
-    serve_dev_server(server, policy, shutdown.wait()).await
-}
-
-pub(crate) fn dev_server_options(
-    host: IpAddr,
-    port: u16,
-    allow_non_loopback: bool,
-    out_dir: &Path,
-    policy: ServingPolicy,
-) -> DevServerOptions {
-    DevServerOptions {
-        host,
-        port,
-        allow_non_loopback,
-        output_directory: out_dir.to_path_buf(),
-        watch: policy.watch,
-        build: policy.build,
-        restart_executable: policy
-            .self_restart
-            .then(std::env::current_exe)
-            .and_then(Result::ok),
-        native: None,
-        restart_check_arguments: std::env::args_os()
-            .skip(1)
-            .chain([std::ffi::OsString::from("--check-project")])
-            .collect(),
-    }
-}
-
-pub(crate) const fn ready_label(command: LongRunningCommand) -> &'static str {
-    match command {
-        LongRunningCommand::Preview => "Tachyon preview ready",
-        LongRunningCommand::Start => "Tachyon production server ready",
-        _ => "Tachyon server ready",
-    }
-}
-
-pub(crate) async fn serve_dev_server(
-    server: impl DevServing,
-    policy: ServingPolicy,
-    shutdown: impl std::future::Future<Output = ()> + Send + 'static,
-) -> Result<(), Failure> {
-    println!("{} at {}", ready_label(policy.command), server.url());
-    let mut stdout = std::io::stdout();
-    if let Some(build) = server.build() {
-        let _ = writeln!(stdout, "{}", build.timings_line());
-    } else if policy.build {
-        let _ = writeln!(
-            stdout,
-            "Serving the last build while the sources rebuild in the background."
-        );
-    }
-    if policy.watch {
-        let _ = writeln!(
-            stdout,
-            "Watching sources; open pages receive semantic hot updates."
-        );
-    }
-    let _flush_result = std::io::stdout().flush();
-    let tool_restart = server.tool_restart();
-    let restart_requested = tool_restart.clone();
-    let run_result = server
-        .run_until(async move {
-            let Some(restart_requested) = restart_requested else {
-                shutdown.await;
-                return;
-            };
-            tokio::select! {
-                () = shutdown => {}
-                () = restart_requested.requested() => {}
-            }
-        })
-        .await;
-    match tool_restart {
-        Some(tool_restart) if tool_restart.is_requested() => {
-            run_result?;
-            Err(crate::restart::SelfRestart::replace_process(&tool_restart))
-        }
-        _ => run_result,
-    }
-}
-
-async fn execute_preview(
-    project: &Path,
-    host: ServerHost,
-    port: u16,
-    allow_non_loopback: bool,
-    out_dir: &Path,
-    watch: bool,
-    target: BuildTarget,
-) -> Result<(), Failure> {
-    let build_output = if watch {
-        let build_output = preview_build_output(out_dir, target);
-        execute_build(project, &build_output, false, target).await?;
-        Some(build_output)
-    } else {
-        None
-    };
-
-    let root = resolve_preview_root(project, out_dir, target);
-    let server = PreviewServer::bind(
-        &root,
-        &PreviewServerOptions {
-            host: host.address(),
-            port,
-            allow_non_loopback,
-            hosts: ApplicationConfig::load(project)
-                .map(|application| application.hosts().to_vec())
-                .unwrap_or_default(),
-        },
-    )
-    .await?;
-    let shutdown = ShutdownSignals::install(LongRunningCommand::Preview);
-    let watcher = build_output.map(|build_output| {
-        PreviewBundleWatcher::start(project.to_path_buf(), build_output, target)
-    });
-    let watcher_cancellation = watcher
-        .as_ref()
-        .map(PreviewBundleWatcher::cancellation_handle);
-    println!(
-        "Tachyon preview ready at {} ({})",
-        host.url(server.address()),
-        server.root().display()
-    );
-    if watch {
-        let _ = writeln!(
-            std::io::stdout(),
-            "Watching sources and rebuilding the preview."
-        );
-    }
-    let _flush_result = std::io::stdout().flush();
-    let server_result = server
-        .run_until(async move {
-            shutdown.wait().await;
-            if let Some(cancellation) = watcher_cancellation {
-                cancellation.send_replace(true);
-            }
-        })
-        .await;
-    let watcher_result = if let Some(watcher) = watcher {
-        watcher.cancel_and_join().await
-    } else {
-        Ok(())
-    };
-    server_result?;
-    watcher_result
-}
-
-pub(crate) fn resolve_host(
-    explicit: Option<&str>,
-    environment_names: &[&str],
-) -> Result<ServerHost, Failure> {
-    let value = explicit.map(String::from).or_else(|| {
-        environment_names.iter().find_map(|name| {
-            std::env::var(name)
-                .ok()
-                .filter(|value| !value.trim().is_empty())
-        })
-    });
-    let Some(value) = value else {
-        return Ok(ServerHost::from(IpAddr::from([127, 0, 0, 1])));
-    };
-    ServerHost::parse(&value).ok_or_else(|| {
-        CliFailure::create(
-            1302,
-            format!("Invalid host address '{value}'."),
-            "Use an IPv4 or IPv6 address, localhost, or a name under .localhost.",
-        )
-    })
-}
-
-fn resolve_port(
-    explicit: Option<u16>,
-    environment_names: &[&str],
-    default: u16,
-) -> Result<u16, Failure> {
-    if let Some(port) = explicit {
-        return Ok(port);
-    }
-    let Some((name, value)) = environment_names.iter().find_map(|name| {
-        std::env::var(name)
-            .ok()
-            .filter(|value| !value.trim().is_empty())
-            .map(|value| (*name, value))
-    }) else {
-        return Ok(default);
-    };
-    value.parse().map_err(|_| {
-        CliFailure::create(
-            1302,
-            format!("Invalid port '{value}' from {name}."),
-            "Use a TCP port from 0 through 65535.",
-        )
-    })
-}
-
-struct PreviewBundleWatcher {
-    cancellation: tokio::sync::watch::Sender<bool>,
-    task: Option<tokio::task::JoinHandle<()>>,
-}
-
-impl PreviewBundleWatcher {
-    fn start(project: PathBuf, out_dir: PathBuf, target: BuildTarget) -> Self {
-        let (cancellation, mut cancelled) = tokio::sync::watch::channel(false);
-        let mut fingerprint = SourceFingerprint::of(&project);
-        let task = tokio::spawn(async move {
-            loop {
-                tokio::select! {
-                    biased;
-                    () = preview_watcher_cancelled(&mut cancelled) => return,
-                    () = tokio::time::sleep(Duration::from_millis(400)) => {}
-                }
-                let next = SourceFingerprint::of(&project);
-                if next == fingerprint {
-                    continue;
-                }
-                fingerprint = next;
-                let build = execute_build(&project, &out_dir, false, target);
-                tokio::pin!(build);
-                tokio::select! {
-                    biased;
-                    () = preview_watcher_cancelled(&mut cancelled) => return,
-                    result = &mut build => {
-                        if let Err(failure) = result {
-                            eprint!("{failure}");
-                        }
-                    }
-                }
-            }
-        });
-        Self {
-            cancellation,
-            task: Some(task),
-        }
-    }
-
-    fn cancellation_handle(&self) -> tokio::sync::watch::Sender<bool> {
-        self.cancellation.clone()
-    }
-
-    async fn cancel_and_join(mut self) -> Result<(), Failure> {
-        self.cancellation.send_replace(true);
-        let Some(task) = self.task.take() else {
-            return Ok(());
-        };
-        task.await.map_err(|error| {
-            CliFailure::create(
-                1303,
-                format!("Preview rebuild watcher stopped unexpectedly: {error}"),
-                "Restart the preview server.",
-            )
-        })
-    }
-}
-
-impl Drop for PreviewBundleWatcher {
-    fn drop(&mut self) {
-        self.cancellation.send_replace(true);
-        if let Some(task) = self.task.take() {
-            task.abort();
-        }
-    }
-}
-
-async fn preview_watcher_cancelled(cancelled: &mut tokio::sync::watch::Receiver<bool>) {
-    loop {
-        if *cancelled.borrow() {
-            return;
-        }
-        if cancelled.changed().await.is_err() {
-            return;
-        }
-    }
-}
-
-fn preview_build_output(out_dir: &Path, target: BuildTarget) -> PathBuf {
-    if target == BuildTarget::Web && out_dir == Path::new("dist") {
-        out_dir.join("web")
-    } else {
-        out_dir.to_path_buf()
-    }
-}
-
-fn resolve_preview_root(project: &Path, out_dir: &Path, target: BuildTarget) -> PathBuf {
-    let output = project.join(out_dir);
-    let direct = output.join("index.html");
-    if target != BuildTarget::Web && direct.is_file() {
-        return output;
-    }
-
-    let target_name = match target {
-        BuildTarget::Web | BuildTarget::All => "web",
-        BuildTarget::Macos => "macos",
-        BuildTarget::Ios => "ios",
-        BuildTarget::Linux => "linux",
-        BuildTarget::Windows => "windows",
-        BuildTarget::Android => "android",
-    };
-    let target_root = output.join(target_name);
-    for candidate in [target_root.join("web"), target_root.clone()] {
-        if candidate.join("index.html").is_file() {
-            return candidate;
-        }
-    }
-
-    if let Ok(entries) = std::fs::read_dir(&target_root) {
-        for app in entries.flatten().map(|entry| entry.path()) {
-            for candidate in [
-                app.join("WebBundle"),
-                app.join("Contents/Resources/WebBundle"),
-                app.join("Resources/WebBundle"),
-            ] {
-                if candidate.join("index.html").is_file() {
-                    return candidate;
-                }
-            }
-        }
-    }
-
-    if target == BuildTarget::Web && direct.is_file() {
-        return output;
-    }
-    target_root
 }
 
 fn execute_doctor(project: &PathBuf, json: bool, release: bool) -> Result<(), Failure> {
@@ -932,20 +475,6 @@ async fn run_test_units(
         ClientTestRunner::run_unit(project, &relative, &mut results);
     }
     Ok(Some(results))
-}
-
-async fn execute_build(
-    project: &Path,
-    out_dir: &Path,
-    no_incremental: bool,
-    target: BuildTarget,
-) -> Result<(), Failure> {
-    let build = TargetBuild {
-        host: &TyHost::HOST,
-        project,
-        no_incremental,
-    };
-    build.build(out_dir, target).await
 }
 
 fn print_simpler_forms(project: &Path) {

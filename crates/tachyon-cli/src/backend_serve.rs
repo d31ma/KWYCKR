@@ -1,3 +1,5 @@
+use crate::child_backend::ChildBackend;
+use kwyckr_cli::ServeRequest;
 use std::io::{BufRead, Write};
 use std::path::Path;
 use std::time::Duration;
@@ -35,8 +37,13 @@ impl BackendServe {
     ) -> Result<DevServer, Failure> {
         let (host, port) = address;
         let (allow_non_loopback, kind) = access;
-        let (project, application) =
-            crate::application_for_server(project, host, port, allow_non_loopback)?;
+        let request = ServeRequest {
+            project: project.to_path_buf(),
+            host: host.map(String::from),
+            port,
+            allow_non_loopback,
+        };
+        let (project, application) = ChildBackend::joined_application(&request)?;
         tachyon_core::cache::ensure_runtime()?;
         DevServer::bind_backend(&project, kind, application, secret).await
     }
