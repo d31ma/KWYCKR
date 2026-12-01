@@ -587,6 +587,7 @@ dependencies = [
  "dyckr-source",
  "serde",
  "serde_json",
+ "tachyon-contracts",
  "tachyon-diagnostics",
  "tokio",
 ]

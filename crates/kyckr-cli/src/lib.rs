@@ -1,10 +1,8 @@
 mod backend_access;
 mod backend_checks;
+mod backend_control;
 mod backend_doctor_command;
 mod cli_http_method;
-mod control_channel;
-mod control_link;
-mod control_token;
 mod handler_command;
 mod header_argument;
 mod kyckr_command;
@@ -15,8 +13,6 @@ mod serve_command;
 mod serve_options;
 mod server_test_command;
 mod server_test_runner;
-mod stdin_watch;
-mod stop_request;
 
 pub use backend_doctor_command::BackendDoctorCommand;
 pub use cli_http_method::CliHttpMethod;

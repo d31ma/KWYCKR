@@ -1,5 +1,6 @@
 mod cache_command;
 mod cli_failure;
+pub mod control;
 pub mod coverage_gate;
 mod diagnostic_format;
 pub mod local_end;

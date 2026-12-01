@@ -1,10 +1,10 @@
 use crate::backend_access::BackendAccess;
 use crate::backend_checks::BackendChecks;
-use crate::control_link::ControlLink;
+use crate::backend_control::BackendControl;
 use crate::life_lines::LifeLines;
 use crate::serve_options::ServeOptions;
-use crate::stop_request::StopRequest;
 use dyckr_cli::ProjectRoot;
+use dyckr_cli::control::{ControlLink, StopRequest};
 use dyckr_cli::shutdown::{LongRunningCommand, ShutdownSignals};
 use kyckr::{
     BackendBinding, BackendLife, BackendSecret, DevServer, Failure, PreparedProject, ServerHost,
@@ -25,7 +25,14 @@ impl ServeCommand {
         let signals = ShutdownSignals::install(LongRunningCommand::Serve);
         let life = Arc::new(BackendLife::new());
         let stop = StopRequest::new();
-        let control = ControlLink::start(options.control, Arc::clone(&life), stop.sender()).await?;
+        let source = Arc::new(BackendControl::new(Arc::clone(&life)));
+        let control = ControlLink::start(
+            BackendControl::COMMAND,
+            options.control,
+            source,
+            stop.sender(),
+        )
+        .await?;
         let root = ProjectRoot::resolve(project)?;
         let (access, secret) = BackendAccess::open(&root, options.key_file.as_deref())?;
         let server = Self::bind(&root, options, &secret, Arc::clone(&life)).await?;

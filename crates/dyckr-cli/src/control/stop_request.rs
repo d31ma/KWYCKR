@@ -19,7 +19,12 @@ impl StopRequest {
     }
 
     pub async fn asked(mut self) -> Duration {
-        let Some(grace) = self.receiver.recv().await else {
+        let received = self.receiver.recv().await;
+        Self::grace_or_wait(received).await
+    }
+
+    async fn grace_or_wait(received: Option<Duration>) -> Duration {
+        let Some(grace) = received else {
             return std::future::pending().await;
         };
         grace
