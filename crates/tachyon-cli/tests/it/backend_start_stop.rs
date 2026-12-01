@@ -23,10 +23,10 @@ impl StopProject {
     const FAILED_LINE: &'static str = "tachyon-backend-failed";
     const CONTROLLER: &'static str = "@RequestRoute(\"/items\")\n@Public\nclass ItemsController {\n  @GetRoute\n  getItems() { return [1, 2] }\n}\n";
     const PROBE_WAIT: Duration = Duration::from_mins(1);
-    const SLOW_COMMAND: &'static str = "sleep 12";
-    const SLOW_TOOL: &'static str = "#!/bin/sh\ncase \"$1\" in version) echo 'go version go1.27.3 darwin/arm64'; exit 0;; esac\nexec sleep 12\n";
+    const SLOW_COMMAND: &'static str = "sleep 30";
+    const SLOW_TOOL: &'static str = "#!/bin/sh\ncase \"$1\" in version) echo 'go version go1.27.3 darwin/arm64'; exit 0;; esac\nexec sleep 30\n";
     const GO_CONTROLLER: &'static str = "// @RequestRoute(\"/stock\")\n// @Public\ntype StockController struct {\n}\n\n// @GetRoute\nfunc (controller *StockController) GetStock() any {\n\treturn []int{1, 2}\n}\n";
-    const SLOW_CHECK: &'static str = "#!/bin/sh\nexec sleep 12\n";
+    const SLOW_CHECK: &'static str = "#!/bin/sh\nexec sleep 30\n";
     const CUT_BOUND: Duration = Duration::from_secs(13);
     const BIND_STOP_BOUND: Duration = Duration::from_secs(16);
 
@@ -556,12 +556,12 @@ fn a_stop_during_a_slow_handler_compile_ends_the_backend_at_the_cut() -> Result<
 {
     let project = StopProject::create_with_slow_go()?;
     let (backend, _input) = project.backend()?;
-    let _compiler = StopProject::slow_child_of(backend.id())?;
+    let compiler = StopProject::slow_child_of(backend.id())?;
     StopProject::send("INT", backend.id())?;
     let ended = StopProject::ended(backend, StopProject::CUT_BOUND)?;
     StopProject::assert_stopped(&ended);
     assert!(ended.took < StopProject::CUT_BOUND, "{:?}", ended.took);
-    Ok(())
+    StopProject::gone_within(&[compiler], Duration::from_secs(1))
 }
 
 #[test]

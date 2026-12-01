@@ -1,4 +1,5 @@
 mod cache;
+mod compiler_groups;
 mod egress;
 pub(crate) mod frame;
 mod gateway;
@@ -15,6 +16,7 @@ pub(crate) fn fuzz_resource_headers(bytes: &[u8]) {
 }
 
 pub use crate::handler_declaration::{DeclaredHandler, HandlerLanguage};
+pub use compiler_groups::CompilerGroups;
 pub use dyckr_source::interpreters::Workers;
 pub(crate) use dyckr_source::route_schema::RouteSchema;
 pub use egress::EgressLaunch;

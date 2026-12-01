@@ -50,8 +50,8 @@ pub use kwyckr::{
     TacLanguage, TargetSupport, WebCompiler, WindowsArchitecture, YonLanguage,
 };
 pub use kyckr::{
-    DevServer, EgressLaunch, EnvironmentPolicy, FirecrackerIsolation, HandlerCancellation,
-    HandlerLanguage, HandlerRuntimePrograms, HandlerSource, HandlerSupervisor,
+    CompilerGroups, DevServer, EgressLaunch, EnvironmentPolicy, FirecrackerIsolation,
+    HandlerCancellation, HandlerLanguage, HandlerRuntimePrograms, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions, PreparedProject, RouteInvocation, ServerKind, TopicDeliveries,
     WarmSettings, Workers, YonIsolationPolicy,
 };

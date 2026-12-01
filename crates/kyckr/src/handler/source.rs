@@ -1,5 +1,6 @@
 use super::cache::{CacheDirectory, CacheLock};
 use crate::Failure;
+use crate::handler::CompilerGroups;
 use crate::handler::readiness::RuntimeRequirement;
 pub(crate) use crate::handler_declaration::{
     DeclaredHandler, HandlerLanguage, OwnedSourceRoot, RuntimeWorkspace, interpreted_extension,
@@ -22,7 +23,7 @@ use std::fs;
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 use std::process::{ExitStatus, Stdio};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 mod compiler_error_line;
@@ -181,9 +182,12 @@ fn bounded_command_output(
         .ok_or("missing compiler stderr")?;
     let stderr = spawn_bounded_reader(Box::new(stderr_pipe), output_bytes);
     let deadline = Instant::now() + compiler_deadline;
-    let Some(status) = wait_until(&mut child, deadline)? else {
-        let _killed = child.kill();
-        let _waited = child.wait();
+    let (key, shared) = CompilerGroups::enter(child);
+    let waited = wait_until(&shared, deadline);
+    CompilerGroups::leave(key);
+    let Some(status) = waited? else {
+        let _killed = CompilerGroups::locked(&shared).kill();
+        let _waited = CompilerGroups::locked(&shared).wait();
         let _stdout = stdout.join();
         let _stderr = stderr.join();
         return Err(format!(
@@ -241,11 +245,12 @@ fn spawn_bounded_reader(
 }
 
 fn wait_until(
-    child: &mut command_group::GroupChild,
+    child: &Mutex<command_group::GroupChild>,
     deadline: Instant,
 ) -> Result<Option<ExitStatus>, String> {
     loop {
-        if let Some(status) = child.try_wait().map_err(|error| error.to_string())? {
+        let finished = CompilerGroups::locked(child).try_wait();
+        if let Some(status) = finished.map_err(|error| error.to_string())? {
             return Ok(Some(status));
         }
         if Instant::now() >= deadline {

@@ -10,7 +10,8 @@ use std::io::{BufRead, Write};
 use std::path::Path;
 use std::pin::Pin;
 use tachyon_core::{
-    ApplicationConfig, BackendReady, BackendStopLine, DevServer, Failure, Project, ServerKind,
+    ApplicationConfig, BackendReady, BackendStopLine, CompilerGroups, DevServer, Failure, Project,
+    ServerKind,
 };
 use tokio::task::JoinError;
 
@@ -107,7 +108,7 @@ impl BackendServe {
             }
             BindPhase::Bound(Err(failure)) => Ok(Self::failed(&failure, outcome)),
             BindPhase::StoppedAfter(Err(_)) | BindPhase::Cut => Ok(Self::stopped(outcome)),
-            BindPhase::Forced(event) => Ok(CommandExit::code(event.forced_exit_code())),
+            BindPhase::Forced(event) => Ok(Self::forced(event.forced_exit_code())),
         }
     }
 
@@ -145,7 +146,13 @@ impl BackendServe {
         std::process::exit(1)
     }
 
+    fn forced(code: i32) -> CommandExit {
+        CompilerGroups::end_all();
+        CommandExit::code(code)
+    }
+
     fn stopped(outcome: &BindOutcome) -> CommandExit {
+        CompilerGroups::end_all();
         Self::write_stop_line_when(outcome.claim_stopping());
         CommandExit::STOPPED
     }

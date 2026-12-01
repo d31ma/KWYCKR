@@ -43,9 +43,10 @@ pub use dyckr_serve::server_drain::ServerDrain;
 pub use dyckr_serve::stop_window::StopWindow;
 pub use dyckr_source::tool_restart::ToolRestart;
 pub use handler::{
-    EgressLaunch, EnvironmentPolicy, FirecrackerIsolation, HandlerCancellation, HandlerLanguage,
-    HandlerRuntimePrograms, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
-    PreparedProject, TopicDeliveries, WarmSettings, Workers, YonIsolationPolicy,
+    CompilerGroups, EgressLaunch, EnvironmentPolicy, FirecrackerIsolation, HandlerCancellation,
+    HandlerLanguage, HandlerRuntimePrograms, HandlerSource, HandlerSupervisor,
+    HandlerSupervisorOptions, PreparedProject, TopicDeliveries, WarmSettings, Workers,
+    YonIsolationPolicy,
 };
 pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, RouteGraph, RouteNode, ViewKind,

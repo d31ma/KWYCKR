@@ -2,7 +2,7 @@ use crate::bind_outcome::BindOutcome;
 use std::fs::File;
 use std::io::{self, Write};
 use std::time::Duration;
-use tachyon_core::BackendStopLine;
+use tachyon_core::{BackendStopLine, CompilerGroups};
 
 pub(crate) struct StopWatchdog;
 
@@ -31,6 +31,7 @@ impl StopWatchdog {
     }
 
     fn exit_process(code: i32) {
+        CompilerGroups::end_all();
         std::process::exit(code);
     }
 
