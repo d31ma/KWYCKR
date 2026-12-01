@@ -1,5 +1,6 @@
 mod cache_command;
 mod cli_failure;
+mod command_words;
 pub mod control;
 pub mod coverage_gate;
 mod diagnostic_format;
@@ -14,6 +15,7 @@ mod toolchain_report;
 
 pub use cache_command::CacheCommand;
 pub use cli_failure::CliFailure;
+pub use command_words::CommandWords;
 pub use diagnostic_format::DiagnosticFormat;
 pub use project_root::ProjectRoot;
 pub use test_results::TestResults;

@@ -9,7 +9,7 @@ impl FrontendLink {
     const BACKEND_READY: &'static str = "yckr: kyckr ";
     const READY_AT: &'static str = "ready at ";
     const LINKED: &'static str = ", linked to kyckr ";
-    const NO_BACKEND: &'static str = ", no backend: start it with kyckr serve ";
+    const NO_BACKEND: &'static str = ", no backend: start it with yckr --k serve ";
     const NOT_ANSWERING: &'static str = "yckr: backend not answering status";
     const JSON: &'static str = "application/json";
     const HTML: &'static str = "text/html";
@@ -87,7 +87,7 @@ fn kwyckr_serve_without_a_backend_answers_503_with_a_hint_and_still_serves_pages
     let dumps = FrontendLink::dumps(frontend.pid())?;
     let lines = frontend.all_lines();
     let status = frontend.stop()?;
-    let hint = format!("Start the backend: kyckr serve {}\n", root.display());
+    let hint = format!("Start the backend: yckr --k serve {}\n", root.display());
     let named = format!("{}{}", FrontendLink::NO_BACKEND, root.display());
     assert_eq!(items.status, 503, "{}", items.body);
     assert!(items.body.ends_with(&hint), "{:?}", items.body);

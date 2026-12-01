@@ -17,6 +17,7 @@ mod frontend_start;
 mod frontend_support;
 #[cfg(unix)]
 mod frontend_switch;
+mod help_names;
 mod ios_device_cli;
 mod macos_release_cli;
 mod native_architecture_cli;

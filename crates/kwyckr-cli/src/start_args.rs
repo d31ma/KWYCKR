@@ -34,7 +34,7 @@ pub struct StartArgs {
 }
 
 impl StartArgs {
-    const MISSING_BACKEND: &'static str = "kwyckr start needs --backend <url> and --key-file <path>: production uses an explicit backend.";
+    const MISSING_BACKEND: &'static str = "yckr --kw start needs --backend <url> and --key-file <path>: production uses an explicit backend.";
     const MISSING_BACKEND_EXIT: i32 = 2;
     const COMMAND: &'static str = "kwyckr start";
 

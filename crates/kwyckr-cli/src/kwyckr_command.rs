@@ -10,7 +10,7 @@ use crate::preview_args::PreviewArgs;
 use crate::serve_args::ServeArgs;
 use crate::start_args::StartArgs;
 use clap::Subcommand;
-use dyckr_cli::CacheCommand;
+use dyckr_cli::{CacheCommand, CommandWords};
 use std::path::PathBuf;
 
 #[derive(Debug, Subcommand)]
@@ -38,7 +38,8 @@ pub enum KwyckrCommand {
         about = "Run the Tac development frontend; it links to a running kyckr backend and never starts one",
         name = "serve",
         alias = "dev",
-        display_order = 2
+        display_order = 2,
+        after_help = CommandWords::TWO_COMMAND_FLOW
     )]
     Serve(Box<ServeArgs>),
     #[command(
@@ -47,12 +48,13 @@ pub enum KwyckrCommand {
     Start(Box<StartArgs>),
     #[command(
         about = "Run the Tac development frontend for a target, or preview an existing static bundle",
-        display_order = 5
+        display_order = 5,
+        after_help = CommandWords::TWO_COMMAND_FLOW
     )]
     Preview(Box<PreviewArgs>),
     #[command(
         about = "Report whether this machine has the client toolchains a project needs",
-        after_help = "Exit status:\n  0  every client toolchain the project needs to build is ready\n  1  a needed toolchain is missing or too old, or the project cannot be read\n\nThe backend's toolchains are checked by kyckr doctor. Toolchains needed only to bundle or release a native target are reported as info and do not change the exit status. With --release, those of the targets this machine can build are needed too."
+        after_help = "Exit status:\n  0  every client toolchain the project needs to build is ready\n  1  a needed toolchain is missing or too old, or the project cannot be read\n\nThe backend's toolchains are checked by yckr --k doctor. Toolchains needed only to bundle or release a native target are reported as info and do not change the exit status. With --release, those of the targets this machine can build are needed too."
     )]
     Doctor(DoctorArgs),
     #[command(about = "Inspect or clear the installation cache", display_order = 6)]

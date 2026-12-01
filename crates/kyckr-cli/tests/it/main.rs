@@ -10,6 +10,7 @@ mod backend_support;
 mod fake_launcher;
 mod fylo_datasource;
 mod handler_invoke_arguments;
+mod help_names;
 #[cfg(unix)]
 mod never_rule;
 #[cfg(unix)]

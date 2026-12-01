@@ -1,3 +1,4 @@
+use dyckr_cli::CommandWords;
 use dyckr_source::toolchain::Toolchain;
 use kwyckr::{ClientToolchains, Failure, ProjectDiscovery};
 use std::path::Path;
@@ -11,7 +12,7 @@ pub struct CommandHost {
 
 impl CommandHost {
     pub const KWYCKR: Self = Self {
-        name: "kwyckr",
+        name: CommandWords::YCKR.frontend,
         project_check: Self::frontend_check,
         toolchains: Self::client_toolchains,
     };

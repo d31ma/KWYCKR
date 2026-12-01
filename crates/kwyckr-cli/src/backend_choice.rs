@@ -27,7 +27,7 @@ impl BackendChoice {
     const KEY_FILE_HELP: &'static str =
         "Give the key file mode 0600 and one secret: 32 random bytes in base64url without padding.";
     const ADDRESS_HELP: &'static str =
-        "Pass --backend as http://host:port, the address that kyckr serve printed.";
+        "Pass --backend as http://host:port, the address that yckr --k serve printed.";
     const PLAIN_HTTP_WARNING: &'static str = "yckr: warning: non-loopback backend over plain HTTP; the secret is not encrypted unless the network is private.";
 
     pub fn from_args(args: &BackendArgs) -> Result<Self, Failure> {

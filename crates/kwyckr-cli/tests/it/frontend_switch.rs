@@ -12,7 +12,7 @@ impl FrontendSwitch {
     const BACKEND_READY: &'static str = "yckr: kyckr ";
     const READY_AT: &'static str = "ready at ";
     const LINKED_AT_START: &'static str = ", linked to kyckr ";
-    const NO_BACKEND: &'static str = ", no backend: start it with kyckr serve ";
+    const NO_BACKEND: &'static str = ", no backend: start it with yckr --k serve ";
     const SWITCHED: &'static str = "yckr: switched to kyckr ";
     const LINKED_LATER: &'static str = "yckr: linked to kyckr ";
     const NOT_ANSWERING: &'static str = "yckr: backend not answering status";
@@ -152,7 +152,7 @@ fn kwyckr_serve_answers_503_while_its_backend_is_down_and_recovers_on_a_new_reco
     FrontendSwitch::watch_for(&mut frontend, FrontendSwitch::SWITCHED)?;
     let up = HttpAnswer::get(&address, "/items", FrontendSwitch::JSON)?;
     let status = frontend.stop()?;
-    let hint = format!("Start the backend: kyckr serve {}\n", root.display());
+    let hint = format!("Start the backend: yckr --k serve {}\n", root.display());
     assert_eq!(down.status, 503, "{}", down.body);
     assert!(down.body.ends_with(&hint), "{:?}", down.body);
     assert_eq!(up.status, 200, "{}", up.body);

@@ -1,6 +1,6 @@
 use crate::handler_command::HandlerCommand;
 use clap::Subcommand;
-use dyckr_cli::CacheCommand;
+use dyckr_cli::{CacheCommand, CommandWords};
 use std::net::SocketAddr;
 use std::path::PathBuf;
 
@@ -18,7 +18,7 @@ pub enum KyckrCommand {
     },
     #[command(
         about = "Report whether this machine has the backend toolchains a project needs",
-        after_help = "Exit status:\n  0  every backend toolchain the project needs is ready\n  1  a needed toolchain is missing or too old, or the project cannot be read\n\nThe client's toolchains are checked by kwyckr doctor."
+        after_help = "Exit status:\n  0  every backend toolchain the project needs is ready\n  1  a needed toolchain is missing or too old, or the project cannot be read\n\nThe client's toolchains are checked by yckr --kw doctor."
     )]
     Doctor {
         #[arg(help = "Tachyon project root", default_value = ".")]
@@ -42,7 +42,8 @@ pub enum KyckrCommand {
         coverage: bool,
     },
     #[command(
-        about = "Serve the project's Yon backend on loopback. It writes the rendezvous file a frontend reads, unless --key-file is given"
+        about = "Serve the project's Yon backend on loopback. It writes the rendezvous file a frontend reads, unless --key-file is given",
+        after_help = CommandWords::TWO_COMMAND_FLOW
     )]
     Serve {
         #[arg(help = "Project root", default_value = ".")]

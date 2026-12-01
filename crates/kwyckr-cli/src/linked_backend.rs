@@ -5,8 +5,8 @@ use crate::launcher_link::LauncherLink;
 use crate::link_plan::LinkPlan;
 use crate::linked_server::LinkedServer;
 use crate::serve_request::ServeRequest;
-use dyckr_cli::CliFailure;
 use dyckr_cli::coverage_gate::CoverageGate;
+use dyckr_cli::{CliFailure, CommandWords};
 use kwyckr::method_coverage::RecordedCalls;
 use kwyckr::{ApplicationConfig, DevServerOptions, Failure, Project, ProjectDiscovery};
 use std::future::Future;
@@ -35,7 +35,7 @@ impl LinkedBackend {
         CliFailure::create(
             Self::UNTESTED,
             "This project has no current coverage record, so kwyckr preview cannot check that every public method was tested.",
-            "Run ty test first: kwyckr preview needs the coverage record that ty test writes.",
+            "Run ty test first: yckr --kw preview needs the coverage record that ty test writes.",
         )
     }
 }
@@ -43,7 +43,7 @@ impl LinkedBackend {
 impl BackendSource for LinkedBackend {
     type Server = LinkedServer;
 
-    const TOOL: &'static str = "kwyckr";
+    const TOOL: &'static str = CommandWords::YCKR.frontend;
 
     fn application(&self, request: &ServeRequest) -> Result<(Project, ApplicationConfig), Failure> {
         let host = HostChoice::checked(request.host.as_deref(), request.allow_non_loopback)?;

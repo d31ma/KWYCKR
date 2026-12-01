@@ -4,12 +4,13 @@ use crate::serve_command::ServeCommand;
 use crate::serve_options::ServeOptions;
 use crate::server_test_command::ServerTestCommand;
 use clap::{CommandFactory, Parser};
-use dyckr_cli::{CacheCommand, DiagnosticFormat};
+use dyckr_cli::{CacheCommand, CommandWords, DiagnosticFormat};
 use kyckr::{EgressLaunch, Failure};
 
 #[derive(Debug, Parser)]
 #[command(
     name = "kyckr",
+    bin_name = "yckr --k",
     version = tachyon_contracts::PRODUCT_VERSION,
     about = "KYCKR, the Yon backend command set (run it as `yckr --k <command>`)",
     disable_version_flag = true
@@ -48,7 +49,9 @@ impl KyckrCommandLine {
 
     async fn execute(command: &KyckrCommand) -> Result<(), Failure> {
         match command {
-            KyckrCommand::Handler { command } => Box::pin(command.execute()).await,
+            KyckrCommand::Handler { command } => {
+                Box::pin(command.execute(CommandWords::YCKR)).await
+            }
             KyckrCommand::Cache { command } => CacheCommand::run(command.as_ref()),
             KyckrCommand::Doctor { project, json } => BackendDoctorCommand::execute(project, *json),
             KyckrCommand::Test { project, coverage } => {

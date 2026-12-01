@@ -1,7 +1,7 @@
 use crate::cli_http_method::CliHttpMethod;
 use crate::header_argument::HeaderArgument;
 use clap::Subcommand;
-use dyckr_cli::CliFailure;
+use dyckr_cli::{CliFailure, CommandWords};
 use kyckr::{
     ApplicationConfig, EnvironmentPolicy, Failure, HandlerCancellation, HandlerRuntimePrograms,
     HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, RouteInvocation,
@@ -69,7 +69,7 @@ pub enum HandlerCommand {
 }
 
 impl HandlerCommand {
-    pub async fn execute(&self) -> Result<(), Failure> {
+    pub async fn execute(&self, words: CommandWords) -> Result<(), Failure> {
         let Self::Invoke {
             source,
             project,
@@ -81,7 +81,10 @@ impl HandlerCommand {
             return Err(CliFailure::create(
                 2006,
                 "handler invoke cannot represent a multi-frame generator response.",
-                "Use ty preview or ty start and request this method over HTTP/SSE.",
+                format!(
+                    "Use {} preview or {} start and request this method over HTTP/SSE.",
+                    words.both, words.both
+                ),
             ));
         }
         let supervisor = self.supervisor(application)?;

@@ -12,7 +12,7 @@ struct FrontendStart {
 }
 
 impl FrontendStart {
-    const MISSING_BACKEND: &'static str = "kwyckr start needs --backend <url> and --key-file <path>: production uses an explicit backend.";
+    const MISSING_BACKEND: &'static str = "yckr --kw start needs --backend <url> and --key-file <path>: production uses an explicit backend.";
     const BACKEND: &'static str = "http://127.0.0.1:9";
     const BACKEND_READY: &'static str = "yckr: kyckr ";
     const READY_AT: &'static str = "ready at ";

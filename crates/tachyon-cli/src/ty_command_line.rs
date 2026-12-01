@@ -4,7 +4,7 @@ use crate::ty_help::TyHelp;
 use crate::ty_host::TyHost;
 use crate::ty_test::TyTest;
 use clap::{CommandFactory, Parser};
-use dyckr_cli::{CacheCommand, DiagnosticFormat};
+use dyckr_cli::{CacheCommand, CommandWords, DiagnosticFormat};
 use kwyckr_cli::{
     AddCommand, BuildCommand, BundleCommand, InitCommand, NativeBundleCommand, TypesCommand,
 };
@@ -104,7 +104,7 @@ impl TyCommandLine {
             TyCommand::Test { project, coverage } => TyTest::execute(project, *coverage).await,
             TyCommand::Types { project } => TypesCommand::execute(project),
             TyCommand::Api { command } => command.execute(),
-            TyCommand::Handler { command } => command.execute().await,
+            TyCommand::Handler { command } => command.execute(CommandWords::TY).await,
             TyCommand::Migrate { command } => command.execute(),
             TyCommand::Help { command } => {
                 TyHelp::print(Self::command(), command.as_deref());

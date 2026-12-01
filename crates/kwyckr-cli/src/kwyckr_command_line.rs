@@ -8,13 +8,14 @@ use crate::init_command::InitCommand;
 use crate::kwyckr_command::KwyckrCommand;
 use crate::native_bundle_command::NativeBundleCommand;
 use crate::types_command::TypesCommand;
-use clap::{CommandFactory, Parser};
-use dyckr_cli::{CacheCommand, DiagnosticFormat};
+use clap::{CommandFactory, FromArgMatches as _, Parser};
+use dyckr_cli::{CacheCommand, CommandWords, DiagnosticFormat};
 use kwyckr::Failure;
 
 #[derive(Debug, Parser)]
 #[command(
     name = "kwyckr",
+    bin_name = "yckr --kw",
     version = tachyon_contracts::PRODUCT_VERSION,
     about = "KWYCKR, the Tac frontend command set (run it as `yckr --kw <command>`)",
     disable_version_flag = true
@@ -33,13 +34,13 @@ pub struct KwyckrCommandLine {
 
 impl KwyckrCommandLine {
     pub async fn run() {
-        let cli = Self::parse();
+        let cli = Self::parsed();
         if cli.version || cli.version_upper {
             println!("{}", tachyon_contracts::PRODUCT_VERSION);
             return;
         }
         let Some(command) = &cli.command else {
-            let mut root = Self::command();
+            let mut root = Self::named_command();
             let _ = root.print_help();
             println!();
             std::process::exit(1);
@@ -48,6 +49,34 @@ impl KwyckrCommandLine {
             cli.diagnostic_format.print_failure(&failure);
             std::process::exit(1);
         }
+    }
+
+    fn parsed() -> Self {
+        let matches = Self::named_command().get_matches();
+        Self::from_arg_matches(&matches).unwrap_or_else(|error| error.exit())
+    }
+
+    fn named_command() -> clap::Command {
+        Self::command().mut_subcommand("add", Self::add_examples)
+    }
+
+    fn add_examples(add: clap::Command) -> clap::Command {
+        let words = CommandWords::YCKR.frontend;
+        add.mut_subcommand("language", |language| {
+            language.about(format!(
+                "Add a Tac or Yon language with an example and its test, for example: {words} add language server py"
+            ))
+        })
+        .mut_subcommand("target", |target| {
+            target.about(format!(
+                "Add a build target, for example: {words} add target ios"
+            ))
+        })
+        .mut_subcommand("feature", |feature| {
+            feature.about(format!(
+                "Add an example with its tests, for example: {words} add feature sockets"
+            ))
+        })
     }
 
     async fn execute(command: &KwyckrCommand) -> Result<(), Failure> {

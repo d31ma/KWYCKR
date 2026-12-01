@@ -1,6 +1,7 @@
 use dyckr::failure::Failure;
 use dyckr_source::tool_restart::ToolRestart;
 use std::io::Write as _;
+use std::path::Path;
 use std::process::Command;
 
 pub struct SelfRestart;
@@ -12,30 +13,38 @@ impl SelfRestart {
     pub fn replace_process(tool_restart: &ToolRestart) -> Failure {
         println!("{}", ToolRestart::RESTART_MESSAGE);
         let _flush_result = std::io::stdout().flush();
+        let program = Self::program_name(tool_restart.executable());
         let mut command = Command::new(tool_restart.executable());
         command.args(std::env::args_os().skip(1));
-        Self::run_new_process(command)
+        Self::run_new_process(command, &program)
     }
 
     #[cfg(unix)]
-    fn run_new_process(mut command: Command) -> Failure {
+    fn run_new_process(mut command: Command, program: &str) -> Failure {
         use std::os::unix::process::CommandExt as _;
-        Self::failure(&command.exec())
+        Self::failure(&command.exec(), program)
     }
 
     #[cfg(not(unix))]
-    fn run_new_process(mut command: Command) -> Failure {
+    fn run_new_process(mut command: Command, program: &str) -> Failure {
         match command.status() {
             Ok(status) => std::process::exit(status.code().unwrap_or(1)),
-            Err(error) => Self::failure(&error),
+            Err(error) => Self::failure(&error, program),
         }
     }
 
-    fn failure(error: &std::io::Error) -> Failure {
+    fn program_name(executable: &Path) -> String {
+        executable
+            .file_stem()
+            .map(|stem| stem.to_string_lossy().into_owned())
+            .unwrap_or_default()
+    }
+
+    fn failure(error: &std::io::Error, program: &str) -> Failure {
         crate::CliFailure::create(
             Self::FAILURE_CODE,
             format!("Tachyon was updated on disk, but the new version cannot start: {error}."),
-            "Rebuild ty and start the preview again.",
+            format!("Rebuild {program} and start the preview again."),
         )
     }
 }

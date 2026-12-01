@@ -7,6 +7,7 @@ use crate::linked_peer::LinkedPeer;
 use crate::peer_link::PeerLink;
 use crate::status_poll::StatusPoll;
 use crate::status_watch::StatusWatch;
+use dyckr_cli::CommandWords;
 use kwyckr::{
     ApplicationConfig, BackendAbsence, BuildResult, DevServerOptions, Failure, FrontendLinks,
     FrontendServer, Project, ToolRestart,
@@ -61,7 +62,11 @@ impl LinkedServer {
             backend: None,
             discovery: Arc::new(FrontendDiscovery),
             absence: BackendAbsence::Missing {
-                hint: format!("Start the backend: kyckr serve {}", root.display()),
+                hint: format!(
+                    "Start the backend: {} serve {}",
+                    CommandWords::YCKR.backend,
+                    root.display()
+                ),
             },
         }
     }
@@ -75,8 +80,9 @@ impl LinkedServer {
         let Some(peer) = peer else {
             life.no_backend();
             eprintln!(
-                "yckr: kwyckr {PRODUCT_VERSION} ready at {}, no backend: start it with kyckr serve {}",
+                "yckr: kwyckr {PRODUCT_VERSION} ready at {}, no backend: start it with {} serve {}",
                 frontend.url(),
+                CommandWords::YCKR.backend,
                 root.display()
             );
             return None;
