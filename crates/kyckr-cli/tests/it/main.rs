@@ -1,6 +1,8 @@
 #[cfg(unix)]
 mod backend_control;
 #[cfg(unix)]
+mod backend_process;
+#[cfg(unix)]
 mod backend_serve;
 #[cfg(windows)]
 mod backend_serve_windows;
