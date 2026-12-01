@@ -1,5 +1,7 @@
 use super::BackendLink;
+use super::backend_absence::BackendAbsence;
 use super::backend_forwarder::BackendForwarder;
+use super::backend_target::BackendTarget;
 use crate::backend_secret::BackendSecret;
 use axum::Router;
 use axum::body::{Body, Bytes};
@@ -34,7 +36,10 @@ impl Servers {
 
     async fn frontend(backend: SocketAddr) -> SocketAddr {
         let secret = BackendSecret::from_text(String::from(Self::SECRET));
-        let forwarder = BackendForwarder::new(backend.port(), secret);
+        let forwarder = BackendForwarder::with(
+            Some(BackendTarget::new(backend.port(), secret)),
+            BackendAbsence::Restarting,
+        );
         Self::frontend_of(forwarder).await
     }
 
@@ -268,7 +273,7 @@ async fn a_backend_that_does_not_answer_gives_the_same_502_every_time() {
     let first = Client::exchange(frontend, request).await;
     let second = Client::exchange(frontend, request).await;
     assert!(first.starts_with("HTTP/1.1 502"), "{first}");
-    assert!(first.ends_with(BackendForwarder::UNAVAILABLE), "{first}");
+    assert!(first.ends_with(BackendAbsence::RESTARTING), "{first}");
     assert_eq!(
         first.split("\r\n\r\n").nth(1),
         second.split("\r\n\r\n").nth(1)
@@ -281,7 +286,10 @@ async fn the_switch_moves_the_port_and_the_secret_together_and_a_down_backend_an
     let first = Servers::backend().await;
     let second = Servers::backend().await;
     let secret = BackendSecret::from_text(String::from(Servers::SECRET));
-    let forwarder = BackendForwarder::new(first.port(), secret);
+    let forwarder = BackendForwarder::with(
+        Some(BackendTarget::new(first.port(), secret)),
+        BackendAbsence::Restarting,
+    );
     let switch = forwarder.switch();
     let frontend = Servers::frontend_of(forwarder).await;
     let seen = "GET /seen HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
@@ -305,7 +313,7 @@ async fn the_switch_moves_the_port_and_the_secret_together_and_a_down_backend_an
         "{before}"
     );
     assert!(down.starts_with("HTTP/1.1 502"), "{down}");
-    assert!(down.ends_with(BackendForwarder::UNAVAILABLE), "{down}");
+    assert!(down.ends_with(BackendAbsence::RESTARTING), "{down}");
     assert!(down_took < Duration::from_secs(1), "{down_took:?}");
     assert!(
         moved.ends_with("signed=false client=none internal=[]"),
@@ -316,4 +324,28 @@ async fn the_switch_moves_the_port_and_the_secret_together_and_a_down_backend_an
         "{back}"
     );
     assert_eq!(switch.port(), Some(second.port()));
+}
+
+#[tokio::test]
+async fn a_frontend_without_a_backend_answers_503_with_the_hint_until_it_is_pointed_to_an_address()
+{
+    let backend = Servers::backend().await;
+    let hint = String::from("Start the backend: kyckr serve /work/shop");
+    let forwarder = BackendForwarder::with(None, BackendAbsence::Missing { hint: hint.clone() });
+    let switch = forwarder.switch();
+    let frontend = Servers::frontend_of(forwarder).await;
+    let seen = "GET /seen HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
+    let missing = Client::exchange(frontend, seen).await;
+    switch.point_to_address(backend, String::from(Servers::SECRET));
+    let linked = Client::exchange(frontend, seen).await;
+    assert!(missing.starts_with("HTTP/1.1 503"), "{missing}");
+    assert!(
+        missing.ends_with(&format!("No backend is linked to this frontend.\n{hint}\n")),
+        "{missing}"
+    );
+    assert_eq!(switch.address(), Some(backend));
+    assert!(
+        linked.ends_with("signed=true client=none internal=[]"),
+        "{linked}"
+    );
 }

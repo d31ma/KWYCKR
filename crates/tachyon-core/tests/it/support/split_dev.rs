@@ -4,9 +4,9 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 use tachyon_core::{
-    ApplicationConfig, BackendLink, BuildResult, DevServer, DevServerOptions, Failure,
-    FrontendLinks, FrontendServer, PageChecks, PreparedDiscovery, PreparedProject, Project,
-    ServerKind,
+    ApplicationConfig, BackendAbsence, BackendLink, BuildResult, DevServer, DevServerOptions,
+    Failure, FrontendLinks, FrontendServer, PageChecks, PreparedDiscovery, PreparedProject,
+    Project, ServerKind,
 };
 
 pub struct SplitDev {
@@ -78,11 +78,12 @@ impl SplitDev {
         let backend =
             DevServer::bind_backend(project, kind, application.clone(), secret.clone()).await?;
         let links = FrontendLinks {
-            backend: BackendLink {
+            backend: Some(BackendLink {
                 port: backend.address().port(),
                 secret,
-            },
+            }),
             discovery: Arc::new(PreparedDiscovery),
+            absence: BackendAbsence::Restarting,
         };
         let frontend = FrontendServer::bind(project, options, &application, links).await?;
         Ok(Self { frontend, backend })

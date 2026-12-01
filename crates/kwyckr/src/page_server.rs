@@ -1,5 +1,6 @@
 mod access_log;
 mod asset_cache_policy;
+mod backend_absence;
 mod backend_forwarder;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -76,6 +77,7 @@ mod watch_setup;
 mod watch_task;
 mod watch_wait;
 
+pub use backend_absence::BackendAbsence;
 pub use backend_link::BackendLink;
 pub use backend_process::BackendProcess;
 pub use backend_stopped::BackendStopped;

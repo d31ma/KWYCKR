@@ -5,8 +5,8 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 use tachyon_core::{
-    BackendLink, DevServer, DevServerOptions, Failure, FrontendLinks, FrontendServer,
-    PreparedDiscovery, ProjectDiscovery, ServerKind,
+    BackendAbsence, BackendLink, DevServer, DevServerOptions, Failure, FrontendLinks,
+    FrontendServer, PreparedDiscovery, ProjectDiscovery, ServerKind,
 };
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpStream;
@@ -149,8 +149,9 @@ impl Running {
             options,
             &application,
             FrontendLinks {
-                backend: link,
+                backend: Some(link),
                 discovery: Arc::new(PreparedDiscovery),
+                absence: BackendAbsence::Restarting,
             },
         )
         .await
@@ -887,8 +888,9 @@ async fn the_frontend_refuses_a_port_in_use_with_the_same_message_as_today() {
         &options,
         &application,
         FrontendLinks {
-            backend: link,
+            backend: Some(link),
             discovery: Arc::new(PreparedDiscovery),
+            absence: BackendAbsence::Restarting,
         },
     )
     .await
@@ -1032,8 +1034,9 @@ async fn a_start_failure_and_start_diagnostics_match_today() {
         &options,
         &application,
         FrontendLinks {
-            backend: link,
+            backend: Some(link),
             discovery: Arc::new(PreparedDiscovery),
+            absence: BackendAbsence::Restarting,
         },
     )
     .await

@@ -1,7 +1,9 @@
 use super::DevServerOptions;
+use super::backend_absence::BackendAbsence;
 use super::backend_forwarder::BackendForwarder;
 use super::backend_link::BackendLink;
 use super::backend_switch::BackendSwitch;
+use super::backend_target::BackendTarget;
 use super::declared_route::DeclaredRoute;
 use super::frontend_dispatch::FrontendDispatch;
 use super::frontend_links::FrontendLinks;
@@ -66,7 +68,7 @@ impl FrontendServer {
             project,
             options,
             &output_directory,
-            (links.backend, &hot_updates, &runtime),
+            (links.backend, links.absence, &hot_updates, &runtime),
         );
         let backend = dispatch.forwarder.switch();
         let router = Self::router(dispatch, project, options, application);
@@ -168,13 +170,19 @@ impl FrontendServer {
         project: &Project,
         options: &DevServerOptions,
         output_directory: &Path,
-        live: (BackendLink, &HotUpdateHub, &FrontendRuntime),
+        live: (
+            Option<BackendLink>,
+            BackendAbsence,
+            &HotUpdateHub,
+            &FrontendRuntime,
+        ),
     ) -> FrontendDispatch {
-        let (backend, hot_updates, runtime) = live;
+        let (backend, absence, hot_updates, runtime) = live;
         let pages =
             PageRoutes::with_app_pages(PageRoutes::of_project(project), project, output_directory);
-        let secret = BackendSecret::from_text(backend.secret);
-        let forwarder = BackendForwarder::new(backend.port, secret);
+        let target = backend
+            .map(|link| BackendTarget::new(link.port, BackendSecret::from_text(link.secret)));
+        let forwarder = BackendForwarder::with(target, absence);
         FrontendDispatch {
             routes: Arc::new(DeclaredRoute::discover(project)),
             page_routes: Arc::new(pages),

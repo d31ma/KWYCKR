@@ -95,9 +95,9 @@ pub use native::{
     NativeUiGeneration, ReleasePackaging, TargetSupport, WindowsArchitecture,
 };
 pub use page_server::{
-    BackendLink, BackendProcess, BackendStopped, BackendSwitch, DevServerOptions, ErrorPageServer,
-    ErrorPageWait, FrontendLinks, FrontendServer, PreviewServer, PreviewServerOptions,
-    RebuildDiscovery,
+    BackendAbsence, BackendLink, BackendProcess, BackendStopped, BackendSwitch, DevServerOptions,
+    ErrorPageServer, ErrorPageWait, FrontendLinks, FrontendServer, PreviewServer,
+    PreviewServerOptions, RebuildDiscovery,
 };
 pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, RouteGraph, RouteNode, ViewKind,

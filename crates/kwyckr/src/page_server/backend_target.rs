@@ -11,8 +11,12 @@ pub(crate) struct BackendTarget {
 
 impl BackendTarget {
     pub(crate) fn new(port: u16, secret: BackendSecret) -> Self {
+        Self::at(SocketAddr::from((Ipv4Addr::LOCALHOST, port)), secret)
+    }
+
+    pub(crate) fn at(address: SocketAddr, secret: BackendSecret) -> Self {
         Self {
-            address: SocketAddr::from((Ipv4Addr::LOCALHOST, port)),
+            address,
             secret,
             pool: BackendPool::new(),
         }

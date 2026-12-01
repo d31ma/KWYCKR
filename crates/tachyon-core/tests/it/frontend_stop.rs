@@ -5,8 +5,8 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 use tachyon_core::{
-    BackendLink, DevServerOptions, FrontendLinks, FrontendServer, PageChecks, PreparedDiscovery,
-    PreparedProject,
+    BackendAbsence, BackendLink, DevServerOptions, FrontendLinks, FrontendServer, PageChecks,
+    PreparedDiscovery, PreparedProject,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
@@ -84,11 +84,12 @@ async fn an_answer_the_backend_gives_after_the_grace_reaches_the_client_before_t
         .expect("application");
     let (backend_port, tell_backend) = LateBackend::start().await;
     let links = FrontendLinks {
-        backend: BackendLink {
+        backend: Some(BackendLink {
             port: backend_port,
             secret: String::from("late-backend-secret"),
-        },
+        }),
         discovery: Arc::new(PreparedDiscovery),
+        absence: BackendAbsence::Restarting,
     };
     let frontend = FrontendServer::bind(&project, &options, &application, links)
         .await

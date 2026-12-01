@@ -3,8 +3,8 @@ use crate::local_start::LocalStart;
 use std::future::Future;
 use std::sync::{Arc, Mutex};
 use tachyon_core::{
-    ApplicationConfig, BuildResult, DevServer, DevServerOptions, Failure, FrontendLinks,
-    FrontendServer, PreparedDiscovery, Project,
+    ApplicationConfig, BackendAbsence, BuildResult, DevServer, DevServerOptions, Failure,
+    FrontendLinks, FrontendServer, PreparedDiscovery, Project,
 };
 use tokio::task::AbortHandle;
 
@@ -25,8 +25,9 @@ impl StartServer {
         let start = LocalStart::new(project.clone(), application.clone());
         let (first, link) = start.bind().await?;
         let links = FrontendLinks {
-            backend: link,
+            backend: Some(link),
             discovery: Arc::new(PreparedDiscovery),
+            absence: BackendAbsence::Restarting,
         };
         let frontend = FrontendServer::bind(project, options, &application, links).await?;
         Ok(Self {

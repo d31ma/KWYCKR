@@ -38,16 +38,16 @@ pub use dyckr_source::tool_restart::ToolRestart;
 pub use joined::PreparedDiscovery;
 pub use joined::doctor;
 pub use kwyckr::{
-    AdditionResult, AndroidArchitecture, ApiBaselineCheck, AppFeature, AppTarget, BackendLink,
-    BackendProcess, BackendStopped, BackendSwitch, BuildOptions, BuildProfile, BuildResult, Choice,
-    ChoiceAnswers, ChoiceList, ChoicePrompt, ComposedTypes, CompressionTotals, DevServerOptions,
-    DevelopmentOrigin, ErrorPageServer, ErrorPageWait, FrontendLinks, FrontendServer,
-    MacOsArchitecture, MigrationAnalysis, MigrationFix, MigrationFixPlan, NativeAppLaunch,
-    NativeAppSources, NativeBuildOptions, NativeBuildResult, NativeCompiler, NativeUiChange,
-    NativeUiContract, NativeUiGeneration, PageChecks, PreviewServer, PreviewServerOptions,
-    ProjectAddition, ProjectChoices, ProjectDiscovery, RealmChoice, RebuildDiscovery,
-    ReleasePackaging, Scaffold, ScaffoldResult, TacLanguage, TargetSupport, WebCompiler,
-    WindowsArchitecture, YonLanguage,
+    AdditionResult, AndroidArchitecture, ApiBaselineCheck, AppFeature, AppTarget, BackendAbsence,
+    BackendLink, BackendProcess, BackendStopped, BackendSwitch, BuildOptions, BuildProfile,
+    BuildResult, Choice, ChoiceAnswers, ChoiceList, ChoicePrompt, ComposedTypes, CompressionTotals,
+    DevServerOptions, DevelopmentOrigin, ErrorPageServer, ErrorPageWait, FrontendLinks,
+    FrontendServer, MacOsArchitecture, MigrationAnalysis, MigrationFix, MigrationFixPlan,
+    NativeAppLaunch, NativeAppSources, NativeBuildOptions, NativeBuildResult, NativeCompiler,
+    NativeUiChange, NativeUiContract, NativeUiGeneration, PageChecks, PreviewServer,
+    PreviewServerOptions, ProjectAddition, ProjectChoices, ProjectDiscovery, RealmChoice,
+    RebuildDiscovery, ReleasePackaging, Scaffold, ScaffoldResult, TacLanguage, TargetSupport,
+    WebCompiler, WindowsArchitecture, YonLanguage,
 };
 pub use kyckr::{
     DevServer, EgressLaunch, EnvironmentPolicy, FirecrackerIsolation, HandlerCancellation,

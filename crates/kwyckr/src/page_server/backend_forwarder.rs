@@ -1,4 +1,5 @@
 use super::BackendSwitch;
+use super::backend_absence::BackendAbsence;
 use super::backend_target::BackendTarget;
 use super::forward_attempt::ForwardAttempt;
 use super::pooled_body::PooledBody;
@@ -7,7 +8,7 @@ use crate::backend_secret::BackendSecret;
 use crate::internal_headers::InternalHeaders;
 use axum::body::Body;
 use axum::http::header::{CONNECTION, CONTENT_TYPE, DATE, TRANSFER_ENCODING, UPGRADE};
-use axum::http::{HeaderMap, HeaderValue, Method, Request, Response, StatusCode};
+use axum::http::{HeaderMap, HeaderValue, Method, Request, Response};
 use hyper::body::{Body as HttpBody, Incoming};
 use hyper::client::conn::http1::{self, SendRequest};
 use hyper::upgrade::OnUpgrade;
@@ -18,19 +19,19 @@ use tokio::net::TcpStream;
 #[derive(Clone, Debug)]
 pub(crate) struct BackendForwarder {
     switch: BackendSwitch,
+    absence: BackendAbsence,
 }
 
 impl BackendForwarder {
-    pub(crate) const UNAVAILABLE: &'static str =
-        "The backend is not answering. Tachyon is starting it again; try again in a moment.\n";
-    const PLAIN_TEXT: &'static str = "text/plain; charset=utf-8";
     const KEEP_ALIVE: axum::http::HeaderName = axum::http::HeaderName::from_static("keep-alive");
     const EVENT_STREAM: &'static str = "text/event-stream";
     const CLOSE: &'static str = "close";
 
-    pub(crate) fn new(port: u16, secret: BackendSecret) -> Self {
-        let switch = BackendSwitch::pointing_to(BackendTarget::new(port, secret));
-        Self { switch }
+    pub(crate) fn with(target: Option<BackendTarget>, absence: BackendAbsence) -> Self {
+        Self {
+            switch: BackendSwitch::starting_with(target),
+            absence,
+        }
     }
 
     pub(crate) fn switch(&self) -> BackendSwitch {
@@ -50,7 +51,7 @@ impl BackendForwarder {
     async fn forward_with(&self, request: Request<Body>, internal: HeaderMap) -> Response<Body> {
         let target = self.switch.current();
         let answer = Self::forward_to(target, request, internal).await;
-        answer.unwrap_or_else(Self::unavailable)
+        answer.unwrap_or_else(|| self.absence.answer())
     }
 
     async fn forward_to(
@@ -243,14 +244,5 @@ impl BackendForwarder {
         let (sender, connection) = http1::handshake(TokioIo::new(stream)).await.ok()?;
         tokio::spawn(connection.with_upgrades());
         Some(sender)
-    }
-
-    fn unavailable() -> Response<Body> {
-        let mut response = Response::new(Body::from(Self::UNAVAILABLE));
-        *response.status_mut() = StatusCode::BAD_GATEWAY;
-        response
-            .headers_mut()
-            .insert(CONTENT_TYPE, HeaderValue::from_static(Self::PLAIN_TEXT));
-        response
     }
 }

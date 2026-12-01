@@ -1,6 +1,7 @@
 use super::BackendLink;
 use super::backend_target::BackendTarget;
 use crate::backend_secret::BackendSecret;
+use std::net::SocketAddr;
 use std::sync::{Arc, PoisonError, RwLock};
 
 #[derive(Clone, Debug)]
@@ -9,14 +10,19 @@ pub struct BackendSwitch {
 }
 
 impl BackendSwitch {
-    pub(crate) fn pointing_to(target: BackendTarget) -> Self {
+    pub(crate) fn starting_with(target: Option<BackendTarget>) -> Self {
         Self {
-            current: Arc::new(RwLock::new(Some(Arc::new(target)))),
+            current: Arc::new(RwLock::new(target.map(Arc::new))),
         }
     }
 
     pub fn point_to(&self, link: BackendLink) {
         let target = BackendTarget::new(link.port, BackendSecret::from_text(link.secret));
+        self.set(Some(Arc::new(target)));
+    }
+
+    pub fn point_to_address(&self, address: SocketAddr, secret: String) {
+        let target = BackendTarget::at(address, BackendSecret::from_text(secret));
         self.set(Some(Arc::new(target)));
     }
 
@@ -27,6 +33,11 @@ impl BackendSwitch {
     #[must_use]
     pub fn port(&self) -> Option<u16> {
         self.current().map(|target| target.address.port())
+    }
+
+    #[must_use]
+    pub fn address(&self) -> Option<SocketAddr> {
+        self.current().map(|target| target.address)
     }
 
     pub(crate) fn current(&self) -> Option<Arc<BackendTarget>> {

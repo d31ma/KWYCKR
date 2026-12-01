@@ -4,8 +4,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use tachyon_core::{
-    ApplicationConfig, BackendProcess, BuildResult, DevServerOptions, Failure, FrontendLinks,
-    FrontendServer, PreparedDiscovery, Project, ToolRestart,
+    ApplicationConfig, BackendAbsence, BackendProcess, BuildResult, DevServerOptions, Failure,
+    FrontendLinks, FrontendServer, PreparedDiscovery, Project, ToolRestart,
 };
 
 pub(crate) struct SplitServer {
@@ -41,8 +41,9 @@ impl SplitServer {
             options,
             application,
             FrontendLinks {
-                backend: backend.link(),
+                backend: Some(backend.link()),
                 discovery: Arc::new(PreparedDiscovery),
+                absence: BackendAbsence::Restarting,
             },
         )
         .await;

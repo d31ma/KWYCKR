@@ -1,8 +1,10 @@
 #![allow(clippy::expect_used)]
 
 use super::BackendLink;
+use super::backend_absence::BackendAbsence;
 use super::backend_forwarder::BackendForwarder;
 use super::backend_pool::BackendPool;
+use super::backend_target::BackendTarget;
 use crate::backend_secret::BackendSecret;
 use axum::Router;
 use axum::body::{Body, Bytes};
@@ -169,9 +171,12 @@ impl Front {
     const SECRET: &'static str = "pool-secret";
 
     fn forwarder(backend: SocketAddr) -> BackendForwarder {
-        BackendForwarder::new(
-            backend.port(),
-            BackendSecret::from_text(String::from(Self::SECRET)),
+        BackendForwarder::with(
+            Some(BackendTarget::new(
+                backend.port(),
+                BackendSecret::from_text(String::from(Self::SECRET)),
+            )),
+            BackendAbsence::Restarting,
         )
     }
 
