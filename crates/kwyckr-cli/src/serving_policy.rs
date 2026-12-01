@@ -38,6 +38,16 @@ impl ServingPolicy {
     }
 
     #[must_use]
+    pub const fn start() -> Self {
+        Self {
+            watch: false,
+            build: false,
+            self_restart: false,
+            command: LongRunningCommand::Start,
+        }
+    }
+
+    #[must_use]
     pub fn node_production() -> bool {
         std::env::var(Self::NODE_ENVIRONMENT).is_ok_and(|value| value == Self::PRODUCTION)
     }

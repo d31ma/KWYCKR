@@ -46,7 +46,7 @@ impl BackendChoice {
         }
     }
 
-    fn given(url: &str, path: &Path) -> Result<Self, Failure> {
+    pub fn given(url: &str, path: &Path) -> Result<Self, Failure> {
         let address = Self::address(url)?;
         let secret = KeyFile::read(path).map_err(|error| Self::key_file_failure(path, &error))?;
         Ok(Self::Given { address, secret })

@@ -8,6 +8,7 @@ use crate::migrate_command::MigrateCommand;
 use crate::native_bundle_args::NativeBundleArgs;
 use crate::preview_args::PreviewArgs;
 use crate::serve_args::ServeArgs;
+use crate::start_args::StartArgs;
 use clap::Subcommand;
 use dyckr_cli::CacheCommand;
 use std::path::PathBuf;
@@ -40,6 +41,10 @@ pub enum KwyckrCommand {
         display_order = 2
     )]
     Serve(Box<ServeArgs>),
+    #[command(
+        about = "Serve an existing bundle and link it to an explicit running backend; needs --backend and --key-file"
+    )]
+    Start(Box<StartArgs>),
     #[command(
         about = "Run the Tac development frontend for a target, or preview an existing static bundle",
         display_order = 5

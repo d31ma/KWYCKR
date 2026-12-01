@@ -7,6 +7,8 @@ mod frontend_key_file_windows;
 #[cfg(unix)]
 mod frontend_link;
 #[cfg(unix)]
+mod frontend_start;
+#[cfg(unix)]
 mod frontend_support;
 mod ios_device_cli;
 mod macos_release_cli;
