@@ -14,7 +14,7 @@ struct RootHolder {
 
 impl RootHolder {
     fn take(root: &Path) -> Self {
-        let mut child = Command::new("fylo")
+        let mut child = Command::new(crate::StorageProgram::name())
             .args(["exec", "--loop", "--root"])
             .arg(root)
             .stdin(Stdio::piped())
@@ -130,7 +130,11 @@ async fn a_fylo_error_other_than_a_held_root_fails_without_waiting() {
 fn fylo_process_id(root: &Path) -> String {
     let output = Command::new("pgrep")
         .arg("-f")
-        .arg(format!("fylo exec --loop --root {}", root.display()))
+        .arg(format!(
+            "{} exec --loop --root {}",
+            crate::StorageProgram::name(),
+            root.display()
+        ))
         .output()
         .expect("pgrep");
     let ids = String::from_utf8_lossy(&output.stdout);

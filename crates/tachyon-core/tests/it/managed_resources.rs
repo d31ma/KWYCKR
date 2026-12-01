@@ -373,7 +373,9 @@ impl SlowStore {
     const SHORTEST_ANSWER: std::time::Duration = std::time::Duration::from_millis(5_500);
 
     async fn controller(extension: &str, source: &str) {
-        if !runtime_available(extension) || !runtime_available_program("fylo") {
+        if !runtime_available(extension)
+            || !runtime_available_program(kyckr::StorageProgram::name())
+        {
             return;
         }
         let root = tempfile::tempdir().expect("project");
@@ -383,7 +385,9 @@ impl SlowStore {
     }
 
     async fn worker(extension: &str, source: &str) {
-        if !runtime_available(extension) || !runtime_available_program("fylo") {
+        if !runtime_available(extension)
+            || !runtime_available_program(kyckr::StorageProgram::name())
+        {
             return;
         }
         let root = tempfile::tempdir().expect("project");
@@ -452,7 +456,11 @@ impl SlowStore {
     }
 
     fn pause_fylo(fylo_root: &std::path::Path) -> std::thread::JoinHandle<()> {
-        let pattern = format!("fylo exec --loop --root {}", fylo_root.display());
+        let pattern = format!(
+            "{} exec --loop --root {}",
+            kyckr::StorageProgram::name(),
+            fylo_root.display()
+        );
         let found = std::process::Command::new("pgrep")
             .args(["-f", &pattern])
             .output()

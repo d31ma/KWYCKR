@@ -112,7 +112,7 @@ class WritesController:
     }
 
     fn hold_root(&self) -> RunningChild {
-        let holder = Command::new("fylo")
+        let holder = Command::new(kyckr::StorageProgram::name())
             .args(["exec", "--loop", "--root"])
             .arg(self.root())
             .stdin(Stdio::piped())
@@ -257,7 +257,9 @@ class WritesController:
 
 #[test]
 fn ty_start_logs_a_slow_store_call_with_its_wait_time() {
-    if !TimedProject::available("fylo") || !TimedProject::available(TimedProject::python()) {
+    if !TimedProject::available(kyckr::StorageProgram::name())
+        || !TimedProject::available(TimedProject::python())
+    {
         return;
     }
     let project = TimedProject::new(&serde_json::json!({}));
@@ -271,7 +273,9 @@ fn ty_start_logs_a_slow_store_call_with_its_wait_time() {
 
 #[test]
 fn the_lambda_setup_of_mesail_logs_the_same_slow_line() {
-    if !TimedProject::available("fylo") || !TimedProject::available(TimedProject::python()) {
+    if !TimedProject::available(kyckr::StorageProgram::name())
+        || !TimedProject::available(TimedProject::python())
+    {
         return;
     }
     let project = TimedProject::like_mesail_lambda();
@@ -285,7 +289,9 @@ fn the_lambda_setup_of_mesail_logs_the_same_slow_line() {
 
 #[test]
 fn logcalls_writes_a_line_for_every_store_call() {
-    if !TimedProject::available("fylo") || !TimedProject::available(TimedProject::python()) {
+    if !TimedProject::available(kyckr::StorageProgram::name())
+        || !TimedProject::available(TimedProject::python())
+    {
         return;
     }
     let project = TimedProject::new(&serde_json::json!({"logcalls": true}));
@@ -303,7 +309,9 @@ fn logcalls_writes_a_line_for_every_store_call() {
 
 #[test]
 fn a_fast_store_call_writes_no_line_by_default() {
-    if !TimedProject::available("fylo") || !TimedProject::available(TimedProject::python()) {
+    if !TimedProject::available(kyckr::StorageProgram::name())
+        || !TimedProject::available(TimedProject::python())
+    {
         return;
     }
     let project = TimedProject::new(&serde_json::json!({}));
@@ -321,7 +329,9 @@ fn a_fast_store_call_writes_no_line_by_default() {
 
 #[test]
 fn a_bad_slowcall_setting_stops_the_store() {
-    if !TimedProject::available("fylo") || !TimedProject::available(TimedProject::python()) {
+    if !TimedProject::available(kyckr::StorageProgram::name())
+        || !TimedProject::available(TimedProject::python())
+    {
         return;
     }
     let project = TimedProject::new(&serde_json::json!({"slowcall": 0}));
@@ -354,7 +364,11 @@ impl Signals {
     fn fylo_of(root: &std::path::Path) -> Option<String> {
         let output = Command::new("pgrep")
             .arg("-f")
-            .arg(format!("fylo exec --loop --root {}", root.display()))
+            .arg(format!(
+                "{} exec --loop --root {}",
+                kyckr::StorageProgram::name(),
+                root.display()
+            ))
             .output()
             .expect("pgrep");
         let ids = String::from_utf8_lossy(&output.stdout).trim().to_owned();
@@ -373,7 +387,7 @@ impl Signals {
     }
 
     fn stored_events(root: &std::path::Path) -> usize {
-        let output = Command::new("fylo")
+        let output = Command::new(kyckr::StorageProgram::name())
             .args([
                 "exec",
                 "--request",
@@ -391,7 +405,7 @@ impl Signals {
     }
 
     fn create_collection(root: &std::path::Path) {
-        let created = Command::new("fylo")
+        let created = Command::new(kyckr::StorageProgram::name())
             .args([
                 "exec",
                 "--request",
@@ -415,7 +429,9 @@ impl Signals {
 #[cfg(unix)]
 #[test]
 fn sigterm_closes_an_idle_fylo_and_ty_exits() {
-    if !TimedProject::available("fylo") || !TimedProject::available(TimedProject::python()) {
+    if !TimedProject::available(kyckr::StorageProgram::name())
+        || !TimedProject::available(TimedProject::python())
+    {
         return;
     }
     let project = TimedProject::new(&serde_json::json!({}));
@@ -436,7 +452,9 @@ fn sigterm_closes_an_idle_fylo_and_ty_exits() {
 #[cfg(unix)]
 #[test]
 fn sigterm_during_a_write_keeps_the_write_and_ty_exits() {
-    if !TimedProject::available("fylo") || !TimedProject::available(TimedProject::python()) {
+    if !TimedProject::available(kyckr::StorageProgram::name())
+        || !TimedProject::available(TimedProject::python())
+    {
         return;
     }
     let project = TimedProject::new(&serde_json::json!({}));

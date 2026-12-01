@@ -130,7 +130,7 @@ mod tests {
     }
 
     fn fylo_runs_here() -> bool {
-        let available = std::process::Command::new("fylo")
+        let available = std::process::Command::new(crate::StorageProgram::name())
             .arg("version")
             .output()
             .is_ok_and(|output| output.status.success());
@@ -199,7 +199,11 @@ mod tests {
 
     #[cfg(unix)]
     fn fylo_of(root: &std::path::Path) -> String {
-        let pattern = format!("fylo exec --loop --root {}", root.display());
+        let pattern = format!(
+            "{} exec --loop --root {}",
+            crate::StorageProgram::name(),
+            root.display()
+        );
         let found = std::process::Command::new("pgrep")
             .args(["-f", &pattern])
             .output()

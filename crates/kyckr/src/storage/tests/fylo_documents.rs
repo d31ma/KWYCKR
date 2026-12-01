@@ -43,7 +43,7 @@ fn queue(command: &str, fields: Value) -> Value {
 }
 
 fn fylo_request(root: &Path, request: &Value) -> Value {
-    let output = std::process::Command::new("fylo")
+    let output = std::process::Command::new(crate::StorageProgram::name())
         .args(["exec", "--request", &request.to_string(), "--root"])
         .arg(root)
         .output()
@@ -57,7 +57,7 @@ struct ManyDocuments;
 
 fn fylo_error_code(root: &Path, collection: &str) -> String {
     let request = json!({"op": "findDocs", "collection": collection, "query": {"$limit": 1}});
-    let output = std::process::Command::new("fylo")
+    let output = std::process::Command::new(crate::StorageProgram::name())
         .args(["exec", "--request", &request.to_string(), "--root"])
         .arg(root)
         .output()

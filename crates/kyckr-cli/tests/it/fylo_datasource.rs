@@ -249,7 +249,7 @@ class EventsController:
     }
 
     fn hold_root(&self) -> Child {
-        let mut holder = Command::new("fylo")
+        let mut holder = Command::new(kyckr::StorageProgram::name())
             .args(["exec", "--loop", "--root"])
             .arg(self.root())
             .stdin(Stdio::piped())
@@ -280,6 +280,36 @@ class EventsController:
             ])
             .output()
             .expect("ty handler invoke")
+    }
+
+    fn invoke_without_storage_program(&self, controller: &str) -> Output {
+        Command::new(env!("CARGO_BIN_EXE_kyckr"))
+            .args(["handler", "invoke", controller])
+            .arg("--project")
+            .arg(self.project())
+            .args(["--route", "/events", "--method", "GET"])
+            .args(["--timeout-ms", Self::timeout_ms()])
+            .args([
+                "--python-runtime",
+                if cfg!(windows) { "python" } else { "python3" },
+            ])
+            .env("PATH", Self::path_without_storage_program())
+            .output()
+            .expect("kyckr handler invoke")
+    }
+
+    fn path_without_storage_program() -> std::ffi::OsString {
+        let paths = std::env::var_os("PATH").unwrap_or_default();
+        let kept: Vec<PathBuf> = std::env::split_paths(&paths)
+            .filter(|folder| !Self::holds_storage_program(folder))
+            .collect();
+        std::env::join_paths(kept).expect("PATH")
+    }
+
+    fn holds_storage_program(folder: &Path) -> bool {
+        ["byckr", "fylo", "byckr.exe", "fylo.exe"]
+            .iter()
+            .any(|name| folder.join(name).exists())
     }
 
     fn project(&self) -> PathBuf {
@@ -362,7 +392,7 @@ class EventsController:
 
 #[test]
 fn go_services_use_every_fylo_operation_with_typed_models() {
-    if !FyloProject::available("fylo") || !FyloProject::available("go") {
+    if !FyloProject::available(kyckr::StorageProgram::name()) || !FyloProject::available("go") {
         return;
     }
     let project = FyloProject::with_slow_writes(&FyloProject::GO_FILES);
@@ -372,7 +402,8 @@ fn go_services_use_every_fylo_operation_with_typed_models() {
 
 #[test]
 fn python_services_use_every_fylo_operation() {
-    if !FyloProject::available("fylo") || !FyloProject::available("python3") {
+    if !FyloProject::available(kyckr::StorageProgram::name()) || !FyloProject::available("python3")
+    {
         return;
     }
     let project = FyloProject::with_slow_writes(&FyloProject::PYTHON_FILES);
@@ -382,7 +413,8 @@ fn python_services_use_every_fylo_operation() {
 
 #[test]
 fn a_root_held_by_another_fylo_loop_is_logged_with_its_fylo_code() {
-    if !FyloProject::available("fylo") || !FyloProject::available("python3") {
+    if !FyloProject::available(kyckr::StorageProgram::name()) || !FyloProject::available("python3")
+    {
         return;
     }
     let project = FyloProject::new(&FyloProject::BUSY_PYTHON_FILES);
@@ -396,4 +428,19 @@ fn a_root_held_by_another_fylo_loop_is_logged_with_its_fylo_code() {
     assert!(stderr.contains(event), "{stderr}");
     assert!(!stdout.contains("EROOTLOCKED"), "{stdout}");
     assert!(!stdout.contains(r#""status":200"#), "{stdout}");
+}
+
+#[test]
+fn a_missing_storage_program_is_reported_as_byckr() {
+    let project = FyloProject::new(&FyloProject::PYTHON_FILES);
+    let output = project.invoke_without_storage_program("server/controllers/EventsController.py");
+    let printed = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(
+        printed.contains("The byckr program is not on PATH"),
+        "{printed}"
+    );
 }

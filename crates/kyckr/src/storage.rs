@@ -26,6 +26,7 @@ pub(crate) use busy_clock::BusyClock;
 use drivers::SqlStore;
 use dyckr::failure::diagnostic;
 use fylo::FyloStore;
+pub use fylo::StorageProgram;
 #[cfg(feature = "storage-redis")]
 use redis_store::RedisStore;
 use startup_activity::StartupActivity;

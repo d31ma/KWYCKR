@@ -28,20 +28,21 @@ impl FyloProcess {
     const UNKNOWN_OPERATION: &'static str = "unknown";
 
     pub(super) fn spawn(root: &Path) -> Result<Self, FyloError> {
-        let mut child = tokio::process::Command::new("fylo")
+        let mut child = tokio::process::Command::new(crate::StorageProgram::name())
             .args(["exec", "--loop", "--root"])
             .arg(root)
-            .args(["--max-request-bytes", "1048576", "--max-response-bytes", "8388608"])
+            .args([
+                "--max-request-bytes",
+                "1048576",
+                "--max-response-bytes",
+                "8388608",
+            ])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .kill_on_drop(true)
             .spawn()
-            .map_err(|_| {
-                FyloError::protocol(
-                    "The fylo binary is not on PATH; install FYLO (fylo.del.ma) to use this datasource.",
-                )
-            })?;
+            .map_err(|_| FyloError::program_missing())?;
         let stdin = child
             .stdin
             .take()
@@ -178,7 +179,7 @@ mod tests {
     use super::{FyloProcess, Interruption};
 
     fn fylo_runs_here() -> bool {
-        let available = std::process::Command::new("fylo")
+        let available = std::process::Command::new(crate::StorageProgram::name())
             .arg("version")
             .output()
             .is_ok_and(|output| output.status.success());

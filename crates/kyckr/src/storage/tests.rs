@@ -399,14 +399,14 @@ async fn fylo_store(root: &std::path::Path) -> ManagedStorage {
 }
 
 fn fylo_is_available() -> bool {
-    std::process::Command::new("fylo")
+    std::process::Command::new(crate::StorageProgram::name())
         .arg("version")
         .output()
         .is_ok_and(|output| output.status.success())
 }
 
 fn create_fylo_products_collection(root: &std::path::Path) {
-    let created = std::process::Command::new("fylo")
+    let created = std::process::Command::new(crate::StorageProgram::name())
         .args([
             "exec",
             "--request",

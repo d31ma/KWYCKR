@@ -2495,6 +2495,7 @@ dependencies = [
  "dyckr-cli",
  "jsonschema",
  "kwyckr-cli",
+ "kyckr",
  "kyckr-cli",
  "serde_json",
  "tachyon-contracts",

@@ -19,6 +19,7 @@ mod scroll_snapshots;
 mod sql_statement;
 mod startup_requests;
 mod stderr_tail;
+mod storage_program;
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -47,6 +48,7 @@ use queue_commands::QueueCommands;
 use scroll_snapshots::ScrollSnapshots;
 pub(super) use sql_statement::SqlStatement;
 use startup_requests::StartupRequests;
+pub use storage_program::StorageProgram;
 
 pub(super) struct FyloStore {
     root: PathBuf,
@@ -705,6 +707,7 @@ struct FyloError {
 
 impl FyloError {
     const NATIVE_NOT_FOUND: &'static str = "ENATIVE_NOT_FOUND";
+    const PROGRAM_MISSING: &'static str = "EPROGRAM";
 
     fn protocol(_: &'static str) -> Self {
         Self {
@@ -712,8 +715,14 @@ impl FyloError {
         }
     }
 
+    fn program_missing() -> Self {
+        Self {
+            code: String::from(Self::PROGRAM_MISSING),
+        }
+    }
+
     fn broke_process(&self) -> bool {
-        self.code == "EPROTOCOL"
+        matches!(self.code.as_str(), "EPROTOCOL" | Self::PROGRAM_MISSING)
     }
 
     fn root_locked(&self) -> bool {
@@ -744,6 +753,9 @@ impl FyloError {
             "EPROTOCOL" => {
                 failure("FYLO subprocess failed; the datasource reconnects on the next call.")
             }
+            Self::PROGRAM_MISSING => failure(
+                "The byckr program is not on PATH; install BYCKR (fylo.del.ma) to use this datasource.",
+            ),
             "ENOTSENT" => failure(
                 "Managed storage operation deadline exceeded before the FYLO request was sent; the store-time budget is spent and nothing was written.",
             ),
