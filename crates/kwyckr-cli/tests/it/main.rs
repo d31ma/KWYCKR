@@ -1,5 +1,6 @@
 mod client_tests;
 mod composed_types_cli;
+mod doctor_storage;
 #[cfg(unix)]
 #[path = "../../../kyckr-cli/tests/it/fake_launcher.rs"]
 mod fake_launcher;

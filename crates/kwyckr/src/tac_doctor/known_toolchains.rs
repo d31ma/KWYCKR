@@ -10,6 +10,9 @@ mod tests;
 pub struct KnownToolchains;
 
 impl KnownToolchains {
+    const STORAGE_PROGRAMS: [&'static str; 2] = ["byckr", "fylo"];
+    const VERSION_ARGUMENT: [&'static str; 1] = ["version"];
+
     pub(super) fn typescript(root: &Path) -> Toolchain {
         let program = Self::typescript_program(root);
         let state = CommandProbe::run(&program.to_string_lossy(), &["--version"])
@@ -26,13 +29,37 @@ impl KnownToolchains {
     }
 
     pub(super) fn fylo(root: &Path) -> Option<Toolchain> {
-        Self::uses_fylo(root).then(|| Toolchain {
-            requirement: String::from("fylo datasource"),
-            command: String::from("fylo"),
-            state: CommandProbe::version_state("fylo", &["version"]),
-            install: String::from("Install FYLO from https://fylo.del.ma"),
+        Self::uses_fylo(root).then(Self::storage_toolchain)
+    }
+
+    fn storage_toolchain() -> Toolchain {
+        let (command, state) = Self::storage_probe();
+        Toolchain {
+            requirement: String::from("byckr datasource"),
+            command: String::from(command),
+            state,
+            install: String::from("Install BYCKR from https://fylo.del.ma"),
             required: true,
-        })
+        }
+    }
+
+    fn storage_probe() -> (&'static str, ToolchainState) {
+        Self::STORAGE_PROGRAMS
+            .into_iter()
+            .map(Self::probe)
+            .find(Self::is_ready)
+            .unwrap_or_else(|| Self::probe(Self::STORAGE_PROGRAMS[0]))
+    }
+
+    fn probe(name: &'static str) -> (&'static str, ToolchainState) {
+        (
+            name,
+            CommandProbe::version_state(name, &Self::VERSION_ARGUMENT),
+        )
+    }
+
+    fn is_ready(probe: &(&'static str, ToolchainState)) -> bool {
+        matches!(probe.1, ToolchainState::Ready(_))
     }
 
     pub(super) fn dart() -> Toolchain {
