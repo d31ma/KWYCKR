@@ -24,7 +24,7 @@ impl StopProject {
     const CONTROLLER: &'static str = "@RequestRoute(\"/items\")\n@Public\nclass ItemsController {\n  @GetRoute\n  getItems() { return [1, 2] }\n}\n";
     const PROBE_WAIT: Duration = Duration::from_mins(1);
     const SLOW_COMMAND: &'static str = "sleep 30";
-    const SLOW_TOOL: &'static str = "#!/bin/sh\ncase \"$1\" in version) echo 'go version go1.27.3 darwin/arm64'; exit 0;; esac\nexec sleep 30\n";
+    const SLOW_TOOL: &'static str = "#!/bin/sh\ncase \"$1\" in version) echo 'go version go1.99.0 darwin/arm64'; exit 0;; esac\nexec sleep 30\n";
     const GO_CONTROLLER: &'static str = "// @RequestRoute(\"/stock\")\n// @Public\ntype StockController struct {\n}\n\n// @GetRoute\nfunc (controller *StockController) GetStock() any {\n\treturn []int{1, 2}\n}\n";
     const SLOW_CHECK: &'static str = "#!/bin/sh\nexec sleep 30\n";
     const CUT_BOUND: Duration = Duration::from_secs(13);
