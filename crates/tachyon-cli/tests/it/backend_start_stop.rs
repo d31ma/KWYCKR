@@ -24,6 +24,9 @@ impl StopProject {
     const CONTROLLER: &'static str = "@RequestRoute(\"/items\")\n@Public\nclass ItemsController {\n  @GetRoute\n  getItems() { return [1, 2] }\n}\n";
     const PROBE_WAIT: Duration = Duration::from_mins(1);
     const SLOW_COMMAND: &'static str = "sleep 30";
+    const LATE_WAIT: &'static str = "sleep 2";
+    const TYPESCRIPT_SERVICE: &'static str = "@Service\nexport default class SlowService {\n  @OnStart\n  initialize(): void {\n    console.log('started')\n  }\n}\n";
+    const STARTUP_BOUND: Duration = Duration::from_mins(1);
     const SLOW_TOOL: &'static str = "#!/bin/sh\ncase \"$1\" in version) echo 'go version go1.99.0 darwin/arm64'; exit 0;; esac\nexec sleep 30\n";
     const GO_CONTROLLER: &'static str = "// @RequestRoute(\"/stock\")\n// @Public\ntype StockController struct {\n}\n\n// @GetRoute\nfunc (controller *StockController) GetStock() any {\n\treturn []int{1, 2}\n}\n";
     const SLOW_CHECK: &'static str = "#!/bin/sh\nexec sleep 30\n";
@@ -128,22 +131,26 @@ impl StopProject {
     }
 
     fn slow_child_of(parent: u32) -> Result<u32, Box<dyn Error>> {
+        Self::child_running(parent, Self::SLOW_COMMAND)
+    }
+
+    fn child_running(parent: u32, text: &str) -> Result<u32, Box<dyn Error>> {
         let deadline = Instant::now() + Self::PROBE_WAIT;
-        let mut found = Self::sleeping_children(parent)?;
+        let mut found = Self::children_running(parent, text)?;
         while found.is_empty() && Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(50));
-            found = Self::sleeping_children(parent)?;
+            found = Self::children_running(parent, text)?;
         }
         Ok(found.first().copied().ok_or("no slow tool process")?)
     }
 
-    fn sleeping_children(parent: u32) -> Result<Vec<u32>, Box<dyn Error>> {
+    fn children_running(parent: u32, text: &str) -> Result<Vec<u32>, Box<dyn Error>> {
         let listing = Command::new("ps")
             .args(["-A", "-ww", "-o", "pid=,ppid=,command="])
             .output()?;
         Ok(String::from_utf8_lossy(&listing.stdout)
             .lines()
-            .filter(|line| line.ends_with(Self::SLOW_COMMAND))
+            .filter(|line| line.contains(text))
             .filter_map(|line| {
                 let mut fields = line.split_whitespace();
                 let process: u32 = fields.next()?.parse().ok()?;
@@ -161,12 +168,88 @@ impl StopProject {
     }
 
     fn real_node() -> Result<String, Box<dyn Error>> {
+        Self::real_tool("node")
+    }
+
+    fn real_tool(name: &str) -> Result<String, Box<dyn Error>> {
         let found = Command::new("sh")
-            .args(["-c", "command -v node"])
+            .args(["-c", &format!("command -v {name}")])
             .output()?;
         let path = String::from_utf8(found.stdout)?.trim().to_owned();
-        assert!(!path.is_empty(), "node must be on PATH for this test");
+        assert!(!path.is_empty(), "{name} must be on PATH for this test");
         Ok(path)
+    }
+
+    fn create_with_late_tool(name: &str, extra: &[(&str, &str)]) -> Result<Self, Box<dyn Error>> {
+        let real = Self::real_tool(name)?;
+        let script = format!(
+            "#!/bin/sh\n{wait}\nexec '{real}' \"$@\"\n",
+            wait = Self::LATE_WAIT
+        );
+        Self::create_with_slow_tool(name, &script, extra)
+    }
+
+    fn tools_text(&self) -> String {
+        self.tools.path().display().to_string()
+    }
+
+    fn command_with(&self, arguments: &[&str]) -> Result<Child, Box<dyn Error>> {
+        let mut command = self.ty()?;
+        command
+            .args(arguments)
+            .arg(self.root.path())
+            .current_dir(self.root.path())
+            .stdin(Stdio::null());
+        Ok(command.spawn()?)
+    }
+
+    fn bundled(&self) -> Result<(), Box<dyn Error>> {
+        let ended = Self::ended(self.command_with(&["bundle"])?, Self::STARTUP_BOUND)?;
+        assert!(ended.status.success(), "{}", ended.stderr);
+        Ok(())
+    }
+
+    fn stop_during_startup(&self, arguments: &[&str], command: &str) -> Result<(), Box<dyn Error>> {
+        let child = self.command_with(arguments)?;
+        let found = Self::child_running(child.id(), &self.tools_text());
+        Self::send("TERM", child.id())?;
+        let ended = Self::ended(child, Self::STARTUP_BOUND)?;
+        let tool = found?;
+        assert!(
+            ended.status.success(),
+            "{:?} {}",
+            ended.status,
+            ended.stderr
+        );
+        assert!(
+            ended
+                .stderr
+                .contains("\"event\":\"runtime.shutdown_requested\""),
+            "{}",
+            ended.stderr
+        );
+        assert!(
+            ended.stderr.contains(&format!("\"command\":\"{command}\"")),
+            "{}",
+            ended.stderr
+        );
+        Self::gone_within(&[tool], Duration::from_secs(1))?;
+        assert_eq!(
+            Self::running_with(&self.root.path().display().to_string())?,
+            Vec::<String>::new()
+        );
+        Ok(())
+    }
+
+    fn running_with(text: &str) -> Result<Vec<String>, Box<dyn Error>> {
+        let listing = Command::new("ps")
+            .args(["-A", "-ww", "-o", "pid=,command="])
+            .output()?;
+        Ok(String::from_utf8_lossy(&listing.stdout)
+            .lines()
+            .filter(|line| line.contains(text))
+            .map(str::to_owned)
+            .collect())
     }
 
     fn flag(&self) -> PathBuf {
@@ -574,4 +657,55 @@ fn a_stop_while_the_storage_program_check_hangs_ends_the_backend_at_the_cut()
     let ended = StopProject::ended(backend, StopProject::CUT_BOUND)?;
     StopProject::assert_stopped(&ended);
     StopProject::gone_within(&[check], Duration::from_secs(1))
+}
+
+#[test]
+fn a_stop_during_the_first_bundle_watch_build_ends_it_after_the_build() -> Result<(), Box<dyn Error>>
+{
+    let project = StopProject::create_with_late_tool(
+        "tsc",
+        &[(
+            "client/services/SlowService.ts",
+            StopProject::TYPESCRIPT_SERVICE,
+        )],
+    )?;
+    project.stop_during_startup(&["bundle", "--watch"], "bundle.watch")
+}
+
+#[test]
+fn a_stop_during_the_first_static_preview_build_ends_it_after_the_build()
+-> Result<(), Box<dyn Error>> {
+    let project = StopProject::create_with_late_tool(
+        "tsc",
+        &[(
+            "client/services/SlowService.ts",
+            StopProject::TYPESCRIPT_SERVICE,
+        )],
+    )?;
+    project.stop_during_startup(
+        &[
+            "preview",
+            "--static",
+            "--watch",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "0",
+        ],
+        "preview",
+    )
+}
+
+#[test]
+fn a_stop_during_the_start_handler_compile_ends_ty_start_after_its_start_up()
+-> Result<(), Box<dyn Error>> {
+    let project = StopProject::create_with_late_tool(
+        "go",
+        &[(
+            "server/controllers/StockController.go",
+            StopProject::GO_CONTROLLER,
+        )],
+    )?;
+    project.bundled()?;
+    project.stop_during_startup(&["start", "--host", "127.0.0.1", "--port", "0"], "start")
 }

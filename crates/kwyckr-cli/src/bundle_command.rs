@@ -14,6 +14,7 @@ use crate::source_fingerprint::SourceFingerprint;
 use crate::target_build::TargetBuild;
 use crate::target_list::TargetList;
 use dyckr_cli::shutdown::{LongRunningCommand, ShutdownSignals};
+use dyckr_cli::signals_announcement::SignalsAnnouncement;
 use kwyckr::{AppTarget, Failure, TargetSupport};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -116,15 +117,16 @@ impl BundleCommand {
         targets: &[BuildTarget],
         options: BundleExecution,
     ) -> Result<(), Failure> {
+        let signals = Self::watch_signals(options.watch);
         kwyckr::cache::ensure_runtime()?;
         if !options.watch || options.initial_build == InitialBuild::Run {
             Self::build_targets(project, out_dir, targets, options).await?;
         }
-        if !options.watch {
+        let Some((shutdown, announcement)) = signals else {
             return Ok(());
-        }
+        };
 
-        let shutdown = ShutdownSignals::install(LongRunningCommand::BundleWatch);
+        announcement.announce();
         println!("Watching sources and rebuilding the bundle.");
         let mut fingerprint = SourceFingerprint::of(project);
         let shutdown = shutdown.wait();
@@ -144,6 +146,10 @@ impl BundleCommand {
                 }
             }
         }
+    }
+
+    fn watch_signals(watch: bool) -> Option<(ShutdownSignals, SignalsAnnouncement)> {
+        watch.then(|| ShutdownSignals::install_unannounced(LongRunningCommand::BundleWatch))
     }
 
     async fn build_targets(

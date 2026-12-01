@@ -27,6 +27,7 @@ impl TyStartArgs {
     };
 
     pub async fn execute(&self) -> Result<(), Failure> {
+        let (shutdown, announcement) = ShutdownSignals::install_unannounced(Self::POLICY.command);
         let request = self.address.request(&self.project);
         let (project, application) = ChildBackend::joined_application(&request)?;
         let output = DevOptions::default_output(self.out_dir.clone());
@@ -40,7 +41,7 @@ impl TyStartArgs {
         .server_options();
         tachyon_core::cache::ensure_runtime()?;
         let server = StartServer::bind(&project, &options, application).await?;
-        let shutdown = ShutdownSignals::install(Self::POLICY.command);
+        announcement.announce();
         ServeLoop::run(server, Self::POLICY, shutdown.wait()).await
     }
 }

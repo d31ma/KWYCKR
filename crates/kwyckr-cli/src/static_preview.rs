@@ -24,10 +24,12 @@ impl StaticPreview<'_> {
     const WATCHING: &'static str = "Watching sources and rebuilding the preview.";
 
     pub async fn run(&self) -> Result<(), Failure> {
+        let (shutdown, announcement) =
+            ShutdownSignals::install_unannounced(LongRunningCommand::Preview);
         let build_output = self.first_build().await?;
         let root = PreviewRoot::resolve(self.project, self.out_dir, self.target);
         let server = PreviewServer::bind(&root, &self.server_options()).await?;
-        let shutdown = ShutdownSignals::install(LongRunningCommand::Preview);
+        announcement.announce();
         let watcher = build_output.map(|output| PreviewBundleWatcher::start(self.rebuild(output)));
         let cancellation = watcher
             .as_ref()
