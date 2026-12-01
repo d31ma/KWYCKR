@@ -1,13 +1,15 @@
+use crate::peer_link::PeerLink;
+use crate::record_follow::RecordFollow;
 use crate::status_call::StatusCall;
 use dyckr_serve::status_route::StatusRoute;
-use kwyckr::BackendSecret;
-use std::net::SocketAddr;
+use kwyckr::BackendSwitch;
 use std::time::Duration;
 
 pub struct StatusWatch {
-    pub address: SocketAddr,
-    pub secret: BackendSecret,
+    pub switch: BackendSwitch,
+    pub link: Option<PeerLink>,
     pub answering: bool,
+    pub follow: Option<RecordFollow>,
 }
 
 impl StatusWatch {
@@ -27,16 +29,43 @@ impl StatusWatch {
     }
 
     async fn check(&mut self) {
-        let now = StatusCall::ask(self.address, &self.secret).await.is_some();
+        self.check_current().await;
+        let found = self.follow_record().await;
+        self.adopt(found);
+    }
+
+    async fn check_current(&mut self) {
+        let Some(link) = &self.link else {
+            return;
+        };
+        let now = StatusCall::ask(link.address, &link.secret).await.is_some();
         Self::report(self.answering, now);
         self.answering = now;
     }
 
+    async fn follow_record(&mut self) -> Option<PeerLink> {
+        let follow = self.follow.as_mut()?;
+        follow.next(self.link.as_ref()).await
+    }
+
+    fn adopt(&mut self, found: Option<PeerLink>) {
+        let Some(link) = found else {
+            return;
+        };
+        self.switch
+            .point_to_address(link.address, link.secret.text().to_owned());
+        self.link = Some(link);
+        self.answering = true;
+    }
+
     fn report(before: bool, now: bool) {
-        match (before, now) {
-            (true, false) => eprintln!("{}", Self::LOST),
-            (false, true) => eprintln!("{}", Self::BACK),
-            _ => {}
+        Self::print_when([before, now] == [true, false], Self::LOST);
+        Self::print_when([before, now] == [false, true], Self::BACK);
+    }
+
+    fn print_when(print: bool, line: &str) {
+        if print {
+            eprintln!("{line}");
         }
     }
 }

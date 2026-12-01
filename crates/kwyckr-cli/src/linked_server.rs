@@ -2,7 +2,9 @@ use crate::backend_choice::BackendChoice;
 use crate::dev_serving::DevServing;
 use crate::frontend_discovery::FrontendDiscovery;
 use crate::linked_peer::LinkedPeer;
+use crate::peer_link::PeerLink;
 use crate::status_poll::StatusPoll;
+use crate::status_watch::StatusWatch;
 use kwyckr::{
     ApplicationConfig, BackendAbsence, BuildResult, DevServerOptions, Failure, FrontendLinks,
     FrontendServer, Project, ToolRestart,
@@ -14,7 +16,7 @@ use tachyon_contracts::PRODUCT_VERSION;
 
 pub struct LinkedServer {
     frontend: FrontendServer,
-    poll: Option<StatusPoll>,
+    poll: StatusPoll,
 }
 
 impl LinkedServer {
@@ -28,7 +30,13 @@ impl LinkedServer {
         let frontend =
             FrontendServer::bind(project, options, application, Self::links(root)).await?;
         let peer = choice.find(root).await;
-        let poll = Self::link(&frontend, peer, root);
+        let link = Self::link(&frontend, peer, root);
+        let poll = StatusPoll::start(StatusWatch {
+            switch: frontend.backend_switch(),
+            answering: link.is_some(),
+            follow: choice.follow(root, link.is_none()),
+            link,
+        });
         Ok(Self { frontend, poll })
     }
 
@@ -46,11 +54,7 @@ impl LinkedServer {
         }
     }
 
-    fn link(
-        frontend: &FrontendServer,
-        peer: Option<LinkedPeer>,
-        root: &Path,
-    ) -> Option<StatusPoll> {
+    fn link(frontend: &FrontendServer, peer: Option<LinkedPeer>, root: &Path) -> Option<PeerLink> {
         let Some(peer) = peer else {
             eprintln!(
                 "yckr: kwyckr {PRODUCT_VERSION} ready at {}, no backend: start it with kyckr serve {}",
@@ -62,7 +66,7 @@ impl LinkedServer {
         Some(Self::linked(frontend, peer))
     }
 
-    fn linked(frontend: &FrontendServer, peer: LinkedPeer) -> StatusPoll {
+    fn linked(frontend: &FrontendServer, peer: LinkedPeer) -> PeerLink {
         frontend
             .backend_switch()
             .point_to_address(peer.address, peer.secret.text().to_owned());
@@ -72,7 +76,10 @@ impl LinkedServer {
             peer.status.version,
             peer.address
         );
-        StatusPoll::start(peer.address, peer.secret)
+        PeerLink {
+            address: peer.address,
+            secret: peer.secret,
+        }
     }
 
     async fn served<F>(self, shutdown: F) -> Result<(), Failure>

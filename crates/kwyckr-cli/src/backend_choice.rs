@@ -1,10 +1,10 @@
 use crate::backend_args::BackendArgs;
 use crate::linked_peer::LinkedPeer;
+use crate::record_follow::RecordFollow;
+use crate::record_reader::RecordReader;
 use crate::status_call::StatusCall;
 use dyckr_cli::CliFailure;
-use dyckr_serve::backend_record::BackendRecord;
 use dyckr_serve::key_file::KeyFile;
-use dyckr_serve::rendezvous_folder::RendezvousFolder;
 use kwyckr::{BackendSecret, Failure};
 use std::io;
 use std::net::{SocketAddr, ToSocketAddrs as _};
@@ -27,9 +27,6 @@ impl BackendChoice {
     const ADDRESS_HELP: &'static str =
         "Pass --backend as http://host:port, the address that kyckr serve printed.";
     const PLAIN_HTTP_WARNING: &'static str = "yckr: warning: non-loopback backend over plain HTTP; the secret is not encrypted unless the network is private.";
-    const LARGEST_PID: u32 = 2_147_483_647;
-    #[cfg(unix)]
-    const KILL: &'static str = "/bin/kill";
 
     pub fn from_args(args: &BackendArgs) -> Result<Self, Failure> {
         Self::chosen(args.backend.as_deref(), args.key_file.as_deref())
@@ -37,6 +34,11 @@ impl BackendChoice {
 
     pub async fn find(&self, root: &Path) -> Option<LinkedPeer> {
         self.found(root).await
+    }
+
+    #[must_use]
+    pub fn follow(&self, root: &Path, unusable: bool) -> Option<RecordFollow> {
+        self.followed(root, unusable)
     }
 
     fn chosen(backend: Option<&str>, key_file: Option<&Path>) -> Result<Self, Failure> {
@@ -71,15 +73,19 @@ impl BackendChoice {
         }
     }
 
+    fn followed(&self, root: &Path, unusable: bool) -> Option<RecordFollow> {
+        match self {
+            Self::Rendezvous => Some(RecordFollow::new(root.to_path_buf(), unusable)),
+            Self::Given { .. } => None,
+        }
+    }
+
     async fn from_record(root: &Path) -> Option<LinkedPeer> {
-        let record = Self::record(root)?;
-        let record = Self::alive(record)?;
-        let address: SocketAddr = record.address.parse().ok()?;
-        let secret = record.secret();
-        let status = StatusCall::ask(address, &secret).await?;
+        let link = RecordReader::usable(root)?;
+        let status = StatusCall::ask(link.address, &link.secret).await?;
         Some(LinkedPeer {
-            address,
-            secret,
+            address: link.address,
+            secret: link.secret,
             status,
         })
     }
@@ -92,40 +98,6 @@ impl BackendChoice {
             secret: BackendSecret::from_text(secret.text().to_owned()),
             status,
         })
-    }
-
-    fn record(root: &Path) -> Option<BackendRecord> {
-        let folder = RendezvousFolder::for_project(root).ok()?;
-        BackendRecord::read(&folder).ok().flatten()
-    }
-
-    fn alive(record: BackendRecord) -> Option<BackendRecord> {
-        let record = Self::single_process(record)?;
-        Self::process_alive(record.pid).then_some(record)
-    }
-
-    fn single_process(record: BackendRecord) -> Option<BackendRecord> {
-        Self::names_one_process(record.pid).then_some(record)
-    }
-
-    fn names_one_process(pid: u32) -> bool {
-        (1..=Self::LARGEST_PID).contains(&pid)
-    }
-
-    #[cfg(unix)]
-    fn process_alive(pid: u32) -> bool {
-        std::process::Command::new(Self::KILL)
-            .args(["-0", &pid.to_string()])
-            .stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status()
-            .is_ok_and(|status| status.success())
-    }
-
-    #[cfg(not(unix))]
-    fn process_alive(_pid: u32) -> bool {
-        false
     }
 
     fn warn_when_remote(address: SocketAddr) {
@@ -148,37 +120,5 @@ impl BackendChoice {
             format!("The backend address {url} cannot be used: {reason}"),
             Self::ADDRESS_HELP,
         )
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::BackendChoice;
-
-    #[test]
-    fn a_record_pid_of_zero_names_no_single_process() {
-        assert!(!BackendChoice::names_one_process(0));
-    }
-
-    #[test]
-    fn a_record_pid_above_the_signed_range_names_no_single_process() {
-        assert!(!BackendChoice::names_one_process(4_294_967_295));
-    }
-
-    #[test]
-    fn a_record_pid_in_range_names_one_process() {
-        assert!(BackendChoice::names_one_process(std::process::id()));
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn the_running_test_process_is_alive_for_the_absolute_kill() {
-        assert!(BackendChoice::process_alive(std::process::id()));
-    }
-
-    #[cfg(not(unix))]
-    #[test]
-    fn without_unix_no_record_pid_counts_as_alive() {
-        assert!(!BackendChoice::process_alive(std::process::id()));
     }
 }

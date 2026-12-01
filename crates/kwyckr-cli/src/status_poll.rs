@@ -1,6 +1,4 @@
 use crate::status_watch::StatusWatch;
-use kwyckr::BackendSecret;
-use std::net::SocketAddr;
 use tokio::task::JoinHandle;
 
 pub struct StatusPoll {
@@ -9,12 +7,7 @@ pub struct StatusPoll {
 
 impl StatusPoll {
     #[must_use]
-    pub fn start(address: SocketAddr, secret: BackendSecret) -> Self {
-        let watch = StatusWatch {
-            address,
-            secret,
-            answering: true,
-        };
+    pub fn start(watch: StatusWatch) -> Self {
         Self {
             task: tokio::spawn(watch.run()),
         }

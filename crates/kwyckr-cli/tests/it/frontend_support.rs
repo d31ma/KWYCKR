@@ -88,6 +88,10 @@ impl FrontendProject {
             .to_owned())
     }
 
+    pub(crate) fn record_path(&self) -> Result<PathBuf, Box<dyn Error>> {
+        Self::find_record(self.home.path())
+    }
+
     fn find_record(home: &Path) -> Result<PathBuf, Box<dyn Error>> {
         let mut pending = vec![home.to_path_buf()];
         while let Some(folder) = pending.pop() {
