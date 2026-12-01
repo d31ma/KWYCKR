@@ -885,7 +885,7 @@ describe('documentation structure', () => {
 
   test('the error code index gives each code one row, and an unknown tag its own code', async () => {
     const docs = await SiteData.docs()
-    const rows = docs.topics['error-codes'].sections.flatMap((section) => section.body.split('\n'))
+    const rows = docs.topics['error-codes'].sections.flatMap((section) => Found.required(section.body).split('\n'))
     const codes = rows.flatMap((row) => [...row.matchAll(/^\| `(TY\d{4})` \|/g)].map((match) => match[1]))
     expect(codes.length).toBeGreaterThan(100)
     expect(new Set(codes).size).toBe(codes.length)
