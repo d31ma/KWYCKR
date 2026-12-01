@@ -90,9 +90,12 @@ impl HandlerCommand {
         let supervisor = self.supervisor(application)?;
         let request = self.request();
         let cancellation = Self::cancellation();
-        let response = RouteInvocation::new(&source, &supervisor)
-            .invoke(request, self.target(), &cancellation)
-            .await?;
+        let response = Box::pin(RouteInvocation::new(&source, &supervisor).invoke(
+            request,
+            self.target(),
+            &cancellation,
+        ))
+        .await?;
         let stdout = std::io::stdout();
         let mut lock = stdout.lock();
         if serde_json::to_writer_pretty(&mut lock, &response).is_err() {
