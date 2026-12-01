@@ -1,3 +1,4 @@
+mod client_tests;
 mod ios_device_cli;
 mod macos_release_cli;
 mod native_architecture_cli;

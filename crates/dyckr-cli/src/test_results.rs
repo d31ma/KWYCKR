@@ -14,6 +14,7 @@ pub struct TestResults {
 
 impl TestResults {
     const TY_PRODUCT: &'static str = "ty";
+    const CLIENT_HINT: &'static str = "Fix the reported cases.";
 
     #[must_use]
     pub fn new(output: TestOutput) -> Self {
@@ -54,27 +55,37 @@ impl TestResults {
         if self.failed == 0 {
             return Ok(self.calls);
         }
-        Err(Self::failed_cases(Self::TY_PRODUCT))
+        Err(Self::failed_cases(Self::handler_hint(Self::TY_PRODUCT)))
     }
 
     pub fn finish(&self, project: &Path, coverage: bool) -> Result<(), Failure> {
         self.print_summary();
-        let mut calls = self.calls.clone();
-        calls.set_successful(self.failed == 0);
-        calls.write(project)?;
-        self.verdict(project, coverage, Self::TY_PRODUCT)
+        self.write_record(project)?;
+        self.verdict(project, coverage, Self::handler_hint(Self::TY_PRODUCT))
+    }
+
+    pub fn finish_client(&self, project: &Path, coverage: bool) -> Result<(), Failure> {
+        self.print_summary();
+        self.write_record(project)?;
+        self.verdict(project, coverage, String::from(Self::CLIENT_HINT))
     }
 
     pub fn report(&self, project: &Path, coverage: bool, product: &str) -> Result<(), Failure> {
         self.print_summary();
-        self.verdict(project, coverage, product)
+        self.verdict(project, coverage, Self::handler_hint(product))
+    }
+
+    fn write_record(&self, project: &Path) -> Result<(), Failure> {
+        let mut calls = self.calls.clone();
+        calls.set_successful(self.failed == 0);
+        calls.write(project)
     }
 
     fn print_summary(&self) {
         println!("{} passed, {} failed.", self.passed, self.failed);
     }
 
-    fn verdict(&self, project: &Path, coverage: bool, product: &str) -> Result<(), Failure> {
+    fn verdict(&self, project: &Path, coverage: bool, hint: String) -> Result<(), Failure> {
         let uncovered = CoverageGate::print_test_report(project, self.calls.clone(), coverage)?;
         match (self.failed == 0, uncovered) {
             (true, false) => Ok(()),
@@ -83,17 +94,17 @@ impl TestResults {
                 "One or more public methods of an annotated class were not called by a test case.",
                 "Call each listed method from a test* case, or drop the class-level annotation.",
             )),
-            (false, _) => Err(Self::failed_cases(product)),
+            (false, _) => Err(Self::failed_cases(hint)),
         }
     }
 
-    fn failed_cases(product: &str) -> Failure {
-        CliFailure::create(
-            2020,
-            "One or more test cases failed.",
-            format!(
-                "Fix the reported cases, or run one unit with {product} handler invoke for its full output."
-            ),
+    fn handler_hint(product: &str) -> String {
+        format!(
+            "Fix the reported cases, or run one unit with {product} handler invoke for its full output."
         )
+    }
+
+    fn failed_cases(hint: String) -> Failure {
+        CliFailure::create(2020, "One or more test cases failed.", hint)
     }
 }

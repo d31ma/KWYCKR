@@ -28,7 +28,7 @@ impl ClientTestCommand {
             return Ok(());
         }
         let results = Self::run_all(project, units);
-        results.finish(project, coverage)
+        results.finish_client(project, coverage)
     }
 
     fn run_all(project: &Path, units: &[PathBuf]) -> TestResults {
