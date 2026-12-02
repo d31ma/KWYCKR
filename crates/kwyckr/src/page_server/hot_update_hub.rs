@@ -29,8 +29,6 @@ impl HotUpdateHub {
     pub(crate) const LIVE_ENDPOINT: &str = FrameworkPaths::LIVE;
     pub(crate) const HOT_ENDPOINT: &str = FrameworkPaths::HOT;
     pub(crate) const LIVE_SCRIPT_ENDPOINT: &str = FrameworkPaths::LIVE_SCRIPT;
-    pub(crate) const LIVE_RELOAD_SCRIPT_TAG: &str =
-        r#"<script type="module" src="/.tachyon/live-reload.js"></script>"#;
     pub(crate) const LIVE_RELOAD_CLIENT: &str = include_str!("live-reload.js");
     pub(crate) const DIAGNOSTICS_ENDPOINT: &str = FrameworkPaths::DIAGNOSTICS;
     const ORIGIN_META_NAME: &'static str = "tachyon-development-origin";
@@ -46,7 +44,7 @@ impl HotUpdateHub {
             project_root: Arc::new(project_root.to_path_buf()),
             current_diagnostics: Arc::new(RwLock::new(Vec::new())),
             start_diagnostics: Arc::new(RwLock::new(Vec::new())),
-            script_tag: Arc::from(Self::LIVE_RELOAD_SCRIPT_TAG),
+            script_tag: Arc::from(Self::live_reload_script_tag()),
         }
     }
 
@@ -75,7 +73,14 @@ impl HotUpdateHub {
             Self::ORIGIN_META_NAME,
             dyckr::html_escape::html_attribute_escape(origin)
         );
-        Arc::from([meta.as_str(), Self::LIVE_RELOAD_SCRIPT_TAG].concat())
+        Arc::from(format!("{meta}{}", Self::live_reload_script_tag()))
+    }
+
+    pub(crate) fn live_reload_script_tag() -> String {
+        format!(
+            r#"<script type="module" src="{}"></script>"#,
+            FrameworkPaths::LIVE_SCRIPT
+        )
     }
 
     pub(crate) fn script_tag(&self) -> &str {

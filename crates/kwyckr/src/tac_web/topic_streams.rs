@@ -1,6 +1,7 @@
 use crate::Failure;
 use crate::route_types::ModelTable;
 use dyckr::failure::diagnostic;
+use dyckr_serve::topic_paths::TopicPaths;
 use serde_json::Value;
 use std::path::Path;
 
@@ -9,7 +10,7 @@ pub(crate) struct TopicStreams;
 impl TopicStreams {
     const REALM: &'static str = "client";
     const UNREADABLE_MODELS: u16 = 1605;
-    const TOPIC_PATH: &'static str = "/.tachyon/topics/";
+    const TOPIC_PATH: &'static str = TopicPaths::ENDPOINT;
 
     pub(crate) fn read(snapshot_root: &Path, extension: &str) -> Result<Value, Failure> {
         let readers = [Self::topic_names, Self::cpp_topic_names];

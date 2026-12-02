@@ -31,7 +31,7 @@ async fn hot_update_script_serves_the_event_connection_and_document_lifecycle() 
 fn a_native_preview_page_names_the_development_server_before_the_hot_update_script() {
     let root = TempDir::new().expect("project root");
     let plain = HotUpdateHub::new(None, root.path());
-    assert_eq!(plain.script_tag(), HotUpdateHub::LIVE_RELOAD_SCRIPT_TAG);
+    assert_eq!(plain.script_tag(), HotUpdateHub::live_reload_script_tag());
     let native = HotUpdateHub::new(None, root.path()).reached_from(Some("http://127.0.0.1:3000"));
     let page = StaticFiles::inject_live_reload(
         "<html><body><main>Page</main></body></html>",

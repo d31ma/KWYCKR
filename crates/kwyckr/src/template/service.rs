@@ -6,6 +6,7 @@ use crate::tac_web::WebLanguage;
 use dyckr::content_digest::hex_digest;
 use dyckr::failure::{diagnostic, source_span};
 use dyckr::native_companion::NativeCompanion;
+use dyckr::routing::MountPath;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
@@ -42,7 +43,6 @@ pub(crate) struct ServiceDefinition {
 
 impl ServiceDefinition {
     const NEEDS_MARKED_RESOURCES: [&'static str; 2] = ["js", "ts"];
-    const DEFAULT_SERVICES_FOLDER: &'static str = "/.tachyon/services/";
 
     const fn new(class: String) -> Self {
         Self {
@@ -232,10 +232,10 @@ impl ServiceDefinition {
         Some(format!("{}{}.js", self.module_folder(), self.class))
     }
 
-    fn module_folder(&self) -> &str {
+    fn module_folder(&self) -> String {
         self.services_folder
-            .as_deref()
-            .unwrap_or(Self::DEFAULT_SERVICES_FOLDER)
+            .clone()
+            .unwrap_or_else(|| MountPath::default().services_folder())
     }
 }
 
@@ -450,7 +450,7 @@ impl ServiceRegistry {
         self.remotes.get(view_name).map(String::as_str)
     }
 
-    pub(crate) fn mounted(mut self, mount: &dyckr::routing::MountPath) -> Self {
+    pub(crate) fn mounted(mut self, mount: &MountPath) -> Self {
         let folder = mount.services_folder();
         self.services
             .values_mut()
