@@ -1,34 +1,26 @@
+#![recursion_limit = "256"]
+
 pub use dyckr::cache;
 use dyckr_serve::backend_ready;
 use dyckr_serve::backend_secret;
 use dyckr_serve::http_methods;
 use dyckr_serve::internal_headers;
-use dyckr_serve::setting_switch;
 use dyckr_source::annotation_layout;
-use dyckr_source::annotation_modules;
 use dyckr_source::application;
-use dyckr_source::behavior;
 use dyckr_source::convention;
-use dyckr_source::delegate_forwards;
-use dyckr_source::fsharp_source;
-use dyckr_source::groovy_home;
-use dyckr_source::handler_declaration;
-use dyckr_source::lua_source;
 pub use dyckr_source::method_coverage;
-use dyckr_source::model_sources;
 use dyckr_source::project;
 use dyckr_source::route_types;
 use dyckr_source::yon;
-use dyckr_source::yon_cpp;
+use kyckr_handler as check_rejection;
+use kyckr_handler as handler;
 use kyckr_storage as storage;
-mod check_rejection;
-mod handler;
 mod server;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
 mod yon_doctor;
 #[cfg(feature = "fuzzing")]
-pub mod yon_fuzzing;
+pub use kyckr_handler::yon_fuzzing;
 
 pub use annotation_layout::SimplerForms;
 pub use application::ApplicationConfig;

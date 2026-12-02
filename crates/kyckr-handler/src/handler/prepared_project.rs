@@ -75,19 +75,21 @@ impl PreparedProject {
             .map(|declared| self.source(declared))
     }
 
-    pub(crate) fn identity_provider(&self) -> Option<&HandlerSource> {
+    #[must_use]
+    pub fn identity_provider(&self) -> Option<&HandlerSource> {
         self.project
             .identity_provider()
             .map(|declared| self.source(declared))
     }
 
-    pub(crate) fn invocation_sources(&self) -> impl Iterator<Item = &HandlerSource> + '_ {
+    pub fn invocation_sources(&self) -> impl Iterator<Item = &HandlerSource> + '_ {
         self.project
             .invocation_sources()
             .map(|declared| self.source(declared))
     }
 
-    pub(crate) fn workers(&self) -> &[ScheduledWorker] {
+    #[must_use]
+    pub fn workers(&self) -> &[ScheduledWorker] {
         self.project.workers()
     }
 }

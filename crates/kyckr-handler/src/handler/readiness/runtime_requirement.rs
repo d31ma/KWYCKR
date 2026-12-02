@@ -8,7 +8,7 @@ use std::process::Command as StdCommand;
 use std::time::Duration;
 
 #[derive(Clone)]
-pub(crate) struct RuntimeRequirement {
+pub struct RuntimeRequirement {
     pub(super) key: RuntimeRequirementKey,
     pub(super) program: PathBuf,
     pub(super) command_label: String,
@@ -80,15 +80,15 @@ impl RuntimeRequirement {
         self.key
     }
 
-    pub(crate) fn label(&self) -> &str {
+    pub fn label(&self) -> &str {
         &self.label
     }
 
-    pub(crate) fn command_label(&self) -> &str {
+    pub fn command_label(&self) -> &str {
         &self.command_label
     }
 
-    pub(crate) fn help(&self) -> &str {
+    pub fn help(&self) -> &str {
         &self.help
     }
 

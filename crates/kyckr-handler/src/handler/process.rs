@@ -66,7 +66,7 @@ pub use handler_runtime_programs::HandlerRuntimePrograms;
 pub use handler_runtime_programs_tests::InstalledPrograms;
 pub use handler_supervisor_options::HandlerSupervisorOptions;
 pub(in crate::handler) use process_reaper::ProcessReaper;
-pub(crate) use socket::{SocketChannels, SocketInput, SocketOutput};
+pub use socket::{SocketChannels, SocketInput, SocketOutput};
 pub(in crate::handler) use stop_exit::StopExit;
 pub(in crate::handler) use stop_kind::StopKind;
 
@@ -181,7 +181,7 @@ impl HandlerSupervisor {
         self
     }
 
-    pub(crate) async fn guard_outgoing_requests(
+    pub async fn guard_outgoing_requests(
         &self,
         hosts: dyckr::safety::DeclaredHosts,
         required: bool,
@@ -191,7 +191,7 @@ impl HandlerSupervisor {
         Ok(())
     }
 
-    pub(crate) async fn invoke_socket(
+    pub async fn invoke_socket(
         &self,
         source: &HandlerSource,
         request: &HandlerRequest,
@@ -202,7 +202,8 @@ impl HandlerSupervisor {
         socket::SocketProcess::invoke(self, source, request, channels, cancellation, lifetime).await
     }
 
-    pub(crate) const fn application(&self) -> &crate::ApplicationConfig {
+    #[must_use]
+    pub const fn application(&self) -> &crate::ApplicationConfig {
         &self.options.application
     }
 
@@ -210,10 +211,7 @@ impl HandlerSupervisor {
         let _already = self.topics.set(bus);
     }
 
-    pub(crate) async fn preflight(
-        &self,
-        requirements: &RuntimeRequirements,
-    ) -> Result<(), Failure> {
+    pub async fn preflight(&self, requirements: &RuntimeRequirements) -> Result<(), Failure> {
         let resolved = requirements.resolve(&self.options.runtimes, &self.options.isolation)?;
         let uses_javascript = RuntimeRequirement::includes_javascript(&resolved);
         let results = RuntimeProbe::all(resolved, &self.options.environment).await?;
@@ -255,7 +253,7 @@ impl HandlerSupervisor {
         self.options.stderr_limit
     }
 
-    pub(crate) async fn close_resources(&self) {
+    pub async fn close_resources(&self) {
         self.permits.close();
         self.gateway_permits.close();
         self.warm.close().await;
@@ -291,7 +289,7 @@ impl HandlerSupervisor {
             .await
     }
 
-    pub(crate) async fn invoke_streaming_cancellable(
+    pub async fn invoke_streaming_cancellable(
         &self,
         source: &HandlerSource,
         request: &HandlerRequest,

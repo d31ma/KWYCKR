@@ -568,7 +568,8 @@ impl HandlerSource {
         self.declared.routes()
     }
 
-    pub(crate) fn models(&self) -> &crate::route_types::ModelTable {
+    #[must_use]
+    pub fn models(&self) -> &crate::route_types::ModelTable {
         self.declared.models()
     }
 

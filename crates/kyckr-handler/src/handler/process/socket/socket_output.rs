@@ -3,14 +3,14 @@ use dyckr::failure::diagnostic;
 use serde_json::Value;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub(crate) enum SocketOutput {
+pub enum SocketOutput {
     Send { to: Option<String>, data: String },
     AskSessions,
     Close { code: u16 },
 }
 
 impl SocketOutput {
-    pub(crate) const MAX_MESSAGE_BYTES: usize = 384 * 1024;
+    pub const MAX_MESSAGE_BYTES: usize = 384 * 1024;
     const CLOSE_CODES: [u16; 2] = [1000, 1011];
 
     pub(super) fn read(frame: &Value, request_id: &str) -> Result<Self, Failure> {

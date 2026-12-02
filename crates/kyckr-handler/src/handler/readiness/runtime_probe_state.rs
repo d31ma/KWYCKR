@@ -1,5 +1,5 @@
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum RuntimeProbeState {
+pub enum RuntimeProbeState {
     Ready,
     Missing,
     Incomplete,

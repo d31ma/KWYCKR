@@ -26,7 +26,8 @@ specialities as the task requires.
 
 Own the server runtime, route handling, middleware, HTTP lifecycle, WebSocket
 support, and polyglot execution model. The current implementation includes
-the server, handler, and Yon modules under `crates/kyckr/src/`.
+the server and Yon modules under `crates/kyckr/src/`, the handler under
+`crates/kyckr-handler/src/`, and managed storage under `crates/kyckr-storage/src/`.
 Design for concurrency, resource management, and protocol correctness.
 Keep server behavior stable, observable, and performant under load.
 

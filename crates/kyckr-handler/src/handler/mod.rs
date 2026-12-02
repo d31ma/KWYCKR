@@ -18,7 +18,7 @@ pub(crate) fn fuzz_resource_headers(bytes: &[u8]) {
 pub use crate::handler_declaration::{DeclaredHandler, HandlerLanguage};
 pub use compiler_groups::CompilerGroups;
 pub use dyckr_source::interpreters::Workers;
-pub(crate) use dyckr_source::route_schema::RouteSchema;
+pub use dyckr_source::route_schema::RouteSchema;
 pub use egress::EgressLaunch;
 pub(crate) use egress::{EgressPump, EgressSetup, NodeProxyGate};
 pub use isolation::{FirecrackerIsolation, WarmSettings, YonIsolationPolicy};
@@ -28,12 +28,12 @@ pub use process::{
     EnvironmentPolicy, HandlerCancellation, HandlerEvent, HandlerRuntimePrograms,
     HandlerSupervisor, HandlerSupervisorOptions,
 };
-pub(crate) use process::{SocketChannels, SocketInput, SocketOutput};
-pub(crate) use readiness::{
+pub use process::{SocketChannels, SocketInput, SocketOutput};
+pub use readiness::{
     RuntimeProbe, RuntimeProbeResult, RuntimeProbeState, RuntimeRequirements, YonLanguage,
 };
 pub use source::HandlerSource;
 mod prepared_project;
 pub use prepared_project::PreparedProject;
 pub use topic_bus::TopicDeliveries;
-pub(crate) use topic_bus::TopicFolder;
+pub use topic_bus::TopicFolder;

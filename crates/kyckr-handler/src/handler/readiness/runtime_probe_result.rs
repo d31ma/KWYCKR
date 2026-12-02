@@ -4,7 +4,7 @@ use dyckr::failure::diagnostic;
 use tachyon_diagnostics::Diagnostic;
 
 #[derive(Clone)]
-pub(crate) struct RuntimeProbeResult {
+pub struct RuntimeProbeResult {
     requirement: RuntimeRequirement,
     state: RuntimeProbeState,
 }
@@ -14,11 +14,13 @@ impl RuntimeProbeResult {
         Self { requirement, state }
     }
 
-    pub(crate) fn requirement(&self) -> &RuntimeRequirement {
+    #[must_use]
+    pub fn requirement(&self) -> &RuntimeRequirement {
         &self.requirement
     }
 
-    pub(crate) const fn state(&self) -> RuntimeProbeState {
+    #[must_use]
+    pub const fn state(&self) -> RuntimeProbeState {
         self.state
     }
 

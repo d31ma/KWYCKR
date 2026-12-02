@@ -7,7 +7,7 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 
 #[derive(Clone)]
-pub(crate) struct TopicFolder {
+pub struct TopicFolder {
     parent: Arc<Dir>,
     name: PathBuf,
     location: String,
@@ -33,13 +33,15 @@ impl TopicFolder {
     const NOT_CREATED: &'static str = "The topic log folder cannot be created.";
     const NOT_OPENED: &'static str = "The topic log folder cannot be opened.";
 
-    pub(crate) fn prepare(
-        project: &Arc<Dir>,
-        application: &ApplicationConfig,
-    ) -> Result<Self, Failure> {
+    pub fn prepare(project: &Arc<Dir>, application: &ApplicationConfig) -> Result<Self, Failure> {
         let folder = Self::resolve(Arc::clone(project), application.topics_directory())?;
         TopicLogMove::run(project, &folder)?;
         Ok(folder)
+    }
+
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn resolve_for_tests(project: Arc<Dir>, configured: Option<&str>) -> Result<Self, Failure> {
+        Self::resolve(project, configured)
     }
 
     pub(crate) fn resolve(project: Arc<Dir>, configured: Option<&str>) -> Result<Self, Failure> {
@@ -51,7 +53,7 @@ impl TopicFolder {
         &self.location
     }
 
-    pub(crate) fn open(&self) -> Result<Option<Dir>, &'static str> {
+    pub fn open(&self) -> Result<Option<Dir>, &'static str> {
         Self::found(self.parent.open_dir_nofollow(&self.name))
     }
 

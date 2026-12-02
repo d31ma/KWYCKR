@@ -1384,22 +1384,15 @@ dependencies = [
  "axum",
  "cap-fs-ext",
  "cap-std",
- "command-group",
  "dyckr",
  "dyckr-serve",
  "dyckr-source",
  "futures-util",
- "getrandom 0.4.3",
  "idna_adapter",
+ "kyckr-handler",
  "kyckr-storage",
- "landlock",
- "libc",
- "seccompiler",
- "serde",
  "serde_json",
- "sha2 0.11.0",
  "tachyon-contracts",
- "tachyon-diagnostics",
  "tempfile",
  "tokio",
  "tokio-util",
@@ -1421,6 +1414,33 @@ dependencies = [
  "tachyon-contracts",
  "tempfile",
  "tokio",
+]
+
+[[package]]
+name = "kyckr-handler"
+version = "0.0.0-phase4"
+dependencies = [
+ "axum",
+ "cap-fs-ext",
+ "cap-std",
+ "command-group",
+ "dyckr",
+ "dyckr-serve",
+ "dyckr-source",
+ "futures-util",
+ "getrandom 0.4.3",
+ "kyckr-storage",
+ "landlock",
+ "libc",
+ "seccompiler",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "tachyon-contracts",
+ "tachyon-diagnostics",
+ "tempfile",
+ "tokio",
+ "tokio-util",
 ]
 
 [[package]]

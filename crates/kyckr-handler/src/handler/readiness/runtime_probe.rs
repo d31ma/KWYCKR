@@ -12,7 +12,7 @@ use std::path::Path;
 use std::time::Duration;
 use tokio::process::Command;
 
-pub(crate) struct RuntimeProbe;
+pub struct RuntimeProbe;
 
 impl RuntimeProbe {
     pub(in crate::handler) async fn all(
@@ -22,7 +22,7 @@ impl RuntimeProbe {
         Self::probe_each(requirements, environment).await
     }
 
-    pub(crate) fn all_sync(
+    pub fn all_sync(
         requirements: Vec<RuntimeRequirement>,
         environment: &EnvironmentPolicy,
     ) -> Result<Vec<RuntimeProbeResult>, Failure> {

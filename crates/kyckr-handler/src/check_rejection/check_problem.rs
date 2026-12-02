@@ -3,7 +3,7 @@ use serde::Serialize;
 use tachyon_contracts::HandlerViolation;
 
 #[derive(Debug, Serialize)]
-pub(crate) struct CheckProblem {
+pub struct CheckProblem {
     #[serde(rename = "type")]
     problem_type: &'static str,
     title: &'static str,
@@ -15,13 +15,14 @@ pub(crate) struct CheckProblem {
 
 impl CheckProblem {
     pub(crate) const STATUS: u16 = 422;
-    pub(crate) const CONTENT_TYPE: &'static str = "application/problem+json";
+    pub const CONTENT_TYPE: &'static str = "application/problem+json";
     pub(crate) const MAX_ERRORS: usize = 32;
     pub(crate) const MAX_VIOLATIONS: usize = 1024;
     const TYPE: &'static str = "about:blank";
     const TITLE: &'static str = "Invalid input";
 
-    pub(crate) fn new(violations: &[HandlerViolation], reference: &str) -> Self {
+    #[must_use]
+    pub fn new(violations: &[HandlerViolation], reference: &str) -> Self {
         let mut errors = Self::sorted_entries(violations);
         let truncated = errors.len() > Self::MAX_ERRORS;
         errors.truncate(Self::MAX_ERRORS);
@@ -47,7 +48,8 @@ impl CheckProblem {
             .all(|violation| ProblemEntry::read(violation).is_some())
     }
 
-    pub(crate) fn json(&self) -> String {
+    #[must_use]
+    pub fn json(&self) -> String {
         serde_json::to_string(self).unwrap_or_default()
     }
 

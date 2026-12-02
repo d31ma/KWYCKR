@@ -26,7 +26,7 @@ impl TopicDeliveries {
         Ok(Self::with_folder(folder, supervisor, sources))
     }
 
-    pub(crate) fn with_folder<'a>(
+    pub fn with_folder<'a>(
         folder: TopicFolder,
         supervisor: &HandlerSupervisor,
         sources: impl Iterator<Item = &'a HandlerSource>,

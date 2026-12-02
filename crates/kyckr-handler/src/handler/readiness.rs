@@ -8,12 +8,12 @@ mod runtime_requirement;
 mod runtime_requirement_key;
 mod yon_language;
 
-pub(crate) use runtime_probe::RuntimeProbe;
-pub(crate) use runtime_probe_result::RuntimeProbeResult;
-pub(crate) use runtime_probe_state::RuntimeProbeState;
-pub(crate) use runtime_requirement::RuntimeRequirement;
+pub use runtime_probe::RuntimeProbe;
+pub use runtime_probe_result::RuntimeProbeResult;
+pub use runtime_probe_state::RuntimeProbeState;
+pub use runtime_requirement::RuntimeRequirement;
 pub(crate) use runtime_requirement_key::RuntimeRequirementKey;
-pub(crate) use yon_language::YonLanguage;
+pub use yon_language::YonLanguage;
 
 use super::{FirecrackerIsolation, HandlerRuntimePrograms, HandlerSource, YonIsolationPolicy};
 use crate::Failure;
@@ -25,14 +25,14 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
-pub(crate) struct RuntimeRequirements {
+pub struct RuntimeRequirements {
     languages: BTreeSet<YonLanguage>,
     gateway_programs: BTreeSet<String>,
     uses_gateways: bool,
 }
 
 impl RuntimeRequirements {
-    pub(crate) fn from_sources<'a>(sources: impl IntoIterator<Item = &'a HandlerSource>) -> Self {
+    pub fn from_sources<'a>(sources: impl IntoIterator<Item = &'a HandlerSource>) -> Self {
         let mut requirements = Self::default();
         sources
             .into_iter()
@@ -48,7 +48,7 @@ impl RuntimeRequirements {
         requirements
     }
 
-    pub(crate) fn from_extensions<'a>(extensions: impl IntoIterator<Item = &'a str>) -> Self {
+    pub fn from_extensions<'a>(extensions: impl IntoIterator<Item = &'a str>) -> Self {
         Self {
             languages: extensions
                 .into_iter()
@@ -58,7 +58,7 @@ impl RuntimeRequirements {
         }
     }
 
-    pub(crate) fn resolve(
+    pub fn resolve(
         &self,
         runtimes: &HandlerRuntimePrograms,
         isolation: &YonIsolationPolicy,

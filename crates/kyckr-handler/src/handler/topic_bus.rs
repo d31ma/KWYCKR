@@ -7,7 +7,7 @@ mod topic_outbox;
 
 pub use topic_deliveries::TopicDeliveries;
 pub(crate) use topic_delivery::TopicDelivery;
-pub(crate) use topic_folder::TopicFolder;
+pub use topic_folder::TopicFolder;
 pub(crate) use topic_listeners::TopicListeners;
 pub(crate) use topic_log_move::TopicLogMove;
 pub(crate) use topic_outbox::TopicOutbox;

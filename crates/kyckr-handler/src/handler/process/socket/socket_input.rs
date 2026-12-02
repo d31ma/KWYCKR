@@ -3,7 +3,7 @@ use dyckr::sorted_json::SortedJson;
 use serde_json::{Value, json};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub(crate) enum SocketInput {
+pub enum SocketInput {
     Message(String),
     Sessions(Vec<String>),
     Close,

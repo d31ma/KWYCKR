@@ -969,13 +969,36 @@ dependencies = [
  "axum",
  "cap-fs-ext",
  "cap-std",
+ "dyckr",
+ "dyckr-serve",
+ "dyckr-source",
+ "futures-util",
+ "idna_adapter",
+ "kyckr-handler",
+ "kyckr-storage",
+ "serde_json",
+ "tachyon-contracts",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "tower",
+ "tower-http",
+ "url",
+]
+
+[[package]]
+name = "kyckr-handler"
+version = "0.0.0-phase4"
+dependencies = [
+ "axum",
+ "cap-fs-ext",
+ "cap-std",
  "command-group",
  "dyckr",
  "dyckr-serve",
  "dyckr-source",
  "futures-util",
  "getrandom 0.4.3",
- "idna_adapter",
  "kyckr-storage",
  "landlock",
  "libc",
@@ -988,9 +1011,6 @@ dependencies = [
  "tempfile",
  "tokio",
  "tokio-util",
- "tower",
- "tower-http",
- "url",
 ]
 
 [[package]]

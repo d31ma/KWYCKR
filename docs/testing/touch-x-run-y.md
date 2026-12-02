@@ -6,7 +6,8 @@ on GitHub CI for release pull requests. So a change that touches a file listed
 below runs the matching checks itself, in its own gates and in its merge batch
 recheck. Paths under `template/` mean `crates/kwyckr/src/template/`. Paths
 under `src/` mean the `src/` folder of the crate that holds the file:
-`crates/kyckr/src/` for the Yon side (handler, server, storage),
+`crates/kyckr/src/` (server), `crates/kyckr-handler/src/` (handler) and
+`crates/kyckr-storage/src/` (storage) for the Yon side,
 `crates/kwyckr/src/` for the Tac side, and `crates/tachyon-core/src/` for
 the code that joins them.
 

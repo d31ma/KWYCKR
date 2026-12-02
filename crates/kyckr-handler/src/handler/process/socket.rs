@@ -5,9 +5,9 @@ mod socket_output;
 mod socket_reader;
 mod socket_writer;
 
-pub(crate) use socket_channels::SocketChannels;
-pub(crate) use socket_input::SocketInput;
-pub(crate) use socket_output::SocketOutput;
+pub use socket_channels::SocketChannels;
+pub use socket_input::SocketInput;
+pub use socket_output::SocketOutput;
 
 use super::super::frame::FramePrefix;
 use super::super::{HandlerCancellation, HandlerSource};

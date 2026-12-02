@@ -441,7 +441,8 @@ mod tests {
     }
 
     fn topic_folder(root: &Path) -> crate::handler::TopicFolder {
-        crate::handler::TopicFolder::resolve(topic_project(root), None).expect("topic folder")
+        crate::handler::TopicFolder::resolve_for_tests(topic_project(root), None)
+            .expect("topic folder")
     }
 
     fn topic_hub(root: &Path) -> (TopicHub, CancellationToken, ProducerTasks) {
