@@ -20,14 +20,29 @@ impl BackendProject {
     pub(crate) const VALID_KEY: &'static str = "fixture_token_not_a_secret_0000000000000000";
     pub(crate) const PROBE: &'static str = "KYCKR_NEVER_RULE_PROBE";
     pub(crate) const PROBE_VALUE: &'static str = "the_environment_is_visible";
+    #[cfg(target_os = "macos")]
+    const CACHE_BASE: &'static str = "Library/Caches";
+    #[cfg(not(target_os = "macos"))]
+    const CACHE_BASE: &'static str = ".cache";
+    const CACHE_BASE_MODE: u32 = 0o700;
 
     pub(crate) fn new() -> Result<Self, Box<dyn Error>> {
         let project = Self {
             workspace: tempfile::tempdir()?,
-            home: tempfile::tempdir()?,
+            home: Self::home()?,
         };
         project.write(Self::CONTROLLER_PATH, Self::CONTROLLER)?;
         Ok(project)
+    }
+
+    fn home() -> Result<tempfile::TempDir, Box<dyn Error>> {
+        use std::os::unix::fs::DirBuilderExt as _;
+        let home = tempfile::tempdir()?;
+        std::fs::DirBuilder::new()
+            .recursive(true)
+            .mode(Self::CACHE_BASE_MODE)
+            .create(home.path().join(Self::CACHE_BASE))?;
+        Ok(home)
     }
 
     pub(crate) fn write(&self, relative: &str, contents: &str) -> TestResult {
