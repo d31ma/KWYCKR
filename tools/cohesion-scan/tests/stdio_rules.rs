@@ -21,7 +21,7 @@ impl StdioRules {
     const TEST_FILE_ENDINGS: [&'static str; 2] = ["_tests.rs", "_test.rs"];
     const TEST_FILE_NAMES: [&'static str; 2] = ["tests.rs", "test_support.rs"];
     const WRITES: [&'static str; 4] = ["println!(", "print!(", "io::stdout()", "Stdio::inherit()"];
-    const STARTS: [&'static str; 3] = [".spawn()", ".status()", ".group_spawn()"];
+    const STARTS: [&'static str; 4] = [".spawn()", ".status()", ".group_spawn()", ".output()"];
     const PROCESS_MARKERS: [&'static str; 4] = [
         "process::Command",
         "process::{",
@@ -141,14 +141,26 @@ impl StdioRules {
             "test command, run without a link",
         ),
     ];
-    const CHILD_STARTS: [(&'static str, &'static str); 4] = [
+    const CHILD_STARTS: [(&'static str, &'static str); 7] = [
         (
             "crates/dyckr-cli/src/restart.rs::run_new_process",
             "self-restart keeps the terminal; it is off under a link",
         ),
         (
+            "crates/kwyckr/src/tac_web/cpp_client_unit.rs::compiled_and_run",
+            "std output: stdin null by default",
+        ),
+        (
+            "crates/kwyckr/src/tac_web/swift_ready.rs::swift_web_ready",
+            "std output: stdin null by default",
+        ),
+        (
             "crates/kwyckr/src/tool_setup/system_runner.rs::run",
             "tool installers may ask the user; run without a link",
+        ),
+        (
+            "crates/kyckr-handler/src/handler/cache.rs::process_is_live",
+            "std output: stdin null by default",
         ),
         (
             "crates/kyckr-handler/src/handler/gateway.rs::start_command",
@@ -159,6 +171,11 @@ impl StdioRules {
             "starts handler processes; its callers pipe all three streams",
         ),
     ];
+
+    const SAMPLE_PATH: &'static str = "sample.rs";
+    const SAMPLE_START: &'static str = "sample.rs::probe";
+    const UNGUARDED_OUTPUT: &'static str = "use tokio::process::Command;\n\nasync fn probe() {\n    let _done = Command::new(\"node\").arg(\"--version\").output().await;\n}\n";
+    const GUARDED_OUTPUT: &'static str = "use std::process::Stdio;\nuse tokio::process::Command;\n\nasync fn probe() {\n    let _done = Command::new(\"node\")\n        .arg(\"--version\")\n        .stdin(Stdio::null())\n        .stdout(Stdio::piped())\n        .output()\n        .await;\n}\n";
 
     fn root() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -371,6 +388,19 @@ fn every_child_start_sets_stdin_and_stdout_or_is_listed() -> TestResult {
     let listed = StdioRules::listed(&StdioRules::CHILD_STARTS);
     assert_eq!(found, listed, "{}", StdioRules::difference(&found, &listed));
     Ok(())
+}
+
+#[test]
+fn an_unguarded_tokio_output_is_found() {
+    let found =
+        StdioRules::unset_child_starts(StdioRules::SAMPLE_PATH, StdioRules::UNGUARDED_OUTPUT);
+    assert_eq!(found, vec![String::from(StdioRules::SAMPLE_START)]);
+}
+
+#[test]
+fn a_tokio_output_with_its_streams_set_is_not_found() {
+    let found = StdioRules::unset_child_starts(StdioRules::SAMPLE_PATH, StdioRules::GUARDED_OUTPUT);
+    assert!(found.is_empty(), "{found:?}");
 }
 
 #[test]
