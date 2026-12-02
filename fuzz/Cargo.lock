@@ -130,6 +130,12 @@ checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
 name = "bitflags"
+version = "1.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a"
+
+[[package]]
+name = "bitflags"
 version = "2.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b588b76d00fde79687d7646a9b5bdf3cc0f655e0bbd080335a95d7e96f3587da"
@@ -369,7 +375,7 @@ checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
 [[package]]
 name = "dyckr"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=3889b22b47f03b6608798defcebd81d1129acf56#3889b22b47f03b6608798defcebd81d1129acf56"
+source = "git+https://github.com/d31ma/DYCKR?rev=2dc122c122aa8313a4dd61724e4fb4737632f1c7#2dc122c122aa8313a4dd61724e4fb4737632f1c7"
 dependencies = [
  "cap-std",
  "command-group",
@@ -387,12 +393,13 @@ dependencies = [
 [[package]]
 name = "dyckr-serve"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=3889b22b47f03b6608798defcebd81d1129acf56#3889b22b47f03b6608798defcebd81d1129acf56"
+source = "git+https://github.com/d31ma/DYCKR?rev=2dc122c122aa8313a4dd61724e4fb4737632f1c7#2dc122c122aa8313a4dd61724e4fb4737632f1c7"
 dependencies = [
  "axum",
  "base64",
  "dyckr",
  "getrandom 0.4.3",
+ "rustix",
  "serde",
  "serde_json",
  "tachyon-contracts",
@@ -400,12 +407,13 @@ dependencies = [
  "tokio",
  "tokio-util",
  "tower-http",
+ "windows-permissions",
 ]
 
 [[package]]
 name = "dyckr-source"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=3889b22b47f03b6608798defcebd81d1129acf56#3889b22b47f03b6608798defcebd81d1129acf56"
+source = "git+https://github.com/d31ma/DYCKR?rev=2dc122c122aa8313a4dd61724e4fb4737632f1c7#2dc122c122aa8313a4dd61724e4fb4737632f1c7"
 dependencies = [
  "brotli",
  "cap-fs-ext",
@@ -849,7 +857,7 @@ version = "0.11.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "153be1941a183ec9ccd095ddbe17a8b8d435ef6c76e9e02451b933c3999af2c8"
 dependencies = [
- "bitflags",
+ "bitflags 2.13.1",
  "inotify-sys",
  "libc",
 ]
@@ -923,7 +931,7 @@ version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "07293a4e297ac234359b510362495713f75ea345d5307140414f20c69ffeb087"
 dependencies = [
- "bitflags",
+ "bitflags 2.13.1",
  "libc",
 ]
 
@@ -1161,7 +1169,7 @@ version = "0.27.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2eb04e9c688eff1c89d72b407f168cf79bb9e867a9d3323ed6c01519eb9cc053"
 dependencies = [
- "bitflags",
+ "bitflags 2.13.1",
  "cfg-if",
  "libc",
 ]
@@ -1172,7 +1180,7 @@ version = "8.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4d3d07927151ff8575b7087f245456e549fea62edf0ec4e565a5ee50c8402bc3"
 dependencies = [
- "bitflags",
+ "bitflags 2.13.1",
  "fsevent-sys",
  "inotify",
  "kqueue",
@@ -1190,7 +1198,7 @@ version = "2.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "42b8cfee0e339a0337359f3c88165702ac6e600dc01c0cc9579a92d62b08477a"
 dependencies = [
- "bitflags",
+ "bitflags 2.13.1",
 ]
 
 [[package]]
@@ -1329,16 +1337,16 @@ version = "0.5.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d"
 dependencies = [
- "bitflags",
+ "bitflags 2.13.1",
 ]
 
 [[package]]
 name = "rustix"
-version = "1.1.4"
+version = "1.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b6fe4565b9518b83ef4f91bb47ce29620ca828bd32cb7e408f0062e9930ba190"
+checksum = "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa"
 dependencies = [
- "bitflags",
+ "bitflags 2.13.1",
  "errno",
  "libc",
  "linux-raw-sys",
@@ -1661,7 +1669,7 @@ dependencies = [
 [[package]]
 name = "tachyon-contracts"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=3889b22b47f03b6608798defcebd81d1129acf56#3889b22b47f03b6608798defcebd81d1129acf56"
+source = "git+https://github.com/d31ma/DYCKR?rev=2dc122c122aa8313a4dd61724e4fb4737632f1c7#2dc122c122aa8313a4dd61724e4fb4737632f1c7"
 dependencies = [
  "serde",
  "serde_json",
@@ -1685,7 +1693,7 @@ dependencies = [
 [[package]]
 name = "tachyon-diagnostics"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=3889b22b47f03b6608798defcebd81d1129acf56#3889b22b47f03b6608798defcebd81d1129acf56"
+source = "git+https://github.com/d31ma/DYCKR?rev=2dc122c122aa8313a4dd61724e4fb4737632f1c7#2dc122c122aa8313a4dd61724e4fb4737632f1c7"
 dependencies = [
  "serde",
 ]
@@ -1693,7 +1701,7 @@ dependencies = [
 [[package]]
 name = "tachyon-duplication"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/DYCKR?rev=3889b22b47f03b6608798defcebd81d1129acf56#3889b22b47f03b6608798defcebd81d1129acf56"
+source = "git+https://github.com/d31ma/DYCKR?rev=2dc122c122aa8313a4dd61724e4fb4737632f1c7#2dc122c122aa8313a4dd61724e4fb4737632f1c7"
 
 [[package]]
 name = "tachyon-fuzz"
@@ -1828,7 +1836,7 @@ version = "0.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "08a05a66a4fdd61cbbe0a1d755ffe0ca6aba159dd4820936a0ff8a8278245b9c"
 dependencies = [
- "bitflags",
+ "bitflags 2.13.1",
  "bytes",
  "futures-core",
  "futures-util",
@@ -2054,6 +2062,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
 
 [[package]]
+name = "windows-permissions"
+version = "0.2.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9e2ccdc3c6bf4d4a094e031b63fadd08d8e42abd259940eb8aa5fdc09d4bf9be"
+dependencies = [
+ "bitflags 1.3.2",
+ "winapi",
+]
+
+[[package]]
 name = "windows-sys"
 version = "0.52.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2215,7 +2233,7 @@ version = "0.36.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3f3fd376f71958b862e7afb20cfe5a22830e1963462f3a17f49d82a6c1d1f42d"
 dependencies = [
- "bitflags",
+ "bitflags 2.13.1",
  "windows-sys 0.52.0",
 ]
 
