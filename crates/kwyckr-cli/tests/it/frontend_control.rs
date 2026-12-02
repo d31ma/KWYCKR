@@ -209,6 +209,11 @@ fn the_control_link_says_hello_then_reports_ready_and_answers_status() -> TestRe
         "{status:?}"
     );
     assert!(exited.success(), "{exited}");
+    assert!(
+        frontend.connection.stray_lines().is_empty(),
+        "{:?}",
+        frontend.connection.stray_lines()
+    );
     Ok(())
 }
 

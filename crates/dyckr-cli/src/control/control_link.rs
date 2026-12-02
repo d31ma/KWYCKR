@@ -4,6 +4,7 @@ use super::control_token::ControlToken;
 use super::control_transport::ControlTransport;
 use super::stop_reason::StopReason;
 use crate::CliFailure;
+use crate::utils::ProductOutput;
 use dyckr::failure::Failure;
 use std::io;
 use std::sync::Arc;
@@ -53,6 +54,7 @@ impl ControlLink {
         stop: UnboundedSender<StopReason>,
     ) -> Result<Self, Failure> {
         Self::pipes_only(command, transport)?;
+        ProductOutput::link();
         Self::connect(command, source, stop).await
     }
 

@@ -10,6 +10,7 @@ use crate::start_stopped::StartStopped;
 use dyckr_cli::restart::SelfRestart;
 use dyckr_cli::shutdown::ShutdownSignals;
 use dyckr_cli::signals_announcement::SignalsAnnouncement;
+use dyckr_cli::utils::ProductOutput;
 use kwyckr::{
     ApplicationConfig, DevServerOptions, DevelopmentOrigin, ErrorPageServer, ErrorPageWait, Failure,
 };
@@ -204,13 +205,13 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
         let port = self.request.port.unwrap_or(self.default_port);
         let options = self.dev_options(host.address(), port).server_options();
         let page = ErrorPageServer::bind(&self.request.project, &options).await?;
-        println!(
+        ProductOutput::line(&format!(
             "{} at {}",
             ServingPolicy::ready_label(self.policy.command),
             host.url(page.address())
-        );
-        println!("Showing the project's problems until it builds; watching sources.");
-        let _flush_result = std::io::stdout().flush();
+        ));
+        ProductOutput::line("Showing the project's problems until it builds; watching sources.");
+        let _flush_result = ProductOutput::writer().flush();
         self.advice.start_once();
         Ok(page)
     }

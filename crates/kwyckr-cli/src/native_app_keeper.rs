@@ -1,4 +1,5 @@
 use crate::native_build_report::NativeBuildReport;
+use dyckr_cli::utils::ProductOutput;
 use kwyckr::{
     DevelopmentOrigin, Failure, NativeAppLaunch, NativeAppSources, NativeBuildOptions,
     NativeBuildResult, NativeCompiler,
@@ -64,11 +65,11 @@ impl NativeAppKeeper {
             .as_mut()
             .is_some_and(NativeAppLaunch::has_exited);
         if [exited, !self.exit_reported] == [true, true] {
-            println!(
+            ProductOutput::line(&format!(
                 "The {} app closed. {} preview keeps serving; save a source file to start it again.",
                 self.target_name(),
                 self.tool
-            );
+            ));
         }
         self.exit_reported |= exited;
     }
@@ -80,10 +81,10 @@ impl NativeAppKeeper {
         }
         self.sources = next;
         self.close().await;
-        println!(
+        ProductOutput::line(&format!(
             "Rebuilding the {} app because its manifest or native sources changed.",
             self.target_name()
-        );
+        ));
         self.running = self.launch().await;
         self.exit_reported = false;
     }
@@ -159,11 +160,11 @@ impl NativeAppKeeper {
     }
 
     fn opened(&self, app: NativeAppLaunch) -> NativeAppLaunch {
-        println!(
+        ProductOutput::line(&format!(
             "Opened the {} app against {}; edits reach it as hot updates.",
             self.target_name(),
             self.development.origin()
-        );
+        ));
         app
     }
 

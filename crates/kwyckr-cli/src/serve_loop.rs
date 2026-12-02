@@ -1,6 +1,7 @@
 use crate::dev_serving::DevServing;
 use crate::serving_policy::ServingPolicy;
 use dyckr_cli::restart::SelfRestart;
+use dyckr_cli::utils::ProductOutput;
 use kwyckr::{BuildResult, Failure, ToolRestart};
 use std::future::Future;
 use std::io::Write as _;
@@ -26,18 +27,18 @@ impl ServeLoop {
     }
 
     fn announce(server: &impl DevServing, policy: ServingPolicy) {
-        println!(
+        ProductOutput::line(&format!(
             "{} at {}",
             ServingPolicy::ready_label(policy.command),
             server.url()
-        );
+        ));
         Self::print_build(server.build(), policy.build);
         Self::print_watch(policy.watch);
-        let _flush_result = std::io::stdout().flush();
+        let _flush_result = ProductOutput::writer().flush();
     }
 
     fn print_build(build: Option<&BuildResult>, building: bool) {
-        let mut stdout = std::io::stdout();
+        let mut stdout = ProductOutput::writer();
         match (build, building) {
             (Some(build), _) => {
                 let _ = writeln!(stdout, "{}", build.timings_line());
@@ -51,7 +52,7 @@ impl ServeLoop {
 
     fn print_watch(watch: bool) {
         if watch {
-            let _ = writeln!(std::io::stdout(), "{}", Self::WATCHING);
+            ProductOutput::line(Self::WATCHING);
         }
     }
 

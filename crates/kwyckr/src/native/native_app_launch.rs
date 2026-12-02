@@ -81,6 +81,8 @@ impl NativeAppLaunch {
 
     fn desktop(executable: &Path) -> Result<NativeRunningApp, Failure> {
         tokio::process::Command::new(executable)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::from(std::io::stderr()))
             .kill_on_drop(true)
             .group_spawn()
             .map(|child| NativeRunningApp::Desktop(Box::new(child)))

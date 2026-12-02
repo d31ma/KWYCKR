@@ -168,6 +168,10 @@ fn bounded_command_output(
     compiler_deadline: Duration,
     output_bytes: usize,
 ) -> Result<CompilerOutput, String> {
+    command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
     let mut child = command.group_spawn().map_err(|error| error.to_string())?;
     let stdout_pipe = child
         .inner()
