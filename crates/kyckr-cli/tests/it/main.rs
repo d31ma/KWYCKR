@@ -1,5 +1,6 @@
 #[cfg(unix)]
 mod backend_control;
+mod backend_link_output;
 #[cfg(unix)]
 mod backend_process;
 #[cfg(unix)]
@@ -8,7 +9,7 @@ mod backend_serve;
 mod backend_serve_windows;
 #[cfg(unix)]
 mod backend_support;
-#[cfg(unix)]
+#[cfg_attr(not(unix), allow(dead_code))]
 mod fake_launcher;
 mod fylo_datasource;
 mod handler_invoke_arguments;

@@ -13,6 +13,8 @@ mod frontend_key_file_windows;
 #[cfg(unix)]
 mod frontend_link;
 #[cfg(unix)]
+mod frontend_link_output;
+#[cfg(unix)]
 mod frontend_start;
 #[cfg(unix)]
 mod frontend_support;
