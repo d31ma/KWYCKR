@@ -935,7 +935,7 @@ describe('documentation structure', () => {
       if (!existsSync(source)) continue
       rustFiles.push(...(await listFiles(source)).filter((file) => file.name.endsWith('.rs')))
     }
-    for (const crate of ['dyckr', 'dyckr-source', 'dyckr-serve']) {
+    for (const crate of ['yckr-core', 'yckr-source', 'yckr-serve']) {
       const source = PinnedCrates.source(crate)
       rustFiles.push(...(await listFiles(source)).filter((file) => file.name.endsWith('.rs')))
     }

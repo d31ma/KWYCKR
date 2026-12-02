@@ -41,29 +41,29 @@ class SecretController {
 `,
   }
 
-  static #dyckrSource = null
+  static #yckrSource = null
 
   static source(relative) {
     return readFileSync(path.join(this.repository, 'crates/kwyckr/src', relative), 'utf8')
   }
 
-  static dyckrSource() {
-    if (this.#dyckrSource) return this.#dyckrSource
-    this.#dyckrSource = this.dyckrSourceFolder()
-    return this.#dyckrSource
+  static yckrSource() {
+    if (this.#yckrSource) return this.#yckrSource
+    this.#yckrSource = this.yckrSourceFolder()
+    return this.#yckrSource
   }
 
-  static dyckrSourceFolder() {
+  static yckrSourceFolder() {
     const result = spawnSync('cargo', ['metadata', '--format-version', '1', '--locked', '--offline'], { cwd: this.repository, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
-    if (result.status !== 0) throw new Error(`cargo metadata --locked --offline failed, so the dyckr-source package cannot be found: ${result.stderr || result.error?.message}`)
-    const found = JSON.parse(result.stdout).packages.find((one) => one.name === 'dyckr-source')
-    if (!found) throw new Error('cargo metadata lists no dyckr-source package')
+    if (result.status !== 0) throw new Error(`cargo metadata --locked --offline failed, so the yckr-source package cannot be found: ${result.stderr || result.error?.message}`)
+    const found = JSON.parse(result.stdout).packages.find((one) => one.name === 'yckr-source')
+    if (!found) throw new Error('cargo metadata lists no yckr-source package')
     return path.dirname(found.manifest_path)
   }
 
   static behaviorSource(relative) {
-    const file = path.join(this.dyckrSource(), 'src', relative)
-    if (!existsSync(file)) throw new Error(`dyckr-source has no ${relative}: ${file} is missing`)
+    const file = path.join(this.yckrSource(), 'src', relative)
+    if (!existsSync(file)) throw new Error(`yckr-source has no ${relative}: ${file} is missing`)
     return readFileSync(file, 'utf8')
   }
 

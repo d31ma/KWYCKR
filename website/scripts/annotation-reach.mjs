@@ -34,7 +34,7 @@ export class AnnotationReach {
 
   /** @returns {AnnotationReach} */
   static load() {
-    const source = PinnedCrates.source('dyckr')
+    const source = PinnedCrates.source('yckr-core')
     const realms = readFileSync(join(source, AnnotationReach.realmFile), 'utf8')
     return AnnotationReach.parse(`${realms}\n${readFileSync(join(source, AnnotationReach.ruleFile), 'utf8')}`)
   }
