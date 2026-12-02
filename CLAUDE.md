@@ -102,7 +102,7 @@ instructions and the task's data, sync, and active-work constraints.
 
 yckr starts `kwyckr serve` (also `dev`), `kwyckr preview`, `kwyckr start` and
 `kyckr serve` with `--control stdio`. The link code is in
-`crates/dyckr-cli/src/control/`; the protocol is DYCKR's
+`crates/dyckr-cli/src/control/`; the protocol is YCKR's
 `api/launcher-protocol/v1` at the pinned revision.
 
 - Under a link, standard output is the link: launcher protocol lines only,
@@ -117,6 +117,9 @@ yckr starts `kwyckr serve` (also `dev`), `kwyckr preview`, `kwyckr start` and
   exact.
 - Standard input ending without `shutdown` means the launcher is gone: the
   product exits with code 3 (`StopReason::INPUT_ENDED_EXIT`).
+- Children started through `yckr-core` (the `dyckr` dependency name here),
+  such as build tools and the runtime probes, get an empty standard input,
+  so they never read the launcher's lines.
 
 ## Build and Canonical Gate
 

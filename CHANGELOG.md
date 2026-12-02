@@ -752,18 +752,26 @@ machine contracts have their own, independent major versions.
     so no product is left behind. A `shutdown` keeps its own grace and exit
     code 0, also when standard input closes right after it; the product still
     sends its `stopping` event.
-- **DYCKR is pinned at `2dc122c`** (was `3889b22`). It brings the pipe link's
-  `--control stdio` value and these `dyckr-serve` changes:
-  - Behavior change: `--key-file` now works on Windows. A key file is
-    accepted when only its owner, SYSTEM, Administrators or OWNER RIGHTS may
-    use it; otherwise it is refused with a message that names the other
-    accounts and the `icacls` fix, and never shows the secret. Before, every
-    key file was refused on Windows.
-  - The folder above `yckr` in the rendezvous path must already exist; it is
-    never created: `$HOME/Library/Caches` on macOS, `$XDG_RUNTIME_DIR` or
-    `$HOME/.cache` on Linux, `%LOCALAPPDATA%` on Windows. Without it,
-    `kyckr serve` stops with `TY1302` ("The rendezvous folder cannot be
-    used").
+- **YCKR (formerly DYCKR) is pinned at `cd57e516`** (was DYCKR `3889b22`). It
+  brings the pipe link's `--control stdio` value and these changes:
+  - Children that `yckr-core` starts, such as build tools and the runtime
+    probes, get an empty standard input, so under a link they never read the
+    launcher's lines.
+  - The shared crates have YCKR names: `yckr-core`, `yckr-serve`,
+    `yckr-source`, `yckr-contracts`, `yckr-diagnostics` and
+    `yckr-duplication`. KWYCKR keeps its dependency names (`dyckr`,
+    `dyckr-serve`, ...) as Cargo aliases, so no Rust paths change.
+  - `yckr-serve` changes:
+    - Behavior change: `--key-file` now works on Windows. A key file is
+      accepted when only its owner, SYSTEM, Administrators or OWNER RIGHTS may
+      use it; otherwise it is refused with a message that names the other
+      accounts and the `icacls` fix, and never shows the secret. Before, every
+      key file was refused on Windows.
+    - The folder above `yckr` in the rendezvous path must already exist; it is
+      never created: `$HOME/Library/Caches` on macOS, `$XDG_RUNTIME_DIR` or
+      `$HOME/.cache` on Linux, `%LOCALAPPDATA%` on Windows. Without it,
+      `kyckr serve` stops with `TY1302` ("The rendezvous folder cannot be
+      used").
 - Rust API: `kwyckr::DevServerOptions` gains `progress_output`, the writer for
   the hot rebuild lines (standard output by default), and no longer
   implements `PartialEq` and `Eq`, because a function-pointer field cannot be

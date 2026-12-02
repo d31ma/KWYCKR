@@ -183,7 +183,7 @@ required native application gates cover them instead. The CLI, the other
 platform code, the compiler, the server and the fuzz-only interface stay in
 the measurement. ADR 0012 explains why this honest whole-workspace baseline
 replaced the earlier 90% measurement, which was per phase and did not depend
-on the target. DYCKR's `tachyon-contracts` tests check every canonical schema
+on the target. YCKR's `yckr-contracts` tests check every canonical schema
 against its meta-schema. They also check that each schema accepts its
 positive fixture and rejects its negative fixture.
 
