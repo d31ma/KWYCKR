@@ -59,7 +59,8 @@ pub enum KyckrCommand {
         key_file: Option<PathBuf>,
         #[arg(
             help = "Link to the launcher over standard input and standard output; the only value is stdio",
-            long
+            long,
+            value_name = "LINK"
         )]
         control: Option<ControlTransport>,
     },
