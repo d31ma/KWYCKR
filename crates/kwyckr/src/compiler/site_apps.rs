@@ -122,8 +122,9 @@ impl SiteApps {
     }
 
     fn app_root(shell_root: &Path, folder: &str) -> Result<PathBuf, Failure> {
-        let root = crate::native::SiblingFolder::resolve(shell_root, "tac.apps", folder)
-            .map_err(|message| Self::failure(&message))?;
+        let root =
+            yckr_source::sibling_folder::SiblingFolder::resolve(shell_root, "tac.apps", folder)
+                .map_err(|message| Self::failure(&message))?;
         Self::outside_shell(shell_root, folder, root)
     }
 

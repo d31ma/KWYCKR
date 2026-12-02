@@ -1,4 +1,6 @@
-use crate::native::{BrowserApiGrants, PageMetadata, SiteSettings, YonMember};
+use yckr_core::browser_api_grants::BrowserApiGrants;
+use yckr_core::native_site::{PageMetadata, SiteSettings};
+use yckr_core::yon_member::YonMember;
 
 pub(crate) struct PageHead;
 

@@ -916,7 +916,7 @@ impl<'a> SiteBuild<'a> {
     fn add_web_manifest_file(&mut self) -> Result<(), Failure> {
         let manifest_source = self
             .snapshot_root
-            .join(crate::native::WebAppManifest::SOURCE_PATH);
+            .join(yckr_core::native_config::WebAppManifest::SOURCE_PATH);
         if !manifest_source.is_file() {
             return Ok(());
         }
@@ -925,13 +925,13 @@ impl<'a> SiteBuild<'a> {
                 1201,
                 format!(
                     "Cannot read {}: {error}",
-                    crate::native::WebAppManifest::SOURCE_PATH
+                    yckr_core::native_config::WebAppManifest::SOURCE_PATH
                 ),
                 Some(String::from("Keep the manifest a readable regular file.")),
                 None,
             ))
         })?;
-        self.add_file(crate::native::WebAppManifest::OUTPUT_NAME, bytes);
+        self.add_file(yckr_core::native_config::WebAppManifest::OUTPUT_NAME, bytes);
         Ok(())
     }
 

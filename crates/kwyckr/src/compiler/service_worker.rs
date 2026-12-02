@@ -19,7 +19,7 @@ impl ServiceWorker {
     const PYTHON_RUNTIME: &'static str = ".tachyon/services/python/";
 
     pub(super) fn cache_rules_literal(
-        cache_rules: &[crate::native::CacheRule],
+        cache_rules: &[yckr_core::native_site::CacheRule],
     ) -> Result<String, Failure> {
         serde_json::to_string(cache_rules).map_err(|error| {
             Failure::one(diagnostic(

@@ -34,7 +34,7 @@ impl BuildStage {
     }
 
     pub(super) fn config_digest(project_root: &Path) -> Result<Option<String>, Failure> {
-        let manifest = project_root.join(crate::native::WebAppManifest::SOURCE_PATH);
+        let manifest = project_root.join(yckr_core::native_config::WebAppManifest::SOURCE_PATH);
         let exists = Self::output_io(manifest.try_exists(), &manifest)?;
         exists.then(|| Self::manifest_digest(&manifest)).transpose()
     }
