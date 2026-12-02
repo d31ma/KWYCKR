@@ -20,10 +20,10 @@ use dyckr_source::project;
 use dyckr_source::route_types;
 use dyckr_source::yon;
 use dyckr_source::yon_cpp;
+use kyckr_storage as storage;
 mod check_rejection;
 mod handler;
 mod server;
-mod storage;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
 mod yon_doctor;

@@ -103,7 +103,7 @@ mod tests {
     use dyckr::failure::diagnostic;
 
     fn log(settings: &Value) -> StoreCallLog {
-        StoreCallLog::from_configuration(&json!({ "datasource": settings }))
+        StoreCallLog::from_test_configuration(&json!({ "datasource": settings }))
             .unwrap_or_else(|error| panic!("{error}"))
     }
 

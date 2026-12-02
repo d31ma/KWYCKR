@@ -6,7 +6,7 @@ use serde_json::Value;
 use super::failure;
 use crate::Failure;
 
-pub(crate) struct StoreCallLog {
+pub struct StoreCallLog {
     slow_after: Duration,
     every_call: bool,
     datasource: &'static str,
@@ -28,6 +28,11 @@ impl StoreCallLog {
     const NO_DATASOURCE: &'static str = "none";
     const REDIS: &'static str = "redis";
 
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn from_test_configuration(yon: &Value) -> Result<Self, Failure> {
+        Self::from_configuration(yon)
+    }
+
     pub(crate) fn from_configuration(yon: &Value) -> Result<Self, Failure> {
         let settings = yon.get("datasource").unwrap_or(&Value::Null);
         Ok(Self {
@@ -46,15 +51,18 @@ impl StoreCallLog {
         datasource
     }
 
-    pub(crate) fn is_slow(&self, took: Duration) -> bool {
+    #[must_use]
+    pub fn is_slow(&self, took: Duration) -> bool {
         took >= self.slow_after
     }
 
-    pub(crate) fn logs_every_call(&self) -> bool {
+    #[must_use]
+    pub fn logs_every_call(&self) -> bool {
         self.every_call
     }
 
-    pub(crate) fn datasource_of(&self, command: &Value) -> &'static str {
+    #[must_use]
+    pub fn datasource_of(&self, command: &Value) -> &'static str {
         let redis = command["operation"] == Self::REDIS;
         [self.datasource, Self::REDIS][usize::from(redis)]
     }

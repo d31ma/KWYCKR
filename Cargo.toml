@@ -9,6 +9,7 @@ members = [
   "crates/tachyon-compression",
   "crates/kwyckr",
   "crates/kyckr",
+  "crates/kyckr-storage",
   "crates/tachyon-core",
   "tools/cohesion-scan",
 ]
@@ -30,6 +31,7 @@ kwyckr = { path = "crates/kwyckr", version = "=0.0.0-phase4" }
 kwyckr-cli = { path = "crates/kwyckr-cli", version = "=0.0.0-phase4" }
 kyckr = { path = "crates/kyckr", version = "=0.0.0-phase4" }
 kyckr-cli = { path = "crates/kyckr-cli", version = "=0.0.0-phase4" }
+kyckr-storage = { path = "crates/kyckr-storage", version = "=0.0.0-phase4" }
 cap-std = "4.0.2"
 notify = "8.2.0"
 serde = { version = "1.0.229", features = ["derive"] }

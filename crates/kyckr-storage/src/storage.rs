@@ -22,7 +22,7 @@ use serde_json::Value;
 use tokio::sync::Semaphore;
 
 use crate::Failure;
-pub(crate) use busy_clock::BusyClock;
+pub use busy_clock::BusyClock;
 use drivers::SqlStore;
 use dyckr::failure::diagnostic;
 use fylo::FyloStore;
@@ -31,13 +31,13 @@ pub use fylo::StorageProgram;
 use redis_store::RedisStore;
 use startup_activity::StartupActivity;
 use startup_allowance::StartupAllowance;
-pub(crate) use store_call::StoreCall;
-pub(crate) use store_call_log::StoreCallLog;
-pub(crate) use store_operation::StoreOperation;
+pub use store_call::StoreCall;
+pub use store_call_log::StoreCallLog;
+pub use store_operation::StoreOperation;
 #[cfg(not(feature = "storage-redis"))]
 use unbuilt_redis_store::UnbuiltRedisStore as RedisStore;
 
-pub(crate) struct ManagedStorage {
+pub struct ManagedStorage {
     sql: Option<SqlStore>,
     fylo: Option<FyloStore>,
     redis: Option<RedisStore>,
@@ -80,7 +80,7 @@ impl ManagedStorage {
         "id",
     ];
 
-    pub(crate) async fn connect(configuration: &Value) -> Result<Self, Failure> {
+    pub async fn connect(configuration: &Value) -> Result<Self, Failure> {
         Self::connect_with_deadline_factor(configuration, 1).await
     }
 
@@ -121,12 +121,12 @@ impl ManagedStorage {
         .map_err(|_| failure("Managed storage startup deadline exceeded."))?
     }
 
-    #[cfg(test)]
-    pub(crate) async fn execute(&self, command: &Value) -> Result<Value, Failure> {
+    #[cfg(any(test, feature = "test-support"))]
+    pub async fn execute(&self, command: &Value) -> Result<Value, Failure> {
         self.execute_within(command, None).await
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) async fn execute_within(
         &self,
         command: &Value,
@@ -139,7 +139,7 @@ impl ManagedStorage {
         result
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) async fn execute_measured(
         &self,
         command: &Value,
@@ -151,7 +151,7 @@ impl ManagedStorage {
         (result, call)
     }
 
-    pub(crate) fn prepare_call(
+    pub fn prepare_call(
         &self,
         command: &Value,
         shared_deadline: Option<Instant>,
@@ -162,15 +162,15 @@ impl ManagedStorage {
         (StoreCall::new(deadline, startup_left, activity), deadline)
     }
 
-    pub(crate) fn startup_allowance(&self) -> Duration {
+    pub fn startup_allowance(&self) -> Duration {
         self.startup_allowance
     }
 
-    pub(crate) fn call_log(&self) -> &StoreCallLog {
+    pub fn call_log(&self) -> &StoreCallLog {
         &self.call_log
     }
 
-    pub(crate) async fn execute_prepared(
+    pub async fn execute_prepared(
         &self,
         command: &Value,
         deadline: Instant,
@@ -187,7 +187,7 @@ impl ManagedStorage {
             .unwrap_or_else(|| Err(self.deadline_failure()))
     }
 
-    pub(crate) fn operation_timeout(&self) -> Duration {
+    pub fn operation_timeout(&self) -> Duration {
         let base = self
             .fylo
             .as_ref()
@@ -325,7 +325,7 @@ impl ManagedStorage {
         sql.settle(id, action, deadline).await
     }
 
-    pub(crate) async fn close(&self) {
+    pub async fn close(&self) {
         self.admission.close();
         if let Some(sql) = &self.sql {
             sql.close().await;

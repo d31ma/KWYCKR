@@ -15,6 +15,7 @@ impl SplitRules {
     const KYCKR: &'static str = "kyckr";
     const KWYCKR_CLI: &'static str = "kwyckr-cli";
     const KYCKR_CLI: &'static str = "kyckr-cli";
+    const KYCKR_STORAGE: &'static str = "kyckr-storage";
     const DYCKR_CLI: &'static str = "dyckr-cli";
     const TACHYON_CORE: &'static str = "tachyon-core";
     const TACHYON_CLI: &'static str = "tachyon-cli";
@@ -320,6 +321,24 @@ fn kyckr_cli_reaches_neither_kwyckr_nor_kwyckr_cli() -> TestResult {
         &[SplitRules::KWYCKR, SplitRules::KWYCKR_CLI],
     );
     assert!(found.is_empty(), "kyckr-cli reaches {found:?}");
+    Ok(())
+}
+
+#[test]
+fn kyckr_storage_reaches_no_frontend_or_backend_crate_above_it() -> TestResult {
+    let rules = SplitRules::load()?;
+    let found = rules.reaches_any(
+        SplitRules::KYCKR_STORAGE,
+        &[
+            SplitRules::KWYCKR,
+            SplitRules::KWYCKR_CLI,
+            SplitRules::KYCKR,
+            SplitRules::KYCKR_CLI,
+            SplitRules::TACHYON_CORE,
+            SplitRules::TACHYON_CLI,
+        ],
+    );
+    assert!(found.is_empty(), "kyckr-storage reaches {found:?}");
     Ok(())
 }
 

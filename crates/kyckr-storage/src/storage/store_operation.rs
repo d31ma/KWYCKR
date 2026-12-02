@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 
-pub(crate) struct StoreOperation;
+pub struct StoreOperation;
 
 impl StoreOperation {
     const UNKNOWN: &'static str = "unknown";
@@ -47,7 +47,8 @@ impl StoreOperation {
     const REPOSITORY_OPERATIONS: [&'static str; 4] = ["save", "delete", "find", "query"];
     const MAX_NAME_LENGTH: usize = 64;
 
-    pub(crate) fn summary(command: &Value) -> Value {
+    #[must_use]
+    pub fn summary(command: &Value) -> Value {
         json!({
             "operation": command["operation"],
             "command": command["command"],
@@ -58,7 +59,8 @@ impl StoreOperation {
         })
     }
 
-    pub(crate) fn kind(command: &Value) -> &'static str {
+    #[must_use]
+    pub fn kind(command: &Value) -> &'static str {
         let named = Self::full_name(command);
         Self::KNOWN
             .into_iter()
@@ -66,7 +68,8 @@ impl StoreOperation {
             .unwrap_or(Self::UNKNOWN)
     }
 
-    pub(crate) fn collection(command: &Value) -> Option<&str> {
+    #[must_use]
+    pub fn collection(command: &Value) -> Option<&str> {
         let repository = command["operation"]
             .as_str()
             .is_some_and(|operation| Self::REPOSITORY_OPERATIONS.contains(&operation));

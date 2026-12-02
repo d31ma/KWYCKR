@@ -7,7 +7,7 @@ use tokio::task::LocalKey;
 
 use super::startup_activity::StartupActivity;
 
-pub(crate) struct StoreCall {
+pub struct StoreCall {
     deadline: watch::Sender<Instant>,
     startup_left: Mutex<Duration>,
     waited: Mutex<Duration>,
@@ -48,11 +48,11 @@ impl StoreCall {
         output
     }
 
-    pub(crate) fn waited(&self) -> Duration {
+    pub fn waited(&self) -> Duration {
         *Self::locked(&self.waited) + Self::open_part(&self.waiting_since)
     }
 
-    pub(crate) fn started_up(&self) -> Duration {
+    pub fn started_up(&self) -> Duration {
         *Self::locked(&self.started_up) + Self::open_part(&self.startup_since)
     }
 
@@ -60,7 +60,7 @@ impl StoreCall {
         Self::locked(since).map_or(Duration::ZERO, |since| since.elapsed())
     }
 
-    pub(crate) fn extended(&self) -> Duration {
+    pub fn extended(&self) -> Duration {
         *Self::locked(&self.extended)
     }
 

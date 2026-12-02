@@ -1391,25 +1391,21 @@ dependencies = [
  "futures-util",
  "getrandom 0.4.3",
  "idna_adapter",
+ "kyckr-storage",
  "landlock",
  "libc",
- "rustls",
  "seccompiler",
  "serde",
  "serde_json",
  "sha2 0.11.0",
- "sqlx",
  "tachyon-contracts",
  "tachyon-diagnostics",
  "tempfile",
- "tiberius",
  "tokio",
- "tokio-rustls",
  "tokio-util",
  "tower",
  "tower-http",
  "url",
- "webpki-roots",
 ]
 
 [[package]]
@@ -1425,6 +1421,25 @@ dependencies = [
  "tachyon-contracts",
  "tempfile",
  "tokio",
+]
+
+[[package]]
+name = "kyckr-storage"
+version = "0.0.0-phase4"
+dependencies = [
+ "dyckr",
+ "futures-util",
+ "getrandom 0.4.3",
+ "rustls",
+ "serde_json",
+ "sqlx",
+ "tempfile",
+ "tiberius",
+ "tokio",
+ "tokio-rustls",
+ "tokio-util",
+ "url",
+ "webpki-roots",
 ]
 
 [[package]]

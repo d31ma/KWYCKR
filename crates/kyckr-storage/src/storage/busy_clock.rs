@@ -1,14 +1,15 @@
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-pub(crate) struct BusyClock {
+pub struct BusyClock {
     spent: Mutex<Duration>,
     running: Mutex<usize>,
     running_since: Mutex<Instant>,
 }
 
 impl BusyClock {
-    pub(crate) fn new() -> Self {
+    #[must_use]
+    pub fn new() -> Self {
         Self {
             spent: Mutex::new(Duration::ZERO),
             running: Mutex::new(0),
@@ -16,19 +17,19 @@ impl BusyClock {
         }
     }
 
-    pub(crate) fn begin(&self) {
+    pub fn begin(&self) {
         let mut running = Self::locked(&self.running);
         self.start_when_idle(*running);
         *running += 1;
     }
 
-    pub(crate) fn end(&self) {
+    pub fn end(&self) {
         let mut running = Self::locked(&self.running);
         *running = running.saturating_sub(1);
         self.stop_when_idle(*running);
     }
 
-    pub(crate) fn spent_now(&self) -> Duration {
+    pub fn spent_now(&self) -> Duration {
         let running = *Self::locked(&self.running);
         let open = [Duration::ZERO, Self::locked(&self.running_since).elapsed()];
         *Self::locked(&self.spent) + open[usize::from(running > 0)]
@@ -52,6 +53,12 @@ impl BusyClock {
 
     fn locked<Value>(value: &Mutex<Value>) -> MutexGuard<'_, Value> {
         value.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+impl Default for BusyClock {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
