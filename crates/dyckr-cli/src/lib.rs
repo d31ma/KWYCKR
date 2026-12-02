@@ -18,6 +18,7 @@ pub mod stop_event;
 pub mod test_output;
 mod test_results;
 mod toolchain_report;
+pub mod utils;
 
 pub use cache_command::CacheCommand;
 pub use cli_failure::CliFailure;

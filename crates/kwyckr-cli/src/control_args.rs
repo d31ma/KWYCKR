@@ -1,12 +1,12 @@
 use clap::Args;
-use std::net::SocketAddr;
+use dyckr_cli::control::ControlTransport;
 
 #[derive(Args, Clone, Debug)]
 pub struct ControlArgs {
     #[arg(
-        help = "Loopback address of the launcher's control socket; the token is the first line of standard input",
+        help = "Link to the launcher over standard input and standard output; the only value is stdio",
         long,
-        value_name = "ADDRESS"
+        value_name = "LINK"
     )]
-    pub control: Option<SocketAddr>,
+    pub control: Option<ControlTransport>,
 }

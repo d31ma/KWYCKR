@@ -2,8 +2,6 @@ use crate::fake_launcher::{FakeLauncher, LauncherConnection};
 use crate::frontend_support::{FrontendProject, HttpAnswer, RunningProcess, TestResult};
 use crate::process_tree::ProcessTree;
 use std::error::Error;
-use std::io::Write as _;
-use std::net::TcpListener;
 use std::process::{ChildStdin, ExitStatus, Stdio};
 use std::sync::mpsc;
 use std::time::Duration;
@@ -14,7 +12,6 @@ use tachyon_contracts::{
 
 struct ControlledFrontend {
     process: RunningProcess,
-    stdin: ChildStdin,
     connection: LauncherConnection,
 }
 
@@ -25,7 +22,7 @@ impl ControlledFrontend {
     const BROKEN_MARKUP: &'static str = "<main><h1>Broken</main>\n";
     const BROKEN_CODE: &'static str = "TY1301";
     const CONNECTION_FAILED: &'static str = "The control connection to the launcher failed";
-    const NOT_LOOPBACK: &'static str = "needs a loopback address";
+    const NOT_PIPES: &'static str = "--control takes only stdio";
     const NO_BACKEND: &'static str = "no backend";
     const NON_LOOPBACK_ADDRESS: &'static str = "192.0.2.1:9";
     const STATUS_ID: &'static str = "status-1";
@@ -46,25 +43,21 @@ impl ControlledFrontend {
         Ok(command)
     }
 
-    fn start(project: &FrontendProject, launcher: &FakeLauncher) -> Result<Self, Box<dyn Error>> {
-        let address = launcher.address()?;
-        let mut process = RunningProcess::start(Self::command(project, "serve", &address)?)?;
-        let mut stdin = process.stdin()?;
-        writeln!(stdin, "{}", FakeLauncher::TOKEN)?;
-        let connection = launcher.accept()?;
+    fn start(project: &FrontendProject) -> Result<Self, Box<dyn Error>> {
+        let command = Self::command(project, "serve", FakeLauncher::PIPES)?;
+        let (process, stdin, stdout) = RunningProcess::start_linked(command)?;
+        let connection = FakeLauncher::attach(stdin, stdout)?;
         Ok(Self {
             process,
-            stdin,
             connection,
         })
     }
 
     fn running(
         project: &FrontendProject,
-        launcher: &FakeLauncher,
         state: ProductState,
     ) -> Result<(Self, LauncherMessage, Vec<ProductEvent>), Box<dyn Error>> {
-        let mut frontend = Self::start(project, launcher)?;
+        let mut frontend = Self::start(project)?;
         let hello = frontend.connection.receive()?;
         frontend.connection.ready()?;
         let events = Self::events_until(&mut frontend.connection, state)?;
@@ -118,9 +111,10 @@ impl ControlledFrontend {
     fn refused(
         project: &FrontendProject,
         subcommand: &str,
+        control: &str,
         extra: &[&str],
     ) -> Result<(ExitStatus, Vec<String>, ChildStdin), Box<dyn Error>> {
-        let mut command = Self::command(project, subcommand, Self::NON_LOOPBACK_ADDRESS)?;
+        let mut command = Self::command(project, subcommand, control)?;
         command.args(extra);
         let mut process = RunningProcess::start(command)?;
         let stdin = process.stdin()?;
@@ -191,11 +185,9 @@ impl ControlledFrontend {
 }
 
 #[test]
-fn the_control_socket_says_hello_then_reports_ready_and_answers_status() -> TestResult {
+fn the_control_link_says_hello_then_reports_ready_and_answers_status() -> TestResult {
     let project = FrontendProject::new()?;
-    let launcher = FakeLauncher::new()?;
-    let (mut frontend, hello, events) =
-        ControlledFrontend::running(&project, &launcher, ProductState::Ready)?;
+    let (mut frontend, hello, events) = ControlledFrontend::running(&project, ProductState::Ready)?;
     let status = ControlledFrontend::status(&mut frontend.connection)?;
     let exited = frontend.process.stop()?;
     let hello = ControlledFrontend::hello(hello)?;
@@ -214,7 +206,6 @@ fn the_control_socket_says_hello_then_reports_ready_and_answers_status() -> Test
         "{status:?}"
     );
     assert!(exited.success(), "{exited}");
-    drop(frontend.stdin);
     Ok(())
 }
 
@@ -222,9 +213,8 @@ fn the_control_socket_says_hello_then_reports_ready_and_answers_status() -> Test
 fn kwyckr_status_names_the_linked_backend() -> TestResult {
     let project = FrontendProject::new()?;
     let (_backend, backend_address) = ControlledFrontend::backend(&project)?;
-    let launcher = FakeLauncher::new()?;
     let (mut frontend, _hello, _events) =
-        ControlledFrontend::running(&project, &launcher, ProductState::Serving)?;
+        ControlledFrontend::running(&project, ProductState::Serving)?;
     let status = ControlledFrontend::status(&mut frontend.connection)?;
     let exited = frontend.process.stop()?;
     assert_eq!(status.state, ProductState::Serving);
@@ -238,60 +228,48 @@ fn kwyckr_status_names_the_linked_backend() -> TestResult {
         Some(backend_address.as_str())
     );
     assert!(exited.success(), "{exited}");
-    drop(frontend.stdin);
     Ok(())
 }
 
 #[test]
 fn a_shutdown_message_stops_kwyckr_within_its_grace() -> TestResult {
     let project = FrontendProject::new()?;
-    let launcher = FakeLauncher::new()?;
     let (mut frontend, _hello, _events) =
-        ControlledFrontend::running(&project, &launcher, ProductState::Ready)?;
+        ControlledFrontend::running(&project, ProductState::Ready)?;
     frontend.connection.shutdown(ControlledFrontend::GRACE_MS)?;
     let last = frontend.connection.receive_event()?;
     let exited = ControlledFrontend::exit(&mut frontend.process)?;
     assert_eq!(last.state, ProductState::Stopping);
     assert!(exited.success(), "{exited}");
-    drop(frontend.stdin);
     Ok(())
 }
 
 #[test]
 fn the_end_of_stdin_stops_kwyckr() -> TestResult {
     let project = FrontendProject::new()?;
-    let launcher = FakeLauncher::new()?;
     let (mut frontend, _hello, _events) =
-        ControlledFrontend::running(&project, &launcher, ProductState::Ready)?;
-    drop(frontend.stdin);
+        ControlledFrontend::running(&project, ProductState::Ready)?;
+    frontend.connection.close();
     let exited = ControlledFrontend::exit(&mut frontend.process)?;
     assert!(exited.success(), "{exited}");
     Ok(())
 }
 
 #[test]
-fn a_closed_control_connection_stops_kwyckr() -> TestResult {
+fn a_launcher_that_goes_away_stops_kwyckr() -> TestResult {
     let project = FrontendProject::new()?;
-    let launcher = FakeLauncher::new()?;
-    let (frontend, _hello, _events) =
-        ControlledFrontend::running(&project, &launcher, ProductState::Ready)?;
-    let ControlledFrontend {
-        mut process,
-        stdin,
-        connection,
-    } = frontend;
-    connection.close();
-    let exited = ControlledFrontend::exit(&mut process)?;
+    let (mut frontend, _hello, _events) =
+        ControlledFrontend::running(&project, ProductState::Ready)?;
+    frontend.connection.go_away();
+    let exited = ControlledFrontend::exit(&mut frontend.process)?;
     assert!(exited.success(), "{exited}");
-    drop(stdin);
     Ok(())
 }
 
 #[test]
 fn a_launcher_that_refuses_the_token_stops_kwyckr_with_exit_one() -> TestResult {
     let project = FrontendProject::new()?;
-    let launcher = FakeLauncher::new()?;
-    let mut frontend = ControlledFrontend::start(&project, &launcher)?;
+    let mut frontend = ControlledFrontend::start(&project)?;
     let _hello = frontend.connection.receive()?;
     frontend
         .connection
@@ -308,17 +286,21 @@ fn a_launcher_that_refuses_the_token_stops_kwyckr_with_exit_one() -> TestResult 
         ControlledFrontend::holds(&lines, ControlledFrontend::CONNECTION_FAILED),
         "{lines:?}"
     );
-    drop(frontend.stdin);
     Ok(())
 }
 
 #[test]
-fn a_non_loopback_control_address_is_refused_before_stdin_is_read() -> TestResult {
+fn an_address_given_to_control_is_refused_before_stdin_is_read() -> TestResult {
     let project = FrontendProject::new()?;
-    let (exited, lines, stdin) = ControlledFrontend::refused(&project, "serve", &[])?;
+    let (exited, lines, stdin) = ControlledFrontend::refused(
+        &project,
+        "serve",
+        ControlledFrontend::NON_LOOPBACK_ADDRESS,
+        &[],
+    )?;
     assert_eq!(exited.code(), Some(1), "{lines:?}");
     assert!(
-        ControlledFrontend::holds(&lines, ControlledFrontend::NOT_LOOPBACK),
+        ControlledFrontend::holds(&lines, ControlledFrontend::NOT_PIPES),
         "{lines:?}"
     );
     drop(stdin);
@@ -328,7 +310,8 @@ fn a_non_loopback_control_address_is_refused_before_stdin_is_read() -> TestResul
 #[test]
 fn kwyckr_preview_static_with_control_is_refused_before_stdin_is_read() -> TestResult {
     let project = FrontendProject::new()?;
-    let (exited, lines, stdin) = ControlledFrontend::refused(&project, "preview", &["--static"])?;
+    let (exited, lines, stdin) =
+        ControlledFrontend::refused(&project, "preview", FakeLauncher::PIPES, &["--static"])?;
     assert_eq!(exited.code(), Some(2), "{lines:?}");
     assert!(ControlledFrontend::holds(&lines, "--static"), "{lines:?}");
     drop(stdin);
@@ -336,16 +319,14 @@ fn kwyckr_preview_static_with_control_is_refused_before_stdin_is_read() -> TestR
 }
 
 #[test]
-fn a_control_connection_that_cannot_be_made_exits_one_before_the_frontend_binds() -> TestResult {
+fn a_launcher_that_closes_stdin_before_ready_ends_kwyckr_with_exit_one_before_it_binds()
+-> TestResult {
     let project = FrontendProject::new()?;
-    let port = TcpListener::bind("127.0.0.1:0")?.local_addr()?.port();
-    let address = format!("127.0.0.1:{port}");
-    let mut process =
-        RunningProcess::start(ControlledFrontend::command(&project, "serve", &address)?)?;
-    let mut stdin = process.stdin()?;
-    writeln!(stdin, "{}", FakeLauncher::TOKEN)?;
-    let exited = ControlledFrontend::exit(&mut process)?;
-    let lines = process.collect_for(Duration::from_millis(200));
+    let mut frontend = ControlledFrontend::start(&project)?;
+    let _hello = frontend.connection.receive()?;
+    frontend.connection.close();
+    let exited = ControlledFrontend::exit(&mut frontend.process)?;
+    let lines = frontend.process.collect_for(Duration::from_millis(200));
     assert_eq!(exited.code(), Some(1), "{lines:?}");
     assert!(
         ControlledFrontend::holds(&lines, ControlledFrontend::CONNECTION_FAILED),
@@ -355,7 +336,6 @@ fn a_control_connection_that_cannot_be_made_exits_one_before_the_frontend_binds(
         !ControlledFrontend::holds(&lines, ControlledFrontend::READY_AT),
         "{lines:?}"
     );
-    drop(stdin);
     Ok(())
 }
 
@@ -368,9 +348,8 @@ fn under_control_a_failed_start_exits_and_is_not_restarted() -> TestResult {
     )?;
     let (_backend, _backend_address) = ControlledFrontend::backend(&project)?;
     let secret = project.record_secret()?;
-    let launcher = FakeLauncher::new()?;
     let (mut frontend, _hello, events) =
-        ControlledFrontend::running(&project, &launcher, ProductState::Failed)?;
+        ControlledFrontend::running(&project, ProductState::Failed)?;
     let exited = ControlledFrontend::exit(&mut frontend.process)?;
     let after = frontend.connection.receive();
     let failed = events.last().ok_or("no failed event")?;
@@ -380,19 +359,15 @@ fn under_control_a_failed_start_exits_and_is_not_restarted() -> TestResult {
     assert!(!detail.is_empty(), "{failed:?}");
     assert!(!detail.contains(FakeLauncher::TOKEN), "{detail}");
     assert!(!detail.contains(&secret), "{detail}");
-    drop(frontend.stdin);
     Ok(())
 }
 
 #[test]
 fn under_control_a_failed_hot_update_keeps_kwyckr_running() -> TestResult {
     let project = FrontendProject::new()?;
-    let launcher = FakeLauncher::new()?;
-    let (frontend, _hello, _events) =
-        ControlledFrontend::running(&project, &launcher, ProductState::Ready)?;
+    let (frontend, _hello, _events) = ControlledFrontend::running(&project, ProductState::Ready)?;
     let ControlledFrontend {
         mut process,
-        stdin,
         connection,
     } = frontend;
     let messages = ControlledFrontend::forward(connection);
@@ -410,19 +385,19 @@ fn under_control_a_failed_hot_update_keeps_kwyckr_running() -> TestResult {
     assert!(still_running, "kwyckr exited after a failed hot update");
     assert_eq!(ControlledFrontend::failed(&later), 0, "{later:?}");
     assert!(exited.success(), "{exited}");
-    drop(stdin);
     Ok(())
 }
 
 #[test]
 fn the_control_token_is_in_no_argument_environment_or_output_line() -> TestResult {
     let project = FrontendProject::new()?;
-    let launcher = FakeLauncher::new()?;
     let (mut frontend, _hello, _events) =
-        ControlledFrontend::running(&project, &launcher, ProductState::Ready)?;
+        ControlledFrontend::running(&project, ProductState::Ready)?;
     let dumps = ControlledFrontend::dumps(frontend.process.pid())?;
     let exited = frontend.process.stop()?;
     let lines = frontend.process.all_lines();
+    let printed = frontend.connection.all_lines();
+    let after_hello = printed.get(1..).unwrap_or_default();
     assert!(
         ControlledFrontend::holds_none(&dumps, FakeLauncher::TOKEN),
         "{dumps:?}"
@@ -431,8 +406,15 @@ fn the_control_token_is_in_no_argument_environment_or_output_line() -> TestResul
         ControlledFrontend::holds_none(&lines, FakeLauncher::TOKEN),
         "{lines:?}"
     );
+    assert!(
+        ControlledFrontend::holds_none(after_hello, FakeLauncher::TOKEN),
+        "{printed:?}"
+    );
+    assert!(
+        ControlledFrontend::holds_none(&frontend.connection.stray_lines(), FakeLauncher::TOKEN),
+        "{printed:?}"
+    );
     assert!(exited.success(), "{exited}");
-    drop(frontend.stdin);
     Ok(())
 }
 
@@ -441,9 +423,8 @@ fn the_status_answer_and_events_hold_no_secret_or_token() -> TestResult {
     let project = FrontendProject::new()?;
     let (_backend, _backend_address) = ControlledFrontend::backend(&project)?;
     let secret = project.record_secret()?;
-    let launcher = FakeLauncher::new()?;
     let (mut frontend, _hello, events) =
-        ControlledFrontend::running(&project, &launcher, ProductState::Serving)?;
+        ControlledFrontend::running(&project, ProductState::Serving)?;
     frontend
         .connection
         .request(ControlledFrontend::STATUS_ID, ControlledFrontend::STATUS)?;
@@ -461,6 +442,5 @@ fn the_status_answer_and_events_hold_no_secret_or_token() -> TestResult {
     );
     assert!(ControlledFrontend::holds_none(&texts, &secret), "{texts:?}");
     assert!(exited.success(), "{exited}");
-    drop(frontend.stdin);
     Ok(())
 }

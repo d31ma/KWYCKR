@@ -1,9 +1,8 @@
 use crate::frontend_control::FrontendControl;
 use crate::frontend_life::FrontendLife;
 use crate::launcher_link::LauncherLink;
-use dyckr_cli::control::{ControlLink, StopRequest};
+use dyckr_cli::control::{ControlLink, ControlTransport, StopRequest};
 use kwyckr::Failure;
-use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::watch;
@@ -15,7 +14,7 @@ pub struct LauncherSession {
 }
 
 impl LauncherSession {
-    pub async fn start(command: &str, control: Option<SocketAddr>) -> Result<Self, Failure> {
+    pub async fn start(command: &str, control: Option<ControlTransport>) -> Result<Self, Failure> {
         let life = Arc::new(FrontendLife::new(control.is_some()));
         let request = StopRequest::new();
         let source = Arc::new(FrontendControl::new(Arc::clone(&life)));

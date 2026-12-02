@@ -1,4 +1,5 @@
 use crate::bind_outcome::BindOutcome;
+use dyckr_cli::utils::StandardOutput;
 use std::fs::File;
 use std::io::{self, Write};
 use std::time::Duration;
@@ -36,7 +37,7 @@ impl StopWatchdog {
     }
 
     pub(crate) fn stdout_copy() -> io::Result<File> {
-        Self::copied_stdout()
+        StandardOutput::copy()
     }
 
     fn fire(outcome: &BindOutcome, output: &mut dyn Write, terminate: Box<dyn FnOnce(i32) + Send>) {
@@ -51,18 +52,6 @@ impl StopWatchdog {
         let _written = output
             .write_all(line.as_bytes())
             .and_then(|()| output.flush());
-    }
-
-    #[cfg(unix)]
-    fn copied_stdout() -> io::Result<File> {
-        use std::os::fd::AsFd as _;
-        Ok(File::from(io::stdout().as_fd().try_clone_to_owned()?))
-    }
-
-    #[cfg(windows)]
-    fn copied_stdout() -> io::Result<File> {
-        use std::os::windows::io::AsHandle as _;
-        Ok(File::from(io::stdout().as_handle().try_clone_to_owned()?))
     }
 }
 

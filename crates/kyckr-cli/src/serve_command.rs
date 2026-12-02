@@ -28,7 +28,7 @@ impl ServeCommand {
         let source = Arc::new(BackendControl::new(Arc::clone(&life)));
         let control = ControlLink::start(
             BackendControl::COMMAND,
-            options.control,
+            options.control.clone(),
             source,
             stop.sender(),
         )

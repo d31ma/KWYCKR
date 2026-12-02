@@ -1,5 +1,8 @@
 use super::control_source::ControlSource;
-use super::stdin_watch::StdinWatch;
+use super::input_line::InputLine;
+use super::link_step::LinkStep;
+use super::link_writer::LinkWriter;
+use super::stdin_lines::StdinLines;
 use std::io;
 use std::sync::Arc;
 use std::time::Duration;
@@ -7,32 +10,35 @@ use tachyon_contracts::{
     LauncherError, LauncherErrorCode, LauncherLine, LauncherLineFailure, LauncherMessage,
     LauncherRequest, LauncherResponse, ProductHello, ProductState,
 };
-use tokio::io::{AsyncBufReadExt as _, AsyncWriteExt as _, BufReader, Lines};
-use tokio::net::TcpStream;
-use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
-use tokio::sync::mpsc::UnboundedSender;
+use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
 use tokio::sync::watch::Receiver;
 
-pub struct ControlChannel {
-    lines: Lines<BufReader<OwnedReadHalf>>,
-    writer: OwnedWriteHalf,
+pub(crate) struct ControlChannel {
+    input: UnboundedReceiver<InputLine>,
+    output: LinkWriter,
 }
 
 impl ControlChannel {
+    pub(crate) const CLOSED_GRACE: Duration = Duration::from_secs(1);
     const VERSION: u16 = LauncherLine::PROTOCOL_VERSION;
     const UNEXPECTED: &'static str = "a product expects only request and shutdown after ready";
     const UNKNOWN_OPERATION: &'static str = "status is the only operation in v1";
+    const TOO_LONG: &'static str = "a line is at most 65536 bytes";
+    const INPUT_ENDED: &'static str = "the launcher closed standard input before ready";
+    const INPUT_TOO_LONG: &'static str = "the launcher's first line is longer than 65536 bytes";
 
-    #[must_use]
-    pub fn new(stream: TcpStream) -> Self {
-        let (reader, writer) = stream.into_split();
-        Self {
-            lines: BufReader::new(reader).lines(),
-            writer,
-        }
+    pub(crate) fn standard() -> io::Result<Self> {
+        Ok(Self::new(
+            StdinLines::spawn(),
+            LinkWriter::standard_output()?,
+        ))
     }
 
-    pub async fn hello<S: ControlSource>(&mut self, source: &S, token: String) -> io::Result<()> {
+    pub(crate) fn new(input: UnboundedReceiver<InputLine>, output: LinkWriter) -> Self {
+        Self { input, output }
+    }
+
+    pub(crate) fn hello<S: ControlSource>(&mut self, source: &S, token: String) -> io::Result<()> {
         let hello = ProductHello {
             protocol_version: Self::VERSION,
             supported_versions: LauncherLine::SUPPORTED_VERSIONS.to_vec(),
@@ -40,20 +46,30 @@ impl ControlChannel {
             pid: std::process::id(),
             token,
         };
-        self.send(&LauncherMessage::Hello(hello)).await
+        self.send(&LauncherMessage::Hello(hello))
     }
 
-    pub async fn first_message(&mut self) -> io::Result<LauncherMessage> {
-        let line = self
-            .lines
-            .next_line()
-            .await?
-            .ok_or_else(|| io::Error::other("the launcher closed the control connection"))?;
-        LauncherLine::decode(&line).map_err(|failure| io::Error::other(failure.message))
+    pub(crate) async fn first_message(&mut self) -> io::Result<LauncherMessage> {
+        let received = self.input.recv().await;
+        Self::first(received.unwrap_or(InputLine::Ended))
     }
 
-    pub async fn serve<S: ControlSource>(self, source: Arc<S>, stop: UnboundedSender<Duration>) {
+    pub(crate) async fn serve<S: ControlSource>(
+        self,
+        source: Arc<S>,
+        stop: UnboundedSender<Duration>,
+    ) {
         self.serve_until_closed(source.as_ref(), &stop).await;
+    }
+
+    fn first(line: InputLine) -> io::Result<LauncherMessage> {
+        match line {
+            InputLine::Text(text) => {
+                LauncherLine::decode(&text).map_err(|failure| io::Error::other(failure.message))
+            }
+            InputLine::TooLong => Err(io::Error::other(Self::INPUT_TOO_LONG)),
+            InputLine::Ended => Err(io::Error::other(Self::INPUT_ENDED)),
+        }
     }
 
     async fn serve_until_closed<S: ControlSource>(
@@ -63,7 +79,7 @@ impl ControlChannel {
     ) {
         let mut changes = source.changes();
         let current = changes.borrow_and_update().clone();
-        let mut open = self.report(&current, source).await;
+        let mut open = self.report(&current, source);
         while open {
             open = self.next_step(&mut changes, source, stop).await;
         }
@@ -76,12 +92,12 @@ impl ControlChannel {
         stop: &UnboundedSender<Duration>,
     ) -> bool {
         tokio::select! {
-            received = self.lines.next_line() => self.answer(received.ok().flatten(), source, stop).await,
-            update = changes.changed() => self.changed(update.is_ok(), changes, source).await,
+            received = self.input.recv() => self.answer(received.unwrap_or(InputLine::Ended), source, stop),
+            update = changes.changed() => self.changed(update.is_ok(), changes, source),
         }
     }
 
-    async fn changed<S: ControlSource>(
+    fn changed<S: ControlSource>(
         &mut self,
         alive: bool,
         changes: &mut Receiver<S::View>,
@@ -91,35 +107,61 @@ impl ControlChannel {
             return false;
         }
         let view = changes.borrow_and_update().clone();
-        self.report(&view, source).await
+        self.report(&view, source)
     }
 
-    async fn report<S: ControlSource>(&mut self, view: &S::View, source: &S) -> bool {
+    fn report<S: ControlSource>(&mut self, view: &S::View, source: &S) -> bool {
         let event = source.event(view);
         let open = !matches!(event.state, ProductState::Stopping | ProductState::Failed);
-        let sent = self.send(&LauncherMessage::Event(event)).await;
+        let sent = self.send(&LauncherMessage::Event(event));
         [sent.is_ok(), open] == [true, true]
     }
 
-    async fn answer<S: ControlSource>(
+    fn answer<S: ControlSource>(
         &mut self,
-        received: Option<String>,
+        received: InputLine,
         source: &S,
         stop: &UnboundedSender<Duration>,
     ) -> bool {
-        let Some(text) = received else {
-            let _sent = stop.send(StdinWatch::CLOSED_GRACE);
-            return false;
-        };
-        let reply = Self::reply(LauncherLine::decode(&text), source, stop);
-        self.send_reply(reply).await
+        let next = Self::reply_to(received, source, stop);
+        self.take(next)
     }
 
-    async fn send_reply(&mut self, reply: Option<LauncherMessage>) -> bool {
-        let Some(message) = reply else {
-            return true;
-        };
-        self.send(&message).await.is_ok()
+    fn take(&mut self, step: LinkStep) -> bool {
+        match step {
+            LinkStep::Reply(message) => self.send(&message).is_ok(),
+            LinkStep::Quiet => true,
+            LinkStep::Close => false,
+        }
+    }
+
+    fn reply_to<S: ControlSource>(
+        received: InputLine,
+        source: &S,
+        stop: &UnboundedSender<Duration>,
+    ) -> LinkStep {
+        match received {
+            InputLine::Text(text) => Self::decoded(&text, source, stop),
+            InputLine::TooLong => LinkStep::Reply(Self::too_long()),
+            InputLine::Ended => Self::input_ended(stop),
+        }
+    }
+
+    fn decoded<S: ControlSource>(
+        text: &str,
+        source: &S,
+        stop: &UnboundedSender<Duration>,
+    ) -> LinkStep {
+        Self::step(Self::reply(LauncherLine::decode(text), source, stop))
+    }
+
+    fn step(reply: Option<LauncherMessage>) -> LinkStep {
+        reply.map_or(LinkStep::Quiet, LinkStep::Reply)
+    }
+
+    fn input_ended(stop: &UnboundedSender<Duration>) -> LinkStep {
+        let _sent = stop.send(Self::CLOSED_GRACE);
+        LinkStep::Close
     }
 
     fn reply<S: ControlSource>(
@@ -157,15 +199,154 @@ impl ControlChannel {
         })
     }
 
+    fn too_long() -> LauncherMessage {
+        Self::error(None, LauncherErrorCode::MessageTooLarge, Self::TOO_LONG)
+    }
+
     fn error(request_id: Option<String>, code: LauncherErrorCode, text: &str) -> LauncherMessage {
         LauncherMessage::Error(LauncherError::new(Self::VERSION, request_id, code, text))
     }
 
-    async fn send(&mut self, message: &LauncherMessage) -> io::Result<()> {
+    fn send(&mut self, message: &LauncherMessage) -> io::Result<()> {
         let line =
             LauncherLine::encode(message).map_err(|failure| io::Error::other(failure.message))?;
-        self.writer.write_all(line.as_bytes()).await?;
-        self.writer.write_all(b"\n").await?;
-        self.writer.flush().await
+        self.output.send(line)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ControlChannel;
+    use crate::control::input_line::InputLine;
+    use crate::control::link_step::LinkStep;
+    use crate::control::link_writer::LinkWriter;
+    use crate::control::test_source::TestSource;
+    use std::sync::mpsc::Receiver;
+    use tachyon_contracts::{
+        LauncherErrorCode, LauncherIdentity, LauncherLine, LauncherMessage, LauncherName,
+        LauncherReady, LauncherRequest, ProductName, ProductState,
+    };
+    use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
+
+    const TOKEN: &str = "fixture_token_not_a_secret_0000000000000000";
+
+    fn channel() -> (ControlChannel, UnboundedSender<InputLine>, Receiver<String>) {
+        let (input, receiver) = unbounded_channel();
+        let (output, written) = LinkWriter::capture();
+        (ControlChannel::new(receiver, output), input, written)
+    }
+
+    fn decoded(line: &str) -> LauncherMessage {
+        LauncherLine::decode(line).unwrap_or_else(|failure| panic!("{}", failure.message))
+    }
+
+    fn encoded(message: &LauncherMessage) -> String {
+        LauncherLine::encode(message).unwrap_or_else(|failure| panic!("{}", failure.message))
+    }
+
+    fn ready() -> LauncherMessage {
+        LauncherMessage::Ready(LauncherReady {
+            protocol_version: LauncherLine::PROTOCOL_VERSION,
+            launcher: LauncherIdentity {
+                name: LauncherName::Yckr,
+                version: String::from("1.0.0"),
+            },
+        })
+    }
+
+    fn request(operation: &str) -> String {
+        let mut request = LauncherRequest::status(LauncherLine::PROTOCOL_VERSION, "status_0001");
+        operation.clone_into(&mut request.operation);
+        encoded(&LauncherMessage::Request(request))
+    }
+
+    fn reply(line: InputLine) -> (LinkStep, Vec<std::time::Duration>) {
+        let (stop, mut asked) = unbounded_channel();
+        let reply = ControlChannel::reply_to(line, &TestSource::new(), &stop);
+        drop(stop);
+        let mut stops = Vec::new();
+        while let Ok(grace) = asked.try_recv() {
+            stops.push(grace);
+        }
+        (reply, stops)
+    }
+
+    #[test]
+    fn the_hello_is_the_first_line_and_carries_the_token() {
+        let (mut channel, _input, written) = channel();
+        channel
+            .hello(&TestSource::new(), String::from(TOKEN))
+            .unwrap_or_else(|error| panic!("{error}"));
+        let first = written.try_recv().unwrap_or_default();
+        let LauncherMessage::Hello(hello) = decoded(&first) else {
+            panic!("the first line is not hello: {first}");
+        };
+        assert_eq!(hello.token, TOKEN);
+        assert_eq!(hello.product.name, ProductName::Kyckr);
+        assert_eq!(hello.supported_versions, vec![1]);
+    }
+
+    #[tokio::test]
+    async fn the_first_message_is_the_launcher_s_first_line() {
+        let (mut channel, input, _written) = channel();
+        input
+            .send(InputLine::Text(encoded(&ready())))
+            .unwrap_or_else(|_| unreachable!());
+        let first = channel.first_message().await;
+        assert!(matches!(first, Ok(LauncherMessage::Ready(_))), "{first:?}");
+    }
+
+    #[tokio::test]
+    async fn the_end_of_input_before_ready_is_an_error() {
+        let (mut channel, input, _written) = channel();
+        input
+            .send(InputLine::Ended)
+            .unwrap_or_else(|_| unreachable!());
+        let first = channel.first_message().await;
+        let message = first.map(|_message| ()).map_err(|error| error.to_string());
+        assert_eq!(
+            message,
+            Err(String::from(
+                "the launcher closed standard input before ready"
+            ))
+        );
+    }
+
+    #[test]
+    fn a_status_request_gets_a_response_with_its_request_id() {
+        let (reply, stops) = reply(InputLine::Text(request(LauncherRequest::STATUS)));
+        let LinkStep::Reply(LauncherMessage::Response(response)) = reply else {
+            panic!("status got no response: {reply:?}");
+        };
+        assert_eq!(response.request_id, "status_0001");
+        assert_eq!(response.output.state, ProductState::Ready);
+        assert!(stops.is_empty());
+    }
+
+    #[test]
+    fn another_operation_gets_unknown_operation() {
+        let (reply, _stops) = reply(InputLine::Text(request("restart")));
+        let LinkStep::Reply(LauncherMessage::Error(error)) = reply else {
+            panic!("restart got no error: {reply:?}");
+        };
+        assert_eq!(error.code, LauncherErrorCode::UnknownOperation);
+        assert_eq!(error.request_id.as_deref(), Some("status_0001"));
+    }
+
+    #[test]
+    fn a_line_over_the_limit_gets_message_too_large_and_the_link_stays_open() {
+        let (reply, stops) = reply(InputLine::TooLong);
+        let LinkStep::Reply(LauncherMessage::Error(error)) = reply else {
+            panic!("a long line got no error: {reply:?}");
+        };
+        assert_eq!(error.code, LauncherErrorCode::MessageTooLarge);
+        assert!(stops.is_empty());
+    }
+
+    #[test]
+    fn the_end_of_input_closes_the_link_and_asks_for_a_stop() {
+        let (reply, stops) = reply(InputLine::Ended);
+        assert!(matches!(reply, LinkStep::Close), "{reply:?}");
+        assert_eq!(stops, vec![ControlChannel::CLOSED_GRACE]);
     }
 }

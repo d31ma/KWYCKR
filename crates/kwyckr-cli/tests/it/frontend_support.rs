@@ -177,6 +177,22 @@ impl RunningProcess {
         })
     }
 
+    pub(crate) fn start_linked(
+        mut command: Command,
+    ) -> Result<(Self, std::process::ChildStdin, std::process::ChildStdout), Box<dyn Error>> {
+        let mut child = command.spawn()?;
+        let (sender, lines) = mpsc::channel();
+        let stdin = child.stdin.take().ok_or("no stdin")?;
+        let stdout = child.stdout.take().ok_or("no stdout")?;
+        Self::forward(child.stderr.take().ok_or("no stderr")?, sender);
+        let process = Self {
+            child,
+            lines,
+            seen: Vec::new(),
+        };
+        Ok((process, stdin, stdout))
+    }
+
     fn forward(stream: impl Read + Send + 'static, sender: Sender<String>) {
         std::thread::spawn(move || {
             for line in BufReader::new(stream).lines().map_while(Result::ok) {

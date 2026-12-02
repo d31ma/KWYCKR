@@ -3,50 +3,39 @@ use crate::fake_launcher::{FakeLauncher, LauncherConnection};
 use std::error::Error;
 use std::io::{Read as _, Write as _};
 use std::net::TcpStream;
-use std::process::{ChildStdin, Stdio};
+use std::process::Stdio;
 use std::time::Duration;
 use tachyon_contracts::{LauncherErrorCode, LauncherMessage, ProductName, ProductState};
 
 pub(crate) struct ControlledBackend {
     pub(crate) backend: RunningBackend,
-    pub(crate) stdin: ChildStdin,
     pub(crate) connection: LauncherConnection,
 }
 
 impl ControlledBackend {
     pub(crate) const GONE_SECONDS: u64 = 30;
 
-    pub(crate) fn start(
-        project: &BackendProject,
-        launcher: &FakeLauncher,
-        stdout: Stdio,
-    ) -> Result<Self, Box<dyn Error>> {
-        let address = launcher.address()?;
-        let mut command = project.command(&["--control", address.as_str()]);
-        command.stdin(Stdio::piped()).stdout(stdout);
+    pub(crate) fn start(project: &BackendProject) -> Result<Self, Box<dyn Error>> {
+        let mut command = project.command(&["--control", FakeLauncher::PIPES]);
+        command.stdin(Stdio::piped()).stdout(Stdio::piped());
         let mut backend = RunningBackend::start(command)?;
-        let mut stdin = backend.stdin()?;
-        writeln!(stdin, "{}", FakeLauncher::TOKEN)?;
-        let connection = launcher.accept()?;
+        let stdin = backend.stdin()?;
+        let stdout = backend.stdout()?;
+        let connection = FakeLauncher::attach(stdin, stdout)?;
         Ok(Self {
             backend,
-            stdin,
             connection,
         })
     }
 
-    pub(crate) fn linked(
-        project: &BackendProject,
-        stdout: Stdio,
-    ) -> Result<(Self, FakeLauncher, String), Box<dyn Error>> {
-        let launcher = FakeLauncher::new()?;
-        let mut controlled = Self::start(project, &launcher, stdout)?;
+    pub(crate) fn linked(project: &BackendProject) -> Result<(Self, String), Box<dyn Error>> {
+        let mut controlled = Self::start(project)?;
         let _hello = controlled.connection.receive()?;
         controlled.connection.ready()?;
         let _starting = controlled.connection.receive_event()?;
         let ready = controlled.connection.receive_event()?;
         let address = ready.address.ok_or("the ready event has no address")?;
-        Ok((controlled, launcher, address))
+        Ok((controlled, address))
     }
 
     pub(crate) fn secret(project: &BackendProject) -> Result<String, Box<dyn Error>> {
@@ -96,10 +85,9 @@ impl ControlledBackend {
 }
 
 #[test]
-fn the_control_socket_says_hello_reports_ready_and_obeys_status_and_shutdown() -> TestResult {
+fn the_control_link_says_hello_reports_ready_and_obeys_status_and_shutdown() -> TestResult {
     let project = BackendProject::new()?;
-    let launcher = FakeLauncher::new()?;
-    let mut controlled = ControlledBackend::start(&project, &launcher, Stdio::null())?;
+    let mut controlled = ControlledBackend::start(&project)?;
     let LauncherMessage::Hello(hello) = controlled.connection.receive()? else {
         return Err("the first message is not hello".into());
     };
@@ -141,14 +129,18 @@ fn the_control_socket_says_hello_reports_ready_and_obeys_status_and_shutdown() -
         .ok_or("kyckr did not stop after shutdown")?;
     assert_eq!(exited.code(), Some(0));
     assert!(project.records()?.is_empty(), "the record was left behind");
-    drop(controlled.stdin);
+    assert!(
+        controlled.connection.stray_lines().is_empty(),
+        "{:?}",
+        controlled.connection.stray_lines()
+    );
     Ok(())
 }
 
 #[test]
 fn the_status_route_answers_401_without_the_secret_and_200_with_it() -> TestResult {
     let project = BackendProject::new()?;
-    let (mut controlled, _launcher, address) = ControlledBackend::linked(&project, Stdio::null())?;
+    let (mut controlled, address) = ControlledBackend::linked(&project)?;
     let secret = ControlledBackend::secret(&project)?;
     let (missing, _body) = ControlledBackend::get_status(&address, None)?;
     let (wrong, _body) = ControlledBackend::get_status(&address, Some(FakeLauncher::TOKEN))?;
@@ -166,7 +158,7 @@ fn the_status_route_answers_401_without_the_secret_and_200_with_it() -> TestResu
     controlled
         .backend
         .wait_for("yckr: frontend linked", Duration::from_secs(10))?;
-    drop(controlled.stdin);
+    controlled.connection.close();
     let exited = controlled
         .backend
         .exited()?
@@ -179,7 +171,7 @@ fn the_status_route_answers_401_without_the_secret_and_200_with_it() -> TestResu
 #[test]
 fn a_frontend_that_stops_polling_is_reported_gone_after_three_missed_polls() -> TestResult {
     let project = BackendProject::new()?;
-    let (mut controlled, _launcher, address) = ControlledBackend::linked(&project, Stdio::null())?;
+    let (mut controlled, address) = ControlledBackend::linked(&project)?;
     let secret = ControlledBackend::secret(&project)?;
     let (allowed, _body) = ControlledBackend::get_status(&address, Some(&secret))?;
     let linked = controlled.connection.receive_event()?;
@@ -192,7 +184,7 @@ fn a_frontend_that_stops_polling_is_reported_gone_after_three_missed_polls() -> 
         "yckr: frontend gone",
         Duration::from_secs(ControlledBackend::GONE_SECONDS),
     )?;
-    drop(controlled.stdin);
+    controlled.connection.close();
     let exited = controlled
         .backend
         .exited()?
@@ -202,25 +194,23 @@ fn a_frontend_that_stops_polling_is_reported_gone_after_three_missed_polls() -> 
 }
 
 #[test]
-fn a_closed_control_connection_stops_kyckr() -> TestResult {
+fn a_launcher_that_goes_away_stops_kyckr() -> TestResult {
     let project = BackendProject::new()?;
-    let (mut controlled, _launcher, _address) = ControlledBackend::linked(&project, Stdio::null())?;
-    controlled.connection.close();
+    let (mut controlled, _address) = ControlledBackend::linked(&project)?;
+    controlled.connection.go_away();
     let exited = controlled
         .backend
         .exited()?
-        .ok_or("kyckr did not stop when the connection closed")?;
+        .ok_or("kyckr did not stop when the launcher went away")?;
     assert_eq!(exited.code(), Some(0));
     assert!(project.records()?.is_empty(), "the record was left behind");
-    drop(controlled.stdin);
     Ok(())
 }
 
 #[test]
 fn a_launcher_that_refuses_the_token_stops_kyckr_with_exit_one() -> TestResult {
     let project = BackendProject::new()?;
-    let launcher = FakeLauncher::new()?;
-    let mut controlled = ControlledBackend::start(&project, &launcher, Stdio::null())?;
+    let mut controlled = ControlledBackend::start(&project)?;
     let _hello = controlled.connection.receive()?;
     controlled.connection.send(&LauncherMessage::Error(
         tachyon_contracts::LauncherError::new(
@@ -240,7 +230,6 @@ fn a_launcher_that_refuses_the_token_stops_kyckr_with_exit_one() -> TestResult {
         .ok_or("kyckr did not stop after bad_token")?;
     assert_eq!(exited.code(), Some(1));
     assert!(project.records()?.is_empty());
-    drop(controlled.stdin);
     Ok(())
 }
 
@@ -260,7 +249,7 @@ fn kyckr_serve_listens_on_the_port_it_is_given() -> TestResult {
 }
 
 #[test]
-fn kyckr_serve_refuses_a_non_loopback_control_address_before_stdin_is_read() -> TestResult {
+fn kyckr_serve_refuses_an_address_given_to_control_before_stdin_is_read() -> TestResult {
     let project = BackendProject::new()?;
     let mut command = project.command(&["--control", "192.0.2.1:9"]);
     command.stdin(Stdio::piped());
@@ -268,9 +257,9 @@ fn kyckr_serve_refuses_a_non_loopback_control_address_before_stdin_is_read() -> 
     let stdin = backend.stdin()?;
     let exited = backend
         .exited()?
-        .ok_or("kyckr did not exit for a non-loopback control address")?;
+        .ok_or("kyckr did not exit for an address given to --control")?;
     let refusal = backend.wait_for(
-        "needs a loopback address",
+        "--control takes only stdio",
         Duration::from_secs(RunningBackend::REFUSAL_SECONDS),
     );
     assert_eq!(exited.code(), Some(1), "{refusal:?}");

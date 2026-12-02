@@ -173,6 +173,14 @@ impl RunningBackend {
         Ok(self.child.stdin.take().ok_or("kyckr has no stdin")?)
     }
 
+    pub(crate) fn stdout(&mut self) -> Result<std::process::ChildStdout, Box<dyn Error>> {
+        Ok(self
+            .child
+            .stdout
+            .take()
+            .ok_or("kyckr has no piped stdout")?)
+    }
+
     pub(crate) fn exited(&mut self) -> Result<Option<ExitStatus>, Box<dyn Error>> {
         Self::exited_within(&mut self.child, Duration::from_secs(Self::STOP_SECONDS))
     }

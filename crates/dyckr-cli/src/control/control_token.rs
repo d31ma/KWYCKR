@@ -3,14 +3,14 @@ use dyckr::failure::Failure;
 use std::io::BufRead as _;
 use tachyon_contracts::ControlTokenForm;
 
-pub struct ControlToken;
+pub(crate) struct ControlToken;
 
 impl ControlToken {
     const REFUSED: u16 = 1302;
     const HELP: &'static str =
         "Start it through yckr, which writes the token; it is not meant to be typed by hand.";
 
-    pub fn read(command: &str) -> Result<String, Failure> {
+    pub(crate) fn read(command: &str) -> Result<String, Failure> {
         let mut line = String::new();
         let read = std::io::stdin().lock().read_line(&mut line);
         let token = line.trim_end_matches(['\r', '\n']).to_owned();

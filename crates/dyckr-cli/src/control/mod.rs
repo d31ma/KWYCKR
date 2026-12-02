@@ -2,12 +2,16 @@ mod control_channel;
 mod control_link;
 mod control_source;
 mod control_token;
-mod stdin_watch;
+mod control_transport;
+mod input_line;
+mod link_step;
+mod link_writer;
+mod stdin_lines;
 mod stop_request;
+#[cfg(test)]
+mod test_source;
 
-pub use control_channel::ControlChannel;
 pub use control_link::ControlLink;
 pub use control_source::ControlSource;
-pub use control_token::ControlToken;
-pub use stdin_watch::StdinWatch;
+pub use control_transport::ControlTransport;
 pub use stop_request::StopRequest;

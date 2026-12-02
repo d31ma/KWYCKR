@@ -40,7 +40,7 @@ impl StartArgs {
 
     pub async fn execute(&self) -> Result<(), Failure> {
         let choice = Self::explicit(self.backend.as_deref(), self.key_file.as_deref())?;
-        let session = LauncherSession::start(Self::COMMAND, self.launcher.control).await?;
+        let session = LauncherSession::start(Self::COMMAND, self.launcher.control.clone()).await?;
         let served = Box::pin(
             DevServe {
                 request: self.address.request(&self.project),

@@ -1,15 +1,13 @@
 use super::control_channel::ControlChannel;
 use super::control_source::ControlSource;
 use super::control_token::ControlToken;
-use super::stdin_watch::StdinWatch;
+use super::control_transport::ControlTransport;
 use crate::CliFailure;
 use dyckr::failure::Failure;
 use std::io;
-use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
-use tachyon_contracts::LauncherMessage;
-use tokio::net::TcpStream;
+use tachyon_contracts::{LauncherFlags, LauncherMessage};
 use tokio::sync::mpsc::UnboundedSender;
 use tokio::task::JoinHandle;
 
@@ -21,12 +19,10 @@ impl ControlLink {
     const REFUSED: u16 = 1302;
     const FINISH_WAIT: Duration = Duration::from_secs(1);
     const READY_WAIT: Duration = Duration::from_secs(10);
-    const LOOPBACK_HELP: &'static str =
-        "Pass the loopback address that yckr gives, such as 127.0.0.1:<port>.";
 
     pub async fn start<S: ControlSource>(
         command: &str,
-        control: Option<SocketAddr>,
+        control: Option<ControlTransport>,
         source: Arc<S>,
         stop: UnboundedSender<Duration>,
     ) -> Result<Self, Failure> {
@@ -39,14 +35,24 @@ impl ControlLink {
 
     async fn opened<S: ControlSource>(
         command: &str,
-        control: Option<SocketAddr>,
+        control: Option<ControlTransport>,
         source: Arc<S>,
         stop: UnboundedSender<Duration>,
     ) -> Result<Self, Failure> {
-        let Some(address) = control else {
+        let Some(transport) = control else {
             return Ok(Self { task: None });
         };
-        Self::connect(command, address, source, stop).await
+        Self::linked(command, transport, source, stop).await
+    }
+
+    async fn linked<S: ControlSource>(
+        command: &str,
+        transport: ControlTransport,
+        source: Arc<S>,
+        stop: UnboundedSender<Duration>,
+    ) -> Result<Self, Failure> {
+        Self::pipes_only(command, transport)?;
+        Self::connect(command, source, stop).await
     }
 
     async fn finished(task: Option<JoinHandle<()>>) {
@@ -58,14 +64,12 @@ impl ControlLink {
 
     async fn connect<S: ControlSource>(
         command: &str,
-        address: SocketAddr,
         source: Arc<S>,
         stop: UnboundedSender<Duration>,
     ) -> Result<Self, Failure> {
-        let address = Self::loopback_only(command, address)?;
         let token = ControlToken::read(command)?;
-        StdinWatch::spawn(stop.clone());
-        let (channel, first) = Self::answered_in_time(address, source.as_ref(), token)
+        let channel = ControlChannel::standard().map_err(|error| Self::failure(command, &error))?;
+        let (channel, first) = Self::answered_in_time(channel, source.as_ref(), token)
             .await
             .map_err(|error| Self::failure(command, &error))?;
         Self::require_ready(command, first)?;
@@ -73,22 +77,19 @@ impl ControlLink {
         Ok(Self { task: Some(task) })
     }
 
-    fn loopback_only(command: &str, address: SocketAddr) -> Result<SocketAddr, Failure> {
-        Self::allowed(address)
-            .then_some(address)
-            .ok_or_else(|| Self::not_loopback(command, address))
-    }
-
-    fn allowed(address: SocketAddr) -> bool {
-        address.ip().is_loopback()
+    fn pipes_only(command: &str, transport: ControlTransport) -> Result<(), Failure> {
+        match transport {
+            ControlTransport::Pipes => Ok(()),
+            ControlTransport::Other(value) => Err(Self::not_pipes(command, &value)),
+        }
     }
 
     async fn answered_in_time<S: ControlSource>(
-        address: SocketAddr,
+        channel: ControlChannel,
         source: &S,
         token: String,
     ) -> io::Result<(ControlChannel, LauncherMessage)> {
-        tokio::time::timeout(Self::READY_WAIT, Self::answered(address, source, token))
+        tokio::time::timeout(Self::READY_WAIT, Self::answered(channel, source, token))
             .await
             .map_err(|_elapsed| {
                 io::Error::other(format!(
@@ -99,24 +100,13 @@ impl ControlLink {
     }
 
     async fn answered<S: ControlSource>(
-        address: SocketAddr,
+        mut channel: ControlChannel,
         source: &S,
         token: String,
     ) -> io::Result<(ControlChannel, LauncherMessage)> {
-        let mut channel = Self::handshake(address, source, token).await?;
+        channel.hello(source, token)?;
         let first = channel.first_message().await?;
         Ok((channel, first))
-    }
-
-    async fn handshake<S: ControlSource>(
-        address: SocketAddr,
-        source: &S,
-        token: String,
-    ) -> io::Result<ControlChannel> {
-        let stream = TcpStream::connect(address).await?;
-        let mut channel = ControlChannel::new(stream);
-        channel.hello(source, token).await?;
-        Ok(channel)
     }
 
     fn require_ready(command: &str, first: LauncherMessage) -> Result<(), Failure> {
@@ -132,13 +122,14 @@ impl ControlLink {
         }
     }
 
-    fn not_loopback(command: &str, address: SocketAddr) -> Failure {
+    fn not_pipes(command: &str, value: &str) -> Failure {
         CliFailure::create(
             Self::REFUSED,
             format!(
-                "{command} --control needs a loopback address (127.0.0.0/8 or ::1); {address} is not one."
+                "{command} --control takes only {}; {value} is not supported.",
+                LauncherFlags::CONTROL_PIPES
             ),
-            Self::LOOPBACK_HELP,
+            Self::help(command),
         )
     }
 
@@ -146,7 +137,13 @@ impl ControlLink {
         CliFailure::create(
             Self::REFUSED,
             format!("The control connection to the launcher failed: {error}"),
-            format!("Start {command} --control through yckr, which listens on that address."),
+            Self::help(command),
+        )
+    }
+
+    fn help(command: &str) -> String {
+        format!(
+            "Start {command} through yckr, which links to it over standard input and standard output."
         )
     }
 }
@@ -154,21 +151,99 @@ impl ControlLink {
 #[cfg(test)]
 mod tests {
     use super::ControlLink;
-    use std::net::SocketAddr;
+    use crate::control::control_channel::ControlChannel;
+    use crate::control::control_transport::ControlTransport;
+    use crate::control::link_writer::LinkWriter;
+    use crate::control::test_source::TestSource;
+    use tachyon_contracts::{
+        LauncherError, LauncherErrorCode, LauncherIdentity, LauncherLine, LauncherMessage,
+        LauncherName, LauncherReady, LauncherShutdown,
+    };
+    use tokio::sync::mpsc::unbounded_channel;
 
-    fn allowed(text: &str) -> bool {
-        let address: SocketAddr = text.parse().unwrap_or_else(|_| unreachable!());
-        ControlLink::allowed(address)
+    const COMMAND: &str = "kyckr serve";
+    const TOKEN: &str = "fixture_token_not_a_secret_0000000000000000";
+
+    fn refusal(transport: ControlTransport) -> Option<String> {
+        ControlLink::pipes_only(COMMAND, transport)
+            .err()
+            .map(|failure| format!("{failure:?}"))
+    }
+
+    fn ready_failure(first: LauncherMessage) -> Option<String> {
+        ControlLink::require_ready(COMMAND, first)
+            .err()
+            .map(|failure| format!("{failure:?}"))
     }
 
     #[test]
-    fn the_control_address_must_be_loopback() {
-        assert!(allowed("127.0.0.1:4000"));
-        assert!(allowed("127.5.6.7:4000"));
-        assert!(allowed("[::1]:4000"));
-        assert!(!allowed("10.0.0.1:4000"));
-        assert!(!allowed("0.0.0.0:4000"));
-        assert!(!allowed("[::]:4000"));
-        assert!(!allowed("[::ffff:127.0.0.1]:4000"));
+    fn the_pipes_transport_is_accepted() {
+        assert_eq!(refusal(ControlTransport::Pipes), None);
+    }
+
+    #[test]
+    fn an_address_given_to_control_is_refused_with_the_pipes_value_named() {
+        let refused =
+            refusal(ControlTransport::Other(String::from("127.0.0.1:4000"))).unwrap_or_default();
+        assert!(refused.contains("--control takes only stdio"), "{refused}");
+        assert!(refused.contains("127.0.0.1:4000"), "{refused}");
+    }
+
+    #[test]
+    fn a_ready_answer_opens_the_link() {
+        let ready = LauncherMessage::Ready(LauncherReady {
+            protocol_version: LauncherLine::PROTOCOL_VERSION,
+            launcher: LauncherIdentity {
+                name: LauncherName::Yckr,
+                version: String::from("1.0.0"),
+            },
+        });
+        assert_eq!(ready_failure(ready), None);
+    }
+
+    #[test]
+    fn an_error_answer_fails_the_start_with_its_message() {
+        let refused = ready_failure(LauncherMessage::Error(LauncherError::new(
+            LauncherLine::PROTOCOL_VERSION,
+            None,
+            LauncherErrorCode::BadToken,
+            "the control token does not match",
+        )))
+        .unwrap_or_default();
+        assert!(
+            refused.contains("the control token does not match"),
+            "{refused}"
+        );
+    }
+
+    #[test]
+    fn another_first_message_fails_the_start() {
+        let refused = ready_failure(LauncherMessage::Shutdown(LauncherShutdown {
+            protocol_version: LauncherLine::PROTOCOL_VERSION,
+            grace_ms: 0,
+        }))
+        .unwrap_or_default();
+        assert!(
+            refused.contains("did not answer hello with ready"),
+            "{refused}"
+        );
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn no_ready_within_ten_seconds_fails_the_start() {
+        let (_input, receiver) = unbounded_channel();
+        let (output, _written) = LinkWriter::capture();
+        let channel = ControlChannel::new(receiver, output);
+        let answered =
+            ControlLink::answered_in_time(channel, &TestSource::new(), String::from(TOKEN)).await;
+        let message = answered
+            .map(|_answered| ())
+            .map_err(|error| error.to_string());
+        assert_eq!(
+            message,
+            Err(String::from(
+                "the launcher did not answer with ready within 10 s"
+            ))
+        );
     }
 }

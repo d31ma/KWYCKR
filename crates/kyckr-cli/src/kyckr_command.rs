@@ -1,7 +1,7 @@
 use crate::handler_command::HandlerCommand;
 use clap::Subcommand;
+use dyckr_cli::control::ControlTransport;
 use dyckr_cli::{CacheCommand, CommandWords};
-use std::net::SocketAddr;
 use std::path::PathBuf;
 
 #[derive(Debug, Subcommand)]
@@ -58,9 +58,9 @@ pub enum KyckrCommand {
         )]
         key_file: Option<PathBuf>,
         #[arg(
-            help = "Loopback address of the launcher's control socket; the token is the first line of standard input",
+            help = "Link to the launcher over standard input and standard output; the only value is stdio",
             long
         )]
-        control: Option<SocketAddr>,
+        control: Option<ControlTransport>,
     },
 }

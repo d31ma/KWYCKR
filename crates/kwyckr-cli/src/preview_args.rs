@@ -45,7 +45,7 @@ impl PreviewArgs {
 
     pub async fn execute(&self) -> Result<(), Failure> {
         let choice = BackendChoice::from_args(&self.backend)?;
-        let session = LauncherSession::start(Self::COMMAND, self.launcher.control).await?;
+        let session = LauncherSession::start(Self::COMMAND, self.launcher.control.clone()).await?;
         let mut switches = self.switches.clone();
         switches.no_self_restart = session.no_self_restart(switches.no_self_restart);
         let previewed = Box::pin(

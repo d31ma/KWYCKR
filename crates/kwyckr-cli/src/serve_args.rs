@@ -38,7 +38,7 @@ impl ServeArgs {
 
     pub async fn execute(&self) -> Result<(), Failure> {
         let choice = BackendChoice::from_args(&self.backend)?;
-        let session = LauncherSession::start(Self::COMMAND, self.launcher.control).await?;
+        let session = LauncherSession::start(Self::COMMAND, self.launcher.control.clone()).await?;
         let served = Box::pin(
             DevServe {
                 request: self.address.request(&self.project),

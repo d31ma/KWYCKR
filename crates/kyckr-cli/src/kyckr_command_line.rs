@@ -68,7 +68,7 @@ impl KyckrCommandLine {
                     production: *production,
                     port: *port,
                     key_file: key_file.clone(),
-                    control: *control,
+                    control: control.clone(),
                 };
                 Box::pin(ServeCommand::execute(project, &options)).await
             }

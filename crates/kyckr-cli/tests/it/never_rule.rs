@@ -48,10 +48,7 @@ impl NeverRule {
 #[test]
 fn the_secret_and_the_token_are_never_in_argv_environment_or_output() -> TestResult {
     let project = BackendProject::new()?;
-    let folder = tempfile::tempdir()?;
-    let (stdout, stdout_path) = NeverRule::stdout_file(folder.path())?;
-    let (mut controlled, _launcher, address) =
-        ControlledBackend::linked(&project, Stdio::from(stdout))?;
+    let (mut controlled, address) = ControlledBackend::linked(&project)?;
     let secret = ControlledBackend::secret(&project)?;
     let hidden = [secret.as_str(), FakeLauncher::TOKEN];
     let (items, _items_body) = ControlledBackend::get(&address, "/items", Some(&secret))?;
@@ -70,7 +67,8 @@ fn the_secret_and_the_token_are_never_in_argv_environment_or_output() -> TestRes
         .exited()?
         .ok_or("kyckr did not stop after shutdown")?;
     let lines = controlled.backend.all_lines();
-    let printed = std::fs::read_to_string(&stdout_path)?;
+    let printed = controlled.connection.all_lines();
+    let protocol = printed.get(1..).unwrap_or_default().join("\n");
     assert_eq!(items, 200);
     assert_eq!(status, 200);
     assert_eq!(linked.detail.as_deref(), Some("frontend linked"));
@@ -86,9 +84,12 @@ fn the_secret_and_the_token_are_never_in_argv_environment_or_output() -> TestRes
     assert!(NeverRule::printed(&lines, NeverRule::LINKED), "{lines:?}");
     assert!(NeverRule::printed(&lines, NeverRule::GONE), "{lines:?}");
     assert!(NeverRule::holds_none(&lines, &hidden), "{lines:?}");
-    assert!(NeverRule::holds_none(&[printed], &hidden));
+    assert!(NeverRule::holds_none(&[protocol], &hidden));
+    assert!(
+        NeverRule::holds_none(&printed, &[secret.as_str()]),
+        "{printed:?}"
+    );
     assert_eq!(exited.code(), Some(0));
-    drop(controlled.stdin);
     Ok(())
 }
 
