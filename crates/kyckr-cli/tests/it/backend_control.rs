@@ -1,5 +1,6 @@
 use crate::backend_support::{BackendProject, RunningBackend, TestResult};
 use crate::fake_launcher::{FakeLauncher, LauncherConnection};
+use crate::process_tree::ProcessTree;
 use std::error::Error;
 use std::io::{Read as _, Write as _};
 use std::net::TcpStream;
@@ -14,6 +15,9 @@ pub(crate) struct ControlledBackend {
 
 impl ControlledBackend {
     pub(crate) const GONE_SECONDS: u64 = 30;
+    pub(crate) const INPUT_ENDED_EXIT: i32 = 3;
+    pub(crate) const INPUT_ENDED_SECONDS: u64 = 2;
+    pub(crate) const CHILD_WAIT_SECONDS: u64 = 2;
 
     pub(crate) fn start(project: &BackendProject) -> Result<Self, Box<dyn Error>> {
         let mut command = project.command(&["--control", FakeLauncher::PIPES]);
@@ -163,7 +167,7 @@ fn the_status_route_answers_401_without_the_secret_and_200_with_it() -> TestResu
         .backend
         .exited()?
         .ok_or("kyckr did not stop at the end of stdin")?;
-    assert_eq!(exited.code(), Some(0));
+    assert_eq!(exited.code(), Some(ControlledBackend::INPUT_ENDED_EXIT));
     assert!(project.records()?.is_empty(), "the record was left behind");
     Ok(())
 }
@@ -189,12 +193,12 @@ fn a_frontend_that_stops_polling_is_reported_gone_after_three_missed_polls() -> 
         .backend
         .exited()?
         .ok_or("kyckr did not stop at the end of stdin")?;
-    assert_eq!(exited.code(), Some(0));
+    assert_eq!(exited.code(), Some(ControlledBackend::INPUT_ENDED_EXIT));
     Ok(())
 }
 
 #[test]
-fn a_launcher_that_goes_away_stops_kyckr() -> TestResult {
+fn a_launcher_that_goes_away_ends_kyckr_with_exit_three() -> TestResult {
     let project = BackendProject::new()?;
     let (mut controlled, _address) = ControlledBackend::linked(&project)?;
     controlled.connection.go_away();
@@ -202,8 +206,52 @@ fn a_launcher_that_goes_away_stops_kyckr() -> TestResult {
         .backend
         .exited()?
         .ok_or("kyckr did not stop when the launcher went away")?;
-    assert_eq!(exited.code(), Some(0));
+    assert_eq!(exited.code(), Some(ControlledBackend::INPUT_ENDED_EXIT));
     assert!(project.records()?.is_empty(), "the record was left behind");
+    Ok(())
+}
+
+#[test]
+fn the_end_of_stdin_without_shutdown_ends_kyckr_with_exit_three_and_leaves_no_child() -> TestResult
+{
+    let project = BackendProject::new()?;
+    let (mut controlled, address) = ControlledBackend::linked(&project)?;
+    let secret = ControlledBackend::secret(&project)?;
+    let (items, _body) = ControlledBackend::get(&address, "/items", Some(&secret))?;
+    let tree = ProcessTree::with_descendants(controlled.backend.pid())?;
+    controlled.connection.close();
+    let exited = controlled
+        .backend
+        .exit_within(Duration::from_secs(ControlledBackend::INPUT_ENDED_SECONDS))?;
+    let children = tree.get(1..).unwrap_or_default();
+    let left = ProcessTree::left_running(
+        children,
+        Duration::from_secs(ControlledBackend::CHILD_WAIT_SECONDS),
+    )?;
+    assert_eq!(items, 200);
+    assert!(!children.is_empty(), "kyckr started no child: {tree:?}");
+    assert_eq!(
+        exited.and_then(|status| status.code()),
+        Some(ControlledBackend::INPUT_ENDED_EXIT)
+    );
+    assert!(left.is_empty(), "children left running: {left:?}");
+    assert!(project.records()?.is_empty(), "the record was left behind");
+    Ok(())
+}
+
+#[test]
+fn a_shutdown_then_the_end_of_stdin_still_ends_kyckr_with_exit_zero() -> TestResult {
+    let project = BackendProject::new()?;
+    let (mut controlled, _address) = ControlledBackend::linked(&project)?;
+    controlled.connection.shutdown(2_000)?;
+    controlled.connection.close();
+    let stopping = controlled.connection.receive_event()?;
+    let exited = controlled
+        .backend
+        .exited()?
+        .ok_or("kyckr did not stop after shutdown")?;
+    assert_eq!(stopping.state, ProductState::Stopping);
+    assert_eq!(exited.code(), Some(0));
     Ok(())
 }
 

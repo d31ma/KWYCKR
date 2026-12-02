@@ -2,6 +2,7 @@ use super::control_channel::ControlChannel;
 use super::control_source::ControlSource;
 use super::control_token::ControlToken;
 use super::control_transport::ControlTransport;
+use super::stop_reason::StopReason;
 use crate::CliFailure;
 use dyckr::failure::Failure;
 use std::io;
@@ -24,7 +25,7 @@ impl ControlLink {
         command: &str,
         control: Option<ControlTransport>,
         source: Arc<S>,
-        stop: UnboundedSender<Duration>,
+        stop: UnboundedSender<StopReason>,
     ) -> Result<Self, Failure> {
         Self::opened(command, control, source, stop).await
     }
@@ -37,7 +38,7 @@ impl ControlLink {
         command: &str,
         control: Option<ControlTransport>,
         source: Arc<S>,
-        stop: UnboundedSender<Duration>,
+        stop: UnboundedSender<StopReason>,
     ) -> Result<Self, Failure> {
         let Some(transport) = control else {
             return Ok(Self { task: None });
@@ -49,7 +50,7 @@ impl ControlLink {
         command: &str,
         transport: ControlTransport,
         source: Arc<S>,
-        stop: UnboundedSender<Duration>,
+        stop: UnboundedSender<StopReason>,
     ) -> Result<Self, Failure> {
         Self::pipes_only(command, transport)?;
         Self::connect(command, source, stop).await
@@ -65,7 +66,7 @@ impl ControlLink {
     async fn connect<S: ControlSource>(
         command: &str,
         source: Arc<S>,
-        stop: UnboundedSender<Duration>,
+        stop: UnboundedSender<StopReason>,
     ) -> Result<Self, Failure> {
         let token = ControlToken::read(command)?;
         let channel = ControlChannel::standard().map_err(|error| Self::failure(command, &error))?;

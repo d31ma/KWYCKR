@@ -4,5 +4,5 @@ use tachyon_contracts::LauncherMessage;
 pub(crate) enum LinkStep {
     Reply(LauncherMessage),
     Quiet,
-    Close,
+    InputClosed,
 }

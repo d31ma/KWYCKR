@@ -185,6 +185,13 @@ impl RunningBackend {
         Self::exited_within(&mut self.child, Duration::from_secs(Self::STOP_SECONDS))
     }
 
+    pub(crate) fn exit_within(
+        &mut self,
+        limit: Duration,
+    ) -> Result<Option<ExitStatus>, Box<dyn Error>> {
+        Self::exited_within(&mut self.child, limit)
+    }
+
     pub(crate) fn all_lines(&mut self) -> Vec<String> {
         let mut lines = self.seen.clone();
         lines.extend(self.lines.try_iter());

@@ -29,6 +29,9 @@ impl ControlledFrontend {
     const STATUS: &'static str = "status";
     const GRACE_MS: u32 = 2_000;
     const EXIT_SECONDS: u64 = 60;
+    const INPUT_ENDED_EXIT: i32 = 3;
+    const INPUT_ENDED_SECONDS: u64 = 2;
+    const CHILD_WAIT_SECONDS: u64 = 2;
     const EVENT_LIMIT: usize = 20;
     const HOT_UPDATE_SECONDS: u64 = 60;
     const QUIET_SECONDS: u64 = 8;
@@ -245,24 +248,54 @@ fn a_shutdown_message_stops_kwyckr_within_its_grace() -> TestResult {
 }
 
 #[test]
-fn the_end_of_stdin_stops_kwyckr() -> TestResult {
+fn the_end_of_stdin_without_shutdown_ends_kwyckr_with_exit_three_and_leaves_no_child() -> TestResult
+{
     let project = FrontendProject::new()?;
     let (mut frontend, _hello, _events) =
         ControlledFrontend::running(&project, ProductState::Ready)?;
+    let tree = ProcessTree::with_descendants(frontend.process.pid())?;
     frontend.connection.close();
+    let exited = frontend
+        .process
+        .exit_within(Duration::from_secs(ControlledFrontend::INPUT_ENDED_SECONDS))?;
+    let left = ProcessTree::left_running(
+        tree.get(1..).unwrap_or_default(),
+        Duration::from_secs(ControlledFrontend::CHILD_WAIT_SECONDS),
+    )?;
+    assert_eq!(
+        exited.and_then(|status| status.code()),
+        Some(ControlledFrontend::INPUT_ENDED_EXIT)
+    );
+    assert!(left.is_empty(), "children left running: {left:?}");
+    Ok(())
+}
+
+#[test]
+fn a_shutdown_then_the_end_of_stdin_still_ends_kwyckr_with_exit_zero() -> TestResult {
+    let project = FrontendProject::new()?;
+    let (mut frontend, _hello, _events) =
+        ControlledFrontend::running(&project, ProductState::Ready)?;
+    frontend.connection.shutdown(ControlledFrontend::GRACE_MS)?;
+    frontend.connection.close();
+    let stopping = frontend.connection.receive_event()?;
     let exited = ControlledFrontend::exit(&mut frontend.process)?;
+    assert_eq!(stopping.state, ProductState::Stopping);
     assert!(exited.success(), "{exited}");
     Ok(())
 }
 
 #[test]
-fn a_launcher_that_goes_away_stops_kwyckr() -> TestResult {
+fn a_launcher_that_goes_away_ends_kwyckr_with_exit_three() -> TestResult {
     let project = FrontendProject::new()?;
     let (mut frontend, _hello, _events) =
         ControlledFrontend::running(&project, ProductState::Ready)?;
     frontend.connection.go_away();
     let exited = ControlledFrontend::exit(&mut frontend.process)?;
-    assert!(exited.success(), "{exited}");
+    assert_eq!(
+        exited.code(),
+        Some(ControlledFrontend::INPUT_ENDED_EXIT),
+        "{exited}"
+    );
     Ok(())
 }
 

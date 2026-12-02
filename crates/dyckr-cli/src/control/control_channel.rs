@@ -3,6 +3,7 @@ use super::input_line::InputLine;
 use super::link_step::LinkStep;
 use super::link_writer::LinkWriter;
 use super::stdin_lines::StdinLines;
+use super::stop_reason::StopReason;
 use std::io;
 use std::sync::Arc;
 use std::time::Duration;
@@ -15,11 +16,11 @@ use tokio::sync::watch::Receiver;
 
 pub(crate) struct ControlChannel {
     input: UnboundedReceiver<InputLine>,
+    input_open: bool,
     output: LinkWriter,
 }
 
 impl ControlChannel {
-    pub(crate) const CLOSED_GRACE: Duration = Duration::from_secs(1);
     const VERSION: u16 = LauncherLine::PROTOCOL_VERSION;
     const UNEXPECTED: &'static str = "a product expects only request and shutdown after ready";
     const UNKNOWN_OPERATION: &'static str = "status is the only operation in v1";
@@ -35,7 +36,11 @@ impl ControlChannel {
     }
 
     pub(crate) fn new(input: UnboundedReceiver<InputLine>, output: LinkWriter) -> Self {
-        Self { input, output }
+        Self {
+            input,
+            input_open: true,
+            output,
+        }
     }
 
     pub(crate) fn hello<S: ControlSource>(&mut self, source: &S, token: String) -> io::Result<()> {
@@ -57,7 +62,7 @@ impl ControlChannel {
     pub(crate) async fn serve<S: ControlSource>(
         self,
         source: Arc<S>,
-        stop: UnboundedSender<Duration>,
+        stop: UnboundedSender<StopReason>,
     ) {
         self.serve_until_closed(source.as_ref(), &stop).await;
     }
@@ -75,7 +80,7 @@ impl ControlChannel {
     async fn serve_until_closed<S: ControlSource>(
         mut self,
         source: &S,
-        stop: &UnboundedSender<Duration>,
+        stop: &UnboundedSender<StopReason>,
     ) {
         let mut changes = source.changes();
         let current = changes.borrow_and_update().clone();
@@ -89,10 +94,10 @@ impl ControlChannel {
         &mut self,
         changes: &mut Receiver<S::View>,
         source: &S,
-        stop: &UnboundedSender<Duration>,
+        stop: &UnboundedSender<StopReason>,
     ) -> bool {
         tokio::select! {
-            received = self.input.recv() => self.answer(received.unwrap_or(InputLine::Ended), source, stop),
+            received = self.input.recv(), if self.input_open => self.answer(received.unwrap_or(InputLine::Ended), source, stop),
             update = changes.changed() => self.changed(update.is_ok(), changes, source),
         }
     }
@@ -121,7 +126,7 @@ impl ControlChannel {
         &mut self,
         received: InputLine,
         source: &S,
-        stop: &UnboundedSender<Duration>,
+        stop: &UnboundedSender<StopReason>,
     ) -> bool {
         let next = Self::reply_to(received, source, stop);
         self.take(next)
@@ -131,14 +136,14 @@ impl ControlChannel {
         match step {
             LinkStep::Reply(message) => self.send(&message).is_ok(),
             LinkStep::Quiet => true,
-            LinkStep::Close => false,
+            LinkStep::InputClosed => self.close_input(),
         }
     }
 
     fn reply_to<S: ControlSource>(
         received: InputLine,
         source: &S,
-        stop: &UnboundedSender<Duration>,
+        stop: &UnboundedSender<StopReason>,
     ) -> LinkStep {
         match received {
             InputLine::Text(text) => Self::decoded(&text, source, stop),
@@ -147,10 +152,15 @@ impl ControlChannel {
         }
     }
 
+    fn close_input(&mut self) -> bool {
+        self.input_open = false;
+        true
+    }
+
     fn decoded<S: ControlSource>(
         text: &str,
         source: &S,
-        stop: &UnboundedSender<Duration>,
+        stop: &UnboundedSender<StopReason>,
     ) -> LinkStep {
         Self::step(Self::reply(LauncherLine::decode(text), source, stop))
     }
@@ -159,20 +169,21 @@ impl ControlChannel {
         reply.map_or(LinkStep::Quiet, LinkStep::Reply)
     }
 
-    fn input_ended(stop: &UnboundedSender<Duration>) -> LinkStep {
-        let _sent = stop.send(Self::CLOSED_GRACE);
-        LinkStep::Close
+    fn input_ended(stop: &UnboundedSender<StopReason>) -> LinkStep {
+        let _sent = stop.send(StopReason::InputEnded);
+        LinkStep::InputClosed
     }
 
     fn reply<S: ControlSource>(
         decoded: Result<LauncherMessage, LauncherLineFailure>,
         source: &S,
-        stop: &UnboundedSender<Duration>,
+        stop: &UnboundedSender<StopReason>,
     ) -> Option<LauncherMessage> {
         match decoded {
             Ok(LauncherMessage::Request(request)) => Some(Self::request_answer(request, source)),
             Ok(LauncherMessage::Shutdown(shutdown)) => {
-                let _sent = stop.send(Duration::from_millis(u64::from(shutdown.grace_ms)));
+                let grace = Duration::from_millis(u64::from(shutdown.grace_ms));
+                let _sent = stop.send(StopReason::Shutdown(grace));
                 None
             }
             Ok(_other) => Some(Self::error(
@@ -220,6 +231,7 @@ mod tests {
     use crate::control::input_line::InputLine;
     use crate::control::link_step::LinkStep;
     use crate::control::link_writer::LinkWriter;
+    use crate::control::stop_reason::StopReason;
     use crate::control::test_source::TestSource;
     use std::sync::mpsc::Receiver;
     use tachyon_contracts::{
@@ -260,7 +272,7 @@ mod tests {
         encoded(&LauncherMessage::Request(request))
     }
 
-    fn reply(line: InputLine) -> (LinkStep, Vec<std::time::Duration>) {
+    fn reply(line: InputLine) -> (LinkStep, Vec<StopReason>) {
         let (stop, mut asked) = unbounded_channel();
         let reply = ControlChannel::reply_to(line, &TestSource::new(), &stop);
         drop(stop);
@@ -344,9 +356,9 @@ mod tests {
     }
 
     #[test]
-    fn the_end_of_input_closes_the_link_and_asks_for_a_stop() {
+    fn the_end_of_input_closes_the_input_side_and_asks_for_a_stop() {
         let (reply, stops) = reply(InputLine::Ended);
-        assert!(matches!(reply, LinkStep::Close), "{reply:?}");
-        assert_eq!(stops, vec![ControlChannel::CLOSED_GRACE]);
+        assert!(matches!(reply, LinkStep::InputClosed), "{reply:?}");
+        assert_eq!(stops, vec![StopReason::InputEnded]);
     }
 }

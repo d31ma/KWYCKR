@@ -4,7 +4,7 @@ use crate::backend_control::BackendControl;
 use crate::life_lines::LifeLines;
 use crate::serve_options::ServeOptions;
 use dyckr_cli::ProjectRoot;
-use dyckr_cli::control::{ControlLink, StopRequest};
+use dyckr_cli::control::{ControlLink, StopReason, StopRequest};
 use dyckr_cli::shutdown::{LongRunningCommand, ShutdownSignals};
 use kyckr::{
     BackendBinding, BackendLife, BackendSecret, DevServer, Failure, PreparedProject, ServerHost,
@@ -12,7 +12,7 @@ use kyckr::{
 };
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 use tachyon_contracts::{PRODUCT_VERSION, ProductState};
 
@@ -24,6 +24,7 @@ impl ServeCommand {
     pub async fn execute(project: &Path, options: &ServeOptions) -> Result<(), Failure> {
         let signals = ShutdownSignals::install(LongRunningCommand::Serve);
         let life = Arc::new(BackendLife::new());
+        let reason = Arc::new(OnceLock::new());
         let stop = StopRequest::new();
         let source = Arc::new(BackendControl::new(Arc::clone(&life)));
         let control = ControlLink::start(
@@ -42,25 +43,44 @@ impl ServeCommand {
         Self::announce(address);
         let lines = LifeLines::watch(Arc::clone(&life));
         let outcome = server
-            .run_until_with_grace(Self::stopped(signals, stop, Arc::clone(&life)))
+            .run_until_with_grace(Self::stopped(
+                signals,
+                stop,
+                Arc::clone(&life),
+                Arc::clone(&reason),
+            ))
             .await;
         let withdrawn = access.withdraw();
         control.finish().await;
         lines.abort();
-        outcome.and(withdrawn)
+        Self::ended(reason.get().copied(), outcome.and(withdrawn))
     }
 
     async fn stopped(
         signals: ShutdownSignals,
         stop: StopRequest,
         life: Arc<BackendLife>,
+        reason: Arc<OnceLock<StopReason>>,
     ) -> Option<Duration> {
         let grace = tokio::select! {
             () = signals.wait() => None,
-            asked = stop.asked() => Some(asked),
+            asked = stop.asked() => Some(Self::noted(asked, &reason)),
         };
         life.enter(ProductState::Stopping);
         grace
+    }
+
+    fn noted(asked: StopReason, reason: &OnceLock<StopReason>) -> Duration {
+        let _kept = reason.set(asked);
+        asked.grace()
+    }
+
+    fn ended(reason: Option<StopReason>, result: Result<(), Failure>) -> Result<(), Failure> {
+        let input_ended = reason.is_some_and(StopReason::input_ended);
+        if [input_ended, result.is_ok()] == [true, true] {
+            std::process::exit(StopReason::INPUT_ENDED_EXIT);
+        }
+        result
     }
 
     async fn bind(
