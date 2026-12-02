@@ -98,6 +98,26 @@ instructions and the task's data, sync, and active-work constraints.
 - The Rust rewrite is not yet a supported Tachyon release. Release and
   platform claims require the evidence in the cutover and support-tier docs.
 
+## Launcher Link
+
+yckr starts `kwyckr serve` (also `dev`), `kwyckr preview`, `kwyckr start` and
+`kyckr serve` with `--control stdio`. The link code is in
+`crates/dyckr-cli/src/control/`; the protocol is DYCKR's
+`api/launcher-protocol/v1` at the pinned revision.
+
+- Under a link, standard output is the link: launcher protocol lines only,
+  `hello` first. Write user-facing lines in `kwyckr-cli` and `kyckr-cli`
+  through `dyckr_cli::utils::ProductOutput` (standard error under a link,
+  standard output without one); kwyckr core takes the writer from
+  `DevServerOptions::progress_output`.
+- `tools/cohesion-scan/tests/stdio_rules.rs` checks the production code of
+  the product crates: stdout is written only in its listed files, and every
+  function that starts a child process directly sets the child's standard
+  streams itself or is listed. Each entry has its reason; keep both lists
+  exact.
+- Standard input ending without `shutdown` means the launcher is gone: the
+  product exits with code 3 (`StopReason::INPUT_ENDED_EXIT`).
+
 ## Build and Canonical Gate
 
 The checked-in `rust-toolchain.toml` selects Rust 1.97.1. Build the current

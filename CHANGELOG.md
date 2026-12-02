@@ -728,6 +728,48 @@ machine contracts have their own, independent major versions.
 
 ### Changed
 
+- **Behavior change: the launcher link uses standard input and standard
+  output** (TAC-SPLIT pipe link). `kwyckr serve` (also `dev`), `kwyckr
+  preview`, `kwyckr start` and `kyckr serve` take `--control stdio`, the value
+  that yckr passes, and no longer connect to the launcher over TCP. Any other
+  value, also an old `127.0.0.1:<port>` address, is refused with `TY1302` and
+  exit code 1 before standard input is read. Without `--control` nothing
+  changes. Under a link:
+  - The control token is the first line of standard input; the launcher's
+    messages follow on standard input.
+  - Standard output carries launcher protocol v1 lines only, one JSON message
+    per line, and the first line is `hello`. A line is at most 65,536 bytes;
+    a longer line from the launcher gets `message_too_large`, and the link
+    stays open. Each line is written in pieces of at most 4 KiB. A failed
+    write is printed once on standard error and is never dropped silently.
+  - Log lines go to standard error: kwyckr's "... ready at ...", "Build took
+    ...", "Watching sources ..." and "Rebuilt N route(s) ..." lines. Without a
+    link they stay on standard output, as before.
+  - The native preview app's own output now goes to standard error, with or
+    without a link, so it never reaches the link.
+  - When standard input ends without a `shutdown` message (also when yckr is
+    killed), the product ends all work within 1 second and exits with code 3,
+    so no product is left behind. A `shutdown` keeps its own grace and exit
+    code 0, also when standard input closes right after it; the product still
+    sends its `stopping` event.
+- **DYCKR is pinned at `2dc122c`** (was `3889b22`). It brings the pipe link's
+  `--control stdio` value and these `dyckr-serve` changes:
+  - Behavior change: `--key-file` now works on Windows. A key file is
+    accepted when only its owner, SYSTEM, Administrators or OWNER RIGHTS may
+    use it; otherwise it is refused with a message that names the other
+    accounts and the `icacls` fix, and never shows the secret. Before, every
+    key file was refused on Windows.
+  - The folder above `yckr` in the rendezvous path must already exist; it is
+    never created: `$HOME/Library/Caches` on macOS, `$XDG_RUNTIME_DIR` or
+    `$HOME/.cache` on Linux, `%LOCALAPPDATA%` on Windows. Without it,
+    `kyckr serve` stops with `TY1302` ("The rendezvous folder cannot be
+    used").
+- Rust API: `kwyckr::DevServerOptions` gains `progress_output`, the writer for
+  the hot rebuild lines (standard output by default), and no longer
+  implements `PartialEq` and `Eq`, because a function-pointer field cannot be
+  compared reliably. New: `dyckr_cli::control::ControlTransport`,
+  `dyckr_cli::control::StopReason`, `dyckr_cli::utils::ProductOutput` and
+  `dyckr_cli::utils::StandardOutput`.
 - The datasource driver is now `byckr`: configuration no longer accepts the
   datasource name `fylo`. KYCKR runs the storage program as `byckr`, and for
   one release still finds the `fylo` program on PATH as a fallback. KYCKR
