@@ -16,16 +16,13 @@ impl RunningPreview {
     const WAIT: Duration = Duration::from_mins(1);
     const BROKEN_CONFIG: &'static str = "{ \"tac\": {} }\n";
     const GOOD_CONFIG: &'static str = "{}\n";
+    const READY: &'static str = "Tachyon preview ready at ";
 
     fn start(project: &Path) -> Self {
-        let port = std::net::TcpListener::bind("127.0.0.1:0")
-            .and_then(|listener| listener.local_addr())
-            .expect("free port")
-            .port();
         let mut child = Command::new(env!("CARGO_BIN_EXE_ty"))
             .arg("preview")
             .arg(project)
-            .args(["--port", &port.to_string(), "--no-self-restart"])
+            .args(["--port", "0", "--no-self-restart"])
             .env("TAC_ALLOW_UNTESTED", "1")
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -33,14 +30,29 @@ impl RunningPreview {
             .expect("ty preview");
         let output = Self::collect(child.stdout.take().expect("stdout"));
         let errors = Self::collect(child.stderr.take().expect("stderr"));
-        let preview = Self {
+        let mut preview = Self {
             child,
             output,
             errors,
-            address: format!("127.0.0.1:{port}"),
+            address: String::new(),
         };
-        preview.wait_for_text(&preview.output, "Tachyon preview ready at");
+        preview.wait_for_text(&preview.output, Self::READY);
+        preview.address = preview.ready_address();
         preview
+    }
+
+    fn ready_address(&self) -> String {
+        let output = self.output.lock().expect("stdout");
+        let rest = output
+            .lines()
+            .find_map(|line| line.split(Self::READY).nth(1))
+            .expect("the ready line names an address");
+        rest.split_whitespace()
+            .next()
+            .expect("an address after the ready text")
+            .trim_start_matches("http://")
+            .trim_end_matches('/')
+            .to_owned()
     }
 
     fn project() -> tempfile::TempDir {
