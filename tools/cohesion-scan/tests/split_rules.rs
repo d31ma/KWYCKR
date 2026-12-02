@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::error::Error;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Output};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
@@ -21,6 +21,15 @@ impl SplitRules {
     const TRANSITION: [&'static str; 2] = [Self::TACHYON_CLI, Self::TACHYON_CORE];
     const PROCESS_START: &'static str = "Command::new(";
     const KILL_START: &'static str = "Command::new(Self::KILL)";
+    const METADATA_ARGUMENTS: [&'static str; 6] = [
+        "metadata",
+        "--format-version",
+        "1",
+        "--no-deps",
+        "--locked",
+        "--offline",
+    ];
+    const STDERR_SHOWN: usize = 2000;
     const KWYCKR_CLI_BANNED: [&'static str; 10] = [
         "kyckr::",
         "kyckr_cli",
@@ -47,49 +56,123 @@ impl SplitRules {
     }
 
     fn load() -> Result<Self, Box<dyn Error>> {
-        let output = Command::new(env!("CARGO"))
-            .args([
-                "metadata",
-                "--format-version",
-                "1",
-                "--locked",
-                "--offline",
-                "--all-features",
-            ])
-            .current_dir(Self::root())
-            .output()?;
-        let metadata: serde_json::Value = serde_json::from_slice(&output.stdout)?;
+        let metadata = Self::metadata(&Self::METADATA_ARGUMENTS)?;
+        let folders = Self::package_folders(&metadata);
+        Self::require_inside(&Self::outside_dependencies(&metadata, &folders))?;
         Ok(Self {
             names: Self::package_names(&metadata),
-            edges: Self::dependency_edges(&metadata),
+            edges: Self::dependency_edges(&metadata, &folders),
         })
     }
 
+    fn metadata(arguments: &[&str]) -> Result<serde_json::Value, Box<dyn Error>> {
+        let output = Command::new(env!("CARGO"))
+            .args(arguments)
+            .current_dir(Self::root())
+            .output()?;
+        Self::require_success(&output)?;
+        Ok(serde_json::from_slice(&output.stdout)?)
+    }
+
+    fn require_success(output: &Output) -> Result<(), Box<dyn Error>> {
+        if output.status.success() {
+            return Ok(());
+        }
+        let code = output
+            .status
+            .code()
+            .map_or_else(|| output.status.to_string(), |code| code.to_string());
+        let stderr: String = String::from_utf8_lossy(&output.stderr)
+            .chars()
+            .take(Self::STDERR_SHOWN)
+            .collect();
+        Err(format!("cargo metadata exited with {code}: {stderr}").into())
+    }
+
+    fn packages(metadata: &serde_json::Value) -> impl Iterator<Item = &serde_json::Value> {
+        metadata["packages"].as_array().into_iter().flatten()
+    }
+
     fn package_names(metadata: &serde_json::Value) -> BTreeMap<String, String> {
-        metadata["packages"]
-            .as_array()
-            .into_iter()
-            .flatten()
+        Self::packages(metadata)
             .map(|package| (Self::text(&package["id"]), Self::text(&package["name"])))
             .collect()
     }
 
-    fn dependency_edges(metadata: &serde_json::Value) -> BTreeMap<String, Vec<String>> {
-        metadata["resolve"]["nodes"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .map(|node| (Self::text(&node["id"]), Self::node_dependencies(node)))
+    fn package_folders(metadata: &serde_json::Value) -> BTreeMap<PathBuf, String> {
+        Self::packages(metadata)
+            .map(|package| (Self::folder_of(package), Self::text(&package["id"])))
             .collect()
     }
 
-    fn node_dependencies(node: &serde_json::Value) -> Vec<String> {
-        node["deps"]
+    fn folder_of(package: &serde_json::Value) -> PathBuf {
+        Path::new(package["manifest_path"].as_str().unwrap_or_default())
+            .parent()
+            .map_or_else(PathBuf::new, Path::to_path_buf)
+    }
+
+    fn dependency_edges(
+        metadata: &serde_json::Value,
+        folders: &BTreeMap<PathBuf, String>,
+    ) -> BTreeMap<String, Vec<String>> {
+        Self::packages(metadata)
+            .map(|package| {
+                (
+                    Self::text(&package["id"]),
+                    Self::path_dependencies(package, folders),
+                )
+            })
+            .collect()
+    }
+
+    fn path_dependencies(
+        package: &serde_json::Value,
+        folders: &BTreeMap<PathBuf, String>,
+    ) -> Vec<String> {
+        Self::path_entries(package)
+            .filter_map(|(_name, path)| folders.get(Path::new(path)).cloned())
+            .collect()
+    }
+
+    fn path_entries(package: &serde_json::Value) -> impl Iterator<Item = (String, &str)> {
+        package["dependencies"]
             .as_array()
             .into_iter()
             .flatten()
-            .map(|dependency| Self::text(&dependency["pkg"]))
+            .filter_map(Self::path_entry)
+    }
+
+    fn path_entry(dependency: &serde_json::Value) -> Option<(String, &str)> {
+        let path = dependency["path"].as_str()?;
+        Some((Self::text(&dependency["name"]), path))
+    }
+
+    fn outside_dependencies(
+        metadata: &serde_json::Value,
+        folders: &BTreeMap<PathBuf, String>,
+    ) -> Vec<String> {
+        Self::packages(metadata)
+            .flat_map(|package| Self::outside_of(package, folders))
             .collect()
+    }
+
+    fn outside_of(package: &serde_json::Value, folders: &BTreeMap<PathBuf, String>) -> Vec<String> {
+        let owner = Self::text(&package["name"]);
+        Self::path_entries(package)
+            .filter(|(_name, path)| !folders.contains_key(Path::new(path)))
+            .map(|(name, path)| format!("{owner} -> {name} at {path}"))
+            .collect()
+    }
+
+    fn require_inside(outside: &[String]) -> Result<(), Box<dyn Error>> {
+        if outside.is_empty() {
+            return Ok(());
+        }
+        Err(format!(
+            "path dependencies outside the workspace: {}",
+            outside.join("; ")
+        )
+        .into())
     }
 
     fn text(value: &serde_json::Value) -> String {
@@ -179,6 +262,43 @@ impl SplitRules {
             .flat_map(|needle| Self::lines_with(files, needle))
             .collect()
     }
+}
+
+#[test]
+fn a_failed_cargo_metadata_shows_its_exit_code_and_error_text() -> TestResult {
+    let error = SplitRules::metadata(&["metadata", "--no-such-flag"])
+        .err()
+        .ok_or("cargo metadata with an unknown flag should fail")?
+        .to_string();
+    assert!(
+        error.starts_with("cargo metadata exited with 1: "),
+        "{error}"
+    );
+    assert!(error.contains("--no-such-flag"), "{error}");
+    Ok(())
+}
+
+#[test]
+fn every_path_dependency_is_a_workspace_member() -> TestResult {
+    let metadata = SplitRules::metadata(&SplitRules::METADATA_ARGUMENTS)?;
+    let folders = SplitRules::package_folders(&metadata);
+    let outside = SplitRules::outside_dependencies(&metadata, &folders);
+    assert_eq!(outside, Vec::<String>::new());
+    Ok(())
+}
+
+#[test]
+fn an_outside_path_dependency_names_the_package_the_dependency_and_the_path() -> TestResult {
+    let error =
+        SplitRules::require_inside(&[String::from("kwyckr -> helper at /elsewhere/helper")])
+            .err()
+            .ok_or("an outside path dependency should fail")?
+            .to_string();
+    assert_eq!(
+        error,
+        "path dependencies outside the workspace: kwyckr -> helper at /elsewhere/helper"
+    );
+    Ok(())
 }
 
 #[test]
