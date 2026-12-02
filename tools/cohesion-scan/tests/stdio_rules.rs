@@ -113,12 +113,12 @@ impl StdioRules {
             "types command, run without a link",
         ),
         (
-            "crates/kwyckr/src/page_server/backend_process.rs",
-            "ty's backend process output, used by tachyon-cli only",
+            "crates/kwyckr/src/page_server/dev_server_options.rs",
+            "default progress output: stdout without a link",
         ),
         (
-            "crates/kwyckr/src/page_server/watch_task.rs",
-            "hot rebuild lines, waiting for decision D1",
+            "crates/kwyckr/src/page_server/backend_process.rs",
+            "ty's backend process output, used by tachyon-cli only",
         ),
         (
             "crates/kwyckr/src/tac_web/document_title_browser_fixture.rs",

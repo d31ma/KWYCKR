@@ -1,9 +1,10 @@
 use crate::{BuildOptions, DevelopmentOrigin};
 use std::ffi::OsString;
+use std::io::{self, Write};
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::PathBuf;
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct DevServerOptions {
     pub host: IpAddr,
     pub port: u16,
@@ -14,6 +15,7 @@ pub struct DevServerOptions {
     pub restart_executable: Option<PathBuf>,
     pub restart_check_arguments: Vec<OsString>,
     pub native: Option<DevelopmentOrigin>,
+    pub progress_output: fn() -> Box<dyn Write + Send>,
 }
 
 impl Default for DevServerOptions {
@@ -28,6 +30,7 @@ impl Default for DevServerOptions {
             restart_executable: None,
             restart_check_arguments: vec![OsString::from("--version")],
             native: None,
+            progress_output: Self::standard_output,
         }
     }
 }
@@ -43,6 +46,10 @@ impl DevServerOptions {
 
     pub(crate) fn site_builder(&self) -> super::SiteBuilder {
         super::SiteBuilder::new(self.build_options(), self.native.clone())
+    }
+
+    fn standard_output() -> Box<dyn Write + Send> {
+        Box::new(io::stdout())
     }
 }
 

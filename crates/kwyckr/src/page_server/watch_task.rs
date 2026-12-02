@@ -20,6 +20,7 @@ pub(crate) struct WatchTask {
     rebuild_first: bool,
     tool_restart: Option<ToolRestart>,
     discovery: Arc<dyn RebuildDiscovery>,
+    progress_output: fn() -> Box<dyn std::io::Write + Send>,
 }
 
 impl WatchTask {
@@ -60,6 +61,7 @@ impl WatchTask {
             rebuild_first: plan.rebuild_first,
             tool_restart: plan.tool_restart,
             discovery: plan.discovery,
+            progress_output: options.progress_output,
         })
     }
 
@@ -367,7 +369,7 @@ impl WatchTask {
             None => false,
             Some(Ok(result)) => {
                 self.hot_updates.publish_rebuild(action, paths, &result);
-                Self::print_rebuilt(&result);
+                Self::print_rebuilt(self.progress_output, &result);
                 true
             }
             Some(Err(failure)) => {
@@ -378,9 +380,12 @@ impl WatchTask {
         }
     }
 
-    fn print_rebuilt(result: &BuildResult) {
+    fn print_rebuilt(
+        progress_output: fn() -> Box<dyn std::io::Write + Send>,
+        result: &BuildResult,
+    ) {
         use std::io::Write as _;
-        let mut stdout = std::io::stdout();
+        let mut stdout = progress_output();
         let _ = writeln!(
             stdout,
             "Rebuilt {} route(s) ({})",

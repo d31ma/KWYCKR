@@ -1,5 +1,6 @@
 use crate::environment_value::EnvironmentValue;
 use crate::serving_policy::ServingPolicy;
+use dyckr_cli::utils::ProductOutput;
 use kwyckr::DevServerOptions;
 use std::ffi::OsString;
 use std::net::IpAddr;
@@ -37,6 +38,7 @@ impl DevOptions<'_> {
             restart_executable: self.restart_executable(),
             native: None,
             restart_check_arguments: Self::check_arguments(),
+            progress_output: ProductOutput::writer,
         }
     }
 
