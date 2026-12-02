@@ -23,8 +23,8 @@ dyckr-cli.workspace = true
 kwyckr-cli.workspace = true
 kyckr-cli.workspace = true
 serde_json.workspace = true
-tachyon-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "2dc122c122aa8313a4dd61724e4fb4737632f1c7" }
-dyckr = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "2dc122c122aa8313a4dd61724e4fb4737632f1c7" }
+tachyon-contracts = { package = "yckr-contracts", version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "cd57e516552b9b0e5c4a496bdc4472c9aaa7e428" }
+dyckr = { package = "yckr-core", version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "cd57e516552b9b0e5c4a496bdc4472c9aaa7e428" }
 tachyon-core.workspace = true
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal", "sync"] }
 
