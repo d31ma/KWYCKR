@@ -7,7 +7,7 @@ import { chromium } from 'playwright'
 
 class Phase3Test {
   static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug', process.platform === 'win32' ? 'ty.exe' : 'ty')
-  static fixture = 'crates/tachyon-cli/tests/fixtures/phase3-browser'
+  static fixture = 'scripts/fixtures/phase3-browser'
 }
 
 function buildFixture() {

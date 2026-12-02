@@ -18,7 +18,7 @@ import { RunInputs } from './run-inputs.mjs'
 class LocalhostSubdomainGate {
   static repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
   static binary = RunInputs.binary()
-  static fixture = path.join(LocalhostSubdomainGate.repository, 'crates/tachyon-cli/tests/fixtures/localhost-subdomain')
+  static fixture = path.join(LocalhostSubdomainGate.repository, 'scripts/fixtures/localhost-subdomain')
   static template = 'client/components/home/view/tac.html'
   static readyLine = /http:\/\/app\.localhost:(\d+)\//
   static readyMilliseconds = 60_000

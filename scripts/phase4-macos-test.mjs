@@ -25,7 +25,7 @@ class Phase4Evidence {
   static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
   static fixture = join(
     Phase4Evidence.repository,
-    'crates/tachyon-cli/tests/fixtures/phase4-macos',
+    'scripts/fixtures/phase4-macos',
   )
   static evidenceDirectory = join(Phase4Evidence.repository, 'target/phase4-evidence')
   static temporary = mkdtempSync(join(tmpdir(), 'tachyon-phase4-'))

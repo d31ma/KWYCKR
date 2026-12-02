@@ -12,6 +12,7 @@
   },
   "files": [
     "scripts/native/apple-protocol-test.mjs",
+    "scripts/product-binaries.mjs",
     "scripts/release/server-probe.mjs",
     "scripts/release/feature-smoke.mjs",
     "scripts/scaffold-browser-gate.mjs",

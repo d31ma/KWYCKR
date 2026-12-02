@@ -135,7 +135,7 @@ fn assert_migration_report_shape(report: &serde_json::Value) {
 
 #[test]
 fn the_migration_fixture_is_classified_without_being_executed() {
-    let fixture = repository_root().join("crates/tachyon-cli/tests/fixtures/migration-fullstack");
+    let fixture = repository_root().join("scripts/fixtures/migration-fullstack");
     assert!(fixture.is_dir(), "the migration fixture is missing");
     let output = run(ty()
         .arg("migrate")
@@ -327,7 +327,7 @@ fn migrate_fix_writes_the_automatic_fixes_and_the_project_builds() {
 fn migrate_fix_makes_the_fixture_cpp_handler_a_controller() {
     let project = tempfile::tempdir().expect("project");
     copy_tree(
-        &repository_root().join("crates/tachyon-cli/tests/fixtures/migration-fullstack"),
+        &repository_root().join("scripts/fixtures/migration-fullstack"),
         project.path(),
     );
     let written = run(ty()

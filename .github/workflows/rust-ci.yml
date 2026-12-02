@@ -1411,7 +1411,7 @@ jobs:
       - name: Classify the archived migration fixture
         run: >-
           ./target/debug/ty migrate check
-          crates/tachyon-cli/tests/fixtures/migration-fullstack
+          scripts/fixtures/migration-fullstack
           --allow-unsupported
 
   fuzz:

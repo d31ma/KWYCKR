@@ -21,7 +21,7 @@ class HotUpdateTest {
   static repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
   static binary = process.env.TAC_BIN
     ?? CargoArtifacts.path('debug', process.platform === 'win32' ? 'ty.exe' : 'ty')
-  static fixture = path.join(HotUpdateTest.repository, 'crates/tachyon-cli/tests/fixtures/hot-update-browser')
+  static fixture = path.join(HotUpdateTest.repository, 'scripts/fixtures/hot-update-browser')
   static brokenTemplate = `<section aria-label="Hot counter">
   <button on:click="hotCounter.increment()">Increase</button>
   <output>{hotCounter.count} {hotCounter.version}</output>

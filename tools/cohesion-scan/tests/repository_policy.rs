@@ -563,15 +563,12 @@ fn legacy_framework_tree_cannot_return() -> Result<(), Box<dyn std::error::Error
         );
     }
     assert!(root.join("types/tachyon-env.d.ts").is_file());
-    assert!(
-        root.join("crates/tachyon-cli/tests/fixtures/migration-fullstack")
-            .is_dir()
-    );
+    assert!(root.join("scripts/fixtures/migration-fullstack").is_dir());
 
     let workflow = fs::read_to_string(root.join(".github/workflows/rust-ci.yml"))?;
     assert!(workflow.contains("Rewrite-only repository policy"));
     assert!(workflow.contains("TAC_LEGACY_BIN="));
-    assert!(workflow.contains("crates/tachyon-cli/tests/fixtures/migration-fullstack"));
+    assert!(workflow.contains("scripts/fixtures/migration-fullstack"));
     Ok(())
 }
 
