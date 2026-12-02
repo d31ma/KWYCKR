@@ -6,7 +6,7 @@ use std::io::{Read as _, Write as _};
 use std::net::TcpStream;
 use std::process::Stdio;
 use std::time::Duration;
-use tachyon_contracts::{LauncherErrorCode, LauncherMessage, ProductName, ProductState};
+use yckr_contracts::{LauncherErrorCode, LauncherMessage, ProductName, ProductState};
 
 pub(crate) struct ControlledBackend {
     pub(crate) backend: RunningBackend,
@@ -260,14 +260,14 @@ fn a_launcher_that_refuses_the_token_stops_kyckr_with_exit_one() -> TestResult {
     let project = BackendProject::new()?;
     let mut controlled = ControlledBackend::start(&project)?;
     let _hello = controlled.connection.receive()?;
-    controlled.connection.send(&LauncherMessage::Error(
-        tachyon_contracts::LauncherError::new(
+    controlled
+        .connection
+        .send(&LauncherMessage::Error(yckr_contracts::LauncherError::new(
             1,
             None,
             LauncherErrorCode::BadToken,
             "the control token does not match",
-        ),
-    ))?;
+        )))?;
     controlled.backend.wait_for(
         "The control connection to the launcher failed",
         Duration::from_secs(30),

@@ -5,10 +5,10 @@ use super::java_model_reader::JavaModelReader;
 use super::java_model_table::JavaModelTable;
 use crate::Failure;
 use crate::behavior::JavaValueType;
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct JavaTypeModels {
     models: Vec<JavaModel>,
@@ -32,13 +32,13 @@ impl JavaTypeModels {
 
     pub(super) fn without_models(&self, path: &Path, source: &str) -> Result<String, Failure> {
         let names = self.names();
-        let blocks = dyckr::model_blocks::ModelBlocks::read(path, source)?;
+        let blocks = yckr_core::model_blocks::ModelBlocks::read(path, source)?;
         let mut bytes = source.as_bytes().to_vec();
         blocks
             .iter()
             .filter(|block| names.contains(&block.name))
             .for_each(|block| {
-                dyckr::java_model_schema::JavaModelSchema::blank_bytes(
+                yckr_core::java_model_schema::JavaModelSchema::blank_bytes(
                     &mut bytes[block.start..block.end],
                 );
             });
@@ -79,9 +79,9 @@ impl JavaTypeModels {
     }
 
     fn read_file(path: &Path, source: &str) -> Result<Vec<JavaModel>, Failure> {
-        let source = &dyckr::topics::Topics::blanked(source);
+        let source = &yckr_core::topics::Topics::blanked(source);
         crate::model_layout::validate(path, source)?;
-        let plain = dyckr::java_model_schema::JavaModelSchema::blanked(path, source)?;
+        let plain = yckr_core::java_model_schema::JavaModelSchema::blanked(path, source)?;
         let compiled = JavaEnclosure::model_source(&plain);
         Ok(JavaModelReader::models(&compiled))
     }

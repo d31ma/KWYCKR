@@ -1,10 +1,10 @@
 use crate::Failure;
 use crate::behavior::ServiceRolesExt;
-use dyckr::go_source::GoTypeKind;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
+use yckr_core::go_source::GoTypeKind;
 
 type Need = (String, String, String, String, usize);
 
@@ -99,7 +99,7 @@ impl GoNeeds {
     }
 
     fn body(code: &str, class: &str) -> Range<usize> {
-        dyckr::go_source::types(code)
+        yckr_core::go_source::types(code)
             .into_iter()
             .find(|declared| {
                 [declared.name == class, declared.kind == GoTypeKind::Struct] == [true, true]
@@ -354,11 +354,11 @@ impl GoNeeds {
 
     fn refused(need: &Need, message: &str) -> Failure {
         let (_, path, field, _, at) = need;
-        Failure::one(dyckr::failure::diagnostic(
+        Failure::one(yckr_core::failure::diagnostic(
             Self::CODE,
             message,
             None,
-            dyckr::failure::source_span(path, *at, at + field.len()),
+            yckr_core::failure::source_span(path, *at, at + field.len()),
         ))
     }
 }

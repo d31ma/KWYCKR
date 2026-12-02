@@ -2,10 +2,10 @@ use crate::frontend_life::FrontendLife;
 use crate::frontend_view::FrontendView;
 use dyckr_cli::control::ControlSource;
 use std::sync::Arc;
-use tachyon_contracts::{
+use tokio::sync::watch;
+use yckr_contracts::{
     LauncherLine, PRODUCT_VERSION, ProductEvent, ProductIdentity, ProductName, ProductStatus,
 };
-use tokio::sync::watch;
 
 pub struct FrontendControl {
     life: Arc<FrontendLife>,

@@ -6,10 +6,10 @@ use super::host::native_io;
 use crate::Failure;
 use crate::go::{GoTable, masked_code};
 use crate::wasm_release_step::WasmReleaseStep;
-use dyckr::go_source::GoFile;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::go_source::GoFile;
 
 pub(crate) struct GoServices {
     parts: BTreeMap<String, GoFile>,
@@ -309,11 +309,11 @@ impl GoServices {
     }
 
     fn conflicting_source(path: &str) -> Failure {
-        Failure::one(dyckr::failure::diagnostic(
+        Failure::one(yckr_core::failure::diagnostic(
             GoServices::FAILURE_CODE,
             "One authored Go path produced conflicting page declarations.",
             None,
-            dyckr::failure::source_span(path, 0, 1),
+            yckr_core::failure::source_span(path, 0, 1),
         ))
     }
 
@@ -344,7 +344,7 @@ impl GoServices {
         source: &str,
     ) -> Result<(), Failure> {
         let code = masked_code(source, path)?;
-        for declared in dyckr::go_source::types(&code) {
+        for declared in yckr_core::go_source::types(&code) {
             let second = (path, declared.start);
             names
                 .get(&declared.name)
@@ -362,10 +362,11 @@ impl GoServices {
         let (second_path, second_start) = second;
         let message =
             format!("Go page type '{name}' is declared in both {first_path} and {second_path}.");
-        let first_span = dyckr::failure::source_span(first_path, first_start, first_start + 1);
-        let second_span = dyckr::failure::source_span(second_path, second_start, second_start + 1);
+        let first_span = yckr_core::failure::source_span(first_path, first_start, first_start + 1);
+        let second_span =
+            yckr_core::failure::source_span(second_path, second_start, second_start + 1);
         let mut diagnostic =
-            dyckr::failure::diagnostic(GoServices::FAILURE_CODE, message, None, first_span);
+            yckr_core::failure::diagnostic(GoServices::FAILURE_CODE, message, None, first_span);
         diagnostic.spans.extend(second_span);
         Failure::one(diagnostic)
     }
@@ -504,7 +505,7 @@ pub(crate) fn runtime_files() -> Vec<(PathBuf, String)> {
     }
     files.push((
         PathBuf::from(GoServices::WEB_EVENT_FILE),
-        dyckr::web_event_sources::WebEventSources::go(&[]),
+        yckr_core::web_event_sources::WebEventSources::go(&[]),
     ));
     files
 }
@@ -549,7 +550,7 @@ struct ServiceInput<'a> {
 
 fn read_service(source: &Path) -> Result<String, Failure> {
     let text = native_io(std::fs::read_to_string(source), source)?;
-    Ok(String::from(dyckr::without_bom::without_bom(&text)))
+    Ok(String::from(yckr_core::without_bom::without_bom(&text)))
 }
 
 type ServiceParts = (String, Vec<GoFile>, Vec<String>, GoEvents);
@@ -653,13 +654,13 @@ fn with_authored_paths(failure: &Failure) -> Failure {
         return failure.clone();
     };
     let staged = format!("{}/client/", GoServices::PAGE_PACKAGE);
-    let message =
-        dyckr::portable_path::PortablePath::tool_output(&first.message).replace(&staged, "client/");
+    let message = yckr_core::portable_path::PortablePath::tool_output(&first.message)
+        .replace(&staged, "client/");
     native_tool_failure(GoServices::FAILURE_CODE, &message)
 }
 
 use crate::behavior::ServiceRolesExt;
-use dyckr::native_tool_failure::native_tool_failure;
+use yckr_core::native_tool_failure::native_tool_failure;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]

@@ -1,5 +1,5 @@
-use dyckr::rust_native_libraries::RustNativeLibraries;
 use std::path::PathBuf;
+use yckr_core::rust_native_libraries::RustNativeLibraries;
 
 pub struct RustCompanionOutput {
     pub library: PathBuf,

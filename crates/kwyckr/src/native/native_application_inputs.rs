@@ -1,10 +1,10 @@
 use crate::Failure;
 use crate::behavior::ServiceRolesExt;
 use crate::template::ServiceDefinition;
-use dyckr::native_companion::NativeCompanion;
 use std::io::Read as _;
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
+use yckr_core::native_companion::NativeCompanion;
 
 pub(super) struct NativeApplicationInputs;
 
@@ -76,7 +76,7 @@ impl NativeApplicationInputs {
         selection: (&ServiceDefinition, NativeTarget, bool),
     ) -> Result<bool, Failure> {
         let (service, target, exposed) = selection;
-        dyckr::native_application_lifetime::NativeApplicationLifetime::target(
+        yckr_core::native_application_lifetime::NativeApplicationLifetime::target(
             path,
             Some(at),
             Some(target),
@@ -99,11 +99,11 @@ impl NativeApplicationInputs {
     }
 
     fn failure(path: &Path, at: usize, message: &str) -> Failure {
-        Failure::one(dyckr::failure::diagnostic(
+        Failure::one(yckr_core::failure::diagnostic(
             1406,
             message,
             None,
-            dyckr::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
+            yckr_core::failure::source_span(&path.to_string_lossy(), at, at + "Lifetime".len()),
         ))
     }
 }

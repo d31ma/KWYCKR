@@ -1,6 +1,6 @@
 use super::desktop_menu_items::DesktopMenuItems;
-use dyckr::native_config::NativeApplication;
-use dyckr::native_tray::NativeTray;
+use yckr_core::native_config::NativeApplication;
+use yckr_core::native_tray::NativeTray;
 
 pub(super) struct DesktopTraySource;
 

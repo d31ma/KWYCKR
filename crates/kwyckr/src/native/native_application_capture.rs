@@ -97,7 +97,7 @@ impl NativeApplicationCapture {
     }
 
     fn source(service: &RustServicePlan) -> Result<(), Failure> {
-        let masked = dyckr::source_mask::masked_source(&service.path, &service.source)?;
+        let masked = yckr_core::source_mask::masked_source(&service.path, &service.source)?;
         Self::require_independent(service, &masked)
     }
 
@@ -112,7 +112,7 @@ impl NativeApplicationCapture {
     fn page_provider(name: &str) -> bool {
         [
             name == "ApplicationEventPublisher",
-            dyckr::web_api_clients::WebApiClients::is_client_type(name),
+            yckr_core::web_api_clients::WebApiClients::is_client_type(name),
         ]
         .contains(&true)
     }

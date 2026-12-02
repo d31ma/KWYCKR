@@ -14,7 +14,7 @@ use tachyon_core::Failure;
 #[derive(Debug, Parser)]
 #[command(
     name = "ty",
-    version = tachyon_contracts::PRODUCT_VERSION,
+    version = yckr_contracts::PRODUCT_VERSION,
     about = "Tachyon CLI",
     disable_version_flag = true,
     disable_help_subcommand = true,
@@ -44,7 +44,7 @@ impl TyCommandLine {
 
     async fn chosen(&self) {
         if self.asked_for_version() {
-            println!("{}", tachyon_contracts::PRODUCT_VERSION);
+            println!("{}", yckr_contracts::PRODUCT_VERSION);
             return;
         }
         Box::pin(self.run_command()).await;

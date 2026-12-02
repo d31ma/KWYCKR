@@ -12,7 +12,7 @@ fn a_yon_lua_socket_reports_a_deep_message_and_keeps_a_null_message() {
     let runtime = program.file(
         "runtime.lua",
         &[
-            dyckr_source::shared_runtimes::SharedRuntimes::LUA_JSON,
+            yckr_source::shared_runtimes::SharedRuntimes::LUA_JSON,
             include_str!("../../../../kyckr-handler/src/handler/preludes/yon.lua"),
         ],
     );

@@ -1,7 +1,7 @@
-use dyckr::native_config::NativeApplication;
-use dyckr::native_menu_entry::NativeMenuEntry;
-use dyckr::native_tray::NativeTray;
-use dyckr::quoted_string_escape::quoted_string_escape;
+use yckr_core::native_config::NativeApplication;
+use yckr_core::native_menu_entry::NativeMenuEntry;
+use yckr_core::native_tray::NativeTray;
+use yckr_core::quoted_string_escape::quoted_string_escape;
 
 pub(super) struct MacOsTraySource;
 

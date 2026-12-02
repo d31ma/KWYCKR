@@ -1,8 +1,8 @@
-use dyckr::companion_member::{
+use yckr_core::companion_member::{
     Member, csharp_arguments, csharp_parameters, without_type_first_modifiers,
 };
-use dyckr::lower_first::lower_first;
-use dyckr::unicode_name::UnicodeName;
+use yckr_core::lower_first::lower_first;
+use yckr_core::unicode_name::UnicodeName;
 
 pub struct FsharpTaskMembers;
 
@@ -12,7 +12,7 @@ impl FsharpTaskMembers {
 
     #[must_use]
     pub fn entry(line: &str) -> Option<(String, String)> {
-        let member = dyckr::csharp_task_members::CsharpTaskMembers::member(line)
+        let member = yckr_core::csharp_task_members::CsharpTaskMembers::member(line)
             .or_else(|| Self::value_task(line))?;
         let kind = member.declared_type.as_deref().unwrap_or_default();
         let kind = kind.strip_prefix(Self::NAMESPACE).unwrap_or(kind);
@@ -22,7 +22,7 @@ impl FsharpTaskMembers {
 
     #[must_use]
     pub fn name(line: &str) -> Option<String> {
-        let member = dyckr::csharp_task_members::CsharpTaskMembers::member(line)
+        let member = yckr_core::csharp_task_members::CsharpTaskMembers::member(line)
             .or_else(|| Self::value_task(line))?;
         Some(member.name)
     }

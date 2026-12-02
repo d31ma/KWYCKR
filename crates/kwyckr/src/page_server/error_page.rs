@@ -42,7 +42,7 @@ impl ErrorPage {
             );
         ServerResponse::defensive_headers(
             guard.protect(routes),
-            &dyckr::safety::DeclaredHosts::default(),
+            &yckr_core::safety::DeclaredHosts::default(),
         )
     }
 
@@ -77,7 +77,7 @@ impl ErrorPage {
              <pre>{problems}</pre>\n</main>\n{script}\n</body>\n</html>\n",
             title = Self::TITLE,
             style = Self::STYLE,
-            problems = dyckr::html_escape::escape(&problems),
+            problems = yckr_core::html_escape::escape(&problems),
             script = self.hot_updates.script_tag(),
         )
     }

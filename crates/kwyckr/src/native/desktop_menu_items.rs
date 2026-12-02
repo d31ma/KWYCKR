@@ -1,6 +1,6 @@
-use dyckr::native_menu_config::NativeMenuConfig;
-use dyckr::native_menu_entry::NativeMenuEntry;
-use dyckr::native_menu_shortcut::NativeMenuShortcut;
+use yckr_core::native_menu_config::NativeMenuConfig;
+use yckr_core::native_menu_entry::NativeMenuEntry;
+use yckr_core::native_menu_shortcut::NativeMenuShortcut;
 
 pub(super) struct DesktopMenuItems;
 
@@ -112,8 +112,8 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::DesktopMenuItems;
-    use dyckr::native_menu_config::NativeMenuConfig;
     use serde_json::json;
+    use yckr_core::native_menu_config::NativeMenuConfig;
 
     fn menus() -> NativeMenuConfig {
         serde_json::from_value(json!({

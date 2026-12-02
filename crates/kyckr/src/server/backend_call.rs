@@ -8,8 +8,8 @@ use axum::extract::State;
 use axum::http::header::{HeaderName, HeaderValue};
 use axum::http::{HeaderMap, Request, Response, StatusCode, Uri};
 use axum::middleware::Next;
-use dyckr_serve::backend_call_names::BackendCallNames;
-use tachyon_contracts::HttpMethod;
+use yckr_contracts::HttpMethod;
+use yckr_serve::backend_call_names::BackendCallNames;
 
 pub(crate) struct BackendCall;
 

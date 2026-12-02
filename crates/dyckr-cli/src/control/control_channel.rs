@@ -7,12 +7,12 @@ use super::stop_reason::StopReason;
 use std::io;
 use std::sync::Arc;
 use std::time::Duration;
-use tachyon_contracts::{
+use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
+use tokio::sync::watch::Receiver;
+use yckr_contracts::{
     LauncherError, LauncherErrorCode, LauncherLine, LauncherLineFailure, LauncherMessage,
     LauncherRequest, LauncherResponse, ProductHello, ProductState,
 };
-use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
-use tokio::sync::watch::Receiver;
 
 pub(crate) struct ControlChannel {
     input: UnboundedReceiver<InputLine>,
@@ -234,11 +234,11 @@ mod tests {
     use crate::control::stop_reason::StopReason;
     use crate::control::test_source::TestSource;
     use std::sync::mpsc::Receiver;
-    use tachyon_contracts::{
+    use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
+    use yckr_contracts::{
         LauncherErrorCode, LauncherIdentity, LauncherLine, LauncherMessage, LauncherName,
         LauncherReady, LauncherRequest, ProductName, ProductState,
     };
-    use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
 
     const TOKEN: &str = "fixture_token_not_a_secret_0000000000000000";
 

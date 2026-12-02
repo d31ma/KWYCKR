@@ -3,7 +3,7 @@ use std::io::{BufRead as _, BufReader, Write as _};
 use std::process::{ChildStdin, ChildStdout};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::time::Duration;
-use tachyon_contracts::{
+use yckr_contracts::{
     LauncherIdentity, LauncherLine, LauncherMessage, LauncherName, LauncherReady, LauncherRequest,
     LauncherShutdown, ProductEvent,
 };
@@ -106,7 +106,7 @@ impl LauncherConnection {
             protocol_version: LauncherLine::PROTOCOL_VERSION,
             launcher: LauncherIdentity {
                 name: LauncherName::Yckr,
-                version: String::from(tachyon_contracts::PRODUCT_VERSION),
+                version: String::from(yckr_contracts::PRODUCT_VERSION),
             },
         }))
     }

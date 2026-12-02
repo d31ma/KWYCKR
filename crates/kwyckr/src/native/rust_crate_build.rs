@@ -2,9 +2,9 @@ use super::host::{native_io, write};
 use super::rust::RustCompanionOutput;
 use crate::Failure;
 use crate::linkage::Linkage;
-use dyckr::rust_companion_crate::RustCompanionCrate;
-use dyckr::rust_native_libraries::RustNativeLibraries;
 use std::path::{Path, PathBuf};
+use yckr_core::rust_companion_crate::RustCompanionCrate;
+use yckr_core::rust_native_libraries::RustNativeLibraries;
 
 #[cfg(test)]
 mod tests;
@@ -308,4 +308,4 @@ impl RustCrateBuild<'_> {
     }
 }
 
-use dyckr::native_tool_failure::native_tool_failure;
+use yckr_core::native_tool_failure::native_tool_failure;

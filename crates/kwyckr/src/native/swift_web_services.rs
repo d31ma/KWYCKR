@@ -1,8 +1,8 @@
 use super::registry::NativeCompanionInput;
 use crate::Failure;
-use dyckr::native_companion::NativeCompanion;
 use std::path::{Path, PathBuf};
 use swift_wasm_program::SwiftWasmProgram;
+use yckr_core::native_companion::NativeCompanion;
 
 mod swift_wasm_program;
 
@@ -119,13 +119,15 @@ impl SwiftWebServices {
         let Some(authored) = authored else {
             return Ok((Vec::new(), None));
         };
-        let authored =
-            dyckr::swift_platform::SwiftPlatform::in_browser(&authored, Self::BEHAVIOR_PLATFORM);
+        let authored = yckr_core::swift_platform::SwiftPlatform::in_browser(
+            &authored,
+            Self::BEHAVIOR_PLATFORM,
+        );
         let program = format!(
             "{authored}\n{}{}{}",
             Self::PRELUDE,
             Self::used_web_apis(&authored),
-            dyckr::web_event_sources::WebEventSources::swift_used_by(&authored, own)
+            yckr_core::web_event_sources::WebEventSources::swift_used_by(&authored, own)
         );
         let built = SwiftWasmProgram::compile(&program, profile).await?;
         let note = built.note(profile);
@@ -135,7 +137,7 @@ impl SwiftWebServices {
     pub(crate) fn test_unit_browser(unit: &str, own: &[String]) -> String {
         let apis = Self::used_web_apis(unit);
         let page = Self::test_unit_page(unit, &apis);
-        let models = dyckr::web_event_sources::WebEventSources::swift_used_by(unit, own);
+        let models = yckr_core::web_event_sources::WebEventSources::swift_used_by(unit, own);
         format!("{page}{apis}{models}")
     }
 
@@ -158,7 +160,7 @@ mod tests {
     use super::SwiftWebServices;
 
     fn runtime_patterns() -> Vec<String> {
-        let runtime = dyckr_source::shared_runtimes::SharedRuntimes::SWIFT_BEHAVIOR;
+        let runtime = yckr_source::shared_runtimes::SharedRuntimes::SWIFT_BEHAVIOR;
         let mut patterns = Vec::new();
         for opening in ["\"[", "\"-?("] {
             for (start, _) in runtime.match_indices(opening) {
@@ -179,7 +181,7 @@ mod tests {
         let apis = SwiftWebServices::used_web_apis(authored);
         assert!(apis.contains("final class Clock"), "{apis}");
         assert!(!apis.contains("final class Geolocation"), "{apis}");
-        let models = dyckr::web_event_sources::WebEventSources::swift_used_by(authored, &[]);
+        let models = yckr_core::web_event_sources::WebEventSources::swift_used_by(authored, &[]);
         assert_eq!(
             models,
             "\nstruct ConnectivityChanged: Codable {\n    let online: Bool\n}\n"

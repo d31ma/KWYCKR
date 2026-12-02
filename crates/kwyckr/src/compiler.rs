@@ -146,29 +146,29 @@ mod yon_reads_tests;
 
 pub use build_options::BuildOptions;
 pub use build_result::BuildResult;
-pub use dyckr::build_profile::BuildProfile;
-#[cfg(test)]
-use dyckr_source::tool_build::ToolBuild;
 pub use page_upgrade::PageUpgrade;
 pub use precompression::CompressionTotals;
 pub(crate) use route_budget::BudgetCheck;
 pub use split_styles::SplitStyles;
+pub use yckr_core::build_profile::BuildProfile;
+#[cfg(test)]
+use yckr_source::tool_build::ToolBuild;
 
 use crate::{Failure, Project, ProjectDiscovery};
 pub use api_baseline::ApiBaselineCheck;
 pub(crate) use artifact_provenance::ArtifactProvenance;
 pub(crate) use build_stage::BuildStage;
 use build_state::BuildState;
-pub(crate) use dyckr::content_digest::ContentDigest;
-use dyckr::failure::diagnostic;
-pub(crate) use dyckr::speculation_rules::SpeculationRules;
-pub(crate) use dyckr::view_transition_guard::ViewTransitionGuard;
 pub(crate) use output_path::OutputPath;
 use service_worker::ServiceWorker;
 use site_build::SiteBuild;
 use std::io;
 use std::path::{Path, PathBuf};
 use style_sources::StyleSources;
+pub(crate) use yckr_core::content_digest::ContentDigest;
+use yckr_core::failure::diagnostic;
+pub(crate) use yckr_core::speculation_rules::SpeculationRules;
+pub(crate) use yckr_core::view_transition_guard::ViewTransitionGuard;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct WebCompiler;
@@ -543,7 +543,7 @@ impl WebCompiler {
     pub(crate) async fn build_project_for_native(
         project: &Project,
         options: &BuildOptions,
-        target: tachyon_contracts::NativeTarget,
+        target: yckr_contracts::NativeTarget,
     ) -> Result<BuildResult, Failure> {
         Self::build_project_with_target(project, options, Some(target)).await
     }
@@ -561,7 +561,7 @@ impl WebCompiler {
     async fn build_project_with_target(
         project: &Project,
         options: &BuildOptions,
-        native_target: Option<tachyon_contracts::NativeTarget>,
+        native_target: Option<yckr_contracts::NativeTarget>,
     ) -> Result<BuildResult, Failure> {
         let apps = Self::site_apps(project)?;
         let app_projects = Self::app_projects(&apps, native_target)?;
@@ -571,13 +571,13 @@ impl WebCompiler {
     }
 
     fn site_apps(project: &Project) -> Result<site_apps::SiteApps, Failure> {
-        let site = dyckr::native_site::SiteSettings::load(project.snapshot_root())?;
+        let site = yckr_core::native_site::SiteSettings::load(project.snapshot_root())?;
         site_apps::SiteApps::resolve(project, &site)
     }
 
     fn app_projects(
         apps: &site_apps::SiteApps,
-        native_target: Option<tachyon_contracts::NativeTarget>,
+        native_target: Option<yckr_contracts::NativeTarget>,
     ) -> Result<Vec<Project>, Failure> {
         apps.refuse_native(native_target)?;
         apps.projects()
@@ -613,12 +613,12 @@ impl WebCompiler {
         apps: &site_apps::SiteApps,
         app_builds: Vec<SiteBuild<'a>>,
         options: &BuildOptions,
-        native_target: Option<tachyon_contracts::NativeTarget>,
+        native_target: Option<yckr_contracts::NativeTarget>,
     ) -> Result<SiteBuild<'a>, Failure> {
         let types_root = Self::composed_types_root(project, native_target);
         crate::ComposedTypes::write(types_root)?;
         let mut build = SiteBuild::discover(project, options, native_target)?;
-        let site = dyckr::native_site::SiteSettings::load(build.snapshot_root)?;
+        let site = yckr_core::native_site::SiteSettings::load(build.snapshot_root)?;
         StyleSources::validate(build.snapshot_root, &site)?;
         mounted_app::MountedApp::check(&site, project.mount())?;
         remote_origins::RemoteOrigins::check(build.snapshot_root, &site.yon_origins)?;
@@ -655,7 +655,7 @@ impl WebCompiler {
 
     fn composed_types_root(
         project: &Project,
-        native_target: Option<tachyon_contracts::NativeTarget>,
+        native_target: Option<yckr_contracts::NativeTarget>,
     ) -> &Path {
         if native_target.is_some() {
             return project.snapshot_root();
@@ -665,7 +665,7 @@ impl WebCompiler {
 }
 
 pub(crate) fn portable_path(path: &Path) -> String {
-    dyckr::portable_path::PortablePath::of(path)
+    yckr_core::portable_path::PortablePath::of(path)
 }
 
 pub(crate) fn resolve_output_path(root: &Path, path: &Path) -> Result<PathBuf, Failure> {
@@ -1724,8 +1724,8 @@ export default class Chat {
             &fs::read(root.path().join("dist/route-manifest.json")).expect("manifest"),
         )
         .expect("JSON");
-        let contract = tachyon_contracts::find("route-manifest").expect("contract");
-        let schema = tachyon_contracts::parse_schema(contract).expect("schema");
+        let contract = yckr_contracts::find("route-manifest").expect("contract");
+        let schema = yckr_contracts::parse_schema(contract).expect("schema");
         let validator = jsonschema::validator_for(&schema).expect("validator");
         assert!(validator.is_valid(&manifest));
     }

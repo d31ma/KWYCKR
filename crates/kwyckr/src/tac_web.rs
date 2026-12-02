@@ -1,8 +1,8 @@
 use crate::Failure;
-use dyckr::sorted_json::SortedJson;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 pub(crate) use topic_streams::TopicStreams;
+use yckr_core::sorted_json::SortedJson;
 
 mod cpp_client_unit;
 mod cpp_tools;
@@ -1398,7 +1398,7 @@ mod tests {
     }
 
     pub(super) fn node_available() -> bool {
-        dyckr::node_driver::NodeDriver::available()
+        yckr_core::node_driver::NodeDriver::available()
     }
 
     pub(super) fn write_service(root: &Path, relative: &str, source: &str) -> PathBuf {
@@ -1447,8 +1447,8 @@ mod tests {
 
     pub(super) fn run_driver(root: &Path, script: &str) -> serde_json::Value {
         std::fs::write(root.join("drive.mjs"), script).expect("driver");
-        let output = dyckr::node_driver::NodeDriver::output(
-            dyckr::node_driver::NodeDriver::command()
+        let output = yckr_core::node_driver::NodeDriver::output(
+            yckr_core::node_driver::NodeDriver::command()
                 .arg("drive.mjs")
                 .current_dir(root),
         )
@@ -2068,11 +2068,11 @@ mod tests {
 
     #[test]
     fn encodes_base64_with_padding() {
-        assert_eq!(dyckr::base64::base64(b""), "");
-        assert_eq!(dyckr::base64::base64(b"f"), "Zg==");
-        assert_eq!(dyckr::base64::base64(b"fo"), "Zm8=");
-        assert_eq!(dyckr::base64::base64(b"foo"), "Zm9v");
-        assert_eq!(dyckr::base64::base64(&[0xfb, 0xff]), "+/8=");
+        assert_eq!(yckr_core::base64::base64(b""), "");
+        assert_eq!(yckr_core::base64::base64(b"f"), "Zg==");
+        assert_eq!(yckr_core::base64::base64(b"fo"), "Zm8=");
+        assert_eq!(yckr_core::base64::base64(b"foo"), "Zm9v");
+        assert_eq!(yckr_core::base64::base64(&[0xfb, 0xff]), "+/8=");
     }
 
     #[test]

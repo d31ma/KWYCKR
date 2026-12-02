@@ -2,11 +2,11 @@ use super::{ServiceDefinition, ServiceRegistry};
 use crate::Failure;
 use crate::go::GoTable;
 use crate::tac_web::WebLanguage;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::sorted_json::SortedJson;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::sorted_json::SortedJson;
+use yckr_diagnostics::Diagnostic;
 
 pub(crate) struct ViewMemberCheck;
 
@@ -114,7 +114,7 @@ impl ViewMemberCheck {
         );
         let help = format!(
             "A Go service reaches the view with only the first letter of each exported name lowered: {} is {suggestion}. Write {instance}.{suggestion}.",
-            dyckr::go_source::upper_first(suggestion)
+            yckr_core::go_source::upper_first(suggestion)
         );
         Some(diagnostic(
             Self::CODE,

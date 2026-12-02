@@ -3,9 +3,9 @@ use super::component_script::ComponentScript;
 use super::setup_sharing::SetupSharing;
 use super::typescript_compiler::TypeScriptCompiler;
 use crate::Failure;
-use dyckr::portable_path::PortablePath;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::portable_path::PortablePath;
 
 pub(super) struct ServiceScript {
     pub(super) bytes: Vec<u8>,
@@ -13,8 +13,7 @@ pub(super) struct ServiceScript {
 }
 
 impl ServiceScript {
-    const RUNTIME: &'static str =
-        dyckr_source::shared_runtimes::SharedRuntimes::BEHAVIOR_JAVASCRIPT;
+    const RUNTIME: &'static str = yckr_source::shared_runtimes::SharedRuntimes::BEHAVIOR_JAVASCRIPT;
     const RUNTIME_PATH: &'static str = ".tachyon/behavior-runtime.js";
     const RUNTIME_FACTORY: &'static str = "__tachyon_create_behaviors__";
 

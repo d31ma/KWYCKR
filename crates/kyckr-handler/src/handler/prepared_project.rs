@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::Arc;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
 
 #[derive(Clone, Debug)]
 pub struct PreparedProject {

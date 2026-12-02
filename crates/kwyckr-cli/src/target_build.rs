@@ -6,7 +6,7 @@ use crate::package_plan::PackagePlan;
 use crate::web_build_report::WebBuildReport;
 use kwyckr::{BuildOptions, Failure, NativeBuildOptions, NativeCompiler, WebCompiler};
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 pub struct TargetBuild<'a> {
     pub host: &'a CommandHost,

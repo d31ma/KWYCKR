@@ -6,15 +6,15 @@ use dart_delegate_bases::DartDelegateBases;
 use dart_http_constructor::DartHttpConstructor;
 use dart_model_shape::DartModelShape;
 use dart_page::DartPage;
-use dyckr::event_module::EventModule;
-use dyckr::failure::diagnostic;
-use dyckr::sorted_json::SortedJson;
 use prepared_service::PreparedService;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::ops::Range;
 use std::path::Path;
 use wasm_program::WasmProgram;
+use yckr_core::event_module::EventModule;
+use yckr_core::failure::diagnostic;
+use yckr_core::sorted_json::SortedJson;
 
 #[cfg(test)]
 mod dart_behavior_tests;
@@ -72,7 +72,7 @@ pub async fn build_all(
         Bridge::PEERS,
         Bridge::RECORDER,
         Bridge::BLOBS,
-        dyckr::web_event_sources::WebEventSources::dart(
+        yckr_core::web_event_sources::WebEventSources::dart(
             &crate::route_types::ClientModelNames::read(snapshot_root, "dart")
         )
     );
@@ -160,7 +160,7 @@ pub struct Unit {
 pub fn prepare(snapshot_root: &Path, relative: &Path, source: &str) -> Result<Unit, Failure> {
     let portable = relative.to_string_lossy().replace('\\', "/");
     crate::behavior::ServiceRoles::read(relative, source)?;
-    dyckr::stored_state::StoredState::refuse_sigils(relative, source)?;
+    yckr_core::stored_state::StoredState::refuse_sigils(relative, source)?;
     let assembled = crate::annotation_modules::assemble(snapshot_root, relative, source, "tac")?
         .unwrap_or_else(|| source.to_owned());
     let assembled = DartDelegateBases::late(snapshot_root, &assembled);
@@ -184,7 +184,8 @@ pub fn prepare(snapshot_root: &Path, relative: &Path, source: &str) -> Result<Un
         Some(events) => events.source.as_str(),
         None => assembled.as_str(),
     };
-    let rewritten = dyckr::http_client_source::HttpClientSource::rewrite(relative, events_source)?;
+    let rewritten =
+        yckr_core::http_client_source::HttpClientSource::rewrite(relative, events_source)?;
     let events_source = crate::behavior::ServiceRoles::without_roles(
         relative,
         rewritten.as_deref().unwrap_or(events_source),
@@ -548,7 +549,7 @@ Future<void> Function(Object?) tachyonSocketSender(Map<String, Object> graph, St
     );
 
     fn read(source: &str, class: &str, models: &[String]) -> Result<Self, String> {
-        let mask = dyckr::lexical::code_mask("dart", source);
+        let mask = yckr_core::lexical::code_mask("dart", source);
         if let Some(error) = mask.error {
             return Err(error.to_owned());
         }
@@ -736,7 +737,7 @@ Future<void> Function(Object?) tachyonSocketSender(Map<String, Object> graph, St
         kind: &str,
         (instances, class): (&BTreeSet<String>, &str),
     ) -> Result<Injection, String> {
-        let instance = dyckr::instance_name::instance_name(kind);
+        let instance = yckr_core::instance_name::instance_name(kind);
         let circle = (kind == class).then(|| format!("{delegate} takes on {class}, the service that needs it, so the two would need each other in a circle; break the circle with an event"));
         let missing = (!instances.contains(&instance)).then(|| {
             format!(
@@ -797,7 +798,7 @@ Future<void> Function(Object?) tachyonSocketSender(Map<String, Object> graph, St
     }
 
     fn dart_service_injection(field: &str, type_name: &str) -> Result<Injection, String> {
-        let expected = dyckr::instance_name::instance_name(type_name);
+        let expected = yckr_core::instance_name::instance_name(type_name);
         if field != expected {
             return Err(format!(
                 "field '{field}' holds the {type_name} service, which is injected by its instance name; name it '{expected}'"
@@ -1296,7 +1297,7 @@ fn constructor_argument(
             Bridge::PUBLISHER
         ));
     }
-    if dyckr::web_api_clients::WebApiClients::is_client_type(type_name) {
+    if yckr_core::web_api_clients::WebApiClients::is_client_type(type_name) {
         return Ok(format!("const {type_name}()"));
     }
     let is_class = classes.iter().any(|candidate| candidate.name == type_name);
@@ -2006,8 +2007,8 @@ class CounterService {
              globalThis.fetch = async (url) => new Response(await readFile(url))\n",
         )
         .expect("file fetch");
-        let output = dyckr::node_driver::NodeDriver::output(
-            dyckr::node_driver::NodeDriver::command()
+        let output = yckr_core::node_driver::NodeDriver::output(
+            yckr_core::node_driver::NodeDriver::command()
                 .args(["--import", "./fetch-files.js", "drive.js"])
                 .current_dir(root),
         )

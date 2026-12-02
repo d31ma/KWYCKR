@@ -117,9 +117,9 @@ yckr starts `kwyckr serve` (also `dev`), `kwyckr preview`, `kwyckr start` and
   exact.
 - Standard input ending without `shutdown` means the launcher is gone: the
   product exits with code 3 (`StopReason::INPUT_ENDED_EXIT`).
-- Children started through `yckr-core` (the `dyckr` dependency name here),
-  such as build tools and the runtime probes, get an empty standard input,
-  so they never read the launcher's lines.
+- Children started through `yckr-core`, such as build tools and the runtime
+  probes, get an empty standard input, so they never read the launcher's
+  lines.
 
 ## Build and Canonical Gate
 

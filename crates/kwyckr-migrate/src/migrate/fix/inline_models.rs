@@ -1,10 +1,10 @@
 use super::inline_model::InlineModel;
 use crate::annotation_layout::InlineModelCheck;
 use crate::route_types::{Model, ModelTable};
-use dyckr::model_blocks::ModelBlocks;
-use dyckr::model_blocks::model_block::ModelBlock;
-use dyckr::shape::Shape;
 use std::path::Path;
+use yckr_core::model_blocks::ModelBlocks;
+use yckr_core::model_blocks::model_block::ModelBlock;
+use yckr_core::shape::Shape;
 
 pub(super) struct InlineModels<'a> {
     pub(super) relative: &'a str,

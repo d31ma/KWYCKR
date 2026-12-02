@@ -5,10 +5,10 @@ use crate::behavior::ServiceRolesExt;
 use crate::behavior::{PythonMembers, ServiceRoles};
 use crate::model_sources::ModelMetadata;
 use crate::route_types::{ModelTable, TypeText};
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct PythonProviderSource {
     pub(super) path: PathBuf,
@@ -332,7 +332,7 @@ impl PythonProviderSource {
 
     fn require_model(
         &self,
-        shape: &dyckr::shape::Shape,
+        shape: &yckr_core::shape::Shape,
         models: &ModelTable,
     ) -> Result<(), Failure> {
         models.check_names(shape).map_err(|message| {
@@ -347,14 +347,14 @@ impl PythonProviderSource {
     }
 
     pub(super) fn failure(path: &Path, message: &str) -> Failure {
-        Failure::one(dyckr::failure::diagnostic(
+        Failure::one(yckr_core::failure::diagnostic(
             1605,
             format!("Cannot compile Python Tac service: {message}"),
             Some(
                 "Keep Python Tac OnStop and OnEvent methods synchronous and pass only typed JSON values."
                     .to_owned(),
             ),
-            dyckr::failure::source_span(&path.to_string_lossy(), 0, 1),
+            yckr_core::failure::source_span(&path.to_string_lossy(), 0, 1),
         ))
     }
 }

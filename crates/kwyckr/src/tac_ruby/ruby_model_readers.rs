@@ -1,7 +1,7 @@
 use crate::route_types::{ModelTable, TypeText};
 use crate::ruby_source::RubyMembers;
-use dyckr::yard::Yard;
 use serde_json::{Map, Value, json};
+use yckr_core::yard::Yard;
 
 pub(crate) struct RubyModelReaders<'a> {
     models: ModelTable,
@@ -37,7 +37,10 @@ impl<'a> RubyModelReaders<'a> {
         let mut shapes = Map::new();
         for method in methods {
             let written = self.parameter_shapes(method, described);
-            shapes.insert(dyckr::companion_names::camel_case(method), json!(written));
+            shapes.insert(
+                yckr_core::companion_names::camel_case(method),
+                json!(written),
+            );
         }
         shapes
     }
@@ -51,7 +54,7 @@ impl<'a> RubyModelReaders<'a> {
         for field in fields {
             let written = self.field_shape(field, described);
             shapes.insert(
-                dyckr::companion_names::camel_case(field),
+                yckr_core::companion_names::camel_case(field),
                 Value::String(written),
             );
         }

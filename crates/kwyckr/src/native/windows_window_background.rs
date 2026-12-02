@@ -1,5 +1,5 @@
-use dyckr::native_config::WindowConfiguration;
-use dyckr::native_theme_color::NativeThemeColor;
+use yckr_core::native_config::WindowConfiguration;
+use yckr_core::native_theme_color::NativeThemeColor;
 
 pub(super) struct WindowsWindowBackground;
 
@@ -59,9 +59,9 @@ impl WindowsWindowBackground {
 #[cfg(test)]
 mod tests {
     use super::WindowsWindowBackground;
-    use dyckr::native_config::WindowConfiguration;
-    use dyckr::native_theme_color::NativeThemeColor;
-    use dyckr::native_title_bar::NativeTitleBar;
+    use yckr_core::native_config::WindowConfiguration;
+    use yckr_core::native_theme_color::NativeThemeColor;
+    use yckr_core::native_title_bar::NativeTitleBar;
 
     fn colored(title_bar: NativeTitleBar) -> WindowConfiguration {
         WindowConfiguration {

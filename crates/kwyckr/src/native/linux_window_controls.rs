@@ -1,4 +1,4 @@
-use dyckr::native_config::WindowConfiguration;
+use yckr_core::native_config::WindowConfiguration;
 
 pub(super) struct LinuxWindowControls;
 

@@ -2,9 +2,9 @@ use super::native_release_version::NativeReleaseVersion;
 use super::windows_architecture::WindowsArchitecture;
 use super::windows_package_tiles::WindowsPackageTiles;
 use crate::Failure;
-use dyckr::failure::diagnostic;
-use dyckr::native_config::NativeApplication;
-use dyckr::xml_escape::xml_escape;
+use yckr_core::failure::diagnostic;
+use yckr_core::native_config::NativeApplication;
+use yckr_core::xml_escape::xml_escape;
 
 pub(super) struct WindowsPackageManifest<'application> {
     pub(super) application: &'application NativeApplication,

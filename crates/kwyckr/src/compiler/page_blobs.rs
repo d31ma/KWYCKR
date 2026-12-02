@@ -1,5 +1,5 @@
 use super::page_files::PageFiles;
-use dyckr::native_site::SiteSettings;
+use yckr_core::native_site::SiteSettings;
 
 pub(super) struct PageBlobs;
 
@@ -35,7 +35,7 @@ impl PageBlobs {
     }
 
     fn hosts_tag(site: &SiteSettings) -> String {
-        let hosts = dyckr::html_escape::escape(&site.outgoing_hosts.join(" "));
+        let hosts = yckr_core::html_escape::escape(&site.outgoing_hosts.join(" "));
         let tags = [
             format!("<meta name=\"tachyon-outgoing-hosts\" content=\"{hosts}\">"),
             String::new(),

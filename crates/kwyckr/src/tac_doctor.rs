@@ -9,7 +9,7 @@ mod target_toolchain;
 mod target_toolchains;
 
 pub use client_toolchains::ClientToolchains;
-use dyckr_source::command_probe::CommandProbe;
-use dyckr_source::toolchain::Toolchain;
-use dyckr_source::toolchain_state::ToolchainState;
 pub(crate) use target_toolchains::TargetToolchains;
+use yckr_source::command_probe::CommandProbe;
+use yckr_source::toolchain::Toolchain;
+use yckr_source::toolchain_state::ToolchainState;

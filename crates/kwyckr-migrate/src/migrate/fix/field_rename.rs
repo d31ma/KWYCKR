@@ -2,9 +2,9 @@ use super::edits::TextEdit;
 use super::field_use::FieldUse;
 use super::scan::SourceText;
 use crate::annotation_rules::AnnotationRulesExt;
-use dyckr::annotation_rule::AnnotationRules;
 use std::fs;
 use std::path::Path;
+use yckr_core::annotation_rule::AnnotationRules;
 
 pub(super) struct FieldRename {
     pub(super) edits: Vec<TextEdit>,
@@ -102,7 +102,7 @@ impl FieldRename {
             .file_stem()
             .and_then(|stem| stem.to_str())
             .unwrap_or("");
-        let instance = dyckr::instance_name::instance_name(class);
+        let instance = yckr_core::instance_name::instance_name(class);
         let source = fs::read_to_string(path).unwrap_or_default();
         Self::plan(&portable, &source)
             .into_iter()

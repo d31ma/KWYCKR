@@ -4,10 +4,10 @@ use axum::extract::{ConnectInfo, Request, State};
 use axum::http::header::{FORWARDED, HeaderName};
 use axum::http::{HeaderMap, HeaderValue, Response};
 use axum::middleware::Next;
-use dyckr::safety::TrustedProxies;
-use dyckr_serve::header_names::HeaderNames;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
+use yckr_core::safety::TrustedProxies;
+use yckr_serve::header_names::HeaderNames;
 
 #[derive(Clone, Debug)]
 pub(crate) struct ForwardedHeaders {

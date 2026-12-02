@@ -1,10 +1,10 @@
-use dyckr::companion_syntax::{
+use std::path::Path;
+use yckr_core::companion_syntax::{
     after_declaration_keyword, class_body_named, closing_parenthesis, rust_field_declarations,
 };
-use dyckr::failure::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::unicode_name::UnicodeName;
-use std::path::Path;
+use yckr_core::failure::Failure;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::unicode_name::UnicodeName;
 
 pub struct KotlinHeader;
 
@@ -14,12 +14,12 @@ impl KotlinHeader {
         source: &str,
         class: &str,
     ) -> Result<(), Failure> {
-        let code = dyckr::source_mask::masked_source(path, source)?;
+        let code = yckr_core::source_mask::masked_source(path, source)?;
         Self::check_constructor(path, &code, class)
     }
 
     pub fn primary_types(path: &Path, source: &str, class: &str) -> Result<Vec<String>, Failure> {
-        let code = dyckr::source_mask::masked_source(path, source)?;
+        let code = yckr_core::source_mask::masked_source(path, source)?;
         let header = Self::header(&code, class).unwrap_or_default();
         Self::parameter_types(path, Self::primary(header).unwrap_or_default())
     }

@@ -24,7 +24,7 @@ impl<'page> FsharpPage<'page> {
     pub(super) fn shares(item: &NativeCompanionInput) -> bool {
         [
             item.web_assembly,
-            dyckr::fsharp_syntax::is_fsharp(&item.source),
+            yckr_core::fsharp_syntax::is_fsharp(&item.source),
         ] == [true, true]
     }
 
@@ -34,7 +34,10 @@ impl<'page> FsharpPage<'page> {
         needs: &FsharpServiceNeeds,
     ) -> Result<(), Failure> {
         let captured = crate::native::registry::read_captured_source(&item.source)?;
-        let part = FsharpService::part((item, needs), dyckr::without_bom::without_bom(&captured))?;
+        let part = FsharpService::part(
+            (item, needs),
+            yckr_core::without_bom::without_bom(&captured),
+        )?;
         let mut segments = part.assembled.split(Self::DIRECTIVE);
         let entry = item
             .source
@@ -113,8 +116,8 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use crate::native::registry::{self, NativeCompanionInput};
-    use dyckr::native_companion::NativeCompanion;
     use std::path::Path;
+    use yckr_core::native_companion::NativeCompanion;
 
     struct FsharpPageCheck;
 

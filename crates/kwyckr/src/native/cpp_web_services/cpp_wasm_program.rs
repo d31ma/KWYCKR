@@ -48,7 +48,7 @@ impl CppWasmProgram {
             .await?;
         let level = Self::level(profile);
         let key = Self::cache_key(&version, level, program);
-        let cached = dyckr::cache::root().join(Self::CACHE_FOLDER).join(key);
+        let cached = yckr_core::cache::root().join(Self::CACHE_FOLDER).join(key);
         Self::cached_or_built(&compiler, level, program, &cached).await
     }
 
@@ -118,7 +118,7 @@ impl CppWasmProgram {
         material.extend_from_slice(Self::FLAGS.join(" ").as_bytes());
         material.push(0);
         material.extend_from_slice(program.as_bytes());
-        dyckr::content_digest::hex_digest(Sha256::digest(material))
+        yckr_core::content_digest::hex_digest(Sha256::digest(material))
     }
 }
 

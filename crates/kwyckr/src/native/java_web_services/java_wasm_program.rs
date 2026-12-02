@@ -71,7 +71,7 @@ impl JavaWasmProgram {
             .await?;
         let release = WasmReleaseStep::prepare(profile).await;
         let key = Self::cache_key(&version, &toolchain, release.identity().as_bytes(), sources);
-        let cached = dyckr::cache::root().join(Self::FOLDERS[2]).join(key);
+        let cached = yckr_core::cache::root().join(Self::FOLDERS[2]).join(key);
         Self::cached_or_built((&toolchain, &release), sources, &cached).await
     }
 
@@ -157,7 +157,7 @@ impl JavaWasmProgram {
         let patch = TeaVmRuntime::identity();
         let mut parts: Vec<&[u8]> = vec![version, &identity, &patch, release];
         parts.extend(sources.iter().flat_map(Self::source_parts));
-        dyckr::content_digest::hex_digest(Sha256::digest(parts.join(&Self::SEPARATOR)))
+        yckr_core::content_digest::hex_digest(Sha256::digest(parts.join(&Self::SEPARATOR)))
     }
 
     fn source_parts((path, text): &(PathBuf, String)) -> [&[u8]; 2] {

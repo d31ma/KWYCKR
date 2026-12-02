@@ -2,7 +2,7 @@ use super::TopicFolder;
 use crate::Failure;
 use cap_fs_ext::DirExt as _;
 use cap_std::fs::Dir;
-use dyckr_source::old_topic_logs::OldTopicLogs;
+use yckr_source::old_topic_logs::OldTopicLogs;
 
 pub(crate) struct TopicLogMove;
 
@@ -94,7 +94,7 @@ mod tests {
         fs::create_dir_all(&old).expect("old folder");
         fs::write(old.join("order-placed.jsonl"), "{\"id\":1}\n").expect("old log");
         assert_eq!(
-            dyckr_source::old_topic_logs::OldTopicLogs::migration_findings(root.path()).len(),
+            yckr_source::old_topic_logs::OldTopicLogs::migration_findings(root.path()).len(),
             1
         );
         run(root.path());
@@ -103,7 +103,7 @@ mod tests {
         assert_eq!(moved, "{\"id\":1}\n");
         assert!(!old.exists());
         assert!(
-            dyckr_source::old_topic_logs::OldTopicLogs::migration_findings(root.path()).is_empty()
+            yckr_source::old_topic_logs::OldTopicLogs::migration_findings(root.path()).is_empty()
         );
         fs::create_dir_all(&old).expect("old folder again");
         fs::write(old.join("order-placed.jsonl"), "{\"id\":2}\n").expect("second old log");
@@ -120,7 +120,7 @@ mod tests {
         run(root.path());
         assert!(!root.path().join("data").exists());
         assert!(
-            dyckr_source::old_topic_logs::OldTopicLogs::migration_findings(root.path()).is_empty()
+            yckr_source::old_topic_logs::OldTopicLogs::migration_findings(root.path()).is_empty()
         );
     }
 }

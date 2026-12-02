@@ -1,10 +1,10 @@
 use super::host::{native_io, run_tool, write};
 use super::ios_launch_screen::IosLaunchScreen;
 use crate::Failure;
-use dyckr::failure::diagnostic;
-use dyckr::native_config::{NativeApplication, WindowConfiguration};
-use dyckr::system_version::SystemVersion;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
+use yckr_core::native_config::{NativeApplication, WindowConfiguration};
+use yckr_core::system_version::SystemVersion;
 
 pub(super) struct IosAppIcon;
 

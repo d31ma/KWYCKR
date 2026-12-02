@@ -14,7 +14,6 @@ use cap_fs_ext::{DirExt as _, FollowSymlinks, OpenOptionsFollowExt as _};
 use cap_std::ambient_authority;
 use cap_std::fs::{Dir, OpenOptions};
 use command_group::CommandGroup as _;
-use dyckr::failure::{diagnostic, source_span};
 use sha2::{Digest as _, Sha256};
 use std::collections::BTreeMap;
 use std::fmt;
@@ -25,6 +24,7 @@ use std::path::{Path, PathBuf};
 use std::process::{ExitStatus, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
+use yckr_core::failure::{diagnostic, source_span};
 
 mod compiler_error_line;
 mod compiler_identities;
@@ -215,7 +215,7 @@ fn compiler_command(
     arguments: &[String],
     current_dir: Option<&Path>,
 ) -> std::process::Command {
-    let mut command = dyckr::kotlin_home::KotlinHome::command(program);
+    let mut command = yckr_core::kotlin_home::KotlinHome::command(program);
     command
         .args(arguments)
         .stdin(Stdio::null())
@@ -548,8 +548,8 @@ impl HandlerSource {
     }
 
     #[must_use]
-    pub fn streams_method(&self, method: tachyon_contracts::HttpMethod) -> bool {
-        use tachyon_contracts::HttpMethod;
+    pub fn streams_method(&self, method: yckr_contracts::HttpMethod) -> bool {
+        use yckr_contracts::HttpMethod;
         let name = match method {
             HttpMethod::Delete => "DELETE",
             HttpMethod::Get => "GET",
@@ -568,7 +568,7 @@ impl HandlerSource {
     }
 
     #[must_use]
-    pub fn routes(&self) -> &[dyckr::plan::Route] {
+    pub fn routes(&self) -> &[yckr_core::plan::Route] {
         self.declared.routes()
     }
 
@@ -630,7 +630,7 @@ fn stage_annotated_source(
     lowered: &str,
     portable: &str,
 ) -> Result<PathBuf, Failure> {
-    let digest = dyckr::content_digest::hex_digest(Sha256::digest(lowered.as_bytes()));
+    let digest = yckr_core::content_digest::hex_digest(Sha256::digest(lowered.as_bytes()));
     let extension = source
         .extension()
         .and_then(|value| value.to_str())
@@ -977,7 +977,7 @@ fn check_compiler_output(
             portable,
             &format!(
                 "Handler failed to compile: {}",
-                dyckr::portable_path::PortablePath::tool_output(CompilerErrorLine::read(
+                yckr_core::portable_path::PortablePath::tool_output(CompilerErrorLine::read(
                     program, &detail
                 ))
             ),
@@ -1497,7 +1497,7 @@ fn compiled_digest(
     keyed.extend_from_slice(compiler.as_bytes());
     keyed.extend_from_slice(architecture.as_bytes());
     keyed.extend_from_slice(operating_system.as_bytes());
-    dyckr::content_digest::hex_digest(Sha256::digest(&keyed))
+    yckr_core::content_digest::hex_digest(Sha256::digest(&keyed))
 }
 
 fn valid_owned_artifact(path: &Path) -> bool {
@@ -1580,7 +1580,7 @@ fn probe_compiler_identity(program: &str) -> String {
 fn csharp_digest(source: &[u8], framework: &str) -> String {
     let mut keyed = Vec::from(source);
     keyed.extend_from_slice(framework.as_bytes());
-    dyckr::content_digest::hex_digest(Sha256::digest(&keyed))
+    yckr_core::content_digest::hex_digest(Sha256::digest(&keyed))
 }
 
 fn compile_csharp(
@@ -1916,7 +1916,7 @@ fn declares_top_level_dart_main(line: &str) -> bool {
 }
 
 fn dart_code_without_comments_or_strings(source: &str) -> String {
-    let masked = dyckr::lexical::code_mask("dart", source);
+    let masked = yckr_core::lexical::code_mask("dart", source);
     let mut code = String::with_capacity(source.len());
     for (at, value) in source.char_indices() {
         if masked.code.get(at) == Some(&false) {
@@ -2120,7 +2120,7 @@ fn stage_with_prelude(
     let contents = String::from_utf8_lossy(bytes).into_owned();
     let protocol = protocol_prelude(extension, &contents, EntryClass::of(portable));
     let combined = java_runtime_source(&contents, &protocol);
-    let digest = dyckr::content_digest::hex_digest(Sha256::digest(combined.as_bytes()));
+    let digest = yckr_core::content_digest::hex_digest(Sha256::digest(combined.as_bytes()));
     let cache_directory = PathBuf::from(&digest);
     let staged = cache_directory.join(format!("Yon.{extension}"));
     let workspace = RuntimeWorkspace::new(portable)?;
@@ -2230,7 +2230,7 @@ fn prepare_lua(
     let workspace = RuntimeWorkspace::new(portable)?;
     let runtime = format!(
         "{}{}",
-        dyckr_source::shared_runtimes::SharedRuntimes::LUA_JSON,
+        yckr_source::shared_runtimes::SharedRuntimes::LUA_JSON,
         include_str!("preludes/yon.lua")
     );
     let runtime_copy = stage_script_file(
@@ -2264,7 +2264,7 @@ fn stage_script_file(
     contents: &str,
     portable: &str,
 ) -> Result<PathBuf, Failure> {
-    let digest = dyckr::content_digest::hex_digest(Sha256::digest(contents.as_bytes()));
+    let digest = yckr_core::content_digest::hex_digest(Sha256::digest(contents.as_bytes()));
     let cache_name = format!("{name}-{digest}");
     let relative = PathBuf::from(format!("{cache_name}.{extension}"));
     let runtime = workspace.path().join(format!("{name}.{extension}"));
@@ -2407,7 +2407,7 @@ fn language(
         let cache = handler_cache(project, portable)?;
         return prepare_php(&cache, portable, bytes).map(prepared_resolution);
     }
-    if dyckr::lua_syntax::is_lua(source) {
+    if yckr_core::lua_syntax::is_lua(source) {
         let cache = handler_cache(project, portable)?;
         return prepare_lua(&cache, portable, bytes).map(prepared_resolution);
     }
@@ -2423,7 +2423,7 @@ fn language(
         let cache = handler_cache(project, portable)?;
         return GroovyHandler::compile(bytes, portable, &cache).map(prepared_resolution);
     }
-    if dyckr::fsharp_syntax::is_fsharp(source) {
+    if yckr_core::fsharp_syntax::is_fsharp(source) {
         let cache = handler_cache(project, portable)?;
         return FsharpHandler::compile(bytes, portable, &cache, &models.separate_files())
             .map(prepared_resolution);
@@ -3473,7 +3473,7 @@ mod tests {
     }
 
     fn command_succeeds(program: &str, argument: &str) -> bool {
-        dyckr::kotlin_home::KotlinHome::command(program)
+        yckr_core::kotlin_home::KotlinHome::command(program)
             .arg(argument)
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
@@ -3600,10 +3600,10 @@ class Handler {
         );
         let supervisor = crate::HandlerSupervisor::new(crate::HandlerSupervisorOptions::default())
             .expect("supervisor");
-        let request = tachyon_contracts::HandlerRequest::route(
+        let request = yckr_contracts::HandlerRequest::route(
             "native_php",
             "/",
-            tachyon_contracts::HttpMethod::Get,
+            yckr_contracts::HttpMethod::Get,
         );
         let response = supervisor
             .invoke(&source, &request, &crate::HandlerCancellation::default())
@@ -3681,10 +3681,10 @@ final class Handler {
             ..crate::HandlerSupervisorOptions::default()
         })
         .expect("supervisor");
-        let mut request = tachyon_contracts::HandlerRequest::route(
+        let mut request = yckr_contracts::HandlerRequest::route(
             "generated_php",
             "/",
-            tachyon_contracts::HttpMethod::Get,
+            yckr_contracts::HttpMethod::Get,
         );
         request.deadline_ms = Some(5_000);
         let response = supervisor

@@ -7,10 +7,10 @@ use super::mac_os_notarization::MacOsNotarization;
 use super::mac_os_signing::MacOsSigning;
 use super::macos::unicode_path;
 use crate::Failure;
-use dyckr::native_config::NativeApplication;
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::native_config::NativeApplication;
 
 pub(super) struct MacOsRelease<'build> {
     pub(super) signing: &'build MacOsSigning,

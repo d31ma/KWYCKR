@@ -61,7 +61,7 @@ impl<'a> RealmTypes<'a> {
 
     fn folders_to_search(&self) -> Vec<PathBuf> {
         let realm = Path::new(self.realm);
-        let mut folders: Vec<PathBuf> = dyckr::role_folders::role_folders()
+        let mut folders: Vec<PathBuf> = yckr_core::role_folders::role_folders()
             .into_iter()
             .filter(|folder| self.uses_role_folder(folder))
             .map(|folder| realm.join(folder))
@@ -189,7 +189,7 @@ impl<'a> RealmTypes<'a> {
 
     fn model_names(&self, path: &Path) -> Vec<String> {
         let source = self.javascript_model_source(path).unwrap_or_default();
-        dyckr::model_blocks::ModelBlocks::names(path, &source).unwrap_or_default()
+        yckr_core::model_blocks::ModelBlocks::names(path, &source).unwrap_or_default()
     }
 
     fn javascript_model_source(&self, path: &Path) -> Option<String> {

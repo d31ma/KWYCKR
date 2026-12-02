@@ -4,9 +4,9 @@ use super::java_member::JavaMember;
 use super::java_member_kind::JavaMemberKind;
 use crate::Failure;
 use crate::events::{EventStream, HeldStreams};
-use dyckr::event_module::EventModule;
-use dyckr::sorted_json::SortedJson;
 use std::path::Path;
+use yckr_core::event_module::EventModule;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct JavaHeldStreams<'a> {
     path: &'a Path,
@@ -40,7 +40,7 @@ impl<'a> JavaHeldStreams<'a> {
                     .collect()
             })
             .ok_or_else(|| {
-                dyckr::native_tool_failure::native_tool_failure(
+                yckr_core::native_tool_failure::native_tool_failure(
                     1405,
                     &format!("{}: {}", self.path.display(), Self::TOO_MANY),
                 )

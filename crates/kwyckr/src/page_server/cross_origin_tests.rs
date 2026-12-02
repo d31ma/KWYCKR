@@ -6,8 +6,8 @@ use axum::http::header::{
     ACCESS_CONTROL_REQUEST_HEADERS, ACCESS_CONTROL_REQUEST_METHOD, ORIGIN, VARY,
 };
 use axum::http::{Method, Request, Response, StatusCode};
-use dyckr::safety::AppOrigins;
 use tower::ServiceExt as _;
+use yckr_core::safety::AppOrigins;
 
 fn application(origins: &[&str]) -> Router {
     let origins = AppOrigins::parse(origins).expect("origins");

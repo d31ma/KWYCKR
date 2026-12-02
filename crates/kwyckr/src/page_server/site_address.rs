@@ -1,6 +1,6 @@
 use super::DevServerOptions;
 use crate::Failure;
-use dyckr_serve::server_listener::ServerListener;
+use yckr_serve::server_listener::ServerListener;
 
 pub(crate) struct SiteAddress;
 
@@ -18,7 +18,7 @@ impl SiteAddress {
     pub(crate) fn app_origins(
         options: &DevServerOptions,
         application: &crate::ApplicationConfig,
-    ) -> dyckr::safety::AppOrigins {
+    ) -> yckr_core::safety::AppOrigins {
         options.native.as_ref().map_or_else(
             || application.app_origins().clone(),
             |native| application.app_origins().with_origin(native.app_origin()),

@@ -1,7 +1,7 @@
-use dyckr::failure::Failure;
 use serde_json::json;
 use std::io::Write as _;
 use std::time::Duration;
+use yckr_core::failure::Failure;
 
 pub struct RestartLog;
 

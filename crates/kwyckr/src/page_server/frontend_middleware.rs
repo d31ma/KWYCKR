@@ -3,9 +3,9 @@ use crate::internal_headers::InternalHeaders;
 use axum::body::Body;
 use axum::http::header::{HeaderName, HeaderValue};
 use axum::http::{HeaderMap, Method, Request, Response, Uri};
-use dyckr_serve::after_decision::AfterDecision;
-use dyckr_serve::backend_call_names::BackendCallNames;
-use dyckr_serve::middleware_outcome::MiddlewareOutcome;
+use yckr_serve::after_decision::AfterDecision;
+use yckr_serve::backend_call_names::BackendCallNames;
+use yckr_serve::middleware_outcome::MiddlewareOutcome;
 
 #[derive(Clone, Debug)]
 pub(crate) struct FrontendMiddleware {

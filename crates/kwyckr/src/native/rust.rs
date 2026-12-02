@@ -5,10 +5,10 @@ use crate::Failure;
 use crate::linkage::Linkage;
 pub(super) use crate::rust_companion_output::RustCompanionOutput;
 use crate::wasm_release_step::WasmReleaseStep;
-use dyckr::rust_native_libraries::RustNativeLibraries;
-use dyckr::rust_wasm_cache::RustWasmCache;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::rust_native_libraries::RustNativeLibraries;
+use yckr_core::rust_wasm_cache::RustWasmCache;
 
 pub struct RustCompanion;
 
@@ -84,7 +84,7 @@ impl RustCompanion {
         include_str!("web_apis/focus.rs")
     );
     const BEHAVIOR_HTTP_STUB: &str =
-        dyckr_source::shared_runtimes::SharedRuntimes::RUST_NATIVE_HTTP_STUB;
+        yckr_source::shared_runtimes::SharedRuntimes::RUST_NATIVE_HTTP_STUB;
     const BEHAVIOR_HTTP: &str = concat!(
         include_str!("tac_native_http/behavior_native_http.rs"),
         include_str!("tac_native_http/behavior_native_http_request.rs")
@@ -136,8 +136,10 @@ impl RustCompanion {
         stage: &Path,
         (application_id, yon_origin): (&str, &str),
     ) -> Result<Option<PathBuf>, Failure> {
-        let Some(authored) =
-            super::registry::source(companions, dyckr::native_companion::NativeCompanion::Rust)?
+        let Some(authored) = super::registry::source(
+            companions,
+            yckr_core::native_companion::NativeCompanion::Rust,
+        )?
         else {
             return Ok(None);
         };
@@ -149,9 +151,9 @@ impl RustCompanion {
                 "{authored}\nconst TAC_APPLICATION_ID: &str = {application_id:?};\n\
                  const TAC_YON_ORIGIN: &str = {yon_origin:?};\n{}{}",
                 Self::PRELUDE,
-                dyckr::web_event_sources::WebEventSources::rust(&super::registry::own_model_names(
-                    companions, "rs"
-                ))
+                yckr_core::web_event_sources::WebEventSources::rust(
+                    &super::registry::own_model_names(companions, "rs")
+                )
             )
             .as_bytes(),
         )?;
@@ -163,7 +165,7 @@ impl RustCompanion {
     pub(super) fn stage_for_host(
         companions: &[super::registry::NativeCompanionInput],
         stage_folder: &Path,
-        application: &dyckr::native_config::NativeApplication,
+        application: &yckr_core::native_config::NativeApplication,
         linkage: Linkage,
     ) -> Result<Option<PathBuf>, Failure> {
         let reach = (
@@ -185,7 +187,7 @@ impl RustCompanion {
     }
 
     pub(super) async fn compile_companion(
-        application: &dyckr::native_config::NativeApplication,
+        application: &yckr_core::native_config::NativeApplication,
         source: &Path,
         linkage: Linkage,
         target_triple: Option<&str>,
@@ -201,7 +203,7 @@ impl RustCompanion {
     }
 
     pub(super) async fn compile_for_android(
-        application: &dyckr::native_config::NativeApplication,
+        application: &yckr_core::native_config::NativeApplication,
         source: &Path,
         (triple, linker): (&str, &Path),
         library: &Path,
@@ -242,7 +244,7 @@ impl RustCompanion {
     }
 
     fn stage_crate(
-        application: &dyckr::native_config::NativeApplication,
+        application: &yckr_core::native_config::NativeApplication,
         source: Option<&Path>,
         linkage: Linkage,
     ) -> Result<(), Failure> {
@@ -264,7 +266,7 @@ impl RustCompanion {
     }
 
     fn require_distinct_executables(
-        application: &dyckr::native_config::NativeApplication,
+        application: &yckr_core::native_config::NativeApplication,
     ) -> Result<(), Failure> {
         let main = &application.executable_name;
         application
@@ -385,7 +387,7 @@ impl RustCompanion {
     }
 
     fn output_native_libraries(
-        compiled: &dyckr::external_command::ToolOutput,
+        compiled: &yckr_core::external_command::ToolOutput,
         report_native_libraries: bool,
     ) -> Result<RustNativeLibraries, Failure> {
         if report_native_libraries {
@@ -413,7 +415,7 @@ fn web_companion_inputs(
     for (service, class, source) in services {
         companions.push(super::registry::NativeCompanionInput {
             snapshot_root: snapshot_root.to_path_buf(),
-            language: dyckr::native_companion::NativeCompanion::Rust,
+            language: yckr_core::native_companion::NativeCompanion::Rust,
             source: source.clone(),
             service: service.clone(),
             class: class.clone(),
@@ -460,7 +462,7 @@ pub(crate) async fn web_assembly(
     let version = run_tool("rustc", &["-vV"]).await? + &release.identity() + &settings;
     let source_bytes = super::host::native_io(std::fs::read(&source), &source)?;
     let key = cache_key(&version, &source_bytes);
-    let cache = RustWasmCache::new(&dyckr::cache::root(), &key);
+    let cache = RustWasmCache::new(&yckr_core::cache::root(), &key);
     if let Some(bytes) = cache.read() {
         return Ok(RustWebModule::built(bytes, &release, release.will_shrink()));
     }
@@ -482,7 +484,7 @@ pub(crate) async fn web_assembly(
     Ok(RustWebModule::built(bytes, &release, shrunk))
 }
 
-use dyckr::native_tool_failure::native_tool_failure;
+use yckr_core::native_tool_failure::native_tool_failure;
 
 #[cfg(test)]
 mod tests {

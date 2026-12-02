@@ -1,4 +1,4 @@
-use dyckr::native_site::SiteSettings;
+use yckr_core::native_site::SiteSettings;
 
 pub(super) struct PageFiles;
 
@@ -23,7 +23,7 @@ impl PageFiles {
     }
 
     fn granted_tags(site: &SiteSettings) -> String {
-        let hosts = dyckr::html_escape::escape(&site.outgoing_hosts.join(" "));
+        let hosts = yckr_core::html_escape::escape(&site.outgoing_hosts.join(" "));
         format!(
             "<meta name=\"tachyon-outgoing-hosts\" content=\"{hosts}\">{}",
             Self::SCRIPT_TAG

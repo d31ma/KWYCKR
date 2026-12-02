@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
-use dyckr::native_config::{NativeApplication, WindowConfiguration};
-use dyckr::native_title_bar::NativeTitleBar;
-use dyckr::native_title_bar_button_inset::NativeTitleBarButtonInset;
 use std::process::Command;
+use yckr_core::native_config::{NativeApplication, WindowConfiguration};
+use yckr_core::native_title_bar::NativeTitleBar;
+use yckr_core::native_title_bar_button_inset::NativeTitleBarButtonInset;
 
 pub(super) struct WindowsTitleBarTests;
 
@@ -40,24 +40,24 @@ impl WindowsTitleBarTests {
             icons: Vec::new(),
             window,
             native_capabilities: Vec::new(),
-            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
-            rust: dyckr::native_rust_project::NativeRustProject::default(),
-            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: dyckr::minimum_system::MinimumSystem::default(),
+            menus: yckr_core::native_menu_config::NativeMenuConfig::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
-            links: dyckr::native_links::NativeLinks::default(),
-            media: dyckr::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
             tray: None,
         }
     }
 
     fn host(title_bar: NativeTitleBar) -> String {
-        let index = dyckr::native_route_index::NativeRouteIndex {
+        let index = yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![dyckr::native_route_index::NativeRouteIndexEntry {
+            routes: vec![yckr_core::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],

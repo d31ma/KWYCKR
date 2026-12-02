@@ -1,11 +1,11 @@
 #![allow(clippy::expect_used)]
 
 use super::registry::NativeCompanionInput;
-use dyckr::native_companion::NativeCompanion;
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use yckr_core::native_companion::NativeCompanion;
 
 struct SwiftYonProject;
 
@@ -186,8 +186,8 @@ fn a_linked_swift_http_client_reaches_the_declared_yon_origin() {
 #[tokio::test]
 async fn apple_builds_link_the_declared_yon_origin_into_the_swift_companion() {
     for target in [
-        tachyon_contracts::NativeTarget::Macos,
-        tachyon_contracts::NativeTarget::Ios,
+        yckr_contracts::NativeTarget::Macos,
+        yckr_contracts::NativeTarget::Ios,
     ] {
         let root = tempfile::tempdir().expect("project");
         SwiftYonProject::input(root.path());

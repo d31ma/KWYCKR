@@ -5,11 +5,11 @@ use crate::support::program_probe::ProgramProbe;
 use crate::support::split_dev::SplitDev;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
-use tachyon_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 use tachyon_core::{
     DevServerOptions, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions, ProjectDiscovery,
 };
+use yckr_contracts::{HandlerBody, HandlerBodyEncoding, HandlerRequest, HttpMethod};
 
 struct Worker {
     extension: &'static str,

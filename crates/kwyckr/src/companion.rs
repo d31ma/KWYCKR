@@ -5,7 +5,7 @@ mod csharp_browser_members_tests;
 #[cfg(test)]
 mod csharp_task_model_tests;
 #[cfg(test)]
-pub(crate) use dyckr::csharp_task_members::CsharpTaskMembers;
+pub(crate) use yckr_core::csharp_task_members::CsharpTaskMembers;
 mod kotlin_members;
 #[cfg(test)]
 mod kotlin_members_tests;
@@ -14,11 +14,11 @@ pub(crate) use kotlin_members::{KotlinMembers, KotlinMembersExt};
 #[cfg(test)]
 use crate::owner_name::owner_name;
 pub(crate) use crate::rust_graph::RustGraph;
-use dyckr::companion_language::CompanionLanguage;
-use dyckr::companion_syntax::class_body_named;
-pub(crate) use dyckr::csharp_model_type::CsharpModelType;
-use dyckr::declared_service::declared_service;
-pub(crate) use dyckr::rust_model_type::rust_read;
+use yckr_core::companion_language::CompanionLanguage;
+use yckr_core::companion_syntax::class_body_named;
+pub(crate) use yckr_core::csharp_model_type::CsharpModelType;
+use yckr_core::declared_service::declared_service;
+pub(crate) use yckr_core::rust_model_type::rust_read;
 
 pub(crate) fn with_required_constructor(
     language: CompanionLanguage,
@@ -37,7 +37,7 @@ pub(crate) fn with_required_constructor(
 }
 
 fn class_fields(source: &str, source_path: &str, needs_all: bool) -> Vec<(String, String)> {
-    let source = dyckr::without_bom::without_bom(source);
+    let source = yckr_core::without_bom::without_bom(source);
     let wanted = declared_service(source_path, source);
     let Some((name, _)) = class_body_named(source, wanted.as_deref()) else {
         return Vec::new();
@@ -89,7 +89,7 @@ pub fn owner_table(
 }
 
 #[cfg(test)]
-use dyckr::companion_member::{Member, members, typed_parameters};
+use yckr_core::companion_member::{Member, members, typed_parameters};
 
 #[cfg(test)]
 mod tests {

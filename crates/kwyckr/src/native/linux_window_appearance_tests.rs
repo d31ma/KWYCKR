@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
-use dyckr::native_config::WindowConfiguration;
-use dyckr::native_display::NativeDisplay;
-use dyckr::native_theme_color::NativeThemeColor;
+use yckr_core::native_config::WindowConfiguration;
+use yckr_core::native_display::NativeDisplay;
+use yckr_core::native_theme_color::NativeThemeColor;
 
 pub(super) struct LinuxWindowAppearanceTests;
 
@@ -65,7 +65,7 @@ impl AppearanceService {
         std::fs::write(&source, Self::SERVICE).expect("service source");
         let input = super::registry::NativeCompanionInput {
             snapshot_root: root.to_path_buf(),
-            language: dyckr::native_companion::NativeCompanion::Rust,
+            language: yckr_core::native_companion::NativeCompanion::Rust,
             source,
             service: String::from("appearance"),
             class: String::from("AppearanceService"),
@@ -82,7 +82,7 @@ impl AppearanceService {
         let root = tempfile::tempdir().expect("fixture");
         let source = Self::stage(root.path());
         let mut application = super::linux_host_tests::LinuxHostTests::application(
-            dyckr::native_menu_config::NativeMenuConfig::default(),
+            yckr_core::native_menu_config::NativeMenuConfig::default(),
         );
         application.window = window;
         let executable = super::linux_host_tests::LinuxHostTests::compile_application(
@@ -102,7 +102,7 @@ impl AppearanceService {
 fn the_appearance_fixture_checks_each_declared_member_of_both_windows() {
     let themed = super::linux::c_source(
         &super::linux_host_tests::LinuxHostTests::application(
-            dyckr::native_menu_config::NativeMenuConfig::default(),
+            yckr_core::native_menu_config::NativeMenuConfig::default(),
         ),
         &super::linux_host_tests::LinuxHostTests::index(),
     );

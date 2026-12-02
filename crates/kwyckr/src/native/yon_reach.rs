@@ -1,7 +1,7 @@
 use crate::{Failure, Project};
-use dyckr::native_config::{WebAppManifest, read_manifest};
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
+use yckr_core::native_config::{WebAppManifest, read_manifest};
 
 pub(super) struct YonReach;
 
@@ -17,7 +17,7 @@ impl YonReach {
             .map(WebAppManifest::into_tac)
             .and_then(|tac| tac.yon)
             .is_some();
-        let platform = dyckr::native_companion::native_target_directory(target);
+        let platform = yckr_core::native_companion::native_target_directory(target);
         let remotes = Self::has_remotes(project.snapshot_root());
         Self::verdict([declared, remotes, Self::has_yon_routes(project)], platform)
     }
@@ -78,4 +78,4 @@ impl YonReach {
     }
 }
 
-use dyckr::config_failure::config_failure;
+use yckr_core::config_failure::config_failure;

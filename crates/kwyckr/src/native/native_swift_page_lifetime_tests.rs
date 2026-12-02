@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use super::registry::NativeCompanionInput;
-use dyckr::native_companion::NativeCompanion;
 use std::path::{Path, PathBuf};
+use yckr_core::native_companion::NativeCompanion;
 
 struct NativeSwiftPageLifetimeCheck;
 

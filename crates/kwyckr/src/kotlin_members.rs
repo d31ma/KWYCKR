@@ -1,13 +1,13 @@
-use dyckr::companion_failures::unnamed_service;
-use dyckr::companion_language::CompanionLanguage;
-use dyckr::companion_member::{Member, members};
-use dyckr::companion_syntax::{class_body_named, closing_parenthesis, parameter_type};
-use dyckr::declared_service::declared_service;
-use dyckr::failure::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::kotlin_member::KotlinMember;
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::companion_failures::unnamed_service;
+use yckr_core::companion_language::CompanionLanguage;
+use yckr_core::companion_member::{Member, members};
+use yckr_core::companion_syntax::{class_body_named, closing_parenthesis, parameter_type};
+use yckr_core::declared_service::declared_service;
+use yckr_core::failure::Failure;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::kotlin_member::KotlinMember;
 
 pub struct KotlinMembers;
 
@@ -105,7 +105,7 @@ impl KotlinMembers {
         if kind == "Unit" {
             return Ok(());
         }
-        dyckr::route_types::TypeText::shape("kt", kind).map(|_| ())
+        yckr_core::route_types::TypeText::shape("kt", kind).map(|_| ())
     }
 
     #[must_use]

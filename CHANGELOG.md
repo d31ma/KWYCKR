@@ -759,8 +759,7 @@ machine contracts have their own, independent major versions.
     launcher's lines.
   - The shared crates have YCKR names: `yckr-core`, `yckr-serve`,
     `yckr-source`, `yckr-contracts`, `yckr-diagnostics` and
-    `yckr-duplication`. KWYCKR keeps its dependency names (`dyckr`,
-    `dyckr-serve`, ...) as Cargo aliases, so no Rust paths change.
+    `yckr-duplication`. KWYCKR's code and manifests use these names.
   - `yckr-serve` changes:
     - Behavior change: `--key-file` now works on Windows. A key file is
       accepted when only its owner, SYSTEM, Administrators or OWNER RIGHTS may

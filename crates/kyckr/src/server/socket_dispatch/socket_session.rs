@@ -11,23 +11,23 @@ use axum::extract::ws::{CloseFrame, Message, WebSocket, WebSocketUpgrade};
 use axum::http::header::{HOST, ORIGIN, UPGRADE};
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue, Request, Response, StatusCode};
-use dyckr::routing::RouteMatch;
 use std::future::Future;
 use std::sync::Arc;
 use std::time::Duration;
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tokio::sync::mpsc;
 use tokio::task::{JoinError, JoinHandle};
 use tokio::time::error::Elapsed;
 use tokio::time::{Instant, sleep_until, timeout};
 use tokio_util::sync::CancellationToken;
+use yckr_contracts::{HandlerRequest, HttpMethod};
+use yckr_core::routing::RouteMatch;
 
 type HeldSocket = Result<Result<(), Failure>, JoinError>;
 
 pub(in crate::server) struct SocketSession {
     supervisor: Arc<HandlerSupervisor>,
     handler: HandlerSource,
-    mapping: Arc<dyckr::plan::Route>,
+    mapping: Arc<yckr_core::plan::Route>,
     request: HandlerRequest,
     seat: SocketSeat,
     cancellation: CancellationToken,
@@ -137,7 +137,7 @@ impl SocketSession {
         response
     }
 
-    fn allows_origin(headers: &HeaderMap, origins: &dyckr::safety::AppOrigins) -> bool {
+    fn allows_origin(headers: &HeaderMap, origins: &yckr_core::safety::AppOrigins) -> bool {
         Self::same_origin(headers) || Self::app_origin(headers, origins)
     }
 
@@ -147,7 +147,7 @@ impl SocketSession {
             .is_none_or(|origin| Self::origin_matches_host(origin, headers))
     }
 
-    fn app_origin(headers: &HeaderMap, origins: &dyckr::safety::AppOrigins) -> bool {
+    fn app_origin(headers: &HeaderMap, origins: &yckr_core::safety::AppOrigins) -> bool {
         headers
             .get(ORIGIN)
             .and_then(|origin| origin.to_str().ok())
@@ -492,9 +492,9 @@ mod tests {
     use super::SocketSession;
     use axum::http::header::{HOST, ORIGIN};
     use axum::http::{HeaderMap, HeaderValue};
-    use dyckr::safety::AppOrigins;
     use std::time::Duration;
     use tokio_util::sync::CancellationToken;
+    use yckr_core::safety::AppOrigins;
 
     fn allowed(origin: Option<&str>, listed: &[&str]) -> bool {
         let mut headers = HeaderMap::new();

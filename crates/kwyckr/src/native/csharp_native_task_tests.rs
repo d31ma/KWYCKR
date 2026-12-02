@@ -2,11 +2,11 @@
 
 use super::registry::NativeCompanionInput;
 use super::windows::WindowsHostGenerator;
-use dyckr::native_companion::NativeCompanion;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
+use yckr_core::native_companion::NativeCompanion;
 
 struct NativeTaskFixture;
 
@@ -79,7 +79,7 @@ impl NativeTaskFixture {
         let mut command = std::process::Command::new("dotnet");
         command.arg("run").arg("--project").arg(&project);
         let output =
-            dyckr::external_command::run_sync(&mut command, Duration::from_mins(4), 65_536)
+            yckr_core::external_command::run_sync(&mut command, Duration::from_mins(4), 65_536)
                 .expect("supervised .NET native task fixture");
         let printed = format!(
             "{}{}",
@@ -301,7 +301,7 @@ impl NativeListenerFixture {
         let mut command = std::process::Command::new("dotnet");
         command.arg("run").arg("--project").arg(&project);
         let output =
-            dyckr::external_command::run_sync(&mut command, Duration::from_mins(4), 65_536)
+            yckr_core::external_command::run_sync(&mut command, Duration::from_mins(4), 65_536)
                 .expect("supervised .NET native listener fixture");
         format!(
             "{}{}",

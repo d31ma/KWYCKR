@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
 use super::registry::NativeCompanionInput;
-use dyckr::native_companion::NativeCompanion;
 use std::path::Path;
 use std::time::Duration;
+use yckr_core::native_companion::NativeCompanion;
 
 struct TaskOwnerFixture;
 
@@ -35,11 +35,11 @@ impl TaskOwnerFixture {
 
     fn runtime() -> String {
         [
-            dyckr_source::shared_runtimes::SharedRuntimes::CSHARP_BEHAVIOR,
-            dyckr_source::shared_runtimes::SharedRuntimes::CSHARP_BROWSER_HTTP,
-            dyckr_source::shared_runtimes::SharedRuntimes::CSHARP_BROWSER_HTTP_ADAPTER,
-            dyckr_source::shared_runtimes::SharedRuntimes::CSHARP_HTTP_REVALIDATION,
-            dyckr_source::shared_runtimes::SharedRuntimes::CSHARP_BROWSER_SOCKET,
+            yckr_source::shared_runtimes::SharedRuntimes::CSHARP_BEHAVIOR,
+            yckr_source::shared_runtimes::SharedRuntimes::CSHARP_BROWSER_HTTP,
+            yckr_source::shared_runtimes::SharedRuntimes::CSHARP_BROWSER_HTTP_ADAPTER,
+            yckr_source::shared_runtimes::SharedRuntimes::CSHARP_HTTP_REVALIDATION,
+            yckr_source::shared_runtimes::SharedRuntimes::CSHARP_BROWSER_SOCKET,
         ]
         .concat()
         .replace("__TAC_BEHAVIOR_MODULE__", "\"task-fixture\"")
@@ -78,7 +78,7 @@ impl TaskOwnerFixture {
         let mut command = std::process::Command::new("dotnet");
         command.args(["run", "--project"]).arg(project);
         let output =
-            dyckr::external_command::run_sync(&mut command, Duration::from_mins(2), 65_536)
+            yckr_core::external_command::run_sync(&mut command, Duration::from_mins(2), 65_536)
                 .expect("bounded supervised .NET Task fixture");
         assert!(
             output.status.success(),

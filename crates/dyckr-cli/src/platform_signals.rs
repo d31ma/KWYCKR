@@ -2,10 +2,10 @@ use crate::CliFailure;
 use crate::signal_name::SignalName;
 use crate::signal_registration::SignalRegistration;
 use crate::stop_event::StopEvent;
-use dyckr::failure::Failure;
 use std::future::{Future, pending};
 use std::io;
 use std::pin::Pin;
+use yckr_core::failure::Failure;
 
 pub struct PlatformSignals {
     registrations: Vec<SignalRegistration>,

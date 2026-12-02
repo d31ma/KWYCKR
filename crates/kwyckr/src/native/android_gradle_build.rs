@@ -4,9 +4,9 @@ use super::host::{first_line, native_io, run_tool_in};
 use super::native_build_folders::NativeBuildFolders;
 use super::native_reproducibility::NativeReproducibility;
 use crate::Failure;
-use dyckr::native_config::NativeApplication;
 use std::fs;
 use std::path::Path;
+use yckr_core::native_config::NativeApplication;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct AndroidGradleBuild;
@@ -115,4 +115,4 @@ impl AndroidGradleBuild {
     }
 }
 
-use dyckr::native_tool_failure::native_tool_failure;
+use yckr_core::native_tool_failure::native_tool_failure;

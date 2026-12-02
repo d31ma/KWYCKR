@@ -1,5 +1,5 @@
 use super::RustNativeLibraries;
-use dyckr::external_command::ToolOutput;
+use yckr_core::external_command::ToolOutput;
 #[cfg(unix)]
 use std::os::unix::process::ExitStatusExt;
 #[cfg(windows)]

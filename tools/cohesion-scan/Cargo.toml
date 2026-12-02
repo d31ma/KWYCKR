@@ -14,12 +14,12 @@ proc-macro2 = { version = "1.0.107", default-features = false, features = ["span
 quote = { version = "1.0.47", default-features = false }
 serde.workspace = true
 serde_json.workspace = true
-tachyon-duplication.workspace = true
+yckr-duplication.workspace = true
 syn = { version = "3.0.3", default-features = false, features = ["full", "parsing", "printing", "visit"] }
 
 [lints]
 workspace = true
 
 [dev-dependencies]
-tachyon-contracts = { package = "yckr-contracts", version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "cd57e516552b9b0e5c4a496bdc4472c9aaa7e428" }
+yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "cd57e516552b9b0e5c4a496bdc4472c9aaa7e428" }
 yaml-rust2 = { version = "0.13.0", default-features = false }

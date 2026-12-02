@@ -51,9 +51,9 @@ fn implicit_members_opt_in_loads_as_framework_configuration() {
 #[test]
 fn implicit_members_preserves_injection_and_native_view_contracts() {
     use crate::behavior::ServiceRolesExt;
-    use dyckr::companion_language::CompanionLanguage;
     use kwyckr::test_support::companion::owner_table;
     use kwyckr::test_support::template::required_fields::RequiredFields;
+    use yckr_core::companion_language::CompanionLanguage;
     let injectable = std::collections::BTreeSet::from([String::from("LedgerStore")]);
     for (extension, source, language) in [
         (

@@ -1,7 +1,7 @@
-use dyckr::failure::Failure;
-use dyckr::go_source::{self, GoField, GoMethod, GoTypeKind};
 use std::fmt::Write as _;
 use std::path::Path;
+use yckr_core::failure::Failure;
+use yckr_core::go_source::{self, GoField, GoMethod, GoTypeKind};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum GoResults {
@@ -94,7 +94,7 @@ impl GoTypes {
 }
 
 pub fn masked_code(source: &str, source_path: &str) -> Result<String, Failure> {
-    dyckr::source_mask::masked_source(Path::new(source_path), source)
+    yckr_core::source_mask::masked_source(Path::new(source_path), source)
 }
 
 pub fn without_markers(source: &str, source_path: &str) -> Result<String, Failure> {
@@ -120,7 +120,7 @@ pub fn owner_table(table: &GoTable<'_>) -> Result<String, Failure> {
 pub fn owner_table_named(table: &GoTable<'_>, factory: &str) -> Result<String, Failure> {
     let code = masked_code(table.source, table.source_path)?;
     let Some(body) = struct_body(&code, table.class) else {
-        return Err(dyckr::companion_failures::unnamed_service(
+        return Err(yckr_core::companion_failures::unnamed_service(
             table.source_path,
             Some(table.class),
             "struct",
@@ -142,7 +142,7 @@ pub fn owner_table_named(table: &GoTable<'_>, factory: &str) -> Result<String, F
     }
     entries.sort();
     if entries.is_empty() && table.extra.trim().is_empty() {
-        return Err(dyckr::companion_failures::exposes_nothing(
+        return Err(yckr_core::companion_failures::exposes_nothing(
             table.source_path,
             table.class,
         ));

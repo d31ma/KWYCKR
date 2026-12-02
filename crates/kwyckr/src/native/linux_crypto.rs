@@ -1,4 +1,4 @@
-use dyckr::browser_api_permissions::BrowserApiPermissions;
+use yckr_core::browser_api_permissions::BrowserApiPermissions;
 
 pub(super) struct LinuxCrypto;
 

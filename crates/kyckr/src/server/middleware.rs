@@ -5,7 +5,7 @@ use crate::handler::HandlerSource;
 use crate::internal_headers::InternalHeaders;
 use axum::body::Body;
 use axum::http::{HeaderMap, Response, StatusCode, Uri};
-use tachyon_contracts::{HandlerRequest, HandlerResponse, HttpMethod};
+use yckr_contracts::{HandlerRequest, HandlerResponse, HttpMethod};
 
 pub(in crate::server) struct Middleware;
 
@@ -61,7 +61,7 @@ impl Middleware {
     }
 
     fn request(uri: &Uri, method: HttpMethod) -> HandlerRequest {
-        let mut request = HandlerRequest::route(dyckr::ttid::generate(), uri.path(), method);
+        let mut request = HandlerRequest::route(yckr_core::ttid::generate(), uri.path(), method);
         request.target = ProtocolRequest::target(uri);
         request
     }

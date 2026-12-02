@@ -5,14 +5,14 @@ use crate::{BuildResult, Failure};
 use axum::body::Body;
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{Request, Response, StatusCode};
-use dyckr_serve::framework_paths::FrameworkPaths;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, RwLock};
-use tachyon_contracts::{HotUpdate, HotUpdateKind};
 use tokio::io::DuplexStream;
 use tokio::sync::broadcast;
 use tokio_util::sync::CancellationToken;
+use yckr_contracts::{HotUpdate, HotUpdateKind};
+use yckr_serve::framework_paths::FrameworkPaths;
 
 #[derive(Clone, Debug)]
 pub(crate) struct HotUpdateHub {
@@ -71,7 +71,7 @@ impl HotUpdateHub {
         let meta = format!(
             "<meta name=\"{}\" content=\"{}\">",
             Self::ORIGIN_META_NAME,
-            dyckr::html_escape::html_attribute_escape(origin)
+            yckr_core::html_escape::html_attribute_escape(origin)
         );
         Arc::from(format!("{meta}{}", Self::live_reload_script_tag()))
     }
@@ -196,7 +196,7 @@ impl HotUpdateHub {
         build_id: Option<String>,
         paths: Vec<String>,
         boundaries: Vec<String>,
-        diagnostics: Option<tachyon_diagnostics::DiagnosticReport>,
+        diagnostics: Option<yckr_diagnostics::DiagnosticReport>,
     ) {
         self.remember_build_id(build_id.as_ref());
         let sequence = self.sequence.fetch_add(1, Ordering::AcqRel) + 1;

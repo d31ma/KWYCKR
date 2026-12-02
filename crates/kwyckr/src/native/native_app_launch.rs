@@ -5,7 +5,7 @@ use crate::Failure;
 use command_group::AsyncCommandGroup;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 #[derive(Debug)]
 pub struct NativeAppLaunch {
@@ -139,4 +139,4 @@ impl NativeAppLaunch {
     }
 }
 
-use dyckr::native_tool_failure::native_tool_failure;
+use yckr_core::native_tool_failure::native_tool_failure;

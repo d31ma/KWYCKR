@@ -3,8 +3,8 @@ use super::rust::{RustCompanion, RustCompanionOutput};
 use super::rust_standard_library::RustStandardLibrary;
 use crate::Failure;
 use crate::linkage::Linkage;
-use dyckr::native_config::NativeApplication;
 use std::path::Path;
+use yckr_core::native_config::NativeApplication;
 
 pub(super) struct IosRustLibrary;
 

@@ -9,13 +9,13 @@ use super::compiler::NativeBuildOptions;
 use super::file_picker_sources::FilePickerSources;
 use super::host::{GeneratedHost, native_io, stage_application, write, write_host_source};
 use crate::Failure;
-use dyckr::native_config::NativeApplication;
-use dyckr::native_route_index::NativeRouteIndex;
-use dyckr::quoted_string_escape::quoted_string_escape;
-use dyckr::xml_escape::xml_escape;
 use futures_util::future::OptionFuture;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::native_config::NativeApplication;
+use yckr_core::native_route_index::NativeRouteIndex;
+use yckr_core::quoted_string_escape::quoted_string_escape;
+use yckr_core::xml_escape::xml_escape;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct AndroidHostGenerator;
@@ -45,7 +45,7 @@ impl AndroidHostGenerator {
     fn rust_services(companions: &[super::registry::NativeCompanionInput]) -> Vec<String> {
         companions
             .iter()
-            .filter(|item| item.language == dyckr::native_companion::NativeCompanion::Rust)
+            .filter(|item| item.language == yckr_core::native_companion::NativeCompanion::Rust)
             .filter(|item| !item.web_assembly)
             .map(|item| item.service.clone())
             .collect()
@@ -194,14 +194,16 @@ fn stage_reaching_companion(
     (package, package_path): (&str, &str),
     reach: &super::android_yon_reach::AndroidYonReach,
 ) -> Result<bool, Failure> {
-    let Some(authored) =
-        super::registry::source(companions, dyckr::native_companion::NativeCompanion::Kotlin)?
+    let Some(authored) = super::registry::source(
+        companions,
+        yckr_core::native_companion::NativeCompanion::Kotlin,
+    )?
     else {
         return Ok(false);
     };
     let prelude = AndroidHostGenerator::kotlin_companion_prelude();
     let built_in =
-        dyckr::web_event_sources::WebEventSources::native_application_state("kt", &authored);
+        yckr_core::web_event_sources::WebEventSources::native_application_state("kt", &authored);
     let model_order = companions
         .first()
         .map(|first| super::kotlin_model_order::KotlinModelOrder::text(&first.snapshot_root))
@@ -362,7 +364,7 @@ tasks.withType<AbstractArchiveTask>().configureEach {{
         compile_sdk = AndroidHostGenerator::COMPILE_SDK,
         min_sdk = application
             .minimum_system
-            .floor(tachyon_contracts::NativeTarget::Android)
+            .floor(yckr_contracts::NativeTarget::Android)
             .major(),
         version = application.version,
         build = application.build,
@@ -506,7 +508,7 @@ pub(super) fn serving_java_source(
     pages: super::development_pages::DevelopmentPages<'_>,
 ) -> String {
     let native_shim = AndroidHostGenerator::page_shim(application);
-    let route_documents = dyckr::native_route_index::route_documents_json(index);
+    let route_documents = yckr_core::native_route_index::route_documents_json(index);
     let companion_call = if has_companion {
         "TachyonCompanionKt.tacNativeInvoke(request)"
     } else {
@@ -577,7 +579,7 @@ pub(super) fn serving_java_source(
         &native_shim,
     ));
     let bootstrap_policy = quoted_string_escape(
-        dyckr::content_security_policy::ContentSecurityPolicy::native_bootstrap(),
+        yckr_core::content_security_policy::ContentSecurityPolicy::native_bootstrap(),
     );
     let outgoing_hosts = application.outgoing.java_array();
     let menu_routes = super::mobile_menu_source::MobileMenuSource::java_routes(&application.menus);
@@ -609,7 +611,7 @@ pub(super) fn host_source() -> &'static str {
             AndroidHostGenerator::JAVA_HOST,
             super::android_browser_apis::AndroidBrowserApis::template(),
             super::android_call_audio::AndroidCallAudio::java(
-                &dyckr::media_member::MediaMember::default()
+                &yckr_core::media_member::MediaMember::default()
             )
         )
     })
@@ -664,10 +666,7 @@ impl AndroidHostGenerator {
 
     fn page_shim(application: &NativeApplication) -> String {
         [
-            super::host::native_shim(
-                &application.window,
-                tachyon_contracts::NativeTarget::Android,
-            ),
+            super::host::native_shim(&application.window, yckr_contracts::NativeTarget::Android),
             String::from(application.window.title_bar.mobile_page_script()),
             AndroidFilePicker::page_script(&application.native_capabilities),
             String::from(application.media.page_script()),
@@ -683,7 +682,10 @@ impl AndroidHostGenerator {
         .join("\n")
     }
 
-    fn menu_calls(menus: &dyckr::native_menu_config::NativeMenuConfig, rust: bool) -> &'static str {
+    fn menu_calls(
+        menus: &yckr_core::native_menu_config::NativeMenuConfig,
+        rust: bool,
+    ) -> &'static str {
         let calls = [
             rust,
             super::mac_os_menu_action_source::MacOsMenuActionSource::has_actions(menus),
@@ -696,7 +698,7 @@ impl AndroidHostGenerator {
         "\n  <uses-permission android:name=\"android.permission.INTERNET\"/>";
 
     fn content_security_policy(application: &NativeApplication, native_shim: &str) -> String {
-        dyckr::content_security_policy::ContentSecurityPolicy::native_host_with_inline_script(
+        yckr_core::content_security_policy::ContentSecurityPolicy::native_host_with_inline_script(
             &application.outgoing.connect_sources(),
             &format!("{native_shim}{}", Self::ANDROID_BRIDGE_SHIM),
         )
@@ -1436,7 +1438,7 @@ mod tests {
         AndroidArchitecture, AndroidFilePicker, AndroidHostGenerator, AndroidShrinking,
         android_manifest, app_gradle, java_package, java_source,
     };
-    use dyckr::native_config::NativeApplication;
+    use yckr_core::native_config::NativeApplication;
 
     fn application() -> NativeApplication {
         NativeApplication {
@@ -1447,22 +1449,22 @@ mod tests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: dyckr::native_config::WindowConfiguration::default(),
+            window: yckr_core::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
-            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
-            rust: dyckr::native_rust_project::NativeRustProject::default(),
-            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: dyckr::minimum_system::MinimumSystem::default(),
+            menus: yckr_core::native_menu_config::NativeMenuConfig::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: dyckr::native_links::NativeLinks::default(),
-            media: dyckr::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
         }
     }
 
-    fn index() -> dyckr::native_route_index::NativeRouteIndex {
-        dyckr::native_route_index::NativeRouteIndex {
+    fn index() -> yckr_core::native_route_index::NativeRouteIndex {
+        yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
@@ -1482,7 +1484,7 @@ mod tests {
     #[test]
     fn android_lets_the_network_serve_only_the_declared_hosts() {
         let mut declared = application();
-        declared.outgoing = dyckr::native_outgoing_hosts::NativeOutgoingHosts::listed(&[
+        declared.outgoing = yckr_core::native_outgoing_hosts::NativeOutgoingHosts::listed(&[
             "api.example.com",
             "*.cdn.example.com",
         ]);
@@ -1501,7 +1503,7 @@ mod tests {
         let plain = application();
         assert!(!android_manifest(&plain, false).contains("android.permission.INTERNET"));
         let mut peers = application();
-        peers.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
+        peers.permissions = yckr_core::browser_api_permissions::BrowserApiPermissions::declared(
             &[String::from("peers")],
             &std::collections::BTreeMap::new(),
         );
@@ -1509,7 +1511,7 @@ mod tests {
             "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n  <uses-permission android:name=\"android.permission.INTERNET\"/>"
         ));
         let mut share = application();
-        share.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
+        share.permissions = yckr_core::browser_api_permissions::BrowserApiPermissions::declared(
             &[String::from("share")],
             &std::collections::BTreeMap::new(),
         );
@@ -1521,17 +1523,17 @@ mod tests {
         let mut declared = application();
         assert!(!android_manifest(&declared, false).contains("android.permission.INTERNET"));
         declared.outgoing =
-            dyckr::native_outgoing_hosts::NativeOutgoingHosts::listed(&["api.example.com"]);
+            yckr_core::native_outgoing_hosts::NativeOutgoingHosts::listed(&["api.example.com"]);
         assert!(android_manifest(&declared, false).contains(
             "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n  <uses-permission android:name=\"android.permission.INTERNET\"/>\n  <application"
         ));
         let mut yon = application();
-        yon.outgoing = dyckr::native_outgoing_hosts::NativeOutgoingHosts::default()
+        yon.outgoing = yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default()
             .with_yon_origin(Some(String::from("https://yon.example.com")));
         assert!(android_manifest(&yon, false).contains("android.permission.INTERNET"));
         assert!(!android_manifest(&yon, false).contains("networkSecurityConfig"));
         let mut local = application();
-        local.outgoing = dyckr::native_outgoing_hosts::NativeOutgoingHosts::default()
+        local.outgoing = yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default()
             .with_yon_origin(Some(String::from("http://localhost:8080")));
         assert!(android_manifest(&local, false).contains(
             "android:usesCleartextTraffic=\"false\"\n      android:networkSecurityConfig=\"@xml/tachyon_network_security\""
@@ -1541,7 +1543,7 @@ mod tests {
     #[test]
     fn the_host_passes_only_the_declared_yon_origin_to_the_network() {
         let mut local = application();
-        local.outgoing = dyckr::native_outgoing_hosts::NativeOutgoingHosts::default()
+        local.outgoing = yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default()
             .with_yon_origin(Some(String::from("http://localhost:8080")));
         let source = java_source(&local, "dev.tachyon.native_catalog", false, &index());
         assert!(
@@ -1575,7 +1577,7 @@ mod tests {
         let source = catalog_java_source(false);
         let shim = crate::native::host::native_shim(
             &application().window,
-            tachyon_contracts::NativeTarget::Android,
+            yckr_contracts::NativeTarget::Android,
         );
         let written = format!(
             "{shim}{}{}",
@@ -1583,7 +1585,7 @@ mod tests {
             AndroidHostGenerator::ANDROID_BRIDGE_SHIM
         );
         let hash =
-            dyckr::content_security_policy::ContentSecurityPolicy::inline_script_hash(&written);
+            yckr_core::content_security_policy::ContentSecurityPolicy::inline_script_hash(&written);
         let policy_line = source
             .lines()
             .find(|line| line.contains("String CONTENT_SECURITY_POLICY ="))
@@ -1626,8 +1628,8 @@ mod tests {
     #[test]
     fn the_manifest_window_members_reach_the_activity_and_the_page() {
         let mut turned = application();
-        turned.window.orientation = dyckr::native_orientation::NativeOrientation::Landscape;
-        turned.window.title_bar = dyckr::native_title_bar::NativeTitleBar::Integrated;
+        turned.window.orientation = yckr_core::native_orientation::NativeOrientation::Landscape;
+        turned.window.title_bar = yckr_core::native_title_bar::NativeTitleBar::Integrated;
         let manifest = android_manifest(&turned, false);
         assert!(manifest.contains("android:theme=\"@style/TachyonTheme\""));
         assert!(manifest.contains("android:screenOrientation=\"userLandscape\""));
@@ -1782,8 +1784,8 @@ mod tests {
 
         let mut raised = application();
         raised.minimum_system = raised.minimum_system.with_floor(
-            tachyon_contracts::NativeTarget::Android,
-            dyckr::system_version::SystemVersion::new(30, 0),
+            yckr_contracts::NativeTarget::Android,
+            yckr_core::system_version::SystemVersion::new(30, 0),
         );
         let raised_gradle = app_gradle(
             &raised,
@@ -1837,7 +1839,7 @@ mod tests {
     #[test]
     fn android_answers_browser_apis_on_its_own_path_with_the_runtime_permissions() {
         let mut asking = application();
-        asking.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
+        asking.permissions = yckr_core::browser_api_permissions::BrowserApiPermissions::declared(
             &[String::from("clipboard"), String::from("notifications")],
             &std::collections::BTreeMap::new(),
         );
@@ -1893,7 +1895,7 @@ mod tests {
     fn string_resources_carry_the_manifest_reasons_for_the_permission_rationale() {
         assert!(!super::strings_xml(&application()).contains("tachyon_permission_"));
         let mut asking = application();
-        asking.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
+        asking.permissions = yckr_core::browser_api_permissions::BrowserApiPermissions::declared(
             &[String::from("geolocation"), String::from("notifications")],
             &std::collections::BTreeMap::from([
                 (
@@ -1972,7 +1974,7 @@ mod tests {
         calling.media =
             serde_json::from_str(r#"{"background": true, "callNotice": "Call in progress"}"#)
                 .unwrap_or_default();
-        calling.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
+        calling.permissions = yckr_core::browser_api_permissions::BrowserApiPermissions::declared(
             &[String::from("microphone")],
             &std::collections::BTreeMap::new(),
         );

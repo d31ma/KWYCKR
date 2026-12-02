@@ -1,10 +1,10 @@
 #![allow(clippy::expect_used)]
 
 use super::windows_window_frame::WindowsWindowFrame;
-use dyckr::native_config::{NativeApplication, WindowConfiguration};
-use dyckr::native_display::NativeDisplay;
-use dyckr::native_theme_color::NativeThemeColor;
 use std::process::Command;
+use yckr_core::native_config::{NativeApplication, WindowConfiguration};
+use yckr_core::native_display::NativeDisplay;
+use yckr_core::native_theme_color::NativeThemeColor;
 
 struct WindowsWindowFrameTests;
 
@@ -38,21 +38,21 @@ impl WindowsWindowFrameTests {
             icons: Vec::new(),
             window,
             native_capabilities: Vec::new(),
-            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
-            rust: dyckr::native_rust_project::NativeRustProject::default(),
-            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: dyckr::minimum_system::MinimumSystem::default(),
+            menus: yckr_core::native_menu_config::NativeMenuConfig::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: dyckr::native_links::NativeLinks::default(),
-            media: dyckr::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
         };
-        let index = dyckr::native_route_index::NativeRouteIndex {
+        let index = yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![dyckr::native_route_index::NativeRouteIndexEntry {
+            routes: vec![yckr_core::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],

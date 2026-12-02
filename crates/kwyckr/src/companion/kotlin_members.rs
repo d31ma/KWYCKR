@@ -1,10 +1,10 @@
 use crate::Failure;
 pub(crate) use crate::kotlin_members::KotlinMembers;
-use dyckr::declared_service::declared_service;
-use dyckr::event_module::EventModule;
-use dyckr::kotlin_member::KotlinMember;
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::declared_service::declared_service;
+use yckr_core::event_module::EventModule;
+use yckr_core::kotlin_member::KotlinMember;
 
 pub(crate) trait KotlinMembersExt {
     fn read(path: &Path, source: &str) -> Result<Vec<KotlinMember>, Failure> {
@@ -13,12 +13,12 @@ pub(crate) trait KotlinMembersExt {
         let source = events
             .as_ref()
             .map_or(source, |module| module.source.as_str());
-        let masked = dyckr::source_mask::masked_source(path, source)?;
+        let masked = yckr_core::source_mask::masked_source(path, source)?;
         KotlinMembers::owned(path, &masked, &excluded)
     }
 
     fn excluded(path: &Path, source: &str, events: Option<&EventModule>) -> BTreeSet<String> {
-        let mut names = dyckr::kotlin_member_syntax::event_members(events);
+        let mut names = yckr_core::kotlin_member_syntax::event_members(events);
         let class = declared_service(&path.to_string_lossy(), source).unwrap_or_default();
         names.extend(crate::template::RequiredFields::injected_fields(
             path,

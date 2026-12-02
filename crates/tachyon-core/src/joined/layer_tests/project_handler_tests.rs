@@ -95,7 +95,7 @@ async fn opened_project_discovery_and_execution_ignore_planted_views_and_routes(
     use cap_std::ambient_authority;
     use cap_std::fs::Dir;
     use std::os::unix::fs::symlink;
-    use tachyon_contracts::{HandlerRequest, HttpMethod};
+    use yckr_contracts::{HandlerRequest, HttpMethod};
 
     let workspace = tempfile::tempdir().expect("workspace");
     let root = workspace.path().join("project");
@@ -219,9 +219,9 @@ fn controller_routes_and_pages_are_manifested_canonically() {
     );
 
     let manifest = project.route_graph().manifest();
-    assert_eq!(manifest.routes[0].kind, tachyon_contracts::RouteKind::Api);
+    assert_eq!(manifest.routes[0].kind, yckr_contracts::RouteKind::Api);
     assert_eq!(manifest.routes[0].methods.len(), 3);
-    assert_eq!(manifest.routes[1].kind, tachyon_contracts::RouteKind::Page);
+    assert_eq!(manifest.routes[1].kind, yckr_contracts::RouteKind::Page);
     assert_eq!(manifest.routes[1].methods.len(), 4);
     assert_eq!(manifest.routes[1].handlers[0].runtime, "python.v1");
 }

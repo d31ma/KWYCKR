@@ -1,12 +1,12 @@
 use crate::Project;
 use crate::project::RouteNode;
-use dyckr_source::handler_declaration::DeclaredHandler;
 use std::sync::Arc;
+use yckr_source::handler_declaration::DeclaredHandler;
 
 #[derive(Clone, Debug)]
 pub(crate) struct DeclaredRoute {
     pub(crate) route: String,
-    pub(crate) mapping: Arc<dyckr::plan::Route>,
+    pub(crate) mapping: Arc<yckr_core::plan::Route>,
 }
 
 impl DeclaredRoute {

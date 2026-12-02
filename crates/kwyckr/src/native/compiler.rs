@@ -12,18 +12,18 @@ use super::windows::WindowsHostGenerator;
 use super::windows_architecture::WindowsArchitecture;
 use crate::compiler::{ArtifactProvenance, publish, resolve_output_path};
 use crate::{BuildOptions, Failure, Project, ProjectDiscovery, WebCompiler};
-use dyckr::failure::diagnostic;
-use dyckr::native_config::NativeApplication;
-use dyckr::native_route_index::NativeRouteIndex;
-use dyckr::sorted_json::SortedJson;
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use tachyon_contracts::{
+use yckr_contracts::{
     ArtifactContractVersions, ArtifactManifest, ArtifactOutput, ArtifactTarget, ArtifactToolchain,
     NativeTarget,
 };
+use yckr_core::failure::diagnostic;
+use yckr_core::native_config::NativeApplication;
+use yckr_core::native_route_index::NativeRouteIndex;
+use yckr_core::sorted_json::SortedJson;
 
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -220,7 +220,7 @@ impl NativeCompiler {
         if project.mount().is_root() {
             return Ok(());
         }
-        Err(dyckr::config_failure::config_failure(&format!(
+        Err(yckr_core::config_failure::config_failure(&format!(
             "This page app has tac.mount {}. A native app holds the whole site: build its shell's project for this target instead (ADR 0138).",
             project.mount().prefix()
         )))
@@ -261,7 +261,7 @@ impl NativeCompiler {
         )?;
         let yon_note = super::yon_reach::YonReach::check(project, options.target)?;
 
-        let destination = base_output.join(dyckr::native_companion::native_target_directory(
+        let destination = base_output.join(yckr_core::native_companion::native_target_directory(
             options.target,
         ));
         let (temporary_web, web, companions) =
@@ -463,7 +463,7 @@ fn write_host_descriptor(
     }
     let host = serde_json::json!({
         "schemaVersion": 3,
-        "target": dyckr::native_companion::native_target_directory(target),
+        "target": yckr_core::native_companion::native_target_directory(target),
         "appName": application.name,
         "appId": application.application_id,
         "version": application.version,
@@ -616,10 +616,10 @@ fn native_companions(
 fn chosen_companion(
     service: &crate::template::ServiceDefinition,
     target: NativeTarget,
-) -> Option<(dyckr::native_companion::NativeCompanion, PathBuf)> {
+) -> Option<(yckr_core::native_companion::NativeCompanion, PathBuf)> {
     let declared = service.native_companions();
     let languages: Vec<_> = declared.iter().map(|(language, _)| *language).collect();
-    let chosen = dyckr::native_companion::NativeCompanion::most_specific(&languages, target)?;
+    let chosen = yckr_core::native_companion::NativeCompanion::most_specific(&languages, target)?;
     declared
         .iter()
         .find(|(language, _)| *language == chosen)
@@ -633,7 +633,7 @@ fn artifact_manifest(
 ) -> ArtifactManifest {
     ArtifactManifest {
         contract_version: 1,
-        release_version: String::from(tachyon_contracts::PRODUCT_VERSION),
+        release_version: String::from(yckr_contracts::PRODUCT_VERSION),
         commit: ArtifactProvenance::commit(),
         source_date_epoch: ArtifactProvenance::source_date_epoch(),
         target: artifact_target(
@@ -759,10 +759,10 @@ mod tests {
     use super::super::{android, ios, linux, macos, rust, windows};
     use super::{NativeBuildOptions, NativeCompiler, chosen_companion};
     use crate::template::ServiceRegistry;
-    use dyckr::native_companion::NativeCompanion;
-    use dyckr::one_test_per_case;
     use std::fs;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
+    use yckr_core::native_companion::NativeCompanion;
+    use yckr_core::one_test_per_case;
 
     #[test]
     fn every_host_implements_the_companion_channel_and_nothing_else() {
@@ -1046,7 +1046,7 @@ mod tests {
             );
             let source = source.replace(
                 "__CONTENT_SECURITY_POLICY__",
-                &dyckr::content_security_policy::ContentSecurityPolicy::native_host(""),
+                &yckr_core::content_security_policy::ContentSecurityPolicy::native_host(""),
             );
             assert!(
                 source.contains("script-src 'self' 'wasm-unsafe-eval'"),
@@ -1110,9 +1110,9 @@ mod tests {
         .expect("manifest");
         fs::write(pages.join("tac.html"), "<main>Home</main>").expect("view");
         for target in [
-            tachyon_contracts::NativeTarget::Macos,
-            tachyon_contracts::NativeTarget::Ios,
-            tachyon_contracts::NativeTarget::Windows,
+            yckr_contracts::NativeTarget::Macos,
+            yckr_contracts::NativeTarget::Ios,
+            yckr_contracts::NativeTarget::Windows,
         ] {
             let options = NativeBuildOptions {
                 target,
@@ -1129,7 +1129,7 @@ mod tests {
     fn public_native_build_from_project_reuses_the_owned_web_and_config_snapshot() {
         use std::os::unix::fs::symlink;
 
-        if !dyckr::node_driver::NodeDriver::available() {
+        if !yckr_core::node_driver::NodeDriver::available() {
             return;
         }
         let workspace = tempfile::tempdir().expect("workspace");
@@ -1147,7 +1147,7 @@ mod tests {
             &project,
             &NativeBuildOptions {
                 output_directory: workspace.path().join("native-output"),
-                target: tachyon_contracts::NativeTarget::Macos,
+                target: yckr_contracts::NativeTarget::Macos,
                 package: false,
                 ..Default::default()
             },

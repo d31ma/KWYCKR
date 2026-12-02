@@ -5,7 +5,7 @@ use kyckr::{
     HandlerSupervisorOptions,
 };
 use std::path::{Path, PathBuf};
-use tachyon_contracts::{HandlerProtocolError, HandlerRequest, HandlerResponse, HttpMethod};
+use yckr_contracts::{HandlerProtocolError, HandlerRequest, HandlerResponse, HttpMethod};
 
 pub struct ServerTestRunner;
 

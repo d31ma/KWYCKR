@@ -1,6 +1,6 @@
 use crate::build_target::BuildTarget;
 use kwyckr::{Failure, ReleasePackaging};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ReleaseChoice;

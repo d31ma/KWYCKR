@@ -1,8 +1,8 @@
-use dyckr::failure::Failure;
-use dyckr_source::tool_restart::ToolRestart;
 use std::io::Write as _;
 use std::path::Path;
 use std::process::Command;
+use yckr_core::failure::Failure;
+use yckr_source::tool_restart::ToolRestart;
 
 pub struct SelfRestart;
 

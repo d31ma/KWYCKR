@@ -3,7 +3,7 @@
 #[cfg(target_os = "macos")]
 use super::registry::NativeCompanionInput;
 #[cfg(target_os = "macos")]
-use dyckr::native_companion::NativeCompanion;
+use yckr_core::native_companion::NativeCompanion;
 
 struct NativeCapabilityCheck;
 
@@ -120,13 +120,13 @@ impl NativeCapabilityCheck {
             r#"{"tac":{"nativeCapabilities":["filePicker"]}}"#,
         )
         .expect("actual manifest grant");
-        let application =
-            dyckr::native_config::NativeApplication::discover(root.path()).expect("application");
-        let index = dyckr::native_route_index::NativeRouteIndex {
+        let application = yckr_core::native_config::NativeApplication::discover(root.path())
+            .expect("application");
+        let index = yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![dyckr::native_route_index::NativeRouteIndexEntry {
+            routes: vec![yckr_core::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],
@@ -183,7 +183,7 @@ fn a_typescript_test_setup_can_replace_the_file_picker_provider() {
 #[test]
 fn the_macos_host_answers_webassembly_pickers_through_the_page_route() {
     let mut application = super::linux_host_tests::LinuxHostTests::application(
-        dyckr::native_menu_config::NativeMenuConfig::default(),
+        yckr_core::native_menu_config::NativeMenuConfig::default(),
     );
     application.native_capabilities = vec![String::from("filePicker")];
     let host = super::macos::swift_source(
@@ -212,13 +212,13 @@ fn the_macos_host_answers_webassembly_pickers_through_the_page_route() {
 
 #[test]
 fn the_page_runtime_answers_file_picker_calls_from_the_page_and_from_webassembly_services() {
-    if !dyckr::node_driver::NodeDriver::available() {
+    if !yckr_core::node_driver::NodeDriver::available() {
         return;
     }
     let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../scripts/native/file-picker-runtime-test.mjs");
-    let output = dyckr::node_driver::NodeDriver::output(
-        dyckr::node_driver::NodeDriver::command().arg(script),
+    let output = yckr_core::node_driver::NodeDriver::output(
+        yckr_core::node_driver::NodeDriver::command().arg(script),
     )
     .expect("node runs the file picker runtime check");
     let printed = String::from_utf8_lossy(&output.stdout);

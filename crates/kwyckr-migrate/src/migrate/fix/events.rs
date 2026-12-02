@@ -4,10 +4,10 @@ use super::edits::TextEdit;
 use super::markers::{Marker, MarkerLine};
 use super::scan::SourceText;
 use crate::route_types::{ModelTable, TypeText};
-use dyckr::shape::Shape;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::path::Path;
+use yckr_core::shape::Shape;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct EventConversion<'a> {
     relative: &'a str,
@@ -92,7 +92,7 @@ impl<'a> EventConversion<'a> {
 
     fn listener_options(&self, marker: &MarkerLine) -> Option<(Map<String, Value>, Vec<String>)> {
         let (open, close) = marker.arguments?;
-        let parsed = dyckr::behavior_literal::parse(&self.text.source[open..close]).ok()?;
+        let parsed = yckr_core::behavior_literal::parse(&self.text.source[open..close]).ok()?;
         let Value::Object(options) = parsed else {
             return None;
         };

@@ -1,8 +1,8 @@
 use super::registry::NativeCompanionInput;
 use crate::Failure;
 use crate::route_types::ModelTable;
-use dyckr::native_companion::NativeCompanion;
 use std::path::Path;
+use yckr_core::native_companion::NativeCompanion;
 
 pub(super) struct CsharpTaskInventory;
 
@@ -54,7 +54,7 @@ impl CsharpTaskInventory {
         source: &str,
         origin: (&Path, &[String]),
     ) -> Result<String, Failure> {
-        dyckr::csharp_task_members::CsharpTaskMembers::entries(
+        yckr_core::csharp_task_members::CsharpTaskMembers::entries(
             source,
             &origin.0.to_string_lossy(),
             &Self::models(item, origin.0)?,
@@ -90,11 +90,11 @@ impl CsharpTaskInventory {
 
     fn models(item: &NativeCompanionInput, path: &Path) -> Result<ModelTable, Failure> {
         ModelTable::read_realm(&item.snapshot_root, "client", "cs").map_err(|message| {
-            Failure::one(dyckr::failure::diagnostic(
+            Failure::one(yckr_core::failure::diagnostic(
                 1310,
                 message,
                 None,
-                dyckr::failure::source_span(&path.to_string_lossy(), 0, 1),
+                yckr_core::failure::source_span(&path.to_string_lossy(), 0, 1),
             ))
         })
     }

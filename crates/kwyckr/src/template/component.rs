@@ -4,14 +4,14 @@ use super::model::{AttributeValue, TemplateAttribute};
 use super::{TemplateNode, TemplateNodeKind, TemplateProgram};
 use crate::Failure;
 use crate::compiler::portable_path;
-use dyckr::content_digest::hex_digest;
-use dyckr::failure::{diagnostic, source_span};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Component as PathComponent, Path, PathBuf};
-use tachyon_diagnostics::Diagnostic;
+use yckr_core::content_digest::hex_digest;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_diagnostics::Diagnostic;
 
 #[derive(Clone, Debug, Default)]
 pub struct ComponentRegistry {

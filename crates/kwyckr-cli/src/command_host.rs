@@ -1,7 +1,7 @@
 use dyckr_cli::CommandWords;
-use dyckr_source::toolchain::Toolchain;
 use kwyckr::{ClientToolchains, Failure, ProjectDiscovery};
 use std::path::Path;
+use yckr_source::toolchain::Toolchain;
 
 #[derive(Clone, Copy)]
 pub struct CommandHost {

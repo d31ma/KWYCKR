@@ -5,12 +5,12 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     ApplicationConfig, BuildOptions, DevServerOptions, HandlerCancellation, HandlerSource,
     HandlerSupervisor, HandlerSupervisorOptions, ProjectDiscovery, WebCompiler,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 struct ConfigurationFixture;
 

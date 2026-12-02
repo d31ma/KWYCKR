@@ -1,7 +1,7 @@
 use super::WebLanguage;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct UnprovidedFilePicker;
 
@@ -39,7 +39,7 @@ impl UnprovidedFilePicker {
         let Ok(source) = std::fs::read_to_string(path) else {
             return Ok(());
         };
-        let code = dyckr::lexical::code_mask(extension, &source).code;
+        let code = yckr_core::lexical::code_mask(extension, &source).code;
         let relative = path
             .strip_prefix(snapshot_root)
             .unwrap_or(path)

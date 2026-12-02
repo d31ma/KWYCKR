@@ -1,6 +1,6 @@
 use dyckr_cli::utils::ProductOutput;
 use kwyckr::NativeBuildResult;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 pub struct NativeBuildReport;
 
@@ -8,7 +8,7 @@ impl NativeBuildReport {
     pub fn print(native: NativeTarget, result: &NativeBuildResult) {
         ProductOutput::line(&format!(
             "Built {} app hosting {} routes to {} ({}) compiled={} reused={}",
-            dyckr::native_companion::native_target_directory(native),
+            yckr_core::native_companion::native_target_directory(native),
             result.route_count(),
             result.application_bundle().display(),
             result.sha256(),

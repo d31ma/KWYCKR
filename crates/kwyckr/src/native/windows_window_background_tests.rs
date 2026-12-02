@@ -2,10 +2,10 @@
 
 use super::windows_title_bar_tests::WindowsTitleBarTests;
 use super::windows_window_background::WindowsWindowBackground;
-use dyckr::native_config::WindowConfiguration;
-use dyckr::native_theme_color::NativeThemeColor;
-use dyckr::native_title_bar::NativeTitleBar;
 use std::process::Command;
+use yckr_core::native_config::WindowConfiguration;
+use yckr_core::native_theme_color::NativeThemeColor;
+use yckr_core::native_title_bar::NativeTitleBar;
 
 struct WindowsWindowBackgroundTests;
 

@@ -3,9 +3,9 @@
 use super::{HotUpdateHub, StaticFiles};
 use axum::body::to_bytes;
 use axum::http::StatusCode;
-use dyckr::content_digest::hex_digest;
 use sha2::{Digest, Sha256};
 use tempfile::TempDir;
+use yckr_core::content_digest::hex_digest;
 
 #[tokio::test]
 async fn hot_update_script_serves_the_event_connection_and_document_lifecycle() {

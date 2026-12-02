@@ -7,11 +7,11 @@ use axum::http::uri::Authority;
 use axum::http::{HeaderMap, HeaderValue, Response, StatusCode};
 use axum::middleware::Next;
 use cap_std::fs::Dir;
-use dyckr::safety::{DeclaredHosts, LocalHostName};
 use serde_json::Value;
 use std::net::IpAddr;
 use std::path::Path;
 use std::sync::Arc;
+use yckr_core::safety::{DeclaredHosts, LocalHostName};
 
 #[derive(Clone, Debug)]
 pub(crate) struct HostGuard {

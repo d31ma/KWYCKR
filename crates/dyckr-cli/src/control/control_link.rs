@@ -5,13 +5,13 @@ use super::control_transport::ControlTransport;
 use super::stop_reason::StopReason;
 use crate::CliFailure;
 use crate::utils::ProductOutput;
-use dyckr::failure::Failure;
 use std::io;
 use std::sync::Arc;
 use std::time::Duration;
-use tachyon_contracts::{LauncherFlags, LauncherMessage};
 use tokio::sync::mpsc::UnboundedSender;
 use tokio::task::JoinHandle;
+use yckr_contracts::{LauncherFlags, LauncherMessage};
+use yckr_core::failure::Failure;
 
 pub struct ControlLink {
     task: Option<JoinHandle<()>>,
@@ -158,11 +158,11 @@ mod tests {
     use crate::control::control_transport::ControlTransport;
     use crate::control::link_writer::LinkWriter;
     use crate::control::test_source::TestSource;
-    use tachyon_contracts::{
+    use tokio::sync::mpsc::unbounded_channel;
+    use yckr_contracts::{
         LauncherError, LauncherErrorCode, LauncherIdentity, LauncherLine, LauncherMessage,
         LauncherName, LauncherReady, LauncherShutdown,
     };
-    use tokio::sync::mpsc::unbounded_channel;
 
     const COMMAND: &str = "kyckr serve";
     const TOKEN: &str = "fixture_token_not_a_secret_0000000000000000";

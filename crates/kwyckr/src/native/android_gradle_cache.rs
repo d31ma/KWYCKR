@@ -1,9 +1,9 @@
 use super::android::AndroidHostGenerator;
 use crate::Failure;
-use dyckr::native_companion::NativeCompanion;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
+use yckr_core::native_companion::NativeCompanion;
 
 #[cfg(test)]
 mod tests;

@@ -1,5 +1,5 @@
 use super::registry::NativeCompanionInput;
-use dyckr::native_companion::NativeCompanion;
+use yckr_core::native_companion::NativeCompanion;
 
 pub(super) struct ServiceCompanions;
 

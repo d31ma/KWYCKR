@@ -1,4 +1,4 @@
-use dyckr_source::project::DiscoveryChecks;
+use yckr_source::project::DiscoveryChecks;
 
 pub struct BackendChecks;
 

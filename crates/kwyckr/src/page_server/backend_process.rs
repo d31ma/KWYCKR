@@ -4,11 +4,11 @@ use super::{BackendStartAnswer, BackendStopLine, StartControl, StartStop};
 use crate::Failure;
 use crate::backend_ready::BackendReady;
 use crate::backend_secret::BackendSecret;
-use dyckr::failure::diagnostic;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, ExitStatus, Stdio};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
+use yckr_core::failure::diagnostic;
 
 pub struct BackendProcess {
     child: Child,

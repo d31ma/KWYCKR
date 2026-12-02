@@ -1,9 +1,9 @@
 use crate::Failure;
 use crate::wasm_release_note::WasmReleaseNote;
-use dyckr::external_command::{ToolOutput, run as run_tool};
 use std::ffi::OsStr;
 use std::path::Path;
 use std::time::Duration;
+use yckr_core::external_command::{ToolOutput, run as run_tool};
 
 pub(super) struct WebProgramBuild {
     pub(super) language: &'static str,
@@ -24,7 +24,7 @@ impl WebProgramBuild {
         install_help: &str,
     ) -> Result<Vec<u8>, Failure> {
         let mut command =
-            tokio::process::Command::from(dyckr::kotlin_home::KotlinHome::command(program));
+            tokio::process::Command::from(yckr_core::kotlin_home::KotlinHome::command(program));
         command.arg(flag).stdin(std::process::Stdio::null());
         let output = run_tool(&mut command, Self::VERSION_DEADLINE, Self::OUTPUT_BYTES)
             .await
@@ -53,7 +53,7 @@ impl WebProgramBuild {
     }
 
     pub(super) fn failure(&self, detail: &str) -> Failure {
-        dyckr::native_tool_failure::native_tool_failure(
+        yckr_core::native_tool_failure::native_tool_failure(
             Self::FAILURE_CODE,
             &format!("Cannot build the {} web services: {detail}", self.language),
         )

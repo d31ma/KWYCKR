@@ -9,7 +9,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "=0.4.10"
-tachyon-contracts = { package = "yckr-contracts", version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "cd57e516552b9b0e5c4a496bdc4472c9aaa7e428" }
+yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "cd57e516552b9b0e5c4a496bdc4472c9aaa7e428" }
 tachyon-core = { path = "../crates/tachyon-core", features = ["fuzzing"] }
 
 [[bin]]

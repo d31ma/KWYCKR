@@ -1,7 +1,7 @@
 use super::host::write;
 use crate::Failure;
-use dyckr::quoted_string_escape::quoted_string_escape;
 use std::path::Path;
+use yckr_core::quoted_string_escape::quoted_string_escape;
 
 pub(super) struct AndroidYonReach {
     origin: Option<url::Url>,
@@ -37,7 +37,7 @@ impl AndroidYonReach {
     pub(super) fn linked(&self, authored: &str) -> String {
         let origin = quoted_string_escape(&self.origin_text()).replace('$', "\\$");
         let transport = Self::KOTLIN_TRANSPORT.replace(Self::ORIGIN_PLACEHOLDER, &origin);
-        dyckr::kotlin_builtins::KotlinBuiltins::natively(authored, &transport)
+        yckr_core::kotlin_builtins::KotlinBuiltins::natively(authored, &transport)
     }
 
     pub(super) fn manifest_attribute(&self) -> &'static str {
@@ -49,7 +49,7 @@ impl AndroidYonReach {
         self.local_host().map(|host| {
             format!(
                 "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<network-security-config>\n  <base-config cleartextTrafficPermitted=\"false\"/>\n  <domain-config cleartextTrafficPermitted=\"true\">\n    <domain includeSubdomains=\"false\">{}</domain>\n  </domain-config>\n</network-security-config>\n",
-                dyckr::xml_escape::xml_escape(&host)
+                yckr_core::xml_escape::xml_escape(&host)
             )
         })
     }

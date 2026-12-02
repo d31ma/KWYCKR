@@ -101,8 +101,8 @@ revalidated as a single authored class.
 | --- | --- |
 | `tachyon-cli` | Argument and diagnostic presentation. |
 | `tachyon-core` | Project discovery, the static route graph, bounded HTML tokenization, staged publication, scaffolding, and the development server. |
-| `tachyon-contracts` | Route Manifest v1 and the repository policy tests. |
-| `tachyon-diagnostics` | Diagnostics v1. |
+| `yckr-contracts` | Route Manifest v1 and the repository policy tests. |
+| `yckr-diagnostics` | Diagnostics v1. |
 
 The compiler emits each Tac route as a deterministic bootstrap document plus
 bounded client render plans. It never renders the Tac view structure on the
@@ -149,7 +149,7 @@ sequenceDiagram
 | Module | Owns |
 | --- | --- |
 | `tachyon-core::handler` | Source validation, framing, runtime adapter materialization, environment policy, concurrency admission, process lifecycle, and response validation. |
-| `tachyon-contracts` | The typed public envelope shapes. |
+| `yckr-contracts` | The typed public envelope shapes. |
 
 `tachyon-cli` turns command arguments and Ctrl-C into one invocation. It does
 not parse output that is specific to one adapter.

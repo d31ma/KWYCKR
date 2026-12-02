@@ -1,5 +1,5 @@
-use dyckr::node_driver::NodeDriver;
 use std::path::Path;
+use yckr_core::node_driver::NodeDriver;
 
 struct YonOriginDriver;
 
@@ -46,7 +46,7 @@ process.exit(0)
         for (name, source) in [
             (
                 "client_runtime.js",
-                dyckr_source::shared_runtimes::SharedRuntimes::CLIENT_JAVASCRIPT,
+                yckr_source::shared_runtimes::SharedRuntimes::CLIENT_JAVASCRIPT,
             ),
             ("tac-http.js", include_str!("tac-http.js")),
             (

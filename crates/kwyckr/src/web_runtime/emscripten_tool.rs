@@ -1,5 +1,5 @@
-use dyckr_source::command_probe::CommandProbe;
-use dyckr_source::toolchain_state::ToolchainState;
+use yckr_source::command_probe::CommandProbe;
+use yckr_source::toolchain_state::ToolchainState;
 
 pub struct EmscriptenTool {
     minimum: String,

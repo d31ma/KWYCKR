@@ -4,10 +4,10 @@ use crate::Failure;
 use crate::annotation_layout::NativeWebApis;
 use crate::annotation_modules::PageParts;
 use crate::behavior::ServiceRolesExt;
-use dyckr::native_companion::NativeCompanion;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::native_companion::NativeCompanion;
 
 #[derive(Clone, Debug)]
 pub(super) struct NativeCompanionInput {
@@ -122,7 +122,7 @@ pub(super) fn models_source(
     let extension = language_extension(language);
     let models = crate::model_sources::ModelSources::read(snapshot_root, "client", extension)?;
     let conversions = crate::route_types::Converters::tac_text(extension, snapshot_root)
-        .map_err(|message| dyckr::native_tool_failure::native_tool_failure(1605, &message))?;
+        .map_err(|message| yckr_core::native_tool_failure::native_tool_failure(1605, &message))?;
     let source = match language {
         NativeCompanion::Rust => models.rust_module(),
         NativeCompanion::CSharp => models.csharp_namespaces(),
@@ -162,7 +162,7 @@ pub(super) fn service_body(
     imports: &mut BTreeSet<String>,
 ) -> Result<String, Failure> {
     let captured = read_captured_source(&item.source)?;
-    let captured = dyckr::without_bom::without_bom(&captured);
+    let captured = yckr_core::without_bom::without_bom(&captured);
     item.refuse_preferences(captured)?;
     super::fsharp_service::FsharpService::body_or((item, needs), captured, || {
         let service = compiled_service(language, item, captured)?;
@@ -177,7 +177,7 @@ pub(super) fn page_service(
     item: &NativeCompanionInput,
 ) -> Result<CompiledService, Failure> {
     let captured = read_captured_source(&item.source)?;
-    let captured = dyckr::without_bom::without_bom(&captured);
+    let captured = yckr_core::without_bom::without_bom(&captured);
     item.refuse_preferences(captured)?;
     compiled_service(language, item, captured)
 }
@@ -196,7 +196,7 @@ fn compiled_service(
     let (_, native_fields) = native_service(language, item, captured, &identity);
     let native_fields = native_fields
         .iter()
-        .map(|field| dyckr::lower_first::lower_first(field))
+        .map(|field| yckr_core::lower_first::lower_first(field))
         .collect::<Vec<_>>();
     roles.required.retain(|name| !native_fields.contains(name));
     let needs_all = !roles.required.is_empty();
@@ -219,7 +219,7 @@ fn compiled_service(
 
 pub(super) fn read_captured_source(path: &Path) -> Result<String, Failure> {
     std::fs::read_to_string(path).map_err(|error| {
-        dyckr::native_tool_failure::native_tool_failure(
+        yckr_core::native_tool_failure::native_tool_failure(
             1605,
             &format!("Cannot read captured native companion: {error}"),
         )

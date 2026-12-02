@@ -1,6 +1,6 @@
-use dyckr::native_companion::NativeCompanion;
 use std::fmt::Write;
 use std::path::Path;
+use yckr_core::native_companion::NativeCompanion;
 
 pub(super) struct ManagedNativeCapabilities;
 
@@ -29,7 +29,7 @@ impl ManagedNativeCapabilities {
         source: &str,
         class: &str,
     ) -> (String, Vec<String>) {
-        let kinds = dyckr::web_api_clients::WebApiClients::NATIVE_CAPABILITIES;
+        let kinds = yckr_core::web_api_clients::WebApiClients::NATIVE_CAPABILITIES;
         Self::rewritten(language, path, source, class, &kinds)
     }
 

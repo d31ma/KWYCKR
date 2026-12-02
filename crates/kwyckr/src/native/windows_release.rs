@@ -3,10 +3,10 @@ use super::windows_architecture::WindowsArchitecture;
 use super::windows_package_manifest::WindowsPackageManifest;
 use super::windows_package_tiles::WindowsPackageTiles;
 use crate::Failure;
-use dyckr::failure::diagnostic;
-use dyckr::native_config::NativeApplication;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
+use yckr_core::native_config::NativeApplication;
 
 pub(super) struct WindowsRelease {
     certificate: Option<PathBuf>,

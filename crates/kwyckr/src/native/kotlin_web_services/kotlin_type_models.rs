@@ -1,10 +1,10 @@
 use super::kotlin_type_values::KotlinTypeValues;
 use crate::Failure;
 use crate::route_types::{Model, ModelTable};
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::shape::Shape;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::shape::Shape;
 
 pub(super) struct KotlinTypeModels {
     models: BTreeMap<String, (PathBuf, Model)>,
@@ -40,10 +40,10 @@ impl KotlinTypeModels {
     }
 
     fn add_file(&mut self, path: &Path, source: &str) -> Result<(), Failure> {
-        let source = &dyckr::topics::Topics::blanked(source);
+        let source = &yckr_core::topics::Topics::blanked(source);
         crate::model_layout::validate(path, source)?;
         let schema = crate::behavior::ModelSchema::plain(path, source)?;
-        dyckr::model_schema::ModelSchema::require_realm(path, source, schema.is_some())?;
+        yckr_core::model_schema::ModelSchema::require_realm(path, source, schema.is_some())?;
         if schema.is_some() {
             return Ok(());
         }
@@ -99,7 +99,7 @@ impl KotlinTypeModels {
         name: &str,
         model: &Model,
     ) -> Result<(), Failure> {
-        let code = dyckr::source_mask::masked_source(path, source)?;
+        let code = yckr_core::source_mask::masked_source(path, source)?;
         let enumeration = super::kotlin_model_readers::KotlinModelReaders::enum_names(&code)
             .iter()
             .any(|declared| declared == name);

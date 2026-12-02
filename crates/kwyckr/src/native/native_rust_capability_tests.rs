@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use dyckr::native_companion::NativeCompanion;
+use yckr_core::native_companion::NativeCompanion;
 
 struct RustCapabilityCheck;
 
@@ -118,14 +118,14 @@ fn main() {
         super::rust::compile(&staged, crate::linkage::Linkage::Static, None, &library)
             .await
             .expect("Rust static library");
-        let mut application =
-            dyckr::native_config::NativeApplication::discover(root.path()).expect("application");
+        let mut application = yckr_core::native_config::NativeApplication::discover(root.path())
+            .expect("application");
         application.window.controls = vec![String::from("title"), String::from("resize")];
-        let index = dyckr::native_route_index::NativeRouteIndex {
+        let index = yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![dyckr::native_route_index::NativeRouteIndexEntry {
+            routes: vec![yckr_core::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],

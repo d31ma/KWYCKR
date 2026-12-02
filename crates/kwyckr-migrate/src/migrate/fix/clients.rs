@@ -3,11 +3,11 @@ use super::edits::TextEdit;
 use super::markers::{Marker, MarkerLine};
 use super::python_parameters::PythonParameterEdits;
 use super::scan::SourceText;
-use dyckr::http_client_source::HttpClientSource;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 use std::path::Path;
+use yckr_core::http_client_source::HttpClientSource;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct ClientConversion<'a> {
     relative: &'a str,

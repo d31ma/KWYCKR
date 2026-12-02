@@ -8,8 +8,8 @@ use axum::http::header::{
 };
 use axum::http::{HeaderMap, HeaderValue, Method, Response, StatusCode};
 use axum::middleware::Next;
-use dyckr::safety::AppOrigins;
 use std::sync::Arc;
+use yckr_core::safety::AppOrigins;
 
 #[derive(Clone, Debug)]
 pub(crate) struct CrossOrigin {

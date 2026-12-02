@@ -1,8 +1,8 @@
 use super::CommandProbe;
 use super::{Toolchain, ToolchainState};
-use dyckr::native_companion::NativeCompanion;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::native_companion::NativeCompanion;
 
 #[cfg(all(test, windows))]
 mod tests;
@@ -312,7 +312,7 @@ impl KnownToolchains {
     }
 
     fn go_state(version: String) -> ToolchainState {
-        if dyckr_source::go_version::GoVersion::supported(&version) {
+        if yckr_source::go_version::GoVersion::supported(&version) {
             return ToolchainState::Ready(version);
         }
         ToolchainState::Incomplete(version)

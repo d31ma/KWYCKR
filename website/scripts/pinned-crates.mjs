@@ -58,7 +58,7 @@ export class PinnedCrates {
     try {
       return JSON.parse(PinnedCrates.#metadataText())
     } catch (error) {
-      throw new Error(`cargo metadata --locked --offline failed, so the pinned DYCKR sources cannot be read: ${error}`)
+      throw new Error(`cargo metadata --locked --offline failed, so the pinned YCKR sources cannot be read: ${error}`)
     }
   }
 

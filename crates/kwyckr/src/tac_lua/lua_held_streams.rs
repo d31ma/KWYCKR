@@ -63,7 +63,7 @@ impl<'a> LuaHeldStreams<'a> {
 
     fn held(
         &self,
-        mut module: dyckr::event_module::EventModule,
+        mut module: yckr_core::event_module::EventModule,
         class: &str,
         needed: &[String],
     ) -> Result<serde_json::Value, Failure> {

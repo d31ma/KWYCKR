@@ -74,7 +74,7 @@ impl RustServiceScopes {
     }
 
     fn missing() -> Failure {
-        dyckr::native_tool_failure::native_tool_failure(
+        yckr_core::native_tool_failure::native_tool_failure(
             1406,
             "Native Rust service scope marker is missing.",
         )

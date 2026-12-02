@@ -16,7 +16,7 @@ use kwyckr::Failure;
 #[command(
     name = "kwyckr",
     bin_name = "yckr --kw",
-    version = tachyon_contracts::PRODUCT_VERSION,
+    version = yckr_contracts::PRODUCT_VERSION,
     about = "KWYCKR, the Tac frontend command set (run it as `yckr --kw <command>`)",
     disable_version_flag = true
 )]
@@ -36,7 +36,7 @@ impl KwyckrCommandLine {
     pub async fn run() {
         let cli = Self::parsed();
         if cli.version || cli.version_upper {
-            println!("{}", tachyon_contracts::PRODUCT_VERSION);
+            println!("{}", yckr_contracts::PRODUCT_VERSION);
             return;
         }
         let Some(command) = &cli.command else {

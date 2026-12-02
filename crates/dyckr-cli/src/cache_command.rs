@@ -1,5 +1,5 @@
 use clap::Subcommand;
-use dyckr::failure::Failure;
+use yckr_core::failure::Failure;
 
 #[derive(Debug, Subcommand)]
 pub enum CacheCommand {
@@ -12,7 +12,7 @@ pub enum CacheCommand {
 impl CacheCommand {
     pub fn run(command: Option<&Self>) -> Result<(), Failure> {
         if matches!(command, Some(Self::Clean)) {
-            let removed = dyckr::cache::clean()?;
+            let removed = yckr_core::cache::clean()?;
             println!(
                 "Cleared Tachyon runtime and build caches under {}",
                 removed.root.display()
@@ -20,7 +20,7 @@ impl CacheCommand {
             return Ok(());
         }
 
-        let status = dyckr::cache::status();
+        let status = yckr_core::cache::status();
         println!(
             "Tachyon cache\n  Root: {}\n  Runtime entries: {}",
             status.root.display(),

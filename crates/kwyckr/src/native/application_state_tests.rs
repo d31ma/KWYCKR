@@ -1,12 +1,12 @@
 #![allow(clippy::expect_used)]
 
 use super::registry::NativeCompanionInput;
-use dyckr::native_companion::NativeCompanion;
-use dyckr::node_driver::NodeDriver;
-use dyckr::web_event_sources::WebEventSources;
 use std::path::PathBuf;
 use std::process::Command;
 use std::time::Duration;
+use yckr_core::native_companion::NativeCompanion;
+use yckr_core::node_driver::NodeDriver;
+use yckr_core::web_event_sources::WebEventSources;
 
 struct ApplicationStateTests;
 
@@ -53,10 +53,10 @@ console.log(JSON.stringify({ heard, states }))
 
     fn report() -> serde_json::Value {
         let root = tempfile::tempdir().expect("driver folder");
-        let window = dyckr::native_config::WindowConfiguration::default();
+        let window = yckr_core::native_config::WindowConfiguration::default();
         std::fs::write(
             root.path().join("shim.js"),
-            super::host::native_shim(&window, tachyon_contracts::NativeTarget::Linux),
+            super::host::native_shim(&window, yckr_contracts::NativeTarget::Linux),
         )
         .expect("shim");
         std::fs::write(root.path().join("tac-web.js"), Self::RUNTIME).expect("runtime");

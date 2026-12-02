@@ -3,9 +3,9 @@ use super::ios_provisioning_profile::IosProvisioningProfile;
 use super::mac_os_signing::MacOsSigning;
 use super::macos::unicode_path;
 use crate::Failure;
-use dyckr::native_config::NativeApplication;
-use dyckr::xml_escape::xml_escape;
 use std::path::{Path, PathBuf};
+use yckr_core::native_config::NativeApplication;
+use yckr_core::xml_escape::xml_escape;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct MacOsAssociatedDomains {
@@ -177,8 +177,8 @@ mod tests {
 
     use super::MacOsAssociatedDomains;
     use crate::native::ios_provisioning_profile::IosProvisioningProfile;
-    use dyckr::native_config::NativeApplication;
-    use dyckr::native_links::NativeLinks;
+    use yckr_core::native_config::NativeApplication;
+    use yckr_core::native_links::NativeLinks;
 
     fn application(hosts: &[&str]) -> NativeApplication {
         let root = tempfile::tempdir().expect("project");
@@ -254,7 +254,7 @@ mod tests {
     #[test]
     fn a_crypto_grant_without_hosts_signs_the_application_identifier_for_the_keychain() {
         let mut keys = application(&[]);
-        keys.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
+        keys.permissions = yckr_core::browser_api_permissions::BrowserApiPermissions::declared(
             &[String::from("crypto")],
             &std::collections::BTreeMap::new(),
         );

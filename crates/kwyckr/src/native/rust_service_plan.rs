@@ -1,7 +1,7 @@
 use crate::Failure;
 use crate::behavior::ServiceRolesExt;
-use dyckr::event_module::EventModule;
 use std::path::{Path, PathBuf};
+use yckr_core::event_module::EventModule;
 
 pub(super) struct RustServicePlan {
     pub(super) path: PathBuf,
@@ -27,12 +27,12 @@ impl RustServicePlan {
             .map_or(consumed.as_str(), |module| module.source.as_str())
             .to_owned();
         let name = crate::owner_name::owner_name(
-            dyckr::companion_language::CompanionLanguage::Rust,
+            yckr_core::companion_language::CompanionLanguage::Rust,
             &source,
             &path.to_string_lossy(),
         )
         .ok_or_else(|| {
-            dyckr::native_tool_failure::native_tool_failure(
+            yckr_core::native_tool_failure::native_tool_failure(
                 1406,
                 "Native Rust Service must declare its filename's concrete struct.",
             )
@@ -52,7 +52,7 @@ impl RustServicePlan {
     pub(super) fn prepared_events(&self) -> Result<super::events::Prepared, Failure> {
         let events = self.events.clone().map(Self::without_lifecycle);
         let mut prepared = super::events::prepare(
-            dyckr::native_companion::NativeCompanion::Rust,
+            yckr_core::native_companion::NativeCompanion::Rust,
             &self.source,
             events.as_ref(),
             &self.path,
@@ -116,7 +116,7 @@ impl RustServicePlan {
         self.hook_result(&call, &method.return_type)
     }
 
-    fn method(&self, name: &str) -> Result<&dyckr::event_method::EventMethod, Failure> {
+    fn method(&self, name: &str) -> Result<&yckr_core::event_method::EventMethod, Failure> {
         self.events
             .as_ref()
             .and_then(|module| {
@@ -125,16 +125,16 @@ impl RustServicePlan {
                 })
             })
             .ok_or_else(|| {
-                dyckr::native_tool_failure::native_tool_failure(
+                yckr_core::native_tool_failure::native_tool_failure(
                     1406,
                     "Native Rust lifecycle method is missing.",
                 )
             })
     }
 
-    fn validate_hook(method: &dyckr::event_method::EventMethod) -> Result<(), Failure> {
+    fn validate_hook(method: &yckr_core::event_method::EventMethod) -> Result<(), Failure> {
         if method.asynchronous || !method.parameters.is_empty() {
-            return Err(dyckr::native_tool_failure::native_tool_failure(
+            return Err(yckr_core::native_tool_failure::native_tool_failure(
                 1406,
                 "Native Rust service lifecycle must be synchronous and take no injected arguments.",
             ));
@@ -167,11 +167,11 @@ impl RustServicePlan {
 
     pub(super) fn failure(&self, message: &str) -> Failure {
         let at = self.source.find(&self.name).unwrap_or(0);
-        Failure::one(dyckr::failure::diagnostic(
+        Failure::one(yckr_core::failure::diagnostic(
             1406,
             message,
             None,
-            dyckr::failure::source_span(&self.path.to_string_lossy(), at, at + self.name.len()),
+            yckr_core::failure::source_span(&self.path.to_string_lossy(), at, at + self.name.len()),
         ))
     }
 
@@ -194,7 +194,7 @@ impl RustServicePlan {
 
     fn require_owned_events(listeners: bool) -> Result<(), Failure> {
         if listeners {
-            return Err(dyckr::native_tool_failure::native_tool_failure(
+            return Err(yckr_core::native_tool_failure::native_tool_failure(
                 1406,
                 "Native peer Service event subscriptions require an exposed activation owner; only peer lifecycle hooks are supported by the page graph.",
             ));

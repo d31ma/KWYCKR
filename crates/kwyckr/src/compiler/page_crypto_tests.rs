@@ -2,9 +2,9 @@
 
 use super::page_crypto_verifier::PageCryptoVerifier;
 use super::page_module::PageModule;
-use dyckr::node_driver::NodeDriver;
 use serde_json::{Value, json};
 use std::path::Path;
+use yckr_core::node_driver::NodeDriver;
 
 struct CryptoDriver;
 
@@ -512,7 +512,7 @@ fn only_a_build_that_grants_crypto_ships_the_crypto_module() {
             .enable_all()
             .build()
             .expect("runtime");
-        let target = native.then_some(tachyon_contracts::NativeTarget::Android);
+        let target = native.then_some(yckr_contracts::NativeTarget::Android);
         let result = runtime
             .block_on(super::WebCompiler::build_project_with_target(
                 &project, &options, target,
@@ -596,7 +596,7 @@ fn the_shipped_verifier_keeps_the_pinned_noble_bytes_and_its_license() {
     let pinned = "a4f631d1876b5d9e43a86cd71194ca27b5e1451edf4ba4db9a418f40a475569a";
     let vendored = include_bytes!("../template/vendor/noble-ed25519.js");
     assert_eq!(
-        dyckr::content_digest::hex_digest(Sha256::digest(vendored)),
+        yckr_core::content_digest::hex_digest(Sha256::digest(vendored)),
         pinned
     );
     let shipped = PageCryptoVerifier::script();

@@ -3,8 +3,8 @@ use crate::frontend_view::FrontendView;
 use kwyckr::Failure;
 use std::net::SocketAddr;
 use std::sync::Mutex;
-use tachyon_contracts::{PRODUCT_VERSION, ProductName, ProductState, ProductStatus};
 use tokio::sync::watch;
+use yckr_contracts::{PRODUCT_VERSION, ProductName, ProductState, ProductStatus};
 
 pub struct FrontendLife {
     view: watch::Sender<FrontendView>,

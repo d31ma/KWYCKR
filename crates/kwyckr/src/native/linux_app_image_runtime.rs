@@ -81,7 +81,7 @@ impl LinuxAppImageRuntime {
 
     fn check_pinned(file: &Path, sha256: &str) -> Result<(), Failure> {
         let bytes = native_io(std::fs::read(file), file)?;
-        let actual = dyckr::content_digest::hex_digest(Sha256::digest(&bytes));
+        let actual = yckr_core::content_digest::hex_digest(Sha256::digest(&bytes));
         let matches = actual == sha256;
         matches.then_some(()).ok_or_else(|| {
             let _ = std::fs::remove_file(file);
@@ -112,13 +112,13 @@ impl LinuxAppImageRuntime {
     }
 
     pub(super) fn cache_folder() -> PathBuf {
-        dyckr::cache::root()
-            .join(dyckr::cache::CacheStatus::RUNTIME_FOLDER)
+        yckr_core::cache::root()
+            .join(yckr_core::cache::CacheStatus::RUNTIME_FOLDER)
             .join(format!("appimage-runtime-{}", Self::RELEASE))
     }
 }
 
-use dyckr::native_tool_failure::native_tool_failure;
+use yckr_core::native_tool_failure::native_tool_failure;
 
 #[cfg(test)]
 mod tests {

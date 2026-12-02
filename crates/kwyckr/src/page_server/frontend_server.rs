@@ -20,16 +20,16 @@ use crate::backend_secret::BackendSecret;
 use crate::tool_restart::ToolRestart;
 use crate::{ApplicationConfig, BuildResult, Failure, Project};
 use axum::Router;
-use dyckr_serve::server_drain::ServerDrain;
-use dyckr_serve::server_listener::ServerListener;
-use dyckr_serve::server_response::ServerResponse;
-use dyckr_serve::stop_window::StopWindow;
 use std::future::{Future, IntoFuture};
 use std::net::SocketAddr;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::net::TcpListener;
+use yckr_serve::server_drain::ServerDrain;
+use yckr_serve::server_listener::ServerListener;
+use yckr_serve::server_response::ServerResponse;
+use yckr_serve::stop_window::StopWindow;
 
 pub struct FrontendServer {
     listener: Option<TcpListener>,
@@ -203,7 +203,7 @@ impl FrontendServer {
         options: &DevServerOptions,
         application: &ApplicationConfig,
     ) -> Router {
-        let page_hosts = dyckr::safety::DeclaredHosts::tac(&project.capability());
+        let page_hosts = yckr_core::safety::DeclaredHosts::tac(&project.capability());
         let guard =
             HostGuard::for_project(options.host, &project.capability(), application.hosts());
         let edge = ForwardedHeaders::new(application.trusted_proxies().clone());

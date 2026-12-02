@@ -1,5 +1,5 @@
 use kyckr::BackendLife;
-use tachyon_contracts::{PRODUCT_VERSION, ProductIdentity, ProductName, ProductStatus};
+use yckr_contracts::{PRODUCT_VERSION, ProductIdentity, ProductName, ProductStatus};
 
 pub struct ProductInfo;
 

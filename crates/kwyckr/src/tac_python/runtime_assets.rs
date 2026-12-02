@@ -1,9 +1,9 @@
 use super::runtime_asset::RuntimeAsset;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use sha2::{Digest, Sha256};
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(crate) struct RuntimeAssets;
 
@@ -47,7 +47,9 @@ impl RuntimeAssets {
     ];
 
     pub(crate) fn cached_root() -> PathBuf {
-        dyckr::cache::root().join("python-web").join(Self::VERSION)
+        yckr_core::cache::root()
+            .join("python-web")
+            .join(Self::VERSION)
     }
 
     pub(crate) fn read(root: &Path) -> Result<Vec<(String, Vec<u8>)>, Failure> {
@@ -156,7 +158,7 @@ impl RuntimeAssets {
     }
 
     fn validate_digest(asset: &RuntimeAsset, bytes: &[u8]) -> Result<(), Failure> {
-        let digest = dyckr::content_digest::hex_digest(Sha256::digest(bytes));
+        let digest = yckr_core::content_digest::hex_digest(Sha256::digest(bytes));
         if digest != asset.sha256 {
             return Err(Self::failure(
                 asset.name,

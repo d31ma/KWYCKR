@@ -992,7 +992,8 @@ impl MigrationFixPlan {
         notes: &mut Vec<String>,
     ) {
         let extension = Self::extension(relative);
-        let supported = extension.filter(|extension| dyckr::realm::LANGUAGES.contains(extension));
+        let supported =
+            extension.filter(|extension| yckr_core::realm::LANGUAGES.contains(extension));
         let text = supported.and_then(|extension| scan::SourceText::read(extension, source));
         let planned = text
             .map(|text| Self::needs_all_edits(&text))
@@ -1065,7 +1066,7 @@ impl MigrationFixPlan {
             ),
             format!(
                 "Rename one of them, then write @{} on the field.",
-                dyckr::stored_state::StoredState::marker_for(written)
+                yckr_core::stored_state::StoredState::marker_for(written)
             ),
         )
     }

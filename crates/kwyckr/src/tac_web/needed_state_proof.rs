@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
 use super::{BuildJobs, WebLanguage, build_all};
-use dyckr::node_driver::NodeDriver;
 use serde_json::json;
 use std::path::Path;
+use yckr_core::node_driver::NodeDriver;
 
 pub(crate) struct NeededStateProof {
     pub(crate) language: WebLanguage,
@@ -128,7 +128,7 @@ impl NeededStateProof {
     }
 
     fn instance(relative: &str) -> String {
-        dyckr::instance_name::instance_name(&Self::class(relative))
+        yckr_core::instance_name::instance_name(&Self::class(relative))
     }
 
     fn write_saved(root: &Path) {

@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
-use tachyon_contracts::{HandlerRequest, HttpMethod};
 use tachyon_core::{
     HandlerCancellation, HandlerSource, HandlerSupervisor, HandlerSupervisorOptions,
 };
+use yckr_contracts::{HandlerRequest, HttpMethod};
 
 use crate::support::authored_behaviors;
 
@@ -26,9 +26,9 @@ fn go_usable() -> bool {
 struct GoContract;
 
 impl GoContract {
-    const RUNTIME: &str = dyckr_source::shared_runtimes::SharedRuntimes::GO_BEHAVIOR;
-    const STORAGE: &str = dyckr_source::shared_runtimes::SharedRuntimes::GO_STORAGE;
-    const BROWSER_HTTP: &str = dyckr_source::shared_runtimes::SharedRuntimes::GO_BROWSER_HTTP;
+    const RUNTIME: &str = yckr_source::shared_runtimes::SharedRuntimes::GO_BEHAVIOR;
+    const STORAGE: &str = yckr_source::shared_runtimes::SharedRuntimes::GO_STORAGE;
+    const BROWSER_HTTP: &str = yckr_source::shared_runtimes::SharedRuntimes::GO_BROWSER_HTTP;
     const PROGRAM: &str = include_str!("../fixtures/behavior/go_runtime_contract.go");
     const MODULE: &str = "module contract\n\ngo 1.27\n";
     const PACKAGE: &str = "package main\n";

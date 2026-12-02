@@ -1,6 +1,6 @@
-use dyckr::failure::Failure;
-use dyckr_source::method_coverage::{CoverageReport, CoverageText, RecordedCalls};
 use std::path::Path;
+use yckr_core::failure::Failure;
+use yckr_source::method_coverage::{CoverageReport, CoverageText, RecordedCalls};
 
 pub struct CoverageGate;
 

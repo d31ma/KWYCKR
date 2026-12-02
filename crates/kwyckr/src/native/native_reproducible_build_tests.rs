@@ -3,7 +3,7 @@
 use super::{NativeBuildOptions, NativeBuildResult, NativeCompiler};
 use std::fs;
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 struct NativeReproducibleBuildTests {
     workspace: tempfile::TempDir,
@@ -66,7 +66,7 @@ impl NativeReproducibleBuildTests {
     fn artifact_manifest(output: &Path, target: NativeTarget) -> Vec<u8> {
         fs::read(
             output
-                .join(dyckr::native_companion::native_target_directory(target))
+                .join(yckr_core::native_companion::native_target_directory(target))
                 .join("artifact-manifest.json"),
         )
         .expect("artifact manifest")

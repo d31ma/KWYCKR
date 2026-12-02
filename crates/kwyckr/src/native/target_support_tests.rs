@@ -3,12 +3,12 @@
 use super::target_reach::TargetReach;
 use super::target_support::TargetSupport;
 use crate::AppTarget;
-use dyckr::native_config::TacMember;
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
-use tachyon_contracts::NativeTarget;
-use tachyon_diagnostics::DiagnosticCode;
+use yckr_contracts::NativeTarget;
+use yckr_core::native_config::TacMember;
+use yckr_diagnostics::DiagnosticCode;
 
 struct TargetSupportTests;
 

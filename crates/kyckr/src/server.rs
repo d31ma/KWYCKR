@@ -1,5 +1,5 @@
 mod access_verdict;
-use dyckr_serve::after_decision;
+use yckr_serve::after_decision;
 mod backend_binding;
 mod backend_call;
 mod backend_guard;
@@ -14,21 +14,21 @@ mod check_answer;
 mod controller_dispatch;
 mod dispatch;
 mod dispatch_route;
-use dyckr_serve::event_stream;
+use yckr_serve::event_stream;
 mod handler_event_bridge;
 mod identity_answer;
 mod identity_mismatch;
 mod invocation_log;
 mod life_view;
 mod middleware;
-use dyckr_serve::middleware_outcome;
+use yckr_serve::middleware_outcome;
 mod protocol_request;
 mod route_admission;
 mod route_guard;
 mod route_invocation;
 mod server_kind;
-use dyckr_serve::server_listener;
-use dyckr_serve::server_response;
+use yckr_serve::server_listener;
+use yckr_serve::server_response;
 mod server_runtime;
 mod shared_path_mark;
 mod socket_dispatch;
@@ -60,9 +60,6 @@ use built_in_request::BuiltInRequest;
 use check_answer::CheckAnswer;
 use dispatch::Dispatch;
 use dispatch_route::DispatchRoute;
-use dyckr::failure::diagnostic;
-use dyckr_serve::header_names::HeaderNames;
-use dyckr_serve::server_drain::ServerDrain;
 pub(crate) use event_stream::EventStream;
 use handler_event_bridge::HandlerEventBridge;
 use identity_answer::IdentityAnswer;
@@ -95,6 +92,9 @@ use topic_stream::TopicStream;
 use topic_tailer::TopicTailer;
 use tower_http::services::ServeDir;
 use worker_runner::WorkerRunner;
+use yckr_core::failure::diagnostic;
+use yckr_serve::header_names::HeaderNames;
+use yckr_serve::server_drain::ServerDrain;
 
 pub struct DevServer {
     listener: Option<TcpListener>,
@@ -155,7 +155,8 @@ impl DevServer {
         let private = application.private_hosts().clone();
         policy.application = application;
         let supervisor = Arc::new(HandlerSupervisor::new(policy)?);
-        let hosts = dyckr::safety::DeclaredHosts::yon(&project.capability()).with_private(private);
+        let hosts =
+            yckr_core::safety::DeclaredHosts::yon(&project.capability()).with_private(private);
         supervisor
             .guard_outgoing_requests(hosts, kind == ServerKind::Production)
             .await?;
@@ -417,9 +418,6 @@ mod tests {
     use crate::{Failure, Project};
     use axum::body::{Body, to_bytes};
     use axum::http::{Request, StatusCode};
-    use dyckr::failure::diagnostic;
-    use dyckr_serve::server_drain::ServerDrain;
-    use dyckr_source::project::{DiscoveryChecks, ProjectDiscovery};
     use std::fs;
     use std::io::Write as _;
     use std::path::{Path, PathBuf};
@@ -428,6 +426,9 @@ mod tests {
     use std::time::{Duration, Instant};
     use tempfile::TempDir;
     use tokio_util::sync::CancellationToken;
+    use yckr_core::failure::diagnostic;
+    use yckr_serve::server_drain::ServerDrain;
+    use yckr_source::project::{DiscoveryChecks, ProjectDiscovery};
 
     struct NoPageChecks;
 
@@ -1186,10 +1187,10 @@ mod tests {
         .expect("handler");
         let source =
             crate::handler::HandlerSource::discover(root.path(), relative).expect("source");
-        let request = tachyon_contracts::HandlerRequest::route(
+        let request = yckr_contracts::HandlerRequest::route(
             "0ABC123DEFG",
             "/items/{id}",
-            tachyon_contracts::HttpMethod::Get,
+            yckr_contracts::HttpMethod::Get,
         );
         let failure = Failure::one(diagnostic(2110, "secret-canary", None, None));
         let event = InvocationLog::handler_failure_event("handler", &request, &source, &failure);

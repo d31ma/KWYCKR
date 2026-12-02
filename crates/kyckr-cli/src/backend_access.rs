@@ -1,13 +1,13 @@
 use crate::product_info::ProductInfo;
 use dyckr_cli::CliFailure;
-use dyckr_serve::backend_record::BackendRecord;
-use dyckr_serve::key_file::KeyFile;
-use dyckr_serve::rendezvous_folder::RendezvousFolder;
-use dyckr_serve::rendezvous_lock::RendezvousLock;
 use kyckr::{BackendSecret, Failure};
 use std::io;
 use std::net::SocketAddr;
 use std::path::Path;
+use yckr_serve::backend_record::BackendRecord;
+use yckr_serve::key_file::KeyFile;
+use yckr_serve::rendezvous_folder::RendezvousFolder;
+use yckr_serve::rendezvous_lock::RendezvousLock;
 
 pub enum BackendAccess {
     Rendezvous {

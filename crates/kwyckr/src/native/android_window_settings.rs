@@ -1,8 +1,8 @@
 use super::host::write;
 use crate::Failure;
-use dyckr::native_config::WindowConfiguration;
-use dyckr::native_theme_color::NativeThemeColor;
 use std::path::Path;
+use yckr_core::native_config::WindowConfiguration;
+use yckr_core::native_theme_color::NativeThemeColor;
 
 pub(super) struct AndroidWindowSettings;
 
@@ -130,10 +130,10 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::{AndroidWindowSettings, WindowConfiguration};
-    use dyckr::native_display::NativeDisplay;
-    use dyckr::native_orientation::NativeOrientation;
-    use dyckr::native_theme_color::NativeThemeColor;
-    use dyckr::native_title_bar::NativeTitleBar;
+    use yckr_core::native_display::NativeDisplay;
+    use yckr_core::native_orientation::NativeOrientation;
+    use yckr_core::native_theme_color::NativeThemeColor;
+    use yckr_core::native_title_bar::NativeTitleBar;
 
     fn color(red: u8, green: u8, blue: u8) -> NativeThemeColor {
         NativeThemeColor { red, green, blue }

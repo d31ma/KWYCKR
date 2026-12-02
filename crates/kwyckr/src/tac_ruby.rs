@@ -13,13 +13,13 @@ use crate::Failure;
 use crate::behavior::ServiceRolesExt;
 use crate::ruby_source::RubyMembers;
 use browser_api_fields::BrowserApiFields;
-use dyckr::event_module::EventModule;
-use dyckr::failure::diagnostic;
-use dyckr::sorted_json::SortedJson;
 pub(crate) use ruby_held_streams::RubyHeldStreams;
 use ruby_model_readers::RubyModelReaders;
 use runtime_sources::RubyRuntimeSources;
 use std::path::{Path, PathBuf};
+use yckr_core::event_module::EventModule;
+use yckr_core::failure::diagnostic;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct RubyWebServices;
 
@@ -53,7 +53,7 @@ impl RubyWebServices {
         include_str!("tac_ruby/focus.rb")
     );
     const BEHAVIOR_RUNTIME: &'static str =
-        dyckr_source::shared_runtimes::SharedRuntimes::RUBY_BEHAVIOR;
+        yckr_source::shared_runtimes::SharedRuntimes::RUBY_BEHAVIOR;
     pub(crate) const RUNTIME_PATH: &'static str = "ruby/tachyon-ruby.wasm";
     pub(crate) const GLUE_PATH: &'static str = "ruby/tachyon-ruby.js";
     pub(crate) const NOTICES_PATH: &'static str = "ruby/THIRD_PARTY_NOTICES.txt";
@@ -86,7 +86,7 @@ impl RubyWebServices {
     ) -> Result<String, Failure> {
         let mut program = String::from(Self::PRELUDE);
         let own = crate::route_types::ClientModelNames::read(snapshot_root, "rb");
-        program.push_str(&dyckr::web_event_sources::WebEventSources::ruby(&own));
+        program.push_str(&yckr_core::web_event_sources::WebEventSources::ruby(&own));
         program.push_str(&Self::models_program(snapshot_root)?);
         for (instance, class, source) in services {
             program.push_str(&Self::service(snapshot_root, instance, class, source)?);
@@ -105,7 +105,7 @@ impl RubyWebServices {
             .map_err(|message| Self::failure(&message))?;
         let mut described = serde_json::Map::new();
         for name in table.record_names() {
-            table.shape_description(&dyckr::shape::Shape::Model(name), &mut described);
+            table.shape_description(&yckr_core::shape::Shape::Model(name), &mut described);
         }
         Ok(SortedJson::text(&serde_json::Value::Object(described)))
     }
@@ -119,7 +119,7 @@ impl RubyWebServices {
             let text = std::fs::read_to_string(&path).map_err(|error| {
                 Self::failure(&format!("Cannot read {}: {error}", path.display()))
             })?;
-            models.push(String::from(dyckr::without_bom::without_bom(&text)));
+            models.push(String::from(yckr_core::without_bom::without_bom(&text)));
         }
         Ok(models)
     }
@@ -150,7 +150,7 @@ impl RubyWebServices {
         let text = std::fs::read_to_string(source).map_err(|error| {
             Self::failure(&format!("Cannot read {}: {error}", source.display()))
         })?;
-        let text = dyckr::without_bom::without_bom(&text);
+        let text = yckr_core::without_bom::without_bom(&text);
         let identity = PathBuf::from(format!("client/services/{class}.rb"));
         let relative = source.strip_prefix(snapshot_root).unwrap_or(&identity);
         NeededServices::RUBY.refuse(snapshot_root, relative, text)?;
@@ -172,7 +172,7 @@ impl RubyWebServices {
                 crate::behavior::lower(&identity, text, "tac")
             })?
             .unwrap_or_else(|| evented.to_owned());
-        let code = dyckr::source_mask::masked_source(&identity, &roles.source)?;
+        let code = yckr_core::source_mask::masked_source(&identity, &roles.source)?;
         let members = RubyMembers::read(&code).without_needed(&roles.source);
         let mut metadata = Self::metadata(&members, events.as_ref(), &roles.required);
         metadata["streams"] = events
@@ -269,7 +269,7 @@ impl RubyWebServices {
     }
 
     fn page_name(name: &str) -> String {
-        dyckr::companion_names::camel_case(name)
+        yckr_core::companion_names::camel_case(name)
     }
 
     fn single_quoted(text: &str) -> String {
@@ -477,7 +477,7 @@ mod tests {
              process.exit(0)\n";
 
         fn node_available() -> bool {
-            let found = dyckr::node_driver::NodeDriver::available();
+            let found = yckr_core::node_driver::NodeDriver::available();
             assert!(
                 found || std::env::var_os("CI").is_none(),
                 "CI must provide node"
@@ -533,8 +533,8 @@ mod tests {
                 format!("{}{driver}", Self::FILE_FETCH),
             )
             .expect("driver");
-            let output = dyckr::node_driver::NodeDriver::output(
-                dyckr::node_driver::NodeDriver::command()
+            let output = yckr_core::node_driver::NodeDriver::output(
+                yckr_core::node_driver::NodeDriver::command()
                     .arg("drive.mjs")
                     .current_dir(root),
             )
@@ -634,7 +634,7 @@ mod tests {
         let program = format!(
             "{}\n{}\n{}",
             RubyWebServices::PRELUDE,
-            dyckr_source::shared_runtimes::SharedRuntimes::RUBY_BEHAVIOR,
+            yckr_source::shared_runtimes::SharedRuntimes::RUBY_BEHAVIOR,
             include_str!("../../tachyon-core/tests/fixtures/behavior/ruby_runtime_contract.rb")
         );
         std::fs::write(root.path().join("program.rb"), program).expect("program");
@@ -739,7 +739,7 @@ mod tests {
                 .expect("build");
         let cached = super::RubyRuntimeBuild::cached_path();
         assert!(
-            cached.starts_with(dyckr::cache::root()),
+            cached.starts_with(yckr_core::cache::root()),
             "{}",
             cached.display()
         );

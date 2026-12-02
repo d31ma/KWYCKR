@@ -1,6 +1,6 @@
-use dyckr::browser_api_permissions::BrowserApiPermissions;
-use dyckr::media_member::MediaMember;
-use dyckr::quoted_string_escape::quoted_string_escape;
+use yckr_core::browser_api_permissions::BrowserApiPermissions;
+use yckr_core::media_member::MediaMember;
+use yckr_core::quoted_string_escape::quoted_string_escape;
 
 pub(super) struct AndroidCallAudio;
 
@@ -82,8 +82,8 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::AndroidCallAudio;
-    use dyckr::browser_api_permissions::BrowserApiPermissions;
-    use dyckr::media_member::MediaMember;
+    use yckr_core::browser_api_permissions::BrowserApiPermissions;
+    use yckr_core::media_member::MediaMember;
 
     fn media(json: &str) -> MediaMember {
         serde_json::from_str(json).expect("media")

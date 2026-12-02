@@ -2,8 +2,8 @@ use super::life_view::LifeView;
 use std::net::SocketAddr;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
-use tachyon_contracts::ProductState;
 use tokio::sync::watch;
+use yckr_contracts::ProductState;
 
 pub struct BackendLife {
     view: watch::Sender<LifeView>,

@@ -2,9 +2,9 @@
 
 use super::registry::NativeCompanionInput;
 use crate::behavior::ServiceRolesExt;
-use dyckr::native_companion::NativeCompanion;
-use dyckr::one_test_per_case;
 use std::path::{Path, PathBuf};
+use yckr_core::native_companion::NativeCompanion;
+use yckr_core::one_test_per_case;
 
 pub(super) struct ApplicationLifetimeTests;
 
@@ -120,7 +120,7 @@ fn request(owner: &str, operation: &str, method: &str) -> String {
 
 #[test]
 fn native_application_lifetime_is_located_and_target_scoped() {
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
     let path = Path::new("client/services/native/CollectorService.rs");
     let roles = crate::behavior::ServiceRoles::read(path, ApplicationLifetimeTests::COLLECTOR)
         .expect("roles");
@@ -133,14 +133,14 @@ fn native_application_lifetime_is_located_and_target_scoped() {
         NativeTarget::Ios,
         NativeTarget::Android,
     ] {
-        dyckr::native_application_lifetime::NativeApplicationLifetime::target(
+        yckr_core::native_application_lifetime::NativeApplicationLifetime::target(
             path,
             roles.application,
             Some(target),
         )
         .expect("every native host owns the application lifetime");
     }
-    let failure = dyckr::native_application_lifetime::NativeApplicationLifetime::target(
+    let failure = yckr_core::native_application_lifetime::NativeApplicationLifetime::target(
         path,
         roles.application,
         None,
@@ -258,7 +258,7 @@ impl ApplicationLifetimeRefusals {
         root
     }
 
-    fn menus() -> dyckr::native_menu_config::NativeMenuConfig {
+    fn menus() -> yckr_core::native_menu_config::NativeMenuConfig {
         serde_json::from_value(serde_json::json!({
             "file": [{"id":"collect","label":"Collect","action":{"service":"CollectorService","method":"read"}}]
         }))
@@ -274,7 +274,7 @@ fn an_application_lifetime_service_is_refused((path, source): (&str, &str)) {
     assert_eq!(diagnostic.code.number(), 1406, "{failure}");
     assert_eq!(
         diagnostic.message,
-        dyckr::native_application_lifetime::NativeApplicationLifetime::advice("application"),
+        yckr_core::native_application_lifetime::NativeApplicationLifetime::advice("application"),
         "{failure}"
     );
     assert_eq!(diagnostic.spans[0].file, path, "{failure}");
@@ -285,7 +285,7 @@ fn an_application_lifetime_service_is_refused((path, source): (&str, &str)) {
     let application_provider = super::native_application_inputs::NativeApplicationInputs::provider(
         root.path(),
         service,
-        tachyon_contracts::NativeTarget::Macos,
+        yckr_contracts::NativeTarget::Macos,
         false,
     )
     .expect("provider check");
@@ -602,7 +602,7 @@ fn main() {
 
 #[test]
 fn native_application_lifetime_host_startup_and_shutdown_are_not_page_operations() {
-    let application = dyckr::native_config::NativeApplication {
+    let application = yckr_core::native_config::NativeApplication {
         name: String::from("Lifecycle"),
         executable_name: String::from("Lifecycle"),
         application_id: String::from("org.tachyon.lifecycle"),
@@ -610,23 +610,23 @@ fn native_application_lifetime_host_startup_and_shutdown_are_not_page_operations
         build: 1,
         entry_route: String::from("/"),
         icons: Vec::new(),
-        window: dyckr::native_config::WindowConfiguration::default(),
+        window: yckr_core::native_config::WindowConfiguration::default(),
         native_capabilities: Vec::new(),
-        menus: dyckr::native_menu_config::NativeMenuConfig::default(),
-        rust: dyckr::native_rust_project::NativeRustProject::default(),
-        outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
-        permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
-        minimum_system: dyckr::minimum_system::MinimumSystem::default(),
+        menus: yckr_core::native_menu_config::NativeMenuConfig::default(),
+        rust: yckr_core::native_rust_project::NativeRustProject::default(),
+        outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+        permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+        minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
         description: String::new(),
         tray: None,
-        links: dyckr::native_links::NativeLinks::default(),
-        media: dyckr::media_member::MediaMember::default(),
+        links: yckr_core::native_links::NativeLinks::default(),
+        media: yckr_core::media_member::MediaMember::default(),
     };
-    let index = dyckr::native_route_index::NativeRouteIndex {
+    let index = yckr_core::native_route_index::NativeRouteIndex {
         contract_version: 2,
         entry_route: String::from("/"),
         entry_document: String::from("index.html"),
-        routes: vec![dyckr::native_route_index::NativeRouteIndexEntry {
+        routes: vec![yckr_core::native_route_index::NativeRouteIndexEntry {
             route: String::from("/"),
             document: String::from("index.html"),
         }],

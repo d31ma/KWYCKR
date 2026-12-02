@@ -53,7 +53,7 @@ impl FilePickerPermissionCheck {
         .expect("normal manifest grant");
         let input = super::registry::NativeCompanionInput {
             snapshot_root: self.root.clone(),
-            language: dyckr::native_companion::NativeCompanion::Swift,
+            language: yckr_core::native_companion::NativeCompanion::Swift,
             source,
             service: String::from("import"),
             class: String::from("ImportService"),
@@ -66,13 +66,13 @@ impl FilePickerPermissionCheck {
     }
 
     fn host(&self, companion: &Path) {
-        let application = dyckr::native_config::NativeApplication::discover(&self.root)
+        let application = yckr_core::native_config::NativeApplication::discover(&self.root)
             .expect("normal manifest discovery");
-        let index = dyckr::native_route_index::NativeRouteIndex {
+        let index = yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![dyckr::native_route_index::NativeRouteIndexEntry {
+            routes: vec![yckr_core::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],
@@ -126,9 +126,12 @@ impl FilePickerPermissionCheck {
             .arg(companion)
             .arg("-o")
             .arg(self.root.join("picker-check"));
-        let result =
-            dyckr::external_command::run(&mut command, Duration::from_mins(1), Self::OUTPUT_LIMIT)
-                .await;
+        let result = yckr_core::external_command::run(
+            &mut command,
+            Duration::from_mins(1),
+            Self::OUTPUT_LIMIT,
+        )
+        .await;
         self.receipt("compile", result);
     }
 
@@ -143,8 +146,12 @@ impl FilePickerPermissionCheck {
         let mut selector = Command::new("/usr/bin/osascript");
         selector.arg(script).arg(&self.root).arg(selected);
         let (native, ui) = tokio::join!(
-            dyckr::external_command::run(&mut picker, Duration::from_secs(45), Self::OUTPUT_LIMIT),
-            dyckr::external_command::run(
+            yckr_core::external_command::run(
+                &mut picker,
+                Duration::from_secs(45),
+                Self::OUTPUT_LIMIT
+            ),
+            yckr_core::external_command::run(
                 &mut selector,
                 Duration::from_secs(30),
                 Self::OUTPUT_LIMIT
@@ -160,7 +167,10 @@ impl FilePickerPermissionCheck {
     fn receipt(
         &self,
         label: &str,
-        result: Result<dyckr::external_command::ToolOutput, dyckr::external_command::ToolError>,
+        result: Result<
+            yckr_core::external_command::ToolOutput,
+            yckr_core::external_command::ToolError,
+        >,
     ) -> String {
         self.save(label, &result);
         let output = result.expect("supervised fixture tool");
@@ -179,7 +189,10 @@ impl FilePickerPermissionCheck {
     fn save(
         &self,
         label: &str,
-        result: &Result<dyckr::external_command::ToolOutput, dyckr::external_command::ToolError>,
+        result: &Result<
+            yckr_core::external_command::ToolOutput,
+            yckr_core::external_command::ToolError,
+        >,
     ) {
         let receipt = Self::tool_receipt(result);
         std::fs::write(self.root.join(format!("{label}.log")), receipt)
@@ -187,7 +200,10 @@ impl FilePickerPermissionCheck {
     }
 
     fn tool_receipt(
-        result: &Result<dyckr::external_command::ToolOutput, dyckr::external_command::ToolError>,
+        result: &Result<
+            yckr_core::external_command::ToolOutput,
+            yckr_core::external_command::ToolError,
+        >,
     ) -> String {
         match result {
             Ok(output) => format!(

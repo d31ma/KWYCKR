@@ -1,4 +1,4 @@
-use dyckr::native_site::SiteSettings;
+use yckr_core::native_site::SiteSettings;
 
 pub(super) struct PageCodeScanner;
 
@@ -32,7 +32,7 @@ impl PageCodeScanner {
     fn reason_meta(reason: &str) -> String {
         [
             Self::REASON_START,
-            &dyckr::html_escape::escape(reason),
+            &yckr_core::html_escape::escape(reason),
             Self::REASON_END,
         ]
         .concat()

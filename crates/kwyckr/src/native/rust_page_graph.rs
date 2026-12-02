@@ -12,7 +12,7 @@ pub(super) struct RustPageGraph {
     imports: super::rust_imports::RustImports,
     service_scopes: super::rust_service_scopes::RustServiceScopes,
     utilities: BTreeSet<String>,
-    remotes: Vec<dyckr::event_module::EventModule>,
+    remotes: Vec<yckr_core::event_module::EventModule>,
     held: super::rust_held_services::RustHeldServices,
 }
 
@@ -28,7 +28,7 @@ impl RustPageGraph {
     fn read(inputs: &[&NativeCompanionInput]) -> Result<Self, Failure> {
         let input = inputs[0];
         let captured = std::fs::read_to_string(&input.source).map_err(|error| {
-            dyckr::native_tool_failure::native_tool_failure(1605, &error.to_string())
+            yckr_core::native_tool_failure::native_tool_failure(1605, &error.to_string())
         })?;
         let relative = input
             .source
@@ -105,7 +105,7 @@ impl RustPageGraph {
             return Ok(());
         }
         let service = self.services.get(name).ok_or_else(|| {
-            dyckr::native_tool_failure::native_tool_failure(
+            yckr_core::native_tool_failure::native_tool_failure(
                 1406,
                 "Native Rust required Service is not declared.",
             )
@@ -169,7 +169,7 @@ impl RustPageGraph {
         path: &std::path::Path,
         source: &str,
         root: &std::path::Path,
-    ) -> Result<Option<dyckr::event_module::EventModule>, Failure> {
+    ) -> Result<Option<yckr_core::event_module::EventModule>, Failure> {
         let mut events = crate::events::extract(path, source, "tac")?;
         events
             .as_mut()
@@ -280,7 +280,7 @@ impl RustPageGraph {
             .wrap(&self.source, &[definitions, tables, held].concat())?;
         let mut imports = BTreeSet::new();
         let models = super::registry::models_source(
-            dyckr::native_companion::NativeCompanion::Rust,
+            yckr_core::native_companion::NativeCompanion::Rust,
             &inputs[0].snapshot_root,
             &mut imports,
         )?;
@@ -336,7 +336,7 @@ impl RustPageGraph {
 
     fn table(&self, input: &NativeCompanionInput) -> Result<String, Failure> {
         let service = self.services.get(&input.class).ok_or_else(|| {
-            dyckr::native_tool_failure::native_tool_failure(
+            yckr_core::native_tool_failure::native_tool_failure(
                 1406,
                 "Native exposed Rust root has no validated Service definition.",
             )
@@ -376,7 +376,7 @@ impl RustPageGraph {
             &service.name,
         )
         .map_err(|message| {
-            dyckr::native_tool_failure::native_tool_failure(
+            yckr_core::native_tool_failure::native_tool_failure(
                 1405,
                 &format!("{}: {message}", service.path.display()),
             )

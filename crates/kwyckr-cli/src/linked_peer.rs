@@ -1,6 +1,6 @@
-use dyckr_serve::backend_status::BackendStatus;
 use kwyckr::BackendSecret;
 use std::net::SocketAddr;
+use yckr_serve::backend_status::BackendStatus;
 
 pub struct LinkedPeer {
     pub address: SocketAddr,

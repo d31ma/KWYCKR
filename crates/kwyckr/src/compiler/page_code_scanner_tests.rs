@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use super::page_code_scanner::PageCodeScanner;
-use dyckr::node_driver::NodeDriver;
 use std::path::Path;
+use yckr_core::node_driver::NodeDriver;
 
 struct CodeScannerDriver;
 
@@ -438,7 +438,7 @@ fn the_shipped_decoder_keeps_the_pinned_jsqr_bytes_and_its_license() {
     let pinned = "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859";
     let vendored = include_bytes!("../template/vendor/jsQR.js");
     assert_eq!(
-        dyckr::content_digest::hex_digest(Sha256::digest(vendored)),
+        yckr_core::content_digest::hex_digest(Sha256::digest(vendored)),
         pinned
     );
     let shipped = PageCodeScanner::decoder();
@@ -477,7 +477,7 @@ fn only_a_build_that_grants_the_camera_ships_the_code_scanner() {
             .enable_all()
             .build()
             .expect("runtime");
-        let target = native.then_some(tachyon_contracts::NativeTarget::Android);
+        let target = native.then_some(yckr_contracts::NativeTarget::Android);
         runtime
             .block_on(super::WebCompiler::build_project_with_target(
                 &project, &options, target,

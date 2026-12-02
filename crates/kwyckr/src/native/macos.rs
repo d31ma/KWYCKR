@@ -2,11 +2,11 @@ use super::host::{
     GeneratedHost, native_io, run_tool, stage_application, write, write_host_source,
 };
 use crate::Failure;
-use dyckr::native_config::NativeApplication;
-use dyckr::native_route_index::NativeRouteIndex;
-use dyckr::quoted_string_escape::quoted_string_escape;
-use dyckr::xml_escape::xml_escape;
 use std::path::{Path, PathBuf};
+use yckr_core::native_config::NativeApplication;
+use yckr_core::native_route_index::NativeRouteIndex;
+use yckr_core::quoted_string_escape::quoted_string_escape;
+use yckr_core::xml_escape::xml_escape;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct MacOsHostGenerator;
@@ -115,8 +115,10 @@ pub(super) fn stage_swift_companion(
     stage: &Path,
     yon_origin: Option<&str>,
 ) -> Result<Option<PathBuf>, Failure> {
-    let Some(authored) =
-        super::registry::source(companions, dyckr::native_companion::NativeCompanion::Swift)?
+    let Some(authored) = super::registry::source(
+        companions,
+        yckr_core::native_companion::NativeCompanion::Swift,
+    )?
     else {
         return Ok(None);
     };
@@ -124,7 +126,7 @@ pub(super) fn stage_swift_companion(
     let prelude = MacOsHostGenerator::SWIFT_COMPANION_PRELUDE;
     let authored = super::swift_yon_http::SwiftYonHttp::linked(&authored, yon_origin);
     let built_in =
-        dyckr::web_event_sources::WebEventSources::native_application_state("swift", &authored);
+        yckr_core::web_event_sources::WebEventSources::native_application_state("swift", &authored);
     write(
         &staged,
         format!("{authored}\n{built_in}{prelude}").as_bytes(),
@@ -260,11 +262,11 @@ fn info_plist(application: &NativeApplication, icon: Option<&str>) -> String {
         build = application.build,
         minimum = application
             .minimum_system
-            .floor(tachyon_contracts::NativeTarget::Macos),
+            .floor(yckr_contracts::NativeTarget::Macos),
         icon = icon,
         location = [
             application.permissions.location_plist_entries(
-                &dyckr::browser_api_permissions::BrowserApiPermissions::MACOS_LOCATION_KEYS
+                &yckr_core::browser_api_permissions::BrowserApiPermissions::MACOS_LOCATION_KEYS
             ),
             application.permissions.camera_plist_entries(),
             application.permissions.microphone_plist_entries(),
@@ -277,7 +279,7 @@ fn info_plist(application: &NativeApplication, icon: Option<&str>) -> String {
     )
 }
 
-fn window_controls(window: &dyckr::native_config::WindowConfiguration) -> String {
+fn window_controls(window: &yckr_core::native_config::WindowConfiguration) -> String {
     let granted = serde_json::to_string(&window.controls).unwrap_or_else(|_| String::from("[]"));
     let mut arms = format!(
         "        case \"window.granted\":\n            let request = tachyonParseJSONRequest(payload) ?? [:]\n            let granted: [String] = {granted}\n            let control = request[\"control\"] as? String ?? \"\"\n            return granted.contains(control) ? \"{{\\\"granted\\\":true}}\" : \"{{\\\"granted\\\":false}}\"\n"
@@ -304,7 +306,10 @@ fn window_controls(window: &dyckr::native_config::WindowConfiguration) -> String
     arms
 }
 
-fn with_window_settings(host: &str, window: &dyckr::native_config::WindowConfiguration) -> String {
+fn with_window_settings(
+    host: &str,
+    window: &yckr_core::native_config::WindowConfiguration,
+) -> String {
     host.replace("__WINDOW_WIDTH__", &window.width.to_string())
         .replace("__WINDOW_HEIGHT__", &window.height.to_string())
         .replace(
@@ -368,7 +373,7 @@ pub(super) fn swift_source_serving(
         )
         .replace(
             "__NATIVE_SHIM__",
-            &super::host::native_shim(&application.window, tachyon_contracts::NativeTarget::Macos),
+            &super::host::native_shim(&application.window, yckr_contracts::NativeTarget::Macos),
         )
         .replace("__TACHYON_COMPANION_CALL__", companion_call)
         .replace("__TACHYON_COMPANION_EMIT__", companion_emit(companion_call))
@@ -486,7 +491,7 @@ impl MacOsHostGenerator {
     ) -> String {
         let entry_document = quoted_string_escape(&index.entry_document);
         let entry_route = quoted_string_escape(&index.entry_route);
-        let route_documents = dyckr::native_route_index::swift_routes(index);
+        let route_documents = yckr_core::native_route_index::swift_routes(index);
         let app_type = format!("{}App", application.executable_name);
         let bundle_id = quoted_string_escape(&application.application_id);
         let policy = quoted_string_escape(&application.content_security_policy());
@@ -1140,12 +1145,12 @@ private struct __APP_TYPE__ {
 "##;
 }
 
-use dyckr::native_tool_failure::native_tool_failure;
+use yckr_core::native_tool_failure::native_tool_failure;
 
 #[cfg(test)]
 mod tests {
     use super::{companion_call, info_plist, swift_source};
-    use dyckr::native_config::NativeApplication;
+    use yckr_core::native_config::NativeApplication;
 
     fn application() -> NativeApplication {
         NativeApplication {
@@ -1156,22 +1161,22 @@ mod tests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: dyckr::native_config::WindowConfiguration::default(),
+            window: yckr_core::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
-            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
-            rust: dyckr::native_rust_project::NativeRustProject::default(),
-            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: dyckr::minimum_system::MinimumSystem::default(),
+            menus: yckr_core::native_menu_config::NativeMenuConfig::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: dyckr::native_links::NativeLinks::default(),
-            media: dyckr::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
         }
     }
 
-    fn index() -> dyckr::native_route_index::NativeRouteIndex {
-        dyckr::native_route_index::NativeRouteIndex {
+    fn index() -> yckr_core::native_route_index::NativeRouteIndex {
+        yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
@@ -1274,8 +1279,8 @@ mod tests {
     fn a_raised_floor_reaches_the_plist_and_the_compiler_target() {
         let mut raised = application();
         raised.minimum_system = raised.minimum_system.with_floor(
-            tachyon_contracts::NativeTarget::Macos,
-            dyckr::system_version::SystemVersion::new(15, 2),
+            yckr_contracts::NativeTarget::Macos,
+            yckr_core::system_version::SystemVersion::new(15, 2),
         );
         let plist = info_plist(&raised, None);
         assert!(plist.contains("<key>LSMinimumSystemVersion</key><string>15.2</string>"));
@@ -1324,7 +1329,7 @@ mod tests {
     fn plist_carries_the_manifest_reason_for_location() {
         assert!(!info_plist(&application(), None).contains("NSLocation"));
         let mut located = application();
-        located.permissions = dyckr::browser_api_permissions::BrowserApiPermissions::declared(
+        located.permissions = yckr_core::browser_api_permissions::BrowserApiPermissions::declared(
             &[String::from("geolocation"), String::from("notifications")],
             &std::collections::BTreeMap::from([
                 (

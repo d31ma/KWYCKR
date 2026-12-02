@@ -1,6 +1,6 @@
 use clap::ValueEnum;
-use dyckr::failure::Failure;
 use std::io::Write as _;
+use yckr_core::failure::Failure;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
 pub enum DiagnosticFormat {

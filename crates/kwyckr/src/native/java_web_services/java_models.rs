@@ -38,7 +38,7 @@ impl JavaModels {
 
     pub(super) fn behavior_source(&self, source: &str, class: &str) -> Result<String, Failure> {
         let failure = self.class_conflict(class).then(|| {
-            dyckr::native_tool_failure::native_tool_failure(
+            yckr_core::native_tool_failure::native_tool_failure(
                 1405,
                 &format!("The Java model '{class}' conflicts with its service class"),
             )
@@ -56,13 +56,13 @@ impl JavaModels {
         source: &str,
     ) -> Result<String, Failure> {
         let names: Vec<_> = self.models().into_iter().map(|model| model.name).collect();
-        dyckr::model_blocks::ModelBlocks::read(path, source)
+        yckr_core::model_blocks::ModelBlocks::read(path, source)
             .map(|blocks| Self::blank_declarations(&names, &blocks, source))
     }
 
     fn blank_declarations(
         names: &[String],
-        blocks: &[dyckr::model_blocks::model_block::ModelBlock],
+        blocks: &[yckr_core::model_blocks::model_block::ModelBlock],
         source: &str,
     ) -> String {
         let mut bytes = source.as_bytes().to_vec();
@@ -70,7 +70,7 @@ impl JavaModels {
             .iter()
             .filter(|block| names.contains(&block.name))
             .for_each(|block| {
-                dyckr::java_model_schema::JavaModelSchema::blank_bytes(
+                yckr_core::java_model_schema::JavaModelSchema::blank_bytes(
                     &mut bytes[block.start..block.end],
                 );
             });
@@ -80,7 +80,7 @@ impl JavaModels {
     fn model_file(
         (path, source): (PathBuf, String),
     ) -> Result<(PathBuf, Vec<JavaModel>, String), Failure> {
-        let blanked = dyckr::java_model_schema::JavaModelSchema::blanked(&path, &source)?;
+        let blanked = yckr_core::java_model_schema::JavaModelSchema::blanked(&path, &source)?;
         let compiled = JavaEnclosure::model_source(&blanked);
         let models = JavaModelReader::models(&compiled);
         Ok((path, models, compiled))
@@ -130,7 +130,7 @@ impl JavaModels {
     ) -> Result<(), Failure> {
         let refusal = declared.iter().find_map(|model| table.refusal(model));
         refusal.map_or(Ok(()), |message| {
-            Err(dyckr::native_tool_failure::native_tool_failure(
+            Err(yckr_core::native_tool_failure::native_tool_failure(
                 1405,
                 &format!("{}: {message}", path.display()),
             ))

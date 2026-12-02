@@ -1,10 +1,10 @@
 use super::edits::TextEdit;
 use super::model_text::ModelText;
 use crate::annotation_layout::OneModelCheck;
-use dyckr::model_blocks::ModelBlocks;
-use dyckr::model_blocks::model_block::ModelBlock;
 use std::ffi::OsStr;
 use std::path::Path;
+use yckr_core::model_blocks::ModelBlocks;
+use yckr_core::model_blocks::model_block::ModelBlock;
 
 pub(super) struct ModelSplit<'a> {
     pub(super) relative: &'a str,
@@ -27,7 +27,7 @@ impl<'a> ModelSplit<'a> {
         let blocks = OneModelCheck::applies(path)
             .then(|| ModelBlocks::read(path, source).ok())
             .flatten()?;
-        let code = dyckr::source_mask::masked_source(path, source).ok()?;
+        let code = yckr_core::source_mask::masked_source(path, source).ok()?;
         let split = Self {
             relative,
             source,

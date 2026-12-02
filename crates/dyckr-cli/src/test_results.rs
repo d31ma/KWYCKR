@@ -1,9 +1,9 @@
 use crate::cli_failure::CliFailure;
 use crate::coverage_gate::CoverageGate;
 use crate::test_output::TestOutput;
-use dyckr::failure::Failure;
-use dyckr_source::method_coverage::RecordedCalls;
 use std::path::Path;
+use yckr_core::failure::Failure;
+use yckr_source::method_coverage::RecordedCalls;
 
 pub struct TestResults {
     passed: usize,

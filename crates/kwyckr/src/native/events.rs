@@ -4,13 +4,13 @@ use crate::{
     events::{EventListener, EventType, HeldStreams},
     project::NativeCompanion,
 };
-use dyckr::companion_language::CompanionLanguage;
-use dyckr::event_method::EventMethod;
-use dyckr::event_module::EventModule;
-use dyckr::sorted_json::SortedJson;
-use dyckr::unicode_name::UnicodeName;
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::companion_language::CompanionLanguage;
+use yckr_core::event_method::EventMethod;
+use yckr_core::event_module::EventModule;
+use yckr_core::sorted_json::SortedJson;
+use yckr_core::unicode_name::UnicodeName;
 
 pub(super) struct Prepared {
     pub source: String,
@@ -117,7 +117,10 @@ enum Member<'a> {
 }
 
 fn failure(path: &Path, message: &str) -> Failure {
-    dyckr::native_tool_failure::native_tool_failure(1405, &format!("{}: {message}", path.display()))
+    yckr_core::native_tool_failure::native_tool_failure(
+        1405,
+        &format!("{}: {message}", path.display()),
+    )
 }
 
 pub(super) fn companion_language(language: NativeCompanion) -> CompanionLanguage {
@@ -849,7 +852,7 @@ fn rust_conversion(kind: &str, value: &str) -> Option<String> {
 fn is_model_type(language: &str, kind: &str) -> bool {
     matches!(
         crate::route_types::TypeText::shape(language, kind),
-        Ok(dyckr::shape::Shape::Model(_))
+        Ok(yckr_core::shape::Shape::Model(_))
     )
 }
 
@@ -1414,7 +1417,7 @@ mod tests {
                 NativeCompanion::Rust,
                 include_str!("../../tests/fixtures/native-events/tac.rs"),
                 super::super::rust::companion_prelude().to_owned()
-                    + &dyckr::web_event_sources::WebEventSources::rust(&[]),
+                    + &yckr_core::web_event_sources::WebEventSources::rust(&[]),
             ),
         ]
     }

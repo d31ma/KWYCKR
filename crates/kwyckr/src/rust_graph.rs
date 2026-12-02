@@ -1,12 +1,12 @@
-use dyckr::companion_failures::unnamed_service;
-use dyckr::companion_member::rust_struct_fields;
-use dyckr::companion_syntax::{block_named, blocks};
-use dyckr::declared_service::declared_service;
-use dyckr::failure::Failure;
-use dyckr::rust_construction::RustConstruction;
-use dyckr::rust_held_fields::RustHeldFields;
-use dyckr::rust_owner_table::rust_owner_table;
-use dyckr::unicode_name::UnicodeName;
+use yckr_core::companion_failures::unnamed_service;
+use yckr_core::companion_member::rust_struct_fields;
+use yckr_core::companion_syntax::{block_named, blocks};
+use yckr_core::declared_service::declared_service;
+use yckr_core::failure::Failure;
+use yckr_core::rust_construction::RustConstruction;
+use yckr_core::rust_held_fields::RustHeldFields;
+use yckr_core::rust_owner_table::rust_owner_table;
+use yckr_core::unicode_name::UnicodeName;
 
 pub struct RustGraph;
 
@@ -85,11 +85,11 @@ impl RustGraph {
         let (name, body) = block_named(source, "struct", wanted.as_deref())
             .ok_or_else(|| unnamed_service(path, wanted.as_deref(), "struct"))?;
         let collaborators =
-            dyckr::rust_collaborators::RustCollaborators::declared_beside(&name, source);
+            yckr_core::rust_collaborators::RustCollaborators::declared_beside(&name, source);
         let has_setters = rust_struct_fields(body)
             .iter()
             .any(|member| !collaborators.holds(member.declared_type.as_deref()));
-        let masked = dyckr::source_mask::masked_source(std::path::Path::new(path), source)?;
+        let masked = yckr_core::source_mask::masked_source(std::path::Path::new(path), source)?;
         let mutates = blocks(&masked, "impl")
             .iter()
             .filter(|(header, _)| header.trim() == name)

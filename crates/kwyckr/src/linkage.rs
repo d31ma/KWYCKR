@@ -1,4 +1,4 @@
-use dyckr::build_profile::BuildProfile;
+use yckr_core::build_profile::BuildProfile;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Linkage {

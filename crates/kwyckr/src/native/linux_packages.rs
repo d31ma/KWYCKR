@@ -5,9 +5,9 @@ use super::linux_package_names::LinuxPackageNames;
 use super::linux_package_sources::LinuxPackageSources;
 use super::native_reproducibility::NativeReproducibility;
 use crate::Failure;
-use dyckr::native_config::NativeApplication;
 use std::path::{Path, PathBuf};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
+use yckr_core::native_config::NativeApplication;
 
 pub(super) struct LinuxPackages;
 

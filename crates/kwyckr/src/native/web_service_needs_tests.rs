@@ -1,6 +1,6 @@
 use super::registry::NativeCompanionInput;
-use dyckr::native_companion::NativeCompanion;
 use std::path::Path;
+use yckr_core::native_companion::NativeCompanion;
 
 struct WebNeedsFixture;
 

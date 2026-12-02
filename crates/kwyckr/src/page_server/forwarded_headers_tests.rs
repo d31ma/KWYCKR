@@ -1,7 +1,7 @@
 use super::ForwardedHeaders;
 use axum::http::{HeaderMap, HeaderValue};
-use dyckr::safety::TrustedProxies;
 use std::net::IpAddr;
+use yckr_core::safety::TrustedProxies;
 
 fn spoofed() -> HeaderMap {
     let mut headers = HeaderMap::new();

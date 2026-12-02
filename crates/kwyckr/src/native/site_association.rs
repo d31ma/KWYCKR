@@ -2,10 +2,10 @@ use super::android_signing_certificate::AndroidSigningCertificate;
 use super::apple_team::AppleTeam;
 use super::windows_package_family::WindowsPackageFamily;
 use crate::Failure;
-use dyckr::native_config::NativeApplication;
-use dyckr::sorted_json::SortedJson;
 use serde_json::json;
 use std::path::{Path, PathBuf};
+use yckr_core::native_config::NativeApplication;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct SiteAssociation;
 
@@ -126,8 +126,8 @@ mod tests {
     use crate::native::android_signing_certificate::AndroidSigningCertificate;
     use crate::native::apple_team::AppleTeam;
     use crate::native::windows_package_family::WindowsPackageFamily;
-    use dyckr::native_config::NativeApplication;
-    use dyckr::native_links::NativeLinks;
+    use yckr_core::native_config::NativeApplication;
+    use yckr_core::native_links::NativeLinks;
 
     fn application(hosts: &[&str]) -> NativeApplication {
         let root = tempfile::tempdir().expect("project");

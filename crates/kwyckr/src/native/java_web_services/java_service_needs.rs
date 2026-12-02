@@ -5,9 +5,9 @@ use super::java_need_owner::JavaNeedOwner;
 use super::java_service::JavaService;
 use crate::Failure;
 use crate::behavior::ServiceRolesExt;
-use dyckr::failure::{diagnostic, source_span};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct JavaServiceNeeds {
     page: Vec<(String, String, usize, bool)>,

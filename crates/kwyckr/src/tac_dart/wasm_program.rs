@@ -1,8 +1,8 @@
 use super::failure;
 use crate::Failure;
-use dyckr::external_command::{ToolOutput, run as run_tool};
 use std::path::Path;
 use std::time::Duration;
+use yckr_core::external_command::{ToolOutput, run as run_tool};
 
 pub(super) struct WasmProgram {
     binary: Vec<u8>,
@@ -99,7 +99,7 @@ impl WasmProgram {
     }
 
     fn cache() -> std::path::PathBuf {
-        dyckr::cache::root().join(Self::CACHE_FOLDER)
+        yckr_core::cache::root().join(Self::CACHE_FOLDER)
     }
 
     pub(super) fn published(self) -> Vec<(String, Vec<u8>)> {
@@ -130,7 +130,7 @@ impl WasmProgram {
             material.push(0);
             material.extend_from_slice(contents.as_bytes());
         }
-        dyckr::content_digest::hex_digest(material)
+        yckr_core::content_digest::hex_digest(material)
     }
 
     fn stage(libraries: &[(String, String)], portable: &str) -> Result<tempfile::TempDir, Failure> {

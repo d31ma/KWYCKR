@@ -1,10 +1,10 @@
 use crate::Failure;
 use crate::events::{EventStream, EventType};
-use dyckr::event_module::EventModule;
-use dyckr::http_client_source::HttpClientSource;
-use dyckr::native_companion::NativeCompanion;
-use dyckr::sorted_json::SortedJson;
 use std::path::Path;
+use yckr_core::event_module::EventModule;
+use yckr_core::http_client_source::HttpClientSource;
+use yckr_core::native_companion::NativeCompanion;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct SwiftStreams {
     pub(super) module: Option<EventModule>,
@@ -105,7 +105,7 @@ impl SwiftStreams {
 
     fn held_types(source: &str, class: &str) -> Vec<String> {
         let code =
-            HttpClientSource::masked(source, &dyckr::lexical::code_mask("swift", source).code);
+            HttpClientSource::masked(source, &yckr_core::lexical::code_mask("swift", source).code);
         Self::owner_body(&code, class)
             .map(|body| body.lines().filter_map(Self::property_type).collect())
             .unwrap_or_default()
@@ -172,7 +172,7 @@ impl SwiftStreams {
     }
 
     fn failure(path: &Path, message: &str) -> Failure {
-        dyckr::native_tool_failure::native_tool_failure(
+        yckr_core::native_tool_failure::native_tool_failure(
             1405,
             &format!("{}: {message}", path.display()),
         )
@@ -183,9 +183,9 @@ impl SwiftStreams {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::SwiftStreams;
-    use dyckr::native_companion::NativeCompanion;
     use std::fmt::Write as _;
     use std::path::Path;
+    use yckr_core::native_companion::NativeCompanion;
 
     struct Fixtures;
 

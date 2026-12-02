@@ -1,7 +1,7 @@
 use super::edits::TextEdit;
 use crate::annotation_rules::AnnotationRulesExt;
-use dyckr::annotation_rule::AnnotationRules;
 use std::path::Path;
+use yckr_core::annotation_rule::AnnotationRules;
 
 pub(super) struct NullableFieldEdits;
 

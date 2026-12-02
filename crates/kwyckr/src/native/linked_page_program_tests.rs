@@ -2,9 +2,9 @@
 
 use super::managed_capability_tests::ManagedCapabilityCheck;
 use super::registry::NativeCompanionInput;
-use dyckr::native_companion::NativeCompanion;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use yckr_core::native_companion::NativeCompanion;
 
 struct LinkedPageCheck;
 
@@ -214,7 +214,7 @@ fun main() {
     }
 
     fn printed(command: &mut Command, limit: std::time::Duration) -> String {
-        let output = dyckr::external_command::run_sync(command, limit, 65_536)
+        let output = yckr_core::external_command::run_sync(command, limit, 65_536)
             .expect("supervised .NET page program");
         let printed = format!(
             "{}{}",

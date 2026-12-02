@@ -1,7 +1,7 @@
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use sha2::{Digest, Sha256};
 use std::path::Path;
+use yckr_core::failure::diagnostic;
 
 pub(crate) struct Sha256Check;
 
@@ -37,7 +37,7 @@ impl Sha256Check {
 
     fn compare(file: &Path, expected: &str) -> Result<(), Failure> {
         let bytes = std::fs::read(file).map_err(|error| Self::failure(file, &error.to_string()))?;
-        let actual = dyckr::content_digest::hex_digest(Sha256::digest(&bytes));
+        let actual = yckr_core::content_digest::hex_digest(Sha256::digest(&bytes));
         Self::matches(file, &actual, expected)
     }
 

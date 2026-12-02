@@ -1,4 +1,4 @@
-use dyckr::quoted_string_escape::quoted_string_escape;
+use yckr_core::quoted_string_escape::quoted_string_escape;
 
 pub(super) struct SwiftYonHttp;
 
@@ -18,7 +18,7 @@ impl SwiftYonHttp {
     fn reaching(program: &str, origin: &str) -> String {
         let transport =
             Self::TRANSPORT.replace(Self::ORIGIN_PLACEHOLDER, &quoted_string_escape(origin));
-        let reaching = dyckr::swift_platform::SwiftPlatform::reaching_yon(program, &transport);
+        let reaching = yckr_core::swift_platform::SwiftPlatform::reaching_yon(program, &transport);
         format!("{}{reaching}", Self::NETWORK_IMPORT)
     }
 }
@@ -36,8 +36,8 @@ mod tests {
     #[test]
     fn a_native_swift_program_with_a_yon_origin_sends_its_exchanges_there() {
         let program = [
-            dyckr_source::shared_runtimes::SharedRuntimes::SWIFT_PLATFORM,
-            dyckr_source::shared_runtimes::SharedRuntimes::SWIFT_LOCK,
+            yckr_source::shared_runtimes::SharedRuntimes::SWIFT_PLATFORM,
+            yckr_source::shared_runtimes::SharedRuntimes::SWIFT_LOCK,
         ]
         .concat();
         let linked = SwiftYonHttp::linked(&program, Some("https://api.example.com"));

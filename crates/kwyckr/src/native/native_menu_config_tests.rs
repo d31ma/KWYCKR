@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
-use dyckr::native_config::NativeApplication;
-use dyckr::native_menu_config::NativeMenuConfig;
 use serde_json::{Value, json};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
+use yckr_core::native_config::NativeApplication;
+use yckr_core::native_menu_config::NativeMenuConfig;
 
 struct NativeMenuTests;
 
@@ -43,8 +43,8 @@ impl NativeMenuTests {
         }
     }
 
-    fn index() -> dyckr::native_route_index::NativeRouteIndex {
-        dyckr::native_route_index::NativeRouteIndex {
+    fn index() -> yckr_core::native_route_index::NativeRouteIndex {
+        yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: "/".to_owned(),
             entry_document: "index.html".to_owned(),
@@ -55,7 +55,7 @@ impl NativeMenuTests {
             ]
             .into_iter()
             .map(
-                |(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
+                |(route, document)| yckr_core::native_route_index::NativeRouteIndexEntry {
                     route: route.to_owned(),
                     document: document.to_owned(),
                 },

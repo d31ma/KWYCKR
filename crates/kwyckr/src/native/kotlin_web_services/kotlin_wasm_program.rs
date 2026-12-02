@@ -59,7 +59,7 @@ impl KotlinWasmProgram {
         let release = WasmReleaseStep::prepare(profile).await;
         let version = Self::compiler_version().await?;
         let key = Self::cache_key(&version, &library, release.identity().as_bytes(), sources);
-        let cached = dyckr::cache::root().join(Self::CACHE_FOLDER).join(key);
+        let cached = yckr_core::cache::root().join(Self::CACHE_FOLDER).join(key);
         let build = (sources, library.as_path(), &release);
         Self::cached_or_built(build, &cached).await
     }
@@ -152,7 +152,7 @@ impl KotlinWasmProgram {
             material.push(0);
             material.extend_from_slice(contents.as_bytes());
         }
-        dyckr::content_digest::hex_digest(Sha256::digest(material))
+        yckr_core::content_digest::hex_digest(Sha256::digest(material))
     }
 
     fn stage(sources: &[(PathBuf, String)]) -> Result<tempfile::TempDir, Failure> {
@@ -196,8 +196,9 @@ impl KotlinWasmProgram {
     }
 
     fn command(staged: &Path, library: &Path) -> tokio::process::Command {
-        let mut command =
-            tokio::process::Command::from(dyckr::kotlin_home::KotlinHome::command(Self::COMPILER));
+        let mut command = tokio::process::Command::from(
+            yckr_core::kotlin_home::KotlinHome::command(Self::COMPILER),
+        );
         command
             .args(Self::TARGET)
             .arg("-libraries")

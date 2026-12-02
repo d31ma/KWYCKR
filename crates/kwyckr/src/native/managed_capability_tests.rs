@@ -2,9 +2,9 @@
 
 use super::managed_native_capabilities::ManagedNativeCapabilities;
 use super::registry::NativeCompanionInput;
-use dyckr::native_companion::NativeCompanion;
 use std::path::Path;
 use std::process::Command;
+use yckr_core::native_companion::NativeCompanion;
 
 pub(super) struct ManagedCapabilityCheck;
 

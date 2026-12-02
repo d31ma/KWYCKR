@@ -1,8 +1,8 @@
 use super::ios_signing::IosSigning;
 use crate::Failure;
 use base64::Engine as _;
-use dyckr::xml_escape::xml_escape;
 use sha1::{Digest, Sha1};
+use yckr_core::xml_escape::xml_escape;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct IosProvisioningProfile {
@@ -166,7 +166,7 @@ impl IosProvisioningProfile {
         let certificate = base64::engine::general_purpose::STANDARD
             .decode(compact)
             .ok()?;
-        Some(dyckr::content_digest::hex_digest(Sha1::digest(certificate)).to_ascii_uppercase())
+        Some(yckr_core::content_digest::hex_digest(Sha1::digest(certificate)).to_ascii_uppercase())
     }
 
     fn require(fits: bool, message: &str) -> Result<(), Failure> {

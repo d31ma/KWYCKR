@@ -11,7 +11,7 @@ use kyckr::{EgressLaunch, Failure};
 #[command(
     name = "kyckr",
     bin_name = "yckr --k",
-    version = tachyon_contracts::PRODUCT_VERSION,
+    version = yckr_contracts::PRODUCT_VERSION,
     about = "KYCKR, the Yon backend command set (run it as `yckr --k <command>`)",
     disable_version_flag = true
 )]
@@ -32,7 +32,7 @@ impl KyckrCommandLine {
         EgressLaunch::run_if_requested();
         let cli = Self::parse();
         if cli.version || cli.version_upper {
-            println!("{}", tachyon_contracts::PRODUCT_VERSION);
+            println!("{}", yckr_contracts::PRODUCT_VERSION);
             return;
         }
         let Some(command) = &cli.command else {

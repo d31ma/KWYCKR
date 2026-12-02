@@ -1,5 +1,5 @@
-use tachyon_contracts::{ProductEvent, ProductIdentity, ProductStatus};
 use tokio::sync::watch;
+use yckr_contracts::{ProductEvent, ProductIdentity, ProductStatus};
 
 pub trait ControlSource: Send + Sync + 'static {
     type View: Clone + Send + Sync + 'static;

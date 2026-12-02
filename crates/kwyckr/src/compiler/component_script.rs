@@ -1,16 +1,16 @@
 use crate::Failure;
-use dyckr::event_module::EventModule;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::sorted_json::SortedJson;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use yckr_core::event_module::EventModule;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct ComponentScript;
 
 impl ComponentScript {
     const RETIRED_DECORATORS: [&'static str; 3] = ["@onMount", "@publish", "@subscribe"];
     const BEHAVIOR_RUNTIME: &'static str =
-        dyckr_source::shared_runtimes::SharedRuntimes::BEHAVIOR_JAVASCRIPT;
+        yckr_source::shared_runtimes::SharedRuntimes::BEHAVIOR_JAVASCRIPT;
 
     pub(super) fn prepare_captured(
         snapshot_root: &Path,
@@ -49,7 +49,7 @@ impl ComponentScript {
         let metadata = models.metadata();
         let assembled = metadata.assembled(path, source)?;
         let source = assembled.as_str();
-        dyckr::stored_state::StoredState::refuse_sigils(path, source)?;
+        yckr_core::stored_state::StoredState::refuse_sigils(path, source)?;
         let events = Self::described_events(snapshot_root, path, source)?;
         let resources = events
             .as_ref()
@@ -126,7 +126,7 @@ impl ComponentScript {
     }
 
     fn uses_retired_decorator(source: &str) -> bool {
-        let mask = dyckr::lexical::code_mask("js", source);
+        let mask = yckr_core::lexical::code_mask("js", source);
         Self::RETIRED_DECORATORS
             .iter()
             .any(|name| Self::used_in_code(source, name, &mask.code))

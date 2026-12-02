@@ -1,12 +1,12 @@
 use crate::Failure;
 use crate::behavior::ServiceRolesExt;
 use crate::model_sources::ModelSources;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::sorted_json::SortedJson;
 use module_url::ModuleUrl;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::sorted_json::SortedJson;
 
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct TestCase {
@@ -125,11 +125,11 @@ pub fn run_with(
     if extension == "dart" {
         return run_dart(project, relative, &source, &portable);
     }
-    if extension == dyckr::fsharp_syntax::EXTENSION {
+    if extension == yckr_core::fsharp_syntax::EXTENSION {
         let printed = fsharp_unit::FsharpUnit::run(project, relative, &source, &portable)?;
         return checked(&printed, &portable);
     }
-    if extension == dyckr::lua_syntax::EXTENSION {
+    if extension == yckr_core::lua_syntax::EXTENSION {
         let program = crate::tac_lua::LuaClientUnit::program(project, relative, &source)?;
         return run_lua(&program, &portable);
     }
@@ -266,7 +266,7 @@ fn lower_unit(
     };
     let lowered = lowered.map_err(|failure| {
         if extension == "go" {
-            return dyckr::go_source::GoFile::locate(&failure, assembled);
+            return yckr_core::go_source::GoFile::locate(&failure, assembled);
         }
         failure
     })?;
@@ -316,7 +316,7 @@ fn rust_typed_answers(project: &Path, lowered: &str, portable: &str) -> Result<S
 }
 
 fn event_resources(
-    events: Option<&dyckr::event_module::EventModule>,
+    events: Option<&yckr_core::event_module::EventModule>,
 ) -> BTreeMap<String, BTreeSet<String>> {
     let mut resources = BTreeMap::new();
     let Some(events) = events else {
@@ -370,8 +370,8 @@ fn unit_name(source: &str, portable: &str) -> Result<String, Failure> {
 
 fn go_unit_name(source: &str, portable: &str) -> Result<String, Failure> {
     let code = crate::go::masked_code(source, portable)?;
-    for declared in dyckr::go_source::types(&code) {
-        if declared.kind == dyckr::go_source::GoTypeKind::Struct {
+    for declared in yckr_core::go_source::types(&code) {
+        if declared.kind == yckr_core::go_source::GoTypeKind::Struct {
             return Ok(declared.name);
         }
     }
@@ -443,7 +443,7 @@ fn run_lua(program: &str, portable: &str) -> Result<TestReport, Failure> {
 }
 
 fn go_unit_files(lowered: &str, name: &str, models: &ModelSources) -> Vec<(PathBuf, String)> {
-    let mut parts = dyckr::go_source::GoFile::split(lowered);
+    let mut parts = yckr_core::go_source::GoFile::split(lowered);
     let entry = parts.remove(0);
     let mut files = vec![
         (PathBuf::from("go.mod"), crate::native::go_module_file()),
@@ -688,7 +688,7 @@ fn configure_deno(
         ),
     )?;
     let cache = std::env::var_os("DENO_DIR")
-        .map_or_else(|| dyckr::cache::root().join("deno"), PathBuf::from);
+        .map_or_else(|| yckr_core::cache::root().join("deno"), PathBuf::from);
     command
         .args(["run", "--quiet", "--node-modules-dir=manual"])
         .args(["--allow-read", "--allow-env", "--allow-sys"])
@@ -819,7 +819,7 @@ fn kotlin(
     let support_files = kotlin_unit_files::KotlinUnitFiles::write(directory)
         .map_err(|error| stage_failure(portable, &error))?;
     execute(
-        dyckr::kotlin_home::KotlinHome::command("kotlinc")
+        yckr_core::kotlin_home::KotlinHome::command("kotlinc")
             .arg(&path)
             .args(&model_files)
             .args(&support_files)
@@ -881,7 +881,7 @@ fn csharp(directory: &Path, portable: &str, lowered: &str, name: &str) -> Result
         format!(
             "{}{}",
             crate::native::CsharpWebApis::test_unit_library(),
-            dyckr::web_event_sources::WebEventSources::csharp(
+            yckr_core::web_event_sources::WebEventSources::csharp(
                 &crate::route_types::ClientModelNames::of_files(&[(
                     PathBuf::from("unit.cs"),
                     lowered.to_owned()

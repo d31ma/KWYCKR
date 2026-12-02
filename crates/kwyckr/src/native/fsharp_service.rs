@@ -12,8 +12,8 @@ use crate::fsharp_source::{
 };
 use crate::model_sources::ModelSources;
 use crate::route_types::ModelTable;
-use dyckr::companion_language::CompanionLanguage;
 use std::path::Path;
+use yckr_core::companion_language::CompanionLanguage;
 
 pub(super) struct FsharpService;
 
@@ -30,7 +30,7 @@ impl FsharpService {
         other: impl FnOnce() -> Result<String, Failure>,
     ) -> Result<String, Failure> {
         Some(item)
-            .filter(|item| dyckr::fsharp_syntax::is_fsharp(&item.source))
+            .filter(|item| yckr_core::fsharp_syntax::is_fsharp(&item.source))
             .map_or_else(other, |item| Self::body((item, needs), authored))
     }
 
@@ -190,7 +190,7 @@ impl FsharpService {
             "client",
             crate::fsharp_source_consts::EXTENSION,
         )
-        .map_err(|message| dyckr::native_tool_failure::native_tool_failure(1605, &message))
+        .map_err(|message| yckr_core::native_tool_failure::native_tool_failure(1605, &message))
     }
 
     fn detached(view: &FsharpView) -> Result<Option<DetachedCsharp>, Failure> {
@@ -202,7 +202,7 @@ impl FsharpService {
     }
 
     fn failure(source: &Path, message: &str) -> Failure {
-        dyckr::native_tool_failure::native_tool_failure(
+        yckr_core::native_tool_failure::native_tool_failure(
             1308,
             &format!("{}: {message}", source.to_string_lossy().replace('\\', "/")),
         )
@@ -215,7 +215,7 @@ mod tests {
 
     use super::FsharpService;
     use crate::native::registry::NativeCompanionInput;
-    use dyckr::native_companion::NativeCompanion;
+    use yckr_core::native_companion::NativeCompanion;
 
     const SERVICE: &str = "[<Service>]\ntype SignalService() =\n    [<Needs>]\n    member val Publisher : ApplicationEventPublisher = Unchecked.defaultof<ApplicationEventPublisher> with get, set\n\n    member this.Send(size: int) : unit =\n        this.Publisher.PublishEvent(size)\n";
 

@@ -2,9 +2,9 @@ use super::{PageProgram, PageServices};
 use crate::Failure;
 use crate::behavior::ServiceRolesExt;
 use crate::native::registry::{self, NativeCompanionInput};
-use dyckr::native_companion::NativeCompanion;
 use rust_page_owner::RustPageOwner;
 use std::path::{Path, PathBuf};
+use yckr_core::native_companion::NativeCompanion;
 
 mod rust_page_owner;
 #[cfg(test)]
@@ -30,7 +30,7 @@ impl RustPageProgram {
 
     fn add(&mut self, item: &NativeCompanionInput) -> Result<(), Failure> {
         let captured = registry::read_captured_source(&item.source)?;
-        let captured = dyckr::without_bom::without_bom(&captured);
+        let captured = yckr_core::without_bom::without_bom(&captured);
         let identity = registry::service_identity(NativeCompanion::Rust, &item.class);
         let relative = item
             .source

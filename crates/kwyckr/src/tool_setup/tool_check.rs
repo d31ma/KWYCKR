@@ -1,8 +1,8 @@
 use super::NeededTool;
 use crate::tac_doctor::TargetToolchains;
 use crate::{AppTarget, ProjectChoices, TacLanguage};
-use dyckr_source::command_probe::CommandProbe;
-use dyckr_source::toolchain::Toolchain;
+use yckr_source::command_probe::CommandProbe;
+use yckr_source::toolchain::Toolchain;
 
 pub struct ToolCheck;
 

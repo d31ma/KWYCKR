@@ -1,5 +1,5 @@
 use clap::ValueEnum;
-use tachyon_contracts::HttpMethod;
+use yckr_contracts::HttpMethod;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
 pub enum CliHttpMethod {

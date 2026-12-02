@@ -1,6 +1,6 @@
 use crate::Failure;
-use dyckr::native_config::NativeApplication;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
+use yckr_core::native_config::NativeApplication;
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct NativeReleaseVersion<'application> {
@@ -69,7 +69,7 @@ impl<'application> NativeReleaseVersion<'application> {
     }
 
     fn require_apple_version(self, target: NativeTarget) -> Result<(), Failure> {
-        let platform = dyckr::native_companion::native_target_directory(target);
+        let platform = yckr_core::native_companion::native_target_directory(target);
         let applies = [NativeTarget::Macos, NativeTarget::Ios].contains(&target);
         (!applies || self.numbers().is_some())
             .then_some(())
@@ -124,14 +124,14 @@ impl<'application> NativeReleaseVersion<'application> {
     }
 }
 
-use dyckr::config_failure::config_failure;
+use yckr_core::config_failure::config_failure;
 
 #[cfg(test)]
 mod tests {
     #![allow(clippy::expect_used)]
 
     use super::NativeReleaseVersion;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
 
     fn release(version: &str, build: u32) -> NativeReleaseVersion<'_> {
         NativeReleaseVersion { version, build }

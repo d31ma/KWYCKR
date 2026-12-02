@@ -4,10 +4,10 @@ use super::java_member_kind::JavaMemberKind;
 use crate::Failure;
 use crate::behavior::JavaValueType;
 use crate::events::{EventListener, EventType};
-use dyckr::event_method::EventMethod;
-use dyckr::event_module::EventModule;
-use dyckr::sorted_json::SortedJson;
 use std::path::Path;
+use yckr_core::event_method::EventMethod;
+use yckr_core::event_module::EventModule;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct JavaEventMembers<'a> {
     path: &'a Path,
@@ -182,7 +182,7 @@ impl<'a> JavaEventMembers<'a> {
     }
 
     fn failure(&self, message: &str) -> Failure {
-        dyckr::native_tool_failure::native_tool_failure(
+        yckr_core::native_tool_failure::native_tool_failure(
             1405,
             &format!("{}: {message}", self.path.display()),
         )

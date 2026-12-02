@@ -1,5 +1,5 @@
-use dyckr::failure::Failure;
-use tachyon_diagnostics::{Diagnostic, DiagnosticCode, Severity};
+use yckr_core::failure::Failure;
+use yckr_diagnostics::{Diagnostic, DiagnosticCode, Severity};
 
 pub struct CliFailure;
 

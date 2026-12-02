@@ -42,7 +42,7 @@ mod frontend_middleware;
 mod frontend_runtime;
 mod frontend_server;
 mod frontend_target;
-use dyckr_serve::header_names;
+use yckr_serve::header_names;
 mod host_guard;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -119,7 +119,7 @@ pub(crate) use watch_setup::WatchSetup;
 pub(crate) use watch_task::WatchTask;
 pub(crate) use watch_wait::WatchWait;
 
-use dyckr_serve::event_stream::EventStream;
-use dyckr_serve::producer_tasks::ProducerTasks;
-use dyckr_serve::server_listener::ServerListener;
-use dyckr_serve::server_response::ServerResponse;
+use yckr_serve::event_stream::EventStream;
+use yckr_serve::producer_tasks::ProducerTasks;
+use yckr_serve::server_listener::ServerListener;
+use yckr_serve::server_response::ServerResponse;

@@ -43,12 +43,12 @@ impl MacOsMenuFixture {
         )
         .expect("real manifest");
         let application =
-            dyckr::native_config::NativeApplication::discover(root).expect("native identity");
-        let index = dyckr::native_route_index::NativeRouteIndex {
+            yckr_core::native_config::NativeApplication::discover(root).expect("native identity");
+        let index = yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: "/".to_owned(),
             entry_document: "index.html".to_owned(),
-            routes: vec![dyckr::native_route_index::NativeRouteIndexEntry {
+            routes: vec![yckr_core::native_route_index::NativeRouteIndexEntry {
                 route: "/".to_owned(),
                 document: "index.html".to_owned(),
             }],

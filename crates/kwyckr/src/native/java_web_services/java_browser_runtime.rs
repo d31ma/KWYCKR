@@ -59,7 +59,7 @@ impl JavaBrowserRuntime {
     ];
 
     pub(super) fn adapt(lowered: &str) -> String {
-        let browser = dyckr::java_builtins::JavaBuiltins::in_browser(lowered, Self::BUILTINS);
+        let browser = yckr_core::java_builtins::JavaBuiltins::in_browser(lowered, Self::BUILTINS);
         Self::TEA_VM_SWAPS
             .iter()
             .chain(&Self::REGEX_FREE_SWAPS)
@@ -75,7 +75,7 @@ mod tests {
 
     #[test]
     fn the_browser_runtime_keeps_no_regular_expression_or_format_call() {
-        let runtime = dyckr_source::shared_runtimes::SharedRuntimes::JAVA_BEHAVIOR;
+        let runtime = yckr_source::shared_runtimes::SharedRuntimes::JAVA_BEHAVIOR;
         let adapted = JavaBrowserRuntime::adapt(runtime);
         for costly in [".matches(", ".split(", "String.format(", "replaceAll("] {
             assert!(

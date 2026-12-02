@@ -1,6 +1,6 @@
 use crate::cli_failure::CliFailure;
-use dyckr::failure::Failure;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::Failure;
 
 pub struct ProjectRoot;
 

@@ -69,7 +69,7 @@ int main(void) {
 "#;
 
     fn host() -> String {
-        let application = dyckr::native_config::NativeApplication {
+        let application = yckr_core::native_config::NativeApplication {
             name: String::from("Windows Task Check"),
             executable_name: String::from("WindowsTaskCheck"),
             application_id: String::from("org.tachyon.windows-task-check"),
@@ -77,23 +77,23 @@ int main(void) {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: dyckr::native_config::WindowConfiguration::default(),
+            window: yckr_core::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
-            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
-            rust: dyckr::native_rust_project::NativeRustProject::default(),
-            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: dyckr::minimum_system::MinimumSystem::default(),
+            menus: yckr_core::native_menu_config::NativeMenuConfig::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: dyckr::native_links::NativeLinks::default(),
-            media: dyckr::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
         };
-        let index = dyckr::native_route_index::NativeRouteIndex {
+        let index = yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
-            routes: vec![dyckr::native_route_index::NativeRouteIndexEntry {
+            routes: vec![yckr_core::native_route_index::NativeRouteIndexEntry {
                 route: String::from("/"),
                 document: String::from("index.html"),
             }],
@@ -169,9 +169,10 @@ async fn windows_task_resume_posts_one_message_per_wake_burst() {
         .arg(&executable)
         .env("WINEPREFIX", &prefix)
         .env("WINEDEBUG", "-all");
-    let ran = dyckr::external_command::run(&mut command, std::time::Duration::from_mins(5), 65536)
-        .await
-        .expect("Wine runs the harness");
+    let ran =
+        yckr_core::external_command::run(&mut command, std::time::Duration::from_mins(5), 65536)
+            .await
+            .expect("Wine runs the harness");
     let printed = String::from_utf8_lossy(&ran.stdout);
     assert!(
         ran.status.success(),

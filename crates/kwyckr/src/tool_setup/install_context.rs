@@ -1,7 +1,7 @@
 use super::HostPlatform;
 use crate::Failure;
-use dyckr::failure::diagnostic;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct InstallContext {
@@ -44,7 +44,7 @@ impl InstallContext {
     }
 
     fn on_path_or(name: &str, installed: &Path) -> String {
-        if dyckr_source::command_probe::CommandProbe::output(name, &["--version"]).is_some() {
+        if yckr_source::command_probe::CommandProbe::output(name, &["--version"]).is_some() {
             return String::from(name);
         }
         installed.to_string_lossy().into_owned()

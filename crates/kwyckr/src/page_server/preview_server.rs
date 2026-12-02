@@ -4,12 +4,12 @@ use super::{
 };
 use crate::Failure;
 use axum::Router;
-use dyckr::failure::diagnostic;
 use std::future::Future;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use tokio::net::TcpListener;
+use yckr_core::failure::diagnostic;
 
 #[derive(Debug)]
 pub struct PreviewServer {
@@ -38,7 +38,7 @@ impl PreviewServer {
             page_routes: Arc::new(StaticFiles::preview_route_patterns(&root)),
             asset_cache: AssetCachePolicy::new(Some(&root)),
         };
-        let page_hosts = dyckr::safety::DeclaredHosts::published(&root);
+        let page_hosts = yckr_core::safety::DeclaredHosts::published(&root);
         let guard = HostGuard::for_bundle(options.host, &root, &options.hosts);
         let routes =
             Router::new().fallback(axum::routing::any(PreviewDispatch::serve).with_state(state));

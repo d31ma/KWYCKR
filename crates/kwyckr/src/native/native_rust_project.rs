@@ -1,6 +1,6 @@
 use super::rust_crate_build::RustCrateBuild;
-use dyckr::native_rust_project::NativeRustProject;
 use std::path::Path;
+use yckr_core::native_rust_project::NativeRustProject;
 
 pub(super) fn crate_build<'build>(
     project: &'build NativeRustProject,
@@ -12,7 +12,7 @@ pub(super) fn crate_build<'build>(
         source,
         client_root: &project.client_root,
         vendor: &project.vendor,
-        target: dyckr::cache::root()
+        target: yckr_core::cache::root()
             .join(NativeRustProject::CACHE_FOLDER)
             .join(cache_key),
         linker: None,

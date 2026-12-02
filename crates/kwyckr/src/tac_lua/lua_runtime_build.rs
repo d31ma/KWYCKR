@@ -1,12 +1,12 @@
 use super::{LuaRuntimeSources, LuaRuntimeTools};
 use crate::Failure;
 use crate::web_runtime::EmscriptenTool;
-use dyckr_source::toolchain::Toolchain;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::Duration;
 use tokio::process::Command;
 use tokio::sync::Mutex;
+use yckr_source::toolchain::Toolchain;
 
 pub struct LuaRuntimeBuild;
 
@@ -24,7 +24,7 @@ impl LuaRuntimeBuild {
 
     #[must_use]
     pub fn cached_path() -> PathBuf {
-        dyckr::cache::root()
+        yckr_core::cache::root()
             .join(Self::CACHE_FOLDER)
             .join(LuaRuntimeSources::SOURCES.fingerprint())
             .join(Self::FILE_NAME)
@@ -77,7 +77,7 @@ impl LuaRuntimeBuild {
         let sources = LuaRuntimeSources::SOURCES;
         let folder = sources
             .step
-            .work_folder(&dyckr::cache::root().join(Self::CACHE_FOLDER))?;
+            .work_folder(&yckr_core::cache::root().join(Self::CACHE_FOLDER))?;
         let work = folder.path();
         sources.write_into(&work.join("runtime"))?;
         sources

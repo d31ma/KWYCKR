@@ -1,7 +1,7 @@
 use crate::events::{EventStream, HeldStreams};
-use dyckr::event_module::EventModule;
-use dyckr::native_companion::NativeCompanion;
-use dyckr::sorted_json::SortedJson;
+use yckr_core::event_module::EventModule;
+use yckr_core::native_companion::NativeCompanion;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct RustHeldStreams;
 

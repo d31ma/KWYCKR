@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
-use tachyon_contracts::{LauncherLine, LauncherMessage, ProductState};
+use yckr_contracts::{LauncherLine, LauncherMessage, ProductState};
 
 type TestResult = Result<(), Box<dyn Error>>;
 

@@ -7,7 +7,7 @@ use crate::Failure;
 use cap_std::{ambient_authority, fs::Dir};
 use sha2::{Digest, Sha256};
 use std::path::Path;
-use tachyon_contracts::{ArtifactManifest, ArtifactOutput};
+use yckr_contracts::{ArtifactManifest, ArtifactOutput};
 
 pub(super) struct NativeUiArtifact {
     capture: NativeUiCapture,
@@ -179,7 +179,7 @@ impl NativeUiArtifact {
             hash.update(asset.sha256.as_bytes());
             hash.update([0]);
         }
-        let actual = dyckr::content_digest::hex_digest(hash.finalize());
+        let actual = yckr_core::content_digest::hex_digest(hash.finalize());
         NativeUiProblem::require(
             actual == expected,
             "Native build changed after its output fingerprint was recorded.",

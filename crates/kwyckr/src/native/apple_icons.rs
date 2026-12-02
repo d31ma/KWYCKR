@@ -1,5 +1,5 @@
-use dyckr::native_config::NativeApplication;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
+use yckr_core::native_config::NativeApplication;
 
 pub(super) struct AppleIcons;
 
@@ -23,7 +23,7 @@ impl AppleIcons {
     }
 
     fn note(target: NativeTarget) -> String {
-        let platform = dyckr::native_companion::native_target_directory(target);
+        let platform = yckr_core::native_companion::native_target_directory(target);
         format!(
             "Note: the {platform} app was staged without its icon. Icon conversion uses sips and iconutil, which only macOS has. Build on a Mac to include the icon."
         )
@@ -35,9 +35,9 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::AppleIcons;
-    use dyckr::native_config::NativeApplication;
     use std::fs;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
+    use yckr_core::native_config::NativeApplication;
 
     fn application(manifest: &str) -> NativeApplication {
         let root = tempfile::tempdir().expect("project");
@@ -55,7 +55,7 @@ mod tests {
             let note = AppleIcons::skipped_note(&with_icon, target);
             assert_eq!(note.is_some(), !AppleIcons::can_convert(), "{target:?}");
             if let Some(note) = note {
-                let platform = dyckr::native_companion::native_target_directory(target);
+                let platform = yckr_core::native_companion::native_target_directory(target);
                 assert!(note.contains(&format!("the {platform} app")), "{note}");
             }
             assert_eq!(AppleIcons::skipped_note(&without_icon, target), None);

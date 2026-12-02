@@ -1,11 +1,11 @@
 #![allow(clippy::expect_used)]
 
 use crate::AppTarget;
-use dyckr::native_config::NativeApplication;
-use dyckr::native_menu_config::NativeMenuConfig;
-use dyckr::native_tray::NativeTray;
 use serde_json::{Value, json};
 use std::path::Path;
+use yckr_core::native_config::NativeApplication;
+use yckr_core::native_menu_config::NativeMenuConfig;
+use yckr_core::native_tray::NativeTray;
 
 struct TrayFixture;
 

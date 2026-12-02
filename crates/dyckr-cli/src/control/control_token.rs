@@ -1,7 +1,7 @@
 use crate::CliFailure;
-use dyckr::failure::Failure;
 use std::io::BufRead as _;
-use tachyon_contracts::ControlTokenForm;
+use yckr_contracts::ControlTokenForm;
+use yckr_core::failure::Failure;
 
 pub(crate) struct ControlToken;
 

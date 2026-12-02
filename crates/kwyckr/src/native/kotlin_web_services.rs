@@ -1,10 +1,10 @@
 use super::file_picker_sources::FilePickerSources;
 use super::registry::NativeCompanionInput;
 use crate::Failure;
-use dyckr::native_companion::NativeCompanion;
 use kotlin_model_readers::KotlinModelReaders;
 use kotlin_wasm_program::KotlinWasmProgram;
 use std::path::{Path, PathBuf};
+use yckr_core::native_companion::NativeCompanion;
 
 #[cfg(test)]
 mod kotlin_browser_http_tests;
@@ -141,12 +141,14 @@ impl KotlinWebServices {
             .filter(|(_, schema)| !schema)
             .map(|((path, text), _)| (path.to_string_lossy().into_owned(), text.clone()))
             .collect();
-        let authored =
-            dyckr::kotlin_builtins::KotlinBuiltins::in_browser(authored, Self::BROWSER_BUILTINS);
+        let authored = yckr_core::kotlin_builtins::KotlinBuiltins::in_browser(
+            authored,
+            Self::BROWSER_BUILTINS,
+        );
         let program = format!(
             "{}{authored}\n{}{}{}{}{}{}{}{}{}{}{}{}",
             Self::TASK_IMPORT,
-            dyckr::web_event_sources::WebEventSources::kotlin(&models.names()),
+            yckr_core::web_event_sources::WebEventSources::kotlin(&models.names()),
             KotlinModelReaders::text(&texts),
             Self::PRELUDE,
             Self::WEB_APIS,

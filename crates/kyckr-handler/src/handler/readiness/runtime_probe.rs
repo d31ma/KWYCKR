@@ -4,13 +4,13 @@ use super::{
 use crate::Failure;
 use crate::handler::EnvironmentPolicy;
 use crate::handler::process::StopExit;
-use dyckr::external_command::{ToolError, ToolOutput, run, run_sync};
-use dyckr_source::go_version::GoVersion;
-use dyckr_source::program_search::ProgramSearch;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
 use tokio::process::Command;
+use yckr_core::external_command::{ToolError, ToolOutput, run, run_sync};
+use yckr_source::go_version::GoVersion;
+use yckr_source::program_search::ProgramSearch;
 
 pub struct RuntimeProbe;
 

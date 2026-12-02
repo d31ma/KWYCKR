@@ -1,6 +1,6 @@
 use crate::annotation_layout::masked_source;
-use dyckr::declaration_names::brace_depth_after;
 use std::path::Path;
+use yckr_core::declaration_names::brace_depth_after;
 
 pub(super) struct ExportedClass {
     pub(super) name: String,

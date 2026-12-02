@@ -1,5 +1,5 @@
 use std::time::Instant;
-use tachyon_contracts::ProductState;
+use yckr_contracts::ProductState;
 
 #[derive(Clone, Debug)]
 pub struct LifeView {

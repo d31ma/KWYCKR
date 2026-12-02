@@ -1,13 +1,13 @@
-pub use dyckr_source::toolchain::Toolchain;
-pub use dyckr_source::toolchain_state::ToolchainState;
+pub use yckr_source::toolchain::Toolchain;
+pub use yckr_source::toolchain_state::ToolchainState;
 
 use crate::{Failure, HandlerSupervisorOptions};
-use dyckr::failure::{diagnostic, source_span};
 use kwyckr::ClientToolchains;
 use kyckr::BackendToolchains;
 use serde::Serialize;
 use std::fmt::Write as _;
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct DoctorReport {
@@ -582,7 +582,7 @@ mod tests {
         assert!(entry.install.contains("Go 1.27 or newer"), "{entry:?}");
         if let ToolchainState::Ready(version) = &entry.state {
             assert!(
-                dyckr_source::go_version::GoVersion::supported(version),
+                yckr_source::go_version::GoVersion::supported(version),
                 "{version}"
             );
         }

@@ -14,7 +14,7 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
-use tachyon_contracts::{PRODUCT_VERSION, ProductState};
+use yckr_contracts::{PRODUCT_VERSION, ProductState};
 
 pub struct ServeCommand;
 

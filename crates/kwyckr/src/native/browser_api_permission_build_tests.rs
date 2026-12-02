@@ -1,9 +1,9 @@
 #![allow(clippy::expect_used)]
 
 use super::compiler::{NativeBuildOptions, NativeCompiler};
-use dyckr::native_config::NativeApplication;
 use std::fs;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
+use yckr_core::native_config::NativeApplication;
 
 struct AskingProject;
 

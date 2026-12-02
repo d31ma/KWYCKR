@@ -1,5 +1,5 @@
-use dyckr::native_config::WindowConfiguration;
-use dyckr::native_theme_color::NativeThemeColor;
+use yckr_core::native_config::WindowConfiguration;
+use yckr_core::native_theme_color::NativeThemeColor;
 
 pub(super) struct WindowsWindowFrame;
 

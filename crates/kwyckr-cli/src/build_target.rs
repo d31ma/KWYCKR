@@ -1,7 +1,7 @@
 use clap::ValueEnum;
 use dyckr_cli::CliFailure;
 use kwyckr::{AppTarget, Failure};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
 pub enum BuildTarget {

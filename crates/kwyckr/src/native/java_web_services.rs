@@ -446,12 +446,12 @@ impl JavaWebServices {
 
     fn read(path: &Path) -> Result<String, Failure> {
         let text = std::fs::read_to_string(path).map_err(|error| {
-            dyckr::native_tool_failure::native_tool_failure(
+            yckr_core::native_tool_failure::native_tool_failure(
                 1605,
                 &format!("Cannot read the Java web service: {error}"),
             )
         })?;
-        Ok(dyckr::without_bom::without_bom(&text).to_owned())
+        Ok(yckr_core::without_bom::without_bom(&text).to_owned())
     }
 
     fn prelude(

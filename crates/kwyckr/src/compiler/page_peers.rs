@@ -1,5 +1,5 @@
 use super::page_module::PageModule;
-use dyckr::native_site::SiteSettings;
+use yckr_core::native_site::SiteSettings;
 
 pub(super) struct PagePeers;
 

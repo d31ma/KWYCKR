@@ -1,9 +1,9 @@
 use super::shared_assets::SharedAssets;
 use crate::Failure;
 use crate::annotation_layout::AuthoredDomGuard;
-use dyckr::native_site::SiteSettings;
-use dyckr_source::script_vendors::ScriptVendors;
 use std::path::{Path, PathBuf};
+use yckr_core::native_site::SiteSettings;
+use yckr_source::script_vendors::ScriptVendors;
 
 pub(crate) struct SharedScripts;
 

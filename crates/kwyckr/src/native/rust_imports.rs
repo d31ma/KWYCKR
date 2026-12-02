@@ -53,7 +53,7 @@ impl RustImports {
     }
 
     pub(super) fn take(&mut self, path: &Path, source: &str) -> Result<String, Failure> {
-        let masked = dyckr::source_mask::masked_source(path, source)?;
+        let masked = yckr_core::source_mask::masked_source(path, source)?;
         let ranges = Self::ranges(&masked);
         let mut body = source.as_bytes().to_vec();
         ranges
@@ -95,7 +95,7 @@ impl RustImports {
         let mut attributed = false;
         for line in masked.split_inclusive('\n') {
             Self::add_range(masked, (line, offset), (depth, attributed), &mut ranges);
-            depth = dyckr::declaration_names::brace_depth_after(line, depth);
+            depth = yckr_core::declaration_names::brace_depth_after(line, depth);
             attributed = line.trim_start().starts_with("#[");
             offset += line.len();
         }
@@ -234,11 +234,11 @@ impl RustImports {
     }
 
     fn failure(path: &Path, message: &str) -> Failure {
-        Failure::one(dyckr::failure::diagnostic(
+        Failure::one(yckr_core::failure::diagnostic(
             1406,
             message,
             None,
-            dyckr::failure::source_span(&path.to_string_lossy(), 0, 0),
+            yckr_core::failure::source_span(&path.to_string_lossy(), 0, 0),
         ))
     }
 }

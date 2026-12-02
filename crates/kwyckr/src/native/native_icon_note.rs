@@ -1,6 +1,6 @@
-use dyckr::native_config::NativeApplication;
 use std::path::Path;
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
+use yckr_core::native_config::NativeApplication;
 
 pub(super) struct NativeIconNote;
 
@@ -16,7 +16,7 @@ impl NativeIconNote {
         target: NativeTarget,
         web_bundle: &Path,
     ) -> Option<String> {
-        let platform = dyckr::native_companion::native_target_directory(target);
+        let platform = yckr_core::native_companion::native_target_directory(target);
         Self::chosen(application, target).map_or_else(
             || Some(Self::unnamed(platform, target)),
             |source| Self::missing(platform, source, web_bundle),
@@ -52,9 +52,9 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::NativeIconNote;
-    use dyckr::native_config::NativeApplication;
     use std::fs;
-    use tachyon_contracts::NativeTarget;
+    use yckr_contracts::NativeTarget;
+    use yckr_core::native_config::NativeApplication;
 
     struct IconNoteTests;
 
@@ -88,7 +88,7 @@ mod tests {
         let bundle = tempfile::tempdir().expect("bundle");
         for target in IconNoteTests::TARGETS {
             let note = NativeIconNote::note(&svg, target, bundle.path()).expect("note");
-            let platform = dyckr::native_companion::native_target_directory(target);
+            let platform = yckr_core::native_companion::native_target_directory(target);
             assert!(
                 note.contains(&format!("the {platform} app has no icon")),
                 "{note}"

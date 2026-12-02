@@ -1,6 +1,6 @@
 #![allow(clippy::expect_used)]
 
-use dyckr::external_command::ToolOutput;
+use yckr_core::external_command::ToolOutput;
 
 use std::path::{Path, PathBuf};
 
@@ -15,7 +15,7 @@ fn executable_path(directory: &Path, name: &str) -> PathBuf {
 }
 
 async fn run_successfully(command: &mut tokio::process::Command, description: &str) -> ToolOutput {
-    let output = dyckr::external_command::run(command, Duration::from_mins(2), 65_536)
+    let output = yckr_core::external_command::run(command, Duration::from_mins(2), 65_536)
         .await
         .expect(description);
     assert!(
@@ -103,7 +103,7 @@ async fn rust_tac_behaviors_execute_through_the_native_companion_bridge() {
     .expect("native lowering")
     .expect("annotated native source");
     let table = kwyckr::test_support::companion::owner_table(
-        dyckr::companion_language::CompanionLanguage::Rust,
+        yckr_core::companion_language::CompanionLanguage::Rust,
         &lowered,
         "client/services/ContractService.rs",
         &[],

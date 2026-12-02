@@ -1,8 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use super::{LuaRuntimeBuild, LuaWebServices};
-use dyckr::one_test_per_case;
 use std::path::{Path, PathBuf};
+use yckr_core::one_test_per_case;
 
 mod socket_hooks_tests;
 mod stream_tests;
@@ -112,7 +112,7 @@ impl Page {
          process.exit(0)\n";
 
     fn node_available() -> bool {
-        let found = dyckr::node_driver::NodeDriver::available();
+        let found = yckr_core::node_driver::NodeDriver::available();
         assert!(
             found || std::env::var_os("CI").is_none(),
             "CI must provide node"
@@ -178,8 +178,8 @@ impl Page {
             format!("{}{driver}", Self::FILE_FETCH),
         )
         .expect("driver");
-        let output = dyckr::node_driver::NodeDriver::output(
-            dyckr::node_driver::NodeDriver::command()
+        let output = yckr_core::node_driver::NodeDriver::output(
+            yckr_core::node_driver::NodeDriver::command()
                 .arg("drive.mjs")
                 .current_dir(root),
         )
@@ -336,7 +336,7 @@ async fn the_lua_runtime_is_built_once_into_the_user_cache_and_never_into_the_pr
     assert_eq!(files[1].0, "lua/tachyon-lua.js");
     let cached = LuaRuntimeBuild::cached_path();
     assert!(
-        cached.starts_with(dyckr::cache::root()),
+        cached.starts_with(yckr_core::cache::root()),
         "{}",
         cached.display()
     );
@@ -413,7 +413,7 @@ async fn a_lua_listener_hears_its_topic_stream() {
 fn the_tac_lua_runtime_passes_its_contract() {
     let Some(printed) = crate::lua_source::LuaProgram::printed(&[
         LuaWebServices::PRELUDE,
-        dyckr_source::shared_runtimes::SharedRuntimes::LUA_BEHAVIOR,
+        yckr_source::shared_runtimes::SharedRuntimes::LUA_BEHAVIOR,
         include_str!("../../tests/fixtures/lua/tac_runtime_contract.lua"),
     ]) else {
         return;

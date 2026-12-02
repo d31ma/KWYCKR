@@ -1,7 +1,7 @@
 use crate::Failure;
-use dyckr::native_route_index::{NativeRouteIndex, NativeRouteIndexEntry};
 use std::cmp::Ordering;
 use std::fmt::Write as _;
+use yckr_core::native_route_index::{NativeRouteIndex, NativeRouteIndexEntry};
 
 pub(super) trait NativeRouteIndexBuild {
     fn build(routes: &[crate::RouteNode], entry_route: &str) -> Result<Self, Failure>
@@ -87,9 +87,9 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::NativeRouteIndexBuild;
-    use dyckr::native_route_index::NativeRouteIndex;
+    use yckr_core::native_route_index::NativeRouteIndex;
     #[cfg(unix)]
-    use dyckr::native_route_index::NativeRouteIndexEntry;
+    use yckr_core::native_route_index::NativeRouteIndexEntry;
 
     #[test]
     fn an_entry_route_without_a_document_is_a_diagnostic() {
@@ -148,7 +148,7 @@ int main(void) {
     #[cfg(unix)]
     fn companion(
         service: &str,
-        language: dyckr::native_companion::NativeCompanion,
+        language: yckr_core::native_companion::NativeCompanion,
     ) -> super::super::registry::NativeCompanionInput {
         super::super::registry::NativeCompanionInput {
             snapshot_root: std::path::PathBuf::new(),
@@ -184,7 +184,7 @@ int main(void) {
     #[cfg(unix)]
     #[test]
     fn each_native_call_reaches_the_companion_that_owns_its_service() {
-        use dyckr::native_companion::NativeCompanion;
+        use yckr_core::native_companion::NativeCompanion;
         let mut web_only = companion("webOnly", NativeCompanion::CSharp);
         web_only.web_assembly = true;
         let mut provider = companion("applicationClock", NativeCompanion::Rust);

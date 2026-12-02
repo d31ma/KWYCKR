@@ -1,5 +1,5 @@
 use crate::Failure;
-use tachyon_contracts::HandlerResponse;
+use yckr_contracts::HandlerResponse;
 
 pub fn decode_response_frame(bytes: &[u8], request_id: &str) -> Result<HandlerResponse, Failure> {
     crate::handler::frame::HandlerFrame::response(bytes, request_id)

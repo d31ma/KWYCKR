@@ -3,10 +3,10 @@ use super::registry::NativeCompanionInput;
 use super::swift_streams::SwiftStreams;
 use crate::Failure;
 use crate::events::{EventStream, HeldStreams};
-use dyckr::event_module::EventModule;
-use dyckr::native_companion::NativeCompanion;
-use dyckr::sorted_json::SortedJson;
 use std::path::Path;
+use yckr_core::event_module::EventModule;
+use yckr_core::native_companion::NativeCompanion;
+use yckr_core::sorted_json::SortedJson;
 
 pub(super) struct CsharpStreamClients;
 
@@ -118,7 +118,7 @@ impl CsharpStreamClients {
     }
 
     fn failure(path: &Path, message: &str) -> Failure {
-        dyckr::native_tool_failure::native_tool_failure(
+        yckr_core::native_tool_failure::native_tool_failure(
             1405,
             &format!("{}: {message}", path.display()),
         )
@@ -131,8 +131,8 @@ mod tests {
 
     use super::super::registry::NativeCompanionInput;
     use super::CsharpStreamClients;
-    use dyckr::native_companion::NativeCompanion;
     use std::path::{Path, PathBuf};
+    use yckr_core::native_companion::NativeCompanion;
 
     struct Samples;
 

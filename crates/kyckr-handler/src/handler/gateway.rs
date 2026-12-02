@@ -4,21 +4,21 @@ use super::source::GatewaySnapshot;
 use crate::Failure;
 use crate::behavior::{GatewayDeclaration, GatewayTarget, gateway_target_failure};
 use command_group::{AsyncCommandGroup, AsyncGroupChild};
-use dyckr::gateway_limits::GatewayLimits;
-use dyckr::sorted_json::SortedJson;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use tachyon_contracts::{
-    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
-};
 use tokio::io::AsyncWriteExt;
 use tokio::process::{ChildStdin, Command};
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep_until};
+use yckr_contracts::{
+    HandlerBody, HandlerBodyEncoding, HandlerRequest, HandlerResponse, HttpMethod,
+};
+use yckr_core::gateway_limits::GatewayLimits;
+use yckr_core::sorted_json::SortedJson;
 
 #[derive(Clone, Debug)]
 enum GatewayRoute {
@@ -165,7 +165,7 @@ fn is_role_file_path(path: &str) -> bool {
     if segments.len() < 3 || segments[0] != "server" {
         return false;
     }
-    let role_folder = dyckr::role_folders::role_folders()
+    let role_folder = yckr_core::role_folders::role_folders()
         .iter()
         .any(|folder| *folder == segments[1] && *folder != "controllers");
     role_folder
@@ -257,7 +257,7 @@ fn missing_method_message(path: &Path, class: &str, method: &str) -> String {
     if extension_of(path) != "go" {
         return format!("Gateway target {class}.{method} is not a concrete instance method");
     }
-    let exported_name = dyckr::go_source::upper_first(method);
+    let exported_name = yckr_core::go_source::upper_first(method);
     format!(
         "Gateway target {class}.{method} needs the exported Go method {exported_name} on {class}; other languages call a Go method by its name with an upper-case first letter"
     )
@@ -278,7 +278,7 @@ fn discover_unit(
         signatures.push(format!("{method}:{arity}"));
     }
     let identity = format!("{path}\n{}", signatures.join(","));
-    let digest = dyckr::content_digest::hex_digest(Sha256::digest(identity.as_bytes()));
+    let digest = yckr_core::content_digest::hex_digest(Sha256::digest(identity.as_bytes()));
     let unit = PathBuf::from(format!(
         "server/gateways/{}/yon.{}",
         &digest[..16],

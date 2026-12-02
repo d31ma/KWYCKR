@@ -1,13 +1,13 @@
 use crate::Failure;
 use crate::events::{EventListener, EventStream, EventType, HeldStreams};
 use crate::go::{GoResults, masked_code, parameter_types};
-use dyckr::event_method::EventMethod;
-use dyckr::event_module::EventModule;
-use dyckr::go_source::{self, GoMethod};
-use dyckr::sorted_json::SortedJson;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
+use yckr_core::event_method::EventMethod;
+use yckr_core::event_module::EventModule;
+use yckr_core::go_source::{self, GoMethod};
+use yckr_core::sorted_json::SortedJson;
 
 #[derive(Default)]
 pub(super) struct GoEvents {
@@ -72,7 +72,10 @@ struct EventTarget<'a> {
 }
 
 fn failure(path: &Path, message: &str) -> Failure {
-    dyckr::native_tool_failure::native_tool_failure(1405, &format!("{}: {message}", path.display()))
+    yckr_core::native_tool_failure::native_tool_failure(
+        1405,
+        &format!("{}: {message}", path.display()),
+    )
 }
 
 pub(super) fn entries(

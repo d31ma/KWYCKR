@@ -1,9 +1,9 @@
 use super::CommandWrapper;
-use dyckr::external_command::{ToolError, ToolOutput, run};
 use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::process::Stdio;
 use std::time::Duration;
+use yckr_core::external_command::{ToolError, ToolOutput, run};
 
 pub(super) struct SeatbeltProfile;
 

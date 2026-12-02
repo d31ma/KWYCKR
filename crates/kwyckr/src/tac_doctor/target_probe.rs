@@ -2,8 +2,8 @@ use super::CommandProbe;
 use super::ToolchainState;
 use super::keychain_identities::KeychainIdentities;
 use super::sdk_build_tools::SdkBuildTools;
-use dyckr_source::program_search::ProgramSearch;
 use std::path::{Path, PathBuf};
+use yckr_source::program_search::ProgramSearch;
 
 #[derive(Clone, Copy, Debug)]
 pub(super) enum TargetProbe {

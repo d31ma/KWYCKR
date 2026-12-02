@@ -47,7 +47,7 @@ impl PageHead {
     fn with_language(lang: Option<&str>, html: String) -> String {
         match lang {
             Some(lang) => {
-                let tag = format!("<html lang=\"{}\">", dyckr::html_escape::escape(lang));
+                let tag = format!("<html lang=\"{}\">", yckr_core::html_escape::escape(lang));
                 html.replacen("<html lang=\"en\">", &tag, 1)
             }
             None => html,
@@ -108,21 +108,21 @@ impl PageHead {
     fn style_link(source: &str) -> String {
         format!(
             r#"<link rel="stylesheet" href="{}" data-tachyon-runtime>"#,
-            dyckr::html_escape::escape(source)
+            yckr_core::html_escape::escape(source)
         )
     }
 
     fn blocking_script(source: &str) -> String {
         format!(
             r#"<script src="{}" data-tachyon-runtime></script>"#,
-            dyckr::html_escape::escape(source)
+            yckr_core::html_escape::escape(source)
         )
     }
 
     fn module_script(source: &str) -> String {
         format!(
             r#"<script type="module" src="{}" data-tachyon-runtime></script>"#,
-            dyckr::html_escape::escape(source)
+            yckr_core::html_escape::escape(source)
         )
     }
 
@@ -139,7 +139,7 @@ impl PageHead {
     }
 
     fn title_tags(title: &str) -> String {
-        let title = dyckr::html_escape::escape(title);
+        let title = yckr_core::html_escape::escape(title);
         format!(
             "<title>{title}</title>\
              <meta property=\"og:title\" content=\"{title}\">\
@@ -148,7 +148,7 @@ impl PageHead {
     }
 
     fn description_tags(description: &str) -> String {
-        let description = dyckr::html_escape::escape(description);
+        let description = yckr_core::html_escape::escape(description);
         format!(
             "<meta name=\"description\" content=\"{description}\">\
              <meta property=\"og:description\" content=\"{description}\">\
@@ -157,7 +157,7 @@ impl PageHead {
     }
 
     fn canonical_tags(canonical: &str) -> String {
-        let canonical = dyckr::html_escape::escape(canonical);
+        let canonical = yckr_core::html_escape::escape(canonical);
         format!(
             "<link rel=\"canonical\" href=\"{canonical}\">\
              <meta property=\"og:url\" content=\"{canonical}\">"
@@ -165,7 +165,7 @@ impl PageHead {
     }
 
     fn image_tags(image: &str) -> String {
-        let image = dyckr::html_escape::escape(image);
+        let image = yckr_core::html_escape::escape(image);
         format!(
             "<meta property=\"og:image\" content=\"{image}\">\
              <meta name=\"twitter:card\" content=\"summary_large_image\">"
@@ -173,7 +173,7 @@ impl PageHead {
     }
 
     fn site_name_tags(site: &str) -> String {
-        let site = dyckr::html_escape::escape(site);
+        let site = yckr_core::html_escape::escape(site);
         format!(
             "<meta property=\"og:site_name\" content=\"{site}\">\
              <meta property=\"og:type\" content=\"website\">"

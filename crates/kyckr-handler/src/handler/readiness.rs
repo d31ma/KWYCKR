@@ -18,11 +18,11 @@ pub use yon_language::YonLanguage;
 use super::{FirecrackerIsolation, HandlerRuntimePrograms, HandlerSource, YonIsolationPolicy};
 use crate::Failure;
 use dotnet_version_outcome::DotnetVersionOutcome;
-use dyckr::failure::diagnostic;
 use prepared_probe::PreparedProbe;
 use probe_kind::ProbeKind;
 use std::collections::BTreeSet;
 use std::path::Path;
+use yckr_core::failure::diagnostic;
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct RuntimeRequirements {
@@ -375,7 +375,7 @@ mod tests {
             ("node", true),
             ("tool.exe", true),
         ] {
-            let found = dyckr_source::program_search::ProgramSearch::windows_executable(
+            let found = yckr_source::program_search::ProgramSearch::windows_executable(
                 directory.path(),
                 std::path::Path::new(program),
             );

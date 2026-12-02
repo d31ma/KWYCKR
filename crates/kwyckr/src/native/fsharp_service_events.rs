@@ -6,10 +6,10 @@ use crate::Failure;
 use crate::behavior::HttpClientSourceExt;
 use crate::companion::CsharpModelType;
 use crate::fsharp_source::{FsharpConstructorProps, FsharpView};
-use dyckr::event_module::EventModule;
-use dyckr::http_client_source::HttpClientSource;
-use dyckr::native_companion::NativeCompanion;
 use std::path::Path;
+use yckr_core::event_module::EventModule;
+use yckr_core::http_client_source::HttpClientSource;
+use yckr_core::native_companion::NativeCompanion;
 
 pub(super) struct FsharpServiceEvents {
     pub(super) prepared: Prepared,
@@ -39,8 +39,9 @@ impl FsharpServiceEvents {
     ) -> Result<Self, Failure> {
         let parameters = FsharpConstructorProps::from_shadow(view.text(), class);
         let clients = Self::clients(view, &parameters)?;
-        let arguments = Self::arguments(&parameters, class, (needs_all, &clients, needs))
-            .map_err(|message| dyckr::native_tool_failure::native_tool_failure(1405, &message))?;
+        let arguments = Self::arguments(&parameters, class, (needs_all, &clients, needs)).map_err(
+            |message| yckr_core::native_tool_failure::native_tool_failure(1405, &message),
+        )?;
         let publisher = parameters
             .iter()
             .any(|parameter| parameter.type_name == Self::PUBLISHER_TYPE);
@@ -160,7 +161,7 @@ impl FsharpServiceEvents {
         let checks = [
             needs_all,
             !type_name.ends_with(Self::COLLABORATOR_SUFFIX),
-            !dyckr::web_api_clients::WebApiClients::is_client_type(type_name),
+            !yckr_core::web_api_clients::WebApiClients::is_client_type(type_name),
             !CsharpModelType::is_runtime(type_name),
         ];
         let given = format!("{}(\"{}\")", Self::PROP_READER, parameter.name);

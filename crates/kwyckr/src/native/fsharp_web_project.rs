@@ -30,7 +30,7 @@ impl FsharpWebProject {
             "client",
             crate::fsharp_source_consts::EXTENSION,
         )
-        .map_err(|message| dyckr::native_tool_failure::native_tool_failure(1605, &message))?;
+        .map_err(|message| yckr_core::native_tool_failure::native_tool_failure(1605, &message))?;
         let attributes = models
             .record_names()
             .iter()
@@ -64,8 +64,10 @@ impl FsharpWebProject {
             "client",
             crate::fsharp_source_consts::EXTENSION,
         )?;
-        let fsharp = FsharpMappingModels::program(fsharp, &models.project_files())
-            .map_err(|message| dyckr::native_tool_failure::native_tool_failure(1605, &message))?;
+        let fsharp =
+            FsharpMappingModels::program(fsharp, &models.project_files()).map_err(|message| {
+                yckr_core::native_tool_failure::native_tool_failure(1605, &message)
+            })?;
         let services = format!(
             "{}{fsharp}",
             FsharpSource::models_file(&models.separate_files())

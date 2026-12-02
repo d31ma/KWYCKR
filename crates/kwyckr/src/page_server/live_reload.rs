@@ -3,7 +3,7 @@ use axum::body::{Body, Bytes};
 use axum::http::header::CONTENT_LENGTH;
 use axum::http::response::Parts as ResponseParts;
 use axum::http::{Response, StatusCode};
-use dyckr_serve::server_response::ServerResponse;
+use yckr_serve::server_response::ServerResponse;
 
 pub(crate) struct LiveReload;
 

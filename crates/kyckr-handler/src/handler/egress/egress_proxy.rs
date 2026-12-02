@@ -1,8 +1,5 @@
 use super::{EgressResolver, EgressRules, EgressTunnel};
 use crate::Failure;
-use dyckr::failure::diagnostic;
-use dyckr::safety::DeclaredHosts;
-use dyckr::sorted_json::SortedJson;
 use std::collections::HashSet;
 use std::io::ErrorKind;
 use std::net::SocketAddr;
@@ -11,6 +8,9 @@ use std::time::Duration;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::process::Command;
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
+use yckr_core::failure::diagnostic;
+use yckr_core::safety::DeclaredHosts;
+use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct EgressProxy;
 

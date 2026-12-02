@@ -60,7 +60,7 @@ impl SwiftWasmProgram {
             .await?;
         let release = WasmReleaseStep::prepare(profile).await;
         let key = Self::cache_key(&version, &sdk, release.identity().as_bytes(), program);
-        let cached = dyckr::cache::root().join(Self::CACHE_FOLDER).join(key);
+        let cached = yckr_core::cache::root().join(Self::CACHE_FOLDER).join(key);
         let build = (compiler.as_os_str(), sdk.as_path(), &release);
         Self::cached_or_built(build, program, &cached).await
     }
@@ -133,7 +133,7 @@ impl SwiftWasmProgram {
         material.extend_from_slice(release_identity);
         material.push(0);
         material.extend_from_slice(program.as_bytes());
-        dyckr::content_digest::hex_digest(Sha256::digest(material))
+        yckr_core::content_digest::hex_digest(Sha256::digest(material))
     }
 
     fn stage(program: &str) -> Result<tempfile::TempDir, Failure> {

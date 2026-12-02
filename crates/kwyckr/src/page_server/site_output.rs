@@ -1,8 +1,8 @@
 use super::DevServerOptions;
 use crate::{BuildResult, Failure, Project, WebCompiler};
-use dyckr::failure::diagnostic;
 use futures_util::future::OptionFuture;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::diagnostic;
 
 pub(crate) struct SiteOutput;
 

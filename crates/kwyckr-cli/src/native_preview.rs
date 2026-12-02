@@ -8,8 +8,8 @@ use dyckr_cli::CliFailure;
 use kwyckr::{ApplicationConfig, DevelopmentOrigin, Failure};
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::PathBuf;
-use tachyon_contracts::NativeTarget;
 use tokio::sync::watch;
+use yckr_contracts::NativeTarget;
 
 pub struct NativePreview<B: BackendSource> {
     pub request: ServeRequest,
@@ -43,7 +43,7 @@ impl<B: BackendSource + 'static> NativePreview<B> {
         ResilientServe {
             request: self.request,
             output: PathBuf::from(Self::PAGE_OUTPUT).join(
-                dyckr::native_companion::native_target_directory(self.target),
+                yckr_core::native_companion::native_target_directory(self.target),
             ),
             policy: ServingPolicy::preview(false),
             default_port: Self::DEFAULT_PORT,

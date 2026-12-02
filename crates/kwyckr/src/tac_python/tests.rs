@@ -1,8 +1,8 @@
 use super::runtime_assets::RuntimeAssets;
 use super::{RuntimeDoctor, RuntimeInventory, RuntimeProfile};
-use dyckr_source::toolchain_state::ToolchainState;
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
+use yckr_source::toolchain_state::ToolchainState;
 
 #[test]
 fn ordinary_projects_have_no_python_profile() {

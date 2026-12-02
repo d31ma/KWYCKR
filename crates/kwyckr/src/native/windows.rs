@@ -11,9 +11,9 @@ use super::windows_architecture::WindowsArchitecture;
 use super::windows_compiler_plan::WindowsCompilerPlan;
 use super::windows_release::WindowsRelease;
 use crate::Failure;
-use dyckr::native_config::NativeApplication;
-use dyckr::native_route_index::NativeRouteIndex;
 use std::path::{Path, PathBuf};
+use yckr_core::native_config::NativeApplication;
+use yckr_core::native_route_index::NativeRouteIndex;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct WindowsHostGenerator;
@@ -104,7 +104,7 @@ impl WindowsHostGenerator {
             tray: include_str!("windows_tray.c"),
             quit: "Exit",
             mnemonic: '&',
-            target: tachyon_contracts::NativeTarget::Windows,
+            target: yckr_contracts::NativeTarget::Windows,
         };
     pub(super) const PACKAGE_DATA: &str = include_str!("windows_package_data.c");
     const TASK_RESUME: &str = include_str!("windows_task_resume.c");
@@ -380,8 +380,10 @@ fn stage_companion(
     (application_id, yon_origin): (&str, Option<&str>),
     architecture: WindowsArchitecture,
 ) -> Result<Option<PathBuf>, Failure> {
-    let Some(authored) =
-        super::registry::source(companions, dyckr::native_companion::NativeCompanion::CSharp)?
+    let Some(authored) = super::registry::source(
+        companions,
+        yckr_core::native_companion::NativeCompanion::CSharp,
+    )?
     else {
         return Ok(None);
     };
@@ -426,7 +428,7 @@ pub(crate) async fn web_dotnet(
     let companions = web_companion_inputs(snapshot_root, services);
     let Some(authored) = super::registry::source(
         &companions,
-        dyckr::native_companion::NativeCompanion::CSharp,
+        yckr_core::native_companion::NativeCompanion::CSharp,
     )?
     else {
         return Ok((Vec::new(), None));
@@ -454,7 +456,7 @@ pub(crate) async fn web_dotnet(
         keyed_source.push_str(contents);
     }
     let key = web_cache_key(&version, &project, &keyed_source);
-    let cached = dyckr::cache::root().join("dotnet-web").join(key);
+    let cached = yckr_core::cache::root().join("dotnet-web").join(key);
     if !cached.is_dir() {
         publish_web_framework(&project, &source, &fsharp_files, &cached).await?;
     }
@@ -470,7 +472,7 @@ fn web_companion_inputs(
     for (service, class, source) in services {
         companions.push(super::registry::NativeCompanionInput {
             snapshot_root: snapshot_root.to_path_buf(),
-            language: dyckr::native_companion::NativeCompanion::CSharp,
+            language: yckr_core::native_companion::NativeCompanion::CSharp,
             source: source.clone(),
             service: service.clone(),
             class: class.clone(),
@@ -1814,15 +1816,15 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR arguments, int
 "#;
 }
 
-use dyckr::native_tool_failure::native_tool_failure;
+use yckr_core::native_tool_failure::native_tool_failure;
 
 #[cfg(test)]
 mod tests {
     #![allow(clippy::expect_used)]
 
     use super::{application_manifest, c_source, compiler_path, stage_companion, windows_compiler};
-    use dyckr::native_config::NativeApplication;
     use std::path::Path;
+    use yckr_core::native_config::NativeApplication;
 
     fn native_companion_source() -> String {
         let temporary_directory = tempfile::tempdir().expect("temporary");
@@ -1947,22 +1949,22 @@ mod tests {
             build: 1,
             entry_route: String::from("/"),
             icons: Vec::new(),
-            window: dyckr::native_config::WindowConfiguration::default(),
+            window: yckr_core::native_config::WindowConfiguration::default(),
             native_capabilities: Vec::new(),
-            menus: dyckr::native_menu_config::NativeMenuConfig::default(),
-            rust: dyckr::native_rust_project::NativeRustProject::default(),
-            outgoing: dyckr::native_outgoing_hosts::NativeOutgoingHosts::default(),
-            permissions: dyckr::browser_api_permissions::BrowserApiPermissions::default(),
-            minimum_system: dyckr::minimum_system::MinimumSystem::default(),
+            menus: yckr_core::native_menu_config::NativeMenuConfig::default(),
+            rust: yckr_core::native_rust_project::NativeRustProject::default(),
+            outgoing: yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default(),
+            permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
+            minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             tray: None,
-            links: dyckr::native_links::NativeLinks::default(),
-            media: dyckr::media_member::MediaMember::default(),
+            links: yckr_core::native_links::NativeLinks::default(),
+            media: yckr_core::media_member::MediaMember::default(),
         }
     }
 
-    fn index() -> dyckr::native_route_index::NativeRouteIndex {
-        dyckr::native_route_index::NativeRouteIndex {
+    fn index() -> yckr_core::native_route_index::NativeRouteIndex {
+        yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
@@ -2021,7 +2023,7 @@ mod tests {
         std::fs::write(&source, owned_card_service_source()).expect("companion");
         crate::native::registry::NativeCompanionInput {
             snapshot_root: snapshot_root.to_path_buf(),
-            language: dyckr::native_companion::NativeCompanion::CSharp,
+            language: yckr_core::native_companion::NativeCompanion::CSharp,
             source,
             service: String::from("ownedCard"),
             class: String::from("OwnedCardService"),
@@ -2160,7 +2162,7 @@ mod tests {
         .expect("companion");
         let companions = [crate::native::registry::NativeCompanionInput {
             snapshot_root: temporary_directory.path().to_path_buf(),
-            language: dyckr::native_companion::NativeCompanion::CSharp,
+            language: yckr_core::native_companion::NativeCompanion::CSharp,
             source,
             service: String::from("leaky"),
             class: String::from("LeakyService"),

@@ -1,6 +1,6 @@
 use std::convert::Infallible;
 use std::str::FromStr;
-use tachyon_contracts::LauncherFlags;
+use yckr_contracts::LauncherFlags;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ControlTransport {
@@ -28,7 +28,7 @@ impl FromStr for ControlTransport {
 #[cfg(test)]
 mod tests {
     use super::ControlTransport;
-    use tachyon_contracts::LauncherFlags;
+    use yckr_contracts::LauncherFlags;
 
     #[test]
     fn the_pipes_value_is_the_one_the_launcher_passes() {

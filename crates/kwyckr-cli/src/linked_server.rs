@@ -15,7 +15,7 @@ use kwyckr::{
 use std::future::Future;
 use std::path::Path;
 use std::sync::Arc;
-use tachyon_contracts::PRODUCT_VERSION;
+use yckr_contracts::PRODUCT_VERSION;
 
 pub struct LinkedServer {
     frontend: FrontendServer,

@@ -8,10 +8,10 @@ use super::rust::{RustCompanion, RustCompanionOutput};
 use super::swift_compile_inputs::SwiftCompileInputs;
 use crate::Failure;
 use crate::linkage::Linkage;
-use dyckr::native_config::NativeApplication;
 use futures_util::{StreamExt as _, TryStreamExt as _};
 use std::path::{Path, PathBuf};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
+use yckr_core::native_config::NativeApplication;
 
 pub(super) struct MacOsExecutable<'build> {
     pub(super) application: &'build NativeApplication,
@@ -242,4 +242,4 @@ impl MacOsExecutable<'_> {
     }
 }
 
-use dyckr::native_tool_failure::native_tool_failure;
+use yckr_core::native_tool_failure::native_tool_failure;

@@ -14,7 +14,7 @@ use crate::static_preview::StaticPreview;
 use crate::target_list::TargetList;
 use kwyckr::Failure;
 use std::path::{Path, PathBuf};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
 
 pub struct DevPreview<B: BackendSource> {
     pub request: ServeRequest,

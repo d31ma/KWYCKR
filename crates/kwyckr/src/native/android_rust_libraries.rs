@@ -3,9 +3,9 @@ use super::android_ndk::AndroidNdk;
 use super::rust::RustCompanion;
 use super::rust_standard_library::RustStandardLibrary;
 use crate::Failure;
-use dyckr::native_config::NativeApplication;
 use std::path::{Path, PathBuf};
-use tachyon_contracts::NativeTarget;
+use yckr_contracts::NativeTarget;
+use yckr_core::native_config::NativeApplication;
 
 pub(super) struct AndroidRustLibraries;
 

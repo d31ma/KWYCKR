@@ -1,9 +1,9 @@
 use super::{CompilerOutput, Failure, invalid_source};
 use crate::annotation_layout::{NativeModuleVendor, NativePackageFolder};
 use crate::annotation_modules::staged_files::StagedFiles;
-use dyckr::failure::{diagnostic, source_span};
 use sha2::{Digest as _, Sha256};
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -62,7 +62,7 @@ impl GoNativeModule {
                     .chain_update(bytes)
                     .chain_update([0])
             });
-        dyckr::content_digest::hex_digest(hash.finalize())
+        yckr_core::content_digest::hex_digest(hash.finalize())
     }
 
     pub(super) fn write(&self, directory: &Path, portable: &str) -> Result<(), Failure> {

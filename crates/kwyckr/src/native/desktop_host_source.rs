@@ -1,13 +1,13 @@
 use super::host::c_string_escape;
-use dyckr::native_config::NativeApplication;
-use dyckr::native_route_index::NativeRouteIndex;
+use yckr_core::native_config::NativeApplication;
+use yckr_core::native_route_index::NativeRouteIndex;
 
 pub(super) struct DesktopHostSource {
     pub(super) menus: &'static str,
     pub(super) tray: &'static str,
     pub(super) quit: &'static str,
     pub(super) mnemonic: char,
-    pub(super) target: tachyon_contracts::NativeTarget,
+    pub(super) target: yckr_contracts::NativeTarget,
 }
 
 impl DesktopHostSource {

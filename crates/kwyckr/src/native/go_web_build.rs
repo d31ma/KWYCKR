@@ -29,7 +29,7 @@ impl GoWebBuild {
     ) -> Result<Self, Failure> {
         let identity = Self::identity(choice, release).await;
         let key = super::go::program_key(&identity, files);
-        let cached = dyckr::cache::root().join(Self::CACHE_FOLDER).join(key);
+        let cached = yckr_core::cache::root().join(Self::CACHE_FOLDER).join(key);
         Self::cached_or_fresh((files, choice, release), &cached).await
     }
 
@@ -185,13 +185,13 @@ impl GoWebBuild {
     }
 }
 
-use dyckr::native_tool_failure::native_tool_failure;
+use yckr_core::native_tool_failure::native_tool_failure;
 
 #[cfg(test)]
 mod tests {
     use super::GoWebBuild;
     use crate::native::go_compiler::GoCompiler;
-    use dyckr::native_tool_failure::native_tool_failure;
+    use yckr_core::native_tool_failure::native_tool_failure;
 
     #[test]
     fn the_fallback_reason_keeps_the_tinygo_cause_from_a_later_line() {

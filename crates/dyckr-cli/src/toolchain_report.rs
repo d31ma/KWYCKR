@@ -1,9 +1,9 @@
-use dyckr::failure::{Failure, diagnostic, source_span};
-use dyckr_source::toolchain::Toolchain;
 use serde::Serialize;
 use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{Failure, diagnostic, source_span};
+use yckr_source::toolchain::Toolchain;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct ToolchainReport {

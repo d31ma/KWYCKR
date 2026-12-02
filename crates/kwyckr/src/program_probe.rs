@@ -1,5 +1,5 @@
-use dyckr::probe_memory::ProbeMemory;
 use std::process::{Command, Stdio};
+use yckr_core::probe_memory::ProbeMemory;
 
 pub struct ProgramProbe;
 
@@ -21,7 +21,7 @@ impl ProgramProbe {
     }
 
     fn runs(program: &str, flag: &str) -> bool {
-        let launcher = Some(dyckr::kotlin_home::KotlinHome::command(program));
+        let launcher = Some(yckr_core::kotlin_home::KotlinHome::command(program));
         [launcher, Self::shell_command(program)]
             .into_iter()
             .flatten()

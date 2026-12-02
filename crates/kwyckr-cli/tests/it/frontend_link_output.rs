@@ -3,7 +3,7 @@ use crate::frontend_support::{FrontendProject, RunningProcess, TestResult};
 use std::error::Error;
 use std::process::{Command, ExitStatus, Stdio};
 use std::time::Duration;
-use tachyon_contracts::{LauncherLine, LauncherMessage, ProductName, ProductState};
+use yckr_contracts::{LauncherLine, LauncherMessage, ProductName, ProductState};
 
 type Stopped = (ExitStatus, Vec<String>, Vec<String>);
 

@@ -3,8 +3,8 @@ use super::java_member_kind::JavaMemberKind;
 use crate::behavior::JavaValueType;
 
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
 
 pub(super) struct JavaTypeMembers;
 

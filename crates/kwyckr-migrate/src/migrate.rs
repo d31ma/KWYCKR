@@ -1,14 +1,14 @@
 use crate::Failure;
 use crate::project::{CompanionKind, NativeCompanion};
 use crate::template::{ComponentRegistry, TemplateFrontend};
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::migration::{MigrationFinding, MigrationReport, MigrationStatus};
 use html5gum::{Token, Tokenizer};
 use serde_json::Value;
 use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::migration::{MigrationFinding, MigrationReport, MigrationStatus};
 
 mod built_client;
 #[cfg(test)]
@@ -168,7 +168,7 @@ impl MigrationAnalysis {
             root,
         ));
         findings.extend(signals.findings());
-        findings.extend(dyckr_source::old_topic_logs::OldTopicLogs::migration_findings(root));
+        findings.extend(yckr_source::old_topic_logs::OldTopicLogs::migration_findings(root));
         findings.extend(env_names::EnvNames::findings(root));
         findings.extend(page_markup::PageMarkup::findings(root));
         Ok(build_report(findings))
@@ -498,7 +498,7 @@ fn classify_file(
         .extension()
         .and_then(|value| value.to_str())
         .unwrap_or("");
-    if dyckr::realm::LANGUAGES.contains(&language) || language == "fs" {
+    if yckr_core::realm::LANGUAGES.contains(&language) || language == "fs" {
         let source = read_source(root, relative, "role source")?;
         if let Err(failure) = crate::annotation_layout::FolderRoleCheck::check(path, &source) {
             for item in failure.diagnostics().iter().filter(|item| {
@@ -696,7 +696,7 @@ fn uses_event_publisher_annotation(relative: &str, source: &str) -> bool {
     let Some(extension) = Path::new(relative).extension().and_then(OsStr::to_str) else {
         return false;
     };
-    let mask = dyckr::lexical::code_mask(extension, source);
+    let mask = yckr_core::lexical::code_mask(extension, source);
     for (position, _) in source.match_indices("EventPublisher") {
         let is_code = mask.code.get(position) == Some(&true);
         let text_before = source[..position].trim_end();
@@ -1188,7 +1188,7 @@ fn view_sources(root: &Path) -> Vec<PathBuf> {
     sources
 }
 
-fn compiler_finding(diagnostic: &tachyon_diagnostics::Diagnostic) -> MigrationFinding {
+fn compiler_finding(diagnostic: &yckr_diagnostics::Diagnostic) -> MigrationFinding {
     let source = match diagnostic.spans.first() {
         Some(span) => span.file.clone(),
         None => String::from("(project)"),

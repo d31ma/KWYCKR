@@ -24,7 +24,6 @@ use tokio::sync::Semaphore;
 use crate::Failure;
 pub use busy_clock::BusyClock;
 use drivers::SqlStore;
-use dyckr::failure::diagnostic;
 use fylo::FyloStore;
 pub use fylo::StorageProgram;
 #[cfg(feature = "storage-redis")]
@@ -36,6 +35,7 @@ pub use store_call_log::StoreCallLog;
 pub use store_operation::StoreOperation;
 #[cfg(not(feature = "storage-redis"))]
 use unbuilt_redis_store::UnbuiltRedisStore as RedisStore;
+use yckr_core::failure::diagnostic;
 
 pub struct ManagedStorage {
     sql: Option<SqlStore>,

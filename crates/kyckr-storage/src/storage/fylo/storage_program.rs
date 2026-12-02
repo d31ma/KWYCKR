@@ -1,7 +1,7 @@
-use dyckr::external_command::run_sync;
 use std::process::{Command, Stdio};
 use std::sync::OnceLock;
 use std::time::Duration;
+use yckr_core::external_command::run_sync;
 
 pub struct StorageProgram;
 

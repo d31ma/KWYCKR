@@ -1,7 +1,7 @@
 use super::input_line::InputLine;
 use std::io::{self, BufRead, Read as _};
-use tachyon_contracts::LauncherLine;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
+use yckr_contracts::LauncherLine;
 
 pub(crate) struct StdinLines;
 
@@ -71,8 +71,8 @@ mod tests {
     use super::StdinLines;
     use crate::control::input_line::InputLine;
     use std::io::Cursor;
-    use tachyon_contracts::LauncherLine;
     use tokio::sync::mpsc::unbounded_channel;
+    use yckr_contracts::LauncherLine;
 
     fn lines(input: &[u8]) -> Vec<InputLine> {
         let (sender, mut receiver) = unbounded_channel();

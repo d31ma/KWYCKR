@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
-use dyckr::native_config::NativeApplication;
 use serde_json::json;
+use yckr_core::native_config::NativeApplication;
 
 struct MobileMenuHostTests;
 
@@ -22,15 +22,15 @@ impl MobileMenuHostTests {
         NativeApplication::discover(root.path()).expect("menu declarations")
     }
 
-    fn index() -> dyckr::native_route_index::NativeRouteIndex {
-        dyckr::native_route_index::NativeRouteIndex {
+    fn index() -> yckr_core::native_route_index::NativeRouteIndex {
+        yckr_core::native_route_index::NativeRouteIndex {
             contract_version: 2,
             entry_route: String::from("/"),
             entry_document: String::from("index.html"),
             routes: [("/", "index.html"), ("/status", "status/index.html")]
                 .into_iter()
                 .map(
-                    |(route, document)| dyckr::native_route_index::NativeRouteIndexEntry {
+                    |(route, document)| yckr_core::native_route_index::NativeRouteIndexEntry {
                         route: route.to_owned(),
                         document: document.to_owned(),
                     },
@@ -66,7 +66,7 @@ fn ios_route_items_go_into_the_main_menu_and_into_iphone_shortcuts() {
 #[test]
 fn ios_hosts_without_menus_install_no_items() {
     let mut application = MobileMenuHostTests::application();
-    application.menus = dyckr::native_menu_config::NativeMenuConfig::default();
+    application.menus = yckr_core::native_menu_config::NativeMenuConfig::default();
     let source = super::ios::swift_source(
         &application,
         "tacNativeInvoke(payload)",

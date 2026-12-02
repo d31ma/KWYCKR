@@ -4,12 +4,12 @@ use super::css_tokens::CssTokens;
 use super::foundation_rules::FoundationRules;
 use super::style_file::StyleFile;
 use crate::Failure;
-use dyckr::failure::{diagnostic, source_span};
-use dyckr::native_site::SiteSettings;
-use dyckr::style_path::StylePath;
-use dyckr::style_source::StyleSource;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::native_site::SiteSettings;
+use yckr_core::style_path::StylePath;
+use yckr_core::style_source::StyleSource;
 
 pub(crate) struct StyleSources<'a> {
     snapshot: &'a Path,
@@ -73,7 +73,7 @@ impl<'a> StyleSources<'a> {
         )?;
         let source = std::str::from_utf8(&bytes)
             .map_err(|_| Self::failure(path, 0, "Stylesheets must be UTF-8."))?;
-        let tokens = CssTokens::read(dyckr::without_bom::without_bom(source))
+        let tokens = CssTokens::read(yckr_core::without_bom::without_bom(source))
             .map_err(|detail| Self::failure(path, 0, detail))?;
         self.validate_source(path, &bytes, &tokens)?;
         let imports = CssImports::read(&tokens).map_err(|detail| Self::failure(path, 0, detail))?;

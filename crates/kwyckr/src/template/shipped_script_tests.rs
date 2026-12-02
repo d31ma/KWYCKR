@@ -146,7 +146,7 @@ fn the_shipped_behavior_runtime_is_the_same_program() {
         eprintln!("skipping: bun is unavailable");
         return;
     }
-    let authored = dyckr_source::shared_runtimes::SharedRuntimes::BEHAVIOR_JAVASCRIPT;
+    let authored = yckr_source::shared_runtimes::SharedRuntimes::BEHAVIOR_JAVASCRIPT;
     let result = Equivalence::same_program(authored, &ShippedScript::compact(authored));
 
     assert_eq!(result, "same");

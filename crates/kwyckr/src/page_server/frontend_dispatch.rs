@@ -10,16 +10,16 @@ use axum::body::Body;
 use axum::extract::State;
 use axum::http::header::VARY;
 use axum::http::{HeaderValue, Request, Response, StatusCode};
-use dyckr::routing::{RouteMatch, match_route};
-use dyckr_serve::middleware_outcome::MiddlewareOutcome;
-use dyckr_serve::producer_tasks::ProducerTasks;
-use dyckr_serve::route_verbs::RouteVerbs;
-use dyckr_serve::server_response::ServerResponse;
-use dyckr_serve::topic_paths::TopicPaths;
-use dyckr_source::page_navigation::PageNavigation;
 use std::sync::Arc;
 use tokio_util::sync::CancellationToken;
 use tower_http::services::ServeDir;
+use yckr_core::routing::{RouteMatch, match_route};
+use yckr_serve::middleware_outcome::MiddlewareOutcome;
+use yckr_serve::producer_tasks::ProducerTasks;
+use yckr_serve::route_verbs::RouteVerbs;
+use yckr_serve::server_response::ServerResponse;
+use yckr_serve::topic_paths::TopicPaths;
+use yckr_source::page_navigation::PageNavigation;
 
 #[derive(Clone)]
 pub(crate) struct FrontendDispatch {

@@ -1,13 +1,13 @@
 use super::runtime_sources::RubyRuntimeSources;
 use super::runtime_tools::RubyRuntimeTools;
 use crate::Failure;
-use dyckr_source::toolchain::Toolchain;
 use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::Duration;
 use tokio::process::Command;
 use tokio::sync::Mutex;
+use yckr_source::toolchain::Toolchain;
 
 pub struct RubyRuntimeBuild;
 
@@ -22,7 +22,7 @@ impl RubyRuntimeBuild {
 
     #[must_use]
     pub fn cached_path() -> PathBuf {
-        dyckr::cache::root()
+        yckr_core::cache::root()
             .join(Self::CACHE_FOLDER)
             .join(RubyRuntimeSources::SOURCES.fingerprint())
             .join(Self::FILE_NAME)
@@ -72,7 +72,7 @@ impl RubyRuntimeBuild {
         RubyRuntimeTools::readiness()?;
         let folder = RubyRuntimeSources::SOURCES
             .step
-            .work_folder(&dyckr::cache::root().join(Self::CACHE_FOLDER))?;
+            .work_folder(&yckr_core::cache::root().join(Self::CACHE_FOLDER))?;
         let work = folder.path();
         RubyRuntimeSources::SOURCES.write_into(&work.join("runtime"))?;
         RubyRuntimeSources::SOURCES
@@ -124,7 +124,7 @@ impl RubyRuntimeBuild {
     }
 
     fn build_folder(work: &Path) -> String {
-        dyckr::portable_path::PortablePath::file(&work.join("build"))
+        yckr_core::portable_path::PortablePath::file(&work.join("build"))
     }
 
     fn jobs() -> usize {

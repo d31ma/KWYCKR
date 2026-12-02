@@ -1,12 +1,4 @@
 use crate::Failure;
-use dyckr::external_command::{ToolOutput, run as supervise_tool};
-use dyckr::failure::diagnostic;
-use dyckr::native_route_index::NativeRouteIndex;
-use dyckr::native_tool_failure::native_tool_failure;
-#[cfg(test)]
-use dyckr::quoted_string_escape::quoted_string_escape;
-#[cfg(test)]
-use dyckr::xml_escape::xml_escape;
 use std::ffi::OsString;
 use std::fs;
 use std::io;
@@ -14,6 +6,14 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::Duration;
 use tokio::process::Command;
+use yckr_core::external_command::{ToolOutput, run as supervise_tool};
+use yckr_core::failure::diagnostic;
+use yckr_core::native_route_index::NativeRouteIndex;
+use yckr_core::native_tool_failure::native_tool_failure;
+#[cfg(test)]
+use yckr_core::quoted_string_escape::quoted_string_escape;
+#[cfg(test)]
+use yckr_core::xml_escape::xml_escape;
 
 pub(super) struct NativeHost;
 
@@ -160,8 +160,8 @@ impl NativeHost {
 }
 
 pub(super) fn native_shim(
-    window: &dyckr::native_config::WindowConfiguration,
-    target: tachyon_contracts::NativeTarget,
+    window: &yckr_core::native_config::WindowConfiguration,
+    target: yckr_contracts::NativeTarget,
 ) -> String {
     let mut quoted = Vec::new();
     for control in &window.controls {
@@ -412,11 +412,11 @@ mod tests {
 
     #[test]
     fn the_shim_gives_the_page_runtime_only_the_granted_window_controls() {
-        let window = dyckr::native_config::WindowConfiguration {
+        let window = yckr_core::native_config::WindowConfiguration {
             controls: vec![String::from("minimize"), String::from("title")],
-            ..dyckr::native_config::WindowConfiguration::default()
+            ..yckr_core::native_config::WindowConfiguration::default()
         };
-        let shim = native_shim(&window, tachyon_contracts::NativeTarget::Linux);
+        let shim = native_shim(&window, yckr_contracts::NativeTarget::Linux);
         assert!(
             shim.contains(
                 "globalThis.__tachyonWindowControls = Object.freeze(['minimize', 'title'])"
@@ -428,8 +428,8 @@ mod tests {
             "the Linux host bridges Crypto but hands no frame keys, so SFrame stays unsupported: {shim}"
         );
         let nothing = native_shim(
-            &dyckr::native_config::WindowConfiguration::default(),
-            tachyon_contracts::NativeTarget::Ios,
+            &yckr_core::native_config::WindowConfiguration::default(),
+            yckr_contracts::NativeTarget::Ios,
         );
         assert!(
             nothing.contains("globalThis.__tachyonWindowControls = Object.freeze([])"),

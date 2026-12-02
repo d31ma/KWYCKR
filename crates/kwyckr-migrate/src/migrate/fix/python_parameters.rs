@@ -14,8 +14,8 @@ impl PythonParameterEdits {
     const IMPORT: &'static str = "from typing import Annotated\n";
 
     fn is_marker(name: &str) -> bool {
-        dyckr::annotation_rule::AnnotationRules::find(name)
-            .is_some_and(dyckr::annotation_rule::Rule::python_annotated)
+        yckr_core::annotation_rule::AnnotationRules::find(name)
+            .is_some_and(yckr_core::annotation_rule::Rule::python_annotated)
     }
 
     pub(super) fn annotated_declaration(declaration: &str, markers: &[String]) -> String {

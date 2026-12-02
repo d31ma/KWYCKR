@@ -150,7 +150,7 @@ impl GoCompiler {
     }
 }
 
-use dyckr::native_tool_failure::native_tool_failure;
+use yckr_core::native_tool_failure::native_tool_failure;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]

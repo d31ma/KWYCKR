@@ -3,8 +3,8 @@ use super::shared_page::SharedPage;
 use crate::Failure;
 use crate::annotation_modules::PageParts;
 use crate::native::registry::{self, NativeCompanionInput};
-use dyckr::native_companion::NativeCompanion;
 use std::path::{Path, PathBuf};
+use yckr_core::native_companion::NativeCompanion;
 
 #[derive(Default)]
 pub(super) struct CsharpPage<'page> {
@@ -18,7 +18,7 @@ impl<'page> CsharpPage<'page> {
     pub(super) fn shares(item: &NativeCompanionInput) -> bool {
         [
             item.language == Self::LANGUAGE,
-            !dyckr::fsharp_syntax::is_fsharp(&item.source),
+            !yckr_core::fsharp_syntax::is_fsharp(&item.source),
         ] == [true, true]
     }
 

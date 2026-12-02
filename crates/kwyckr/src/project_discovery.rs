@@ -1,24 +1,24 @@
 use crate::{Failure, Project};
 use cap_std::fs::Dir;
-use dyckr_source::handler_declaration::DeclaredHandler;
-use dyckr_source::project::DiscoveryChecks;
 use std::path::Path;
 use std::sync::Arc;
-use tachyon_diagnostics::Diagnostic;
+use yckr_diagnostics::Diagnostic;
+use yckr_source::handler_declaration::DeclaredHandler;
+use yckr_source::project::DiscoveryChecks;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ProjectDiscovery;
 
 impl ProjectDiscovery {
     pub fn discover(root: impl AsRef<Path>) -> Result<Project, Failure> {
-        dyckr_source::project::ProjectDiscovery::discover_checked(root, &PageChecks)
+        yckr_source::project::ProjectDiscovery::discover_checked(root, &PageChecks)
     }
 
     pub fn discover_checked(
         root: impl AsRef<Path>,
         checks: &dyn DiscoveryChecks,
     ) -> Result<Project, Failure> {
-        dyckr_source::project::ProjectDiscovery::discover_checked(root, checks)
+        yckr_source::project::ProjectDiscovery::discover_checked(root, checks)
     }
 }
 

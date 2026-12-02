@@ -5,7 +5,7 @@ use std::error::Error;
 use std::process::{ChildStdin, ExitStatus, Stdio};
 use std::sync::mpsc;
 use std::time::Duration;
-use tachyon_contracts::{
+use yckr_contracts::{
     LauncherError, LauncherErrorCode, LauncherLine, LauncherMessage, ProductEvent, ProductHello,
     ProductName, ProductState, ProductStatus,
 };
@@ -229,7 +229,7 @@ fn kwyckr_status_names_the_linked_backend() -> TestResult {
     assert_eq!(status.linked, Some(true));
     assert_eq!(
         status.peer_version.as_deref(),
-        Some(tachyon_contracts::PRODUCT_VERSION)
+        Some(yckr_contracts::PRODUCT_VERSION)
     );
     assert_eq!(
         status.peer_address.as_deref(),
