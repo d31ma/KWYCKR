@@ -1,3 +1,4 @@
+use super::dotnet_unit::DotnetUnit;
 use super::{dotnet_framework, execute, fail, stage_failure};
 use crate::Failure;
 use crate::fsharp_source::{
@@ -11,7 +12,7 @@ pub(super) struct FsharpUnit;
 
 impl FsharpUnit {
     const UNIT: &'static str = "unit";
-    const MAIN: &'static str = "\nstatic class TachyonTestMain\n{\n    static void Main()\n    {\n        TacWebHost.Ask = BrowserFakes.Reply;\n        Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(Handler.POST()));\n    }\n}\n";
+    const MAIN: &'static str = "\nstatic class TachyonTestMain\n{\n    static int Main()\n    {\n        try\n        {\n            TacWebHost.Ask = BrowserFakes.Reply;\n            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(Handler.POST()));\n            return 0;\n        }\n        catch (System.Exception error)\n        {\n            Console.Error.WriteLine(error.ToString());\n            return 1;\n        }\n    }\n}\n";
     const NO_UNIT: &'static str =
         "A test unit declares Test on one class; this source declares none.";
 
@@ -21,6 +22,27 @@ impl FsharpUnit {
         source: &str,
         portable: &str,
     ) -> Result<String, Failure> {
+        let staging = Self::built(project, relative, source, portable)?;
+        DotnetUnit::run(staging.path(), portable)
+    }
+
+    #[cfg(test)]
+    pub(super) fn status(
+        project: &Path,
+        relative: &Path,
+        source: &str,
+        portable: &str,
+    ) -> Result<std::process::ExitStatus, Failure> {
+        let staging = Self::built(project, relative, source, portable)?;
+        DotnetUnit::status(staging.path(), portable)
+    }
+
+    fn built(
+        project: &Path,
+        relative: &Path,
+        source: &str,
+        portable: &str,
+    ) -> Result<tempfile::TempDir, Failure> {
         let assembled = crate::annotation_modules::assemble(project, relative, source, "tac")?
             .unwrap_or_else(|| source.to_owned());
         let models = ModelSources::read(project, "client", crate::fsharp_source_consts::EXTENSION)?;
@@ -35,7 +57,8 @@ impl FsharpUnit {
             .tempdir()
             .map_err(|error| stage_failure(portable, &error))?;
         Self::write(staging.path(), portable, &program, &models)?;
-        Self::build_and_run(staging.path(), portable)
+        Self::build(staging.path(), portable)?;
+        Ok(staging)
     }
 
     fn without_models(
@@ -121,16 +144,12 @@ impl FsharpUnit {
         Ok(())
     }
 
-    fn build_and_run(directory: &Path, portable: &str) -> Result<String, Failure> {
+    fn build(directory: &Path, portable: &str) -> Result<String, Failure> {
         execute(
             Command::new("dotnet")
                 .current_dir(directory)
                 .args(["build", "-c", "Release", "-o", "out", "--nologo", "-v", "q"])
                 .arg("--disable-build-servers"),
-            portable,
-        )?;
-        execute(
-            Command::new("dotnet").arg(directory.join("out").join("unit.dll")),
             portable,
         )
     }

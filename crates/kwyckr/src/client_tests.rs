@@ -31,6 +31,7 @@ pub struct TestReport {
 mod csharp_task_model_tests;
 mod csharp_test_models;
 mod dart_test_models;
+mod dotnet_unit;
 mod fsharp_unit;
 mod hooked_utilities;
 mod kotlin_unit_files;
@@ -46,6 +47,8 @@ mod dart_construct_tests;
 mod dart_http_context_tests;
 #[cfg(test)]
 mod dotnet_helper_unit_tests;
+#[cfg(test)]
+mod dotnet_unit_exit_tests;
 #[cfg(test)]
 mod go_construct_tests;
 #[cfg(test)]
@@ -867,12 +870,23 @@ fn java(directory: &Path, portable: &str, lowered: &str, name: &str) -> Result<S
 }
 
 fn csharp(directory: &Path, portable: &str, lowered: &str, name: &str) -> Result<String, Failure> {
+    csharp_build(directory, portable, lowered, name)?;
+    dotnet_unit::DotnetUnit::run(directory, portable)
+}
+
+fn csharp_build(
+    directory: &Path,
+    portable: &str,
+    lowered: &str,
+    name: &str,
+) -> Result<String, Failure> {
     let framework = dotnet_framework(portable)?;
     std::fs::write(
         directory.join("unit.cs"),
         format!(
             "{lowered}\nstatic class TachyonTestMain {{\n\
-             static void Main() {{ TacWebHost.Ask = BrowserFakes.Reply; System.Console.WriteLine(new {name}().POST()); }}\n}}\n"
+             static int Main() {{ try {{ TacWebHost.Ask = BrowserFakes.Reply; System.Console.WriteLine(new {name}().POST()); return 0; }}\n\
+             catch (System.Exception error) {{ System.Console.Error.WriteLine(error.ToString()); return 1; }} }}\n}}\n"
         ),
     )
     .map_err(|error| stage_failure(portable, &error))?;
@@ -897,10 +911,6 @@ fn csharp(directory: &Path, portable: &str, lowered: &str, name: &str) -> Result
             .current_dir(directory)
             .args(["build", "-c", "Release", "-o", "out", "--nologo", "-v", "q"])
             .arg("--disable-build-servers"),
-        portable,
-    )?;
-    execute(
-        Command::new("dotnet").arg(directory.join("out").join("unit.dll")),
         portable,
     )
 }
@@ -971,10 +981,7 @@ fn rust(directory: &Path, portable: &str, lowered: &str, name: &str) -> Result<S
 }
 
 fn execute(command: &mut Command, portable: &str) -> Result<String, Failure> {
-    let output = command
-        .env("TAC_TEST_UNIT", "1")
-        .output()
-        .map_err(|error| fail(portable, format!("Cannot start the test unit: {error}")))?;
+    let output = unit_output(command, portable)?;
     if output.status.success() {
         return Ok(String::from_utf8_lossy(&output.stdout).into_owned());
     }
@@ -983,6 +990,13 @@ fn execute(command: &mut Command, portable: &str) -> Result<String, Failure> {
         portable,
         format!("The test unit did not run: {summary}"),
     ))
+}
+
+fn unit_output(command: &mut Command, portable: &str) -> Result<std::process::Output, Failure> {
+    command
+        .env("TAC_TEST_UNIT", "1")
+        .output()
+        .map_err(|error| fail(portable, format!("Cannot start the test unit: {error}")))
 }
 
 fn report(printed: &str, portable: &str) -> Result<TestReport, Failure> {
