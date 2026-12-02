@@ -929,8 +929,10 @@ describe('documentation structure', () => {
         .replace(/\\"/g, '"')
         .replace(/\s+/g, ' ')
     const rustFiles = []
-    for (const crate of ['kwyckr', 'kyckr', 'tachyon-core']) {
+    const crates = await readdir(new URL('../../crates', import.meta.url), { withFileTypes: true })
+    for (const crate of crates.filter((entry) => entry.isDirectory()).map((entry) => entry.name)) {
       const source = fileURLToPath(new URL(`../../crates/${crate}/src`, import.meta.url))
+      if (!existsSync(source)) continue
       rustFiles.push(...(await listFiles(source)).filter((file) => file.name.endsWith('.rs')))
     }
     for (const crate of ['dyckr', 'dyckr-source', 'dyckr-serve']) {
