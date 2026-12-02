@@ -18,7 +18,7 @@ use std::path::Path;
 use tachyon_diagnostics::Diagnostic;
 
 #[derive(Clone, Copy, Debug, Default)]
-pub(crate) struct TemplateFrontend;
+pub struct TemplateFrontend;
 
 impl TemplateFrontend {
     const MAX_HTML_BYTES: u64 = 1_048_576;
@@ -35,7 +35,7 @@ impl TemplateFrontend {
         Self::compile(&source, source_path, components)
     }
 
-    pub(crate) fn compile(
+    pub fn compile(
         source: &str,
         source_path: &str,
         components: &BTreeSet<String>,

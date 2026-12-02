@@ -66,13 +66,14 @@ mod view_remote_check_tests;
 #[allow(clippy::expect_used)]
 mod yon_origin_tests;
 
-pub(crate) use accessibility::AccessibilityCheck;
-pub(crate) use braced_attribute::BracedAttribute;
+pub use accessibility::AccessibilityCheck;
+pub use braced_attribute::BracedAttribute;
 pub(crate) use client::ClientViewRenderer;
-pub(crate) use component::{ComponentDefinition, ComponentRegistry};
+pub(crate) use component::ComponentDefinition;
+pub use component::ComponentRegistry;
 pub(crate) use context::client_route_context;
 pub(crate) use expression::{Expression, Scope};
-pub(crate) use frontend::TemplateFrontend;
+pub use frontend::TemplateFrontend;
 pub(crate) use model::{
     AttributeValue, HydrationPolicy, TemplateAttribute, TemplateNode, TemplateNodeKind,
     TemplateProgram, TextPart, is_trivia,

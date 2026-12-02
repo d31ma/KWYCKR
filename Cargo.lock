@@ -1371,10 +1371,24 @@ dependencies = [
  "dyckr-source",
  "jsonschema",
  "kwyckr",
+ "kwyckr-migrate",
  "serde_json",
  "tachyon-contracts",
  "tempfile",
  "tokio",
+]
+
+[[package]]
+name = "kwyckr-migrate"
+version = "0.0.0-phase4"
+dependencies = [
+ "dyckr",
+ "dyckr-source",
+ "html5gum",
+ "kwyckr",
+ "serde_json",
+ "tachyon-diagnostics",
+ "tempfile",
 ]
 
 [[package]]
@@ -2584,6 +2598,7 @@ dependencies = [
  "dyckr-source",
  "futures-util",
  "kwyckr",
+ "kwyckr-migrate",
  "kyckr",
  "serde",
  "serde_json",

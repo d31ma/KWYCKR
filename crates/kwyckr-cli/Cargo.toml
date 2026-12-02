@@ -25,6 +25,7 @@ dyckr-cli.workspace = true
 dyckr-serve.workspace = true
 dyckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "3889b22b47f03b6608798defcebd81d1129acf56" }
 kwyckr.workspace = true
+kwyckr-migrate.workspace = true
 serde_json.workspace = true
 tachyon-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "3889b22b47f03b6608798defcebd81d1129acf56" }
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "rt-multi-thread", "sync", "time"] }

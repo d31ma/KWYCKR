@@ -13,7 +13,7 @@ mod view_element;
 #[allow(clippy::expect_used)]
 mod accessibility_tests;
 
-pub(crate) use accessibility_check::AccessibilityCheck;
+pub use accessibility_check::AccessibilityCheck;
 use accessibility_problem::AccessibilityProblem;
 use accessible_name::AccessibleName;
 use aria_attribute::AriaAttribute;

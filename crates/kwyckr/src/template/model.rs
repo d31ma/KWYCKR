@@ -10,7 +10,7 @@ pub(crate) struct SourceRange {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct TemplateProgram {
+pub struct TemplateProgram {
     pub(crate) source_path: String,
     pub(crate) nodes: Vec<TemplateNode>,
 }

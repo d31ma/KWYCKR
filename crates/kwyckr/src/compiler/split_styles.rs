@@ -1,7 +1,7 @@
 #[derive(Debug, Default, Eq, PartialEq)]
-pub(crate) struct SplitStyles {
-    pub(crate) foundation: String,
-    pub(crate) component: String,
+pub struct SplitStyles {
+    pub foundation: String,
+    pub component: String,
 }
 
 impl SplitStyles {

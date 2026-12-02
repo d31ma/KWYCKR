@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use tachyon_diagnostics::Diagnostic;
 
-pub(crate) struct AccessibilityCheck;
+pub struct AccessibilityCheck;
 
 impl AccessibilityCheck {
     const SWITCH: &'static str = "accessibility";
@@ -36,7 +36,8 @@ impl AccessibilityCheck {
             .collect()
     }
 
-    pub(crate) fn program_diagnostics(program: &TemplateProgram) -> Vec<Diagnostic> {
+    #[must_use]
+    pub fn program_diagnostics(program: &TemplateProgram) -> Vec<Diagnostic> {
         ViewAudit::diagnostics(program)
     }
 

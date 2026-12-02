@@ -42,13 +42,14 @@ pub use kwyckr::{
     BackendLink, BackendProcess, BackendStopLine, BackendStopped, BackendSwitch, BuildOptions,
     BuildProfile, BuildResult, Choice, ChoiceAnswers, ChoiceList, ChoicePrompt, ComposedTypes,
     CompressionTotals, DevServerOptions, DevelopmentOrigin, ErrorPageServer, ErrorPageWait,
-    FrontendLinks, FrontendServer, MacOsArchitecture, MigrationAnalysis, MigrationFix,
-    MigrationFixPlan, NativeAppLaunch, NativeAppSources, NativeBuildOptions, NativeBuildResult,
-    NativeCompiler, NativeUiChange, NativeUiContract, NativeUiGeneration, PageChecks,
-    PreviewServer, PreviewServerOptions, ProjectAddition, ProjectChoices, ProjectDiscovery,
-    RealmChoice, RebuildDiscovery, ReleasePackaging, Scaffold, ScaffoldResult, StartStop,
-    TacLanguage, TargetSupport, WebCompiler, WindowsArchitecture, YonLanguage,
+    FrontendLinks, FrontendServer, MacOsArchitecture, NativeAppLaunch, NativeAppSources,
+    NativeBuildOptions, NativeBuildResult, NativeCompiler, NativeUiChange, NativeUiContract,
+    NativeUiGeneration, PageChecks, PreviewServer, PreviewServerOptions, ProjectAddition,
+    ProjectChoices, ProjectDiscovery, RealmChoice, RebuildDiscovery, ReleasePackaging, Scaffold,
+    ScaffoldResult, StartStop, TacLanguage, TargetSupport, WebCompiler, WindowsArchitecture,
+    YonLanguage,
 };
+pub use kwyckr_migrate::{MigrationAnalysis, MigrationFix, MigrationFixPlan};
 pub use kyckr::{
     CompilerGroups, DevServer, EgressLaunch, EnvironmentPolicy, FirecrackerIsolation,
     HandlerCancellation, HandlerLanguage, HandlerRuntimePrograms, HandlerSource, HandlerSupervisor,

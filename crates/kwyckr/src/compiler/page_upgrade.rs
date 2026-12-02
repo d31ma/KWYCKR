@@ -8,10 +8,11 @@ use crate::template::TemplateFrontend;
 use std::collections::BTreeSet;
 use tachyon_diagnostics::Diagnostic;
 
-pub(crate) struct PageUpgrade;
+pub struct PageUpgrade;
 
 impl PageUpgrade {
-    pub(crate) fn markup_diagnostics(
+    #[must_use]
+    pub fn markup_diagnostics(
         source: &str,
         source_path: &str,
         components: &BTreeSet<String>,
@@ -22,7 +23,8 @@ impl PageUpgrade {
         )
     }
 
-    pub(crate) fn split_styles(source: &str) -> Option<SplitStyles> {
+    #[must_use]
+    pub fn split_styles(source: &str) -> Option<SplitStyles> {
         let body = dyckr::without_bom::without_bom(source);
         let offset = source.len() - body.len();
         let tokens = CssTokens::read(body).ok()?;

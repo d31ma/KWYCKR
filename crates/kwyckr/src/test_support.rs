@@ -2,10 +2,6 @@ pub mod companion {
     pub use crate::companion::owner_table;
 }
 
-pub mod migrate {
-    pub use crate::migrate::{MigrationFix, VisibilityOff};
-}
-
 pub mod native {
     pub use crate::native::{JavaWebServices, RustCompanion, companion_prelude};
 }

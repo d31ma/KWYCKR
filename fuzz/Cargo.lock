@@ -963,6 +963,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "kwyckr-migrate"
+version = "0.0.0-phase4"
+dependencies = [
+ "dyckr",
+ "dyckr-source",
+ "html5gum",
+ "kwyckr",
+ "serde_json",
+ "tachyon-diagnostics",
+]
+
+[[package]]
 name = "kyckr"
 version = "0.0.0-phase4"
 dependencies = [
@@ -1664,6 +1676,7 @@ dependencies = [
  "dyckr-serve",
  "dyckr-source",
  "kwyckr",
+ "kwyckr-migrate",
  "kyckr",
  "serde",
  "serde_json",

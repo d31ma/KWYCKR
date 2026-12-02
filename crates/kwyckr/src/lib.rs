@@ -9,7 +9,6 @@ use dyckr_source::annotation_modules;
 use dyckr_source::annotation_rules;
 use dyckr_source::application;
 use dyckr_source::behavior;
-use dyckr_source::convention;
 use dyckr_source::declared_contract;
 use dyckr_source::delegate_forwards;
 use dyckr_source::events;
@@ -40,7 +39,6 @@ pub mod hot_update;
 pub mod kotlin_header;
 pub mod kotlin_members;
 pub mod linkage;
-mod migrate;
 mod native;
 pub mod owner_name;
 pub mod owner_table;
@@ -79,6 +77,7 @@ pub use backend_secret::BackendSecret;
 pub use compiler::{
     ApiBaselineCheck, BuildOptions, BuildProfile, BuildResult, CompressionTotals, WebCompiler,
 };
+pub use compiler::{PageUpgrade, SplitStyles};
 pub use composed_types::ComposedTypes;
 pub use dyckr::failure::Failure;
 pub use dyckr::migration::{MigrationFinding, MigrationReport, MigrationStatus};
@@ -88,7 +87,6 @@ pub use dyckr::ttid::{created_at_milliseconds as ttid_created_at, generate as ge
 pub use dyckr_serve::server_drain::ServerDrain;
 pub use dyckr_serve::stop_window::StopWindow;
 pub use dyckr_source::tool_restart::ToolRestart;
-pub use migrate::{MigrationAnalysis, MigrationFix, MigrationFixPlan};
 pub use native::{
     AndroidArchitecture, DevelopmentOrigin, MacOsArchitecture, NativeAppLaunch, NativeAppSources,
     NativeBuildOptions, NativeBuildResult, NativeCompiler, NativeUiChange, NativeUiContract,
@@ -109,3 +107,4 @@ pub use scaffold::{
     YonLanguage,
 };
 pub use tac_doctor::ClientToolchains;
+pub use template::{AccessibilityCheck, BracedAttribute, ComponentRegistry, TemplateFrontend};

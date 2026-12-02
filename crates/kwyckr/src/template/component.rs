@@ -14,7 +14,7 @@ use std::path::{Component as PathComponent, Path, PathBuf};
 use tachyon_diagnostics::Diagnostic;
 
 #[derive(Clone, Debug, Default)]
-pub(crate) struct ComponentRegistry {
+pub struct ComponentRegistry {
     components: BTreeMap<String, ComponentDefinition>,
     digest: String,
 }
@@ -26,7 +26,7 @@ impl ComponentRegistry {
     pub(crate) const CONTAINER_TAG: &'static str = "tachyon-component";
     pub(crate) const UNKNOWN_COMPONENT_CODE: u16 = 1411;
 
-    pub(crate) fn discover(project_root: &Path) -> Result<Self, Failure> {
+    pub fn discover(project_root: &Path) -> Result<Self, Failure> {
         let Some(root) = regular_component_root(project_root)? else {
             return Ok(Self::default());
         };
@@ -62,7 +62,8 @@ impl ComponentRegistry {
         })
     }
 
-    pub(crate) fn names(&self) -> BTreeSet<String> {
+    #[must_use]
+    pub fn names(&self) -> BTreeSet<String> {
         self.components.keys().cloned().collect()
     }
 

@@ -1,5 +1,6 @@
 use clap::Subcommand;
-use kwyckr::{Failure, MigrationAnalysis, MigrationFix};
+use kwyckr::Failure;
+use kwyckr_migrate::{MigrationAnalysis, MigrationFix};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 

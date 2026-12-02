@@ -1,0 +1,28 @@
+[package]
+name = "kwyckr-migrate"
+description = "Tac: `kwyckr migrate`, the checks and fixes that move a project to the current Tachyon rules"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+test-support = []
+
+[dependencies]
+dyckr = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "3889b22b47f03b6608798defcebd81d1129acf56" }
+dyckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "3889b22b47f03b6608798defcebd81d1129acf56" }
+kwyckr.workspace = true
+html5gum = { version = "0.8.4", default-features = false }
+serde_json.workspace = true
+tachyon-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "3889b22b47f03b6608798defcebd81d1129acf56" }
+
+[dev-dependencies]
+dyckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "3889b22b47f03b6608798defcebd81d1129acf56", features = ["test-support"] }
+tempfile.workspace = true
+
+[lints]
+workspace = true

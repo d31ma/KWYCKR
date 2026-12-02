@@ -8,6 +8,7 @@ members = [
   "crates/kwyckr-cli",
   "crates/tachyon-compression",
   "crates/kwyckr",
+  "crates/kwyckr-migrate",
   "crates/kyckr",
   "crates/kyckr-storage",
   "crates/kyckr-handler",
@@ -30,6 +31,7 @@ dyckr-cli = { path = "crates/dyckr-cli", version = "=0.0.0-phase4" }
 cohesion-scan = { path = "tools/cohesion-scan", version = "=0.0.0-phase4" }
 kwyckr = { path = "crates/kwyckr", version = "=0.0.0-phase4" }
 kwyckr-cli = { path = "crates/kwyckr-cli", version = "=0.0.0-phase4" }
+kwyckr-migrate = { path = "crates/kwyckr-migrate", version = "=0.0.0-phase4" }
 kyckr = { path = "crates/kyckr", version = "=0.0.0-phase4" }
 kyckr-cli = { path = "crates/kyckr-cli", version = "=0.0.0-phase4" }
 kyckr-storage = { path = "crates/kyckr-storage", version = "=0.0.0-phase4" }

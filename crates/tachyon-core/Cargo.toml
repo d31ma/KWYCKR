@@ -20,6 +20,7 @@ storage-sqlserver = ["kyckr/storage-sqlserver"]
 
 [dependencies]
 kwyckr.workspace = true
+kwyckr-migrate.workspace = true
 kyckr.workspace = true
 dyckr = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "3889b22b47f03b6608798defcebd81d1129acf56" }
 dyckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "3889b22b47f03b6608798defcebd81d1129acf56" }
@@ -31,6 +32,7 @@ serde_json.workspace = true
 command-group = { version = "5.0.1", features = ["with-tokio"] }
 tokio-util = { workspace = true, features = ["io", "rt"] }
 kwyckr = { workspace = true, features = ["test-support"] }
+kwyckr-migrate = { workspace = true, features = ["test-support"] }
 kyckr = { workspace = true, features = ["test-support"] }
 dyckr-serve = { workspace = true, features = ["test-support"] }
 dyckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/DYCKR", rev = "3889b22b47f03b6608798defcebd81d1129acf56", features = ["test-support"] }

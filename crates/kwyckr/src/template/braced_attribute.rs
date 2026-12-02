@@ -16,7 +16,7 @@ impl<'a> ValuePart<'a> {
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub(crate) struct BracedAttribute<'a> {
+pub struct BracedAttribute<'a> {
     name: &'a str,
     parts: Vec<ValuePart<'a>>,
 }
@@ -53,20 +53,23 @@ impl<'a> BracedAttribute<'a> {
         "selected",
     ];
 
-    pub(crate) fn find(name: &'a str, value: &'a str) -> Option<Self> {
+    #[must_use]
+    pub fn find(name: &'a str, value: &'a str) -> Option<Self> {
         let parts = Self::split(value);
         let has_value = parts.iter().any(|part| part.value().is_some());
         has_value.then_some(Self { name, parts })
     }
 
-    pub(crate) fn message(&self) -> String {
+    #[must_use]
+    pub fn message(&self) -> String {
         format!(
             "The attribute {} uses braces, but braces work only in text.",
             self.name
         )
     }
 
-    pub(crate) fn help(&self) -> String {
+    #[must_use]
+    pub fn help(&self) -> String {
         let name = self.name;
         if self.is_boolean() {
             return format!(
@@ -80,12 +83,13 @@ impl<'a> BracedAttribute<'a> {
         format!("Write :{name}=\"{expression}\" to join the text and the values.")
     }
 
-    pub(crate) fn whole_value(&self) -> Option<&'a str> {
+    pub fn whole_value(&self) -> Option<&'a str> {
         let only = self.parts.first().filter(|_| self.parts.len() == 1);
         only.and_then(ValuePart::value)
     }
 
-    pub(crate) fn is_boolean(&self) -> bool {
+    #[must_use]
+    pub fn is_boolean(&self) -> bool {
         Self::BOOLEAN_NAMES.contains(&self.name.to_ascii_lowercase().as_str())
     }
 

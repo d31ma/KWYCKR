@@ -14,11 +14,11 @@ fn migrate_fix_applies_every_suggestion() -> Result<(), Box<dyn std::error::Erro
         root.path().join("server/application.json"),
         r#"{"visibility":{"check":false}}"#,
     )?;
-    let plan = kwyckr::test_support::migrate::MigrationFix::plan(root.path())?;
+    let plan = kwyckr_migrate::test_support::migrate::MigrationFix::plan(root.path())?;
     plan.write(root.path())?;
     let written = std::fs::read_to_string(root.path().join("server/services/Shop.js"))?;
     assert_eq!(written, js("    return a > b;\n"));
-    let again = kwyckr::test_support::migrate::MigrationFix::plan(root.path())?;
+    let again = kwyckr_migrate::test_support::migrate::MigrationFix::plan(root.path())?;
     assert_eq!(again.change_count(), 0);
     Ok(())
 }

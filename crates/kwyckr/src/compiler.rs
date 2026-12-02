@@ -149,10 +149,10 @@ pub use build_result::BuildResult;
 pub use dyckr::build_profile::BuildProfile;
 #[cfg(test)]
 use dyckr_source::tool_build::ToolBuild;
-pub(crate) use page_upgrade::PageUpgrade;
+pub use page_upgrade::PageUpgrade;
 pub use precompression::CompressionTotals;
 pub(crate) use route_budget::BudgetCheck;
-pub(crate) use split_styles::SplitStyles;
+pub use split_styles::SplitStyles;
 
 use crate::{Failure, Project, ProjectDiscovery};
 pub use api_baseline::ApiBaselineCheck;

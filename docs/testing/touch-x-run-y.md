@@ -7,9 +7,9 @@ below runs the matching checks itself, in its own gates and in its merge batch
 recheck. Paths under `template/` mean `crates/kwyckr/src/template/`. Paths
 under `src/` mean the `src/` folder of the crate that holds the file:
 `crates/kyckr/src/` (server), `crates/kyckr-handler/src/` (handler) and
-`crates/kyckr-storage/src/` (storage) for the Yon side,
-`crates/kwyckr/src/` for the Tac side, and `crates/tachyon-core/src/` for
-the code that joins them.
+`crates/kyckr-storage/src/` (storage) for the Yon side, `crates/kwyckr/src/`
+and `crates/kwyckr-migrate/src/` (migrate) for the Tac side, and
+`crates/tachyon-core/src/` for the code that joins them.
 
 Rule: if the slice changes a path in the left column, run the right column in the
 slice's own gates (and in the batch recheck when any slice of the batch changes it).
