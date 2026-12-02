@@ -254,9 +254,9 @@ impl StdioRules {
         let module = Self::MODULE_STARTS
             .iter()
             .any(|start| rest.starts_with(start));
-        let test = attribute.contains(Self::TEST_WORD);
+        let for_tests = attribute.contains(Self::TEST_WORD);
         let negated = attribute.contains(Self::NEGATION);
-        [test, !negated, module] == [true, true, true]
+        [for_tests, !negated, module] == [true, true, true]
     }
 
     fn after_attributes(text: &str) -> &str {
