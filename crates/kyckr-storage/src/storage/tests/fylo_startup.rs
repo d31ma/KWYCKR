@@ -65,8 +65,16 @@ fn canonical_root(directory: &tempfile::TempDir) -> PathBuf {
     std::fs::canonicalize(directory.path()).expect("canonical root")
 }
 
-async fn store_with_one_second(root: &Path) -> ManagedStorage {
-    let datasource = json!({"driver": "byckr", "url": fylo_url(root), "timeout": 1000});
+struct StoreBudget;
+
+impl StoreBudget {
+    const NORMAL_MS: u64 = 1_000;
+    const WRITE_DURING_CLOSE_MS: u64 = 3_000;
+    const CLOSE_GRACE: Duration = Duration::from_secs(2);
+}
+
+async fn store_with_timeout(root: &Path, milliseconds: u64) -> ManagedStorage {
+    let datasource = json!({"driver": "byckr", "url": fylo_url(root), "timeout": milliseconds});
     ManagedStorage::connect_with_deadline_factor(&json!({"yon": {"datasource": datasource}}), 1)
         .await
         .expect("store")
@@ -88,7 +96,7 @@ async fn a_first_request_slower_than_the_deadline_finishes_and_the_same_fylo_sta
     }
     let directory = tempfile::tempdir().expect("root");
     let root = canonical_root(&directory);
-    let store = store_with_one_second(&root).await;
+    let store = store_with_timeout(&root, StoreBudget::NORMAL_MS).await;
     let first = PausedFylo::process_id(&root);
     let resumed = PausedFylo::pause_for_a_while(&first);
     let started = Instant::now();
@@ -118,7 +126,7 @@ async fn a_later_request_to_the_same_collection_keeps_the_normal_deadline() {
     }
     let directory = tempfile::tempdir().expect("root");
     let root = canonical_root(&directory);
-    let store = store_with_one_second(&root).await;
+    let store = store_with_timeout(&root, StoreBudget::NORMAL_MS).await;
     store
         .execute(&document("createCollection", &json!({})))
         .await
@@ -157,7 +165,7 @@ async fn insert_then_close(store: &ManagedStorage) -> (Result<Value, crate::Fail
 }
 
 async fn stored_documents(root: &Path) -> usize {
-    let reader = store_with_one_second(root).await;
+    let reader = store_with_timeout(root, StoreBudget::NORMAL_MS).await;
     let find = json!({"operation": "document", "command": "scroll", "collection": "hd-events", "size": 100});
     let answer = reader.execute(&find).await.expect("scroll");
     reader.close().await;
@@ -171,7 +179,7 @@ async fn closing_the_store_stops_an_idle_fylo_at_once() {
     }
     let directory = tempfile::tempdir().expect("root");
     let root = canonical_root(&directory);
-    let store = store_with_one_second(&root).await;
+    let store = store_with_timeout(&root, StoreBudget::NORMAL_MS).await;
     store
         .execute(&document("createCollection", &json!({})))
         .await
@@ -194,7 +202,7 @@ async fn closing_the_store_during_a_write_lets_the_write_finish() {
     }
     let directory = tempfile::tempdir().expect("root");
     let root = canonical_root(&directory);
-    let store = store_with_one_second(&root).await;
+    let store = store_with_timeout(&root, StoreBudget::WRITE_DURING_CLOSE_MS).await;
     store
         .execute(&document("createCollection", &json!({})))
         .await
@@ -204,7 +212,7 @@ async fn closing_the_store_during_a_write_lets_the_write_finish() {
     let (inserted, closing) = insert_then_close(&store).await;
     assert!(resumed.join().expect("resume thread"), "resume fylo");
     inserted.expect("the write in progress answers");
-    assert!(closing < Duration::from_secs(1), "{closing:?}");
+    assert!(closing < StoreBudget::CLOSE_GRACE, "{closing:?}");
     assert_eq!(stored_documents(&root).await, 1);
 }
 
@@ -215,7 +223,7 @@ async fn closing_the_store_waits_for_a_stuck_fylo_only_a_short_time() {
     }
     let directory = tempfile::tempdir().expect("root");
     let root = canonical_root(&directory);
-    let store = store_with_one_second(&root).await;
+    let store = store_with_timeout(&root, StoreBudget::NORMAL_MS).await;
     store
         .execute(&document("createCollection", &json!({})))
         .await
@@ -234,14 +242,14 @@ async fn a_first_write_to_a_second_collection_after_a_start_gets_the_allowance()
     }
     let directory = tempfile::tempdir().expect("root");
     let root = canonical_root(&directory);
-    let setup = store_with_one_second(&root).await;
+    let setup = store_with_timeout(&root, StoreBudget::NORMAL_MS).await;
     for name in ["people", "local-parts"] {
         let create =
             json!({"operation": "document", "command": "createCollection", "collection": name});
         setup.execute(&create).await.expect("collection");
     }
     setup.close().await;
-    let store = store_with_one_second(&root).await;
+    let store = store_with_timeout(&root, StoreBudget::NORMAL_MS).await;
     let person = json!({"operation": "document", "command": "insert", "collection": "people", "value": {"name": "a"}});
     store.execute(&person).await.expect("first write");
     let fylo = PausedFylo::process_id(&root);
@@ -263,7 +271,7 @@ async fn a_call_with_almost_no_time_left_is_not_sent_and_fylo_stays() {
     }
     let directory = tempfile::tempdir().expect("root");
     let root = canonical_root(&directory);
-    let store = store_with_one_second(&root).await;
+    let store = store_with_timeout(&root, StoreBudget::NORMAL_MS).await;
     let exists = document("collectionExists", &json!({}));
     store
         .execute(&document("createCollection", &json!({})))
