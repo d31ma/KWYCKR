@@ -650,6 +650,7 @@ jobs:
           bun run test:native-bridge-bounds
           bun run test:python-tac-public-assets
           bun run test:server-probe
+          bun run test:product-binaries
 
       - name: Run topic streams, .localhost names and the published socket client in browsers
         run: |

@@ -241,9 +241,14 @@ fn the_website_passes_the_structure_validation() {
 #[test]
 fn the_new_refusals_find_nothing_in_the_test_fixtures() {
     let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let projects = ["tachyon-core", "kwyckr"]
+    let roots = [
+        crates.join("tachyon-core/tests/fixtures"),
+        crates.join("kwyckr/tests/fixtures"),
+        crates.join("../scripts/fixtures"),
+    ];
+    let projects = roots
         .iter()
-        .flat_map(|name| fs::read_dir(crates.join(name).join("tests/fixtures")).expect("fixtures"));
+        .flat_map(|root| fs::read_dir(root).expect("fixtures"));
     for project in projects.map(|entry| entry.expect("fixture").path()) {
         let found: Vec<_> = problems(&project).into_iter().filter(new_refusal).collect();
         assert!(found.is_empty(), "{}: {found:#?}", project.display());

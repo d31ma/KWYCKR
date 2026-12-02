@@ -7,12 +7,15 @@ import { CargoArtifacts } from './cargo-artifacts.mjs'
 
 export class ProductBinaries {
   static repository = fileURLToPath(new URL('..', import.meta.url))
-  static launcherSource = 'https://github.com/d31ma/YCKR'
+  static launcherPackage = 'yckr-core'
   static launcherFolder = 'yckr-launcher'
   static engineVersion = '0.0.0-local'
   static frontendFlag = 'kw'
   static backendFlag = 'k'
-  static pinnedRevision = /git\+https:\/\/github\.com\/d31ma\/YCKR\?rev=([0-9a-f]{40})/
+  static gitPrefix = 'git+'
+  static secureScheme = 'https://'
+  static commitPattern = /^[0-9a-f]{40}$/
+  static sourceLine = /^source = "([^"]*)"\s*$/m
   static backendReady = /ready at (\S+), waiting for a frontend/
   static platformNames = { darwin: 'macos', linux: 'linux', win32: 'windows' }
   static architectureNames = { arm64: 'arm64', x64: 'x64' }
@@ -34,10 +37,16 @@ export class ProductBinaries {
     return ProductBinaries.#first([process.env.YCKR_BIN], ProductBinaries.#installedLauncher())
   }
 
-  /** @returns {string} */
-  static launcherRevision() {
-    const lock = readFileSync(join(ProductBinaries.repository, 'Cargo.lock'), 'utf8')
-    return ProductBinaries.#revisionFrom(lock.match(ProductBinaries.pinnedRevision))
+  /** @returns {{url: string, revision: string}} */
+  static launcherSource() {
+    return ProductBinaries.sourceFromLock(readFileSync(join(ProductBinaries.repository, 'Cargo.lock'), 'utf8'))
+  }
+
+  /** @param {string} lock @returns {{url: string, revision: string}} */
+  static sourceFromLock(lock) {
+    const source = ProductBinaries.#packageSource(ProductBinaries.#launcherBlock(lock))
+    const parts = ProductBinaries.#gitParts(source)
+    return { url: ProductBinaries.#secureAddress(parts.address), revision: ProductBinaries.#commit(parts.commit) }
   }
 
   /** @returns {string} */
@@ -83,14 +92,46 @@ export class ProductBinaries {
 
   /** @returns {string} */
   static #installedLauncher() {
-    const folder = CargoArtifacts.path(ProductBinaries.launcherFolder, ProductBinaries.launcherRevision())
+    const folder = CargoArtifacts.path(ProductBinaries.launcherFolder, ProductBinaries.launcherSource().revision)
     return join(folder, 'bin', ProductBinaries.#executable('yckr'))
   }
 
-  /** @param {RegExpMatchArray|null} match @returns {string} */
-  static #revisionFrom(match) {
-    if (!match) throw new Error('Cargo.lock names no YCKR git revision, so the pinned yckr launcher is unknown.')
+  /** @param {string} lock @returns {string} */
+  static #launcherBlock(lock) {
+    const name = `name = "${ProductBinaries.launcherPackage}"`
+    return ProductBinaries.#onlyBlock(lock.split('[[package]]').filter(block => block.split('\n').map(line => line.trim()).includes(name)))
+  }
+
+  /** @param {string[]} blocks @returns {string} */
+  static #onlyBlock(blocks) {
+    if (blocks.length > 1) throw new Error(`Cargo.lock names ${blocks.length} ${ProductBinaries.launcherPackage} packages, so the pinned yckr launcher is not clear.`)
+    return blocks[0] ?? ''
+  }
+
+  /** @param {string} block @returns {string} */
+  static #packageSource(block) {
+    const match = block.match(ProductBinaries.sourceLine)
+    if (!match) throw new Error(`Cargo.lock has no ${ProductBinaries.launcherPackage} package with a source, so the pinned yckr launcher is unknown.`)
     return match[1]
+  }
+
+  /** @param {string} source @returns {{address: string, commit: string}} */
+  static #gitParts(source) {
+    if (!source.startsWith(ProductBinaries.gitPrefix)) throw new Error(`The ${ProductBinaries.launcherPackage} source in Cargo.lock is not a git source: ${source}`)
+    const [location, commit = ''] = source.slice(ProductBinaries.gitPrefix.length).split('#')
+    return { address: location.split('?')[0], commit }
+  }
+
+  /** @param {string} address @returns {string} */
+  static #secureAddress(address) {
+    if (!address.startsWith(ProductBinaries.secureScheme)) throw new Error(`The ${ProductBinaries.launcherPackage} git source in Cargo.lock is not https: ${address}`)
+    return address
+  }
+
+  /** @param {string} commit @returns {string} */
+  static #commit(commit) {
+    if (!ProductBinaries.commitPattern.test(commit)) throw new Error(`The ${ProductBinaries.launcherPackage} source in Cargo.lock does not end with a 40-character commit: "${commit}"`)
+    return commit
   }
 
   /** @param {string} launcher */
@@ -101,10 +142,10 @@ export class ProductBinaries {
 
   /** @param {string} root */
   static #cargoInstall(root) {
-    const revision = ProductBinaries.launcherRevision()
-    const args = ['install', '--locked', '--git', ProductBinaries.launcherSource, '--rev', revision, 'yckr', '--root', root]
+    const source = ProductBinaries.launcherSource()
+    const args = ['install', '--locked', '--git', source.url, '--rev', source.revision, 'yckr', '--root', root]
     const result = spawnSync('cargo', args, { stdio: 'inherit' })
-    if (result.status !== 0) throw new Error(`cargo install of yckr ${revision} failed (${result.status ?? result.signal}).`)
+    if (result.status !== 0) throw new Error(`cargo install of yckr ${source.revision} from ${source.url} failed (${result.status ?? result.signal}).`)
   }
 
   /** @param {string} cacheRoot @param {string} flag @param {string} engine @param {string} source */
