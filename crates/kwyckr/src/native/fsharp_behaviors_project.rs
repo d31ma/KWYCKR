@@ -1,4 +1,4 @@
-use super::csharp_web_apis::CsharpWebApis;
+use crate::web_services::CsharpWebApis;
 
 pub(super) struct FsharpBehaviorsProject;
 

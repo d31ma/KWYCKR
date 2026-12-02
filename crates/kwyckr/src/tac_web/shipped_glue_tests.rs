@@ -21,7 +21,7 @@ impl ShippedGlue {
             String::from(WebEngine::KOTLIN_ENGINE),
             String::from(WebEngine::JAVA_ENGINE),
             String::from(WebEngine::RUBY_ENGINE),
-            WebEngine::linear_memory(crate::native::CppWebServices::INSTANCE),
+            WebEngine::linear_memory(crate::web_services::CppWebServices::INSTANCE),
             String::from(Self::PYTHON_ENGINE),
         ]
     }

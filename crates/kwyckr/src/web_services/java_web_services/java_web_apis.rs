@@ -8,55 +8,73 @@ impl JavaWebApis {
     const CLIENTS: [(&'static str, &'static str); 15] = [
         (
             "PreferenceStrings",
-            include_str!("../web_apis/PreferenceStrings.java"),
+            include_str!("../../native/web_apis/PreferenceStrings.java"),
         ),
         (
             "BrowserPreferenceStrings",
-            include_str!("../web_apis/BrowserPreferenceStrings.java"),
+            include_str!("../../native/web_apis/BrowserPreferenceStrings.java"),
         ),
-        ("Clock", include_str!("../web_apis/Clock.java")),
+        ("Clock", include_str!("../../native/web_apis/Clock.java")),
         (
             "SecureRandom",
-            include_str!("../web_apis/SecureRandom.java"),
+            include_str!("../../native/web_apis/SecureRandom.java"),
         ),
         (
             "Connectivity",
-            include_str!("../web_apis/Connectivity.java"),
+            include_str!("../../native/web_apis/Connectivity.java"),
         ),
         (
             "PageVisibility",
-            include_str!("../web_apis/PageVisibility.java"),
+            include_str!("../../native/web_apis/PageVisibility.java"),
         ),
-        ("Preferences", include_str!("../web_apis/Preferences.java")),
-        ("Clipboard", include_str!("../web_apis/Clipboard.java")),
-        ("Share", include_str!("../web_apis/Share.java")),
+        (
+            "Preferences",
+            include_str!("../../native/web_apis/Preferences.java"),
+        ),
+        (
+            "Clipboard",
+            include_str!("../../native/web_apis/Clipboard.java"),
+        ),
+        ("Share", include_str!("../../native/web_apis/Share.java")),
         (
             "Notifications",
-            include_str!("../web_apis/Notifications.java"),
+            include_str!("../../native/web_apis/Notifications.java"),
         ),
-        ("Push", include_str!("../web_apis/Push.java")),
-        ("Geolocation", include_str!("../web_apis/Geolocation.java")),
+        ("Push", include_str!("../../native/web_apis/Push.java")),
+        (
+            "Geolocation",
+            include_str!("../../native/web_apis/Geolocation.java"),
+        ),
         (
             "WindowControls",
-            include_str!("../web_apis/WindowControls.java"),
+            include_str!("../../native/web_apis/WindowControls.java"),
         ),
-        ("Focus", include_str!("../web_apis/Focus.java")),
-        ("Files", include_str!("../web_apis/Files.java")),
+        ("Focus", include_str!("../../native/web_apis/Focus.java")),
+        ("Files", include_str!("../../native/web_apis/Files.java")),
     ];
     const EVENTS_FILE: &'static str = "tachyon/TacWebEvents.java";
     const LATER_CLIENTS: [(&'static str, &'static str); 9] = [
         (
             "StorageSpace",
-            include_str!("../web_apis/StorageSpace.java"),
+            include_str!("../../native/web_apis/StorageSpace.java"),
         ),
-        ("Passkeys", include_str!("../web_apis/Passkeys.java")),
-        ("Peers", include_str!("../web_apis/Peers.java")),
-        ("Media", include_str!("../web_apis/Media.java")),
-        ("Recorder", include_str!("../web_apis/Recorder.java")),
-        ("CodeScanner", include_str!("../web_apis/CodeScanner.java")),
-        ("Crypto", include_str!("../web_apis/Crypto.java")),
-        ("Blobs", include_str!("../web_apis/Blobs.java")),
-        ("Locks", include_str!("../web_apis/Locks.java")),
+        (
+            "Passkeys",
+            include_str!("../../native/web_apis/Passkeys.java"),
+        ),
+        ("Peers", include_str!("../../native/web_apis/Peers.java")),
+        ("Media", include_str!("../../native/web_apis/Media.java")),
+        (
+            "Recorder",
+            include_str!("../../native/web_apis/Recorder.java"),
+        ),
+        (
+            "CodeScanner",
+            include_str!("../../native/web_apis/CodeScanner.java"),
+        ),
+        ("Crypto", include_str!("../../native/web_apis/Crypto.java")),
+        ("Blobs", include_str!("../../native/web_apis/Blobs.java")),
+        ("Locks", include_str!("../../native/web_apis/Locks.java")),
     ];
     const EXTENSION: &'static str = "java";
 

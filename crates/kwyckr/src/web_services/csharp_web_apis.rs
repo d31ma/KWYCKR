@@ -5,37 +5,37 @@ pub(crate) struct CsharpWebApis;
 
 impl CsharpWebApis {
     const BROWSER: &'static str = concat!(
-        include_str!("web_apis/TacWebHost.cs"),
-        include_str!("web_apis/Clock.cs"),
-        include_str!("web_apis/SecureRandom.cs"),
-        include_str!("web_apis/Connectivity.cs"),
-        include_str!("web_apis/PageVisibility.cs"),
-        include_str!("web_apis/Preferences.cs"),
-        include_str!("web_apis/Clipboard.cs"),
-        include_str!("web_apis/Share.cs"),
-        include_str!("web_apis/Notifications.cs"),
-        include_str!("web_apis/Push.cs"),
-        include_str!("web_apis/Geolocation.cs"),
-        include_str!("web_apis/WindowControls.cs"),
-        include_str!("web_apis/Focus.cs")
+        include_str!("../native/web_apis/TacWebHost.cs"),
+        include_str!("../native/web_apis/Clock.cs"),
+        include_str!("../native/web_apis/SecureRandom.cs"),
+        include_str!("../native/web_apis/Connectivity.cs"),
+        include_str!("../native/web_apis/PageVisibility.cs"),
+        include_str!("../native/web_apis/Preferences.cs"),
+        include_str!("../native/web_apis/Clipboard.cs"),
+        include_str!("../native/web_apis/Share.cs"),
+        include_str!("../native/web_apis/Notifications.cs"),
+        include_str!("../native/web_apis/Push.cs"),
+        include_str!("../native/web_apis/Geolocation.cs"),
+        include_str!("../native/web_apis/WindowControls.cs"),
+        include_str!("../native/web_apis/Focus.cs")
     );
 
     const LIBRARY_USINGS: &'static str = "using System.Text.Json.Nodes;\n\n";
     const LATER_CLIENTS: &'static str = concat!(
-        include_str!("web_apis/Files.cs"),
-        include_str!("web_apis/StorageSpace.cs"),
-        include_str!("web_apis/Passkeys.cs"),
-        include_str!("web_apis/Peers.cs"),
-        include_str!("web_apis/Media.cs"),
-        include_str!("web_apis/Recorder.cs"),
-        include_str!("web_apis/CodeScanner.cs"),
-        include_str!("web_apis/Crypto.cs"),
-        include_str!("web_apis/Blobs.cs"),
-        include_str!("web_apis/Locks.cs")
+        include_str!("../native/web_apis/Files.cs"),
+        include_str!("../native/web_apis/StorageSpace.cs"),
+        include_str!("../native/web_apis/Passkeys.cs"),
+        include_str!("../native/web_apis/Peers.cs"),
+        include_str!("../native/web_apis/Media.cs"),
+        include_str!("../native/web_apis/Recorder.cs"),
+        include_str!("../native/web_apis/CodeScanner.cs"),
+        include_str!("../native/web_apis/Crypto.cs"),
+        include_str!("../native/web_apis/Blobs.cs"),
+        include_str!("../native/web_apis/Locks.cs")
     );
-    const BROWSER_FAKES: &'static str = include_str!("web_apis/BrowserFakes.cs");
+    const BROWSER_FAKES: &'static str = include_str!("../native/web_apis/BrowserFakes.cs");
 
-    pub(super) fn with_events(own: &[String]) -> String {
+    pub(crate) fn with_events(own: &[String]) -> String {
         format!(
             "{}{}{}{}",
             Self::BROWSER,
@@ -45,15 +45,15 @@ impl CsharpWebApis {
         )
     }
 
-    pub(super) fn in_web_services(fsharp: &str, own: &[String]) -> String {
+    pub(crate) fn in_web_services(fsharp: &str, own: &[String]) -> String {
         let alone = fsharp.is_empty().then(|| Self::with_events(own));
         alone.unwrap_or_default()
     }
 
-    pub(super) fn native(own: &[String]) -> String {
+    pub(crate) fn native(own: &[String]) -> String {
         let source = Self::BROWSER.replace(
-            include_str!("web_apis/WindowControls.cs"),
-            include_str!("capabilities/WindowControls.cs"),
+            include_str!("../native/web_apis/WindowControls.cs"),
+            include_str!("../native/capabilities/WindowControls.cs"),
         );
         format!(
             "{source}{}{}{}",
@@ -63,7 +63,7 @@ impl CsharpWebApis {
         )
     }
 
-    pub(super) fn library() -> String {
+    pub(crate) fn library() -> String {
         format!(
             "{}{}{}{}",
             Self::LIBRARY_USINGS,

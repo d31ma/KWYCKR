@@ -3,7 +3,8 @@ pub mod companion {
 }
 
 pub mod native {
-    pub use crate::native::{JavaWebServices, RustCompanion, companion_prelude};
+    pub use crate::native::{RustCompanion, companion_prelude};
+    pub use crate::web_services::JavaWebServices;
 }
 
 pub mod required_toolchain {

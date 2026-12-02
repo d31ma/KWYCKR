@@ -68,7 +68,7 @@ impl TaskOwnerFixture {
                 include_str!("browser/TacHttpInvocation.cs"),
                 include_str!("browser/TacSocketTransport.cs")
             ),
-            super::csharp_web_apis::CsharpWebApis::with_events(&[]),
+            crate::web_services::CsharpWebApis::with_events(&[]),
             include_str!("../../../tachyon-core/tests/fixtures/behavior/TaskSignals.cs"),
             include_str!("../../../tachyon-core/tests/fixtures/behavior/TaskOwnerDriver.cs"),
         );

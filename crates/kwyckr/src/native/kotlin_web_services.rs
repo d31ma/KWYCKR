@@ -1,6 +1,6 @@
-use super::file_picker_sources::FilePickerSources;
 use super::registry::NativeCompanionInput;
 use crate::Failure;
+use crate::web_services::FilePickerSources;
 use kotlin_model_readers::KotlinModelReaders;
 use kotlin_wasm_program::KotlinWasmProgram;
 use std::path::{Path, PathBuf};

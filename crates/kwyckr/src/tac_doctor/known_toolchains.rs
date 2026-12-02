@@ -176,8 +176,8 @@ impl KnownToolchains {
     }
 
     pub(super) fn tea_vm() -> Toolchain {
-        let home = crate::native::JavaWebServices::teavm_home();
-        let state = if crate::native::JavaWebServices::teavm_installed() {
+        let home = crate::web_services::JavaWebServices::teavm_home();
+        let state = if crate::web_services::JavaWebServices::teavm_installed() {
             ToolchainState::Ready(format!("TeaVM 0.15.0 in {}", home.display()))
         } else {
             ToolchainState::Missing
@@ -188,7 +188,7 @@ impl KnownToolchains {
             state,
             install: format!(
                 "Run `ty doctor --install`. Tachyon downloads the five TeaVM 0.15.0 jars from Maven Central, checks each one against the SHA-256 that it pins, and keeps them in {}. Or put the jars into a folder of your own and set TAC_TEAVM_HOME to it.",
-                crate::native::JavaWebServices::managed_teavm_folder().display()
+                crate::web_services::JavaWebServices::managed_teavm_folder().display()
             ),
             required: true,
         }

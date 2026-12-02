@@ -156,7 +156,7 @@ pub(super) fn java_web_ready() -> bool {
             .output()
             .is_ok_and(|output| output.status.success())
     };
-    crate::native::JavaWebServices::teavm_installed()
+    crate::web_services::JavaWebServices::teavm_installed()
         && runs("javac", "-version")
         && runs("node", "--version")
 }

@@ -30,7 +30,7 @@ impl KotlinComposedTypes {
     }
 
     fn program(&self, services: &[(PathBuf, String)]) -> Result<String, Failure> {
-        super::super::native_type_program::NativeTypeProgram::render(
+        crate::web_services::NativeTypeProgram::render(
             services,
             self.models.lines(),
             |path, source| self.service(path, source),

@@ -93,7 +93,7 @@ impl JavaModelReader {
 #[cfg(test)]
 mod tests {
     use super::JavaModelReader;
-    use crate::native::java_web_services::java_model_kind::JavaModelKind;
+    use crate::web_services::java_web_services::java_model_kind::JavaModelKind;
 
     #[test]
     fn records_classes_and_enums_become_models() {

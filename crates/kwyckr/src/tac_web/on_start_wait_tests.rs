@@ -7,7 +7,7 @@ impl OnStartWaitSources {
         ("Kotlin", include_str!("../native/prelude_web_tasks.kt")),
         (
             "Java",
-            include_str!("../native/java_web_services/prelude/TacHttpTickets.java"),
+            include_str!("../web_services/java_web_services/prelude/TacHttpTickets.java"),
         ),
         (
             "Swift",

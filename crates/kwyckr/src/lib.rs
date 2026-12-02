@@ -69,6 +69,7 @@ pub mod wasm_optimizer;
 mod wasm_release_note;
 mod wasm_release_step;
 mod web_runtime;
+mod web_services;
 pub mod with_required_constructor;
 
 pub use annotation_layout::SimplerForms;

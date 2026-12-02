@@ -36,7 +36,7 @@ impl TeaVmRecipe {
     ];
 
     pub(crate) fn plan() -> InstallPlan {
-        Self::plan_into(&crate::native::JavaWebServices::managed_teavm_folder())
+        Self::plan_into(&crate::web_services::JavaWebServices::managed_teavm_folder())
     }
 
     pub(crate) fn plan_into(folder: &Path) -> InstallPlan {

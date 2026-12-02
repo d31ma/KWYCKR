@@ -1410,7 +1410,7 @@ mod tests {
                 NativeCompanion::CSharp,
                 include_str!("../../tests/fixtures/native-events/tac.cs"),
                 super::super::windows::companion_prelude().to_owned()
-                    + &super::super::csharp_web_apis::CsharpWebApis::native(&[]),
+                    + &crate::web_services::CsharpWebApis::native(&[]),
             ),
             (
                 "rs",

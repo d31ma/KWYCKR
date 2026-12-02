@@ -334,7 +334,7 @@ fn the_regex_free_text_checks_answer_like_the_regular_expressions() {
     write(
         root.path(),
         "TacText.java",
-        include_str!("../native/java_web_services/prelude/TacText.java"),
+        include_str!("../web_services/java_web_services/prelude/TacText.java"),
     );
     write(root.path(), "TextCheck.java", TextCheck::PROGRAM);
     let compiled = std::process::Command::new("javac")

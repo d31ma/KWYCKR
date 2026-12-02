@@ -61,9 +61,9 @@ Copy the closest existing client; each is 10 to 25 lines.
 
 - [ ] Rust `native/web_apis/<name>.rs`, listed in `native/rust.rs`.
 - [ ] Go `native/web_apis/<name>.go`, listed in `native/go.rs`.
-- [ ] C# (and F#) `native/web_apis/<Name>.cs`, listed in `native/csharp_web_apis.rs`.
+- [ ] C# (and F#) `native/web_apis/<Name>.cs`, listed in `web_services/csharp_web_apis.rs`.
 - [ ] Java `native/web_apis/<Name>.java`, listed in
-      `native/java_web_services/java_web_apis.rs` (array length).
+      `web_services/java_web_services/java_web_apis.rs` (array length).
 - [ ] Kotlin `native/web_apis/<Name>.kt`, listed in
       `native/kotlin_web_services.rs` and `client_tests/kotlin_unit_files.rs`.
 - [ ] Swift `native/web_apis/<Name>.swift`, listed in `native/swift_web_services.rs`.

@@ -1,10 +1,10 @@
 use crate::Failure;
 use std::path::{Path, PathBuf};
 
-pub(super) struct NativeTypeProgram;
+pub(crate) struct NativeTypeProgram;
 
 impl NativeTypeProgram {
-    pub(super) fn render(
+    pub(crate) fn render(
         services: &[(PathBuf, String)],
         text: String,
         service: impl Fn(&Path, &str) -> Result<String, Failure>,

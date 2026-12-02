@@ -173,7 +173,7 @@ impl<'a> JavaClassReader<'a> {
 mod tests {
     use super::JavaClassReader;
     use crate::behavior::JavaValueType;
-    use crate::native::java_web_services::java_member_kind::JavaMemberKind;
+    use crate::web_services::java_web_services::java_member_kind::JavaMemberKind;
 
     const PATH: &str = "client/services/ShelfService.java";
 

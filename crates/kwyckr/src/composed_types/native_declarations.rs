@@ -174,7 +174,7 @@ impl NativeDeclarations {
         models: &[(PathBuf, String)],
     ) -> Result<String, Failure> {
         match self.extension {
-            "java" => crate::native::JavaWebServices::composed_types(services, models),
+            "java" => crate::web_services::JavaWebServices::composed_types(services, models),
             "kt" => crate::native::KotlinWebServices::composed_types(services, models),
             _ => Ok(String::new()),
         }

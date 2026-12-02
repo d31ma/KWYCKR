@@ -317,7 +317,7 @@ fn teavm_installs_the_five_pinned_maven_central_jars_of_the_ci_job_into_the_tach
         &context(home.path(), HostPlatform::MACOS),
     );
     assert_eq!(plan.kind, PlanKind::Automatic);
-    let folder = crate::native::JavaWebServices::managed_teavm_folder();
+    let folder = crate::web_services::JavaWebServices::managed_teavm_folder();
     assert!(
         folder.starts_with(yckr_core::cache::root()),
         "{}",

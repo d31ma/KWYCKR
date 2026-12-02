@@ -1,7 +1,7 @@
-use super::super::web_program_build::WebProgramBuild;
 use crate::Failure;
 use crate::wasm_release_note::WasmReleaseNote;
 use crate::wasm_release_step::WasmReleaseStep;
+use crate::web_services::WebProgramBuild;
 use sha2::{Digest, Sha256};
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};

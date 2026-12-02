@@ -169,7 +169,7 @@ pub fn run_with(
             &format!(
                 "{}{}",
                 models.add_to_program(&lowered),
-                crate::native::JavaWebServices::test_answer_readers(project, &lowered)?
+                crate::web_services::JavaWebServices::test_answer_readers(project, &lowered)?
             ),
             &name,
         ),
@@ -848,7 +848,7 @@ fn java(directory: &Path, portable: &str, lowered: &str, name: &str) -> Result<S
         format!(
             "{}\n{lowered}\nfinal class TachyonTestMain {{\n\
              public static void main(String[] arguments) {{ System.out.println(Behaviors.encode(new {name}().POST())); }}\n}}\n",
-            crate::native::JavaWebServices::test_provider_contracts(lowered)
+            crate::web_services::JavaWebServices::test_provider_contracts(lowered)
         ),
     )
     .map_err(|error| stage_failure(portable, &error))?;
@@ -894,7 +894,7 @@ fn csharp_build(
         directory.join("browser.cs"),
         format!(
             "{}{}",
-            crate::native::CsharpWebApis::test_unit_library(),
+            crate::web_services::CsharpWebApis::test_unit_library(),
             yckr_core::web_event_sources::WebEventSources::csharp(
                 &crate::route_types::ClientModelNames::of_files(&[(
                     PathBuf::from("unit.cs"),

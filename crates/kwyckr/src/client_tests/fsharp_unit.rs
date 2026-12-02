@@ -99,7 +99,7 @@ impl FsharpUnit {
             ),
             (
                 behaviors.join(FsharpProject::WEB_APIS_FILE),
-                crate::native::CsharpWebApis::test_unit_library(),
+                crate::web_services::CsharpWebApis::test_unit_library(),
             ),
             (
                 library.join(FsharpProject::WEB_EVENTS_FILE),

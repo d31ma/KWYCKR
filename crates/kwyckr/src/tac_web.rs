@@ -194,14 +194,15 @@ async fn build_language(
         }
         WebLanguage::Cpp => {
             let (program, reason) =
-                crate::native::CppWebServices::build(snapshot_root, &chosen, profile).await?;
+                crate::web_services::CppWebServices::build(snapshot_root, &chosen, profile).await?;
             published.extend(program);
             note = reason;
-            WebEngine::linear_memory(crate::native::CppWebServices::INSTANCE)
+            WebEngine::linear_memory(crate::web_services::CppWebServices::INSTANCE)
         }
         WebLanguage::Java => {
             let (program, reason) =
-                crate::native::JavaWebServices::build(snapshot_root, &chosen, profile).await?;
+                crate::web_services::JavaWebServices::build(snapshot_root, &chosen, profile)
+                    .await?;
             published.extend(program);
             note = reason;
             String::from(WebEngine::JAVA_ENGINE)

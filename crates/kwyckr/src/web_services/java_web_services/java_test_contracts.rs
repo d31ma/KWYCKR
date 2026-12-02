@@ -17,7 +17,7 @@ impl JavaTestContracts {
 
     fn preference(source: &str) -> &'static str {
         if source.contains("PreferenceStrings") {
-            return include_str!("../web_apis/PreferenceStrings.java");
+            return include_str!("../../native/web_apis/PreferenceStrings.java");
         }
         ""
     }

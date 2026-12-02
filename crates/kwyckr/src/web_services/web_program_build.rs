@@ -5,10 +5,10 @@ use std::path::Path;
 use std::time::Duration;
 use yckr_core::external_command::{ToolOutput, run as run_tool};
 
-pub(super) struct WebProgramBuild {
-    pub(super) language: &'static str,
-    pub(super) composed: &'static str,
-    pub(super) note: WasmReleaseNote,
+pub(crate) struct WebProgramBuild {
+    pub(crate) language: &'static str,
+    pub(crate) composed: &'static str,
+    pub(crate) note: WasmReleaseNote,
 }
 
 impl WebProgramBuild {
@@ -17,7 +17,7 @@ impl WebProgramBuild {
     const OUTPUT_BYTES: usize = 64 * 1024;
     const FAILURE_CODE: u16 = 1605;
 
-    pub(super) async fn tool_version(
+    pub(crate) async fn tool_version(
         &self,
         program: &OsStr,
         flag: &str,
@@ -37,7 +37,7 @@ impl WebProgramBuild {
         Ok([output.stdout, output.stderr].concat())
     }
 
-    pub(super) async fn run(
+    pub(crate) async fn run(
         &self,
         command: &mut tokio::process::Command,
         staged: &Path,
@@ -52,14 +52,14 @@ impl WebProgramBuild {
             .ok_or_else(|| self.compile_failure(&output, staged))
     }
 
-    pub(super) fn failure(&self, detail: &str) -> Failure {
+    pub(crate) fn failure(&self, detail: &str) -> Failure {
         yckr_core::native_tool_failure::native_tool_failure(
             Self::FAILURE_CODE,
             &format!("Cannot build the {} web services: {detail}", self.language),
         )
     }
 
-    pub(super) fn save(built: &Path, names: &[&str], cached: &Path) -> std::io::Result<()> {
+    pub(crate) fn save(built: &Path, names: &[&str], cached: &Path) -> std::io::Result<()> {
         let cache = cached.parent().unwrap_or(cached);
         std::fs::create_dir_all(cache)?;
         let copy = tempfile::Builder::new()

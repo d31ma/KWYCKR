@@ -8,8 +8,8 @@ pub(crate) struct CppWebServices;
 
 impl CppWebServices {
     pub(crate) const INSTANCE: &'static str = concat!(
-        include_str!("browser/tac-task-answers.js"),
-        include_str!("browser/tac-wasm-tasks.js"),
+        include_str!("../native/browser/tac-task-answers.js"),
+        include_str!("../native/browser/tac-wasm-tasks.js"),
         r"const wasmTasks = new TacWasmTasks()
 const cppResponse = await fetch(new URL('./cpp/services.wasm', import.meta.url))
 const cppModule = await WebAssembly.compile(await cppResponse.arrayBuffer())
