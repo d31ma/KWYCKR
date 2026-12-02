@@ -99,7 +99,7 @@ impl TargetProbe {
     }
 
     fn android_ndk() -> ToolchainState {
-        crate::native::AndroidNdk::from_environment(|name| std::env::var_os(name)).map_or_else(
+        crate::android_ndk::AndroidNdk::from_environment(|name| std::env::var_os(name)).map_or_else(
             |_| ToolchainState::Incomplete(String::from(Self::NO_ANDROID_NDK)),
             |ndk| ToolchainState::Ready(ndk.root().display().to_string()),
         )

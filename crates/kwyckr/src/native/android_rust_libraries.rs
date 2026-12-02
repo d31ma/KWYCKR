@@ -1,8 +1,8 @@
 use super::android_architecture::AndroidArchitecture;
-use super::android_ndk::AndroidNdk;
 use super::rust::RustCompanion;
 use super::rust_standard_library::RustStandardLibrary;
 use crate::Failure;
+use crate::android_ndk::AndroidNdk;
 use std::path::{Path, PathBuf};
 use yckr_contracts::NativeTarget;
 use yckr_core::native_config::NativeApplication;

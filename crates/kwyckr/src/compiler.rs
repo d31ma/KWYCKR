@@ -119,6 +119,7 @@ mod site_apps;
 #[cfg(test)]
 mod site_apps_tests;
 mod site_build;
+mod site_map;
 mod split_styles;
 mod style_file;
 mod style_sources;

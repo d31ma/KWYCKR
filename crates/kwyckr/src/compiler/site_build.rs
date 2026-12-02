@@ -401,7 +401,7 @@ impl<'a> SiteBuild<'a> {
         site: &yckr_core::native_site::SiteSettings,
     ) -> Result<(), Failure> {
         let routes = self.project.route_graph().routes();
-        let site_map = crate::native::SiteMap::files(site, routes, &self.files)?;
+        let site_map = super::site_map::SiteMap::files(site, routes, &self.files)?;
         self.files.extend(site_map);
         Ok(())
     }

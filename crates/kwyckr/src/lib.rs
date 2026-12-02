@@ -23,6 +23,7 @@ use yckr_source::ruby_source;
 use yckr_source::tac_cpp;
 use yckr_source::tool_restart;
 use yckr_source::yon;
+mod android_ndk;
 pub mod client_tests;
 mod companion;
 mod compiler;

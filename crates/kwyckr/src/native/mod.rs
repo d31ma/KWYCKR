@@ -6,7 +6,6 @@ mod android_call_audio;
 mod android_file_picker;
 mod android_gradle_build;
 mod android_gradle_cache;
-mod android_ndk;
 mod android_release;
 mod android_rust_libraries;
 #[cfg(test)]
@@ -302,7 +301,6 @@ mod rust_standard_library;
 mod rust_web_module;
 mod service_companions;
 mod site_association;
-mod site_map;
 #[cfg(test)]
 mod site_tests;
 #[cfg(test)]
@@ -363,7 +361,6 @@ mod yon_reach;
 mod yon_reach_tests;
 
 pub use android_architecture::AndroidArchitecture;
-pub(crate) use android_ndk::AndroidNdk;
 pub use compiler::{NativeBuildOptions, NativeBuildResult, NativeCompiler};
 pub(crate) use cpp_web_services::CppWebServices;
 pub(crate) use csharp_web_apis::CsharpWebApis;
@@ -386,7 +383,6 @@ pub use rust::RustCompanion;
 pub use rust::companion_prelude;
 pub(crate) use rust::{tac_value_source, web_assembly};
 pub(crate) use site_association::SiteAssociation;
-pub(crate) use site_map::SiteMap;
 pub(crate) use swift_web_services::SwiftWebServices;
 pub use target_support::TargetSupport;
 pub(crate) use windows::web_dotnet;
