@@ -5,6 +5,8 @@ mod doctor_storage;
 #[path = "../../../kyckr-cli/tests/it/fake_launcher.rs"]
 mod fake_launcher;
 #[cfg(unix)]
+mod frontend_bind;
+#[cfg(unix)]
 mod frontend_control;
 #[cfg(unix)]
 mod frontend_key_file;

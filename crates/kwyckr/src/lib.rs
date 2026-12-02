@@ -86,8 +86,8 @@ pub use native::{
 };
 pub use page_server::{
     BackendAbsence, BackendLink, BackendProcess, BackendStopLine, BackendStopped, BackendSwitch,
-    DevServerOptions, ErrorPageServer, ErrorPageWait, FrontendLinks, FrontendServer, PreviewServer,
-    PreviewServerOptions, RebuildDiscovery, StartStop,
+    BindRefusal, DevServerOptions, ErrorPageServer, ErrorPageWait, FrontendLinks, FrontendServer,
+    PreviewServer, PreviewServerOptions, RebuildDiscovery, StartStop,
 };
 pub use project::{
     CompanionKind, HandlerNode, NativeCompanion, Project, RouteGraph, RouteNode, ViewKind,

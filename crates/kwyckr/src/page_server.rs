@@ -18,6 +18,9 @@ mod backend_stop_line;
 mod backend_stopped;
 mod backend_switch;
 mod backend_target;
+mod bind_refusal;
+#[cfg(test)]
+mod bind_refusal_tests;
 mod cross_origin;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -51,6 +54,9 @@ mod hot_update_hub;
 #[cfg(test)]
 mod hot_update_hub_tests;
 mod idle_sender;
+mod listener_retry;
+#[cfg(test)]
+mod listener_retry_tests;
 mod live_reload;
 mod page_routes;
 #[cfg(test)]
@@ -87,6 +93,7 @@ pub use backend_process::BackendProcess;
 pub use backend_stop_line::BackendStopLine;
 pub use backend_stopped::BackendStopped;
 pub use backend_switch::BackendSwitch;
+pub use bind_refusal::BindRefusal;
 pub use dev_server_options::DevServerOptions;
 pub use error_page_server::ErrorPageServer;
 pub use error_page_wait::ErrorPageWait;
@@ -107,6 +114,7 @@ pub(crate) use forwarded_headers::ForwardedHeaders;
 pub(crate) use header_names::HeaderNames;
 pub(crate) use host_guard::HostGuard;
 pub(crate) use hot_update_hub::HotUpdateHub;
+pub(crate) use listener_retry::ListenerRetry;
 pub(crate) use live_reload::LiveReload;
 pub(crate) use preview_dispatch::PreviewDispatch;
 pub(crate) use public_assets::PublicAssets;

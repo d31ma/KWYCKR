@@ -1,6 +1,6 @@
 use super::{
-    AssetCachePolicy, HostGuard, PreviewDispatch, PreviewServerOptions, ServerListener,
-    ServerResponse, StaticFiles,
+    AssetCachePolicy, HostGuard, ListenerRetry, PreviewDispatch, PreviewServerOptions,
+    ServerListener, ServerResponse, StaticFiles,
 };
 use crate::Failure;
 use axum::Router;
@@ -32,7 +32,7 @@ impl PreviewServer {
         let root = root.as_ref().to_path_buf();
         Self::require_bundle(&root)?;
         let (listener, address) =
-            ServerListener::bind(options.host, options.port, "preview server").await?;
+            ListenerRetry::bind(options.host, options.port, "preview server").await?;
         let state = PreviewDispatch {
             files: StaticFiles::directory(&root, true),
             page_routes: Arc::new(StaticFiles::preview_route_patterns(&root)),

@@ -1,6 +1,6 @@
 use super::{
-    DevServerOptions, ErrorPage, ErrorPageWait, HostGuard, HotUpdateHub, ProducerTasks,
-    ServerListener, WatchWait,
+    DevServerOptions, ErrorPage, ErrorPageWait, HostGuard, HotUpdateHub, ListenerRetry,
+    ProducerTasks, ServerListener, WatchWait,
 };
 use crate::hot_update::{SourceChanges, SourceWatcher};
 use crate::tool_restart::ToolUpdate;
@@ -51,7 +51,7 @@ impl ErrorPageServer {
         )?;
         let watcher = SourceWatcher::start(project_root)?;
         let (listener, address) =
-            ServerListener::bind(options.host, options.port, Self::SERVER_NAME).await?;
+            ListenerRetry::bind(options.host, options.port, Self::SERVER_NAME).await?;
         let hot_updates = HotUpdateHub::new(None, project_root);
         let stopping = CancellationToken::new();
         let producers = ProducerTasks::new();

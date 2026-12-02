@@ -12,7 +12,8 @@ use dyckr_cli::shutdown::ShutdownSignals;
 use dyckr_cli::signals_announcement::SignalsAnnouncement;
 use dyckr_cli::utils::ProductOutput;
 use kwyckr::{
-    ApplicationConfig, DevServerOptions, DevelopmentOrigin, ErrorPageServer, ErrorPageWait, Failure,
+    ApplicationConfig, BindRefusal, DevServerOptions, DevelopmentOrigin, ErrorPageServer,
+    ErrorPageWait, Failure,
 };
 use std::io::Write as _;
 use std::net::{IpAddr, Ipv4Addr};
@@ -31,6 +32,7 @@ pub struct ResilientServe<B: BackendSource> {
 
 impl<B: BackendSource + 'static> ResilientServe<B> {
     const LOOPBACK: IpAddr = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    const ANY_PORT: u16 = 0;
 
     pub async fn run(&self) -> Result<(), Failure> {
         self.run_chosen(self.source.supervised()).await
@@ -48,7 +50,7 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
     pub async fn run_once(&self) -> Result<(), Failure> {
         let (stopped, announcement) = Self::quiet_stop_signal(self.policy);
         let (project, application) = self.source.application(&self.request)?;
-        let options = self.options(&application);
+        let options = self.options(&application, None);
         kwyckr::cache::ensure_runtime()?;
         let started = self
             .source
@@ -106,6 +108,7 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
         match started {
             Ok(server) => Ok(StartStep::Serve(Box::new(server))),
             Err(failure) if StartStopped::is(&failure) => Ok(StartStep::Stopped),
+            Err(failure) if BindRefusal::is(&failure) => Err(failure),
             Err(failure) => self.show_problem(error_page, &failure, stopped).await,
         }
     }
@@ -141,7 +144,8 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
         stop: watch::Receiver<bool>,
     ) -> Result<B::Server, Failure> {
         let (project, application) = self.source.application(&self.request)?;
-        let options = self.options(&application);
+        let reused_port = Self::page_port(error_page.as_ref());
+        let options = self.options(&application, reused_port);
         let untested = self.untested(project.root()).await;
         Self::stop_page(error_page.take()).await;
         kwyckr::cache::ensure_runtime()?;
@@ -154,13 +158,29 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
         Ok(server)
     }
 
-    fn options(&self, application: &ApplicationConfig) -> DevServerOptions {
+    fn options(
+        &self,
+        application: &ApplicationConfig,
+        reused_port: Option<u16>,
+    ) -> DevServerOptions {
         let host = application.host().unwrap_or(Self::LOOPBACK);
-        let port = application.port().unwrap_or(self.default_port);
+        let requested = application.port().unwrap_or(self.default_port);
+        let port = Self::chosen_port(requested, reused_port);
         DevServerOptions {
             native: self.native.clone(),
             ..self.dev_options(host, port).server_options()
         }
+    }
+
+    fn page_port(page: Option<&ErrorPageServer>) -> Option<u16> {
+        page.map(|page| page.address().port())
+    }
+
+    fn chosen_port(requested: u16, reused_port: Option<u16>) -> u16 {
+        if requested == Self::ANY_PORT {
+            return reused_port.unwrap_or(requested);
+        }
+        requested
     }
 
     fn dev_options(&self, host: IpAddr, port: u16) -> DevOptions<'_> {

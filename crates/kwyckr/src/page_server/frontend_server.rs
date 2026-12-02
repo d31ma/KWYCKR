@@ -1,4 +1,5 @@
 use super::DevServerOptions;
+use super::ListenerRetry;
 use super::backend_absence::BackendAbsence;
 use super::backend_forwarder::BackendForwarder;
 use super::backend_link::BackendLink;
@@ -53,7 +54,7 @@ impl FrontendServer {
         SiteAddress::validate_exposure(options)?;
         let (build, output_directory) = SiteOutput::prepare(project, options).await?;
         let (listener, address) =
-            ServerListener::bind(options.host, options.port, SiteAddress::SERVER_NAME).await?;
+            ListenerRetry::bind(options.host, options.port, SiteAddress::SERVER_NAME).await?;
         let hot_updates = WatchSetup::hot_updates(project, options, build.as_ref());
         let tool_restart = WatchSetup::tool_restart(options);
         let rebuild_first = WatchSetup::rebuilds_first(options, build.as_ref());
