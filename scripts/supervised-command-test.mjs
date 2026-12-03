@@ -8,18 +8,23 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { randomUUID } from 'node:crypto'
 
 export class ProcessControls {
+  static exitGraceMilliseconds = 1000
+  static longGraceMilliseconds = 3000
+  static deadlineBoundMilliseconds = 2000
+  static lingerMilliseconds = 300
   static root = mkdtempSync(path.join(tmpdir(), 'tachyon-supervision-controls-'))
   static source = `
     const { spawn } = require('node:child_process');
     const { appendFileSync } = require('node:fs');
     const http = require('node:http');
     const [file, marker, mode, role = 'leader'] = process.argv.slice(2);
+    const LINGER = Number(process.env.TAC_CONTROLS_LINGER_MS || 300);
     appendFileSync(file, JSON.stringify({ pid: process.pid, marker, role, started: Date.now() }) + '\\n');
     setTimeout(() => process.exit(0), 8000);
     if (mode !== 'server' && mode !== 'server-exit') process.on('SIGTERM', () => {});
     function ready() {
       if (process.send) process.send('ready');
-      if (role !== 'leader') return;
+      if (role !== 'leader') { if (mode === 'linger') setTimeout(() => process.exit(0), LINGER); return; }
       if (mode.startsWith('server')) {
         const server = http.createServer((request, response) => { response.end('healthy response'); });
         server.listen(0, '127.0.0.1', () => {
@@ -29,7 +34,7 @@ export class ProcessControls {
         return;
       }
       console.log('family ready');
-      if (mode === 'orphan' || mode === 'inherited') process.exit(0);
+      if (mode === 'orphan' || mode === 'inherited' || mode === 'linger') process.exit(0);
       if (mode === 'escaped') setTimeout(() => process.exit(0), 150);
     }
     if (mode === 'healthy') { console.log('healthy stdout'); console.error('healthy stderr'); process.exit(0); }
@@ -269,6 +274,50 @@ export class ProcessControls {
         await ProcessControls.waitForFamily(fixture)
         ProcessControls.cleanup(fixture)
       }
+    })
+    await ProcessControls.check('runner linger passes inside the exit grace', async () => {
+      const fixture = ProcessControls.fixture('linger')
+      const started = Date.now()
+      try {
+        const result = await SupervisedCommand.run(process.execPath, fixture.args, { timeoutMilliseconds: 5000, terminationMilliseconds: 100, cleanupMilliseconds: 2000, env: { ...process.env, TAC_CONTROLS_LINGER_MS: String(ProcessControls.lingerMilliseconds) } })
+        ProcessControls.evidence('runner linger', started, fixture, { ...result, error: result.error?.message })
+        assert.equal(result.error, undefined)
+        assert.equal(result.status, 0)
+        assert.equal(result.cleanupConfirmed, true)
+        assert.equal(ProcessControls.live(fixture).length, 0)
+      } finally { ProcessControls.cleanup(fixture) }
+    })
+    await ProcessControls.check('runner leak still fails after the exit grace', async () => {
+      const fixture = ProcessControls.fixture('orphan')
+      const started = Date.now()
+      try {
+        const result = await SupervisedCommand.run(process.execPath, fixture.args, { timeoutMilliseconds: 5000, terminationMilliseconds: 100, cleanupMilliseconds: 2000 })
+        ProcessControls.evidence('runner leak after grace', started, fixture, { ...result, error: result.error?.message })
+        assert.match(result.error?.message ?? '', /descendant/)
+        assert.equal(result.cleanupConfirmed, true)
+        assert.equal(ProcessControls.live(fixture).length, 0)
+        assert.ok(Date.now() - started >= ProcessControls.exitGraceMilliseconds, 'a leak fails only after the exit grace')
+      } finally { ProcessControls.cleanup(fixture) }
+    })
+    await ProcessControls.check('runner exitGraceMilliseconds 0 keeps the old exit check', async () => {
+      const fixture = ProcessControls.fixture('linger')
+      const started = Date.now()
+      try {
+        const result = await SupervisedCommand.run(process.execPath, fixture.args, { timeoutMilliseconds: 5000, terminationMilliseconds: 100, cleanupMilliseconds: 2000, exitGraceMilliseconds: 0, env: { ...process.env, TAC_CONTROLS_LINGER_MS: String(ProcessControls.lingerMilliseconds) } })
+        ProcessControls.evidence('runner linger without grace', started, fixture, { ...result, error: result.error?.message })
+        assert.match(result.error?.message ?? '', /descendant/)
+        assert.equal(result.cleanupConfirmed, true)
+      } finally { ProcessControls.cleanup(fixture) }
+    })
+    await ProcessControls.check('runner exit grace never extends the deadline', async () => {
+      const fixture = ProcessControls.fixture('orphan')
+      const started = Date.now()
+      try {
+        const result = await SupervisedCommand.run(process.execPath, fixture.args, { timeoutMilliseconds: 400, terminationMilliseconds: 100, cleanupMilliseconds: 2000, exitGraceMilliseconds: ProcessControls.longGraceMilliseconds })
+        ProcessControls.evidence('runner grace and deadline', started, fixture, { ...result, error: result.error?.message })
+        assert.match(result.error?.message ?? '', /descendant/)
+        assert.ok(Date.now() - started < ProcessControls.deadlineBoundMilliseconds, 'the deadline ends the grace')
+      } finally { ProcessControls.cleanup(fixture) }
     })
   }
 
