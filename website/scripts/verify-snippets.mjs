@@ -28,7 +28,7 @@ import { TypeCheckProjects } from './type-check-projects.mjs'
 /** @typedef {{name:string,code:string,source?:string}} Snippet */
 /** @typedef {{id:string,files:Snippet[],verify?:string,target?:string}} Feature */
 /** @typedef {{heading:string,axis?:string,code?:string,target?:string,files?:Snippet[]}} GuideSection */
-/** @typedef {{status:number,type:string,value:any}} ExpectedError */
+/** @typedef {{status:number,type:string,value:any,method?:string}} ExpectedError */
 
 class Limits {
   static outputBytes = 1024 * 1024
@@ -1103,8 +1103,9 @@ async function executeHandler(label, files, handler, checkValue, expectedError) 
         const response = await request(requestPath, options)
         const body = await readBodyWithLimit(response)
         exchanges.push(recordedExchange(requestPath, options, response, body))
-        if (expectedError) {
-          checkHandledError(expectedError, schemas.get(routePath), method, response.status, body)
+        const handledError = errorExpectedFor(expectedError, method)
+        if (handledError) {
+          checkHandledError(handledError, schemas.get(routePath), method, response.status, body)
           pass(`${label} ${method} error handler`, 'http')
           continue
         }
@@ -1202,6 +1203,16 @@ async function checkSocket(label, request, routePath) {
   url.protocol = 'ws:'
   const first = await SocketProbe.firstMessage(url)
   checkJsonData(`${label} WebSocket message`, first)
+}
+
+/**
+ * @param {ExpectedError | undefined} expected
+ * @param {string} method
+ * @returns {ExpectedError | undefined}
+ */
+function errorExpectedFor(expected, method) {
+  if (expected?.method && expected.method !== method) return undefined
+  return expected
 }
 
 /**
@@ -1443,6 +1454,9 @@ function expectedFeatureError(feature) {
 function expectedGuideError(slug, section) {
   if (slug === 'error-handlers' && section.heading.startsWith('Error handlers')) {
     return { status: 404, type: 'OrderNotFound', value: { code: 'order-not-found' } }
+  }
+  if (slug === 'error-handlers' && section.heading.startsWith('Shape the answers')) {
+    return { method: 'GET', status: 500, type: 'UnexpectedError', value: { code: 'unexpected', message: '[MS0000]: Something went wrong.' } }
   }
   return undefined
 }
