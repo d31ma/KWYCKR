@@ -35,6 +35,8 @@ export class CommandExampleRun {
     this.ty = ty
     this.products = products
     this.root = path.join(scratchRoot, CommandExampleRun.folderName)
+    /** @type {string | undefined} */
+    this.runFolder = undefined
     /** @type {Promise<string> | undefined} */
     this.scaffold = undefined
     /** @type {Promise<string> | undefined} */
@@ -63,13 +65,43 @@ export class CommandExampleRun {
    * @returns {Promise<void>}
    */
   async run(check) {
-    mkdirSync(this.root, { recursive: true })
-    const lineRoot = mkdtempSync(path.join(this.root, 'line-'))
+    const lineRoot = mkdtempSync(path.join(this.#ownFolder(), 'line-'))
     try {
       await this.#runIn(lineRoot, /** @type {Required<CommandPlan>} */ (check.plan))
     } finally {
       rmSync(lineRoot, { recursive: true, force: true })
     }
+  }
+
+  /** @returns {string | undefined} */
+  finish() {
+    const folder = this.runFolder
+    this.runFolder = undefined
+    this.scaffold = undefined
+    this.engineCache = undefined
+    CommandExampleRun.#removeOwnFolder(folder)
+    return folder
+  }
+
+  /** @param {string | undefined} folder */
+  static #removeOwnFolder(folder) {
+    if (folder === undefined) return
+    rmSync(folder, { recursive: true, force: true })
+  }
+
+  /** @returns {string} */
+  #ownFolder() {
+    this.runFolder ??= CommandExampleRun.#newRunFolder(this.root)
+    return this.runFolder
+  }
+
+  /**
+   * @param {string} root
+   * @returns {string}
+   */
+  static #newRunFolder(root) {
+    mkdirSync(root, { recursive: true })
+    return mkdtempSync(path.join(root, 'run-'))
   }
 
   /**
@@ -106,9 +138,8 @@ export class CommandExampleRun {
 
   /** @returns {Promise<string>} */
   async #makeScaffold() {
-    const folder = path.join(this.root, 'scaffold')
-    rmSync(folder, { recursive: true, force: true })
-    mkdirSync(folder, { recursive: true })
+    const folder = path.join(this.#ownFolder(), 'scaffold')
+    mkdirSync(folder)
     const result = await SupervisedCommand.run(this.ty, ['init', CommandExampleRun.projectName, '--skip-tools'], this.#onceOptions(folder, process.env))
     CommandExampleRun.#requireSuccess(result, 'the project that each command runs in (ty init app --skip-tools)')
     return path.join(folder, CommandExampleRun.projectName)
@@ -166,8 +197,7 @@ export class CommandExampleRun {
   async #stageEngines() {
     CommandExampleRun.#requirePresent(this.products.frontend)
     CommandExampleRun.#requirePresent(this.products.backend)
-    const cache = path.join(this.root, 'yckr-cache')
-    rmSync(cache, { recursive: true, force: true })
+    const cache = path.join(this.#ownFolder(), 'yckr-cache')
     return ProductBinaries.stageEngines(cache, { frontend: this.products.frontend.path, backend: this.products.backend.path })
   }
 

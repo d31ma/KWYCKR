@@ -34,6 +34,7 @@ export class CommandExamples {
   static continuation = /\\\n\s*/g
   static word = /"([^"]*)"|'([^']*)'|(\S+)/g
   static pinFormat = 'format = "1"'
+  static otherKind = 'other program'
   static reasons = {
     otherProgram: 'not a ty or yckr command',
     placeholder: 'the line has a placeholder such as <command>',
@@ -69,6 +70,25 @@ export class CommandExamples {
     const call = CommandExamples.#engineCall(command)
     const reason = CommandExamples.#skipReason(command, call)
     return CommandExamples.#planFor(command, call, reason)
+  }
+
+  /**
+   * @param {Command} command
+   * @returns {string}
+   */
+  static kindOf(command) {
+    const engines = CommandExamples.#engineCall(command).engines
+    return CommandExamples.#kindName(command.program, engines)
+  }
+
+  /**
+   * @param {string} program
+   * @param {string[]} engines
+   * @returns {string}
+   */
+  static #kindName(program, engines) {
+    if (!CommandExamples.products.has(program)) return CommandExamples.otherKind
+    return [program, ...engines.map(engine => `--${engine}`)].join(' ')
   }
 
   /**
