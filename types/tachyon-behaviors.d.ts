@@ -710,6 +710,10 @@ declare global {
   type BehaviorBareMarker<Annotation> = Annotation & (() => Annotation);
   const OnStart: BehaviorBareMarker<ApplicationLifecycleAnnotation>;
   const OnStop: BehaviorBareMarker<ApplicationLifecycleAnnotation>;
+  /** An `@Every` interval: a whole number followed by `ms`, `s`, `m` or `h`, from 1 second to 24 hours, such as `'60s'`. */
+  type BehaviorEveryInterval = `${number}${'ms' | 's' | 'm' | 'h'}`;
+  /** Every: the page calls this method of a Tac service again after each interval, like `@Every('60s')`, while the page is shown. The method takes no parameters, and runs never overlap (ADR 0120). */
+  function Every(interval: BehaviorEveryInterval): ApplicationLifecycleAnnotation;
 
   const Setup: BehaviorBareMarker<BehaviorConfigurationAnnotation>;
   interface BehaviorTestOptions {

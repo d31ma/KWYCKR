@@ -244,6 +244,12 @@ class OnStopOnField {
   value = 0;
 }
 
+class EveryOnField {
+  // @ts-expect-error Every belongs on a method, not on a field.
+  @Every('30s')
+  value = 0;
+}
+
 class OrderOnField {
   // @ts-expect-error Order belongs on a method, not on a field.
   @Order(1)
@@ -489,7 +495,7 @@ class RequestBodyOnClass {}
 @RequestHeader
 class RequestHeaderOnClass {}
 
-export const targets = [IdentityProviderOnMethod, PublicOnField, AllowWithoutRoles, GuardedController, ServiceOnMethod, DelegateOnMethod, ConverterOnMethod, SetupOnMethod, TestSetupOnMethod, CheckedOnMethod, FreshStartOnMethod, ErrorHandlerOnMethod, RequestRouteOnMethod, HTTPClientOnMethod, TestOnMethod, UseProfilesOnMethod, TestSettingsOnMethod, LifetimeOnMethod, NeedsAllOnMethod, ScheduleOnMethod, CacheSettingsOnMethod, EntityOnMethod, TableOnMethod, DescriptionOnMethod, SettingsOnMethod, WhenProfileOnMethod, WhenSettingOnMethod, CachedOnField, ClearCacheOnField, UpdateCacheOnField, RetryOnField, MaxAtOnceOnField, AllOrNothingOnField, GatewayOnField, ConvertOnField, QueryOnField, OnEventOnField, OnStartOnField, OnStopOnField, OrderOnField, InBackgroundOnField, HandlesErrorOnField, GetRouteOnField, PostRouteOnField, PutRouteOnField, PatchRouteOnField, DeleteRouteOnField, ResponseStatusOnField, GetRequestOnField, PostRequestOnField, PutRequestOnField, PatchRequestOnField, DeleteRequestOnField, StreamRouteOnField, StreamRequestOnField, SocketRouteOnMethod, OnMessageOnField, SocketRequestOnField, FakeOnMethod, IdOnMethod, NamedOnMethod, SettingOnMethod, RequiredOnMethod, NotEmptyOnMethod, LengthOnMethod, MinOnMethod, MaxOnMethod, NeedsOnMethod, CacheKeyOnClass, CheckOnClass, PageDefaultsOnClass, FromPathOnClass, FromQueryOnClass, FromBodyOnClass, FromHeaderOnClass, FromCookieOnClass, FromIdentityOnClass, PathVariableOnClass, RequestParamOnClass, RequestBodyOnClass, RequestHeaderOnClass];
+export const targets = [IdentityProviderOnMethod, PublicOnField, AllowWithoutRoles, GuardedController, ServiceOnMethod, DelegateOnMethod, ConverterOnMethod, SetupOnMethod, TestSetupOnMethod, CheckedOnMethod, FreshStartOnMethod, ErrorHandlerOnMethod, RequestRouteOnMethod, HTTPClientOnMethod, TestOnMethod, UseProfilesOnMethod, TestSettingsOnMethod, LifetimeOnMethod, NeedsAllOnMethod, ScheduleOnMethod, CacheSettingsOnMethod, EntityOnMethod, TableOnMethod, DescriptionOnMethod, SettingsOnMethod, WhenProfileOnMethod, WhenSettingOnMethod, CachedOnField, ClearCacheOnField, UpdateCacheOnField, RetryOnField, MaxAtOnceOnField, AllOrNothingOnField, GatewayOnField, ConvertOnField, QueryOnField, OnEventOnField, OnStartOnField, OnStopOnField, EveryOnField, OrderOnField, InBackgroundOnField, HandlesErrorOnField, GetRouteOnField, PostRouteOnField, PutRouteOnField, PatchRouteOnField, DeleteRouteOnField, ResponseStatusOnField, GetRequestOnField, PostRequestOnField, PutRequestOnField, PatchRequestOnField, DeleteRequestOnField, StreamRouteOnField, StreamRequestOnField, SocketRouteOnMethod, OnMessageOnField, SocketRequestOnField, FakeOnMethod, IdOnMethod, NamedOnMethod, SettingOnMethod, RequiredOnMethod, NotEmptyOnMethod, LengthOnMethod, MinOnMethod, MaxOnMethod, NeedsOnMethod, CacheKeyOnClass, CheckOnClass, PageDefaultsOnClass, FromPathOnClass, FromQueryOnClass, FromBodyOnClass, FromHeaderOnClass, FromCookieOnClass, FromIdentityOnClass, PathVariableOnClass, RequestParamOnClass, RequestBodyOnClass, RequestHeaderOnClass];
 
 class ConvertNeedsAPromise {
   // @ts-expect-error Convert writes an async method: it returns a Promise.

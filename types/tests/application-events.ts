@@ -30,6 +30,12 @@ class ApplicationEvents {
   @OnStop()
   async dispose(): Promise<void> {}
 
+  @Every('30s')
+  refresh(): void { this.view.dataset.refreshed = 'true'; }
+
+  @Every('5m')
+  async poll(): Promise<void> {}
+
   @Order(-10)
   @OnEvent({replay: true, condition: "value.count >= 1", id: 'catalog.audit'})
   receive(value: CatalogChanged): void { void value.count; }
@@ -48,6 +54,12 @@ class InvalidApplicationEvents {
   // @ts-expect-error Lifecycle hooks take no arguments.
   @OnStart()
   initialize(value: string): void { void value; }
+  // @ts-expect-error Every methods take no arguments.
+  @Every('30s')
+  tick(value: string): void { void value; }
+  // @ts-expect-error An Every interval names its unit, such as '30s'.
+  @Every('30')
+  tock(): void {}
   // @ts-expect-error Listener hooks receive exactly one payload.
   @OnEvent
   receive(first: CatalogChanged, second: CatalogChanged): void { void first; void second; }
