@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -12,7 +12,7 @@ assert.equal(process.platform, 'darwin', 'The native application-state check nee
 
 class ApplicationStateCheck {
   static repository = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  static binary = ProductBinaries.kwyckr('debug')
   static temporary = mkdtempSync(join(tmpdir(), 'tachyon-application-state-'))
   static helper = join(ApplicationStateCheck.temporary, 'application-state-control')
   static log = join(ApplicationStateCheck.temporary, 'state.log')

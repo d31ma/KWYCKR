@@ -1,4 +1,4 @@
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { RelaunchStorageProbe } from './native/relaunch-storage-probe.mjs'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -22,7 +22,7 @@ assert.equal(process.platform, 'darwin', 'Phase 4 macOS evidence requires macOS.
 
 class Phase4Evidence {
   static repository = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  static binary = ProductBinaries.kwyckr('debug')
   static fixture = join(
     Phase4Evidence.repository,
     'scripts/fixtures/phase4-macos',
