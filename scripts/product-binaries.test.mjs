@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { spawn, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -76,4 +77,108 @@ test('the whole app runs the chosen launcher with both engines staged in one cac
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { env: environment, encoding: 'utf8' })
   assert.equal(result.status, 0, result.stderr)
   assert.deepEqual(JSON.parse(result.stdout), { binary: join(folder, 'launcher'), cache: join(folder, 'target', 'yckr-engines', 'debug'), base: null })
+})
+
+class StagedBackend {
+  static readyMilliseconds = 30000
+  static source = ProductBinaries.kyckr('debug')
+  static otherSigned = ProductBinaries.kwyckr('debug')
+  static launcher = ProductBinaries.yckr()
+  static skipReason = StagedBackend.#skipReason()
+
+  /** @returns {string|false} */
+  static #skipReason() {
+    if (process.platform !== 'darwin') return 'the code signature check is macOS only'
+    if (!existsSync(StagedBackend.source)) return `no kyckr engine at ${StagedBackend.source}; build it or set KYCKR_BIN`
+    if (!existsSync(StagedBackend.otherSigned)) return `no kwyckr engine at ${StagedBackend.otherSigned}; build it or set KWYCKR_BIN`
+    if (!existsSync(StagedBackend.launcher)) return `no yckr launcher at ${StagedBackend.launcher}; install it or set YCKR_BIN`
+    return false
+  }
+
+  /** @returns {{cacheRoot: string, engines: {frontend: string, backend: string}, staged: string}} */
+  static stage() {
+    const folder = mkdtempSync(join(tmpdir(), 'product-binaries-stage-'))
+    writeFileSync(join(folder, 'frontend'), 'frontend bytes')
+    const engines = { frontend: join(folder, 'frontend'), backend: StagedBackend.source }
+    const cacheRoot = ProductBinaries.stageEngines(join(folder, 'cache'), engines)
+    return { cacheRoot, engines, staged: join(cacheRoot, 'k', ProductBinaries.engineVersion, `macos-${process.arch}`, 'kyckr') }
+  }
+
+  /** @param {string} file @returns {string} */
+  static sha256(file) {
+    return createHash('sha256').update(readFileSync(file)).digest('hex')
+  }
+
+  /** @param {string} file @returns {number|null} */
+  static signatureStatus(file) {
+    return spawnSync('codesign', ['-v', file], { encoding: 'utf8' }).status
+  }
+
+  /** @param {string} name @returns {string} */
+  static onePageProject(name) {
+    const project = mkdtempSync(join(tmpdir(), `product-binaries-${name}-`))
+    mkdirSync(join(project, 'client', 'pages'), { recursive: true })
+    writeFileSync(join(project, 'client', 'pages', 'tac.html'), `<p>${name}</p>`)
+    return project
+  }
+
+  /** @param {string} cacheRoot @param {string} name @returns {Promise<{server: import('node:child_process').ChildProcess, ready: boolean, output: string}>} */
+  static serve(cacheRoot, name) {
+    const args = ['--k', '--k-version', ProductBinaries.engineVersion, 'serve', StagedBackend.onePageProject(name)]
+    const server = spawn(StagedBackend.launcher, args, { env: ProductBinaries.launcherEnvironment(cacheRoot), stdio: ['ignore', 'pipe', 'pipe'] })
+    return new Promise(resolve => {
+      let output = ''
+      const timer = setTimeout(() => resolve({ server, ready: false, output: `${output}[not ready in time]` }), StagedBackend.readyMilliseconds)
+      const read = chunk => { output += chunk; if (ProductBinaries.backendAddress(output)) { clearTimeout(timer); resolve({ server, ready: true, output }) } }
+      server.stdout.on('data', read)
+      server.stderr.on('data', read)
+      server.once('exit', (code, signal) => { clearTimeout(timer); resolve({ server, ready: false, output: `${output}[exit ${code ?? signal}]` }) })
+    })
+  }
+
+  /** @param {import('node:child_process').ChildProcess} server @returns {Promise<void>} */
+  static stop(server) {
+    if (server.exitCode !== null || server.signalCode !== null) return Promise.resolve()
+    const exited = new Promise(resolve => server.once('exit', resolve))
+    server.kill('SIGTERM')
+    return exited
+  }
+
+  /** @param {string} path @returns {string[]} */
+  static running(path) {
+    return spawnSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' }).stdout.split('\n').filter(line => line.includes(path))
+  }
+}
+
+test('staging the backend engine again while yckr --k serve runs lets the next yckr --k serve start', { skip: StagedBackend.skipReason }, async () => {
+  const { cacheRoot, engines, staged } = StagedBackend.stage()
+  assert.equal(StagedBackend.signatureStatus(staged), 0)
+  const first = await StagedBackend.serve(cacheRoot, 'first')
+  const servers = [first.server]
+  try {
+    assert.equal(first.ready, true, first.output)
+    ProductBinaries.stageEngines(cacheRoot, engines)
+    assert.equal(StagedBackend.signatureStatus(staged), 0)
+    const second = await StagedBackend.serve(cacheRoot, 'second')
+    servers.push(second.server)
+    assert.equal(second.ready, true, `the second yckr --k serve did not get ready: ${second.output}`)
+    ProductBinaries.stageEngines(cacheRoot, { ...engines, backend: StagedBackend.otherSigned })
+    assert.equal(StagedBackend.signatureStatus(staged), 0)
+    const other = spawnSync(staged, ['--version'], { encoding: 'utf8' })
+    assert.equal(other.status, 0, `the staged engine file, started directly after a different signed engine was staged over it, ended with ${other.status ?? other.signal}: ${other.stderr}`)
+    assert.equal(StagedBackend.sha256(staged), StagedBackend.sha256(StagedBackend.otherSigned))
+  } finally {
+    await Promise.all(servers.map(server => StagedBackend.stop(server)))
+  }
+  assert.deepEqual(StagedBackend.running(cacheRoot), [])
+})
+
+test('staging the same backend engine again does not rewrite the staged file', { skip: StagedBackend.skipReason }, () => {
+  const { cacheRoot, engines, staged } = StagedBackend.stage()
+  const before = statSync(staged, { bigint: true })
+  ProductBinaries.stageEngines(cacheRoot, engines)
+  const after = statSync(staged, { bigint: true })
+  assert.equal(StagedBackend.signatureStatus(staged), 0)
+  assert.deepEqual([after.ino, after.mtimeNs, after.ctimeNs], [before.ino, before.mtimeNs, before.ctimeNs])
+  assert.equal(StagedBackend.sha256(staged), StagedBackend.sha256(engines.backend))
 })
