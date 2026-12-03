@@ -4,7 +4,6 @@ import { mkdtempSync, realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CargoArtifacts } from './cargo-artifacts.mjs'
 import { ProductBinaries } from './product-binaries.mjs'
 
 /** @typedef {{name:string,group:string,prefix:string,tests:string[]}} GateFamily */
@@ -133,16 +132,15 @@ class IgnoredBrowserGates {
 
   /**
    * @param {GateFamily} family
-   * @param {string} binary
    * @param {string} commit
    * @returns {NodeJS.ProcessEnv}
    */
-  static environment(family, binary, commit) {
+  static environment(family, commit) {
     const root = realpathSync(mkdtempSync(path.join(tmpdir(), `tachyon-${family.name}-`)))
     return {
       ...process.env,
-      TAC_BIN: binary,
       KWYCKR_BIN: ProductBinaries.kwyckr('debug'),
+      KYCKR_BIN: ProductBinaries.kyckr('debug'),
       TAC_CACHE_DIR: path.join(root, 'cache'),
       [`${family.prefix}_FIXTURE_OUT`]: root,
       [`${family.prefix}_SOURCE_COMMIT`]: commit
@@ -188,12 +186,11 @@ class IgnoredBrowserGates {
       process.exitCode = 1
       return
     }
-    const binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
     const commit = IgnoredBrowserGates.sourceCommit()
     /** @type {GateResult[]} */
     const results = []
     for (const family of families) {
-      const environment = IgnoredBrowserGates.environment(family, binary, commit)
+      const environment = IgnoredBrowserGates.environment(family, commit)
       for (const test of family.tests) {
         const result = await IgnoredBrowserGates.run(test, environment)
         console.log(`${result.passed ? 'PASS' : 'FAIL'} ${result.test} ${result.seconds}s`)
