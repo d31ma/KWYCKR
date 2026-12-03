@@ -12,6 +12,7 @@ struct PythonTacFixture {
 }
 
 impl PythonTacFixture {
+    const FALLBACK_COMPILER: &'static str = "TAC_BIN";
     const FILES: [(&'static str, &'static str); 11] = [
         (
             "client/delegates/ShelfDelegate.py",
@@ -75,7 +76,7 @@ impl PythonTacFixture {
         Self {
             root: PathBuf::from(Self::required("TAC_PYTHON_FIXTURE_OUT")),
             core: PathBuf::from(Self::required("TAC_PYTHON_CORE")),
-            binary: PathBuf::from(Self::required("TAC_BIN")),
+            binary: Self::required_compiler_path(["KWYCKR_BIN", Self::FALLBACK_COMPILER]),
             repo: Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
             source: Self::required("TAC_PYTHON_SOURCE_COMMIT")
                 .to_string_lossy()
@@ -86,6 +87,20 @@ impl PythonTacFixture {
     fn required(name: &str) -> std::ffi::OsString {
         std::env::var_os(name)
             .unwrap_or_else(|| panic!("{name} must explicitly identify the retained local fixture"))
+    }
+
+    fn required_compiler_path(names: [&str; 2]) -> PathBuf {
+        PathBuf::from(
+            names
+                .into_iter()
+                .find_map(std::env::var_os)
+                .unwrap_or_else(|| {
+                    panic!(
+                        "{} or {} must name the explicit compiler",
+                        names[0], names[1]
+                    )
+                }),
+        )
     }
 
     fn require_local_cache(&self) {
@@ -171,7 +186,7 @@ impl PythonTacFixture {
             .current_dir(&self.repo)
             .env("TAC_PYTHON_FIXTURE_OUT", &self.root)
             .env("TAC_PYTHON_SOURCE_COMMIT", &self.source)
-            .env("TAC_BIN", &self.binary);
+            .env("KWYCKR_BIN", &self.binary);
         let output =
             yckr_core::node_driver::NodeDriver::run_within(&mut command, Duration::from_mins(16))
                 .await

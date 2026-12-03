@@ -5,6 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { chromium, firefox, webkit } from 'playwright'
 import { PythonTacTestOrigin } from './python-tac-test-origin.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 
 class PythonTacGate {
   static timeoutMilliseconds = 300_000
@@ -16,7 +17,7 @@ class PythonTacGate {
 
   static async run() {
     const fixture = path.resolve(PythonTacGate.required('TAC_PYTHON_FIXTURE_OUT'))
-    const binary = path.resolve(PythonTacGate.required('TAC_BIN'))
+    const binary = path.resolve(ProductBinaries.kwyckr('release'))
     const sourceCommit = PythonTacGate.required('TAC_PYTHON_SOURCE_COMMIT')
     const compilerSha256 = createHash('sha256').update(await readFile(binary)).digest('hex')
     const engines = PythonTacGate.selectedEngines()

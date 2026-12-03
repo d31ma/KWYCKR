@@ -5,6 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { chromium } from 'playwright'
 import { withServer } from './release/server-probe.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 
 /** @typedef {{key: string, calls: number}} TaskAnswer */
 /** @typedef {{calls: number, last: string, load: (key: string, delay: number) => Promise<TaskAnswer>, forget: () => Promise<null>, failure: () => Promise<unknown>, __tachyonDispose: () => void, __tachyonStoredChanged?: () => void}} TaskFacade */
@@ -31,7 +32,7 @@ class DotnetTaskBrowserGate {
   /** @returns {Promise<Fixture>} */
   static async #read() {
     const root = path.resolve(DotnetTaskBrowserGate.#required('TAC_DOTNET_TASK_FIXTURE_OUT'))
-    const binary = path.resolve(DotnetTaskBrowserGate.#required('TAC_BIN'))
+    const binary = path.resolve(ProductBinaries.kwyckr('debug'))
     const sourceCommit = DotnetTaskBrowserGate.#required('TAC_DOTNET_TASK_SOURCE_COMMIT')
     const compilerSha256 = createHash('sha256').update(await readFile(binary)).digest('hex')
     return { root, binary, diagnostics: { phase: 'starting-preview', sourceCommit, compilerSha256, fixtureSourceCommit: process.env.TAC_DOTNET_TASK_FIXTURE_SOURCE_COMMIT ?? 'not supplied', errors: [], failedRequests: [], externalRequests: [] } }

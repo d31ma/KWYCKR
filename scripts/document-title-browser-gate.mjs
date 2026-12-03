@@ -5,11 +5,12 @@ import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { chromium } from 'playwright'
 import { withServer } from './release/server-probe.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 
 class DocumentTitleBrowserGate {
   static async run() {
     const root = path.resolve(DocumentTitleBrowserGate.required('TAC_DOCUMENT_TITLE_FIXTURE_OUT'))
-    const binary = path.resolve(DocumentTitleBrowserGate.required('TAC_BIN'))
+    const binary = path.resolve(ProductBinaries.kwyckr('debug'))
     const sourceCommit = DocumentTitleBrowserGate.required('TAC_DOCUMENT_TITLE_SOURCE_COMMIT')
     const compilerSha256 = createHash('sha256').update(await readFile(binary)).digest('hex')
     const diagnostics = { phase: 'starting-preview', sourceCommit, fixtureSourceCommit: process.env.TAC_DOCUMENT_TITLE_FIXTURE_SOURCE_COMMIT ?? 'not supplied', compilerSha256, errors: [], failedRequests: [], externalRequests: [] }

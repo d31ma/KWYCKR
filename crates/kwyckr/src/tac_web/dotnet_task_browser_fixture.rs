@@ -7,7 +7,7 @@ struct DotnetTaskBrowserFixture {
 impl DotnetTaskBrowserFixture {
     const ENVIRONMENT: [&'static str; 3] = [
         "TAC_DOTNET_TASK_FIXTURE_OUT",
-        "TAC_BIN",
+        "KWYCKR_BIN",
         "TAC_DOTNET_TASK_SOURCE_COMMIT",
     ];
     const FILES: [(&'static str, &'static str); 3] = [

@@ -7,6 +7,7 @@ struct DocumentTitleBrowserFixture {
 }
 
 impl DocumentTitleBrowserFixture {
+    const FALLBACK_COMPILER: &'static str = "TAC_BIN";
     const PATHS: [&'static str; 8] = [
         "client/manifest.json",
         "client/pages/tac.html",
@@ -21,7 +22,7 @@ impl DocumentTitleBrowserFixture {
     async fn run() {
         let fixture = Self {
             root: Self::required_path("TAC_DOCUMENT_TITLE_FIXTURE_OUT"),
-            binary: Self::required_path("TAC_BIN"),
+            binary: Self::required_compiler_path(["KWYCKR_BIN", Self::FALLBACK_COMPILER]),
         };
         assert!(fixture.root.is_absolute(), "fixture root must be absolute");
         assert!(
@@ -46,6 +47,20 @@ impl DocumentTitleBrowserFixture {
         let value = std::env::var_os(name)
             .unwrap_or_else(|| panic!("explicit DocumentTitle fixture environment: {name}"));
         PathBuf::from(value)
+    }
+
+    fn required_compiler_path(names: [&str; 2]) -> PathBuf {
+        PathBuf::from(
+            names
+                .into_iter()
+                .find_map(std::env::var_os)
+                .unwrap_or_else(|| {
+                    panic!(
+                        "{} or {} must name the explicit compiler",
+                        names[0], names[1]
+                    )
+                }),
+        )
     }
 
     fn repository() -> PathBuf {
@@ -82,7 +97,7 @@ impl DocumentTitleBrowserFixture {
         let mut command = yckr_core::node_driver::NodeDriver::async_command();
         command.arg(Self::repository().join("scripts/document-title-browser-gate.mjs"));
         command
-            .env("TAC_BIN", &self.binary)
+            .env("KWYCKR_BIN", &self.binary)
             .env("TAC_DOCUMENT_TITLE_FIXTURE_OUT", &self.root);
         command.current_dir(Self::repository());
         command
