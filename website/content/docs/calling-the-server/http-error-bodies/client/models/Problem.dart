@@ -1,3 +1,4 @@
+import 'ProblemEntry.dart';
 class Problem {
   final String title;
   final int status;

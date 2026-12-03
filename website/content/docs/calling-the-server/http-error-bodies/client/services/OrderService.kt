@@ -9,13 +9,25 @@ class OrderService {
     var mistakes: Int = 0
 
     suspend fun send() {
+        val failure = failure()
+        show(failure.status, problemOf(failure))
+    }
+
+    private suspend fun failure(): Behaviors.Failure {
         try {
             orderClient.send(mapOf("name" to "", "level" to 12))
+            return Behaviors.Failure("none", null, "no failure")
         } catch (error: Behaviors.Failure) {
-            val problem = Behaviors.errorBody<Problem>(error)
-            status = error.status
-            title = problem?.title ?: ""
-            mistakes = problem?.errors?.size ?: 0
+            return error
         }
+    }
+
+    private fun problemOf(failure: Behaviors.Failure): Problem =
+        Behaviors.errorBody<Problem>(failure) ?: Problem("", 0, emptyList())
+
+    private fun show(status: Int, problem: Problem) {
+        this.status = status
+        title = problem.title
+        mistakes = problem.errors.size
     }
 }

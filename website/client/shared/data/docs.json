@@ -6573,7 +6573,7 @@
             },
             {
               "name": "client/models/OrderInput.ts",
-              "code": "export interface OrderInput {\n  name: string\n  level: number\n}\n"
+              "code": "export type OrderInput = {\n  name: string\n  level: number\n}\n"
             },
             {
               "name": "client/services/OrderService.go",
@@ -6581,7 +6581,7 @@
             },
             {
               "name": "client/remotes/OrderClient.go",
-              "code": "// @HTTPClient(\"/api\")\ntype OrderClient interface {\n\t// @PostRequest(\"/orders\")\n\tSend(\n\t\t// @RequestBody\n\t\torder OrderInput,\n\t) (OrderInput, error)\n}\n"
+              "code": "// @HTTPClient(\"/api\")\ntype OrderClient interface {\n\t// @PostRequest(\"/orders\")\n\tSend(\n\t\t// @RequestBody\n\t\torder BehaviorValue,\n\t) (OrderInput, error)\n}\n"
             },
             {
               "name": "client/models/Problem.go",
@@ -6601,7 +6601,7 @@
             },
             {
               "name": "client/services/OrderService.rs",
-              "code": "use crate::models::Problem;\n\n#[Service]\npub struct OrderService {\n    #[Needs]\n    order_client: std::sync::Arc<OrderClient>,\n    pub status: i64,\n    pub title: String,\n    pub mistakes: i64,\n}\n\nimpl OrderService {\n    pub async fn send(&mut self) -> BehaviorResult<()> {\n        let order = BehaviorValue::object([(\"name\", BehaviorValue::from(\"\")), (\"level\", BehaviorValue::from(12))]);\n        let error = self.order_client.send(order).await.err().unwrap_or_else(|| BehaviorError::new(\"none\", \"none\"));\n        let problem: Problem = error.body_as().unwrap_or_default();\n        self.status = i64::from(error.status);\n        self.title = problem.title;\n        self.mistakes = problem.errors.len() as i64;\n        Ok(())\n    }\n}\n"
+              "code": "use crate::models::Problem;\n\n#[Service]\npub struct OrderService {\n    #[Needs]\n    order_client: std::sync::Arc<OrderClient>,\n    pub status: i64,\n    pub title: String,\n    pub mistakes: i64,\n}\n\nimpl OrderService {\n    pub async fn send(&mut self) -> BehaviorResult<()> {\n        let order = BehaviorValue::object([(\"name\", BehaviorValue::from(\"\")), (\"level\", BehaviorValue::from(12))]);\n        let error = self.order_client.send(order).await.err().unwrap_or_else(|| BehaviorError::new(\"none\", \"no failure\"));\n        let problem: Problem = error.body_as().unwrap_or_default();\n        self.status = i64::from(error.status);\n        self.title = problem.title;\n        self.mistakes = problem.errors.len() as i64;\n        Ok(())\n    }\n}\n"
             },
             {
               "name": "client/remotes/OrderClient.rs",
@@ -6625,7 +6625,7 @@
             },
             {
               "name": "client/services/OrderService.cs",
-              "code": "[Service]\npublic sealed class OrderService\n{\n    [Needs]\n    private readonly OrderClient _orderClient;\n\n    public int Status = 0;\n    public string Title = \"\";\n    public int Mistakes = 0;\n\n    public async System.Threading.Tasks.Task send()\n    {\n        var failure = new BehaviorError(\"none\");\n        try { await _orderClient.send(BehaviorJSON.Parse(\"{\\\"name\\\":\\\"\\\",\\\"level\\\":12}\")); }\n        catch (BehaviorError error) { failure = error; }\n        failure.TryReadBody(out Models.Problem problem);\n        Status = failure.Status;\n        Title = problem?.Title ?? \"\";\n        Mistakes = problem?.Errors?.Length ?? 0;\n    }\n}\n"
+              "code": "[Service]\npublic sealed class OrderService\n{\n    [Needs]\n    private readonly OrderClient _orderClient;\n\n    public int Status = 0;\n    public string Title = \"\";\n    public int Mistakes = 0;\n\n    public async System.Threading.Tasks.Task send()\n    {\n        var failure = await Failure();\n        Show(failure.Status, ProblemOf(failure));\n    }\n\n    private async System.Threading.Tasks.Task<BehaviorError> Failure()\n    {\n        try\n        {\n            await _orderClient.send(BehaviorJSON.Parse(\"{\\\"name\\\":\\\"\\\",\\\"level\\\":12}\"));\n            return new BehaviorError(\"none\");\n        }\n        catch (BehaviorError error)\n        {\n            return error;\n        }\n    }\n\n    private static Models.Problem ProblemOf(BehaviorError failure)\n    {\n        failure.TryReadBody(out Models.Problem problem);\n        return problem ?? new Models.Problem(\"\", 0, System.Array.Empty<Models.ProblemEntry>());\n    }\n\n    private void Show(int status, Models.Problem problem)\n    {\n        Status = status;\n        Title = problem.Title;\n        Mistakes = problem.Errors.Length;\n    }\n}\n"
             },
             {
               "name": "client/remotes/OrderClient.cs",
@@ -6649,7 +6649,7 @@
             },
             {
               "name": "client/services/OrderService.fs",
-              "code": "open System.Threading.Tasks\nopen Models\n\n[<Service>]\ntype OrderService() =\n    [<Needs>]\n    member val OrderClient : OrderClient = Unchecked.defaultof<OrderClient> with get, set\n\n    member val Status : int = 0 with get, set\n    member val Title : string = \"\" with get, set\n    member val Mistakes : int = 0 with get, set\n\n    member this.Send() : Task<unit> =\n        task {\n            let! failure = this.Failure(BehaviorJSON.Parse(\"{\\\"name\\\":\\\"\\\",\\\"level\\\":12}\"))\n            let problem = TacMappingModels.errorBodyProblem failure\n            this.Status <- failure.Status\n            this.Title <- problem |> Option.map (fun found -> found.Title) |> Option.defaultValue \"\"\n            this.Mistakes <- problem |> Option.map (fun found -> found.Errors.Length) |> Option.defaultValue 0\n        }\n\n    member private this.Failure(order) : Task<BehaviorError> =\n        task {\n            try\n                let! _ = this.OrderClient.send(order)\n                return BehaviorError(\"none\")\n            with :? BehaviorError as error ->\n                return error\n        }\n"
+              "code": "open System.Threading.Tasks\nopen Models\n\n[<Service>]\ntype OrderService() =\n    [<Needs>]\n    member val OrderClient : OrderClient = Unchecked.defaultof<OrderClient> with get, set\n\n    member val Status : int = 0 with get, set\n    member val Title : string = \"\" with get, set\n    member val Mistakes : int = 0 with get, set\n\n    member this.Send() : Task =\n        task {\n            let! failure = this.Failure(BehaviorJSON.Parse(\"{\\\"name\\\":\\\"\\\",\\\"level\\\":12}\"))\n            this.Show(failure.Status, this.ProblemOf(failure))\n        }\n\n    member private this.Failure(order: BehaviorJSON) : Task<BehaviorError> =\n        task {\n            try\n                let! _ = this.OrderClient.send(order)\n                return BehaviorError(\"none\")\n            with :? BehaviorError as error ->\n                return error\n        }\n\n    member private this.ProblemOf(failure: BehaviorError) : Problem =\n        TacMappingModels.errorBodyProblem failure\n        |> Option.defaultValue { Title = \"\"; Status = 0; Errors = [] }\n\n    member private this.Show(status: int, problem: Problem) : unit =\n        this.Status <- status\n        this.Title <- problem.Title\n        this.Mistakes <- problem.Errors.Length\n"
             },
             {
               "name": "client/remotes/OrderClient.fs",
@@ -6697,7 +6697,7 @@
             },
             {
               "name": "client/services/OrderService.kt",
-              "code": "import models.Problem\n\n@Service\nclass OrderService {\n    @Needs\n    private val orderClient: OrderClient\n    var status: Int = 0\n    var title: String = \"\"\n    var mistakes: Int = 0\n\n    suspend fun send() {\n        try {\n            orderClient.send(mapOf(\"name\" to \"\", \"level\" to 12))\n        } catch (error: Behaviors.Failure) {\n            val problem = Behaviors.errorBody<Problem>(error)\n            status = error.status\n            title = problem?.title ?: \"\"\n            mistakes = problem?.errors?.size ?: 0\n        }\n    }\n}\n"
+              "code": "import models.Problem\n\n@Service\nclass OrderService {\n    @Needs\n    private val orderClient: OrderClient\n    var status: Int = 0\n    var title: String = \"\"\n    var mistakes: Int = 0\n\n    suspend fun send() {\n        val failure = failure()\n        show(failure.status, problemOf(failure))\n    }\n\n    private suspend fun failure(): Behaviors.Failure {\n        try {\n            orderClient.send(mapOf(\"name\" to \"\", \"level\" to 12))\n            return Behaviors.Failure(\"none\", null, \"no failure\")\n        } catch (error: Behaviors.Failure) {\n            return error\n        }\n    }\n\n    private fun problemOf(failure: Behaviors.Failure): Problem =\n        Behaviors.errorBody<Problem>(failure) ?: Problem(\"\", 0, emptyList())\n\n    private fun show(status: Int, problem: Problem) {\n        this.status = status\n        title = problem.title\n        mistakes = problem.errors.size\n    }\n}\n"
             },
             {
               "name": "client/remotes/OrderClient.kt",
@@ -6745,7 +6745,7 @@
             },
             {
               "name": "client/services/OrderService.dart",
-              "code": "@Service\nclass OrderService {\n  @Needs\n  final OrderClient orderClient;\n  int status = 0;\n  String title = '';\n  int mistakes = 0;\n\n  Future<void> send() async {\n    try {\n      await orderClient.send({'name': '', 'level': 12});\n    } on BehaviorError catch (error) {\n      final problem = BehaviorErrors.body(error, tachyonReadModelProblem);\n      status = BehaviorErrors.status(error);\n      title = problem?.title ?? '';\n      mistakes = problem?.errors.length ?? 0;\n    }\n  }\n}\n"
+              "code": "@Service\nclass OrderService {\n  @Needs\n  final OrderClient orderClient;\n  int status = 0;\n  String title = '';\n  int mistakes = 0;\n\n  Future<void> send() async {\n    final failure = await _failure();\n    _show(BehaviorErrors.status(failure), _problemOf(failure));\n  }\n\n  Future<BehaviorError> _failure() async {\n    try {\n      await orderClient.send({'name': '', 'level': 12});\n      return BehaviorError('none');\n    } on BehaviorError catch (error) {\n      return error;\n    }\n  }\n\n  Problem _problemOf(BehaviorError failure) =>\n      BehaviorErrors.body(failure, tachyonReadModelProblem) ?? const Problem('', 0, []);\n\n  void _show(int status, Problem problem) {\n    this.status = status;\n    title = problem.title;\n    mistakes = problem.errors.length;\n  }\n}\n"
             },
             {
               "name": "client/remotes/OrderClient.dart",
@@ -6753,7 +6753,7 @@
             },
             {
               "name": "client/models/Problem.dart",
-              "code": "class Problem {\n  final String title;\n  final int status;\n  final List<ProblemEntry> errors;\n\n  const Problem(this.title, this.status, this.errors);\n}\n"
+              "code": "import 'ProblemEntry.dart';\nclass Problem {\n  final String title;\n  final int status;\n  final List<ProblemEntry> errors;\n\n  const Problem(this.title, this.status, this.errors);\n}\n"
             },
             {
               "name": "client/models/ProblemEntry.dart",
@@ -8988,7 +8988,7 @@
             },
             {
               "name": "client/services/PlaceService.py",
-              "code": "from typing import Annotated\n\n@service\nclass PlaceService:\n    geolocation: Annotated[Geolocation, needs]\n    clipboard: Annotated[Clipboard, needs]\n    place: str = ''\n    problem: str = ''\n\n    def locate(self) -> None:\n        try:\n            self.geolocation.current_position()\n        except RuntimeError as refusal:\n            self.problem = str(refusal)\n\n    def copy(self) -> None:\n        try:\n            self.clipboard.write_text(self.place)\n        except RuntimeError as refusal:\n            self.problem = str(refusal)\n\n    @on_event\n    def found(self, found: PositionFound) -> None:\n        self.place = f'{found.latitude}, {found.longitude}'\n\n    @on_event\n    def failed(self, failed: BrowserCallFailed) -> None:\n        self.problem = failed.message\n"
+              "code": "from collections.abc import Callable\nfrom typing import Annotated\n\n@service\nclass PlaceService:\n    geolocation: Annotated[Geolocation, needs]\n    clipboard: Annotated[Clipboard, needs]\n    place: str = ''\n    problem: str = ''\n\n    def locate(self) -> None:\n        self._keep_problem(self.geolocation.current_position)\n\n    def copy(self) -> None:\n        self._keep_problem(lambda: self.clipboard.write_text(self.place))\n\n    @on_event\n    def found(self, found: PositionFound) -> None:\n        self.place = f'{found.latitude}, {found.longitude}'\n\n    @on_event\n    def failed(self, failed: BrowserCallFailed) -> None:\n        self.problem = failed.message\n\n    def _keep_problem(self, call: Callable[[], None]) -> None:\n        try:\n            call()\n        except RuntimeError as refusal:\n            self.problem = str(refusal)\n"
             },
             {
               "name": "client/services/PlaceService.lua",
@@ -9098,7 +9098,7 @@
             },
             {
               "name": "client/services/AttachService.js",
-              "code": "@Service\nexport default class AttachService {\n  @Needs\n  files;\n\n  selected = '';\n  name = '';\n  digest = '';\n  status = '';\n  problem = '';\n\n  choose() {\n    this.files.pick('.pdf,image/*', false);\n  }\n\n  upload() {\n    this.files.upload(this.selected, 'PUT', 'https://uploads.example.com/inbox', 'content-type: application/octet-stream');\n  }\n\n  /** @param {FilePicked} picked */\n  @OnEvent\n  picked(picked) {\n    this.name = `${picked.name}, ${picked.size} bytes`;\n    this.digest = picked.sha256;\n    this.selected = picked.id;\n  }\n\n  /** @param {UploadFinished} finished */\n  @OnEvent\n  finished(finished) {\n    this.status = `HTTP ${finished.status} ${finished.error}`;\n  }\n}\n"
+              "code": "@Service\nexport default class AttachService {\n  /** @type {TacFiles} */\n  @Needs\n  files;\n\n  _selected = '';\n  name = '';\n  digest = '';\n  status = '';\n  problem = '';\n\n  choose() {\n    this.files.pick('.pdf,image/*', false);\n  }\n\n  upload() {\n    this.files.upload(this._selected, 'PUT', 'https://uploads.example.com/inbox', 'content-type: application/octet-stream');\n  }\n\n  /** @param {FilePicked} picked */\n  @OnEvent\n  picked(picked) {\n    this.name = `${picked.name}, ${picked.size} bytes`;\n    this.digest = picked.sha256;\n    this._selected = picked.id;\n  }\n\n  /** @param {UploadFinished} finished */\n  @OnEvent\n  finished(finished) {\n    this.status = `HTTP ${finished.status} ${finished.error}`;\n  }\n}\n"
             },
             {
               "name": "client/services/AttachService.rs",
@@ -9118,11 +9118,11 @@
             },
             {
               "name": "client/services/AttachService.ts",
-              "code": "@Service\nexport default class AttachService {\n  @Needs\n  files!: TacFiles;\n\n  selected = '';\n  name = '';\n  digest = '';\n  status = '';\n  problem = '';\n\n  choose(): void {\n    this.files.pick('.pdf,image/*', false);\n  }\n\n  upload(): void {\n    this.files.upload(this.selected, 'PUT', 'https://uploads.example.com/inbox', 'content-type: application/octet-stream');\n  }\n\n  @OnEvent\n  picked(picked: FilePicked): void {\n    this.name = `${picked.name}, ${picked.size} bytes`;\n    this.digest = picked.sha256;\n    this.selected = picked.id;\n  }\n\n  @OnEvent\n  finished(finished: UploadFinished): void {\n    this.status = `HTTP ${finished.status} ${finished.error}`;\n  }\n}\n"
+              "code": "@Service\nexport default class AttachService {\n  @Needs\n  files!: TacFiles;\n\n  private selected = '';\n  name = '';\n  digest = '';\n  status = '';\n  problem = '';\n\n  choose(): void {\n    this.files.pick('.pdf,image/*', false);\n  }\n\n  upload(): void {\n    this.files.upload(this.selected, 'PUT', 'https://uploads.example.com/inbox', 'content-type: application/octet-stream');\n  }\n\n  @OnEvent\n  picked(picked: FilePicked): void {\n    this.name = `${picked.name}, ${picked.size} bytes`;\n    this.digest = picked.sha256;\n    this.selected = picked.id;\n  }\n\n  @OnEvent\n  finished(finished: UploadFinished): void {\n    this.status = `HTTP ${finished.status} ${finished.error}`;\n  }\n}\n"
             },
             {
               "name": "client/services/AttachService.dart",
-              "code": "@Service()\nclass AttachService {\n  @Needs()\n  final Files files;\n  String selected = '';\n  String name = '';\n  String digest = '';\n  String status = '';\n  String problem = '';\n\n  void choose() => files.pick('.pdf,image/*', false);\n\n  void upload() => files.upload(selected, 'PUT', 'https://uploads.example.com/inbox',\n      'content-type: application/octet-stream');\n\n  @OnEvent\n  void picked(FilePicked picked) {\n    name = '${picked.name}, ${picked.size} bytes';\n    digest = picked.sha256;\n    selected = picked.id;\n  }\n\n  @OnEvent\n  void finished(UploadFinished finished) {\n    status = 'HTTP ${finished.status} ${finished.error}';\n  }\n}\n"
+              "code": "@Service()\nclass AttachService {\n  @Needs()\n  final Files files;\n  String _selected = '';\n  String name = '';\n  String digest = '';\n  String status = '';\n  String problem = '';\n\n  void choose() => files.pick('.pdf,image/*', false);\n\n  void upload() => files.upload(_selected, 'PUT', 'https://uploads.example.com/inbox',\n      'content-type: application/octet-stream');\n\n  @OnEvent\n  void picked(FilePicked picked) {\n    name = '${picked.name}, ${picked.size} bytes';\n    digest = picked.sha256;\n    _selected = picked.id;\n  }\n\n  @OnEvent\n  void finished(UploadFinished finished) {\n    status = 'HTTP ${finished.status} ${finished.error}';\n  }\n}\n"
             },
             {
               "name": "client/services/AttachService.go",
@@ -9150,7 +9150,7 @@
             },
             {
               "name": "client/services/AttachService.py",
-              "code": "from typing import Annotated\n\n\n@service\nclass AttachService:\n    files: Annotated[Files, needs]\n    selected: str = ''\n    name: str = ''\n    digest: str = ''\n    status: str = ''\n    problem: str = ''\n\n    def choose(self) -> None:\n        self.files.pick('.pdf,image/*', False)\n\n    def upload(self) -> None:\n        try:\n            self.files.upload(self.selected, 'PUT', 'https://uploads.example.com/inbox', 'content-type: application/octet-stream')\n        except RuntimeError as refusal:\n            self.problem = str(refusal)\n\n    @on_event\n    def picked(self, picked: FilePicked) -> None:\n        self.name = f'{picked.name}, {picked.size} bytes'\n        self.digest = picked.sha256\n        self.selected = picked.id\n\n    @on_event\n    def finished(self, finished: UploadFinished) -> None:\n        self.status = f'HTTP {finished.status} {finished.error}'\n"
+              "code": "from collections.abc import Callable\nfrom typing import Annotated\n\n\n@service\nclass AttachService:\n    files: Annotated[Files, needs]\n    _selected: str = ''\n    name: str = ''\n    digest: str = ''\n    status: str = ''\n    problem: str = ''\n\n    def choose(self) -> None:\n        self.files.pick('.pdf,image/*', False)\n\n    def upload(self) -> None:\n        self._keep_problem(lambda: self.files.upload(self._selected, 'PUT', 'https://uploads.example.com/inbox', 'content-type: application/octet-stream'))\n\n    @on_event\n    def picked(self, picked: FilePicked) -> None:\n        self.name = f'{picked.name}, {picked.size} bytes'\n        self.digest = picked.sha256\n        self._selected = picked.id\n\n    @on_event\n    def finished(self, finished: UploadFinished) -> None:\n        self.status = f'HTTP {finished.status} {finished.error}'\n\n    def _keep_problem(self, call: Callable[[], None]) -> None:\n        try:\n            call()\n        except RuntimeError as refusal:\n            self.problem = str(refusal)\n"
             }
           ]
         },
@@ -9173,11 +9173,11 @@
             },
             {
               "name": "client/services/AlertsService.js",
-              "code": "@Service\nexport default class AlertsService {\n  static serverKey = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';\n  /** @type {TacPush} */\n  @Needs\n  push;\n  endpoint = '';\n  problem = '';\n\n  turnOn() {\n    this.push.subscribe(AlertsService.serverKey);\n  }\n\n  turnOff() {\n    this.push.unsubscribe();\n  }\n\n  /** @param {PushSubscribed} subscribed */\n  @OnEvent\n  subscribed(subscribed) {\n    this.endpoint = subscribed.endpoint;\n  }\n\n  /** @param {PushUnsubscribed} unsubscribed */\n  @OnEvent\n  unsubscribed(unsubscribed) {\n    this.endpoint = '';\n  }\n\n  /** @param {BrowserCallFailed} failed */\n  @OnEvent\n  failed(failed) {\n    this.problem = failed.message;\n  }\n}\n"
+              "code": "@Service\nexport default class AlertsService {\n  static _serverKey = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';\n  /** @type {TacPush} */\n  @Needs\n  push;\n  endpoint = '';\n  problem = '';\n\n  turnOn() {\n    this.push.subscribe(AlertsService._serverKey);\n  }\n\n  turnOff() {\n    this.push.unsubscribe();\n  }\n\n  /** @param {PushSubscribed} subscribed */\n  @OnEvent\n  subscribed(subscribed) {\n    this.endpoint = subscribed.endpoint;\n  }\n\n  /** @param {PushUnsubscribed} unsubscribed */\n  @OnEvent\n  unsubscribed(unsubscribed) {\n    this.endpoint = '';\n  }\n\n  /** @param {BrowserCallFailed} failed */\n  @OnEvent\n  failed(failed) {\n    this.problem = failed.message;\n  }\n}\n"
             },
             {
               "name": "client/services/AlertsService.ts",
-              "code": "@Service\nexport default class AlertsService {\n  static serverKey: string = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';\n  @Needs\n  push!: TacPush;\n  endpoint: string = '';\n  problem: string = '';\n\n  turnOn(): void {\n    this.push.subscribe(AlertsService.serverKey);\n  }\n\n  turnOff(): void {\n    this.push.unsubscribe();\n  }\n\n  @OnEvent\n  subscribed(subscribed: PushSubscribed): void {\n    this.endpoint = subscribed.endpoint;\n  }\n\n  @OnEvent\n  unsubscribed(unsubscribed: PushUnsubscribed): void {\n    this.endpoint = '';\n  }\n\n  @OnEvent\n  failed(failed: BrowserCallFailed): void {\n    this.problem = failed.message;\n  }\n}\n"
+              "code": "@Service\nexport default class AlertsService {\n  private static serverKey: string = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';\n  @Needs\n  push!: TacPush;\n  endpoint: string = '';\n  problem: string = '';\n\n  turnOn(): void {\n    this.push.subscribe(AlertsService.serverKey);\n  }\n\n  turnOff(): void {\n    this.push.unsubscribe();\n  }\n\n  @OnEvent\n  subscribed(subscribed: PushSubscribed): void {\n    this.endpoint = subscribed.endpoint;\n  }\n\n  @OnEvent\n  unsubscribed(unsubscribed: PushUnsubscribed): void {\n    this.endpoint = '';\n  }\n\n  @OnEvent\n  failed(failed: BrowserCallFailed): void {\n    this.problem = failed.message;\n  }\n}\n"
             },
             {
               "name": "client/services/AlertsService.rs",
@@ -9209,7 +9209,7 @@
             },
             {
               "name": "client/services/AlertsService.dart",
-              "code": "@Service\nclass AlertsService {\n  static const serverKey = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';\n  @Needs()\n  final Push push;\n  String endpoint = '';\n  String problem = '';\n\n  void turnOn() => _keepProblem(() => push.subscribe(serverKey));\n\n  void turnOff() => _keepProblem(() => push.unsubscribe());\n\n  @OnEvent\n  void subscribed(PushSubscribed subscribed) {\n    endpoint = subscribed.endpoint;\n  }\n\n  @OnEvent\n  void unsubscribed(PushUnsubscribed unsubscribed) {\n    endpoint = '';\n  }\n\n  @OnEvent\n  void failed(BrowserCallFailed failed) {\n    problem = failed.message;\n  }\n\n  void _keepProblem(void Function() call) {\n    try {\n      call();\n    } on StateError catch (refusal) {\n      problem = refusal.message;\n    }\n  }\n}\n"
+              "code": "@Service\nclass AlertsService {\n  static const _serverKey = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';\n  @Needs()\n  final Push push;\n  String endpoint = '';\n  String problem = '';\n\n  void turnOn() => _keepProblem(() => push.subscribe(_serverKey));\n\n  void turnOff() => _keepProblem(() => push.unsubscribe());\n\n  @OnEvent\n  void subscribed(PushSubscribed subscribed) {\n    endpoint = subscribed.endpoint;\n  }\n\n  @OnEvent\n  void unsubscribed(PushUnsubscribed unsubscribed) {\n    endpoint = '';\n  }\n\n  @OnEvent\n  void failed(BrowserCallFailed failed) {\n    problem = failed.message;\n  }\n\n  void _keepProblem(void Function() call) {\n    try {\n      call();\n    } on StateError catch (refusal) {\n      problem = refusal.message;\n    }\n  }\n}\n"
             },
             {
               "name": "client/services/AlertsService.rb",
@@ -9217,7 +9217,7 @@
             },
             {
               "name": "client/services/AlertsService.py",
-              "code": "from typing import Annotated, ClassVar\n\n@service\nclass AlertsService:\n    SERVER_KEY: ClassVar[str] = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'\n    push: Annotated[Push, needs]\n    endpoint: str = ''\n    problem: str = ''\n\n    def turn_on(self) -> None:\n        try:\n            self.push.subscribe(self.SERVER_KEY)\n        except RuntimeError as refusal:\n            self.problem = str(refusal)\n\n    def turn_off(self) -> None:\n        try:\n            self.push.unsubscribe()\n        except RuntimeError as refusal:\n            self.problem = str(refusal)\n\n    @on_event\n    def subscribed(self, subscribed: PushSubscribed) -> None:\n        self.endpoint = subscribed.endpoint\n\n    @on_event\n    def unsubscribed(self, unsubscribed: PushUnsubscribed) -> None:\n        self.endpoint = ''\n\n    @on_event\n    def failed(self, failed: BrowserCallFailed) -> None:\n        self.problem = failed.message\n"
+              "code": "from collections.abc import Callable\nfrom typing import Annotated, ClassVar\n\n@service\nclass AlertsService:\n    _SERVER_KEY: ClassVar[str] = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'\n    push: Annotated[Push, needs]\n    endpoint: str = ''\n    problem: str = ''\n\n    def turn_on(self) -> None:\n        self._keep_problem(lambda: self.push.subscribe(self._SERVER_KEY))\n\n    def turn_off(self) -> None:\n        self._keep_problem(self.push.unsubscribe)\n\n    @on_event\n    def subscribed(self, subscribed: PushSubscribed) -> None:\n        self.endpoint = subscribed.endpoint\n\n    @on_event\n    def unsubscribed(self, unsubscribed: PushUnsubscribed) -> None:\n        self.endpoint = ''\n\n    @on_event\n    def failed(self, failed: BrowserCallFailed) -> None:\n        self.problem = failed.message\n\n    def _keep_problem(self, call: Callable[[], None]) -> None:\n        try:\n            call()\n        except RuntimeError as refusal:\n            self.problem = str(refusal)\n"
             },
             {
               "name": "client/services/AlertsService.lua",

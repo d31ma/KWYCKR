@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import Annotated
 
 @service
@@ -8,16 +9,10 @@ class PlaceService:
     problem: str = ''
 
     def locate(self) -> None:
-        try:
-            self.geolocation.current_position()
-        except RuntimeError as refusal:
-            self.problem = str(refusal)
+        self._keep_problem(self.geolocation.current_position)
 
     def copy(self) -> None:
-        try:
-            self.clipboard.write_text(self.place)
-        except RuntimeError as refusal:
-            self.problem = str(refusal)
+        self._keep_problem(lambda: self.clipboard.write_text(self.place))
 
     @on_event
     def found(self, found: PositionFound) -> None:
@@ -26,3 +21,9 @@ class PlaceService:
     @on_event
     def failed(self, failed: BrowserCallFailed) -> None:
         self.problem = failed.message
+
+    def _keep_problem(self, call: Callable[[], None]) -> None:
+        try:
+            call()
+        except RuntimeError as refusal:
+            self.problem = str(refusal)
