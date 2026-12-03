@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from 'bun:test'
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { CommandExampleRun } from '../scripts/command-example-run.mjs'
@@ -92,6 +92,20 @@ describe('the command check runs each line with the same rules for ty and yckr',
 
   test('a yckr init line finds the pin above its empty folder', async () => {
     await FakeProducts.run().run(FakeProducts.check('yckr --kw init my-app'))
+  })
+
+  test('a run removes only the folder it made itself', async () => {
+    const scratch = mkdtempSync(path.join(FakeProducts.folder, 'shared-'))
+    const older = path.join(scratch, 'commands', 'run-older')
+    mkdirSync(older, { recursive: true })
+    const ty = FakeProducts.write('ty')
+    const engine = FakeProducts.resolved(ty)
+    const run = new CommandExampleRun(ty, { frontend: engine, backend: engine, launcher: engine }, scratch)
+    await run.run(FakeProducts.check('ty bundle'))
+    const own = run.finish()
+    expect(own && existsSync(own)).toBe(false)
+    expect(readdirSync(path.join(scratch, 'commands'))).toEqual(['run-older'])
+    expect(run.finish()).toBeUndefined()
   })
 
   test('a yckr line fails when the launcher is missing, and nothing is installed', async () => {

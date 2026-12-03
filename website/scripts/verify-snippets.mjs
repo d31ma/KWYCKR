@@ -79,6 +79,8 @@ class Progress {
   static previousStepEnd = Progress.started
   /** @type {{label:string,kind:string,ms:number}[]} */
   static timings = []
+  /** @type {Map<string, number>} */
+  static commandKinds = new Map()
   /** @type {AsyncLocalStorage<{lines:[string,string][], start:number}>} */
   static currentStep = new AsyncLocalStorage()
 }
@@ -1864,21 +1866,45 @@ async function verifyTypeChecks() {
 /** @param {import('./command-examples.mjs').CommandCheck} check */
 async function verifyCommandExample(check) {
   if (check.plan.kind === 'skip') {
+    countCommand(check, 'not executed')
     skip(check.label, check.plan.reason ?? '')
     return
   }
   try {
     await Settings.commandRun.run(check)
+    countCommand(check, 'ran, passed')
     pass(check.label, 'command')
   } catch (error) {
+    countCommand(check, 'ran, failed')
     fail(check.label, error)
   }
+}
+
+/**
+ * @param {import('./command-examples.mjs').CommandCheck} check
+ * @param {string} outcome
+ */
+function countCommand(check, outcome) {
+  const key = `${CommandExamples.kindOf(check.command)}: ${outcome}`
+  Progress.commandKinds.set(key, (Progress.commandKinds.get(key) ?? 0) + 1)
+}
+
+function printCommandKinds() {
+  console.log('== command examples by kind')
+  const lines = [...Progress.commandKinds].sort(([left], [right]) => left.localeCompare(right))
+  for (const [key, count] of lines) console.log(`  ${count}\t${key}`)
 }
 
 async function verifyCommandExamples() {
   console.log('== command examples: every ty, yckr --kw and yckr --k line of the command blocks')
   const checks = CommandExamples.checks(SiteContent.contentFolder)
-  await runInParallel(checks.map(check => () => verifyCommandExample(check)))
+  try {
+    await runInParallel(checks.map(check => () => verifyCommandExample(check)))
+  } finally {
+    const removed = Settings.commandRun.finish()
+    if (removed) console.log(`  removed this run's command folder ${removed}`)
+  }
+  printCommandKinds()
 }
 
 /**

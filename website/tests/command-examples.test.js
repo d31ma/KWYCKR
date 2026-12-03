@@ -113,6 +113,12 @@ describe('verify-snippets runs the yckr command examples of the docs', () => {
     }
   })
 
+  test('each line names its kind for the counts', () => {
+    const kinds = ['ty bundle', 'yckr --kw serve', 'yckr --k start', 'yckr --kw --k preview', 'yckr --kw-version 1.0 --kw bundle', 'cd my-app']
+      .map(line => CommandExamples.kindOf(CommandExamples.parse(line)[0]))
+    expect(kinds).toEqual(['ty', 'yckr --kw', 'yckr --k', 'yckr --kw --k', 'yckr --kw', 'other program'])
+  })
+
   test('the yckr.lock of a check pins the staged local engines', () => {
     expect(CommandExamples.pinFile('0.0.0-local')).toBe('format = "1"\n\n[engines]\nkw = "0.0.0-local"\nk = "0.0.0-local"\n')
   })
