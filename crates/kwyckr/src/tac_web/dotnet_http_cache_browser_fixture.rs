@@ -5,7 +5,7 @@ struct DotnetHttpCacheBrowserFixture;
 impl DotnetHttpCacheBrowserFixture {
     const ENVIRONMENT: [&'static str; 3] = [
         "TAC_DOTNET_HTTP_FIXTURE_OUT",
-        "TAC_BIN",
+        "KWYCKR_BIN",
         "TAC_DOTNET_HTTP_SOURCE_COMMIT",
     ];
     const SOURCE: &'static str = "crates/kwyckr/tests/fixtures/tac-dotnet-http-cache";

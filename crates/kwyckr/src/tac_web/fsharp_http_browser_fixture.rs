@@ -5,7 +5,7 @@ struct FsharpHttpBrowserFixture;
 impl FsharpHttpBrowserFixture {
     const ENVIRONMENT: [&'static str; 3] = [
         "TAC_DOTNET_HTTP_FIXTURE_OUT",
-        "TAC_BIN",
+        "KWYCKR_BIN",
         "TAC_DOTNET_HTTP_SOURCE_COMMIT",
     ];
     const CLIENT_ROOT: &'static str = "crates/kwyckr/tests/fixtures/tac-fsharp-http";

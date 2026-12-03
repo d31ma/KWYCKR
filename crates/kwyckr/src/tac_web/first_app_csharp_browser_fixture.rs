@@ -6,7 +6,7 @@ struct FirstAppCsharpBrowserFixture;
 impl FirstAppCsharpBrowserFixture {
     const ENVIRONMENT: [&'static str; 3] = [
         "TAC_DOTNET_HTTP_FIXTURE_OUT",
-        "TAC_BIN",
+        "KWYCKR_BIN",
         "TAC_DOTNET_HTTP_SOURCE_COMMIT",
     ];
     const CSHARP: &'static str = "cs";

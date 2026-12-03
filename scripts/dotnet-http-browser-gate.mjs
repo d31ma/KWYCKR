@@ -6,6 +6,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, firefox, webkit } from 'playwright'
 import { withServer } from './release/server-probe.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 
 /** @typedef {{message: string}} HttpAnswer */
 /** @typedef {{last: string, read: () => Promise<HttpAnswer>, slow: () => Promise<HttpAnswer>, invalidPath: () => Promise<unknown>, __tachyonDispose: () => void, __tachyonStoredChanged?: () => void}} HttpFacade */
@@ -15,7 +16,7 @@ import { withServer } from './release/server-probe.mjs'
 /** @typedef {'chromium' | 'firefox' | 'webkit'} HttpBrowserEngine */
 /** @typedef {{origin: string, transport: string, responseHeadersRewritten: boolean, systemTrustChanged: boolean, forwardedRequests: {method: string, path: string, cookie: boolean, authorization: boolean}[], upstreamFailures: string[]}} HttpTestOriginDiagnostics */
 /** @typedef {{phase: string, sourceCommit: string, compilerSha256: string, browserEngine: HttpBrowserEngine, browserVersion?: string, receipt: string, errors: string[], failedRequests: FailedRequest[], externalRequests: string[], requests: string[], chromiumVersion?: string, testOrigin?: HttpTestOriginDiagnostics}} HttpDiagnostics */
-/** @typedef {{root: string, binary: string, diagnostics: HttpDiagnostics}} HttpFixture */
+/** @typedef {{root: string, binary: string, app: {binary: string, environment: NodeJS.ProcessEnv}, diagnostics: HttpDiagnostics}} HttpFixture */
 /** @typedef {{origin: (upstream: string, fixture: string, probe: (origin: string) => Promise<unknown>) => Promise<unknown>, launch: import('playwright').LaunchOptions, context: import('playwright').BrowserContextOptions}} HttpBrowserProfile */
 /** @typedef {{ordinary: HttpAnswer, invalidPath: HttpRefusal, cancelled: HttpRefusal, capturedRefusal: HttpRefusal, replacement: HttpAnswer, retiredChanges: number}} HttpProof */
 
@@ -53,23 +54,25 @@ export class DotnetHttpBrowserGate {
   static async #read() {
     const browserEngine = DotnetHttpBrowserGate.#engine()
     const root = path.resolve(DotnetHttpBrowserGate.#required('TAC_DOTNET_HTTP_FIXTURE_OUT'))
-    const binary = path.resolve(DotnetHttpBrowserGate.#required('TAC_BIN'))
+    const binary = path.resolve(ProductBinaries.kwyckr('debug'))
+    const app = ProductBinaries.wholeApp('debug')
     const sourceCommit = DotnetHttpBrowserGate.#required('TAC_DOTNET_HTTP_SOURCE_COMMIT')
     const compilerSha256 = createHash('sha256').update(await readFile(binary)).digest('hex')
     const receipt = `dotnet-http-browser-${browserEngine}-${randomUUID()}.json`
-    return { root, binary, diagnostics: { phase: 'starting', sourceCommit, compilerSha256, browserEngine, receipt, errors: [], failedRequests: [], externalRequests: [], requests: [] } }
+    return { root, binary, app, diagnostics: { phase: 'starting', sourceCommit, compilerSha256, browserEngine, receipt, errors: [], failedRequests: [], externalRequests: [], requests: [] } }
   }
 
   /** @param {HttpFixture} fixture @param {(page: import('playwright').Page, origin: string, diagnostics: HttpDiagnostics) => Promise<unknown>} probe @param {string} scope @param {HttpBrowserProfile | undefined} profile @returns {Promise<void>} */
   static async #execute(fixture, probe, scope, profile) {
     const started = performance.now()
     try {
-      const proof = await withServer(fixture.binary, ['serve', fixture.root, '--host', '127.0.0.1', '--port', '0', '--out-dir', 'dist', '--no-watch', '--no-self-restart', '--no-bundle'], async request => {
+      const serve = ProductBinaries.wholeAppArguments('serve', fixture.root, ['--host', '127.0.0.1', '--port', '0', '--out-dir', 'dist', '--no-watch', '--no-self-restart', '--no-bundle'])
+      const proof = await withServer(fixture.app.binary, serve, async request => {
         const origin = new URL((await request('/')).url).origin
         /** @type {(selected: string) => Promise<unknown>} */
         const run = selected => DotnetHttpBrowserGate.#runBrowser(selected, fixture.diagnostics, probe, profile)
         return profile ? profile.origin(origin, fixture.root, run) : run(origin)
-      })
+      }, { env: fixture.app.environment })
       await DotnetHttpBrowserGate.#receipt(fixture, { status: 'pass', proof, elapsedMilliseconds: performance.now() - started }, scope)
       console.log(JSON.stringify({ browserEngine: fixture.diagnostics.browserEngine, receipt: fixture.diagnostics.receipt, proof }))
     } catch (error) {
