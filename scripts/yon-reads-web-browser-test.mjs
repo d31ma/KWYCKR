@@ -6,11 +6,13 @@ import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { chromium, firefox, webkit } from 'playwright'
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { withServer } from './release/server-probe.mjs'
 
 class YonReadsWebTest {
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'release'
+  static binary = ProductBinaries.kwyckr(YonReadsWebTest.profile)
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'yon-reads-web-'))
   static browsers = [['chromium', chromium], ['firefox', firefox], ['webkit', webkit]]
   static selected = (process.env.TAC_YON_READS_BROWSERS ?? 'chromium,firefox,webkit').split(',')
@@ -165,13 +167,14 @@ class SecretController {
         assert.match(html, /\/\.tachyon\/tac-yon-reads\.js/, 'the web page loads the Yon read cache')
         assert.match(html, /\/\.tachyon\/register-sw\.js/, 'the web page still registers its worker')
         for (const [name, type] of this.browsers.filter(([name]) => this.selected.includes(name))) opened.push(await this.open(name, type, response.url))
-        await withServer(this.binary, ['serve', this.fixture, '--no-watch', '--port', String(yonPort)], async (yon) => {
+        const app = ProductBinaries.wholeApp(this.profile)
+        await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', this.fixture, ['--no-watch', '--port', String(yonPort)]), async (yon) => {
           const answer = await yon('/api/notes', { headers: { origin: pageOrigin } })
           assert.equal(answer.headers.get('access-control-allow-origin'), pageOrigin)
           assert.equal(answer.headers.get('cache-control'), 'public, no-cache')
           for (const browser of opened) await this.readOnline(browser)
           for (const browser of opened) await this.readOffline(browser)
-        })
+        }, { env: app.environment })
       })
     } finally {
       for (const { browser } of opened) await browser.close()

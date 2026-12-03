@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -14,7 +14,9 @@ import { withServer } from './release/server-probe.mjs'
 class HeldClientsGate {
   static repository = fileURLToPath(new URL('..', import.meta.url))
   static features = path.join(HeldClientsGate.repository, 'website/content/features')
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'release'
+  static binary = ProductBinaries.kwyckr(HeldClientsGate.profile)
   static engines = { chromium, firefox, webkit }
   static browsers = (process.env.TAC_HELD_CLIENT_BROWSERS ?? 'chromium,firefox,webkit').split(',')
   static languages = (process.env.TAC_HELD_CLIENT_LANGUAGES ?? 'rs,go,dart,swift,kt,java,cs,fs,hpp').split(',')
@@ -89,13 +91,14 @@ class HeldClientsGate {
     const project = HeldClientsGate.project(language)
     try {
       HeldClientsGate.build(project, language)
-      const serve = ['serve', project, '--host', '127.0.0.1', '--port', '0', '--out-dir', 'dist', '--no-watch', '--no-self-restart', '--no-bundle']
-      await withServer(HeldClientsGate.binary, serve, async (request) => {
+      const app = ProductBinaries.wholeApp(HeldClientsGate.profile)
+      const serve = ProductBinaries.wholeAppArguments('serve', project, ['--host', '127.0.0.1', '--port', '0', '--out-dir', 'dist', '--no-watch', '--no-self-restart', '--no-bundle'])
+      await withServer(app.binary, serve, async (request) => {
         const response = await request('/')
         assert.equal(response.status, 200)
         const origin = new URL(response.url).origin
         for (const name of HeldClientsGate.browsers) await HeldClientsGate.check(HeldClientsGate.engines[name], origin, language)
-      }, { readinessTimeoutMilliseconds: 120_000 })
+      }, { env: app.environment, readinessTimeoutMilliseconds: 120_000 })
     } finally {
       rmSync(project, { recursive: true, force: true })
     }

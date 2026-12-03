@@ -1,4 +1,4 @@
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -54,11 +54,11 @@ async function writeSchemaProject(root) {
 }
 
 /**
- * @param {string} binary
+ * @param {{binary: string, environment: NodeJS.ProcessEnv}} app
  * @param {string} root
  */
-async function checkSchemaValidation(binary, root) {
-  await withServer(binary, ['preview', root, '--host', '127.0.0.1', '--port', '0'], async request => {
+async function checkSchemaValidation(app, root) {
+  await withServer(app.binary, ProductBinaries.wholeAppArguments('preview', root, ['--host', '127.0.0.1', '--port', '0']), async request => {
     /**
      * @param {string} path
      * @param {string} body
@@ -83,16 +83,16 @@ async function checkSchemaValidation(binary, root) {
     assert.equal(reference.status, 200);
     assert.ok((await reference.json()).models.Item);
     assert.equal((await request('/api-docs/')).status, 200);
-  });
+  }, { env: app.environment });
 }
 
 async function main() {
   process.env.TAC_ALLOW_UNTESTED = '1';
-  const binary = process.argv[2] ?? process.env.TAC_BIN ?? CargoArtifacts.path('release', process.platform === 'win32' ? 'ty.exe' : 'ty');
+  const app = ProductBinaries.wholeApp('release');
   const root = await mkdtemp(join(tmpdir(), 'tachyon-schema-'));
   try {
     await writeSchemaProject(root);
-    await checkSchemaValidation(binary, root);
+    await checkSchemaValidation(app, root);
     console.log('PASS: model-based body/header/path validation, answer checks, OPTIONS schema, API reference');
   } finally {
     await rm(root, { recursive: true, force: true });

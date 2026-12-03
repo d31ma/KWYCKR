@@ -6,12 +6,14 @@ import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { chromium } from 'playwright'
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { withServer } from './release/server-probe.mjs'
 import { YonReachFixture } from './yon-reach-fixture.mjs'
 
 class YonOriginTest {
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'release'
+  static binary = ProductBinaries.kwyckr(YonOriginTest.profile)
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'yon-origin-'))
   static timeout = 15000
 
@@ -99,7 +101,8 @@ class YonOriginTest {
     const yonPort = await this.freePort()
     this.prepare(pagePort, yonPort)
     const pageOrigin = `http://127.0.0.1:${pagePort}`
-    await withServer(this.binary, ['serve', this.fixture, '--no-watch', '--port', String(yonPort)], async (yon) => {
+    const app = ProductBinaries.wholeApp(this.profile)
+    await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', this.fixture, ['--no-watch', '--port', String(yonPort)]), async (yon) => {
       await this.checkCrossOriginAnswers(yon, pageOrigin)
       await withServer(this.binary, ['preview', this.fixture, '--static', '--port', String(pagePort)], async (pages) => {
         const response = await pages('/')
@@ -107,7 +110,7 @@ class YonOriginTest {
         assert.match(response.headers.get('content-security-policy') ?? '', new RegExp(`connect-src [^;]*http://127\\.0\\.0\\.1:${yonPort} ws://127\\.0\\.0\\.1:${yonPort}`))
         await this.checkPage(response.url)
       })
-    })
+    }, { env: app.environment })
     console.log('Yon origin passed: a page on one port reached Yon on another over HTTP, a CORS preflight, a stream, a socket, a topic, a 422 check, and a signed-in route refused without a token and answered with one in Chromium.')
   }
 }

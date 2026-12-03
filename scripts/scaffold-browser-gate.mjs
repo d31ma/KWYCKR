@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { chromium, firefox, webkit } from 'playwright'
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { withServer } from './release/server-probe.mjs'
 import { SupervisedCommand } from './supervised-command.mjs'
 
@@ -15,6 +15,8 @@ import { SupervisedCommand } from './supervised-command.mjs'
 class ScaffoldBrowserGate {
   static _timeout = 30_000
   static _serverTimeout = 300_000
+  /** @type {'debug'|'release'} */
+  static _profile = 'release'
   static _engines = ['chromium', 'firefox', 'webkit']
   static _foundationBackground = 'rgb(15, 23, 42)'
   static _foundationText = 'rgb(226, 232, 240)'
@@ -38,7 +40,7 @@ class ScaffoldBrowserGate {
     try {
       for (const scaffold of ScaffoldBrowserGate._cases) {
         const project = await ScaffoldBrowserGate._initialize(binary, workspace, scaffold)
-        await ScaffoldBrowserGate._serve(binary, project, scaffold, engines)
+        await ScaffoldBrowserGate._serve(project, scaffold, engines)
       }
     } finally {
       await rm(workspace, { recursive: true, force: true })
@@ -47,8 +49,7 @@ class ScaffoldBrowserGate {
 
   /** @returns {string} */
   static _binary() {
-    const binary = process.env.TAC_BIN ?? CargoArtifacts.path('release', 'ty')
-    return path.resolve(binary)
+    return path.resolve(ProductBinaries.kwyckr(ScaffoldBrowserGate._profile))
   }
 
   /** @returns {ScaffoldEngine[]} */
@@ -69,10 +70,11 @@ class ScaffoldBrowserGate {
     return project
   }
 
-  /** @param {string} binary @param {string} project @param {ScaffoldCase} scaffold @param {ScaffoldEngine[]} engines @returns {Promise<void>} */
-  static async _serve(binary, project, scaffold, engines) {
-    const options = { timeoutMilliseconds: ScaffoldBrowserGate._serverTimeout, readinessTimeoutMilliseconds: ScaffoldBrowserGate._timeout }
-    await withServer(binary, ['preview', project, '--port', '0'], async (request) => {
+  /** @param {string} project @param {ScaffoldCase} scaffold @param {ScaffoldEngine[]} engines @returns {Promise<void>} */
+  static async _serve(project, scaffold, engines) {
+    const app = ProductBinaries.wholeApp(ScaffoldBrowserGate._profile)
+    const options = { env: app.environment, timeoutMilliseconds: ScaffoldBrowserGate._serverTimeout, readinessTimeoutMilliseconds: ScaffoldBrowserGate._timeout }
+    await withServer(app.binary, ProductBinaries.wholeAppArguments('preview', project, ['--port', '0']), async (request) => {
       const origin = new URL((await request('/')).url).origin
       for (const engine of engines) await ScaffoldBrowserGate._runEngine(engine, origin, scaffold)
     }, options)

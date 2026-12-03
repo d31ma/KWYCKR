@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
 import { withServer } from './release/server-probe.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 
 class ManagedStorageTest {
   static root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -58,14 +59,19 @@ async function buildTests() {
   return executable
 }
 
-async function buildCli() {
-  if (process.env.TAC_BIN) return resolve(process.env.TAC_BIN)
-  console.log('Building the CLI once for the FYLO server phase...')
-  const output = command('cargo', ['build', '-p', 'tachyon-cli', '--features', 'storage-all', '--locked', '--message-format=json'], { timeout: 1_200_000 })
+async function buildBackend() {
+  if (process.env.KYCKR_BIN) return resolve(process.env.KYCKR_BIN)
+  console.log('Building the backend once for the FYLO server phase...')
+  const output = command('cargo', ['build', '-p', 'kyckr-cli', '--bin', 'kyckr', '--features', 'storage-all', '--locked', '--message-format=json'], { timeout: 1_200_000 })
   const artifacts = output.split('\n').map(line => { try { return JSON.parse(line) } catch { return null } })
-  const executable = artifacts.findLast(item => item?.reason === 'compiler-artifact' && item.target?.name === 'ty' && item.executable)?.executable
-  if (!executable) throw new Error('Cargo did not report the ty executable.')
+  const executable = artifacts.findLast(item => item?.reason === 'compiler-artifact' && item.target?.name === 'kyckr' && item.executable)?.executable
+  if (!executable) throw new Error('Cargo did not report the kyckr executable.')
   return executable
+}
+
+function wholeApp(backend) {
+  const cacheRoot = ProductBinaries.stageEngines(join(ManagedStorageTest.scratch, 'yckr-engines'), { frontend: ProductBinaries.kwyckr('debug'), backend })
+  return { binary: process.env.YCKR_BIN || ProductBinaries.installLauncher(), environment: ProductBinaries.launcherEnvironment(cacheRoot) }
 }
 
 function fyloExec(fyloRoot, request) {
@@ -127,8 +133,8 @@ async function fylo() {
   ]
   const project = join(ManagedStorageTest.scratch, 'fylo-app')
   await writeFyloProject(project, fyloRoot)
-  const cli = await buildCli()
-  await withServer(cli, ['preview', project, '--host', '127.0.0.1', '--port', '0'], async request => {
+  const app = wholeApp(await buildBackend())
+  await withServer(app.binary, ProductBinaries.wholeAppArguments('preview', project, ['--host', '127.0.0.1', '--port', '0']), async request => {
     const response = await request('/products')
     assert.equal(response.status, 200, 'the FYLO-backed route answers')
     const products = await response.json()
@@ -142,7 +148,7 @@ async function fylo() {
       [...identifiers].sort(),
       'FYLO assigns the identifiers and the id field carries the TTID',
     )
-  })
+  }, { env: app.environment })
   console.log('FYLO driver qualified: canonical root, collection, documents, Yon autowired resources and raw SQL.')
 }
 

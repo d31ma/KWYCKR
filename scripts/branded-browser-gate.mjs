@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { finished } from 'node:stream/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { CargoArtifacts } from './cargo-artifacts.mjs'
 import { SupervisedCommand } from './supervised-command.mjs'
 import { BrandedUnsupported } from './branded/webdriver-browser.mjs'
 
@@ -71,7 +70,7 @@ class BrandedBrowserGate {
   /** @param {string} browser @param {string} engine @param {string} receipt */
   static environment(browser, engine, receipt) {
     const engines = Object.fromEntries(BrandedBrowserGate.engineVariables.map((name) => [name, engine]))
-    return { TAC_BIN: CargoArtifacts.path('release/ty'), ...process.env, ...engines, TAC_BRANDED_BROWSER: browser, TAC_BRANDED_RECEIPT: receipt }
+    return { ...process.env, ...engines, TAC_BRANDED_BROWSER: browser, TAC_BRANDED_RECEIPT: receipt }
   }
 
   /** @param {string} receipt @returns {string[]} */

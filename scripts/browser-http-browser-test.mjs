@@ -6,11 +6,13 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, firefox, webkit } from 'playwright'
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { withServer } from './release/server-probe.mjs'
 
 class BrowserHttpGate {
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'debug'
+  static binary = ProductBinaries.kwyckr(BrowserHttpGate.profile)
   static examples = fileURLToPath(new URL('../website/content/docs/calling-the-server/', import.meta.url))
   static launchers = { chromium, firefox, webkit }
   static browsers = (process.env.TAC_BROWSER_HTTP_BROWSERS ?? 'chromium,firefox,webkit').split(',')
@@ -116,14 +118,16 @@ class BrowserHttpGate {
     try {
       cpSync(path.join(BrowserHttpGate.examples, language.folder), project, { recursive: true })
       BrowserHttpGate.build(project)
-      await withServer(BrowserHttpGate.binary, ['serve', project, '--host', '127.0.0.1', '--port', '0', '--no-watch', '--no-self-restart', '--no-bundle'], async request => {
+      const app = ProductBinaries.wholeApp(BrowserHttpGate.profile)
+      const serve = ProductBinaries.wholeAppArguments('serve', project, ['--host', '127.0.0.1', '--port', '0', '--no-watch', '--no-self-restart', '--no-bundle'])
+      await withServer(app.binary, serve, async request => {
         const response = await request('/')
         const origin = new URL(response.url).origin
         for (const name of BrowserHttpGate.browsers) {
           await BrowserHttpGate.check(BrowserHttpGate.launchers[name], origin, language)
           console.log(`${name}: injected ${language.label} client, typed real Yon answer, async responsiveness, once-only service, omitted cookies, cache/revalidation and custom override${language.modules === false ? '' : ', with isolated disposal,'} pass`)
         }
-      })
+      }, { env: app.environment })
     } finally { rmSync(project, { recursive: true, force: true }) }
   }
 }

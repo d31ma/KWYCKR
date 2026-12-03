@@ -8,12 +8,13 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, firefox, webkit } from 'playwright'
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { withServer } from './release/server-probe.mjs'
 
 class YonReadsTest {
   static repository = fileURLToPath(new URL('..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'release'
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'yon-reads-'))
   static browsers = [['chromium', chromium], ['firefox', firefox], ['webkit', webkit]]
   static selected = (process.env.TAC_YON_READS_BROWSERS ?? 'chromium,firefox,webkit').split(',')
@@ -138,7 +139,8 @@ class SecretController {
         await page.waitForFunction(() => typeof globalThis.exchange === 'function' && globalThis[Symbol.for('tachyon.tac.yon-reads')])
         opened.push({ name, browser, page })
       }
-      await withServer(this.binary, ['serve', this.fixture, '--no-watch', '--port', String(yonPort)], async (yon) => {
+      const app = ProductBinaries.wholeApp(this.profile)
+      await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', this.fixture, ['--no-watch', '--port', String(yonPort)]), async (yon) => {
         const answer = await yon('/api/notes', { headers: { origin: pageOrigin } })
         assert.equal(answer.headers.get('access-control-allow-origin'), pageOrigin)
         assert.match(answer.headers.get('vary') ?? '', /origin/i)
@@ -147,7 +149,7 @@ class SecretController {
           assert.equal(await this.read(page, '/api/notes'), 'Note from Yon', name)
           assert.equal(await this.read(page, '/api/secret'), 'Secret from Yon', name)
         }
-      })
+      }, { env: app.environment })
       for (const { name, page } of opened) {
         assert.equal(await this.read(page, '/api/notes'), 'Note from Yon', `${name}: a network-first read answers from the cache when Yon is gone`)
         assert.match(await this.read(page, '/api/secret'), /^refused:/, `${name}: a no-store answer is never kept`)

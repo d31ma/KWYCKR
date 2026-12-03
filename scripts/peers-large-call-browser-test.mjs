@@ -8,11 +8,13 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import { chromium, firefox, webkit } from 'playwright'
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { withServer } from './release/server-probe.mjs'
 
 class PeersLargeCallCheck {
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'debug'
+  static binary = ProductBinaries.kwyckr(PeersLargeCallCheck.profile)
   static audioTracks = 50
   static videoTracks = 9
   static descriptionLimit = 262144
@@ -454,14 +456,15 @@ export default class CallService {
     try {
       PeersLargeCallCheck.stage(project, turnPort, relay.address().port)
       PeersLargeCallCheck.build(project)
-      const serve = ['serve', project, '--host', '127.0.0.1', '--port', '0', '--out-dir', 'dist', '--no-watch', '--no-self-restart', '--no-bundle']
-      await withServer(PeersLargeCallCheck.binary, serve, async (request) => {
+      const app = ProductBinaries.wholeApp(PeersLargeCallCheck.profile)
+      const serve = ProductBinaries.wholeAppArguments('serve', project, ['--host', '127.0.0.1', '--port', '0', '--out-dir', 'dist', '--no-watch', '--no-self-restart', '--no-bundle'])
+      await withServer(app.binary, serve, async (request) => {
         const response = await request('/')
         assert.equal(response.status, 200)
         const origin = new URL(response.url).origin
         const ports = { relay: relay.address().port, turn: turnPort }
         for (const setup of PeersLargeCallCheck.engines) await PeersLargeCallCheck.runEngine(setup, origin, ports)
-      }, { readinessTimeoutMilliseconds: 120000 })
+      }, { env: app.environment, readinessTimeoutMilliseconds: 120000 })
     } finally {
       relay.close()
       turn.kill('SIGTERM')
