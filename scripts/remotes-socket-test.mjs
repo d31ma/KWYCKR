@@ -6,11 +6,11 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { withServer } from './release/server-probe.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { RunInputs } from './run-inputs.mjs'
 
 class RemotesSocketTest {
   static repository = fileURLToPath(new URL('..', import.meta.url))
-  static binary = RunInputs.binary()
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'remotes-socket-'))
 
   static write(name, text) {
@@ -31,7 +31,8 @@ class RemotesSocketTest {
 
   static async run() {
     this.prepare()
-    await withServer(this.binary, ['serve', this.fixture, '--no-watch', '--port', '0'], async request => {
+    const app = RunInputs.wholeApp()
+    await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', this.fixture, ['--no-watch', '--port', '0']), async request => {
       const response = await request('/')
       assert.equal(response.status, 200)
       const browser = await chromium.launch({ headless: true })
@@ -47,7 +48,7 @@ class RemotesSocketTest {
       } finally {
         await browser.close()
       }
-    })
+    }, { env: app.environment })
     console.log('Published remotes socket client passed: real server, welcome, send, event delivery and view update in Chromium.')
   }
 }

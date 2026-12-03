@@ -3,14 +3,21 @@ import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 
 export class RunInputs {
   static repository = fileURLToPath(new URL('../', import.meta.url))
+  /** @type {'debug'|'release'} */
+  static profile = 'release'
 
   /** @returns {string} */
   static binary() {
-    return path.resolve(process.env.TAC_BIN ?? CargoArtifacts.path('release', process.platform === 'win32' ? 'ty.exe' : 'ty'))
+    return path.resolve(ProductBinaries.kwyckr(RunInputs.profile))
+  }
+
+  /** @returns {{binary: string, environment: NodeJS.ProcessEnv}} */
+  static wholeApp() {
+    return ProductBinaries.wholeApp(RunInputs.profile)
   }
 
   /**

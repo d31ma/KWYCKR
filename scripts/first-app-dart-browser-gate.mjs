@@ -7,6 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, firefox, webkit } from 'playwright'
 import { withServer } from './release/server-probe.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { RunInputs } from './run-inputs.mjs'
 
 /**
@@ -106,10 +107,12 @@ class FirstAppDartBrowserGate {
     const receipt = { status: 'starting', sourceCommit, compilerSha256, browsers: [] }
     const started = performance.now()
     try {
-      await withServer(binary, ['serve', project, '--host', '127.0.0.1', '--port', '0', '--no-watch', '--no-self-restart', '--no-bundle'], async request => {
+      const app = RunInputs.wholeApp()
+      const serve = ProductBinaries.wholeAppArguments('serve', project, ['--host', '127.0.0.1', '--port', '0', '--no-watch', '--no-self-restart', '--no-bundle'])
+      await withServer(app.binary, serve, async request => {
         const origin = new URL((await request('/hello/')).url).origin
         await FirstAppDartBrowserGate.#browsers(origin, receipt)
-      })
+      }, { env: app.environment })
       receipt.status = 'pass'
     } catch (error) {
       receipt.status = 'fail'
