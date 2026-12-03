@@ -2,7 +2,7 @@ import { execFile, spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
 /** @typedef {{pid:number,parent:number,group:number,started:string,state:string}} ProcessIdentity */
-/** @typedef {{cwd?:string,env?:NodeJS.ProcessEnv,timeoutMilliseconds?:number,terminationMilliseconds?:number,cleanupMilliseconds?:number,maxBuffer?:number,failOnOutputLimit?:boolean,onStdout?:(chunk:Buffer)=>void,onStderr?:(chunk:Buffer)=>void}} CommandOptions */
+/** @typedef {{cwd?:string,env?:NodeJS.ProcessEnv,timeoutMilliseconds?:number,terminationMilliseconds?:number,cleanupMilliseconds?:number,exitGraceMilliseconds?:number,maxBuffer?:number,failOnOutputLimit?:boolean,onStdout?:(chunk:Buffer)=>void,onStderr?:(chunk:Buffer)=>void}} CommandOptions */
 /** @typedef {{status:number|null,signal:NodeJS.Signals|null,stdout:string,stderr:string,error?:Error,timedOut:boolean,cleanupConfirmed:boolean}} CommandResult */
 
 export class SupervisedCommand {
@@ -16,7 +16,23 @@ export class SupervisedCommand {
   static processTableBytes = 4 * 1024 * 1024
   static windows = process.platform === 'win32'
   static windowsInspectionMilliseconds = 30_000
+  static exitGraceMilliseconds = 1000
+  static liveDescendantsMessage = 'Command leader exited with live owned descendants'
+  static windowsExitGraceMilliseconds = 0
   static windowsProcessQuery = "Get-CimInstance Win32_Process | Where-Object CreationDate | ForEach-Object { '{0} {1} {2}' -f $_.ProcessId, $_.ParentProcessId, $_.CreationDate.ToFileTimeUtc() }"
+
+  static defaultExitGraceMilliseconds = SupervisedCommand.exitGraceFor(process.platform)
+
+  /** @param {string} platform @returns {number} */
+  static exitGraceFor(platform) {
+    return SupervisedCommand.#graceForPlatform(platform)
+  }
+
+  /** @param {string} platform @returns {number} */
+  static #graceForPlatform(platform) {
+    if (platform === 'win32') return SupervisedCommand.windowsExitGraceMilliseconds
+    return SupervisedCommand.exitGraceMilliseconds
+  }
 
   /** @param {CommandOptions} options */
   constructor(options) {
@@ -25,6 +41,7 @@ export class SupervisedCommand {
     this.timeoutMilliseconds = options.timeoutMilliseconds ?? SupervisedCommand.defaultTimeoutMilliseconds
     this.terminationMilliseconds = options.terminationMilliseconds ?? SupervisedCommand.defaultTerminationMilliseconds
     this.cleanupMilliseconds = options.cleanupMilliseconds ?? SupervisedCommand.defaultCleanupMilliseconds
+    this.exitGraceMilliseconds = options.exitGraceMilliseconds ?? SupervisedCommand.defaultExitGraceMilliseconds
     this.maxBuffer = options.maxBuffer ?? SupervisedCommand.defaultMaxBuffer
     /** @type {Map<number, ProcessIdentity>} */
     this.owned = new Map()
@@ -41,6 +58,8 @@ export class SupervisedCommand {
     this.timedOut = false
     /** @type {number|undefined} */
     this.cleanupStarted = undefined
+    /** @type {number|undefined} */
+    this.graceStarted = undefined
     this.sentTermination = false
     this.sentKill = false
     /** @type {Error|undefined} */
@@ -257,15 +276,33 @@ export class SupervisedCommand {
   #checkDeadline() {
     if (this.cleanupStarted !== undefined || Date.now() - this.started < this.timeoutMilliseconds) return
     this.timedOut = true
-    this.#fail(new Error(`Command family deadline exceeded (${this.timeoutMilliseconds}ms)`))
+    this.#fail(this.#deadlineError())
+  }
+
+  /** @returns {Error} */
+  #deadlineError() {
+    if (this.graceStarted !== undefined) return new Error(SupervisedCommand.liveDescendantsMessage)
+    return new Error(`Command family deadline exceeded (${this.timeoutMilliseconds}ms)`)
   }
 
   /** @param {ProcessIdentity[]} live */
   #checkExit(live) {
     if (!this.exited || this.cleanupStarted !== undefined) return
-    if (live.some(identity => identity.pid !== this.child?.pid)) this.#fail(new Error('Command leader exited with live owned descendants'))
+    if (this.#descendantsAlive(live) && this.#withinExitGrace()) return
+    if (this.#descendantsAlive(live)) this.#fail(new Error(SupervisedCommand.liveDescendantsMessage))
     if (this.status !== 0) this.#fail(new Error(`Command exited (${this.status ?? this.signal})`))
     this.#beginCleanup()
+  }
+
+  /** @param {ProcessIdentity[]} live @returns {boolean} */
+  #descendantsAlive(live) {
+    return live.some(identity => identity.pid !== this.child?.pid)
+  }
+
+  /** @returns {boolean} */
+  #withinExitGrace() {
+    this.graceStarted ??= Date.now()
+    return Date.now() - this.graceStarted < this.exitGraceMilliseconds
   }
 
   #cleanupExpired() {
