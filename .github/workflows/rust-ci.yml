@@ -1159,6 +1159,7 @@ jobs:
         run: node website/scripts/verify-snippets.mjs --shard=${{ matrix.shard }}
         env:
           TAC_BIN: ${{ github.workspace }}/target/debug/ty
+          TAC_SNIPPETS_SCRATCH: ${{ runner.temp }}/tachyon-snippets
           TAC_SNIPPETS_REQUIRE_TOOLCHAINS: '1'
 
       - name: Verify website typing through custom elements on desktop and mobile

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { createHash } from 'node:crypto'
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import net from 'node:net'
-import { cpus, loadavg, tmpdir } from 'node:os'
+import { cpus, loadavg } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { withServer } from '../../scripts/release/server-probe.mjs'
@@ -18,6 +18,7 @@ import { SharedModuleProbe } from './shared-module-probe.mjs'
 import { SnippetCache } from './snippet-cache.mjs'
 import { SnippetRequest } from './snippet-request.mjs'
 import { SnippetScope } from './snippet-scope.mjs'
+import { SnippetScratch } from './snippet-scratch.mjs'
 import { SocketProbe } from './socket-probe.mjs'
 import { TacRubyWarmUp } from './tac-ruby-warm-up.mjs'
 import { PythonWebRuntime } from './python-web-runtime.mjs'
@@ -35,11 +36,11 @@ import { TypeCheckProjects } from './type-check-projects.mjs'
 class Limits {
   static outputBytes = 1024 * 1024
   static responseBytes = 65536
-  static removeStagingAfterMilliseconds = 7 * 24 * 60 * 60 * 1000
 }
 
 class Settings {
   static repo = fileURLToPath(new URL('../..', import.meta.url))
+  static scratchRoot = readScratchRoot()
   static binary = findCheckedBinary(Settings.repo)
   static bun = process.env.TAC_BUN ?? process.env.YON_JAVASCRIPT_RUNTIME ?? 'bun'
   static {
@@ -50,7 +51,6 @@ class Settings {
   static onlySection = readOption('--section=')
   static onlyFeature = readOption('--feature=')
   static shard = SnippetShard.parse(readOption('--shard='))
-  static scratchRoot = prepareScratchRoot()
   static tacRuby = new TacRubyWarmUp(runCommand, Settings.binary, Settings.scratchRoot, reportWarmUp)
   static products = CommandExampleRun.resolveProducts()
   static commandRun = new CommandExampleRun(Settings.binary, Settings.products, Settings.scratchRoot)
@@ -210,27 +210,24 @@ function isSelectedLanguage(name) {
   return path.extname(name) === `.${Settings.onlyLanguage}`
 }
 
-function chooseScratchRoot() {
-  return process.env.TAC_SNIPPETS_SCRATCH || path.join(tmpdir(), 'tachyon-snippets')
-}
-
-/** @param {string} scratchRoot */
-function removeOldStagingDirectories(scratchRoot) {
-  for (const entry of readdirSync(scratchRoot, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name.startsWith('.')) continue
-    const directory = path.join(scratchRoot, entry.name)
-    try {
-      const age = Date.now() - statSync(directory).mtimeMs
-      if (age > Limits.removeStagingAfterMilliseconds) rmSync(directory, { recursive: true, force: true })
-    } catch {}
+/** @returns {string} */
+function readScratchRoot() {
+  try {
+    const scratchRoot = SnippetScratch.prepare(SnippetScratch.root(process.env))
+    SnippetScratch.removeOldFolders(scratchRoot)
+    return scratchRoot
+  } catch (error) {
+    console.error(`verify-snippets: ${errorMessage(error)}`)
+    process.exit(2)
   }
 }
 
-function prepareScratchRoot() {
-  const scratchRoot = chooseScratchRoot()
-  mkdirSync(scratchRoot, { recursive: true })
-  removeOldStagingDirectories(scratchRoot)
-  return scratchRoot
+function removeOldCacheEntries() {
+  if (!SnippetScratch.isOwned(Settings.scratchRoot)) {
+    console.log(`Cache cleanup: skipped, ${Settings.scratchRoot} has no ${SnippetScratch.markerName} marker (verify-snippets did not create it)`)
+    return
+  }
+  Settings.cache.removeOldEntries()
 }
 
 function chooseConcurrency() {
@@ -1927,7 +1924,7 @@ async function main() {
   console.log(`Shard: ${Settings.shard.describe()} (--shard=<index>/<count> splits the steps between runs)`)
   console.log((await runCommand(Settings.binary, ['--version'], { timeout: 10_000 })).trim())
   Settings.cache.fingerprint = await ToolchainFingerprint.read(Settings.repo, Settings.binary)
-  Settings.cache.removeOldEntries()
+  removeOldCacheEntries()
   console.log(`Cache: ${Settings.cache.reads ? Settings.cache.folder : 'off (--no-cache); passes are still written'}`)
   if (runsSingleCheck(scope, 'gofmt')) await verifyGoFormatting()
   if (runsSingleCheck(scope, 'ruby')) await verifyRubySyntax()
