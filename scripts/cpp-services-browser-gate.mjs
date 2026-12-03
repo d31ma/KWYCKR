@@ -7,6 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, firefox, webkit } from 'playwright'
 import { withServer } from './release/server-probe.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { RunInputs } from './run-inputs.mjs'
 
 /** @typedef {{engine: string, version: string, count: string, heard: string, message: string, direct: unknown[], remote: unknown[]}} EngineProof */
@@ -28,14 +29,15 @@ class CppServicesBrowserGate {
       const bundle = spawnSync(path.resolve(binary), ['bundle', root, '--no-incremental'], { encoding: 'utf8' })
       assert.equal(bundle.status, 0, `${bundle.stdout}${bundle.stderr}`)
       const wasm = await readFile(path.join(root, 'dist', 'web', '.tachyon', 'services', 'cpp', 'services.wasm'))
-      const serve = ['serve', root, '--host', '127.0.0.1', '--port', '0', '--out-dir', 'dist/web', '--no-watch', '--no-self-restart', '--no-bundle']
-      const proofs = await withServer(path.resolve(binary), serve, async request => {
+      const app = RunInputs.wholeApp()
+      const serve = ProductBinaries.wholeAppArguments('serve', root, ['--host', '127.0.0.1', '--port', '0', '--out-dir', 'dist/web', '--no-watch', '--no-self-restart', '--no-bundle'])
+      const proofs = await withServer(app.binary, serve, async request => {
         const origin = new URL((await request('/')).url).origin
         /** @type {EngineProof[]} */
         const found = []
         for (const name of CppServicesBrowserGate.selected()) found.push(await CppServicesBrowserGate.probe(name, origin))
         return found
-      })
+      }, { env: app.environment })
       console.log(JSON.stringify({ status: 'pass', wasmBytes: wasm.length, proofs }))
     } finally {
       await rm(root, { recursive: true, force: true })

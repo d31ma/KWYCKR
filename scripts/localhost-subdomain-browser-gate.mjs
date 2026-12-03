@@ -9,6 +9,7 @@ import path from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { chromium, firefox, webkit } from 'playwright'
+import { ProductBinaries } from './product-binaries.mjs'
 import { RunInputs } from './run-inputs.mjs'
 
 /** @typedef {import('playwright').BrowserType} BrowserType */
@@ -17,7 +18,6 @@ import { RunInputs } from './run-inputs.mjs'
 
 class LocalhostSubdomainGate {
   static repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-  static binary = RunInputs.binary()
   static fixture = path.join(LocalhostSubdomainGate.repository, 'scripts/fixtures/localhost-subdomain')
   static template = 'client/components/home/view/tac.html'
   static readyLine = /http:\/\/app\.localhost:(\d+)\//
@@ -31,9 +31,10 @@ class LocalhostSubdomainGate {
   static async run() {
     const project = mkdtempSync(path.join(tmpdir(), 'tachyon-localhost-subdomain-'))
     cpSync(LocalhostSubdomainGate.fixture, project, { recursive: true })
-    const server = spawn(LocalhostSubdomainGate.binary, ['serve', project, '--host', 'app.localhost', '--port', '0', '--no-self-restart'], {
+    const app = RunInputs.wholeApp()
+    const server = spawn(app.binary, ProductBinaries.wholeAppArguments('serve', project, ['--host', 'app.localhost', '--port', '0', '--no-self-restart']), {
       cwd: LocalhostSubdomainGate.repository,
-      env: { ...process.env, TAC_ALLOW_UNTESTED: '1' },
+      env: { ...app.environment, TAC_ALLOW_UNTESTED: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
     })
     try {
@@ -56,18 +57,20 @@ class LocalhostSubdomainGate {
 
   /** @param {ChildProcess} server @returns {Promise<number>} */
   static async readyPort(server) {
-    const lines = createInterface({ input: server.stdout })
     const timeout = new Promise((_, reject) => {
       setTimeout(() => reject(new Error('The server did not print an app.localhost address in time.')), LocalhostSubdomainGate.readyMilliseconds).unref()
     })
-    const ready = (async () => {
-      for await (const line of lines) {
-        const match = line.match(LocalhostSubdomainGate.readyLine)
-        if (match) return Number(match[1])
-      }
-      throw new Error('The server stopped before it was ready.')
-    })()
+    const ready = Promise.any([LocalhostSubdomainGate.#portFrom(server.stdout), LocalhostSubdomainGate.#portFrom(server.stderr)])
     return Promise.race([ready, timeout])
+  }
+
+  /** @param {import('node:stream').Readable | null} stream @returns {Promise<number>} */
+  static async #portFrom(stream) {
+    for await (const line of createInterface({ input: stream })) {
+      const match = line.match(LocalhostSubdomainGate.readyLine)
+      if (match) return Number(match[1])
+    }
+    throw new Error('The server stopped before it was ready.')
   }
 
   /** @param {number} port @returns {Promise<{status: number, body: string}>} */
