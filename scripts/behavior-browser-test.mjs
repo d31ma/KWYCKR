@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { chromium } from 'playwright';
 class BehaviorGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   static frameworkPrefix = 'TAC_';
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty');
+  static binary = ProductBinaries.kwyckr('release');
   static fixtureFiles = [
     { source: 'setups/ApplicationAdaptersSetup.js', target: 'setups/ApplicationAdaptersSetup.js' },
     { source: 'helpers/ApplicationSettings.js', target: 'models/ApplicationSettings.js' },

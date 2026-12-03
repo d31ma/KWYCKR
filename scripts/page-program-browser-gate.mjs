@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { spawnSync } from 'node:child_process'
 import { cpSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 
 class PageProgramGate {
   static fixtures = fileURLToPath(new URL('./page-program/', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty')
+  static binary = ProductBinaries.kwyckr('release')
   static engines = ['chromium', 'firefox', 'webkit']
   static browsers = (process.env.TAC_PAGE_PROGRAM_BROWSERS ?? PageProgramGate.engines.join(',')).split(',')
   static programs = ['shared', 'separate']

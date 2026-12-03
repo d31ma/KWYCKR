@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { chromium, firefox, webkit } from 'playwright'
 import { createServer } from 'node:http'
 import { spawnSync } from 'node:child_process'
@@ -11,7 +11,7 @@ import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
 export class WebApiGate {
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty')
+  static binary = ProductBinaries.kwyckr('release')
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' }
   static uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
   static withJava = Boolean(process.env.TAC_TEAVM_HOME) && existsSync(process.env.TAC_TEAVM_HOME)

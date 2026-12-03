@@ -6,6 +6,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { chromium } from 'playwright'
+import { ProductBinaries } from './product-binaries.mjs'
 
 class ClientTest {
   static clientSource = `@HTTPClient({"adapter":"api"})
@@ -279,8 +280,7 @@ async function checkPages(browser, origin) {
 
 async function main() {
   const root = mkdtempSync(path.join(tmpdir(), 'tac-clients-'))
-  const binary = process.env.TAC_BIN
-  assert.ok(binary, 'Set TAC_BIN to the newly compiled ty binary')
+  const binary = ProductBinaries.kwyckr('debug')
   writeProductFixtures(root)
   writeProviderFixtures(root)
   writePendingFixtures(root)

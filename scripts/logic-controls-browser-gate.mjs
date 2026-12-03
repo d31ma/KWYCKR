@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { chromium, firefox, webkit } from 'playwright'
 import { withServer } from './release/server-probe.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 
 /** @typedef {'chromium' | 'firefox' | 'webkit'} LogicEngine */
 /** @typedef {{phase: string, sourceCommit: string, compilerSha256: string, engine: LogicEngine, browserVersion?: string, errors: string[], failedRequests: string[], externalRequests: string[]}} LogicDiagnostics */
@@ -75,8 +76,7 @@ class LogicControlsBrowserGate {
 
   /** @returns {string} */
   static #binary() {
-    const binary = process.env.TAC_BIN
-    assert.ok(binary, 'TAC_BIN names the ty binary under test')
+    const binary = ProductBinaries.kwyckr('release')
     return path.resolve(binary)
   }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, realpathSync, rmSync, statSync } from 'node:fs';
@@ -12,7 +12,7 @@ import { withServer } from './release/server-probe.mjs';
 class WebsiteTest {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   static website = path.join(WebsiteTest.repo, 'website');
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty');
+  static binary = ProductBinaries.kwyckr('debug');
 
   /** @returns {import('playwright').BrowserType} */
   static browser() {

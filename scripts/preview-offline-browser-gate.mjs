@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { SupervisedCommand } from './supervised-command.mjs'
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -18,7 +18,7 @@ import { chromium, firefox, webkit } from 'playwright'
 /** @typedef {{browser: string, cached: string[], offlineTitle: string, offlineColor: string, offlineAttempts: string[]}} BrowserResult */
 
 class PreviewOfflineGate {
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release', process.platform === 'win32' ? 'ty.exe' : 'ty')
+  static binary = ProductBinaries.kwyckr('release')
   static host = 'tachyon.test'
   static origin = `https://${PreviewOfflineGate.host}`
   static readyLine = /Tachyon preview ready at http:\/\/127\.0\.0\.1:(\d+)\//

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { SecureTestOrigin } from './secure-test-origin.mjs'
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -16,7 +16,7 @@ import { chromium } from 'playwright'
 /** @typedef {{installable: string[], appId: string|null, manifestType: string, iconTypes: string[], offlineTitle: string, refused: string[]}} GateResult */
 
 class InstallGate {
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release', process.platform === 'win32' ? 'ty.exe' : 'ty')
+  static binary = ProductBinaries.kwyckr('release')
   static origin = SecureTestOrigin.origin
   static stepMilliseconds = 20_000
   static published = '/manifest.webmanifest'

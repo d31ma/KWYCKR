@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { spawnSync } from 'node:child_process';
@@ -10,7 +10,7 @@ import path from 'node:path';
 import process from 'node:process';
 
 class TopicsGate {
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty');
+  static binary = ProductBinaries.kwyckr('release');
   static project = path.join(tmpdir(), 'ty-topics-gate');
   static topicPath = '/.tachyon/topics/order-placed';
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };

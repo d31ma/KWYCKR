@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { chromium } from 'playwright';
 
 class RuntimeGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty');
+  static binary = ProductBinaries.kwyckr('release');
   static iconSource = '/shared/icon" data-manifest-probe="&marker.png';
   static iconSizes = '32x32"><script type="module" src="/shared/manifest-injection.js"></script><link sizes="32x32';
   static strictPolicy = "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'";

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -19,8 +19,7 @@ import { chromium } from 'playwright'
 
 class HotUpdateTest {
   static repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-  static binary = process.env.TAC_BIN
-    ?? CargoArtifacts.path('debug', process.platform === 'win32' ? 'ty.exe' : 'ty')
+  static binary = ProductBinaries.kwyckr('debug')
   static fixture = path.join(HotUpdateTest.repository, 'scripts/fixtures/hot-update-browser')
   static brokenTemplate = `<section aria-label="Hot counter">
   <button on:click="hotCounter.increment()">Increase</button>

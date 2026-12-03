@@ -8,6 +8,7 @@ import { ProbeFixture } from './wasm-worker-measure/probe-fixture.mjs';
 import { ProbeRuntimes } from './wasm-worker-measure/probe-runtimes.mjs';
 import { ProbeSession } from './wasm-worker-measure/probe-session.mjs';
 import { ResultsTable } from './wasm-worker-measure/results-table.mjs';
+import { ProductBinaries } from './product-binaries.mjs';
 
 class WasmWorkerMeasure {
   static usage = 'Usage: node scripts/wasm-worker-measure.mjs [--out <folder>] [--runs 3] [--throttles 1,4] [--runtimes js,rust,...] [--site <built website folder>] [--routes /,/docs] [--reuse-build]';
@@ -22,7 +23,7 @@ class WasmWorkerMeasure {
   static fixtureFolder = 'fixture';
   static resultsJson = 'results.json';
   static resultsMarkdown = 'results.md';
-  static releaseBinary = path.resolve(import.meta.dirname, '..', 'target', 'release', 'ty');
+  static releaseBinary = ProductBinaries.kwyckr('release');
 
   /** @returns {Promise<void>} */
   static async run() {
@@ -81,7 +82,7 @@ class WasmWorkerMeasure {
     if (options.reuseBuild && existsSync(ProbeFixture.output(project))) return project;
     rmSync(project, { recursive: true, force: true });
     ProbeFixture.write(project, runtimes);
-    ProbeFixture.build(process.env.TAC_BIN ?? WasmWorkerMeasure.releaseBinary, project);
+    ProbeFixture.build(WasmWorkerMeasure.releaseBinary, project);
     return project;
   }
 
@@ -196,7 +197,7 @@ class WasmWorkerMeasure {
       'load average at the end': os.loadavg().map((value) => value.toFixed(1)).join(' '),
       runs: `${options.runs} per row (median shown)`,
       'CPU throttling': options.throttles.map((rate) => `${rate}x`).join(', '),
-      ty: process.env.TAC_BIN ?? WasmWorkerMeasure.releaseBinary,
+      ty: WasmWorkerMeasure.releaseBinary,
     };
   }
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { createHash } from 'node:crypto';
 import { chromium, firefox, webkit } from 'playwright';
 import { createServer } from 'node:http';
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 class StorageGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty');
+  static binary = ProductBinaries.kwyckr('release');
   static host = 'tachyon.test';
   static hostRule = `--host-resolver-rules=MAP ${StorageGate.host} 127.0.0.1`;
   static browsers = (process.env.TAC_STORAGE_BROWSERS ?? 'chromium,firefox,webkit').split(',');

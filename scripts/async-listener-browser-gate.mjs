@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { spawnSync } from 'node:child_process'
 import { cpSync, createReadStream, existsSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 
 class AsyncListenerGate {
   static example = fileURLToPath(new URL('../website/content/docs/cookbook/signal-driven-ui/', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty')
+  static binary = ProductBinaries.kwyckr('release')
   static engines = ['chromium', 'firefox', 'webkit']
   static browsers = (process.env.TAC_ASYNC_LISTENER_BROWSERS ?? AsyncListenerGate.engines.join(',')).split(',')
   static extensions = { swift: '.swift', rust: '.rs', kotlin: '.kt', csharp: '.cs', fsharp: '.fs' }

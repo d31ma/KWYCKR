@@ -6,6 +6,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { chromium } from 'playwright'
+import { ProductBinaries } from './product-binaries.mjs'
 
 class EventTest {
   static suffix = { js: 'Js', ts: 'Ts' }
@@ -247,8 +248,7 @@ async function checkPage(browser, port, extension) {
 }
 
 async function main() {
-  const binary = process.env.TAC_BIN
-  assert.ok(binary, 'Set TAC_BIN to the newly compiled ty binary')
+  const binary = ProductBinaries.kwyckr('debug')
   const root = mkdtempSync(path.join(tmpdir(), 'tac-events-'))
   writeServiceFixtures(root)
   writeSharedComponents(root)

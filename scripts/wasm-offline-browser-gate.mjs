@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { SecureTestOrigin } from './secure-test-origin.mjs'
 import assert from 'node:assert/strict'
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -18,7 +18,7 @@ import { chromium, firefox, webkit } from 'playwright'
 
 class WasmOfflineGate {
   static fixtures = fileURLToPath(new URL('./page-program/', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release', process.platform === 'win32' ? 'ty.exe' : 'ty')
+  static binary = ProductBinaries.kwyckr('release')
   static manifest = { tac: { duplication: { check: false } } }
   static engines = ['chromium', 'firefox', 'webkit']
   /** @type {Record<string, BrowserType>} */

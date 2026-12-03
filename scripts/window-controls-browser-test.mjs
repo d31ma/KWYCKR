@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { createHash } from 'node:crypto'
 import { chromium, firefox, webkit } from 'playwright'
 import { createServer } from 'node:http'
@@ -11,7 +11,7 @@ import path from 'node:path'
 import process from 'node:process'
 
 class WindowControlsGate {
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty')
+  static binary = ProductBinaries.kwyckr('release')
   static browsers = (process.env.TAC_WINDOW_BROWSERS ?? 'chromium,firefox,webkit').split(',')
   static launchers = { chromium, firefox, webkit }
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' }

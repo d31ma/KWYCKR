@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { chromium, firefox, webkit } from 'playwright'
 import { withServer } from './release/server-probe.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 
 /** @typedef {'chromium' | 'firefox' | 'webkit'} RetentionEngine */
 /** @typedef {{engine: RetentionEngine, phase: string, errors: string[], failedRequests: string[], externalRequests: string[]}} RetentionDiagnostics */
@@ -38,8 +39,7 @@ class AuthoredNodeBrowserGate {
 
   /** @returns {string} */
   static _binary() {
-    const binary = process.env.TAC_BIN
-    assert.ok(binary, 'TAC_BIN names the ty binary under test')
+    const binary = ProductBinaries.kwyckr('release')
     return path.resolve(binary)
   }
 
