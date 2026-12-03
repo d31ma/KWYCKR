@@ -7,6 +7,9 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { randomUUID } from 'node:crypto'
 
+/** @typedef {{script:string,marker:string,report:string,args:string[]}} Fixture */
+/** @typedef {{pid:number,marker:string,role:string,started:number}} FixtureIdentity */
+
 export class ProcessControls {
   static exitGraceMilliseconds = 1000
   static longGraceMilliseconds = 5000
@@ -51,6 +54,7 @@ export class ProcessControls {
     child.once('message', ready);
   `
 
+  /** @param {string} mode @returns {Fixture} */
   static fixture(mode) {
     const marker = randomUUID()
     const report = path.join(ProcessControls.root, `${marker}.jsonl`)
@@ -59,15 +63,18 @@ export class ProcessControls {
     return { script, marker, report, args: [script, report, marker, mode] }
   }
 
+  /** @param {Fixture} fixture @returns {FixtureIdentity[]} */
   static identities(fixture) {
     if (!existsSync(fixture.report)) return []
     return readFileSync(fixture.report, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
   }
 
+  /** @param {Fixture} fixture @returns {FixtureIdentity[]} */
   static live(fixture) {
     return ProcessControls.identities(fixture).filter(identity => ProcessControls.inspect(identity))
   }
 
+  /** @param {FixtureIdentity} identity @param {boolean} [includeZombie] @returns {string|undefined} */
   static inspect(identity, includeZombie = false) {
     try {
       const line = execFileSync('ps', ['-p', String(identity.pid), '-o', 'lstart=,stat=,command='], { encoding: 'utf8', timeout: 1000 }).trim()
@@ -79,24 +86,28 @@ export class ProcessControls {
     }
   }
 
+  /** @param {Fixture} fixture */
   static cleanup(fixture) {
     for (const identity of ProcessControls.identities(fixture).reverse()) {
       const started = ProcessControls.inspect(identity)
       if (!started || ProcessControls.inspect(identity) !== started) continue
-      try { process.kill(identity.pid, 'SIGKILL') } catch (error) { if (error.code !== 'ESRCH') throw error }
+      try { process.kill(identity.pid, 'SIGKILL') } catch (error) { if (/** @type {NodeJS.ErrnoException} */ (error).code !== 'ESRCH') throw error }
     }
   }
 
+  /** @param {Fixture} fixture @param {number} [count] */
   static async waitForFamily(fixture, count = 3) {
     const deadline = Date.now() + 2000
     while (ProcessControls.identities(fixture).length < count && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 20))
     assert.equal(ProcessControls.identities(fixture).length, count, 'fixture identities must be recorded')
   }
 
+  /** @param {string} name @param {number} started @param {Fixture} fixture @param {unknown} [result] */
   static evidence(name, started, fixture, result) {
     console.log(JSON.stringify({ control: name, milliseconds: Date.now() - started, identities: ProcessControls.identities(fixture), live: ProcessControls.live(fixture), remaining: ProcessControls.identities(fixture).filter(identity => ProcessControls.inspect(identity, true)), result }))
   }
 
+  /** @param {string} name @returns {Promise<any>} */
   static async harness(name) {
     const directory = path.join(ProcessControls.root, name)
     mkdirSync(path.join(directory, 'scripts'), { recursive: true })
@@ -112,13 +123,14 @@ export class ProcessControls {
     return (await import(pathToFileURL(module).href))[name]
   }
 
+  /** @param {string} name @param {() => (void|Promise<void>)} action */
   static async check(name, action) {
     const started = Date.now()
     try {
       await action()
       console.log(`PASS ${name} ${Date.now() - started}ms`)
     } catch (error) {
-      console.error(`FAIL ${name}: ${error.stack}`)
+      console.error(`FAIL ${name}: ${/** @type {Error} */ (error).stack}`)
       process.exitCode = 1
     }
   }
@@ -167,6 +179,7 @@ export class ProcessControls {
           writeFileSync(script, `process.argv.push(...${JSON.stringify(fixture.args.slice(1))});\n${ProcessControls.source}`)
           return { name: `serial-${index}`, file: script }
         })
+        /** @type {Array<{passed:boolean}>} */
         const results = await browser.runAll(scripts, ProcessControls.root)
         assert.equal(results.length, 2)
         assert.ok(results.every(result => result.passed))
@@ -205,7 +218,7 @@ export class ProcessControls {
     }
     await ProcessControls.check('runner missing binary', async () => {
       const result = await SupervisedCommand.run(path.join(ProcessControls.root, 'absent-binary'), [], { timeoutMilliseconds: 400 })
-      assert.match(result.error.message, /ENOENT/)
+      assert.match(/** @type {Error} */ (result.error).message, /ENOENT/)
       assert.equal(result.cleanupConfirmed, true)
     })
     await ProcessControls.check('observed detached grandchild is identity-checked and cleaned', async () => {
@@ -214,11 +227,11 @@ export class ProcessControls {
       try {
         const command = await SupervisedCommand.start(process.execPath, fixture.args, { timeoutMilliseconds: 1000, terminationMilliseconds: 100, cleanupMilliseconds: 2000 })
         await ProcessControls.waitForFamily(fixture)
-        const grandchild = ProcessControls.identities(fixture).find(identity => identity.role === 'grandchild')
+        const grandchild = /** @type {FixtureIdentity} */ (ProcessControls.identities(fixture).find(identity => identity.role === 'grandchild'))
         assert.equal(Number(execFileSync('ps', ['-p', String(grandchild.pid), '-o', 'pgid='], { encoding: 'utf8', timeout: 1000 }).trim()), grandchild.pid)
         const result = await command.completion
         ProcessControls.evidence('detached grandchild cleanup', started, fixture, { ...result, error: result.error?.message })
-        assert.match(result.error.message, /descendant/)
+        assert.match(/** @type {Error} */ (result.error).message, /descendant/)
         assert.equal(result.cleanupConfirmed, true)
         assert.equal(ProcessControls.live(fixture).length, 0)
       } finally { ProcessControls.cleanup(fixture) }
@@ -232,7 +245,7 @@ export class ProcessControls {
       const fixture = ProcessControls.fixture('output-limit')
       try {
         const result = await SupervisedCommand.run(process.execPath, fixture.args, { timeoutMilliseconds: 1000, maxBuffer: 128, failOnOutputLimit: true })
-        assert.match(result.error.message, /output exceeded 128 bytes/)
+        assert.match(/** @type {Error} */ (result.error).message, /output exceeded 128 bytes/)
         assert.ok(Buffer.byteLength(result.stdout) <= 128)
         assert.equal(result.cleanupConfirmed, true)
       } finally { ProcessControls.cleanup(fixture) }
@@ -245,7 +258,7 @@ export class ProcessControls {
         ProcessControls.evidence('cleanup deadline after leader zero', started, fixture, { ...result, error: result.error?.message })
         assert.equal(result.status, 0)
         assert.equal(result.cleanupConfirmed, false)
-        assert.match(result.error.message, /cleanup unconfirmed/)
+        assert.match(/** @type {Error} */ (result.error).message, /cleanup unconfirmed/)
       } finally { ProcessControls.cleanup(fixture) }
     })
     await ProcessControls.check('browser unknown and empty names refuse without running', async () => {
@@ -269,8 +282,8 @@ export class ProcessControls {
         process.env.PATH = `${directory}:${previous}`
         const result = await SupervisedCommand.run(process.execPath, fixture.args, { timeoutMilliseconds: 400 })
         assert.equal(result.cleanupConfirmed, false)
-        assert.match(result.error.message, /unconfirmed/)
-        console.log(JSON.stringify({ control: 'inspection failure', result: { ...result, error: result.error.message } }))
+        assert.match(/** @type {Error} */ (result.error).message, /unconfirmed/)
+        console.log(JSON.stringify({ control: 'inspection failure', result: { ...result, error: /** @type {Error} */ (result.error).message } }))
       } finally {
         process.env.PATH = previous
         await ProcessControls.waitForFamily(fixture)
