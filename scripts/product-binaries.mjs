@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CargoArtifacts } from './cargo-artifacts.mjs'
@@ -13,6 +13,8 @@ export class ProductBinaries {
   static keyFileName = 'backend.key'
   static keyBytes = 32
   static privateFileMode = 0o600
+  static executableMode = 0o755
+  static temporaryNameBytes = 6
   static engineVersion = '0.0.0-local'
   static frontendFlag = 'kw'
   static backendFlag = 'k'
@@ -178,9 +180,33 @@ export class ProductBinaries {
     const folder = join(cacheRoot, flag, ProductBinaries.engineVersion, ProductBinaries.#platform())
     const target = join(folder, ProductBinaries.#executable(engine))
     mkdirSync(folder, { recursive: true })
-    copyFileSync(source, target)
-    chmodSync(target, 0o755)
-    writeFileSync(`${target}.sha256`, `${createHash('sha256').update(readFileSync(target)).digest('hex')}\n`)
+    ProductBinaries.#copyWhenChanged(source, target, ProductBinaries.#stagedSha256(target))
+    writeFileSync(`${target}.sha256`, `${ProductBinaries.#sha256(target)}\n`)
+  }
+
+  /** @param {string} target @returns {string} */
+  static #stagedSha256(target) {
+    if (!existsSync(target)) return ''
+    return ProductBinaries.#sha256(target)
+  }
+
+  /** @param {string} source @param {string} target @param {string} stagedSha256 */
+  static #copyWhenChanged(source, target, stagedSha256) {
+    if (ProductBinaries.#sha256(source) === stagedSha256) return
+    ProductBinaries.#replace(source, target)
+  }
+
+  /** @param {string} source @param {string} target */
+  static #replace(source, target) {
+    const temporary = `${target}.tmp-${process.pid}-${randomBytes(ProductBinaries.temporaryNameBytes).toString('hex')}`
+    copyFileSync(source, temporary)
+    chmodSync(temporary, ProductBinaries.executableMode)
+    renameSync(temporary, target)
+  }
+
+  /** @param {string} file @returns {string} */
+  static #sha256(file) {
+    return createHash('sha256').update(readFileSync(file)).digest('hex')
   }
 
   /** @returns {string} */
