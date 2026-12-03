@@ -19,7 +19,7 @@ class ServerProbe {
   constructor(options) {
     this.options = options
     this.logs = ''
-    this.pending = ''
+    this.pending = { stdout: '', stderr: '' }
     this.started = Date.now()
     this.readinessMilliseconds = options.readinessTimeoutMilliseconds ?? ServerProbe.readinessMilliseconds
     this.timeoutMilliseconds = options.timeoutMilliseconds ?? SupervisedCommand.defaultTimeoutMilliseconds
@@ -27,12 +27,11 @@ class ServerProbe {
     this.ready = new Promise(resolve => { this.resolveReady = resolve })
   }
 
-  /** @param {Buffer} chunk @param {boolean} stdout */
-  #output(chunk, stdout) {
+  /** @param {Buffer} chunk @param {'stdout'|'stderr'} stream */
+  #output(chunk, stream) {
     this.logs = (this.logs + chunk).slice(-ServerProbe.logBytes)
-    if (!stdout) return
-    this.pending = (this.pending + chunk).slice(-ServerProbe.logBytes)
-    const match = this.pending.match(/ready at (http:\/\/127\.0\.0\.1:\d+)\//)
+    this.pending[stream] = (this.pending[stream] + chunk).slice(-ServerProbe.logBytes)
+    const match = this.pending[stream].match(/ready at (http:\/\/127\.0\.0\.1:\d+)\//)
     if (match) this.resolveReady(match[1])
   }
 
@@ -61,7 +60,7 @@ class ServerProbe {
     if (!Number.isSafeInteger(this.readinessMilliseconds) || this.readinessMilliseconds < 1) throw new Error('Server readiness limit must be a positive safe integer')
     const command = await SupervisedCommand.start(binary, args, {
       ...this.options, timeoutMilliseconds: this.timeoutMilliseconds,
-      onStdout: chunk => this.#output(chunk, true), onStderr: chunk => this.#output(chunk, false),
+      onStdout: chunk => this.#output(chunk, 'stdout'), onStderr: chunk => this.#output(chunk, 'stderr'),
     })
     /** @type {ReturnType<typeof setTimeout>|undefined} */
     let timer
