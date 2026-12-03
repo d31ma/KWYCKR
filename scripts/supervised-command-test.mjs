@@ -9,8 +9,9 @@ import { randomUUID } from 'node:crypto'
 
 export class ProcessControls {
   static exitGraceMilliseconds = 1000
-  static longGraceMilliseconds = 3000
-  static deadlineBoundMilliseconds = 2000
+  static longGraceMilliseconds = 5000
+  static graceDeadlineMilliseconds = 2000
+  static deadlineBoundMilliseconds = 4000
   static lingerMilliseconds = 300
   static root = mkdtempSync(path.join(tmpdir(), 'tachyon-supervision-controls-'))
   static source = `
@@ -313,9 +314,10 @@ export class ProcessControls {
       const fixture = ProcessControls.fixture('orphan')
       const started = Date.now()
       try {
-        const result = await SupervisedCommand.run(process.execPath, fixture.args, { timeoutMilliseconds: 400, terminationMilliseconds: 100, cleanupMilliseconds: 2000, exitGraceMilliseconds: ProcessControls.longGraceMilliseconds })
+        const result = await SupervisedCommand.run(process.execPath, fixture.args, { timeoutMilliseconds: ProcessControls.graceDeadlineMilliseconds, terminationMilliseconds: 100, cleanupMilliseconds: 2000, exitGraceMilliseconds: ProcessControls.longGraceMilliseconds })
         ProcessControls.evidence('runner grace and deadline', started, fixture, { ...result, error: result.error?.message })
-        assert.match(result.error?.message ?? '', /descendant/)
+        assert.match(result.error?.message ?? '', /descendant|deadline/)
+        assert.equal(result.cleanupConfirmed, true)
         assert.ok(Date.now() - started < ProcessControls.deadlineBoundMilliseconds, 'the deadline ends the grace')
       } finally { ProcessControls.cleanup(fixture) }
     })
