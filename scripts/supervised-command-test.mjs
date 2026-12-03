@@ -94,7 +94,7 @@ export class ProcessControls {
     const directory = path.join(ProcessControls.root, name)
     mkdirSync(path.join(directory, 'scripts'), { recursive: true })
     const sourceRoot = path.dirname(fileURLToPath(import.meta.url))
-    for (const file of ['cargo-artifacts.mjs', 'supervised-command.mjs']) {
+    for (const file of ['cargo-artifacts.mjs', 'product-binaries.mjs', 'supervised-command.mjs']) {
       if (existsSync(path.join(sourceRoot, file))) copyFileSync(path.join(sourceRoot, file), path.join(directory, 'scripts', file))
     }
     const file = name === 'BrowserGate' ? 'browser-gate.mjs' : 'native-window-examples-test.mjs'
