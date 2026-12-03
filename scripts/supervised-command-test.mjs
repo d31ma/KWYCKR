@@ -13,6 +13,7 @@ export class ProcessControls {
   static graceDeadlineMilliseconds = 2000
   static deadlineBoundMilliseconds = 4000
   static lingerMilliseconds = 300
+  static windowsExitGraceMilliseconds = 0
   static root = mkdtempSync(path.join(tmpdir(), 'tachyon-supervision-controls-'))
   static source = `
     const { spawn } = require('node:child_process');
@@ -275,6 +276,12 @@ export class ProcessControls {
         await ProcessControls.waitForFamily(fixture)
         ProcessControls.cleanup(fixture)
       }
+    })
+    await ProcessControls.check('exit grace default is 1000 ms on macOS and Linux and 0 on Windows', async () => {
+      assert.equal(SupervisedCommand.exitGraceFor('darwin'), ProcessControls.exitGraceMilliseconds)
+      assert.equal(SupervisedCommand.exitGraceFor('linux'), ProcessControls.exitGraceMilliseconds)
+      assert.equal(SupervisedCommand.exitGraceFor('win32'), ProcessControls.windowsExitGraceMilliseconds)
+      assert.equal(SupervisedCommand.defaultExitGraceMilliseconds, SupervisedCommand.exitGraceFor(process.platform))
     })
     await ProcessControls.check('runner linger passes inside the exit grace', async () => {
       const fixture = ProcessControls.fixture('linger')
