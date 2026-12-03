@@ -646,9 +646,9 @@ describe('feature catalogue', () => {
                          '@Service\\n', 'Lifetime({', 'client/services/',
                          'Controller.js', 'Controller.py',
                          'Controller.php', 'Controller.kt', 'Controller.java', 'middleware', '@StreamRequest', 'async *stream',
-                         'companion.invoke', 'start_url', 'ty doctor',
-                          'ty start', 'TY1307', 'static class fields',
-                         'ty migrate check', 'tac.sitemap', 'hotState', 'GetRoute']) {
+                         'companion.invoke', 'start_url', 'yckr --kw doctor',
+                          'yckr --kw start', 'TY1307', 'static class fields',
+                         'yckr --kw migrate check', 'tac.sitemap', 'hotState', 'GetRoute']) {
       expect(text).toContain(probe)
     }
   })
