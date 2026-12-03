@@ -12,6 +12,8 @@ struct SplitProject;
 impl SplitProject {
     const GOOD: &'static str = "@RequestRoute(\"/items\")\n@Public\nclass ItemsController {\n  @GetRoute\n  getItems() { return [1, 2] }\n}\n";
     const BROKEN: &'static str = "@RequestRoute(\"/items\")\n@Public\nclass ItemsController {\n  @GetRoute\n  getItems() { return [2, 2] }\n}\n";
+    const PORT_CONTROLLER: &'static str = "@RequestRoute(\"/port\")\n@Public\nclass PortController {\n  @GetRoute\n  getPort() { return [JSON.parse(String(process.env.YON_APPLICATION_JSON)).yon.server.port] }\n}\n";
+    const FILE_PORT: &'static str = "{\"server\":{\"host\":\"127.0.0.1\",\"port\":8080}}";
 
     const SLOW: &'static str = "@RequestRoute(\"/slow\")\n@Public\nclass SlowController {\n  static _WAIT_MS = 8000\n\n  @GetRoute\n  getSlow() {\n    return this.#waited()\n  }\n\n  #waited() {\n    const end = Date.now() + SlowController._WAIT_MS\n    while (Date.now() < end) {\n      Math.sqrt(end)\n    }\n    return ['late']\n  }\n}\n";
 
@@ -364,6 +366,30 @@ fn ty_serve_runs_its_backend_as_one_child_and_stops_it_with_the_server() {
 
 #[cfg(unix)]
 #[test]
+fn ty_serve_gives_its_backend_handlers_the_port_from_the_command_line() {
+    let root = SplitProject::create_with(
+        SplitProject::GOOD,
+        (
+            "server/controllers/PortController.js",
+            SplitProject::PORT_CONTROLLER,
+        ),
+    );
+    std::fs::write(
+        root.path().join("server/application.json"),
+        SplitProject::FILE_PORT,
+    )
+    .expect("application.json");
+    let mut server = SplitProject::serve(root.path());
+    let port = SplitProject::port_of(&mut server);
+    let answer = SplitProject::get(port, "/port", "application/json");
+    SplitProject::signal(server.id(), "-TERM");
+    let _status = server.wait().expect("ty serve exits");
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+    assert!(answer.ends_with("[0]"), "{answer}");
+}
+
+#[cfg(unix)]
+#[test]
 fn a_killed_ty_serve_leaves_no_backend_behind() {
     let root = SplitProject::create(SplitProject::GOOD);
     let mut server = SplitProject::serve(root.path());
@@ -434,7 +460,7 @@ fn a_killed_backend_is_started_again_while_pages_keep_answering() {
     assert_ne!(second[0], first[0]);
     let canonical = std::fs::canonicalize(root.path()).expect("canonical root");
     assert!(
-        command.ends_with(&format!("serve --backend {}", canonical.display())),
+        command.ends_with(&format!("serve --backend {} --port 0", canonical.display())),
         "{command}"
     );
     assert_eq!(restarts.len(), 1, "{lines:?}");

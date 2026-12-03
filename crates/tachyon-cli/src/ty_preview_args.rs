@@ -45,7 +45,8 @@ impl TyPreviewArgs {
             target: self.target,
             host: TyHost::HOST,
             source: ChildBackend {
-                launch: BackendLaunch::development(SplitServer::executable()?),
+                launch: BackendLaunch::development(SplitServer::executable()?)
+                    .with_address(&self.address),
             },
         };
         Box::pin(preview.run()).await

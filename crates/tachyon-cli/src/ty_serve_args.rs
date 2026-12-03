@@ -59,7 +59,8 @@ impl TyServeArgs {
         let launch = BackendLaunch::new(
             SplitServer::executable()?,
             BackendLaunch::kind(ServingPolicy::node_production()),
-        );
+        )
+        .with_address(&self.address);
         DevServe {
             request: self.address.request(&self.project),
             out_dir: self.switches.out_dir.clone(),
