@@ -72,10 +72,15 @@ example's files, the `ty` binary, the lock files, the verifier scripts, the
 `swiftc`, `go`, `tinygo`, `emcc`, `dart`, `kotlinc`, TeaVM and the others).
 A skipped step shows `(cached)`. HTTP and browser checks always run. A step that failed
 is never remembered. The cache lives in `.step-cache` inside the staging
-folder (`TAC_SNIPPETS_SCRATCH`, or `tachyon-snippets` in the system temporary
-folder), never in the repository.
-Nothing prunes that folder, and a full run adds gigabytes to it. Delete the
-folder after a large run.
+folder, never in the repository. Set `TAC_SNIPPETS_SCRATCH` to that folder,
+on a build disk: without it `verify:snippets` stops at once with exit code 2,
+and it never uses the system temporary folder.
+When `verify:snippets` creates the folder itself, it writes a
+`.snippets-scratch` marker there. Only a folder with that marker is cleaned:
+at start the run removes its folders there that are older than 7 days and
+cache entries older than 14 days. A folder without the marker is never
+cleaned, so a folder that you name and that already exists keeps everything.
+A full run adds gigabytes to it (about 5 GB with `--no-cache`).
 
 The examples use the same Tachyon cache as `ty` itself: `TAC_CACHE_DIR`, or
 the platform's default cache folder that `ty doctor` shows. A runtime that a
@@ -144,8 +149,7 @@ The recordings are refreshed and committed at each release. They live in
 `runs/`, at each controller's path under `content/`:
 
 1. `TAC_SNIPPETS_RECORD=1 bun run verify:snippets` records each controller
-   that passes to `.runs/` in the staging folder (`TAC_SNIPPETS_SCRATCH`, or
-   `tachyon-snippets` in the system temporary folder), at its path under
+   that passes to `.runs/` in the staging folder (`TAC_SNIPPETS_SCRATCH`), at its path under
    `content/`. Each recording keeps a SHA-256 hash of every example file the
    run used. The release gates run this on the release commit, with every
    server toolchain, Redis and a `ty` built with all storage features.
