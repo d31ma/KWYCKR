@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium, firefox, webkit } from 'playwright'
 import { SupervisedCommand } from './supervised-command.mjs'
 import { withServer } from './release/server-probe.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 
 class JavaHttpContract {
   static sourcePin = 'c6e3b77b60eb851dd49d4fa4c940957a9284baea'
@@ -14,6 +15,8 @@ class JavaHttpContract {
   static suiteMilliseconds = 900_000
   static projectMilliseconds = 240_000
   static probeMilliseconds = 180_000
+  /** @type {'debug'|'release'} */
+  static profile = 'release'
   static pageMilliseconds = 20_000
   static files = {
     'client/manifest.json': '{}\n',
@@ -278,9 +281,9 @@ class ${name} {
     const phases = process.argv.filter(value => value.startsWith('--phase='))
     assert.ok(phases.length <= 1, 'choose one fixture phase')
     const phase = phases[0]?.slice('--phase='.length) ?? 'all'
-    const binary = process.env.TAC_BIN
+    const binary = process.env.KWYCKR_BIN ?? process.env.TAC_BIN
     const output = process.env.TAC_JAVA_HTTP_ARTIFACT_ROOT
-    assert.ok(binary && path.isAbsolute(binary), 'TAC_BIN must name the coordinator-qualified compiler')
+    assert.ok(binary && path.isAbsolute(binary), 'KWYCKR_BIN or TAC_BIN must name the coordinator-qualified compiler')
     assert.ok(output && path.isAbsolute(output), 'TAC_JAVA_HTTP_ARTIFACT_ROOT must name an external retained output folder')
     assert.ok(process.env.TAC_COMPILER_SOURCE_SHA?.match(/^[a-f0-9]{40}$/), 'record the actual compiler source SHA in TAC_COMPILER_SOURCE_SHA')
     return { phase, binary, output }
@@ -492,8 +495,9 @@ class ${name} {
     const browserFiles = Object.fromEntries(Object.entries(files).filter(([name]) => !name.startsWith('client/tests/') && name !== 'client/services/ChoiceService.java'))
     const project = await JavaHttpContract.project(options, `${phase}-browser`, browserFiles)
     await JavaHttpContract.command(options, project, `${phase}-bundle`, ['bundle', project, '--no-incremental'])
-    const rows = await withServer(options.binary,
-      ['serve', project, '--host', '127.0.0.1', '--port', '0', '--no-watch', '--no-self-restart', '--no-bundle'],
+    const app = ProductBinaries.wholeApp(JavaHttpContract.profile)
+    const rows = await withServer(app.binary,
+      ProductBinaries.wholeAppArguments('serve', project, ['--host', '127.0.0.1', '--port', '0', '--no-watch', '--no-self-restart', '--no-bundle']),
       async request => {
         const origin = new URL((await request('/')).url).origin
         const rows = []
@@ -504,7 +508,7 @@ class ${name} {
           console.log(`${engine}: Java ${phase} passed`)
         }
         return rows
-      }, { timeoutMilliseconds: JavaHttpContract.probeMilliseconds, maxBuffer: 4 * 1024 * 1024, failOnOutputLimit: true })
+      }, { env: app.environment, timeoutMilliseconds: JavaHttpContract.probeMilliseconds, maxBuffer: 4 * 1024 * 1024, failOnOutputLimit: true })
     return { phase, testProject, project, rows }
   }
 
