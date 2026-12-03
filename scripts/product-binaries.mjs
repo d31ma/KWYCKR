@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,6 +9,10 @@ export class ProductBinaries {
   static repository = fileURLToPath(new URL('..', import.meta.url))
   static launcherPackage = 'yckr-core'
   static launcherFolder = 'yckr-launcher'
+  static engineFolder = 'yckr-engines'
+  static keyFileName = 'backend.key'
+  static keyBytes = 32
+  static privateFileMode = 0o600
   static engineVersion = '0.0.0-local'
   static frontendFlag = 'kw'
   static backendFlag = 'k'
@@ -56,6 +60,22 @@ export class ProductBinaries {
     return launcher
   }
 
+  /** @param {'debug'|'release'} profile @returns {{binary: string, environment: NodeJS.ProcessEnv}} */
+  static wholeApp(profile = 'debug') {
+    const cacheRoot = CargoArtifacts.path(ProductBinaries.engineFolder, profile)
+    ProductBinaries.stageEngines(cacheRoot, { frontend: ProductBinaries.kwyckr(profile), backend: ProductBinaries.kyckr(profile) })
+    return { binary: ProductBinaries.#launcher(), environment: ProductBinaries.launcherEnvironment(cacheRoot) }
+  }
+
+  /** @param {string} folder @returns {string} */
+  static keyFile(folder) {
+    const file = join(folder, ProductBinaries.keyFileName)
+    mkdirSync(folder, { recursive: true })
+    writeFileSync(file, randomBytes(ProductBinaries.keyBytes).toString('base64url'), { mode: ProductBinaries.privateFileMode })
+    chmodSync(file, ProductBinaries.privateFileMode)
+    return file
+  }
+
   /** @param {string} cacheRoot @param {{frontend:string, backend:string}} engines @returns {string} */
   static stageEngines(cacheRoot, engines) {
     ProductBinaries.#stageEngine(cacheRoot, ProductBinaries.frontendFlag, 'kwyckr', engines.frontend)
@@ -88,6 +108,11 @@ export class ProductBinaries {
   /** @param {(string|undefined)[]} chosen @param {string} fallback @returns {string} */
   static #first(chosen, fallback) {
     return chosen.find(value => value) ?? fallback
+  }
+
+  /** @returns {string} */
+  static #launcher() {
+    return process.env.YCKR_BIN || ProductBinaries.installLauncher()
   }
 
   /** @returns {string} */

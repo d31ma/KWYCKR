@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { ProductBinaries } from './product-binaries.mjs'
 
@@ -52,4 +56,24 @@ test('the repository lock file names the pinned launcher source', () => {
   const source = ProductBinaries.launcherSource()
   assert.match(source.url, /^https:\/\//)
   assert.match(source.revision, /^[0-9a-f]{40}$/)
+})
+
+test('a key file holds one 32-byte secret in base64url and only its owner may read it', () => {
+  const file = ProductBinaries.keyFile(mkdtempSync(join(tmpdir(), 'product-binaries-key-')))
+  const secret = readFileSync(file, 'utf8')
+  assert.match(secret, /^[A-Za-z0-9_-]{43}$/)
+  assert.equal(Buffer.from(secret, 'base64url').length, 32)
+  assert.equal(statSync(file).mode & 0o777, 0o600)
+})
+
+test('the whole app runs the chosen launcher with both engines staged in one cache', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'product-binaries-app-'))
+  writeFileSync(join(folder, 'frontend'), 'frontend bytes')
+  writeFileSync(join(folder, 'backend'), 'backend bytes')
+  const helper = new URL('./product-binaries.mjs', import.meta.url).href
+  const script = `const { ProductBinaries } = await import(${JSON.stringify(helper)}); const app = ProductBinaries.wholeApp('debug'); console.log(JSON.stringify({ binary: app.binary, cache: app.environment.YCKR_CACHE_DIR, base: app.environment.YCKR_RELEASE_BASE ?? null }))`
+  const environment = { ...process.env, KWYCKR_BIN: join(folder, 'frontend'), KYCKR_BIN: join(folder, 'backend'), YCKR_BIN: join(folder, 'launcher'), CARGO_TARGET_DIR: join(folder, 'target'), YCKR_RELEASE_BASE: 'https://example.test' }
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { env: environment, encoding: 'utf8' })
+  assert.equal(result.status, 0, result.stderr)
+  assert.deepEqual(JSON.parse(result.stdout), { binary: join(folder, 'launcher'), cache: join(folder, 'target', 'yckr-engines', 'debug'), base: null })
 })

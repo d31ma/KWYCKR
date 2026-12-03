@@ -30,6 +30,8 @@ mod compiler;
 mod composed_types;
 pub mod constructor_field_policy;
 #[cfg(test)]
+mod explicit_compiler;
+#[cfg(test)]
 mod file_picker_page_tests;
 pub mod fsharp_source_consts;
 pub mod fsharp_task_members;
