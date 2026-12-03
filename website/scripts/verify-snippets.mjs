@@ -10,6 +10,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { withServer } from '../../scripts/release/server-probe.mjs'
 import { checkConfigurationBrowser, configurationTestFiles } from './verify-configuration-binding.mjs'
+import { CommandExampleRun } from './command-example-run.mjs'
+import { CommandExamples } from './command-examples.mjs'
 import { FyloStaging } from './fylo-staging.mjs'
 import { SiteContent } from './site-content.mjs'
 import { SharedModuleProbe } from './shared-module-probe.mjs'
@@ -50,6 +52,8 @@ class Settings {
   static shard = SnippetShard.parse(readOption('--shard='))
   static scratchRoot = prepareScratchRoot()
   static tacRuby = new TacRubyWarmUp(runCommand, Settings.binary, Settings.scratchRoot, reportWarmUp)
+  static products = CommandExampleRun.resolveProducts()
+  static commandRun = new CommandExampleRun(Settings.binary, Settings.products, Settings.scratchRoot)
   static cache = new SnippetCache(path.join(Settings.scratchRoot, SnippetCache.folderName), !process.argv.includes('--no-cache'), '')
   static concurrency = chooseConcurrency()
   static requireToolchains = process.env.TAC_SNIPPETS_REQUIRE_TOOLCHAINS === '1'
@@ -70,7 +74,7 @@ class SiteData {
 }
 
 class Progress {
-  static counts = { bundle: 0, browser: 0, http: 0, unit: 0, syntax: 0, types: 0, data: 0, skipped: 0, failed: 0 }
+  static counts = { bundle: 0, browser: 0, http: 0, unit: 0, syntax: 0, types: 0, data: 0, command: 0, skipped: 0, failed: 0 }
   static started = Date.now()
   static previousStepEnd = Progress.started
   /** @type {{label:string,kind:string,ms:number}[]} */
@@ -358,7 +362,7 @@ function record(label, kind) {
 
 /**
  * @param {string} label
- * @param {'bundle'|'browser'|'http'|'unit'|'syntax'|'types'|'data'} kind
+ * @param {'bundle'|'browser'|'http'|'unit'|'syntax'|'types'|'data'|'command'} kind
  */
 function pass(label, kind) {
   Progress.counts[kind]++
@@ -1729,7 +1733,7 @@ function printTimingSummary() {
 function printResult() {
   const counts = Progress.counts
   const status = counts.failed ? 'FAIL' : 'PASS'
-  console.log(`\n${status}: ${counts.bundle} bundles, ${counts.browser} browser probes, ${counts.http} HTTP method probes, ${counts.unit} test units, ${counts.syntax} syntax checks, ${counts.types} tsc projects, ${counts.data} JSON checks; ${counts.skipped} explicitly unexecuted examples; ${counts.failed} failures; ${Settings.cache.hits} steps passed before with the same inputs.`)
+  console.log(`\n${status}: ${counts.bundle} bundles, ${counts.browser} browser probes, ${counts.http} HTTP method probes, ${counts.unit} test units, ${counts.syntax} syntax checks, ${counts.types} tsc projects, ${counts.data} JSON checks, ${counts.command} command examples; ${counts.skipped} explicitly unexecuted examples; ${counts.failed} failures; ${Settings.cache.hits} steps passed before with the same inputs.`)
   process.exitCode = counts.failed ? 1 : 0
 }
 
@@ -1871,6 +1875,26 @@ async function verifyTypeChecks() {
   await runInParallel(projects.map(project => () => typeCheckProject(project, scaffolds.get(project.extension) ?? [])))
 }
 
+/** @param {import('./command-examples.mjs').CommandCheck} check */
+async function verifyCommandExample(check) {
+  if (check.plan.kind === 'skip') {
+    skip(check.label, check.plan.reason ?? '')
+    return
+  }
+  try {
+    await Settings.commandRun.run(check)
+    pass(check.label, 'command')
+  } catch (error) {
+    fail(check.label, error)
+  }
+}
+
+async function verifyCommandExamples() {
+  console.log('== command examples: every ty, yckr --kw and yckr --k line of the command blocks')
+  const checks = CommandExamples.checks(SiteContent.contentFolder)
+  await runInParallel(checks.map(check => () => verifyCommandExample(check)))
+}
+
 /**
  * @param {string} scope
  * @param {string} suite
@@ -1883,6 +1907,7 @@ function runsSingleCheck(scope, suite) {
 async function main() {
   const scope = Settings.scope
   console.log(`Selected CLI: ${Settings.binary}`)
+  for (const binary of Object.values(Settings.products)) console.log(`Product binary ${CommandExampleRun.describe(binary)}`)
   console.log(`Staging: ${Settings.scratchRoot} (compiled handlers are cached here between runs)`)
   if (Settings.recordRuns) console.log(`Recording runs to ${Settings.recordedRuns.recordingFolder} (publish them with: bun run content --runs <that folder>)`)
   if (Settings.runnableFolder) console.log(`Staging runnable examples to ${Settings.runnableFolder}`)
@@ -1899,6 +1924,7 @@ async function main() {
   if (scope === 'all' || scope === 'features') await verifyFeatureSnippets()
   if (scope === 'all' || scope === 'languages') await verifyLanguageSnippets()
   if (['all', 'guides', 'configuration', 'layout', 'annotations'].includes(scope)) await verifyGuideSnippets()
+  if (scope === 'all' || scope === 'commands') await verifyCommandExamples()
   printTimingSummary()
   printResult()
 }

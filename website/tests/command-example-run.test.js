@@ -1,0 +1,101 @@
+import { afterAll, describe, expect, test } from 'bun:test'
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { CommandExampleRun } from '../scripts/command-example-run.mjs'
+import { CommandExamples } from '../scripts/command-examples.mjs'
+
+class FakeProducts {
+  static folder = mkdtempSync(path.join(tmpdir(), 'command-example-run-'))
+
+  static product = `#!/usr/bin/env node
+const fs = require('node:fs')
+const http = require('node:http')
+const words = process.argv.slice(2).filter(word => !['--kw', '--k'].includes(word))
+const [command, ...rest] = words
+const launcher = require('node:path').basename(process.argv[1]) === 'yckr'
+const say = launcher ? text => console.error(text) : text => console.log(text)
+if (launcher && !fs.existsSync('yckr.lock') && !fs.existsSync('../yckr.lock')) { console.error('no yckr.lock'); process.exit(2) }
+if (launcher && !process.env.YCKR_CACHE_DIR) { console.error('no YCKR_CACHE_DIR'); process.exit(2) }
+if (command === 'init') { fs.mkdirSync(rest[0] ?? '.', { recursive: true }); process.exit(rest.includes('--skip-tools') ? 0 : 4) }
+if (command === 'fails') process.exit(3)
+if (command === 'quits') { say('ready at http://127.0.0.1:1/'); process.exit(0) }
+if (command === 'start' && !fs.existsSync('dist')) { console.error('nothing bundled'); process.exit(5) }
+if (command === 'bundle') { fs.mkdirSync('dist', { recursive: true }); process.exit(0) }
+if (['preview', 'start'].includes(command)) {
+  const server = http.createServer((request, response) => response.end('ok'))
+  server.listen(0, '127.0.0.1', () => say((launcher ? 'yckr: kwyckr ' : '') + 'ready at http://127.0.0.1:' + server.address().port + '/'))
+  process.on('SIGTERM', () => server.close(() => process.exit(0)))
+} else process.exit(0)
+`
+
+  /** @param {string} name @returns {string} */
+  static write(name) {
+    const file = path.join(FakeProducts.folder, name)
+    writeFileSync(file, FakeProducts.product)
+    chmodSync(file, 0o755)
+    return file
+  }
+
+  /** @param {string} file */
+  static resolved(file) {
+    return { name: path.basename(file), path: file, sha256: 'test' }
+  }
+
+  /** @param {{launcher?: string}} [choice] */
+  static run(choice = {}) {
+    const ty = FakeProducts.write('ty')
+    const engine = FakeProducts.resolved(FakeProducts.write('engine'))
+    const launcher = choice.launcher ?? FakeProducts.write('yckr')
+    const products = { frontend: engine, backend: engine, launcher: { name: 'yckr', path: launcher, sha256: choice.launcher ? 'missing' : 'test' } }
+    return new CommandExampleRun(ty, products, mkdtempSync(path.join(FakeProducts.folder, 'scratch-')))
+  }
+
+  /** @param {string} line */
+  static check(line) {
+    const command = CommandExamples.parse(line)[0]
+    return { label: line, source: 'test.sh', command, plan: CommandExamples.plan(command) }
+  }
+}
+
+afterAll(() => rmSync(FakeProducts.folder, { recursive: true, force: true }))
+
+describe('the command check runs each line with the same rules for ty and yckr', () => {
+  test('a one-time command passes when it exits 0', async () => {
+    await FakeProducts.run().run(FakeProducts.check('ty bundle'))
+  })
+
+  test('a one-time command fails when it exits with another code', async () => {
+    await expect(FakeProducts.run().run(FakeProducts.check('ty fails'))).rejects.toThrow('the command exited 3')
+  })
+
+  test('an init line runs in an empty folder without installing tools', async () => {
+    await FakeProducts.run().run(FakeProducts.check('ty init my-app --yes'))
+  })
+
+  test('a server passes when it is ready, answers and stops', async () => {
+    await FakeProducts.run().run(FakeProducts.check('ty preview'))
+  })
+
+  test('a start line serves a bundle that the gate made first', async () => {
+    await FakeProducts.run().run(FakeProducts.check('ty start --port 8080'))
+  })
+
+  test('a server that stops by itself fails', async () => {
+    const check = { ...FakeProducts.check('ty quits'), plan: { ...FakeProducts.check('ty quits').plan, kind: /** @type {'server'} */ ('server') } }
+    await expect(FakeProducts.run().run(check)).rejects.toThrow()
+  })
+
+  test('a yckr server line runs through the launcher with pinned staged engines', async () => {
+    await FakeProducts.run().run(FakeProducts.check('yckr --kw preview'))
+  })
+
+  test('a yckr init line finds the pin above its empty folder', async () => {
+    await FakeProducts.run().run(FakeProducts.check('yckr --kw init my-app'))
+  })
+
+  test('a yckr line fails when the launcher is missing, and nothing is installed', async () => {
+    const run = FakeProducts.run({ launcher: path.join(FakeProducts.folder, 'no-yckr') })
+    await expect(run.run(FakeProducts.check('yckr --kw preview'))).rejects.toThrow('the yckr binary is missing')
+  })
+})
