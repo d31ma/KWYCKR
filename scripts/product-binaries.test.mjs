@@ -79,6 +79,78 @@ test('the whole app runs the chosen launcher with both engines staged in one cac
   assert.deepEqual(JSON.parse(result.stdout), { binary: join(folder, 'launcher'), cache: join(folder, 'target', 'yckr-engines', 'debug'), base: null })
 })
 
+class WholeAppRun {
+  static chosenVariables = ['KWYCKR_BIN', 'KYCKR_BIN', 'YCKR_BIN', 'TAC_BIN']
+  static shellRecorder = { skip: process.platform === 'win32' ? 'the cargo recorder is a shell script' : false }
+
+  /** @returns {string} */
+  static folder() {
+    const folder = mkdtempSync(join(tmpdir(), 'product-binaries-whole-'))
+    mkdirSync(join(folder, 'bin'))
+    writeFileSync(join(folder, 'frontend'), 'frontend bytes')
+    writeFileSync(join(folder, 'backend'), 'backend bytes')
+    writeFileSync(join(folder, 'bin', 'cargo'), `#!/bin/sh\ntouch ${JSON.stringify(join(folder, 'cargo-was-called'))}\nexit 1\n`, { mode: 0o755 })
+    return folder
+  }
+
+  /** @param {string} folder @param {Record<string, string>} chosen @returns {{status: number|null, stdout: string, stderr: string, cargoCalled: boolean, staged: boolean}} */
+  static run(folder, chosen) {
+    const helper = new URL('./product-binaries.mjs', import.meta.url).href
+    const script = `const { ProductBinaries } = await import(${JSON.stringify(helper)}); console.log(ProductBinaries.wholeApp('debug').binary)`
+    const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => !WholeAppRun.chosenVariables.includes(name)))
+    const environment = { ...inherited, ...chosen, CARGO_TARGET_DIR: join(folder, 'target'), PATH: `${join(folder, 'bin')}:${process.env.PATH}` }
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { env: environment, encoding: 'utf8' })
+    return { status: result.status, stdout: result.stdout.trim(), stderr: result.stderr, cargoCalled: existsSync(join(folder, 'cargo-was-called')), staged: existsSync(join(folder, 'target', 'yckr-engines')) }
+  }
+
+  /** @param {string} folder @returns {string} */
+  static installedLauncher(folder) {
+    const launcher = join(folder, 'target', 'yckr-launcher', ProductBinaries.launcherSource().revision, 'bin', 'yckr')
+    mkdirSync(join(launcher, '..'), { recursive: true })
+    writeFileSync(launcher, 'launcher bytes')
+    return launcher
+  }
+
+  /** @param {string} folder @returns {string} */
+  static builtBackend(folder) {
+    const backend = join(folder, 'target', 'debug', 'kyckr')
+    mkdirSync(join(backend, '..'), { recursive: true })
+    writeFileSync(backend, 'built backend bytes')
+    return backend
+  }
+}
+
+test('the whole app without YCKR_BIN and without the pinned launcher stops at once and never runs cargo', WholeAppRun.shellRecorder, () => {
+  const folder = WholeAppRun.folder()
+  const result = WholeAppRun.run(folder, { KWYCKR_BIN: join(folder, 'frontend'), KYCKR_BIN: join(folder, 'backend') })
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /YCKR_BIN is not set and the pinned launcher \S+ is not installed/)
+  assert.match(result.stderr, /cargo install --locked --git https:\/\/\S+ --rev [0-9a-f]{40} yckr --root \S+/)
+  assert.equal(result.cargoCalled, false)
+  assert.equal(result.staged, false)
+})
+
+test('the whole app without KYCKR_BIN and without a built kyckr stops at once and never runs cargo', WholeAppRun.shellRecorder, () => {
+  const folder = WholeAppRun.folder()
+  const result = WholeAppRun.run(folder, { KWYCKR_BIN: join(folder, 'frontend'), YCKR_BIN: join(folder, 'launcher') })
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /KYCKR_BIN is not set and \S+kyckr does not exist/)
+  assert.match(result.stderr, /cargo build --locked -p kyckr-cli --bin kyckr/)
+  assert.equal(result.cargoCalled, false)
+  assert.equal(result.staged, false)
+})
+
+test('the whole app without KYCKR_BIN and YCKR_BIN uses a built kyckr and an installed pinned launcher', WholeAppRun.shellRecorder, () => {
+  const folder = WholeAppRun.folder()
+  const launcher = WholeAppRun.installedLauncher(folder)
+  WholeAppRun.builtBackend(folder)
+  const result = WholeAppRun.run(folder, { KWYCKR_BIN: join(folder, 'frontend') })
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stdout, launcher)
+  assert.equal(result.cargoCalled, false)
+  assert.equal(result.staged, true)
+})
+
 class StagedBackend {
   static readyMilliseconds = 30000
   static source = ProductBinaries.kyckr('debug')
@@ -129,7 +201,7 @@ class StagedBackend {
     return new Promise(resolve => {
       let output = ''
       const timer = setTimeout(() => resolve({ server, ready: false, output: `${output}[not ready in time]` }), StagedBackend.readyMilliseconds)
-      const read = chunk => { output += chunk; if (ProductBinaries.backendAddress(output)) { clearTimeout(timer); resolve({ server, ready: true, output }) } }
+      const read = (/** @type {string} */ chunk) => { output += chunk; if (ProductBinaries.backendAddress(output)) { clearTimeout(timer); resolve({ server, ready: true, output }) } }
       server.stdout.on('data', read)
       server.stderr.on('data', read)
       server.once('exit', (code, signal) => { clearTimeout(timer); resolve({ server, ready: false, output: `${output}[exit ${code ?? signal}]` }) })
