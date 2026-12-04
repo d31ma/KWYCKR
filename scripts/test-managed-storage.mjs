@@ -71,7 +71,7 @@ async function buildBackend() {
 
 function wholeApp(backend) {
   const cacheRoot = ProductBinaries.stageEngines(join(ManagedStorageTest.scratch, 'yckr-engines'), { frontend: ProductBinaries.kwyckr('debug'), backend })
-  return { binary: process.env.YCKR_BIN || ProductBinaries.installLauncher(), environment: ProductBinaries.launcherEnvironment(cacheRoot) }
+  return { binary: ProductBinaries.launcher(), environment: ProductBinaries.launcherEnvironment(cacheRoot) }
 }
 
 function fyloExec(fyloRoot, request) {

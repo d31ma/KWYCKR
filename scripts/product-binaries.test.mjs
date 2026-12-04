@@ -93,10 +93,10 @@ class WholeAppRun {
     return folder
   }
 
-  /** @param {string} folder @param {Record<string, string>} chosen @returns {{status: number|null, stdout: string, stderr: string, cargoCalled: boolean, staged: boolean}} */
-  static run(folder, chosen) {
+  /** @param {string} folder @param {Record<string, string>} chosen @param {string} call @returns {{status: number|null, stdout: string, stderr: string, cargoCalled: boolean, staged: boolean}} */
+  static run(folder, chosen, call = "wholeApp('debug').binary") {
     const helper = new URL('./product-binaries.mjs', import.meta.url).href
-    const script = `const { ProductBinaries } = await import(${JSON.stringify(helper)}); console.log(ProductBinaries.wholeApp('debug').binary)`
+    const script = `const { ProductBinaries } = await import(${JSON.stringify(helper)}); console.log(ProductBinaries.${call})`
     const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => !WholeAppRun.chosenVariables.includes(name)))
     const environment = { ...inherited, ...chosen, CARGO_TARGET_DIR: join(folder, 'target'), PATH: `${join(folder, 'bin')}:${process.env.PATH}` }
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { env: environment, encoding: 'utf8' })
@@ -138,6 +138,21 @@ test('the whole app without KYCKR_BIN and without a built kyckr stops at once an
   assert.match(result.stderr, /cargo build --locked -p kyckr-cli --bin kyckr/)
   assert.equal(result.cargoCalled, false)
   assert.equal(result.staged, false)
+})
+
+test('the launcher for a gate without YCKR_BIN and without the pinned launcher stops at once and never runs cargo', WholeAppRun.shellRecorder, () => {
+  const folder = WholeAppRun.folder()
+  const result = WholeAppRun.run(folder, {}, 'launcher()')
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /YCKR_BIN is not set and the pinned launcher \S+ is not installed/)
+  assert.equal(result.cargoCalled, false)
+})
+
+test('the launcher for a gate is YCKR_BIN when it is set, even before the file exists', WholeAppRun.shellRecorder, () => {
+  const folder = WholeAppRun.folder()
+  const result = WholeAppRun.run(folder, { YCKR_BIN: join(folder, 'launcher') }, 'launcher()')
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stdout, join(folder, 'launcher'))
 })
 
 test('the whole app without KYCKR_BIN and YCKR_BIN uses a built kyckr and an installed pinned launcher', WholeAppRun.shellRecorder, () => {
