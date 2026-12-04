@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CargoArtifacts } from './cargo-artifacts.mjs'
 
@@ -65,8 +65,10 @@ export class ProductBinaries {
   /** @param {'debug'|'release'} profile @returns {{binary: string, environment: NodeJS.ProcessEnv}} */
   static wholeApp(profile = 'debug') {
     const cacheRoot = CargoArtifacts.path(ProductBinaries.engineFolder, profile)
-    ProductBinaries.stageEngines(cacheRoot, { frontend: ProductBinaries.kwyckr(profile), backend: ProductBinaries.kyckr(profile) })
-    return { binary: ProductBinaries.#launcher(), environment: ProductBinaries.launcherEnvironment(cacheRoot) }
+    const backend = ProductBinaries.#present(ProductBinaries.kyckr(profile), process.env.KYCKR_BIN, ProductBinaries.#missingBackend)
+    const launcher = ProductBinaries.#present(ProductBinaries.yckr(), process.env.YCKR_BIN, ProductBinaries.#missingLauncher)
+    ProductBinaries.stageEngines(cacheRoot, { frontend: ProductBinaries.kwyckr(profile), backend })
+    return { binary: launcher, environment: ProductBinaries.launcherEnvironment(cacheRoot) }
   }
 
   /** @param {string} folder @returns {string} */
@@ -112,9 +114,21 @@ export class ProductBinaries {
     return chosen.find(value => value) ?? fallback
   }
 
-  /** @returns {string} */
-  static #launcher() {
-    return process.env.YCKR_BIN || ProductBinaries.installLauncher()
+  /** @param {string} path @param {string|undefined} chosen @param {(path: string) => string} describe @returns {string} */
+  static #present(path, chosen, describe) {
+    if (chosen || existsSync(path)) return path
+    throw new Error(describe(path))
+  }
+
+  /** @param {string} path @returns {string} */
+  static #missingBackend(path) {
+    return `The whole app needs a kyckr backend: KYCKR_BIN is not set and ${path} does not exist. Build it with \`cargo build --locked -p kyckr-cli --bin kyckr\` (add --release for a release run) or set KYCKR_BIN.`
+  }
+
+  /** @param {string} path @returns {string} */
+  static #missingLauncher(path) {
+    const install = ['cargo', ...ProductBinaries.#installArguments(join(path, '..', '..'))].join(' ')
+    return `The whole app needs the yckr launcher: YCKR_BIN is not set and the pinned launcher ${path} is not installed. Install it before the gate with \`${install}\` or set YCKR_BIN.`
   }
 
   /** @returns {string} */
@@ -170,9 +184,14 @@ export class ProductBinaries {
   /** @param {string} root */
   static #cargoInstall(root) {
     const source = ProductBinaries.launcherSource()
-    const args = ['install', '--locked', '--git', source.url, '--rev', source.revision, 'yckr', '--root', root]
-    const result = spawnSync('cargo', args, { stdio: 'inherit' })
+    const result = spawnSync('cargo', ProductBinaries.#installArguments(root), { stdio: 'inherit' })
     if (result.status !== 0) throw new Error(`cargo install of yckr ${source.revision} from ${source.url} failed (${result.status ?? result.signal}).`)
+  }
+
+  /** @param {string} root @returns {string[]} */
+  static #installArguments(root) {
+    const source = ProductBinaries.launcherSource()
+    return ['install', '--locked', '--git', source.url, '--rev', source.revision, 'yckr', '--root', resolve(root)]
   }
 
   /** @param {string} cacheRoot @param {string} flag @param {string} engine @param {string} source */
