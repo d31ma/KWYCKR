@@ -92,7 +92,7 @@ fn kotlin_clients_read_an_error_status_and_body_from_the_browser_transport() {
     for expected in [
         "tacRead<OrderInput>(it)",
         "inline fun <reified T> Behaviors.errorBody(error: Throwable?): T? = errorBody(error) { tacRead<T>(it) }",
-        "Behaviors.errorBody<Problem>(error)",
+        "Behaviors.errorBody<Problem>(failure)",
         "(error[\"status\"] as? Number)?.toInt() ?: 0, error[\"body\"])",
     ] {
         assert!(program.contains(expected), "missing {expected}");
