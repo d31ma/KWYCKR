@@ -8,6 +8,6 @@ yckr --kw init my-app --realm both --tac ts --yon py,go --target web,ios --featu
 yckr --kw init my-app --tac rs --yes
 
 # Grow the app later:
-yckr --kw add language server java
-yckr --kw add target android
-yckr --kw add feature topics
+ty add language server java
+ty add target android
+ty add feature topics
