@@ -29,7 +29,6 @@ yckr --kw doctor --release
 yckr --kw test
 yckr --k test
 yckr --kw test --coverage
-yckr --kw test --coverage
 yckr --kw types
 yckr --kw api freeze
 yckr --k handler invoke server/controllers/HomeController.js --route / --method GET
