@@ -8,7 +8,7 @@ import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { withServer } from '../release/server-probe.mjs'
 import { SupervisedCommand } from '../supervised-command.mjs'
 import { WindowsGate } from '../windows/windows-gate.mjs'
@@ -321,7 +321,9 @@ class WindowsWasmApp {
 
 class WasmFeaturesAppTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'debug'
+  static binary = ProductBinaries.kwyckr(WasmFeaturesAppTest.profile)
   static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'wasm-features-app-'))
   static hosts = { linux: LinuxWasmApp, macos: MacOsWasmApp, android: AndroidWasmApp, ios: IosWasmApp, windows: WindowsWasmApp }
   static target = WasmFeaturesAppTest.option('target', 'linux')
@@ -362,11 +364,17 @@ class WasmFeaturesAppTest {
     const served = staged.needsYon && host.recorder ? path.join(this.root, `${check}-${language}-yon`) : project
     if (served !== project) WasmFeaturesFixture.stage(served, check, language, { yonOrigin: `http://127.0.0.1:${port}`, gestures: this.gestures })
     const started = Date.now()
-    const serve = ['serve', served, '--host', '127.0.0.1', '--port', String(port), '--out-dir', 'serve-dist', '--no-watch', '--no-self-restart']
+    const serve = ProductBinaries.wholeAppArguments('serve', served, ['--host', '127.0.0.1', '--port', String(port), '--out-dir', 'serve-dist', '--no-watch', '--no-self-restart'])
     const answer = staged.needsYon
-      ? await withServer(this.binary, serve, () => host.run(project, staged), { readinessTimeoutMilliseconds: 600000, timeoutMilliseconds: 3600000 })
+      ? await this.withYon(serve, () => host.run(project, staged))
       : await host.run(project, staged)
     return { ...answer, seconds: Math.round((Date.now() - started) / 1000) }
+  }
+
+  /** @param {string[]} serve @param {() => Promise<any>} body */
+  static async withYon(serve, body) {
+    const app = ProductBinaries.wholeApp(this.profile)
+    return await withServer(app.binary, serve, body, { env: app.environment, readinessTimeoutMilliseconds: 600000, timeoutMilliseconds: 3600000 })
   }
 
   /** @param {Array<{ check: string, language: string }>} plan @param {object[]} results */

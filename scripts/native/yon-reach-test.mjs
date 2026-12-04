@@ -8,12 +8,14 @@ import { connect, createServer } from 'node:net'
 import { request as httpRequest } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { withServer } from '../release/server-probe.mjs'
 import { YonReachFixture } from './yon-reach-fixture.mjs'
 
 class YonReachTest {
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'release'
+  static binary = ProductBinaries.kwyckr(YonReachTest.profile)
   static targets = YonReachTest.chosenTargets()
   static services = process.env.TAC_YON_SERVICES ?? 'swift'
   static serviceNames = { swift: 'Swift', rust: 'Rust', kotlin: 'Kotlin' }
@@ -59,9 +61,10 @@ class YonReachTest {
       const build = target === 'web' ? ['bundle', fixture] : ['build', fixture, '--target', target]
       this.run(this.binary, build)
       if (native) YonReachFixture.assertLinked(path.join(fixture, 'dist', target), this.serviceNames[this.services])
-      await withServer(this.binary, ['serve', fixture, '--no-watch', '--port', String(yonPort)], async () => {
+      const app = ProductBinaries.wholeApp(this.profile)
+      await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', fixture, ['--no-watch', '--port', String(yonPort)]), async () => {
         await body({ fixture, yonPort })
-      })
+      }, { env: app.environment })
     } finally {
       if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1') rmSync(fixture, { recursive: true, force: true })
     }

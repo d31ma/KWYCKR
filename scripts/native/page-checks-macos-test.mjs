@@ -8,7 +8,7 @@ import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { withServer } from '../release/server-probe.mjs'
 import { PageChecksFixture } from './page-checks-fixture.mjs'
 
@@ -16,7 +16,9 @@ assert.equal(process.platform, 'darwin', 'The macOS page checks need macOS.')
 
 class MacOsPageChecksTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'debug'
+  static binary = ProductBinaries.kwyckr(MacOsPageChecksTest.profile)
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'macos-page-checks-'))
   static probe = path.join(MacOsPageChecksTest.fixture, 'page-checks-macos-probe')
   static application = 'PageChecks'
@@ -409,11 +411,12 @@ class FreshController {
     try {
       this.prepare(front.origin, undeclared.origin)
       this.checkBuild(front.origin, undeclared.origin)
-      await withServer(this.binary, ['serve', this.fixture, '--no-watch', '--port', String(yonPort)], async () => {
+      const app = ProductBinaries.wholeApp(this.profile)
+      await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', this.fixture, ['--no-watch', '--port', String(yonPort)]), async () => {
         this.launch()
         await this.drive(this.onlineSteps)
         await this.stopFront(front)
-      })
+      }, { env: app.environment })
       assert.deepEqual(undeclared.requests, [], `The undeclared host saw requests: ${undeclared.requests.join(', ')}`)
       const reads = { notes: front.reads['/api/notes'], first: front.reads['/api/first'] }
       assert.deepEqual(reads, { notes: 2, first: 1 }, 'network-first reads go to Yon each time; the second cache-first read stays in the page')
