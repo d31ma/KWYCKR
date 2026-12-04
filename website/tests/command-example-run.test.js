@@ -22,7 +22,11 @@ if (command === 'fails') process.exit(3)
 if (command === 'quits') { say('ready at http://127.0.0.1:1/'); process.exit(0) }
 if (command === 'start' && !fs.existsSync('dist')) { console.error('nothing bundled'); process.exit(5) }
 if (command === 'bundle') { fs.mkdirSync('dist', { recursive: true }); process.exit(0) }
-if (['preview', 'start'].includes(command)) {
+if (command === 'serve') {
+  const server = http.createServer((request, response) => response.end('ok'))
+  server.listen(0, '127.0.0.1', () => say('yckr: kyckr 26.46.02 ready at 127.0.0.1:' + server.address().port + ', waiting for a frontend'))
+  process.on('SIGTERM', () => server.close(() => process.exit(0)))
+} else if (['preview', 'start'].includes(command)) {
   const server = http.createServer((request, response) => response.end('ok'))
   server.listen(0, '127.0.0.1', () => say((launcher ? 'yckr: kwyckr ' : '') + 'ready at http://127.0.0.1:' + server.address().port + '/'))
   process.on('SIGTERM', () => server.close(() => process.exit(0)))
@@ -88,6 +92,16 @@ describe('the command check runs each line with the same rules for ty and yckr',
 
   test('a yckr server line runs through the launcher with pinned staged engines', async () => {
     await FakeProducts.run().run(FakeProducts.check('yckr --kw preview'))
+  })
+
+  test('a yckr backend line passes when its ready line has no URL scheme', async () => {
+    const readiness = CommandExampleRun.readinessMilliseconds
+    CommandExampleRun.readinessMilliseconds = 2_000
+    try {
+      await FakeProducts.run().run(FakeProducts.check('yckr --k serve'))
+    } finally {
+      CommandExampleRun.readinessMilliseconds = readiness
+    }
   })
 
   test('a yckr init line finds the pin above its empty folder', async () => {

@@ -22,7 +22,7 @@ export class CommandExampleRun {
   static serverMilliseconds = 3 * 60 * 1000
   static largestServerError = 499
   static outputTailBytes = 4000
-  static readyLine = /ready at (https?:\/\/[^\s/]+)/
+  static readyLine = /ready at ((?:https?:\/\/)?[^\s/,]+)/
   static portOfAddress = /:(\d+)$/
   static localAddress = 'http://127.0.0.1'
 
@@ -266,9 +266,14 @@ export class CommandExampleRun {
     const listen = (/** @type {Buffer} */ chunk) => {
       text = (text + chunk).slice(-CommandExampleRun.outputTailBytes)
       const match = text.match(CommandExampleRun.readyLine)
-      if (match) found(match[1])
+      if (match) found(CommandExampleRun.#urlOf(match[1]))
     }
     return { listen, address: /** @type {Promise<string>} */ (address) }
+  }
+
+  /** @param {string} address @returns {string} */
+  static #urlOf(address) {
+    return /^https?:\/\//.test(address) ? address : `http://${address}`
   }
 
   /**
