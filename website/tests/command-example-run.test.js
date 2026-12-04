@@ -14,6 +14,7 @@ const http = require('node:http')
 const words = process.argv.slice(2).filter(word => !['--kw', '--k'].includes(word))
 const [command, ...rest] = words
 const launcher = require('node:path').basename(process.argv[1]) === 'yckr'
+const frontend = process.argv.includes('--kw')
 const say = launcher ? text => console.error(text) : text => console.log(text)
 if (launcher && !fs.existsSync('yckr.lock') && !fs.existsSync('../yckr.lock')) { console.error('no yckr.lock'); process.exit(2) }
 if (launcher && !process.env.YCKR_CACHE_DIR) { console.error('no YCKR_CACHE_DIR'); process.exit(2) }
@@ -22,9 +23,16 @@ if (command === 'fails') process.exit(3)
 if (command === 'quits') { say('ready at http://127.0.0.1:1/'); process.exit(0) }
 if (command === 'start' && !fs.existsSync('dist')) { console.error('nothing bundled'); process.exit(5) }
 if (command === 'bundle') { fs.mkdirSync('dist', { recursive: true }); process.exit(0) }
-if (command === 'serve') {
+if (command === 'serve' && !frontend) {
   const server = http.createServer((request, response) => response.end('ok'))
-  server.listen(0, '127.0.0.1', () => say('yckr: kyckr 26.46.02 ready at 127.0.0.1:' + server.address().port + ', waiting for a frontend'))
+  server.listen(0, '127.0.0.1', () => {
+    fs.writeFileSync('backend.ready', '')
+    say('yckr: kyckr 26.46.02 ready at 127.0.0.1:' + server.address().port + ', waiting for a frontend')
+  })
+  process.on('SIGTERM', () => server.close(() => { fs.rmSync('backend.ready', { force: true }); process.exit(0) }))
+} else if (command === 'serve') {
+  const server = http.createServer((request, response) => { response.statusCode = fs.existsSync('backend.ready') ? 200 : 503; response.end('ok') })
+  server.listen(0, '127.0.0.1', () => say('yckr: kwyckr 26.46.02 ready at http://127.0.0.1:' + server.address().port + '/'))
   process.on('SIGTERM', () => server.close(() => process.exit(0)))
 } else if (['preview', 'start'].includes(command)) {
   const server = http.createServer((request, response) => response.end('ok'))
@@ -92,6 +100,10 @@ describe('the command check runs each line with the same rules for ty and yckr',
 
   test('a yckr server line runs through the launcher with pinned staged engines', async () => {
     await FakeProducts.run().run(FakeProducts.check('yckr --kw preview'))
+  })
+
+  test('a yckr frontend line starts its backend first and answers 200', async () => {
+    await FakeProducts.run().run(FakeProducts.check('yckr --kw serve'))
   })
 
   test('a yckr backend line passes when its ready line has no URL scheme', async () => {

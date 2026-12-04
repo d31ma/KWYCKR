@@ -25,6 +25,7 @@ export class CommandExampleRun {
   static readyLine = /ready at ((?:https?:\/\/)?[^\s/,]+)/
   static portOfAddress = /:(\d+)$/
   static localAddress = 'http://127.0.0.1'
+  static backendArguments = ['--k', 'serve', '--port', '0']
 
   /**
    * @param {string} ty
@@ -218,6 +219,10 @@ export class CommandExampleRun {
    * @param {NodeJS.ProcessEnv} environment
    */
   async #runPlan(binary, plan, work, environment) {
+    if (plan.kind === 'server' && plan.arguments.includes('--kw')) {
+      await CommandExampleRun.#serveWithBackend(binary, plan.arguments, work, environment)
+      return
+    }
     if (plan.kind === 'server') {
       await CommandExampleRun.#serve(binary, plan.arguments, work, environment)
       return
@@ -232,6 +237,46 @@ export class CommandExampleRun {
    */
   #onceOptions(folder, environment) {
     return { cwd: folder, env: environment, timeoutMilliseconds: CommandExampleRun.onceMilliseconds }
+  }
+
+  /**
+   * @param {string} binary
+   * @param {string[]} args
+   * @param {string} work
+   * @param {NodeJS.ProcessEnv} environment
+   */
+  static async #serveWithBackend(binary, args, work, environment) {
+    const backend = await CommandExampleRun.#startServer(binary, CommandExampleRun.backendArguments, work, environment)
+    /** @type {Error | undefined} */
+    let failure
+    try {
+      await CommandExampleRun.#serve(binary, args, work, environment)
+    } catch (error) {
+      failure = /** @type {Error} */ (error)
+    }
+    const exitedEarly = backend.exited
+    CommandExampleRun.#requireCleanStop(exitedEarly, await backend.stop(), failure)
+  }
+
+  /**
+   * @param {string} binary
+   * @param {string[]} args
+   * @param {string} work
+   * @param {NodeJS.ProcessEnv} environment
+   * @returns {Promise<SupervisedCommand>}
+   */
+  static async #startServer(binary, args, work, environment) {
+    const ready = CommandExampleRun.#readySignal()
+    const command = await SupervisedCommand.start(binary, args, {
+      cwd: work, env: environment, timeoutMilliseconds: CommandExampleRun.serverMilliseconds,
+      onStdout: ready.listen, onStderr: ready.listen,
+    })
+    try {
+      await CommandExampleRun.#readyAddress(command, ready.address)
+    } catch (error) {
+      CommandExampleRun.#requireCleanStop(command.exited, await command.stop(), /** @type {Error} */ (error))
+    }
+    return command
   }
 
   /**
