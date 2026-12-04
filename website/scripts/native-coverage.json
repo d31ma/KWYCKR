@@ -1,0 +1,101 @@
+{
+  "about": "Which release-extras step runs each native command form of the docs. A claim: whoever changes release-extras updates this file in the same change. Read by website/scripts/native-coverage.mjs.",
+  "forms": [
+    {
+      "arguments": "bundle --target macos",
+      "coverage": "covered",
+      "steps": ["macos/page-services-macos", "macos/page-checks-macos", "macos/macos-release"],
+      "note": ""
+    },
+    {
+      "arguments": "bundle --target android",
+      "coverage": "covered",
+      "steps": ["android/native-icons-android"],
+      "note": ""
+    },
+    {
+      "arguments": "preview --target macos",
+      "coverage": "covered",
+      "steps": ["macos/dev-loop-macos"],
+      "note": ""
+    },
+    {
+      "arguments": "preview --target android",
+      "coverage": "covered",
+      "steps": ["android/android-dev-loop"],
+      "note": ""
+    },
+    {
+      "arguments": "bundle --target ios",
+      "coverage": "covered",
+      "steps": ["ios/ios-page-services", "ios/ios-file-picker"],
+      "note": ""
+    },
+    {
+      "arguments": "bundle --native --target macos",
+      "coverage": "covered",
+      "steps": ["macos/companion"],
+      "note": ""
+    },
+    {
+      "arguments": "bundle --target android --release",
+      "coverage": "covered",
+      "steps": ["android/android"],
+      "note": ""
+    },
+    {
+      "arguments": "bundle --target linux",
+      "coverage": "close",
+      "steps": ["linux/linux-native", "linux/linux-icon"],
+      "note": "they run ty build --target linux and ty bundle --target linux --release"
+    },
+    {
+      "arguments": "bundle --target macos --arch universal",
+      "coverage": "none",
+      "steps": [],
+      "note": "signed: macos-release runs it with --release only when TAC_APPLE_TEAM_ID and TAC_APPLE_NOTARY_PROFILE are set"
+    },
+    {
+      "arguments": "bundle --target windows",
+      "coverage": "none",
+      "steps": [],
+      "note": "the windows group runs ty build --target windows instead"
+    },
+    {
+      "arguments": "bundle --target all",
+      "coverage": "none",
+      "steps": [],
+      "note": "no gate builds all targets in one call"
+    },
+    {
+      "arguments": "bundle --target windows --arch arm64",
+      "coverage": "none",
+      "steps": [],
+      "note": "window-shell-test.ps1 runs it only with -Architecture, which vm-extras-windows.ps1 does not pass"
+    },
+    {
+      "arguments": "bundle --target windows --arch x64",
+      "coverage": "none",
+      "steps": [],
+      "note": "window-shell-test.ps1 runs it only with -Architecture, which vm-extras-windows.ps1 does not pass"
+    },
+    {
+      "arguments": "bundle --target ios --device",
+      "coverage": "none",
+      "steps": [],
+      "note": "signed: the ios step skips it without TAC_APPLE_TEAM_ID and TAC_IOS_PROVISIONING_PROFILE"
+    },
+    {
+      "arguments": "bundle --target ios --release",
+      "coverage": "none",
+      "steps": [],
+      "note": "signed: the ios step skips it without TAC_APPLE_TEAM_ID and TAC_IOS_GATE_APP_STORE_PROFILE"
+    },
+    {
+      "arguments": "bundle --target macos,ios",
+      "coverage": "none",
+      "steps": [],
+      "note": "no step passes a target list to ty"
+    }
+  ]
+}

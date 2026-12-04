@@ -78,13 +78,40 @@ describe('verify-snippets runs the yckr command examples of the docs', () => {
 
   test('lines that cannot run here say why', () => {
     expect(planOf('ty <command> --help')).toMatchObject({ kind: 'skip', reason: CommandExamples.reasons.placeholder })
-    expect(planOf('ty bundle --target macos')).toMatchObject({ kind: 'skip', reason: CommandExamples.reasons.native })
-    expect(planOf('yckr --kw bundle --target all')).toMatchObject({ kind: 'skip', reason: CommandExamples.reasons.native })
-    expect(planOf('ty bundle --target ios --device')).toMatchObject({ kind: 'skip', reason: CommandExamples.reasons.native })
+    expect(planOf('ty bundle --target macos').reason).toStartWith(CommandExamples.reasons.native)
+    expect(planOf('yckr --kw bundle --target all').reason).toStartWith(CommandExamples.reasons.native)
+    expect(planOf('ty bundle --target ios --device').reason).toStartWith(CommandExamples.reasons.native)
     expect(planOf('ty cache clean')).toMatchObject({ kind: 'skip', reason: CommandExamples.reasons.sharedCache })
     expect(planOf('yckr --b serve')).toMatchObject({ kind: 'skip', reason: CommandExamples.reasons.storageEngine })
     expect(planOf('cd my-app')).toMatchObject({ kind: 'skip', reason: CommandExamples.reasons.otherProgram })
     expect(planOf('curl -fsSL https://example.test/install.sh | sh')).toMatchObject({ kind: 'skip', reason: CommandExamples.reasons.otherProgram })
+  })
+
+  test('a native line that a release-extras step runs names that step', () => {
+    const plan = planOf('ty bundle --target macos')
+    expect(plan).toMatchObject({ kind: 'skip', coverage: 'covered' })
+    expect(plan.steps).toContain('macos/page-services-macos')
+    expect(plan.reason).toBe(`${CommandExamples.reasons.native}; covered by release-extras macos/page-services-macos, macos/page-checks-macos, macos/macos-release`)
+  })
+
+  test('a native line that no step runs says so', () => {
+    expect(planOf('ty bundle --target all')).toMatchObject({ kind: 'skip', coverage: 'none', steps: [] })
+    expect(planOf('yckr --kw bundle --target all').coverage).toBe('none')
+  })
+
+  test('a native line with only a close form in release-extras says which form runs', () => {
+    const plan = planOf('ty bundle --target linux')
+    expect(plan).toMatchObject({ kind: 'skip', coverage: 'close', steps: ['linux/linux-native', 'linux/linux-icon'] })
+    expect(plan.reason).toStartWith(`${CommandExamples.reasons.native}; close form in release-extras linux/linux-native, linux/linux-icon (`)
+  })
+
+  test('an unknown native line gets no coverage, never a guess', () => {
+    expect(planOf('ty bundle --target macos --unknown-flag')).toMatchObject({ kind: 'skip', coverage: 'none', steps: [] })
+  })
+
+  test('lines that are not native carry no coverage', () => {
+    expect(planOf('ty cache clean').coverage).toBeUndefined()
+    expect(planOf('ty bundle --target web').coverage).toBeUndefined()
   })
 
   test('a web target still runs', () => {

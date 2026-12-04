@@ -1,8 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { NativeCoverage } from './native-coverage.mjs'
 
 /** @typedef {{text:string, program:string, arguments:string[], environment:Record<string,string>}} Command */
-/** @typedef {{kind:'once'|'server'|'init'|'skip', product?:string, engines?:string[], arguments?:string[], environment?:Record<string,string>, needsBundle?:boolean, reason?:string}} CommandPlan */
+/** @typedef {{kind:'once'|'server'|'init'|'skip', product?:string, engines?:string[], arguments?:string[], environment?:Record<string,string>, needsBundle?:boolean, reason?:string, coverage?:import('./native-coverage.mjs').Coverage, steps?:string[]}} CommandPlan */
+/** @typedef {{reason?:string, coverage?:import('./native-coverage.mjs').Coverage, steps?:string[]}} NativeSkip */
 /** @typedef {{label:string, source:string, command:Command, plan:CommandPlan}} CommandCheck */
 /** @typedef {{engines:string[], rest:string[]}} EngineCall */
 
@@ -39,7 +41,7 @@ export class CommandExamples {
     otherProgram: 'not a ty or yckr command',
     placeholder: 'the line has a placeholder such as <command>',
     pipeline: 'the line pipes into another program',
-    native: 'builds or runs a native target; release-extras covers native targets',
+    native: 'native target',
     sharedCache: 'clears the shared runtime cache of this machine',
     storageEngine: 'needs the byckr storage engine, which this gate does not stage',
   }
@@ -69,7 +71,8 @@ export class CommandExamples {
   static plan(command) {
     const call = CommandExamples.#engineCall(command)
     const reason = CommandExamples.#skipReason(command, call)
-    return CommandExamples.#planFor(command, call, reason)
+    const native = CommandExamples.#nativeSkip(reason, call.rest)
+    return CommandExamples.#planFor(command, call, reason, native)
   }
 
   /**
@@ -322,13 +325,25 @@ export class CommandExamples {
   }
 
   /**
+   * @param {string | undefined} reason
+   * @param {string[]} rest
+   * @returns {NativeSkip}
+   */
+  static #nativeSkip(reason, rest) {
+    if (reason !== CommandExamples.reasons.native) return {}
+    const entry = NativeCoverage.of(rest)
+    return { reason: `${reason}; ${NativeCoverage.describe(entry)}`, coverage: entry.coverage, steps: entry.steps }
+  }
+
+  /**
    * @param {Command} command
    * @param {EngineCall} call
    * @param {string | undefined} reason
+   * @param {NativeSkip} native
    * @returns {CommandPlan}
    */
-  static #planFor(command, call, reason) {
-    if (reason) return { kind: 'skip', reason }
+  static #planFor(command, call, reason, native) {
+    if (reason) return { kind: 'skip', reason, ...native }
     const kind = CommandExamples.#kind(call.rest[0])
     const launcherWords = command.arguments.slice(0, command.arguments.length - call.rest.length)
     return {

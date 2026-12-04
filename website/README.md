@@ -82,6 +82,19 @@ cache entries older than 14 days. A folder without the marker is never
 cleaned, so a folder that you name and that already exists keeps everything.
 A full run adds gigabytes to it (about 5 GB with `--no-cache`).
 
+`--suite=commands` does not run a line that builds or runs a native target.
+It prints which release-extras step runs that line instead, from
+`scripts/native-coverage.json`: `covered` (a step runs the line as written),
+`close` (a step runs a close form, said in the note) or `none` (no step runs
+it). A line that is not in the file counts as `none`. Signed builds count as
+`none` until signing is set up. The run ends with three more counts: native
+covered, native close form and native not covered. A `none` line is a skip,
+not a failure. The file is a claim: the gate cannot prove it. Whoever changes
+a release-extras step updates the file in the same change. When
+`~/.local/share/tachyon-ci/release-extras.zsh` is readable, the run prints a
+WARNING, never a failure, for each step that the file names and the script
+does not contain.
+
 The examples use the same Tachyon cache as `ty` itself: `TAC_CACHE_DIR`, or
 the platform's default cache folder that `ty doctor` shows. A runtime that a
 setup step installed there, such as Pyodide, is the one the examples use.

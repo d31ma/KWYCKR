@@ -12,6 +12,7 @@ import { withServer } from '../../scripts/release/server-probe.mjs'
 import { checkConfigurationBrowser, configurationTestFiles } from './verify-configuration-binding.mjs'
 import { CommandExampleRun } from './command-example-run.mjs'
 import { CommandExamples } from './command-examples.mjs'
+import { NativeCoverage } from './native-coverage.mjs'
 import { FyloStaging } from './fylo-staging.mjs'
 import { SiteContent } from './site-content.mjs'
 import { SharedModuleProbe } from './shared-module-probe.mjs'
@@ -75,6 +76,7 @@ class SiteData {
 
 class Progress {
   static counts = { bundle: 0, browser: 0, http: 0, unit: 0, syntax: 0, types: 0, data: 0, command: 0, skipped: 0, failed: 0 }
+  static nativeCoverage = { covered: 0, close: 0, none: 0 }
   static started = Date.now()
   static previousStepEnd = Progress.started
   /** @type {{label:string,kind:string,ms:number}[]} */
@@ -1878,6 +1880,7 @@ async function verifyTypeChecks() {
 async function verifyCommandExample(check) {
   if (check.plan.kind === 'skip') {
     countCommand(check, 'not executed')
+    countNativeCoverage(check.plan.coverage)
     skip(check.label, check.plan.reason ?? '')
     return
   }
@@ -1900,14 +1903,23 @@ function countCommand(check, outcome) {
   Progress.commandKinds.set(key, (Progress.commandKinds.get(key) ?? 0) + 1)
 }
 
+/** @param {import('./native-coverage.mjs').Coverage | undefined} coverage */
+function countNativeCoverage(coverage) {
+  if (coverage) Progress.nativeCoverage[coverage]++
+}
+
 function printCommandKinds() {
   console.log('== command examples by kind')
   const lines = [...Progress.commandKinds].sort(([left], [right]) => left.localeCompare(right))
   for (const [key, count] of lines) console.log(`  ${count}\t${key}`)
+  for (const [coverage, count] of Object.entries(Progress.nativeCoverage)) {
+    console.log(`  ${count}\t${NativeCoverage.labels[/** @type {import('./native-coverage.mjs').Coverage} */ (coverage)]}`)
+  }
 }
 
 async function verifyCommandExamples() {
   console.log('== command examples: every ty, yckr --kw and yckr --k line of the command blocks')
+  for (const warning of NativeCoverage.warnings()) console.log(`  ${warning}`)
   const checks = CommandExamples.checks(SiteContent.contentFolder)
   try {
     await runInParallel(checks.map(check => () => verifyCommandExample(check)))
