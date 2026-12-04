@@ -1,7 +1,7 @@
 yckr --kw test
 yckr --k test
 yckr --kw test --coverage
-yckr --k test --coverage
+yckr --kw test --coverage
 # Terminal 1: start the backend
 yckr --k serve
 # Terminal 2: start the frontend
