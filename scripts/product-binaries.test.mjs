@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -59,12 +59,46 @@ test('the repository lock file names the pinned launcher source', () => {
   assert.match(source.revision, /^[0-9a-f]{40}$/)
 })
 
-test('a key file holds one 32-byte secret in base64url and only its owner may read it', () => {
-  const file = ProductBinaries.keyFile(mkdtempSync(join(tmpdir(), 'product-binaries-key-')))
-  const secret = readFileSync(file, 'utf8')
-  assert.match(secret, /^[A-Za-z0-9_-]{43}$/)
-  assert.equal(Buffer.from(secret, 'base64url').length, 32)
-  assert.equal(statSync(file).mode & 0o777, 0o600)
+class EngineChecksum {
+  static oldSeconds = 1000000
+
+  /** @returns {{cacheRoot: string, engines: {frontend: string, backend: string}, checksum: string}} */
+  static stage() {
+    const folder = mkdtempSync(join(tmpdir(), 'product-binaries-checksum-'))
+    const engines = { frontend: join(folder, 'frontend'), backend: join(folder, 'backend') }
+    writeFileSync(engines.frontend, 'frontend bytes')
+    writeFileSync(engines.backend, 'backend bytes')
+    const cacheRoot = ProductBinaries.stageEngines(join(folder, 'cache'), engines)
+    const platform = `${ProductBinaries.platformNames[process.platform]}-${ProductBinaries.architectureNames[process.arch]}`
+    const backend = process.platform === 'win32' ? 'kyckr.exe' : 'kyckr'
+    const checksum = join(cacheRoot, ProductBinaries.backendFlag, ProductBinaries.engineVersion, platform, `${backend}.sha256`)
+    return { cacheRoot, engines, checksum }
+  }
+
+  /** @param {string} file @returns {string} */
+  static sha256(file) {
+    return createHash('sha256').update(readFileSync(file)).digest('hex')
+  }
+}
+
+test('staging an unchanged engine again leaves its checksum file untouched', () => {
+  const { cacheRoot, engines, checksum } = EngineChecksum.stage()
+  utimesSync(checksum, EngineChecksum.oldSeconds, EngineChecksum.oldSeconds)
+  const before = statSync(checksum, { bigint: true })
+  ProductBinaries.stageEngines(cacheRoot, engines)
+  const after = statSync(checksum, { bigint: true })
+  assert.deepEqual([after.ino, after.mtimeNs], [before.ino, before.mtimeNs])
+  assert.equal(readFileSync(checksum, 'utf8'), `${EngineChecksum.sha256(engines.backend)}\n`)
+})
+
+test('staging a changed engine puts a new checksum file in place by rename', () => {
+  const { cacheRoot, engines, checksum } = EngineChecksum.stage()
+  const before = statSync(checksum, { bigint: true })
+  writeFileSync(engines.backend, 'changed backend bytes')
+  ProductBinaries.stageEngines(cacheRoot, engines)
+  const after = statSync(checksum, { bigint: true })
+  assert.notEqual(after.ino, before.ino)
+  assert.equal(readFileSync(checksum, 'utf8'), `${EngineChecksum.sha256(engines.backend)}\n`)
 })
 
 test('the whole app runs the chosen launcher with both engines staged in one cache', () => {

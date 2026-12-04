@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { finished } from 'node:stream/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { ProductBinaries } from './product-binaries.mjs'
 import { SupervisedCommand } from './supervised-command.mjs'
 import { BrandedUnsupported } from './branded/webdriver-browser.mjs'
 
@@ -11,6 +12,8 @@ import { BrandedUnsupported } from './branded/webdriver-browser.mjs'
 /** @typedef {{gate:string,outcome:'pass'|'fail'|'unsupported',seconds:number,log:string,browsers:string[],note?:string}} BrandedResult */
 
 class BrandedBrowserGate {
+  /** @type {'debug'|'release'} */
+  static profile = 'release'
   static repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
   static preload = path.join(BrandedBrowserGate.repository, 'scripts/branded/preload.mjs')
   static webdriver = ['safari', 'ios-safari', 'webkitgtk-webdriver']
@@ -70,7 +73,8 @@ class BrandedBrowserGate {
   /** @param {string} browser @param {string} engine @param {string} receipt */
   static environment(browser, engine, receipt) {
     const engines = Object.fromEntries(BrandedBrowserGate.engineVariables.map((name) => [name, engine]))
-    return { ...process.env, ...engines, TAC_BRANDED_BROWSER: browser, TAC_BRANDED_RECEIPT: receipt }
+    const compilers = { KWYCKR_BIN: ProductBinaries.kwyckr(BrandedBrowserGate.profile), KYCKR_BIN: ProductBinaries.kyckr(BrandedBrowserGate.profile) }
+    return { ...compilers, ...process.env, ...engines, TAC_BRANDED_BROWSER: browser, TAC_BRANDED_RECEIPT: receipt }
   }
 
   /** @param {string} receipt @returns {string[]} */

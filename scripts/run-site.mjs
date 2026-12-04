@@ -15,7 +15,7 @@ class SiteCommand {
         const output = arguments_.some((value) => value === '--out-dir' || value.startsWith('--out-dir='))
             ? []
             : ['--out-dir', SiteArtifacts.web()]
-        const launch = SiteCommand.#launch(command, [...output, ...arguments_])
+        const launch = SiteCommand.#launch(command, [...arguments_, ...output])
         const child = spawn(launch.binary, launch.arguments, {
             stdio: 'inherit',
             env: launch.environment
