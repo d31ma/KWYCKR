@@ -21,6 +21,9 @@ import { ProductBinaries } from './product-binaries.mjs'
 /** @typedef {{ordinary: HttpAnswer, invalidPath: HttpRefusal, cancelled: HttpRefusal, capturedRefusal: HttpRefusal, replacement: HttpAnswer, retiredChanges: number}} HttpProof */
 
 export class DotnetHttpBrowserGate {
+  /** @type {'debug'|'release'} */
+  static compilerProfile = 'debug'
+
   /** @param {(page: import('playwright').Page, origin: string, diagnostics: HttpDiagnostics) => Promise<unknown>} [probe] @param {string} [scope] @param {HttpBrowserProfile} [profile] @returns {Promise<void>} */
   static async run(probe = DotnetHttpBrowserGate.#probe, scope = 'ordinary C#/.NET Wasm default HTTP with genuine Yon, explicit Setup override and captured-owner refusal', profile) {
     const fixture = await DotnetHttpBrowserGate.#read()
@@ -54,8 +57,8 @@ export class DotnetHttpBrowserGate {
   static async #read() {
     const browserEngine = DotnetHttpBrowserGate.#engine()
     const root = path.resolve(DotnetHttpBrowserGate.#required('TAC_DOTNET_HTTP_FIXTURE_OUT'))
-    const binary = path.resolve(ProductBinaries.kwyckr('debug'))
-    const app = ProductBinaries.wholeApp('debug')
+    const binary = path.resolve(ProductBinaries.kwyckr(DotnetHttpBrowserGate.compilerProfile))
+    const app = ProductBinaries.wholeApp(DotnetHttpBrowserGate.compilerProfile)
     const sourceCommit = DotnetHttpBrowserGate.#required('TAC_DOTNET_HTTP_SOURCE_COMMIT')
     const compilerSha256 = createHash('sha256').update(await readFile(binary)).digest('hex')
     const receipt = `dotnet-http-browser-${browserEngine}-${randomUUID()}.json`

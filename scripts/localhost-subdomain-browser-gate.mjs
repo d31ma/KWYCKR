@@ -65,12 +65,18 @@ class LocalhostSubdomainGate {
   }
 
   /** @param {import('node:stream').Readable | null} stream @returns {Promise<number>} */
-  static async #portFrom(stream) {
-    for await (const line of createInterface({ input: stream })) {
-      const match = line.match(LocalhostSubdomainGate.readyLine)
-      if (match) return Number(match[1])
-    }
-    throw new Error('The server stopped before it was ready.')
+  static #portFrom(stream) {
+    return new Promise((resolve, reject) => {
+      const lines = createInterface({ input: stream })
+      lines.on('line', (line) => LocalhostSubdomainGate.#resolvePort(line, resolve))
+      lines.once('close', () => reject(new Error('The server stopped before it was ready.')))
+    })
+  }
+
+  /** @param {string} line @param {(port: number) => void} resolve */
+  static #resolvePort(line, resolve) {
+    const match = line.match(LocalhostSubdomainGate.readyLine)
+    if (match) resolve(Number(match[1]))
   }
 
   /** @param {number} port @returns {Promise<{status: number, body: string}>} */

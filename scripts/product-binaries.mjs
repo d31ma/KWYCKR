@@ -10,9 +10,6 @@ export class ProductBinaries {
   static launcherPackage = 'yckr-core'
   static launcherFolder = 'yckr-launcher'
   static engineFolder = 'yckr-engines'
-  static keyFileName = 'backend.key'
-  static keyBytes = 32
-  static privateFileMode = 0o600
   static executableMode = 0o755
   static temporaryNameBytes = 6
   static engineVersion = '0.0.0-local'
@@ -74,15 +71,6 @@ export class ProductBinaries {
     const launcher = ProductBinaries.launcher()
     ProductBinaries.stageEngines(cacheRoot, { frontend: ProductBinaries.kwyckr(profile), backend })
     return { binary: launcher, environment: ProductBinaries.launcherEnvironment(cacheRoot) }
-  }
-
-  /** @param {string} folder @returns {string} */
-  static keyFile(folder) {
-    const file = join(folder, ProductBinaries.keyFileName)
-    mkdirSync(folder, { recursive: true })
-    writeFileSync(file, randomBytes(ProductBinaries.keyBytes).toString('base64url'), { mode: ProductBinaries.privateFileMode })
-    chmodSync(file, ProductBinaries.privateFileMode)
-    return file
   }
 
   /** @param {string} cacheRoot @param {{frontend:string, backend:string}} engines @returns {string} */
@@ -204,8 +192,9 @@ export class ProductBinaries {
     const folder = join(cacheRoot, flag, ProductBinaries.engineVersion, ProductBinaries.#platform())
     const target = join(folder, ProductBinaries.#executable(engine))
     mkdirSync(folder, { recursive: true })
-    ProductBinaries.#copyWhenChanged(source, target, ProductBinaries.#stagedSha256(target))
-    writeFileSync(`${target}.sha256`, `${ProductBinaries.#sha256(target)}\n`)
+    const sha256 = ProductBinaries.#sha256(source)
+    ProductBinaries.#copyWhenChanged(source, target, sha256)
+    ProductBinaries.#writeWhenChanged(`${target}.sha256`, `${sha256}\n`)
   }
 
   /** @param {string} target @returns {string} */
@@ -214,17 +203,34 @@ export class ProductBinaries {
     return ProductBinaries.#sha256(target)
   }
 
-  /** @param {string} source @param {string} target @param {string} stagedSha256 */
-  static #copyWhenChanged(source, target, stagedSha256) {
-    if (ProductBinaries.#sha256(source) === stagedSha256) return
-    ProductBinaries.#replace(source, target)
+  /** @param {string} file @returns {string} */
+  static #stagedText(file) {
+    if (!existsSync(file)) return ''
+    return readFileSync(file, 'utf8')
   }
 
-  /** @param {string} source @param {string} target */
-  static #replace(source, target) {
-    const temporary = `${target}.tmp-${process.pid}-${randomBytes(ProductBinaries.temporaryNameBytes).toString('hex')}`
+  /** @param {string} source @param {string} target @param {string} sha256 */
+  static #copyWhenChanged(source, target, sha256) {
+    if (ProductBinaries.#stagedSha256(target) === sha256) return
+    ProductBinaries.#replace(target, temporary => ProductBinaries.#copyExecutable(source, temporary))
+  }
+
+  /** @param {string} file @param {string} text */
+  static #writeWhenChanged(file, text) {
+    if (ProductBinaries.#stagedText(file) === text) return
+    ProductBinaries.#replace(file, temporary => writeFileSync(temporary, text))
+  }
+
+  /** @param {string} source @param {string} temporary */
+  static #copyExecutable(source, temporary) {
     copyFileSync(source, temporary)
     chmodSync(temporary, ProductBinaries.executableMode)
+  }
+
+  /** @param {string} target @param {(temporary: string) => void} write */
+  static #replace(target, write) {
+    const temporary = `${target}.tmp-${process.pid}-${randomBytes(ProductBinaries.temporaryNameBytes).toString('hex')}`
+    write(temporary)
     renameSync(temporary, target)
   }
 
