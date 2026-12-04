@@ -6,13 +6,14 @@ import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { SupervisedCommand } from '../supervised-command.mjs'
 import { DevLoopFixture } from './dev-loop-fixture.mjs'
 
 class MacOsDevLoopTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'debug'
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'macos-dev-loop-'))
   static probe = path.join(MacOsDevLoopTest.fixture, 'page-checks-macos-probe')
   static log = process.env.TAC_DEV_LOOP_LOG ?? path.join(MacOsDevLoopTest.fixture, 'preview.log')
@@ -154,9 +155,10 @@ class MacOsDevLoopTest {
       this.output += chunk.toString()
       writeFileSync(this.log, this.output)
     }
-    const preview = this.preview = await SupervisedCommand.start(this.binary, ['preview', this.fixture, '--target', 'macos', '--port', String(port)], {
+    const app = ProductBinaries.wholeApp(this.profile)
+    const preview = this.preview = await SupervisedCommand.start(app.binary, ProductBinaries.wholeAppArguments('preview', this.fixture, ['--target', 'macos', '--port', String(port)]), {
       // The fixture has no tests by design; without this, ty preview's TY2023 overlay covers the page the gate reads.
-      cwd: this.repository, env: { ...process.env, TAC_ALLOW_UNTESTED: '1' }, timeoutMilliseconds: 1_800_000, onStdout: record, onStderr: record,
+      cwd: this.repository, env: { ...app.environment, TAC_ALLOW_UNTESTED: '1' }, timeoutMilliseconds: 1_800_000, onStdout: record, onStderr: record,
     })
     let executables = ''
     try {
