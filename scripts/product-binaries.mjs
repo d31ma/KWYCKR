@@ -43,6 +43,11 @@ export class ProductBinaries {
     return ProductBinaries.#first([process.env.YCKR_BIN], ProductBinaries.#installedLauncher())
   }
 
+  /** @returns {string} */
+  static launcher() {
+    return ProductBinaries.#present(ProductBinaries.yckr(), process.env.YCKR_BIN, ProductBinaries.#missingLauncher)
+  }
+
   /** @returns {{url: string, revision: string}} */
   static launcherSource() {
     return ProductBinaries.sourceFromLock(readFileSync(join(ProductBinaries.repository, 'Cargo.lock'), 'utf8'))
@@ -66,7 +71,7 @@ export class ProductBinaries {
   static wholeApp(profile = 'debug') {
     const cacheRoot = CargoArtifacts.path(ProductBinaries.engineFolder, profile)
     const backend = ProductBinaries.#present(ProductBinaries.kyckr(profile), process.env.KYCKR_BIN, ProductBinaries.#missingBackend)
-    const launcher = ProductBinaries.#present(ProductBinaries.yckr(), process.env.YCKR_BIN, ProductBinaries.#missingLauncher)
+    const launcher = ProductBinaries.launcher()
     ProductBinaries.stageEngines(cacheRoot, { frontend: ProductBinaries.kwyckr(profile), backend })
     return { binary: launcher, environment: ProductBinaries.launcherEnvironment(cacheRoot) }
   }
