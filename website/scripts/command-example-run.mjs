@@ -22,7 +22,7 @@ export class CommandExampleRun {
   static serverMilliseconds = 3 * 60 * 1000
   static largestServerError = 499
   static outputTailBytes = 4000
-  static readyLine = /ready at ((?:https?:\/\/)?[^\s/,]+)/
+  static readyLine = /ready at ((?:https?:\/\/)?[^\s/,]+:\d+)(?=[\s/,])/
   static portOfAddress = /:(\d+)$/
   static localAddress = 'http://127.0.0.1'
   static backendArguments = ['--k', 'serve', '--port', '0']

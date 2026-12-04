@@ -27,7 +27,12 @@ if (command === 'serve' && !frontend) {
   const server = http.createServer((request, response) => response.end('ok'))
   server.listen(0, '127.0.0.1', () => {
     fs.writeFileSync('backend.ready', '')
-    say('yckr: kyckr 26.46.02 ready at 127.0.0.1:' + server.address().port + ', waiting for a frontend')
+    const line = 'yckr: kyckr 26.46.02 ready at 127.0.0.1:' + server.address().port + ', waiting for a frontend\\n'
+    if (process.argv.includes('--split-ready')) {
+      const cut = line.indexOf('127.0.0.1:') + '127.0.0.1:'.length
+      process.stderr.write(line.slice(0, cut))
+      setTimeout(() => process.stderr.write(line.slice(cut)), 50)
+    } else process.stderr.write(line)
   })
   process.on('SIGTERM', () => server.close(() => { fs.rmSync('backend.ready', { force: true }); process.exit(0) }))
 } else if (command === 'serve') {
@@ -104,6 +109,10 @@ describe('the command check runs each line with the same rules for ty and yckr',
 
   test('a yckr frontend line starts its backend first and answers 200', async () => {
     await FakeProducts.run().run(FakeProducts.check('yckr --kw serve'))
+  })
+
+  test('a yckr ready line that arrives in two pieces still names the whole port', async () => {
+    await FakeProducts.run().run(FakeProducts.check('yckr --k serve --split-ready'))
   })
 
   test('a yckr backend line passes when its ready line has no URL scheme', async () => {
