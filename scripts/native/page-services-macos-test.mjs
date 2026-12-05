@@ -6,14 +6,14 @@ import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { PageServicesFixture } from './page-services-fixture.mjs'
 
 assert.equal(process.platform, 'darwin', 'The macOS page-service check needs macOS.')
 
 class MacOsPageServicesTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  static binary = ProductBinaries.kwyckr('debug')
   static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'macos-page-services-'))
   static probe = path.join(MacOsPageServicesTest.root, 'page-checks-macos-probe')
   static bounds = path.join(MacOsPageServicesTest.root, 'window-grant-bounds')

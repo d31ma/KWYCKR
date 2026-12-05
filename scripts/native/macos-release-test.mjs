@@ -7,13 +7,13 @@ import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 
 assert.equal(process.platform, 'darwin', 'The macOS release check needs macOS.')
 
 class MacOsReleaseTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  static binary = ProductBinaries.kwyckr('debug')
   static team = process.env.TAC_APPLE_TEAM_ID ?? ''
   static profile = process.env.TAC_APPLE_NOTARY_PROFILE ?? ''
   static scratch = process.env.TAC_PROBE_DIR ?? path.join(MacOsReleaseTest.repository, 'target')

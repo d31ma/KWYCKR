@@ -5,7 +5,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { SharedSimulator } from '../ios/shared-simulator.mjs'
 import { SupervisedCommand } from '../supervised-command.mjs'
 import { WasmFeaturesFixture } from './wasm-features-fixture.mjs'
@@ -47,7 +47,7 @@ final class WasmRecorderService {
   static notificationPrompt = /Would Like to Send You Notifications/i
   static shareSheet = ['AirDrop', 'Messages', 'Mail', 'Copy', 'Save to Files', 'Reminders', 'More', 'Add to', 'Reading List', 'Add to Reading List']
   static pasteAnswers = ['Paste', 'Allow Paste']
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  static binary = ProductBinaries.kwyckr('debug')
   static root = ''
   static deviceSet = ''
   static device = ''
