@@ -182,14 +182,15 @@ show_the_tray_in_the_desktop() {
     TRAY_RESULT='no tray step (the desktop has no StatusNotifierItem host)'
     return
   fi
-  if [[ -z "${TAC_BIN:-}" ]]; then
-    cargo build --locked --bin ty
-    TAC_BIN="${CARGO_TARGET_DIR:-target}/debug/ty"
+  KWYCKR_BIN="${KWYCKR_BIN:-${TAC_BIN:-}}"
+  if [[ -z "${KWYCKR_BIN}" ]]; then
+    cargo build --locked -p kwyckr-cli --bin kwyckr
+    KWYCKR_BIN="${CARGO_TARGET_DIR:-target}/debug/kwyckr"
   fi
   local fixture="$STATE/tray-gate"
   write_tray_fixture "$fixture"
   echo "==> building a Linux app with a tray icon and showing it in the desktop's own tray"
-  timeout 300s "$TAC_BIN" build "$fixture" --target linux
+  timeout 300s "$KWYCKR_BIN" build "$fixture" --target linux
   LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 GDK_DEBUG=no-portals \
     "$fixture/dist/linux/TrayGate/bin/TrayGate" >"$STATE/tray-gate.log" 2>&1 &
   local app=$!

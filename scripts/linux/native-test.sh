@@ -1,15 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+choose_frontend() {
+  if [[ -n "${KWYCKR_BIN:-}" ]]; then return; fi
+  if [[ -n "${TAC_BIN:-}" ]]; then KWYCKR_BIN=$TAC_BIN; return; fi
+  cargo build --locked -p kwyckr-cli --bin kwyckr
+  KWYCKR_BIN="${CARGO_TARGET_DIR:-target}/debug/kwyckr"
+}
+
+choose_backend() {
+  if [[ -n "${KYCKR_BIN:-}" ]]; then return; fi
+  cargo build --locked -p kyckr-cli --bin kyckr
+  KYCKR_BIN="${CARGO_TARGET_DIR:-target}/debug/kyckr"
+}
+
 build_native_app() {
   local fixture=$1
   python3 scripts/native/desktop-fixture.py "$fixture" linux
-  if [[ -z "${TAC_BIN:-}" ]]; then
-    cargo build --locked --bin ty
-    TAC_BIN="${CARGO_TARGET_DIR:-target}/debug/ty"
-  fi
   echo '==> building the Linux WebView host and two-route Rust companion'
-  timeout 240s "$TAC_BIN" build "$fixture" --target linux
+  timeout 240s "$KWYCKR_BIN" build "$fixture" --target linux
 }
 
 check_artifacts() {
@@ -130,7 +139,7 @@ start_appimage() {
 check_release_packages() {
   local fixture=$1
   echo '==> building the Linux release packages'
-  timeout 300s "$TAC_BIN" bundle "$fixture" --target linux --release --out-dir release
+  timeout 300s "$KWYCKR_BIN" bundle "$fixture" --target linux --release --out-dir release
   local out="$fixture/release/linux"
   local deb
   deb=$(find "$out" -maxdepth 1 -name 'nativegate_0.0.1-7_*.deb' -print -quit)
@@ -161,14 +170,14 @@ reach_yon() {
   local services
   for services in javascript rust; do
     echo "==> reaching Yon on its declared origin from the packaged Linux app (${services} services)"
-    TAC_BIN="$TAC_BIN" TAC_YON_SERVICES="$services" YON_JAVASCRIPT_RUNTIME="${YON_JAVASCRIPT_RUNTIME:-bun}" \
+    KWYCKR_BIN="$KWYCKR_BIN" KYCKR_BIN="$KYCKR_BIN" TAC_YON_SERVICES="$services" YON_JAVASCRIPT_RUNTIME="${YON_JAVASCRIPT_RUNTIME:-bun}" \
       timeout 600s node scripts/linux/yon-origin-native-test.mjs
   done
 }
 
 preview_against_the_dev_server() {
   echo '==> opening the Linux app with ty preview --target linux and editing it while it runs'
-  TAC_BIN="$TAC_BIN" YON_JAVASCRIPT_RUNTIME="${YON_JAVASCRIPT_RUNTIME:-bun}" \
+  KWYCKR_BIN="$KWYCKR_BIN" KYCKR_BIN="$KYCKR_BIN" YON_JAVASCRIPT_RUNTIME="${YON_JAVASCRIPT_RUNTIME:-bun}" \
     timeout 900s node scripts/linux/dev-loop-native-test.mjs
 }
 
@@ -204,6 +213,8 @@ main() {
   use_the_x11_display_only
   if in_the_live_desktop; then use_the_live_desktop; fi
   local out="${FIXTURE}/dist/linux"
+  choose_frontend
+  choose_backend
   build_native_app "$FIXTURE"
   check_artifacts "$out"
   check_host_descriptor "$out"

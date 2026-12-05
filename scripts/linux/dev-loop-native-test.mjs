@@ -4,19 +4,21 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { SupervisedCommand } from '../supervised-command.mjs'
 import { DevLoopFixture } from '../native/dev-loop-fixture.mjs'
 import { LinuxDisplaySession } from './linux-display-session.mjs'
 
 class LinuxDevLoopTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'debug'
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'linux-dev-loop-'))
   static application = DevLoopFixture.application
   static display = process.env.TAC_LINUX_DISPLAY ?? 'x11'
   static sessionScript = `set -euo pipefail
-"$TY" preview "$DEV_LOOP_PROJECT" --target linux --port "$PORT" >"$DEV_LOOP_LOG" 2>&1 &
+mapfile -t preview_arguments <<<"$PREVIEW_ARGUMENTS"
+"$YCKR" "\${preview_arguments[@]}" >"$DEV_LOOP_LOG" 2>&1 &
 preview=$!
 trap 'kill "$preview" \${compositor:-} 2>/dev/null || true; wait 2>/dev/null || true; cat "$DEV_LOOP_LOG"' EXIT
 timeout 600s python3 "$PROBE" "$STEPS"
@@ -31,9 +33,12 @@ exit 1`
 
   static async drive(port) {
     const log = path.join(this.fixture, 'preview.log')
+    const app = ProductBinaries.wholeApp(this.profile)
+    const previewArguments = ProductBinaries.wholeAppArguments('preview', this.fixture, ['--target', 'linux', '--port', String(port)])
     const env = {
-      ...process.env,
-      TY: this.binary,
+      ...app.environment,
+      YCKR: app.binary,
+      PREVIEW_ARGUMENTS: previewArguments.join('\n'),
       PORT: String(port),
       PROBE: path.join(this.repository, 'scripts/linux/dev-loop-probe.py'),
       STEPS: JSON.stringify(DevLoopFixture.steps),
