@@ -5,13 +5,14 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { SupervisedCommand } from '../supervised-command.mjs'
 import { DevLoopFixture } from '../native/dev-loop-fixture.mjs'
 
 class AndroidDevLoopTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'debug'
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'android-dev-loop-'))
   static reader = path.join(AndroidDevLoopTest.fixture, 'screenshot-text')
   static log = process.env.TAC_DEV_LOOP_LOG ?? path.join(AndroidDevLoopTest.fixture, 'preview.log')
@@ -165,8 +166,9 @@ class AndroidDevLoopTest {
       this.output += chunk.toString()
       writeFileSync(this.log, this.output)
     }
-    this.preview = await SupervisedCommand.start(this.binary, ['preview', this.fixture, '--target', 'android', '--port', String(port)], {
-      cwd: this.repository, env: { ...process.env, TAC_ALLOW_UNTESTED: '1' }, timeoutMilliseconds: 1_800_000, onStdout: record, onStderr: record,
+    const app = ProductBinaries.wholeApp(this.profile)
+    this.preview = await SupervisedCommand.start(app.binary, ProductBinaries.wholeAppArguments('preview', this.fixture, ['--target', 'android', '--port', String(port)]), {
+      cwd: this.repository, env: { ...app.environment, TAC_ALLOW_UNTESTED: '1' }, timeoutMilliseconds: 1_800_000, onStdout: record, onStderr: record,
     })
     try {
       await this.drive()
