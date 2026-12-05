@@ -146,10 +146,10 @@ impl StateWatchService {
 
   static async main() {
     WindowsGate.requireDesktop()
-    const ty = await WindowsGate.ty()
+    const kwyckr = await WindowsGate.kwyckr()
     for (const [name, text] of Object.entries(this.files)) WindowsGate.write(this.fixture, name, text)
     console.log('==> building the Windows host with a page service, a linked Rust service and a linked C# service')
-    await WindowsGate.build(ty, this.fixture)
+    await WindowsGate.build(kwyckr, this.fixture)
     this.assertLinked()
     const executable = WindowsGate.executable(this.fixture, this.application)
     const log = WindowsGate.lifecycleLog(this.applicationId)

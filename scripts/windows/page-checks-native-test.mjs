@@ -60,16 +60,16 @@ class WindowsPageChecksTest {
   static async main() {
     WindowsGate.requireDesktop()
     const started = Date.now()
-    const ty = await WindowsGate.ty()
+    const kwyckr = await WindowsGate.kwyckr()
     const yonPort = await PageChecksFixture.freePort()
     const yonOrigin = `http://127.0.0.1:${yonPort}`
     const undeclared = await PageChecksFixture.undeclaredHost()
     let yon = null
     try {
       PageChecksFixture.writeProject(this.fixture, { yonOrigin, undeclaredOrigin: undeclared.origin, pageOrigin: WindowsGate.pageOrigin })
-      await WindowsGate.build(ty, this.fixture)
+      await WindowsGate.build(kwyckr, this.fixture)
       const executable = this.checkBuild(yonOrigin, undeclared.origin)
-      const served = await WindowsGate.serve(ty, this.fixture, yonPort, '/api/notes', WindowsGate.pageOrigin)
+      const served = await WindowsGate.serve(this.fixture, yonPort, '/api/notes', WindowsGate.pageOrigin)
       yon = served.yon
       await PageChecksFixture.checkYonAnswers(served.request, WindowsGate.pageOrigin)
       await this.firstLaunch(executable, yon, undeclared)

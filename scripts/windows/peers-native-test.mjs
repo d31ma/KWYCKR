@@ -23,9 +23,9 @@ class WindowsPeersTest {
 
   static async main() {
     WindowsGate.requireDesktop()
-    const ty = await WindowsGate.ty()
+    const kwyckr = await WindowsGate.kwyckr()
     for (const [name, text] of Object.entries(this.files())) WindowsGate.write(this.fixture, name, text)
-    await WindowsGate.build(ty, this.fixture)
+    await WindowsGate.build(kwyckr, this.fixture)
     const executable = WindowsGate.executable(this.fixture, this.application)
     const app = WindowsGate.launch(executable)
     try {

@@ -490,10 +490,10 @@ function Invoke-HighDpiGate {
     Add-DpiTypes
     Enable-Msvc (Get-HostArchitecture)
     Enable-WebViewSdk
-    $ty = Resolve-Ty
+    $kwyckr = Resolve-Kwyckr
     $script:dpiChanges = @()
-    Invoke-GateApp 'Dpi Setup' ${function:Write-SetupFixture} $ty 'native' ${function:Test-SetupApp}
-    Invoke-GateApp 'Dpi Bar' ${function:Write-BarFixture} $ty 'native' ${function:Test-BarApp}
+    Invoke-GateApp 'Dpi Setup' ${function:Write-SetupFixture} $kwyckr 'native' ${function:Test-SetupApp}
+    Invoke-GateApp 'Dpi Bar' ${function:Write-BarFixture} $kwyckr 'native' ${function:Test-BarApp}
     Write-Host "DPI change checks: $($script:dpiChanges -join '; ')"
     Complete-Gate 'the embedded manifest (asInvoker, PerMonitorV2), an app named Setup starting without elevation, the first size, minimum size and page resize in DIP, and the integrated title bar insets and drag region on a scaled desktop'
 }

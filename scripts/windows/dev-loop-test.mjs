@@ -6,6 +6,7 @@ import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { DevLoopFixture } from '../native/dev-loop-fixture.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { WindowsCommand } from './windows-command.mjs'
 import { WindowsGate } from './windows-gate.mjs'
 
@@ -47,9 +48,10 @@ class WindowsDevLoopTest {
   }
 
   /** @param {number} port */
-  static startPreview(ty, port) {
-    const args = [this.launcher, ty, 'preview', this.fixture, '--target', 'windows', '--port', String(port)]
-    const preview = spawn(this.python, args, { cwd: WindowsGate.repository, env: process.env, stdio: ['pipe', 'pipe', 'pipe'] })
+  static startPreview(port) {
+    const app = ProductBinaries.wholeApp(WindowsGate.profile)
+    const args = [this.launcher, app.binary, ...ProductBinaries.wholeAppArguments('preview', this.fixture, ['--target', 'windows', '--port', String(port)])]
+    const preview = spawn(this.python, args, { cwd: WindowsGate.repository, env: app.environment, stdio: ['pipe', 'pipe', 'pipe'] })
     preview.stdout.on('data', chunk => this.record(chunk))
     preview.stderr.on('data', chunk => this.record(chunk))
     preview.once('error', error => { this.record(`\nthe preview launcher failed: ${error.message}\n`) })
@@ -154,11 +156,11 @@ class WindowsDevLoopTest {
 
   static async main() {
     WindowsGate.requireDesktop()
-    const ty = await WindowsGate.ty()
+    await WindowsGate.kwyckr()
     DevLoopFixture.write(this.fixture)
     WindowsGate.write(this.handshake, '.keep', '')
     const port = await DevLoopFixture.freePort()
-    this.startPreview(ty, port)
+    this.startPreview(port)
     try {
       await this.drive()
       assert.ok(existsSync(this.executable()), `ty preview left no ${this.executable()}`)
