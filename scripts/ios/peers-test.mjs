@@ -41,9 +41,10 @@ class IosPeersGate {
   }
 
   static binary() {
+    if (process.env.KWYCKR_BIN) return process.env.KWYCKR_BIN;
     if (process.env.TAC_BIN) return process.env.TAC_BIN;
-    IosPeersGate.run('cargo', ['build', '--locked', '--bin', 'ty'], 1200000);
-    return path.join(JSON.parse(IosPeersGate.run('cargo', ['metadata', '--format-version', '1', '--no-deps'])).target_directory, 'debug/ty');
+    IosPeersGate.run('cargo', ['build', '--locked', '-p', 'kwyckr-cli', '--bin', 'kwyckr'], 1200000);
+    return path.join(JSON.parse(IosPeersGate.run('cargo', ['metadata', '--format-version', '1', '--no-deps'])).target_directory, 'debug/kwyckr');
   }
 
   static build(binary, port) {

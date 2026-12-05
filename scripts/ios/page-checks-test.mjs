@@ -9,13 +9,15 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { withServer } from '../release/server-probe.mjs'
 import { SharedSimulator } from './shared-simulator.mjs'
 
 class IosPageChecksTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'debug'
+  static binary = ProductBinaries.kwyckr(IosPageChecksTest.profile)
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'ios-page-checks-'))
   static deviceSet = SharedSimulator.deviceSet(path.join(IosPageChecksTest.fixture, 'simulator-devices'))
   static evidence = process.env.TAC_IOS_PAGE_CHECKS_EVIDENCE ?? path.join(IosPageChecksTest.repository, 'target/ios-page-checks-evidence')
@@ -608,11 +610,12 @@ class FreshController {
       Object.assign(report, this.bootSimulator())
       this.simctl('install', this.device, path.join(this.fixture, 'dist/ios', `${this.application}.app`))
       let firstPid = 0
-      await withServer(this.binary, ['serve', this.fixture, '--no-watch', '--port', String(yonPort)], async () => {
+      const app = ProductBinaries.wholeApp(this.profile)
+      await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', this.fixture, ['--no-watch', '--port', String(yonPort)]), async () => {
         firstPid = this.launch()
         await this.proof('stop-yon')
         console.log(`==> ${undeclared.origin} saw ${undeclared.requests.length} requests; stopping Yon`)
-      })
+      }, { env: app.environment })
       writeFileSync(path.join(this.documents(), 'yon-stopped'), 'stopped\n')
       const first = await this.proof('first')
       assert.equal(first.pid, firstPid, 'the first proof must come from the launched app')

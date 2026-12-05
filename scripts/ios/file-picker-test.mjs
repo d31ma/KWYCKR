@@ -7,13 +7,13 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { PageServicesFixture } from '../native/page-services-fixture.mjs'
 import { SharedSimulator } from './shared-simulator.mjs'
 
 class IosFilePickerTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  static binary = ProductBinaries.kwyckr('debug')
   static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'ios-file-picker-'))
   static deviceSet = process.env.TAC_IOS_SIMULATOR_SET ?? SharedSimulator.deviceSet(SharedSimulator.DEFAULT_SET)
   static evidence = process.env.TAC_IOS_FILE_PICKER_EVIDENCE ?? path.join(IosFilePickerTest.repository, 'target/ios-file-picker-evidence')
