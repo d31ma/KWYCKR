@@ -7,11 +7,14 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { withServer } from '../release/server-probe.mjs'
 import { YonReachFixture } from '../yon-reach-fixture.mjs'
 
 class AndroidYonOriginTest {
   static repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+  /** @type {'debug'|'release'} */
+  static profile = 'debug'
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT
   static adb = path.join(AndroidYonOriginTest.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb')
   static packageName = 'dev.tachyon.yon_reach'
@@ -85,9 +88,9 @@ export default class GreetingController {
   }
 
   static binary() {
-    if (process.env.TAC_BIN) return process.env.TAC_BIN
-    this.run('cargo', ['build', '--locked', '--bin', 'ty'])
-    return path.join(JSON.parse(this.run('cargo', ['metadata', '--format-version', '1', '--no-deps'])).target_directory, 'debug/ty')
+    if (process.env.KWYCKR_BIN || process.env.TAC_BIN) return ProductBinaries.kwyckr(this.profile)
+    this.run('cargo', ['build', '--locked', '-p', 'kwyckr-cli', '--bin', 'kwyckr'])
+    return ProductBinaries.kwyckr(this.profile)
   }
 
   static executableName() {
@@ -190,7 +193,8 @@ export default class GreetingController {
       this.writeFixture(project, port)
       const binary = this.binary()
       const apk = this.build(binary, project)
-      await withServer(binary, ['serve', project, '--no-watch', '--no-bundle', '--out-dir', 'dist/android', '--port', String(port)], async () => {
+      const app = ProductBinaries.wholeApp(this.profile)
+      await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', project, ['--no-watch', '--no-bundle', '--out-dir', 'dist/android', '--port', String(port)]), async () => {
         this.run(this.adb, ['wait-for-device'])
         this.run(this.adb, ['reverse', `tcp:${port}`, `tcp:${port}`])
         reversed = true
@@ -202,7 +206,7 @@ export default class GreetingController {
         page.on('pageerror', (error) => console.error('Android page error:', error.message))
         page.on('console', (message) => { if (message.type() === 'error') console.error('Android console:', message.text()) })
         await this.checkEveryPath(page, pid)
-      })
+      }, { env: app.environment })
     } finally {
       if (browser) await browser.close()
       if (forwarded) this.run(this.adb, ['forward', '--remove', `tcp:${forwarded}`])

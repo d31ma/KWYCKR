@@ -188,10 +188,11 @@ class KotlinTallyService {
   }
 
   static binary() {
+    if (process.env.KWYCKR_BIN) return process.env.KWYCKR_BIN;
     if (process.env.TAC_BIN) return process.env.TAC_BIN;
     const run = AndroidRustGate.run;
-    run('cargo', ['build', '--locked', '--bin', 'ty']);
-    return path.join(JSON.parse(run('cargo', ['metadata', '--format-version', '1', '--no-deps'])).target_directory, 'debug/ty');
+    run('cargo', ['build', '--locked', '-p', 'kwyckr-cli', '--bin', 'kwyckr']);
+    return path.join(JSON.parse(run('cargo', ['metadata', '--format-version', '1', '--no-deps'])).target_directory, 'debug/kwyckr');
   }
 
   static checkBundle(project) {
