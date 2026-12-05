@@ -5,12 +5,12 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { PeersNativeProbe } from './peers-native-probe.mjs'
 
 class MacOsPeersTest {
   static repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  static binary = ProductBinaries.kwyckr('debug')
   static temporary = mkdtempSync(path.join(tmpdir(), 'tachyon-peers-macos-'))
   static project = path.join(MacOsPeersTest.temporary, 'project')
   static helper = path.join(MacOsPeersTest.temporary, 'accessibility')

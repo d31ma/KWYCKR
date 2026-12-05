@@ -8,7 +8,7 @@ import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { deflateSync, inflateSync } from 'node:zlib'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { SupervisedCommand } from '../supervised-command.mjs'
 
 /** @typedef {{ width: number, height: number, pixel: (x: number, y: number) => number[] }} IconPicture */
@@ -186,7 +186,7 @@ class IconFixture {
 
 class IconGate {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  static binary = ProductBinaries.kwyckr('debug')
   static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'icon-gate-'))
   static tolerance = Number(process.env.TAC_ICON_TOLERANCE ?? 40)
   static screen = process.argv.includes('--screen')
