@@ -6,13 +6,13 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { MobileAccessibilityFixture } from '../native/mobile-accessibility-fixture.mjs'
 import { SharedSimulator } from './shared-simulator.mjs'
 
 export class IosAccessibilityAuditTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  static binary = ProductBinaries.kwyckr('debug')
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'ios-accessibility-'))
   static evidence = process.env.TAC_IOS_ACCESSIBILITY_EVIDENCE ?? path.join(IosAccessibilityAuditTest.repository, 'target/ios-accessibility-evidence')
   static applicationId = 'dev.tachyon.accessibility-audit'
