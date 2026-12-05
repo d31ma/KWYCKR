@@ -7,12 +7,14 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
-import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { ProductBinaries } from './product-binaries.mjs'
 import { withServer } from './release/server-probe.mjs'
 
 class YonReachFixtureTest {
   static repository = fileURLToPath(new URL('..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('release/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'release'
+  static binary = ProductBinaries.kwyckr(YonReachFixtureTest.profile)
   static python = process.env.TAC_PYTHON ?? 'python3'
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'yon-reach-'))
   static timeout = 15000
@@ -125,14 +127,15 @@ class YonReachFixtureTest {
     const pageOrigin = `http://127.0.0.1:${pagePort}`
     const yonOrigin = `http://127.0.0.1:${yonPort}`
     this.prepare(pageOrigin, yonOrigin)
-    await withServer(this.binary, ['serve', this.fixture, '--no-watch', '--port', String(yonPort)], async (yon) => {
+    const app = ProductBinaries.wholeApp(this.profile)
+    await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', this.fixture, ['--no-watch', '--port', String(yonPort)]), async (yon) => {
       await this.checkYonAnswers(yon, pageOrigin)
       await withServer(this.binary, ['preview', this.fixture, '--static', '--port', String(pagePort)], async (pages) => {
         const response = await pages('/')
         assert.equal(response.status, 200)
         await this.checkPage(response.url, yonOrigin)
       })
-    })
+    }, { env: app.environment })
     console.log('Yon reach fixture passed: a page on one origin reached Yon on another over HTTP, a stream, a socket, a topic, a 422 Check refusal and a SignedIn route in Chromium.')
   }
 }
