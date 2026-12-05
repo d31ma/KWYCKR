@@ -117,26 +117,38 @@ jobs:
             target: x86_64-unknown-linux-gnu
             asset: ty-linux-x64
             binary: ty
+            kwyckr_asset: kwyckr-linux-x64
+            kyckr_asset: kyckr-linux-x64
           - runner: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
             asset: ty-linux-arm64
             binary: ty
+            kwyckr_asset: kwyckr-linux-arm64
+            kyckr_asset: kyckr-linux-arm64
           - runner: macos-15-intel
             target: x86_64-apple-darwin
             asset: ty-macos-x64
             binary: ty
+            kwyckr_asset: kwyckr-macos-x64
+            kyckr_asset: kyckr-macos-x64
           - runner: macos-15
             target: aarch64-apple-darwin
             asset: ty-macos-arm64
             binary: ty
+            kwyckr_asset: kwyckr-macos-arm64
+            kyckr_asset: kyckr-macos-arm64
           - runner: windows-2025
             target: x86_64-pc-windows-msvc
             asset: ty-windows-x64.exe
             binary: ty.exe
+            kwyckr_asset: kwyckr-windows-x64.exe
+            kyckr_asset: kyckr-windows-x64.exe
           - runner: windows-11-arm
             target: aarch64-pc-windows-msvc
             asset: ty-windows-arm64.exe
             binary: ty.exe
+            kwyckr_asset: kwyckr-windows-arm64.exe
+            kyckr_asset: kyckr-windows-arm64.exe
 
     steps:
       - name: Check out the tagged commit
@@ -191,12 +203,37 @@ jobs:
           test -n "${archive}"
           cp "${archive}" release/
 
-      - name: Check the native executable reports the release version
+      - name: Build the kwyckr and kyckr executables and put them in release/ beside ty
         shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          ASSET: ${{ matrix.asset }}
+          KWYCKR_ASSET: ${{ matrix.kwyckr_asset }}
+          KYCKR_ASSET: ${{ matrix.kyckr_asset }}
         run: |
           set -euo pipefail
-          chmod 0755 "release/${{ matrix.asset }}"
-          "release/${{ matrix.asset }}" --version | grep -Fx "${{ needs.validate.outputs.version }}"
+          extension=""
+          if [[ "${ASSET}" == *.exe ]]; then
+            extension=.exe
+          fi
+          cargo auditable build --release --locked -p kwyckr-cli --bin kwyckr --target "${TARGET}"
+          cargo auditable build --release --locked -p kyckr-cli --bin kyckr --features shipped --target "${TARGET}"
+          cp "target/${TARGET}/release/kwyckr${extension}" "release/${KWYCKR_ASSET}"
+          cp "target/${TARGET}/release/kyckr${extension}" "release/${KYCKR_ASSET}"
+
+      - name: Check the native executable reports the release version
+        shell: bash
+        env:
+          ASSET: ${{ matrix.asset }}
+          KWYCKR_ASSET: ${{ matrix.kwyckr_asset }}
+          KYCKR_ASSET: ${{ matrix.kyckr_asset }}
+          RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          set -euo pipefail
+          for name in "${ASSET}" "${KWYCKR_ASSET}" "${KYCKR_ASSET}"; do
+            chmod 0755 "release/${name}"
+            "release/${name}" --version | grep -Fx "${RELEASE_VERSION}"
+          done
 
       - name: Install Node.js for the lifecycle drill's sample app
         if: runner.os != 'Windows'
@@ -385,26 +422,38 @@ jobs:
           - os: linux-x64
             runner: ubuntu-24.04
             asset: ty-linux-x64
+            kwyckr_asset: kwyckr-linux-x64
+            kyckr_asset: kyckr-linux-x64
             installer: install.sh
           - os: linux-arm64
             runner: ubuntu-24.04-arm
             asset: ty-linux-arm64
+            kwyckr_asset: kwyckr-linux-arm64
+            kyckr_asset: kyckr-linux-arm64
             installer: install.sh
           - os: macos-x64
             runner: macos-15-intel
             asset: ty-macos-x64
+            kwyckr_asset: kwyckr-macos-x64
+            kyckr_asset: kyckr-macos-x64
             installer: install.sh
           - os: macos-arm64
             runner: macos-15
             asset: ty-macos-arm64
+            kwyckr_asset: kwyckr-macos-arm64
+            kyckr_asset: kyckr-macos-arm64
             installer: install.sh
           - os: windows-x64
             runner: windows-2025
             asset: ty-windows-x64.exe
+            kwyckr_asset: kwyckr-windows-x64.exe
+            kyckr_asset: kyckr-windows-x64.exe
             installer: install.ps1
           - os: windows-arm64
             runner: windows-11-arm
             asset: ty-windows-arm64.exe
+            kwyckr_asset: kwyckr-windows-arm64.exe
+            kyckr_asset: kyckr-windows-arm64.exe
             installer: install.ps1
     steps:
       - name: Check out immutable acceptance gates
@@ -530,8 +579,35 @@ jobs:
           cmp "release/${ASSET}" "${RUNNER_TEMP}/ty-bin/${name}"
           echo "TAC_BIN=${RUNNER_TEMP}/ty-bin/${name}" >> "${GITHUB_ENV}"
 
+      - name: Name byte-identical copies of the downloaded kwyckr and kyckr executables for the feature smoke
+        id: product-binaries
+        shell: bash
+        env:
+          ASSET: ${{ matrix.asset }}
+          KWYCKR_ASSET: ${{ matrix.kwyckr_asset }}
+          KYCKR_ASSET: ${{ matrix.kyckr_asset }}
+        run: |
+          set -euo pipefail
+          extension=""
+          if [[ "${ASSET}" == *.exe ]]; then
+            extension=.exe
+          fi
+          kwyckr_path="${RUNNER_TEMP}/kwyckr-bin/kwyckr${extension}"
+          kyckr_path="${RUNNER_TEMP}/kyckr-bin/kyckr${extension}"
+          mkdir -p "${RUNNER_TEMP}/kwyckr-bin" "${RUNNER_TEMP}/kyckr-bin"
+          cp "release/${KWYCKR_ASSET}" "${kwyckr_path}"
+          cp "release/${KYCKR_ASSET}" "${kyckr_path}"
+          chmod 0755 "${kwyckr_path}" "${kyckr_path}"
+          cmp "release/${KWYCKR_ASSET}" "${kwyckr_path}"
+          cmp "release/${KYCKR_ASSET}" "${kyckr_path}"
+          echo "kwyckr=${kwyckr_path}" >> "${GITHUB_OUTPUT}"
+          echo "kyckr=${kyckr_path}" >> "${GITHUB_OUTPUT}"
+
       - name: Verify features in the downloaded executable
         shell: bash
+        env:
+          KWYCKR_BIN: ${{ steps.product-binaries.outputs.kwyckr }}
+          KYCKR_BIN: ${{ steps.product-binaries.outputs.kyckr }}
         run: |
           set -euo pipefail
           if [ "${RUNNER_OS}" = Windows ]; then
