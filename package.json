@@ -110,11 +110,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/d31ma/TACHYON.git"
+    "url": "git+https://github.com/d31ma/KWYCKR.git"
   },
   "homepage": "https://tachyon.del.ma",
   "bugs": {
-    "url": "https://github.com/d31ma/TACHYON/issues"
+    "url": "https://github.com/d31ma/KWYCKR/issues"
   },
   "devDependencies": {
     "@types/bun": "^1.4.3",

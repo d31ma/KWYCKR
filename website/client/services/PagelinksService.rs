@@ -6,7 +6,7 @@ struct PagelinksService {
 }
 
 impl PagelinksService {
-    const REPOSITORY: &'static str = "https://github.com/d31ma/TACHYON";
+    const REPOSITORY: &'static str = "https://github.com/d31ma/KWYCKR";
 
     pub fn edit_href(&self) -> String {
         format!("{}/edit/main/{}", Self::REPOSITORY, Self::source_or_index(&self.source))
