@@ -98,7 +98,7 @@ impl MigrationAnalysis {
                 "view.removed_controls",
                 MigrationStatus::Changed,
                 "The <if>, <else> and <for> elements were removed (TY1367). Conditionals use <logic :if>, <logic :else-if> and <logic else>; loops use <loop :for=\"item of items\">.",
-                Some("Run 'ty migrate fix --write' to rewrite them."),
+                Some("Run 'yckr --kw migrate fix --write' to rewrite them."),
             )
         }));
     }
@@ -522,7 +522,7 @@ fn classify_file(
             "role.remotes",
             MigrationStatus::Supported,
             "clients remains a compatibility alias; remotes is the canonical outbound role folder.",
-            Some("Optionally run ty migrate fix --write to move files and recognized paths; review the plan first."),
+            Some("Optionally run yckr --kw migrate fix --write to move files and recognized paths; review the plan first."),
         ));
     }
     let Some(mut finding) = classify_name(relative, name) else {
@@ -889,7 +889,7 @@ fn classify_view_or_handler(relative: &str, name: &str) -> Option<MigrationFindi
             MigrationStatus::Changed,
             "Yon route files are no longer read. Controllers in server/controllers/ declare paths with RequestRoute and HTTP methods with GetRoute, PostRoute and related markers (ADR 0048).",
             Some(
-                "Run 'ty migrate fix --write' to move Handler or Controller routes into server/controllers/; resolve any reported manual steps.",
+                "Run 'yckr --kw migrate fix --write' to move Handler or Controller routes into server/controllers/; resolve any reported manual steps.",
             ),
         ));
     }
@@ -952,7 +952,7 @@ fn classify_server_or_configuration(relative: &str, name: &str) -> Option<Migrat
             MigrationStatus::Changed,
             "The native application identity lives in client/manifest.json (ADR 0052); tachyon.json stops the build.",
             Some(
-                "Run `ty migrate fix --write` to move id and version into tac.application, and name and entry_route into name and start_url.",
+                "Run `yckr --kw migrate fix --write` to move id and version into tac.application, and name and entry_route into name and start_url.",
             ),
         )),
         "tac.config.js" | "tac.config.mjs" | "tac.config.ts" => Some(MigrationFinding::new(
@@ -961,7 +961,7 @@ fn classify_server_or_configuration(relative: &str, name: &str) -> Option<Migrat
             MigrationStatus::Changed,
             "client/manifest.json is the Tac configuration (ADR 0052); a tac.config file stops the build.",
             Some(
-                "Run `ty migrate fix --write` to move plain values into the manifest's tac member, then follow its manual steps and delete the file.",
+                "Run `yckr --kw migrate fix --write` to move plain values into the manifest's tac member, then follow its manual steps and delete the file.",
             ),
         )),
         ".tachyonrc" => Some(MigrationFinding::new(
@@ -984,7 +984,7 @@ fn classify_by_location(relative: &str, name: &str) -> Option<MigrationFinding> 
             MigrationStatus::Changed,
             "server/routes/ is no longer read; RequestRoute annotations define Yon paths (ADR 0048).",
             Some(
-                "Run 'ty migrate fix --write' to move controllers into server/controllers/, then resolve any reported manual steps.",
+                "Run 'yckr --kw migrate fix --write' to move controllers into server/controllers/, then resolve any reported manual steps.",
             ),
         ));
     }
@@ -1124,7 +1124,7 @@ fn migration_failure(message: &str) -> Failure {
         1701,
         message,
         Some(String::from(
-            "Point `ty migrate check` at a readable Tachyon project directory.",
+            "Point `yckr --kw migrate check` at a readable Tachyon project directory.",
         )),
         source_span(".", 0, 0),
     ))
@@ -1380,7 +1380,7 @@ mod tests {
             assert_eq!(handler.status, MigrationStatus::Changed, "{extension}");
             assert!(handler.detail.contains("RequestRoute"));
             assert!(
-                action_contains(handler, "ty migrate fix --write"),
+                action_contains(handler, "yckr --kw migrate fix --write"),
                 "{handler:?}"
             );
         }
@@ -1865,7 +1865,7 @@ mod tests {
         assert!(!has_feature(&report, "view.control_tags"));
         let finding = with_feature(&report, "view.removed_controls");
         assert_eq!(finding.status, MigrationStatus::Changed);
-        assert!(action_contains(finding, "ty migrate fix --write"));
+        assert!(action_contains(finding, "yckr --kw migrate fix --write"));
     }
 
     #[test]
