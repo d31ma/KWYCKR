@@ -66,12 +66,13 @@ use_private_folders() {
 
 build_release_deb() {
   python3 scripts/native/desktop-fixture.py "$FIXTURE" linux
-  if [[ -z "${TAC_BIN:-}" ]]; then
-    cargo build --locked --bin ty
-    TAC_BIN="${CARGO_TARGET_DIR:-target}/debug/ty"
+  KWYCKR_BIN="${KWYCKR_BIN:-${TAC_BIN:-}}"
+  if [[ -z "${KWYCKR_BIN}" ]]; then
+    cargo build --locked -p kwyckr-cli --bin kwyckr
+    KWYCKR_BIN="${CARGO_TARGET_DIR:-target}/debug/kwyckr"
   fi
   echo '==> building the Linux release packages'
-  timeout 300s "$TAC_BIN" bundle "$FIXTURE" --target linux --release --out-dir release
+  timeout 300s "$KWYCKR_BIN" bundle "$FIXTURE" --target linux --release --out-dir release
   DEB=$(find "$FIXTURE/release/linux" -maxdepth 1 -name "${PACKAGE}_0.0.1-7_*.deb" -print -quit)
   test -f "$DEB"
   dpkg-deb --field "$DEB" Package Version Architecture Depends

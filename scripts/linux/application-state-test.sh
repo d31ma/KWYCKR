@@ -58,12 +58,13 @@ RS
 
 build_native_app() {
   local fixture=$1
-  if [[ -z "${TAC_BIN:-}" ]]; then
-    cargo build --locked --bin ty
-    TAC_BIN="${CARGO_TARGET_DIR:-target}/debug/ty"
+  KWYCKR_BIN="${KWYCKR_BIN:-${TAC_BIN:-}}"
+  if [[ -z "${KWYCKR_BIN}" ]]; then
+    cargo build --locked -p kwyckr-cli --bin kwyckr
+    KWYCKR_BIN="${CARGO_TARGET_DIR:-target}/debug/kwyckr"
   fi
   echo '==> building the Linux host with a page service and a linked Rust service'
-  timeout 300s "$TAC_BIN" build "$fixture" --target linux
+  timeout 300s "$KWYCKR_BIN" build "$fixture" --target linux
 }
 
 drive_application_state() {
