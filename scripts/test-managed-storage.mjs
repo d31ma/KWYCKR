@@ -10,6 +10,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
 import { withServer } from './release/server-probe.mjs'
 import { ProductBinaries } from './product-binaries.mjs'
+import { LibtestRun } from './libtest-run.mjs'
 
 class ManagedStorageTest {
   static root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -49,13 +50,17 @@ function command(program, args, options = {}) {
   return result.stdout.trim()
 }
 
+function runTests(binary, args, options) {
+  return LibtestRun.checked(command(binary, args, options), args)
+}
+
 async function buildTests() {
   if (process.env.TAC_STORAGE_TEST_BINARY) return resolve(process.env.TAC_STORAGE_TEST_BINARY)
-  console.log('Building the core test executable once...')
-  const output = command('cargo', ['test', '-p', 'kyckr', '--lib', '--features', 'storage-all', '--no-run', '--locked', '--message-format=json'], { timeout: 1_200_000 })
+  console.log('Building the storage test executable once...')
+  const output = command('cargo', ['test', '-p', 'kyckr-storage', '--lib', '--features', 'storage-all', '--no-run', '--locked', '--message-format=json'], { timeout: 1_200_000 })
   const artifacts = output.split('\n').map(line => { try { return JSON.parse(line) } catch { return null } })
-  const executable = artifacts.find(item => item?.reason === 'compiler-artifact' && item.target?.name === 'kyckr' && item.profile?.test && item.executable)?.executable
-  if (!executable) throw new Error('Cargo did not report the core test executable.')
+  const executable = artifacts.find(item => item?.reason === 'compiler-artifact' && item.target?.name === 'kyckr_storage' && item.profile?.test && item.executable)?.executable
+  if (!executable) throw new Error('Cargo did not report the storage test executable.')
   return executable
 }
 
@@ -274,7 +279,7 @@ async function localRedis(binary) {
       await delay(250)
     }
     const environment = { ...process.env, YON_TEST_REDIS_URL: `redis://127.0.0.1:${port}` }
-    console.log(command(binary, ['storage::tests::redis_real_json_ttl_and_delete', '--exact', '--ignored'], { env: environment, timeout: 60_000 }))
+    console.log(runTests(binary, ['storage::tests::redis_real_json_ttl_and_delete', '--exact', '--ignored'], { env: environment, timeout: 60_000 }))
     console.log(`Redis contract passed against ${local.name}.`)
     return true
   } finally {
@@ -306,7 +311,7 @@ function served(fixture, port) {
 
 function runServed(binary, entry, folder) {
   const environment = { ...process.env, ...entry.settings, ...(entry.ca ? { YON_TEST_DATASOURCE_CA: join(folder, entry.ca) } : {}) }
-  console.log(command(binary, [entry.test, '--exact', '--ignored'], { env: environment, timeout: 120_000 }))
+  console.log(runTests(binary, [entry.test, '--exact', '--ignored'], { env: environment, timeout: 120_000 }))
 }
 
 async function runDriverTest(binary, fixture) {
@@ -353,9 +358,9 @@ async function main() {
     if (ManagedStorageTest.serving) return await serve(chosenFixtures())
     const binary = await buildTests()
     const environment = { ...process.env, TAC_STORAGE_REQUIRE_TOOLCHAINS: '1' }
-    console.log(command(binary, ['storage::tests', '--skip', 'storage::tests::redis_real_json_ttl_and_delete', '--skip', 'storage::tests::sql_real_repository_nullable_columns', '--skip', ManagedStorageTest.concurrentFyloPatches],
+    console.log(runTests(binary, ['storage::tests', '--skip', 'storage::tests::redis_real_json_ttl_and_delete', '--skip', 'storage::tests::sql_real_repository_nullable_columns', '--skip', ManagedStorageTest.concurrentFyloPatches],
       { timeout: 300_000, env: environment }))
-    console.log(command(binary, [ManagedStorageTest.concurrentFyloPatches, '--exact'], { timeout: 60_000, env: environment }))
+    console.log(runTests(binary, [ManagedStorageTest.concurrentFyloPatches, '--exact'], { timeout: 60_000, env: environment }))
     if (ManagedStorageTest.withoutDocker) return await withoutDocker(binary)
     await fylo()
     await certificates()
