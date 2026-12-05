@@ -4,11 +4,13 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { WindowsCommand } from './windows-command.mjs'
 
 export class WindowsGate {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
+  /** @type {'debug'|'release'} */
+  static profile = 'debug'
   static probe = fileURLToPath(new URL('./page-steps-probe.ps1', import.meta.url))
   static pageOrigin = 'https://tachyon.local'
   static pollMilliseconds = 100
@@ -33,18 +35,19 @@ export class WindowsGate {
     writeFileSync(target, text)
   }
 
-  static async ty() {
-    if (process.env.TAC_BIN) return process.env.TAC_BIN
-    console.log('==> building ty (cargo build --locked --bin ty)')
-    await WindowsCommand.check('cargo', ['build', '--locked', '--bin', 'ty'], {
+  /** @returns {Promise<string>} */
+  static async kwyckr() {
+    if (process.env.KWYCKR_BIN || process.env.TAC_BIN) return ProductBinaries.kwyckr(this.profile)
+    console.log('==> building kwyckr (cargo build --locked -p kwyckr-cli --bin kwyckr)')
+    await WindowsCommand.check('cargo', ['build', '--locked', '-p', 'kwyckr-cli', '--bin', 'kwyckr'], {
       cwd: this.repository, timeoutMilliseconds: 3_600_000, onStderr: chunk => process.stderr.write(chunk),
     })
-    return CargoArtifacts.path('debug', 'ty.exe')
+    return ProductBinaries.kwyckr(this.profile)
   }
 
-  /** @param {string} ty @param {string} project @param {number} timeoutMilliseconds */
-  static async build(ty, project, timeoutMilliseconds = 600_000) {
-    await WindowsCommand.check(ty, ['build', project, '--target', 'windows'], { cwd: this.repository, timeoutMilliseconds })
+  /** @param {string} kwyckr @param {string} project @param {number} timeoutMilliseconds */
+  static async build(kwyckr, project, timeoutMilliseconds = 600_000) {
+    await WindowsCommand.check(kwyckr, ['build', project, '--target', 'windows'], { cwd: this.repository, timeoutMilliseconds })
   }
 
   /** @param {string} project @param {string} application */
@@ -158,11 +161,12 @@ export class WindowsGate {
     return `MEMORY: ${Math.round(bytes / 1024 / 1024)} MiB working set in the app and its ${family.size - 1} WebView2 processes`
   }
 
-  /** @param {string} ty @param {string} project @param {number} port @param {string} readyPath @param {string} origin */
-  static async serve(ty, project, port, readyPath, origin) {
+  /** @param {string} project @param {number} port @param {string} readyPath @param {string} origin */
+  static async serve(project, port, readyPath, origin) {
     let log = ''
-    const yon = WindowsCommand.start(ty, ['serve', project, '--no-watch', '--port', String(port)], {
-      cwd: this.repository, timeoutMilliseconds: 900_000,
+    const app = ProductBinaries.wholeApp(this.profile)
+    const yon = WindowsCommand.start(app.binary, ProductBinaries.wholeAppArguments('serve', project, ['--no-watch', '--port', String(port)]), {
+      cwd: this.repository, env: app.environment, timeoutMilliseconds: 900_000,
       onStdout: chunk => { log = (log + chunk).slice(-32768) }, onStderr: chunk => { log = (log + chunk).slice(-32768) },
     })
     const address = `http://127.0.0.1:${port}`

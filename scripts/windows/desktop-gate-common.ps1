@@ -558,13 +558,14 @@ function Enable-WebViewSdk {
     $env:TAC_WEBVIEW2_SDK = $directory
 }
 
-function Resolve-Ty {
+function Resolve-Kwyckr {
+    if ($env:KWYCKR_BIN) { return $env:KWYCKR_BIN }
     if ($env:TAC_BIN) { return $env:TAC_BIN }
-    cargo build --locked --bin ty | Out-Host
+    cargo build --locked -p kwyckr-cli --bin kwyckr | Out-Host
     if ($LASTEXITCODE -ne 0) { throw 'cargo build failed' }
     $target = 'target'
     if ($env:CARGO_TARGET_DIR) { $target = $env:CARGO_TARGET_DIR }
-    return (Resolve-Path (Join-Path $target 'debug\ty.exe')).Path
+    return (Resolve-Path (Join-Path $target 'debug\kwyckr.exe')).Path
 }
 
 function Get-FixtureChecks {
@@ -579,14 +580,14 @@ function Write-FixtureFile([string] $root, [string] $relative, [string] $text) {
     [IO.File]::WriteAllText($path, $text.Replace('__CHECKS__', (Get-FixtureChecks)), [Text.UTF8Encoding]::new($false))
 }
 
-function Build-GateApp([string] $ty, [string] $fixture, [string] $architecture) {
+function Build-GateApp([string] $kwyckr, [string] $fixture, [string] $architecture) {
     if ($architecture -eq 'native') {
         Write-Host "Building $fixture with: ty build --target windows"
-        & $ty build $fixture --target windows | Out-Host
+        & $kwyckr build $fixture --target windows | Out-Host
     }
     else {
         Write-Host "Building $fixture with: ty bundle --target windows --arch $architecture"
-        & $ty bundle $fixture --target windows --arch $architecture | Out-Host
+        & $kwyckr bundle $fixture --target windows --arch $architecture | Out-Host
     }
     if ($LASTEXITCODE -ne 0) { throw "ty could not build the Windows app (exit code $LASTEXITCODE)" }
 }
@@ -917,7 +918,7 @@ function Remove-Fixture([string] $fixture) {
     }
 }
 
-function Invoke-GateApp([string] $name, [scriptblock] $write, [string] $ty, [string] $architecture, [scriptblock] $checks) {
+function Invoke-GateApp([string] $name, [scriptblock] $write, [string] $kwyckr, [string] $architecture, [scriptblock] $checks) {
     $script:appName = $name
     $script:appFailed = $false
     $fixture = Join-Path $env:TEMP ('ty-' + ($name -replace '\W', '-').ToLowerInvariant() + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -925,7 +926,7 @@ function Invoke-GateApp([string] $name, [scriptblock] $write, [string] $ty, [str
     Write-Host "=== $name ($fixture)"
     try {
         & $write $fixture
-        Build-GateApp $ty $fixture $architecture
+        Build-GateApp $kwyckr $fixture $architecture
     }
     catch {
         $script:failures.Add("${name}: build -> $($_.Exception.Message)")

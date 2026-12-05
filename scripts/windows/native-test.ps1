@@ -143,15 +143,16 @@ function Remove-NativeFixture([string] $fixture) {
 function Build-NativeApp([string] $fixture) {
     python scripts/native/desktop-fixture.py $fixture windows
     if ($LASTEXITCODE -ne 0) { throw 'fixture generation failed' }
-    $ty = $env:TAC_BIN
-    if (-not $ty) {
-        cargo build --locked --bin ty
+    $kwyckr = $env:KWYCKR_BIN
+    if (-not $kwyckr) { $kwyckr = $env:TAC_BIN }
+    if (-not $kwyckr) {
+        cargo build --locked -p kwyckr-cli --bin kwyckr
         if ($LASTEXITCODE -ne 0) { throw 'cargo build failed' }
         $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { 'target' }
-        $ty = Join-Path $target 'debug\ty.exe'
+        $kwyckr = Join-Path $target 'debug\kwyckr.exe'
     }
-    if ($Msix) { & $ty bundle $fixture --target windows --release }
-    else { & $ty build $fixture --target windows }
+    if ($Msix) { & $kwyckr bundle $fixture --target windows --release }
+    else { & $kwyckr build $fixture --target windows }
     if ($LASTEXITCODE -ne 0) { throw 'Windows WebView2/native companion packaging failed' }
 }
 

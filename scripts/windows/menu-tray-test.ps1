@@ -357,8 +357,8 @@ function Invoke-MenuTrayGate {
     Initialize-DesktopGate $OutputDirectory
     Enable-Msvc (Get-HostArchitecture)
     Enable-WebViewSdk
-    $ty = Resolve-Ty
-    Invoke-GateApp 'Shell Menus' ${function:Write-MenusFixture} $ty 'native' ${function:Test-MenusAndTray}
+    $kwyckr = Resolve-Kwyckr
+    Invoke-GateApp 'Shell Menus' ${function:Write-MenusFixture} $kwyckr 'native' ${function:Test-MenusAndTray}
     Complete-Gate 'menu route items, menu actions with page events, AcceleratorKeyPressed shortcuts, Edit and Window menus, and the tray icon, its items and close-to-hide in WebView2'
 }
 

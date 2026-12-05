@@ -34,42 +34,42 @@ class WindowsPageServicesTest {
     }
   }
 
-  /** @param {string} ty @param {string} language */
-  static async checkService(ty, language) {
+  /** @param {string} kwyckr @param {string} language */
+  static async checkService(kwyckr, language) {
     const project = path.join(this.root, `tally-${language}`)
     const application = PageServicesFixture.stageTally(project, language)
     const started = Date.now()
-    await WindowsGate.build(ty, project, 900_000)
+    await WindowsGate.build(kwyckr, project, 900_000)
     const built = ((Date.now() - started) / 1000).toFixed(0)
     const output = await this.drive(project, application, PageServicesFixture.tallySteps)
     console.log(`==> ${language} ${this.kind(language)} page service (built in ${built} s)\n${output}`)
   }
 
-  /** @param {string} ty */
-  static async checkStoredField(ty) {
+  /** @param {string} kwyckr */
+  static async checkStoredField(kwyckr) {
     const project = path.join(this.root, 'stored-field')
     const application = PageServicesFixture.stageStoredField(project)
-    await WindowsGate.build(ty, project, 900_000)
+    await WindowsGate.build(kwyckr, project, 900_000)
     const companion = path.join(path.dirname(WindowsGate.executable(project, application)), 'TachyonRustCompanion.dll')
     assert.ok(existsSync(companion), `the Rust service is not linked into the Windows app: no ${companion}`)
     const output = await this.drive(project, application, PageServicesFixture.storedFieldSteps)
     console.log(`==> a linked Rust service's @LocalState field, set by its own method, after a page reload\n${output}`)
   }
 
-  /** @param {string} ty @param {string} language */
-  static async checkWindowCaller(ty, language) {
+  /** @param {string} kwyckr @param {string} language */
+  static async checkWindowCaller(kwyckr, language) {
     const project = path.join(this.root, `window-${language}`)
     const application = PageServicesFixture.stageWindowCaller(project, language, this.callerFolders[language] ?? 'client')
-    await WindowsGate.build(ty, project, 900_000)
+    await WindowsGate.build(kwyckr, project, 900_000)
     const output = await this.drive(project, application, PageServicesFixture.reportSteps)
     console.log(`==> ${language} ${this.kind(language)} WindowControls caller\n${output}`)
   }
 
-  /** @param {string} ty @param {string} language */
-  static async checkPickerCaller(ty, language) {
+  /** @param {string} kwyckr @param {string} language */
+  static async checkPickerCaller(kwyckr, language) {
     const project = path.join(this.root, `picker-${language}`)
     const { application, notes } = PageServicesFixture.stagePicker(project, language)
-    await WindowsGate.build(ty, project, 900_000)
+    await WindowsGate.build(kwyckr, project, 900_000)
     const [read, cancelled] = PageServicesFixture.pickerStatuses[language]
     const steps = [
       ['wait', ['Choose a text file', 'Ready']],
@@ -84,11 +84,11 @@ class WindowsPageServicesTest {
 
   static async main() {
     WindowsGate.requireDesktop()
-    const ty = await WindowsGate.ty()
-    for (const language of this.serviceLanguages) await this.checkService(ty, language)
-    for (const language of this.windowCallers) await this.checkWindowCaller(ty, language)
-    for (const language of this.pickerCallers) await this.checkPickerCaller(ty, language)
-    if (this.storedField) await this.checkStoredField(ty)
+    const kwyckr = await WindowsGate.kwyckr()
+    for (const language of this.serviceLanguages) await this.checkService(kwyckr, language)
+    for (const language of this.windowCallers) await this.checkWindowCaller(kwyckr, language)
+    for (const language of this.pickerCallers) await this.checkPickerCaller(kwyckr, language)
+    if (this.storedField) await this.checkStoredField(kwyckr)
     console.log(`PASS: page services (${this.serviceLanguages.join(', ')}) answered in the built Windows app (WebView2; C# is linked natively, the others run as WebAssembly), WindowControls callers (${this.windowCallers.join(', ')}) renamed and resized its window, FilePicker callers (${this.pickerCallers.join(', ')}) chose, read and cancelled through the file dialog, and ${this.storedField ? 'a linked Rust service\'s @LocalState field survived a page reload' : 'the stored field check was skipped'}.`)
   }
 }

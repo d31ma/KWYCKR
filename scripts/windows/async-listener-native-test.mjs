@@ -123,11 +123,11 @@ impl HeardService {
     assert.ok(host.companions.some((item) => item.service === 'heard' && item.language === companion), `the ${companion} listener service is linked into the app: ${JSON.stringify(host.companions)}`)
   }
 
-  /** @param {string} ty @param {string} language */
-  static async check(ty, language) {
+  /** @param {string} kwyckr @param {string} language */
+  static async check(kwyckr, language) {
     const root = WindowsGate.fixture(`windows-async-listener-${language}-`)
     const application = this.stage(root, language)
-    await WindowsGate.build(ty, root, 900_000)
+    await WindowsGate.build(kwyckr, root, 900_000)
     this.assertLinked(root, language)
     const app = WindowsGate.launch(WindowsGate.executable(root, application))
     try {
@@ -147,10 +147,10 @@ impl HeardService {
 
   static async main() {
     WindowsGate.requireDesktop()
-    const ty = await WindowsGate.ty()
+    const kwyckr = await WindowsGate.kwyckr()
     for (const language of this.languages) {
       assert.ok(this.names[language], `unknown listener language ${language}; use cs or rs`)
-      await this.check(ty, language)
+      await this.check(kwyckr, language)
     }
     const named = this.languages.map((language) => this.companions[language]).join(' and ')
     console.log(`PASS Windows: a linked ${named} async @OnEvent listener (${this.listenerPause} ms) finished inside the WebView2 app process before the next listener, for two events in a row.`)

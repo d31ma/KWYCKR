@@ -49,12 +49,25 @@ function Enable-WebViewSdk {
     $env:TAC_WEBVIEW2_SDK = $directory
 }
 
-function Resolve-Ty {
+function Resolve-Kwyckr {
+    if ($env:KWYCKR_BIN) { return $env:KWYCKR_BIN }
     if ($env:TAC_BIN) { return $env:TAC_BIN }
-    cargo build --locked --bin ty
+    cargo build --locked -p kwyckr-cli --bin kwyckr
     if ($LASTEXITCODE -ne 0) { throw 'cargo build failed' }
     $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { 'target' }
-    return (Resolve-Path (Join-Path $target 'debug\ty.exe')).Path
+    return (Resolve-Path (Join-Path $target 'debug\kwyckr.exe')).Path
+}
+
+function Resolve-WholeApp([string] $fixture, [int] $port) {
+    $program = "import { ProductBinaries } from './scripts/product-binaries.mjs'; const app = ProductBinaries.wholeApp('debug'); const rest = ['--no-watch', '--port', process.argv[2]]; console.log(JSON.stringify({ binary: app.binary, cache: app.environment.YCKR_CACHE_DIR, arguments: ProductBinaries.wholeAppArguments('serve', process.argv[1], rest) }))"
+    $answer = node --input-type=module -e $program $fixture "$port"
+    if ($LASTEXITCODE -ne 0) { throw 'could not prepare the yckr launcher and its engines' }
+    return ($answer | Out-String | ConvertFrom-Json)
+}
+
+function ConvertTo-ProcessArgument([string] $value) {
+    if ($value -match '\s') { return "`"$value`"" }
+    return $value
 }
 
 function Get-FreePort {
@@ -65,10 +78,10 @@ function Get-FreePort {
     return $port
 }
 
-function Build-ReachApp([string] $ty, [string] $fixture, [string] $origin) {
+function Build-ReachApp([string] $kwyckr, [string] $fixture, [string] $origin) {
     python (Join-Path $PSScriptRoot '..\native\yon-reach-fixture.py') $fixture windows $origin
     if ($LASTEXITCODE -ne 0) { throw 'fixture generation failed' }
-    & $ty build $fixture --target windows
+    & $kwyckr build $fixture --target windows
     if ($LASTEXITCODE -ne 0) { throw 'Windows WebView2/native companion packaging failed' }
 }
 
@@ -85,9 +98,12 @@ function Send-YonRequest([string] $method, [string] $url, [string] $body) {
     finally { $client.Dispose() }
 }
 
-function Start-Yon([string] $ty, [string] $fixture, [int] $port, [string] $logs) {
-    $arguments = @('serve', "`"$fixture`"", '--no-watch', '--port', "$port")
-    $script:yon = Start-Process -FilePath $ty -ArgumentList $arguments -PassThru -NoNewWindow `
+function Start-Yon([string] $fixture, [int] $port, [string] $logs) {
+    $app = Resolve-WholeApp $fixture $port
+    $arguments = @($app.arguments | ForEach-Object { ConvertTo-ProcessArgument $_ })
+    Remove-Item Env:YCKR_RELEASE_BASE -ErrorAction SilentlyContinue
+    $env:YCKR_CACHE_DIR = $app.cache
+    $script:yon = Start-Process -FilePath $app.binary -ArgumentList $arguments -PassThru -NoNewWindow `
         -RedirectStandardOutput (Join-Path $logs 'yon.out.log') -RedirectStandardError (Join-Path $logs 'yon.err.log')
     $until = [DateTime]::UtcNow.AddSeconds(120)
     while ([DateTime]::UtcNow -lt $until) {
@@ -287,7 +303,7 @@ function Invoke-YonReach {
     Set-Location (Join-Path $PSScriptRoot '..\..')
     Enable-Msvc
     Enable-WebViewSdk
-    $ty = Resolve-Ty
+    $kwyckr = Resolve-Kwyckr
     $port = Get-FreePort
     $origin = "http://localhost:$port"
     $fixture = Join-Path $env:TEMP ("ty-yon-reach-" + [guid]::NewGuid().ToString('N'))
@@ -298,8 +314,8 @@ function Invoke-YonReach {
     $failure = $null
 
     try {
-        Build-ReachApp $ty $fixture $origin
-        Start-Yon $ty $fixture $port $logs
+        Build-ReachApp $kwyckr $fixture $origin
+        Start-Yon $fixture $port $logs
         Test-YonAnswers $origin
         Test-ReachControls $app
         if ($script:failures.Count -gt 0) { throw "$($script:failures.Count) step(s) failed:`n$($script:failures -join "`n")" }
