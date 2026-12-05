@@ -88,7 +88,7 @@ Every tier-3 path above that has a fixture folder: changing the fixture also mea
 `test:async-listener-browser`, and the macOS native gates (`test:phase4-macos`,
 `test:native-icons`, `test:window-grant-macos`, `test:application-state-macos`,
 `test:page-checks-macos`, `test:page-services-macos`, `test:macos-release`,
-`test:wasm-features-app`), and the native Peers checks (`test:peers-macos`, `test:peers-ios`,
+`test:wasm-features-app`), the macOS SFrame call (`test:sframe-call-macos`), and the native Peers checks (`test:peers-macos`, `test:peers-ios`,
 `test:peers-android`, `test:peers-windows`; release-extras' macos, ios, android and windows
 groups). Exception: a slice that changes `src/native/**` for macOS
 runs `test:phase4-macos` before merging.
@@ -101,6 +101,13 @@ without `resizeableActivity` and the size `configChanges`. Pass `--evidence=<fol
 keep the screenshots. A slice that changes `src/native/android.rs`,
 `src/native/android_window_settings.*` or `src/native/native_orientation.rs` runs it
 before merging (`mac-heavy --vm=android`).
+
+`test:sframe-call-macos` covers `scripts/native/sframe-call-*.mjs` and the SFrame
+frame-key code: `template/tac-media.js` and `template/tac-media-frames.js` (the
+frame keys), `template/tac-crypto.js` (the `frameKey` hook) and
+`src/native/browser_apis/AppleCrypto*.swift` (the native frame key). It is release
+only: merges do not run it by default. It needs an awake, unlocked screen
+(`--gui`), coturn and Playwright's Chromium, but no Accessibility.
 
 **macOS GUI and TCC gates** (TCC is the macOS privacy permission system): run
 `test:phase4-macos` and every other macOS GUI or TCC gate as
