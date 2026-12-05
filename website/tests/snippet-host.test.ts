@@ -29,7 +29,7 @@ class HostFixture {
     settings.port = 0
     settings.projectsFolder = HostFixture.folder()
     settings.temporaryFolder = HostFixture.folder()
-    settings.tyCommand = [process.execPath, path.join(import.meta.dir, 'helpers', 'FakeTy.ts')]
+    settings.launcherCommand = [process.execPath, path.join(import.meta.dir, 'helpers', 'FakeLauncher.ts')]
     settings.childPath = path.dirname(process.execPath)
     settings.runMilliseconds = 1000
     settings.firstRunMilliseconds = 2000
@@ -85,7 +85,7 @@ describe('the snippet host', () => {
   test('the example server gets a cleared environment with process isolation', async () => {
     const host = HostFixture.host()
     const answer = await HostFixture.answerOf(await HostFixture.run(host, HostFixture.ECHO, { method: 'POST', path: '/echo' }))
-    expect(answer.environment).toEqual(['HOME', 'LANG', 'PATH', 'TAC_CACHE_DIR', 'TMPDIR', 'YON_ISOLATION'])
+    expect(answer.environment).toEqual(['HOME', 'LANG', 'PATH', 'TAC_CACHE_DIR', 'TMPDIR', 'XDG_RUNTIME_DIR', 'YON_ISOLATION'])
   })
 
   test('the example server gets the egress enforcement the operator set for the runner', async () => {

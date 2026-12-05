@@ -1949,7 +1949,7 @@ async function main() {
   console.log(`Concurrency: ${Settings.concurrency} of ${cpus().length} cores, load ${loadavg()[0].toFixed(1)}`)
   console.log(`Shard: ${Settings.shard.describe()} (--shard=<index>/<count> splits the steps between runs)`)
   console.log((await runCommand(Settings.binary, ['--version'], { timeout: 10_000 })).trim())
-  Settings.cache.fingerprint = await ToolchainFingerprint.read(Settings.repo, Settings.binary)
+  Settings.cache.fingerprint = await ToolchainFingerprint.read(Settings.repo, [{ name: 'ty', path: Settings.binary }, ...Object.values(Settings.products)])
   removeOldCacheEntries()
   console.log(`Cache: ${Settings.cache.reads ? Settings.cache.folder : 'off (--no-cache); passes are still written'}`)
   if (runsSingleCheck(scope, 'gofmt')) await verifyGoFormatting()
