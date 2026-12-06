@@ -61,6 +61,27 @@ fn scaffold_serializes_the_app_name_and_is_complete() {
 }
 
 #[test]
+fn scaffold_keeps_the_layout_changes_from_the_released_scaffold() {
+    let root = tempfile::tempdir().expect("workspace");
+    let target = root.path().join("app");
+    Scaffold::create(&target, Some("Parity App")).expect("scaffold");
+    assert!(!target.join(".env.test").exists());
+    assert!(!target.join("client/components/hero").exists());
+    assert!(!target.join("client/shared/assets/.gitkeep").exists());
+    assert!(!target.join("client/shared/scripts/imports.js").exists());
+    assert!(target.join("tachyon-behaviors.d.ts").is_file());
+    assert!(target.join("client/shared/styles/app.css").is_file());
+    assert!(target.join("client/shared/assets/icon.svg").is_file());
+    assert!(target.join("client/shared/assets/icon-192.png").is_file());
+    assert!(target.join("client/shared/assets/icon-512.png").is_file());
+    let package = fs::read_to_string(target.join("package.json")).expect("package");
+    assert!(
+        package.contains("\"test\": \"ty test --coverage\""),
+        "{package}"
+    );
+}
+
+#[test]
 fn generated_shell_startup_uses_its_injected_document_title_provider() {
     let (_root, app) = generated(&ProjectChoices::defaults());
     let relative = Path::new("client/tests/ShellServiceTest.js");

@@ -18,6 +18,9 @@ Node 24, Playwright Chromium 1217.
 
 ## 2. Differential Over the Shared Corpus
 
+The differential was retired on 2026-12-06. This record keeps its last result
+as history; the script and its CI step are gone.
+
 ```bash
 TAC_LEGACY_BIN=/path/to/26.30.04/ty \
 TAC_BIN=target/debug/ty \
