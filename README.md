@@ -79,7 +79,7 @@ irm https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.ps1 | ie
 
 Each installer does these steps:
 
-1. It downloads the `ty` binary for your system from release 26.46.02.
+1. It downloads the `ty` binary for your system from the release that `TAC_BASE_URL` names.
 2. It checks the binary against the release's `SHA256SUMS` file. If the
    checksum is missing or wrong, it stops and installs nothing.
 3. It installs `ty` and replaces an older `ty` safely:
