@@ -2,7 +2,7 @@
   "schema": 1,
   "handler": "features/handlers/server/controllers/ProductsController.js",
   "inputs": {
-    "features/handlers/server/controllers/PageController.js": "21e6939332139c94737b35d43ffdc7e5cfd4194135bd76ac21962934cc8a40e1",
+    "features/handlers/server/controllers/PageController.js": "c700c0015fd8582365b3393e845d77ce48a42e64f710f5e7c2c16b03ab92f66f",
     "features/handlers/server/controllers/ProductsController.js": "95f763fb8c6848ba563b3ab8045f3c06841fdd40d8931cbeab18aa5fb2fb607d",
     "features/handlers/server/models/Product.ts": "0facaa030af076d00d8b535d6c101f83774731437acbbf28de89a672776da9d5"
   },

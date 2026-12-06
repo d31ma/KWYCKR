@@ -32,6 +32,8 @@ Yon is only an HTTP endpoint framework.
   step, or an explicit `ty handler invoke` operation.
 - Ordinary JavaScript and Python handler return values become JSON responses.
 - A handler may return an explicit `{status, headers, body}` descriptor.
+  (Replaced by ADR 0062: JavaScript and TypeScript return a Fetch `Response`;
+  only Lua keeps a `{ status, headers, body }` table.)
 - HTML requires an explicit `Content-Type: text/html` header. Yon sends the
   supplied body unchanged.
 - Yon never parses an HTML response. It never interpolates, escapes, expands
