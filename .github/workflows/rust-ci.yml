@@ -254,6 +254,14 @@ jobs:
       - name: Install checksum-pinned FYLO
         run: node scripts/ci/install-fylo.mjs "${{ runner.temp }}/tachyon-fylo"
 
+      - name: Build the debug kwyckr frontend the whole app stages
+        run: cargo build --locked -p kwyckr-cli --bin kwyckr
+
+      - name: Install the yckr launcher pinned in Cargo.lock
+        shell: bash
+        run: |
+          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
+
       - name: Verify SQLite, FYLO, PostgreSQL, MySQL, MariaDB, SQL Server and Redis
         run: node scripts/test-managed-storage.mjs
 
@@ -303,6 +311,14 @@ jobs:
         run: |
           dotnet tool install --tool-path "${{ runner.temp }}/garnet" garnet-server --version 2.2.4
           Add-Content -Path $env:GITHUB_PATH -Value "${{ runner.temp }}/garnet"
+
+      - name: Build the debug kwyckr frontend the whole app stages
+        run: cargo build --locked -p kwyckr-cli --bin kwyckr
+
+      - name: Install the yckr launcher pinned in Cargo.lock
+        shell: bash
+        run: |
+          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
 
       - name: Verify SQLite, FYLO and Redis without Docker
         run: node scripts/test-managed-storage.mjs --without-docker
@@ -457,6 +473,9 @@ jobs:
       - name: Build the Phase 3 CLI
         run: cargo build --locked --bin ty
 
+      - name: Build the debug kwyckr frontend the Tac client gates stage
+        run: cargo build --locked -p kwyckr-cli --bin kwyckr
+
       - name: Build the Tac Lua runtime once, outside the browser gates' 120 s build limit
         run: node scripts/ci/build-lua-runtime.mjs target/debug/ty
 
@@ -471,7 +490,7 @@ jobs:
       - name: Verify Tac clients, injected providers and owner cancellation
         run: node scripts/tac-client-test.mjs
         env:
-          TAC_BIN: ${{ github.workspace }}/target/debug/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/debug/kwyckr
 
       - name: Verify native companion task answers reach the page
         run: bun run test:native-task-answers
@@ -481,7 +500,7 @@ jobs:
           bun run test:application-events
           bun run test:tac-events
         env:
-          TAC_BIN: ${{ github.workspace }}/target/debug/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/debug/kwyckr
 
       - name: Run the semantic hot-update contract
         run: bun run test:hot-update-browser
@@ -494,6 +513,17 @@ jobs:
 
       - name: Run the real-browser Tac stream contract
         run: bun run test:streams-browser
+
+      - name: Build the kwyckr and kyckr engines the whole-app gates stage
+        run: |
+          cargo build --release --locked -p kwyckr-cli --bin kwyckr
+          cargo build --release --locked -p kyckr-cli --bin kyckr
+          cargo build --locked -p kyckr-cli --bin kyckr
+
+      - name: Install the yckr launcher pinned in Cargo.lock
+        shell: bash
+        run: |
+          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
 
       - name: Run the real-browser contract for a page calling Yon on another origin
         run: bun run test:yon-origin-browser
@@ -583,56 +613,56 @@ jobs:
       - name: Carry a 59-track call's offer through Peers over a Tac socket and over Http
         run: bun run test:peers-large-call-browser
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
       - name: Record mixed audio and a switched video to a file in three browsers
         run: bun run test:recorder-browser
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
       - name: Run the real-browser web components contract
         run: bun run test:web-components-browser
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
       - name: Keep authored nodes across Tac updates in every browser
         run: bun run test:authored-node-browser
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
       - name: Render once and keep DOM changes made by other code in every browser
         run: bun run test:dom-keep-browser
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
       - name: Move between page apps inside one shell in every browser
         run: bun run test:page-apps-browser
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
       - name: Keep SVG namespaces across Tac updates in every browser
         run: bun run test:svg-namespace-browser
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
       - name: Give objects and arrays to custom elements as properties in every browser
         run: bun run test:element-properties-browser
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
       - name: Keep component styles out of nested components in every browser
         run: bun run test:component-scope-browser
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
       - name: Run Tac logic and loop controls in every browser
         run: bun run test:logic-controls-browser
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
       - name: Serve the default JavaScript and TypeScript scaffolds in every browser
         run: bun run test:scaffold-browser
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
           YON_JAVASCRIPT_RUNTIME: bun
 
       - name: Verify shared Tac and Yon behavior adapters
@@ -643,7 +673,7 @@ jobs:
       - name: Exercise schema validation through the compiled CLI
         run: node scripts/schema-contract-smoke.mjs
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
       - name: Check native bridge byte limits, offline Python assets and the server probe
         run: |
@@ -658,7 +688,7 @@ jobs:
           bun run test:localhost-subdomain-browser
           bun run test:remotes-socket-browser
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
       - name: Install the checksum-pinned Dart for the first app gate
         run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" dart
@@ -671,7 +701,7 @@ jobs:
           bun run test:first-app-dart-browser
           bun run test:website-lua-browser
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
       - name: Check the website layout at every responsive width
         run: |
@@ -846,10 +876,23 @@ jobs:
       - name: Build the Tac Lua runtime once, outside the browser gates' build limits
         run: node scripts/ci/build-lua-runtime.mjs target/release/ty
 
+      - name: Build the release kwyckr frontend the gates stage
+        run: cargo build --release --locked -p kwyckr-cli --bin kwyckr
+
+      - name: Build the release kyckr backend the whole app stages
+        if: matrix.gate == 'held-clients-browser'
+        run: cargo build --release --locked -p kyckr-cli --bin kyckr
+
+      - name: Install the yckr launcher pinned in Cargo.lock
+        if: matrix.gate == 'held-clients-browser'
+        shell: bash
+        run: |
+          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
+
       - name: Run the ${{ matrix.gate }} gate in Chromium, Firefox and WebKit
         run: bun run test:${{ matrix.gate }}
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
           TAC_BROWSER_REQUIRE_TOOLCHAINS: "1"
 
   macos-native:
@@ -1103,13 +1146,19 @@ jobs:
         env:
           TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS: "1"
 
+      - name: Build the debug kwyckr and kyckr engines the ignored browser gates stage
+        if: matrix.part == 'gates'
+        run: |
+          cargo build --locked -p kwyckr-cli --bin kwyckr
+          cargo build --locked -p kyckr-cli --bin kyckr
+
       - name: Run the C#, F#, Kotlin and Java browser fixture gates that tests mark as ignored
         if: matrix.part == 'gates'
         run: |
           export PATH="${JAVA_HOME_21_arm64}/bin:${GITHUB_WORKSPACE}/node_modules/.bin:${PATH}"
           node scripts/ignored-browser-gates.mjs --groups=dotnet,kotlin,java
         env:
-          TAC_BIN: ${{ github.workspace }}/target/debug/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/debug/kwyckr
 
       - name: Verify managed repository resources in every Yon language
         if: matrix.part == 'gates'
@@ -1154,11 +1203,24 @@ jobs:
           done
           redis-cli ping
 
+      - name: Build the release kwyckr and kyckr engines the snippets stage
+        if: matrix.part == 'snippets'
+        run: |
+          cargo build --release --locked -p kwyckr-cli --bin kwyckr
+          cargo build --release --locked -p kyckr-cli --bin kyckr --features shipped
+
+      - name: Install the yckr launcher pinned in Cargo.lock
+        if: matrix.part == 'snippets'
+        shell: bash
+        run: |
+          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
+
       - name: Execute published snippets with every server toolchain required
         if: matrix.part == 'snippets'
         run: node website/scripts/verify-snippets.mjs --shard=${{ matrix.shard }}
         env:
           TAC_BIN: ${{ github.workspace }}/target/debug/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
           TAC_SNIPPETS_SCRATCH: ${{ runner.temp }}/tachyon-snippets
           TAC_SNIPPETS_REQUIRE_TOOLCHAINS: '1'
 

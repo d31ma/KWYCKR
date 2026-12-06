@@ -3,6 +3,7 @@ import path from 'node:path'
 
 export class FyloStaging {
   static settingsFile = 'server/application.json'
+  static systemDiskVariable = 'YCKR_ALLOW_SYSTEM_DISK'
 
   /**
    * @param {{name: string, code: string}[]} files
@@ -12,6 +13,15 @@ export class FyloStaging {
     const settings = files.find(file => file.name === FyloStaging.settingsFile)
     if (!settings || !FyloStaging.isFylo(JSON.parse(settings.code))) return []
     return ['fylo']
+  }
+
+  /**
+   * @param {{name: string, code: string}[]} files
+   * @returns {{env?: NodeJS.ProcessEnv}}
+   */
+  static serverOptions(files) {
+    if (FyloStaging.tools(files).length === 0) return {}
+    return { env: { ...process.env, [FyloStaging.systemDiskVariable]: '1' } }
   }
 
   /** @param {string} root */
