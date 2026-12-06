@@ -104,7 +104,8 @@ investigate.
 
 The Linux x64 verification job also bundles the website with the downloaded
 binary (`cd website && bun run bundle`) and packages `website/dist/web` as a
-deterministic `tachyon-site-<version>.zip` with a `site-version.json` inside.
+deterministic `kwyckr-site-<version>.zip` (named by
+`SITE_ASSET_PREFIX` in `publish.yml` and `site-deploy.yml`) with a `site-version.json` inside.
 This step may fail without blocking the binary release. After the release is
 public, the `site-release` job attests the zip and attaches it and its
 `.sha256` to the release. It never replaces an existing asset.

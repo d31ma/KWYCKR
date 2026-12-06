@@ -98,6 +98,14 @@ async function printed(argv, fake, environment = {}) {
 }
 
 describe('SiteDeploy.package', () => {
+    test('packages and verifies a kwyckr-site zip', () => {
+        const site = new SiteDeploy(fakeTools().tools)
+        const zip = join(mkdtempSync(join(tmpdir(), 'site-zip-')), 'kwyckr-site-26.46.01.zip')
+        const sha256 = site.package(siteDirectory(), '26.46.01', 'abc123', zip)
+        site.verify(zip, sha256)
+        assert.match(sha256, /^[0-9a-f]{64}$/)
+    })
+
     test('builds the same zip twice from the same site', () => {
         const output = mkdtempSync(join(tmpdir(), 'site-zip-'))
         const site = new SiteDeploy(fakeTools().tools)

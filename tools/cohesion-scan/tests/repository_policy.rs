@@ -340,6 +340,54 @@ fn the_site_deploy_workflow_parses_as_yaml_with_jobs() -> Result<(), Box<dyn std
 }
 
 #[test]
+fn the_site_zip_has_the_kwyckr_name_in_both_workflows() -> Result<(), Box<dyn std::error::Error>> {
+    let expected = "kwyckr-site";
+    for name in ["publish.yml", "site-deploy.yml"] {
+        let workflow = parsed_workflow(name)?;
+        assert_eq!(
+            workflow["env"]["SITE_ASSET_PREFIX"].as_str(),
+            Some(expected),
+            "{name} names the site zip through SITE_ASSET_PREFIX: {expected}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn no_workflow_script_or_document_names_the_old_tachyon_site_zip()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = repository_root();
+    let mut files = Vec::new();
+    for (folder, extension) in [
+        (".github", "yml"),
+        (".github", "json"),
+        ("scripts", "mjs"),
+        ("scripts", "js"),
+        ("scripts", "sh"),
+        ("docs", "md"),
+    ] {
+        files.extend(collect_files(&root.join(folder), extension)?);
+    }
+    files.push(root.join("README.md"));
+    files.push(root.join("CONTRIBUTING.md"));
+    let mut offenders = Vec::new();
+    for file in files {
+        let contents = fs::read_to_string(&file)?;
+        for (index, line) in contents.lines().enumerate() {
+            let without_role = line.replace("tachyon-site-deploy-production", "");
+            if without_role.contains("tachyon-site") {
+                offenders.push(format!("{}:{}", file.display(), index + 1));
+            }
+        }
+    }
+    assert!(
+        offenders.is_empty(),
+        "the site zip is kwyckr-site-<version>.zip; these lines still name tachyon-site: {offenders:?}"
+    );
+    Ok(())
+}
+
+#[test]
 fn the_fuzz_workflow_parses_as_yaml_with_jobs() -> Result<(), Box<dyn std::error::Error>> {
     parsed_workflow("fuzz-scheduled.yml")?;
     Ok(())
