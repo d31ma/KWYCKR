@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 use yckr_contracts::NativeTarget;
 use yckr_core::native_config::TacMember;
-use yckr_diagnostics::DiagnosticCode;
+use yckr_diagnostics::Product;
 
 struct TargetSupportTests;
 
@@ -83,7 +83,7 @@ fn every_entry_has_a_unique_member_and_real_codes_and_text() {
                 entry.member()
             );
             if let Some((code, _)) = reach.refusal() {
-                assert!(DiagnosticCode::from_number(code).is_some(), "TY{code}");
+                assert!(Product::Kwyckr.code(code).is_some(), "KW{code}");
             }
         }
     }
@@ -208,7 +208,7 @@ fn explain_marks_the_declared_members_for_each_target() {
     assert!(text.starts_with("iOS\n"));
     assert!(text.contains("\nWeb\n"));
     assert!(text.contains("theme_color (declared)\n  adapted: "));
-    assert!(text.contains("tac.application.tray\n  refused with TY1601: "));
+    assert!(text.contains("tac.application.tray\n  refused with KW1601: "));
     assert!(text.contains("tac.application.menus\n  adapted: iPad menu bar / iPhone shortcuts"));
 }
 

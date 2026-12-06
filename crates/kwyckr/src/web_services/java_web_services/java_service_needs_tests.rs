@@ -56,7 +56,7 @@ impl NeedsFixture {
     ) -> (String, u64) {
         let failure = Self::provider(needs, (class, source), (kind, field)).expect_err("refused");
         let diagnostic = &failure.diagnostics()[0];
-        assert_eq!(diagnostic.code.to_string(), "TY1406");
+        assert_eq!(diagnostic.code.to_string(), "KW1406");
         (diagnostic.message.clone(), diagnostic.spans[0].start)
     }
 

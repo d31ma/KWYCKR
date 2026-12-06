@@ -1,3 +1,4 @@
+use crate::KwyckrCode;
 use crate::{Failure, Project, ProjectDiscovery};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -175,7 +176,7 @@ impl SiteApps {
 
     fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::CODE,
+            KwyckrCode::from_number(Self::CODE),
             message,
             Some(String::from(Self::HELP)),
             None,

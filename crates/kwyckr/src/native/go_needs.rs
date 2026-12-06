@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::behavior::ServiceRolesExt;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -355,7 +356,7 @@ impl GoNeeds {
     fn refused(need: &Need, message: &str) -> Failure {
         let (_, path, field, _, at) = need;
         Failure::one(yckr_core::failure::diagnostic(
-            Self::CODE,
+            KwyckrCode::from_number(Self::CODE),
             message,
             None,
             yckr_core::failure::source_span(path, *at, at + field.len()),
@@ -390,7 +391,7 @@ mod tests {
         fn refusal(services: &[(&str, &str, &str)]) -> (String, String, u64) {
             let failure = Self::page(services).resolve().expect_err("refused");
             let diagnostic = &failure.diagnostics()[0];
-            assert_eq!(diagnostic.code.to_string(), "TY1406");
+            assert_eq!(diagnostic.code.to_string(), "KW1406");
             let span = &diagnostic.spans[0];
             (diagnostic.message.clone(), span.file.clone(), span.start)
         }

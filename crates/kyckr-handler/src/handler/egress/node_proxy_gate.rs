@@ -106,7 +106,7 @@ mod tests {
     async fn a_stopped_probe_is_reported_and_probed_again() -> Result<(), Box<dyn Error>> {
         let (failures, runs) = checked_twice("kill -INT $$").await?;
         assert!(
-            failures.iter().all(|failure| failure.contains("TY2116")),
+            failures.iter().all(|failure| failure.contains("KY2116")),
             "{failures:?}"
         );
         assert_eq!(runs, 2, "a stopped verdict must not be kept");
@@ -117,7 +117,7 @@ mod tests {
     async fn a_real_failure_is_kept() -> Result<(), Box<dyn Error>> {
         let (failures, runs) = checked_twice("exit 1").await?;
         assert!(
-            failures.iter().all(|failure| failure.contains("TY2101")),
+            failures.iter().all(|failure| failure.contains("KY2101")),
             "{failures:?}"
         );
         assert_eq!(runs, 1, "a real failure is kept as before");

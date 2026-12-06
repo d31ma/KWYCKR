@@ -81,7 +81,7 @@
   ],
   [
     "foreign host",
-    "HTTP/1.1 403 Forbidden\r\ncontent-type: text/plain; charset=utf-8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\ncontent-length: 239\r\nconnection: close\r\n\r\nTY1366: Tachyon refused this request because its Host name evil.example is not a localhost name, an IP address, the tac.origin host or a name in server.hosts. To allow it, add the name to server.hosts in server/application.json (ADR 0094)."
+    "HTTP/1.1 403 Forbidden\r\ncontent-type: text/plain; charset=utf-8\r\ncache-control: no-store\r\nreferrer-policy: no-referrer\r\nx-frame-options: DENY\r\nx-content-type-options: nosniff\r\ncontent-security-policy: default-src 'self'; connect-src 'self' ; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'sha256-ceXDNKX1eA4/ZmjUnT2JKnlHG4WruVHbkdRcBqOjQUg=' 'sha256-7+yCl4hDKFCp1+c1tZ0wiAGnEVlf1T2gsw4G3IxmsQg='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'\r\ncontent-length: 239\r\nconnection: close\r\n\r\nKW1366: Tachyon refused this request because its Host name evil.example is not a localhost name, an IP address, the tac.origin host or a name in server.hosts. To allow it, add the name to server.hosts in server/application.json (ADR 0094)."
   ],
   [
     "stylesheet",

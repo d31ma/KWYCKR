@@ -1,5 +1,6 @@
 use dyckr_cli::CliFailure;
 use kwyckr::Failure;
+use kwyckr::KwyckrCode;
 
 pub struct StartStopped;
 
@@ -10,7 +11,11 @@ impl StartStopped {
 
     #[must_use]
     pub fn failure() -> Failure {
-        CliFailure::create(Self::CODE, Self::MESSAGE, Self::HELP)
+        CliFailure::coded(
+            KwyckrCode::from_number(Self::CODE),
+            Self::MESSAGE,
+            Self::HELP,
+        )
     }
 
     #[must_use]
@@ -26,11 +31,12 @@ impl StartStopped {
 #[cfg(test)]
 mod tests {
     use super::StartStopped;
+    use kwyckr::KwyckrCode;
 
     #[test]
     fn only_a_lone_stop_reads_as_a_stop() {
         assert!(StartStopped::is(&StartStopped::failure()));
-        let other = dyckr_cli::CliFailure::create(1302, "other", "help");
+        let other = dyckr_cli::CliFailure::coded(KwyckrCode::from_number(1302), "other", "help");
         assert!(!StartStopped::is(&other));
     }
 }

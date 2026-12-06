@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KwyckrCode;
 use yckr_core::failure::diagnostic;
 use yckr_core::native_config::NativeApplication;
 
@@ -91,7 +92,7 @@ impl LinuxPackageNames {
 
     fn refusal(message: String) -> Failure {
         Failure::one(diagnostic(
-            1601,
+            KwyckrCode::from_number(1601),
             message,
             Some(String::from(
                 "Fix client/manifest.json, or build Linux without --release.",
@@ -143,7 +144,7 @@ mod tests {
             let text = LinuxPackageNames::of(&application(version), "x86_64")
                 .expect_err(version)
                 .to_string();
-            assert!(text.contains("TY1601"), "{text}");
+            assert!(text.contains("KW1601"), "{text}");
             assert!(text.contains("Debian package version"), "{text}");
         }
     }

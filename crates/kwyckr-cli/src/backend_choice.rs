@@ -5,6 +5,7 @@ use crate::record_follow::RecordFollow;
 use crate::record_reader::RecordReader;
 use crate::status_call::StatusCall;
 use dyckr_cli::CliFailure;
+use kwyckr::KwyckrCode;
 use kwyckr::{BackendSecret, Failure};
 use std::io;
 use std::net::{SocketAddr, ToSocketAddrs as _};
@@ -119,16 +120,16 @@ impl BackendChoice {
     }
 
     fn key_file_failure(path: &Path, error: &io::Error) -> Failure {
-        CliFailure::create(
-            Self::REFUSED,
+        CliFailure::coded(
+            KwyckrCode::from_number(Self::REFUSED),
             format!("The key file {} was refused: {error}", path.display()),
             Self::KEY_FILE_HELP,
         )
     }
 
     fn address_failure(url: &str, reason: &str) -> Failure {
-        CliFailure::create(
-            Self::REFUSED,
+        CliFailure::coded(
+            KwyckrCode::from_number(Self::REFUSED),
             format!("The backend address {url} cannot be used: {reason}"),
             Self::ADDRESS_HELP,
         )

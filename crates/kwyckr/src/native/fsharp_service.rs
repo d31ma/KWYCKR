@@ -5,6 +5,7 @@ use super::fsharp_service_needs::FsharpServiceNeeds;
 use super::fsharp_task_results::FsharpTaskResults;
 use super::registry::NativeCompanionInput;
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::behavior::ServiceRolesExt;
 use crate::behavior::{DetachedCsharp, DetachedCsharpExt, ServiceRoles};
 use crate::fsharp_source::{
@@ -190,7 +191,12 @@ impl FsharpService {
             "client",
             crate::fsharp_source_consts::EXTENSION,
         )
-        .map_err(|message| yckr_core::native_tool_failure::native_tool_failure(1605, &message))
+        .map_err(|message| {
+            yckr_core::native_tool_failure::native_tool_failure(
+                KwyckrCode::from_number(1605),
+                &message,
+            )
+        })
     }
 
     fn detached(view: &FsharpView) -> Result<Option<DetachedCsharp>, Failure> {
@@ -203,7 +209,7 @@ impl FsharpService {
 
     fn failure(source: &Path, message: &str) -> Failure {
         yckr_core::native_tool_failure::native_tool_failure(
-            1308,
+            KwyckrCode::from_number(1308),
             &format!("{}: {message}", source.to_string_lossy().replace('\\', "/")),
         )
     }

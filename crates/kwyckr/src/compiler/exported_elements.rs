@@ -1,6 +1,7 @@
 use super::element_declaration::ElementDeclaration;
 use super::element_events::ElementEvents;
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::template::{
     ClientViewRenderer, ComponentDefinition, ComponentRegistry, ServiceRegistry,
 };
@@ -148,7 +149,7 @@ impl<'a> ExportedElements<'a> {
 
     fn failure(message: String, help: String) -> Failure {
         Failure::one(diagnostic(
-            Self::CODE,
+            KwyckrCode::from_number(Self::CODE),
             message,
             Some(help),
             source_span(Self::MANIFEST, 0, 0),

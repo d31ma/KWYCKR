@@ -1,5 +1,6 @@
 use super::host::{NativeHost, run_tool_with};
 use crate::Failure;
+use crate::KwyckrCode;
 use std::path::Path;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -141,7 +142,7 @@ impl GoCompiler {
 
     fn glue_failure(self, detail: &str) -> Failure {
         native_tool_failure(
-            Self::FAILURE_CODE,
+            KwyckrCode::from_number(Self::FAILURE_CODE),
             &format!(
                 "Cannot prepare the WebAssembly glue of {}: {detail}",
                 self.name

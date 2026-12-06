@@ -1,3 +1,4 @@
+use crate::KwyckrCode;
 use std::collections::BTreeSet;
 use std::path::Path;
 use yckr_core::companion_failures::unnamed_service;
@@ -122,7 +123,7 @@ impl KotlinMembers {
     pub fn failure(path: &Path, source: &str, member: &Member, message: &str) -> Failure {
         let at = Self::member_at(source, member);
         Failure::one(diagnostic(
-            1405,
+            KwyckrCode::from_number(1405),
             message,
             Some(String::from(
                 "Declare the Kotlin member's return or property type explicitly before using composed type generation.",

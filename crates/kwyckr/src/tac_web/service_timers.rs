@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::events::EventTimer;
 use crate::fsharp_source::FsharpView;
 use crate::lua_source::LuaView;
@@ -117,6 +118,11 @@ impl ServiceTimers {
             "{}: the service source cannot be read: {error}",
             path.display()
         );
-        Failure::one(diagnostic(Self::UNREADABLE_SOURCE, &message, None, None))
+        Failure::one(diagnostic(
+            KwyckrCode::from_number(Self::UNREADABLE_SOURCE),
+            &message,
+            None,
+            None,
+        ))
     }
 }

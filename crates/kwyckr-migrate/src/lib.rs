@@ -1,3 +1,4 @@
+mod kwyckr_code;
 mod migrate;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
@@ -17,4 +18,5 @@ use yckr_source::model_layout;
 use yckr_source::project;
 use yckr_source::route_types;
 
+use kwyckr_code::KwyckrCode;
 pub use migrate::{MigrationAnalysis, MigrationFix, MigrationFixPlan};

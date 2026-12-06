@@ -18,6 +18,7 @@ pub use backend_doctor_command::BackendDoctorCommand;
 pub use cli_http_method::CliHttpMethod;
 pub use handler_command::HandlerCommand;
 pub use header_argument::HeaderArgument;
+pub use kyckr::KyckrCode;
 pub use kyckr_command_line::KyckrCommandLine;
 pub use serve_command::ServeCommand;
 pub use serve_options::ServeOptions;

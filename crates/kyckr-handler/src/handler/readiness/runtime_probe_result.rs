@@ -1,5 +1,6 @@
 use super::{RuntimeProbeState, RuntimeRequirement};
 use crate::Failure;
+use crate::KyckrCode;
 use yckr_core::failure::diagnostic;
 use yckr_diagnostics::Diagnostic;
 
@@ -35,19 +36,19 @@ impl RuntimeProbeResult {
         match self.state {
             RuntimeProbeState::Ready => None,
             RuntimeProbeState::Missing => Some(diagnostic(
-                2112,
+                KyckrCode::from_number(2112),
                 format!("Required {label} was not found."),
                 Some(help.to_owned()),
                 None,
             )),
             RuntimeProbeState::Incomplete => Some(diagnostic(
-                2101,
+                KyckrCode::from_number(2101),
                 format!("Required {label} is not usable."),
                 Some(help.to_owned()),
                 None,
             )),
             RuntimeProbeState::Stopped => Some(diagnostic(
-                2116,
+                KyckrCode::from_number(2116),
                 "Start-up was stopped by a stop signal.",
                 None,
                 None,

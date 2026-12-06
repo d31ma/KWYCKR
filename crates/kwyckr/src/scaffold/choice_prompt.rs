@@ -3,6 +3,7 @@ use super::{
     YonLanguage,
 };
 use crate::Failure;
+use crate::KwyckrCode;
 use std::io::{BufRead, Write};
 use yckr_core::failure::diagnostic;
 
@@ -164,6 +165,11 @@ impl<'a> ChoicePrompt<'a> {
     }
 
     fn failure(message: &str) -> Failure {
-        Failure::one(diagnostic(Self::IO_CODE, message, None, None))
+        Failure::one(diagnostic(
+            KwyckrCode::from_number(Self::IO_CODE),
+            message,
+            None,
+            None,
+        ))
     }
 }

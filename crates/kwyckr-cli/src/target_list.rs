@@ -2,6 +2,7 @@ use crate::build_target::BuildTarget;
 use crate::command_host::CommandHost;
 use dyckr_cli::CliFailure;
 use kwyckr::Failure;
+use kwyckr::KwyckrCode;
 
 pub struct TargetList;
 
@@ -65,8 +66,8 @@ impl TargetList {
         if let [target] = targets {
             return Ok(*target);
         }
-        Err(CliFailure::create(
-            1001,
+        Err(CliFailure::coded(
+            KwyckrCode::from_number(1001),
             format!("The {command} command requires exactly one target."),
             format!(
                 "Pass one target with `{} {command} --target <target>`.",
@@ -84,8 +85,8 @@ impl TargetList {
         if target.native().is_some() {
             return Ok(target);
         }
-        Err(CliFailure::create(
-            1001,
+        Err(CliFailure::coded(
+            KwyckrCode::from_number(1001),
             format!("The {command} command requires a native target."),
             "Use macos, windows, linux, android, or ios.",
         ))

@@ -63,6 +63,6 @@ mod tests {
             .ok()
             .and_then(Result::err)
             .map(|failure| failure.to_string());
-        assert!(failure.unwrap_or_default().contains("TY2116"));
+        assert!(failure.unwrap_or_default().contains("KW2116"));
     }
 }

@@ -1,6 +1,7 @@
 use super::WebCompiler;
 use super::typescript_cache::TypeScriptCache;
 use crate::Failure;
+use crate::KwyckrCode;
 use std::fs;
 use std::path::Path;
 use yckr_core::external_command::{ToolError, ToolOutput, run as run_tool};
@@ -209,7 +210,7 @@ impl TypeScriptCompiler {
 
     fn error(source: &str, detail: &str) -> Failure {
         Failure::one(diagnostic(
-            1009,
+            KwyckrCode::from_number(1009),
             format!("Cannot compile TypeScript companion '{source}': {detail}"),
             Some(String::from(
                 "Tachyon emits tac.ts with the TypeScript compiler. Install \

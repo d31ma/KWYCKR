@@ -3,6 +3,7 @@ use super::go_compiler::GoCompiler;
 use super::go_compiler_choice::GoCompilerChoice;
 use super::host::{native_io, write};
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::wasm_release_step::WasmReleaseStep;
 use std::path::{Path, PathBuf};
 
@@ -95,7 +96,7 @@ impl GoWebBuild {
             .tempdir()
             .map_err(|error| {
                 native_tool_failure(
-                    Self::FAILURE_CODE,
+                    KwyckrCode::from_number(Self::FAILURE_CODE),
                     &format!("Cannot stage Go services: {error}"),
                 )
             })?;
@@ -190,13 +191,14 @@ use yckr_core::native_tool_failure::native_tool_failure;
 #[cfg(test)]
 mod tests {
     use super::GoWebBuild;
+    use crate::KwyckrCode;
     use crate::native::go_compiler::GoCompiler;
     use yckr_core::native_tool_failure::native_tool_failure;
 
     #[test]
     fn the_fallback_reason_keeps_the_tinygo_cause_from_a_later_line() {
         let failure = native_tool_failure(
-            1605,
+            KwyckrCode::from_number(1605),
             "Native tool 'tinygo' failed with status exit status: 1: # services\nerror: could not open the cache directory /Users/someone/Library/Caches/tinygo: permission denied",
         );
         let reason = GoWebBuild::fallback_reason(GoCompiler::TINYGO, &failure);
@@ -209,7 +211,7 @@ mod tests {
     #[test]
     fn the_fallback_reason_bounds_a_long_cause_and_keeps_the_advice() {
         let detail = "x".repeat(10_000);
-        let failure = native_tool_failure(1605, &detail);
+        let failure = native_tool_failure(KwyckrCode::from_number(1605), &detail);
         let reason = GoWebBuild::fallback_reason(GoCompiler::TINYGO, &failure);
         let cause_length = reason.matches('x').count();
         assert_eq!(cause_length, GoWebBuild::MAX_CAUSE_CHARACTERS);

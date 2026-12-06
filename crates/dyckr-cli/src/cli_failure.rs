@@ -6,8 +6,17 @@ pub struct CliFailure;
 impl CliFailure {
     #[must_use]
     pub fn create(number: u16, message: impl Into<String>, help: impl Into<String>) -> Failure {
+        Self::coded(Failure::yckr_code(number), message, help)
+    }
+
+    #[must_use]
+    pub fn coded(
+        code: DiagnosticCode,
+        message: impl Into<String>,
+        help: impl Into<String>,
+    ) -> Failure {
         Failure::one(Diagnostic {
-            code: DiagnosticCode::from_number(number).unwrap_or_else(|| unreachable!()),
+            code,
             severity: Severity::Error,
             message: message.into(),
             help: Some(help.into()),

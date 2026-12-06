@@ -12,7 +12,7 @@ impl ProductionServe {
     const PRODUCTION: &'static str = "production";
     const ENFORCEMENT: &'static str = "YON_EGRESS_ENFORCEMENT";
     const PROXY: &'static str = "proxy";
-    const REFUSAL: &'static str = "TY2113";
+    const REFUSAL: &'static str = "KY2113";
 
     fn serve(root: &Path, environment: &[(&str, Option<&str>)]) -> RunningTy {
         let mut command = Command::new(env!("CARGO_BIN_EXE_ty"));

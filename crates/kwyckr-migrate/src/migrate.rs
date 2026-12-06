@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::project::{CompanionKind, NativeCompanion};
 use crate::template::{ComponentRegistry, TemplateFrontend};
 use html5gum::{Token, Tokenizer};
@@ -97,7 +98,7 @@ impl MigrationAnalysis {
                 relative,
                 "view.removed_controls",
                 MigrationStatus::Changed,
-                "The <if>, <else> and <for> elements were removed (TY1367). Conditionals use <logic :if>, <logic :else-if> and <logic else>; loops use <loop :for=\"item of items\">.",
+                "The <if>, <else> and <for> elements were removed (KW1367). Conditionals use <logic :if>, <logic :else-if> and <logic else>; loops use <loop :for=\"item of items\">.",
                 Some("Run 'yckr --kw migrate fix --write' to rewrite them."),
             )
         }));
@@ -1121,7 +1122,7 @@ fn portable_path(path: &Path) -> String {
 
 fn migration_failure(message: &str) -> Failure {
     Failure::one(diagnostic(
-        1701,
+        KwyckrCode::from_number(1701),
         message,
         Some(String::from(
             "Point `yckr --kw migrate check` at a readable Tachyon project directory.",
@@ -2213,6 +2214,6 @@ mod tests {
     fn a_missing_project_fails_closed() {
         let error = MigrationAnalysis::check(Path::new("/nonexistent/tachyon/project"))
             .expect_err("missing project");
-        assert!(error.to_string().contains("TY1701"));
+        assert!(error.to_string().contains("KW1701"));
     }
 }

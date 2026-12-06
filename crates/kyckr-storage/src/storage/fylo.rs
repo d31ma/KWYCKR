@@ -21,6 +21,7 @@ mod startup_requests;
 mod stderr_tail;
 mod storage_program;
 
+use crate::KyckrCode;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -193,7 +194,12 @@ impl FyloStore {
         let message = format!(
             "Managed storage operation deadline exceeded during FYLO {operation}; the store-time budget is spent and writes may have committed. Tachyon stops that FYLO process, and the next call waits until it has exited."
         );
-        Failure::one(diagnostic(2160, message, None, None))
+        Failure::one(diagnostic(
+            KyckrCode::from_number(2160),
+            message,
+            None,
+            None,
+        ))
     }
 
     async fn delete(&self, command: &Value, collection: &str) -> Result<Value, Failure> {
@@ -760,7 +766,7 @@ impl FyloError {
                 "Managed storage operation deadline exceeded before the FYLO request was sent; the store-time budget is spent and nothing was written.",
             ),
             code => Failure::one(yckr_core::failure::diagnostic(
-                2160,
+                KyckrCode::from_number(2160),
                 format!("FYLO operation failed ({code})."),
                 None,
                 None,

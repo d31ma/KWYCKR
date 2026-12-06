@@ -2,6 +2,7 @@ use super::fsharp_delegate_base::FsharpDelegateBase;
 use super::fsharp_delegate_bases::FsharpDelegateBases;
 use super::registry::NativeCompanionInput;
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::behavior::ServiceRoles;
 use crate::behavior::ServiceRolesExt;
 use crate::fsharp_source::{FsharpConstructorProps, FsharpView};
@@ -163,7 +164,7 @@ impl FsharpServiceNeeds {
         let authored = std::fs::read_to_string(root.join(&base.path)).unwrap_or_default();
         let at = authored.find(&base.name).unwrap_or(0);
         Failure::one(yckr_core::failure::diagnostic(
-            Self::CODE,
+            KwyckrCode::from_number(Self::CODE),
             format!(
                 "F# Tac Delegate {} needs {}, but the Needs property of an F# Tac Delegate names its base: one service that this page uses (ADR 0112). Give the Delegate other values through method parameters, or let the service that holds it set them.",
                 base.delegate, base.kind
@@ -295,7 +296,7 @@ impl FsharpServiceNeeds {
             });
         let at = source.find(needed).unwrap_or(0);
         Failure::one(yckr_core::failure::diagnostic(
-            Self::CODE,
+            KwyckrCode::from_number(Self::CODE),
             message,
             None,
             yckr_core::failure::source_span(relative, at, at + needed.len()),
@@ -365,7 +366,7 @@ mod tests {
                 panic!("the page is refused");
             };
             let diagnostic = &failure.diagnostics()[0];
-            assert_eq!(diagnostic.code.to_string(), "TY1406");
+            assert_eq!(diagnostic.code.to_string(), "KW1406");
             assert_eq!(diagnostic.spans[0].file, "client/services/AlphaService.fs");
             diagnostic.message.clone()
         }
@@ -514,7 +515,7 @@ mod tests {
             panic!("the page is refused");
         };
         let diagnostic = &failure.diagnostics()[0];
-        assert_eq!(diagnostic.code.to_string(), "TY1406");
+        assert_eq!(diagnostic.code.to_string(), "KW1406");
         assert!(diagnostic.message.contains("names its base"), "{failure}");
         assert_eq!(diagnostic.spans[0].file, "client/delegates/TaxDelegate.fs");
     }

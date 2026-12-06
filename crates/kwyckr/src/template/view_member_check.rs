@@ -1,5 +1,6 @@
 use super::{ServiceDefinition, ServiceRegistry};
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::go::GoTable;
 use crate::tac_web::WebLanguage;
 use serde_json::Value;
@@ -117,7 +118,7 @@ impl ViewMemberCheck {
             yckr_core::go_source::upper_first(suggestion)
         );
         Some(diagnostic(
-            Self::CODE,
+            KwyckrCode::from_number(Self::CODE),
             message,
             Some(help),
             source_span(source_path, 0, 0),

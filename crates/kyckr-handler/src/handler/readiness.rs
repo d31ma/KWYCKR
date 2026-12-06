@@ -17,6 +17,7 @@ pub use yon_language::YonLanguage;
 
 use super::{FirecrackerIsolation, HandlerRuntimePrograms, HandlerSource, YonIsolationPolicy};
 use crate::Failure;
+use crate::KyckrCode;
 use dotnet_version_outcome::DotnetVersionOutcome;
 use prepared_probe::PreparedProbe;
 use probe_kind::ProbeKind;
@@ -124,7 +125,7 @@ impl RuntimeRequirements {
     fn check_no_gateways(&self) -> Result<(), Failure> {
         if self.uses_gateways {
             return Err(Failure::one(diagnostic(
-                2010,
+                KyckrCode::from_number(2010),
                 "Gateways require the Yon process backend.",
                 Some(String::from(
                     "The Firecracker transport does not yet transfer invocation-scoped resource capabilities.",
@@ -354,7 +355,7 @@ mod tests {
         let results = super::RuntimeProbe::all_sync(requirements, &environment).expect("probes");
         let failure = super::RuntimeProbeResult::failure(&results).expect("missing program");
         let rendered = failure.to_string();
-        assert!(rendered.contains("TY2112"), "{rendered}");
+        assert!(rendered.contains("KY2112"), "{rendered}");
         assert!(
             rendered.contains("tachyon-missing-gateway-program"),
             "{rendered}"
@@ -399,7 +400,7 @@ mod tests {
         let Err(failure) = result else {
             panic!("gateways need the process backend");
         };
-        assert!(failure.to_string().contains("TY2010"), "{failure}");
+        assert!(failure.to_string().contains("KY2010"), "{failure}");
     }
 
     #[test]
@@ -571,7 +572,7 @@ mod tests {
         let rendered = super::RuntimeProbeResult::failure(&results)
             .expect("missing go")
             .to_string();
-        assert!(rendered.contains("TY2112"), "{rendered}");
+        assert!(rendered.contains("KY2112"), "{rendered}");
         assert!(
             rendered.contains("Required Yon Go compiler 'go' was not found."),
             "{rendered}"
@@ -600,7 +601,7 @@ mod tests {
         let rendered = RuntimeProbeResult::failure(&results)
             .expect("old go")
             .to_string();
-        assert!(rendered.contains("TY2101"), "{rendered}");
+        assert!(rendered.contains("KY2101"), "{rendered}");
     }
 
     #[cfg(unix)]
@@ -706,7 +707,7 @@ mod tests {
             assert_eq!(results[0].state(), RuntimeProbeState::Incomplete);
             let failure = RuntimeProbeResult::failure(results).expect("readiness failure");
             let rendered = failure.to_string();
-            assert!(rendered.contains("TY2101"), "{rendered}");
+            assert!(rendered.contains("KY2101"), "{rendered}");
             assert!(
                 !rendered.contains(canary.to_string_lossy().as_ref()),
                 "{rendered}"

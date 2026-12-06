@@ -2,6 +2,7 @@ use super::host::{run_tool, write};
 use super::native_reproducibility::NativeReproducibility;
 use super::rust_web_module::RustWebModule;
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::linkage::Linkage;
 pub(super) use crate::rust_companion_output::RustCompanionOutput;
 use crate::wasm_release_step::WasmReleaseStep;
@@ -250,7 +251,7 @@ impl RustCompanion {
     ) -> Result<(), Failure> {
         let source = source.ok_or_else(|| {
             native_tool_failure(
-                Self::FAILURE_CODE,
+                KwyckrCode::from_number(Self::FAILURE_CODE),
                 "tac.application.rust declares crates or executables, but the application has no \
                  Rust service to build them with. Add a Rust service in client/services.",
             )
@@ -277,7 +278,7 @@ impl RustCompanion {
             .find(|name| name.eq_ignore_ascii_case(main))
             .map_or(Ok(()), |name| {
                 Err(native_tool_failure(
-                    Self::FAILURE_CODE,
+                    KwyckrCode::from_number(Self::FAILURE_CODE),
                     &format!(
                         "The executable {name} has the name of the app's own executable ({main}). \
                          Choose another name in tac.application.rust.executables."
@@ -288,8 +289,12 @@ impl RustCompanion {
 }
 
 fn unicode_path<'path>(path: &'path Path, message: &str) -> Result<&'path str, Failure> {
-    path.to_str()
-        .ok_or_else(|| native_tool_failure(RustCompanion::FAILURE_CODE, message))
+    path.to_str().ok_or_else(|| {
+        native_tool_failure(
+            KwyckrCode::from_number(RustCompanion::FAILURE_CODE),
+            message,
+        )
+    })
 }
 
 pub(super) async fn compile(
@@ -450,7 +455,7 @@ pub(crate) async fn web_assembly(
         .tempdir()
         .map_err(|error| {
             native_tool_failure(
-                RustCompanion::FAILURE_CODE,
+                KwyckrCode::from_number(RustCompanion::FAILURE_CODE),
                 &format!("Cannot stage Rust services: {error}"),
             )
         })?;

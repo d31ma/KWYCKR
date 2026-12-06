@@ -222,7 +222,7 @@ fn a_cpp_http_client_needs_its_setup() {
     let failure = ProjectDiscovery::discover(root.path())
         .expect_err("a client without its setup is refused")
         .to_string();
-    assert!(failure.contains("TY2015"), "{failure}");
+    assert!(failure.contains("YC2015"), "{failure}");
     assert!(
         failure.contains("server/setups/CatalogSetup.hpp"),
         "{failure}"
@@ -284,7 +284,7 @@ fn a_cpp_gateway_is_a_json_signature_in_an_http_client() {
         "const tachyon::json::JsonNode& detail",
         "int detail",
     );
-    assert!(failure.contains("TY1312"), "{failure}");
+    assert!(failure.contains("YC1312"), "{failure}");
     assert!(
         failure.contains("tachyon::json::JsonNode parameters"),
         "{failure}"

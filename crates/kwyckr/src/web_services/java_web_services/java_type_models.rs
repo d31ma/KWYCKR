@@ -4,6 +4,7 @@ use super::java_model_kind::JavaModelKind;
 use super::java_model_reader::JavaModelReader;
 use super::java_model_table::JavaModelTable;
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::behavior::JavaValueType;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -68,7 +69,7 @@ impl JavaTypeModels {
     fn register_name(&mut self, path: &Path, name: &str) -> Result<(), Failure> {
         if self.paths.contains_key(name) {
             return Err(Failure::one(diagnostic(
-                1405,
+                KwyckrCode::from_number(1405),
                 format!("The Java browser model '{name}' is declared more than once."),
                 None,
                 source_span(&path.to_string_lossy(), 0, 1),
@@ -102,7 +103,12 @@ impl JavaTypeModels {
             .paths
             .get(name)
             .and_then(|path| source_span(&path.to_string_lossy(), 0, 1));
-        Failure::one(diagnostic(1405, message, None, span))
+        Failure::one(diagnostic(
+            KwyckrCode::from_number(1405),
+            message,
+            None,
+            span,
+        ))
     }
 
     fn names(&self) -> Vec<String> {
@@ -188,7 +194,7 @@ impl JavaTypeModels {
     fn check_service_name(&self, path: &Path, name: &str) -> Result<(), Failure> {
         if self.models.iter().any(|model| model.name == name) {
             return Err(Failure::one(diagnostic(
-                1405,
+                KwyckrCode::from_number(1405),
                 format!("The Java model '{name}' conflicts with its service class"),
                 None,
                 source_span(&path.to_string_lossy(), 0, 1),

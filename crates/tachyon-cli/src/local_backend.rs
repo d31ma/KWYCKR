@@ -1,6 +1,7 @@
 use crate::local_end::LocalEnd;
 use crate::local_start::LocalStart;
 use crate::restart_log::RestartLog;
+use kyckr_cli::KyckrCode;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 use tachyon_core::{BackendLink, BackendSwitch, DevServer, Failure, StopWindow};
@@ -164,8 +165,8 @@ impl LocalBackend {
 
     fn run_result(joined: Joined) -> Result<(), Failure> {
         joined.unwrap_or_else(|error| {
-            Err(crate::CliFailure::create(
-                Self::FAILURE_CODE,
+            Err(crate::CliFailure::coded(
+                KyckrCode::from_number(Self::FAILURE_CODE),
                 format!("The in-process backend server stopped: {error}."),
                 "Start ty again.",
             ))

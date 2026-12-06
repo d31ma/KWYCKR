@@ -157,7 +157,7 @@ class MacOsDevLoopTest {
     }
     const app = ProductBinaries.wholeApp(this.profile)
     const preview = this.preview = await SupervisedCommand.start(app.binary, ProductBinaries.wholeAppArguments('preview', this.fixture, ['--target', 'macos', '--port', String(port)]), {
-      // The fixture has no tests by design; without this, ty preview's TY2023 overlay covers the page the gate reads.
+      // The fixture has no tests by design; without this, ty preview's YC2023 overlay covers the page the gate reads.
       cwd: this.repository, env: { ...app.environment, TAC_ALLOW_UNTESTED: '1' }, timeoutMilliseconds: 1_800_000, onStdout: record, onStderr: record,
     })
     let executables = ''

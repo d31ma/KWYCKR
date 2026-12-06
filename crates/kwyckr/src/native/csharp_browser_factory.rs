@@ -1,5 +1,6 @@
 use super::registry::NativeCompanionInput;
 use crate::Failure;
+use crate::KwyckrCode;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::native_companion::NativeCompanion;
@@ -48,7 +49,7 @@ impl CsharpBrowserFactory {
     fn unique(table: &str, marker: &str, path: &Path) -> Result<(), Failure> {
         if table.matches(marker).count() != 1 {
             return Err(Failure::one(diagnostic(
-                1406,
+                KwyckrCode::from_number(1406),
                 "The C# browser Service table requires exactly one generated creation boundary.",
                 Some(String::from(
                     "Preserve the generated Service factory; no provider may be silently omitted.",

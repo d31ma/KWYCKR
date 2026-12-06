@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KwyckrCode;
 use std::ffi::OsString;
 use std::fs;
 use std::io;
@@ -142,7 +143,7 @@ impl NativeHost {
             .await
             .map_err(|error| {
                 native_tool_failure(
-                    1605,
+                    KwyckrCode::from_number(1605),
                     &format!("Cannot run native tool '{program}': {error}"),
                 )
             })?;
@@ -228,7 +229,7 @@ pub(super) fn stage_application(
 pub(super) fn write_host_source(path: &Path, source: &str) -> Result<(), Failure> {
     if source.len() > NativeHost::MAX_SOURCE_BYTES {
         return Err(native_tool_failure(
-            1605,
+            KwyckrCode::from_number(1605),
             "Generated native host exceeds the 4 MiB limit.",
         ));
     }
@@ -269,7 +270,7 @@ fn failed_tool(
         stderr.trim()
     };
     native_tool_failure(
-        1605,
+        KwyckrCode::from_number(1605),
         &format!("Native tool '{program}' failed with status {status}: {detail}"),
     )
 }
@@ -302,7 +303,7 @@ pub(super) fn copy_tree(source: &Path, destination: &Path) -> Result<(), Failure
         let metadata = native_io(fs::symlink_metadata(&path), &path)?;
         if metadata.file_type().is_symlink() {
             return Err(native_tool_failure(
-                1605,
+                KwyckrCode::from_number(1605),
                 "Generated web bundle contains a symlink.",
             ));
         }
@@ -323,7 +324,7 @@ fn refuse_oversized_file(path: &Path, size: u64) -> Result<(), Failure> {
     }
     let name = path.file_name().unwrap_or_default().to_string_lossy();
     Err(Failure::one(diagnostic(
-        1605,
+        KwyckrCode::from_number(1605),
         format!("Web bundle file '{name}' is {size} bytes. Native hosts serve files up to 16 MiB."),
         Some(String::from(
             "Make the file smaller, or split it into several files.",
@@ -341,7 +342,10 @@ pub(super) fn write(path: &Path, contents: &[u8]) -> Result<(), Failure> {
 
 pub(super) fn pretty_json(value: &impl serde::Serialize, label: &str) -> Result<Vec<u8>, Failure> {
     let mut bytes = serde_json::to_vec_pretty(value).map_err(|error| {
-        native_tool_failure(1605, &format!("Cannot serialize {label}: {error}"))
+        native_tool_failure(
+            KwyckrCode::from_number(1605),
+            &format!("Cannot serialize {label}: {error}"),
+        )
     })?;
     bytes.push(b'\n');
     Ok(bytes)
@@ -350,7 +354,7 @@ pub(super) fn pretty_json(value: &impl serde::Serialize, label: &str) -> Result<
 pub(super) fn native_io<T>(result: io::Result<T>, path: &Path) -> Result<T, Failure> {
     result.map_err(|error| {
         native_tool_failure(
-            1605,
+            KwyckrCode::from_number(1605),
             &format!("Cannot write native artifact '{}': {error}", path.display()),
         )
     })
@@ -460,7 +464,7 @@ mod tests {
             .expect("one byte over");
         let error = copy_tree(bundle.path(), copied.path()).expect_err("too large");
         let message = error.to_string();
-        assert!(message.contains("TY1605"), "{message}");
+        assert!(message.contains("KW1605"), "{message}");
         assert!(message.contains("services.wasm"), "{message}");
         assert!(message.contains("16 MiB"), "{message}");
     }

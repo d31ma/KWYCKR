@@ -5,6 +5,7 @@ use crate::bind_phase::BindPhase;
 use crate::child_backend::ChildBackend;
 use crate::command_exit::CommandExit;
 use kwyckr_cli::{ServeRequest, StartStopped};
+use kyckr_cli::KyckrCode;
 use std::future::Future;
 use std::io::{BufRead, Write};
 use std::path::Path;
@@ -65,8 +66,8 @@ impl BackendServe {
     }
 
     fn start_step_failure(error: &JoinError) -> Failure {
-        crate::CliFailure::create(
-            1302,
+        crate::CliFailure::coded(
+            KyckrCode::from_number(1302),
             format!("The backend server's start-up step stopped: {error}."),
             "Start ty serve again.",
         )
@@ -176,8 +177,8 @@ impl BackendServe {
         if [read, !secret.is_empty()] == [true, true] {
             return Ok(secret);
         }
-        Err(crate::CliFailure::create(
-            1302,
+        Err(crate::CliFailure::coded(
+            KyckrCode::from_number(1302),
             "The backend server needs its secret on standard input.",
             "Start the backend through `ty serve`; it is not meant to be run by hand.",
         ))
