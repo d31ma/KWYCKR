@@ -6,6 +6,8 @@ use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::time::{Duration, Instant};
 
+use super::outside_engine::OutsideEngine;
+
 pub(crate) type TestResult = Result<(), Box<dyn Error>>;
 
 pub(crate) struct FrontendProject {
@@ -77,7 +79,7 @@ impl FrontendProject {
     }
 
     pub(crate) fn kyckr(&self, arguments: &[&str]) -> Result<Command, Box<dyn Error>> {
-        let mut command = Command::new(Self::sibling_binary("kyckr")?);
+        let mut command = Command::new(OutsideEngine::path("kyckr")?);
         command.arg("serve").arg(self.root()?).args(arguments);
         self.isolate(&mut command);
         Ok(command)
@@ -135,23 +137,6 @@ impl FrontendProject {
         for name in Self::HIDDEN_VARIABLES {
             command.env_remove(name);
         }
-    }
-
-    fn sibling_binary(name: &str) -> Result<PathBuf, Box<dyn Error>> {
-        let tests = std::env::current_exe()?;
-        let folder = tests
-            .parent()
-            .and_then(Path::parent)
-            .ok_or("the test binary has no target folder")?;
-        let binary = folder.join(name);
-        if !binary.is_file() {
-            return Err(format!(
-                "build the {name} binary first: {} is missing",
-                binary.display()
-            )
-            .into());
-        }
-        Ok(binary)
     }
 }
 

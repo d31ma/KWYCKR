@@ -31,6 +31,8 @@ mod native_architecture_cli;
 mod native_capability_cli;
 #[path = "../../../tachyon-cli/tests/it/one_test_per_case.rs"]
 mod one_test_per_case;
+#[cfg(unix)]
+mod outside_engine;
 mod phase4_cli;
 mod phase6_cli;
 mod phase7_cli;
