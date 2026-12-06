@@ -1262,7 +1262,7 @@ jobs:
           -v "$PWD":/workspace -w /workspace
           -e CARGO_TARGET_DIR=/tmp/ty-target
           tachyon-linux-gate:${{ env.RUST_TOOLCHAIN }}
-          ./scripts/linux/native-test.sh
+          bash -c "node --input-type=module -e 'const { ProductBinaries } = await import(\"./scripts/product-binaries.mjs\"); console.log(ProductBinaries.installLauncher())' && ./scripts/linux/native-test.sh"
 
       - name: Send the Linux app to the background and back
         run: >-
@@ -1282,7 +1282,7 @@ jobs:
           -v "$PWD":/workspace -w /workspace
           -e CARGO_TARGET_DIR=/tmp/ty-target
           tachyon-linux-gate:${{ env.RUST_TOOLCHAIN }}
-          bash -c "cargo build --locked --bin ty && node scripts/native/icon-test.mjs --targets=linux --release --screen"
+          bash -c "cargo build --locked -p kwyckr-cli --bin kwyckr && node scripts/native/icon-test.mjs --targets=linux --release --screen"
 
   windows-native:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',windows-native,'))
@@ -1416,6 +1416,14 @@ jobs:
           "${ANDROID_HOME}/platform-tools/adb" devices -l || true
           echo '--- emulator log ---'
           tail -200 /tmp/emulator.log || true
+
+      - name: Build the debug kyckr backend the whole app stages
+        run: cargo build --locked -p kyckr-cli --bin kyckr
+
+      - name: Install the yckr launcher pinned in Cargo.lock
+        shell: bash
+        run: |
+          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
 
       - name: Assemble, launch, and drive the generated application
         run: ./scripts/android/native-test.sh
