@@ -1,4 +1,5 @@
 use super::DevServerOptions;
+use crate::KwyckrCode;
 use crate::{BuildResult, Failure, Project, WebCompiler};
 use futures_util::future::OptionFuture;
 use std::path::{Path, PathBuf};
@@ -39,7 +40,7 @@ impl SiteOutput {
             return Ok(());
         }
         Err(Failure::one(diagnostic(
-            1304,
+            KwyckrCode::from_number(1304),
             format!(
                 "Cannot serve missing bundle directory {}.",
                 output_directory.display()

@@ -71,7 +71,7 @@ fn ctrl_break_during_a_handler_call_reads_as_cancelled() -> Result<(), Box<dyn E
     let (status, text) = ConsoleCancel::ended(&mut child)?;
     assert_ne!(status.code(), Some(ConsoleCancel::CONTROL_C_EXIT), "{text}");
     assert_eq!(status.code(), Some(1), "{text}");
-    assert!(text.contains("TY2111"), "{text}");
-    assert!(!text.contains("TY2104"), "{text}");
+    assert!(text.contains("KY2111"), "{text}");
+    assert!(!text.contains("KY2104"), "{text}");
     Ok(())
 }

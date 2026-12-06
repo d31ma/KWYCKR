@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::behavior::ServiceRolesExt;
 use crate::model_sources::ModelSources;
 use module_url::ModuleUrl;
@@ -1017,7 +1018,7 @@ fn stage_failure(portable: &str, error: &std::io::Error) -> Failure {
 
 fn fail(portable: &str, message: impl Into<String>) -> Failure {
     Failure::one(diagnostic(
-        2021,
+        KwyckrCode::from_number(2021),
         message,
         Some(String::from(
             "A Tac test unit is client/tests/<Name>Test.<ext> declaring one Test class.",

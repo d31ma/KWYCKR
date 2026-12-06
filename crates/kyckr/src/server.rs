@@ -1,4 +1,5 @@
 mod access_verdict;
+use crate::KyckrCode;
 use yckr_serve::after_decision;
 mod backend_binding;
 mod backend_call;
@@ -294,7 +295,7 @@ impl DevServer {
 
     fn prepare_step_failure(error: &tokio::task::JoinError) -> Failure {
         Failure::one(diagnostic(
-            1302,
+            KyckrCode::from_number(1302),
             format!("The backend server's handler preparation stopped: {error}"),
             None,
             None,
@@ -303,7 +304,7 @@ impl DevServer {
 
     fn backend_folder_failure(error: &std::io::Error) -> Failure {
         Failure::one(diagnostic(
-            1302,
+            KyckrCode::from_number(1302),
             format!("Cannot create the backend server's empty page folder: {error}"),
             None,
             None,
@@ -325,7 +326,7 @@ impl DevServer {
             .shutdown_until(Instant::now() + ServerDrain::SHUTDOWN)
             .await;
         Err(Failure::one(diagnostic(
-            1303,
+            KyckrCode::from_number(1303),
             "Development server ownership was already consumed.",
             Some(String::from(
                 "Bind a new development server before serving.",
@@ -409,6 +410,7 @@ impl DevServer {
 #[cfg(test)]
 mod tests {
     #![allow(clippy::expect_used)]
+    use crate::KyckrCode;
 
     use super::{
         DevServer, InvocationLog, ProducerTasks, ServerResponse, ServerRuntime, TopicFailure,
@@ -716,7 +718,7 @@ mod tests {
         );
         assert!(error.starts_with("event: topic-error\ndata: "));
         assert!(!error.starts_with("event: error\n"));
-        assert!(!error.contains("TY2107"));
+        assert!(!error.contains("KY2107"));
         let payload = error
             .lines()
             .find_map(|line| line.strip_prefix("data: "))
@@ -1153,7 +1155,7 @@ mod tests {
     #[test]
     fn invocation_failure_events_are_correlatable_and_redacted() {
         let failure = Failure::one(diagnostic(
-            2101,
+            KyckrCode::from_number(2101),
             "secret-canary from process stderr",
             Some(String::from("secret-canary recovery detail")),
             None,
@@ -1168,7 +1170,7 @@ mod tests {
             assert!(event.contains(r#""event":"handler.invocation_failed""#));
             assert!(event.contains(&format!(r#""operation":"{operation}""#)));
             assert!(event.contains(r#""request_id":"0ABC123DEFG""#));
-            assert!(event.contains(r#""diagnostic_codes":["TY2101"]"#));
+            assert!(event.contains(r#""diagnostic_codes":["KY2101"]"#));
             assert!(!event.contains("runtime_family"));
             assert!(!event.contains("failure_kind"));
             assert!(!event.contains("secret-canary"));
@@ -1192,13 +1194,18 @@ mod tests {
             "/items/{id}",
             yckr_contracts::HttpMethod::Get,
         );
-        let failure = Failure::one(diagnostic(2110, "secret-canary", None, None));
+        let failure = Failure::one(diagnostic(
+            KyckrCode::from_number(2110),
+            "secret-canary",
+            None,
+            None,
+        ));
         let event = InvocationLog::handler_failure_event("handler", &request, &source, &failure);
         let event: serde_json::Value = serde_json::from_str(&event).expect("JSON event");
         assert_eq!(event["route"], "/items/{id}");
         assert_eq!(event["handler"], relative);
         assert_eq!(event["request_id"], "0ABC123DEFG");
-        assert_eq!(event["diagnostic_codes"][0], "TY2110");
+        assert_eq!(event["diagnostic_codes"][0], "KY2110");
         assert!(!event.to_string().contains("secret-canary"));
     }
 
@@ -1206,7 +1213,12 @@ mod tests {
     async fn invocation_failure_responses_are_correlatable_and_redacted() {
         for kind in ["Handler execution", "Middleware execution"] {
             let request_id = "0ABC123DEFG";
-            let failure = Failure::one(diagnostic(2104, "secret-canary", None, None));
+            let failure = Failure::one(diagnostic(
+                KyckrCode::from_number(2104),
+                "secret-canary",
+                None,
+                None,
+            ));
             let response = ServerResponse::failure_answer(kind, request_id, &failure);
             assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
             let header = response
@@ -1227,7 +1239,7 @@ mod tests {
     #[test]
     fn missing_runtime_events_are_typed_and_never_disclose_runtime_paths() {
         let failure = Failure::one(diagnostic(
-            2112,
+            KyckrCode::from_number(2112),
             "Required configured Yon JavaScript runtime was not found.",
             Some(String::from(
                 "Correct YON_JAVASCRIPT_RUNTIME or --javascript-runtime.",
@@ -1236,7 +1248,7 @@ mod tests {
         ));
         let event =
             InvocationLog::failure_event("handler", "0ABC123DEFG", Some("javascript"), &failure);
-        assert!(event.contains(r#""diagnostic_codes":["TY2112"]"#));
+        assert!(event.contains(r#""diagnostic_codes":["KY2112"]"#));
         assert!(event.contains(r#""runtime_family":"javascript""#));
         assert!(event.contains(r#""failure_kind":"not_found""#));
         assert!(!event.contains("YON_JAVASCRIPT_RUNTIME"));
@@ -1290,8 +1302,8 @@ mod tests {
             .await
             .expect_err("readiness fails before missing output is inspected");
         let rendered = failure.to_string();
-        assert!(rendered.contains("TY2112"), "{rendered}");
-        assert!(!rendered.contains("TY1304"), "{rendered}");
+        assert!(rendered.contains("KY2112"), "{rendered}");
+        assert!(!rendered.contains("KW1304"), "{rendered}");
         assert!(!rendered.contains(missing_runtime), "{rendered}");
 
         let (_static_root, static_project) = static_output_project();

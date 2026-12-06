@@ -10,6 +10,7 @@ use super::native_web_stage::NativeWebStage;
 use super::routes::NativeRouteIndexBuild;
 use super::windows::WindowsHostGenerator;
 use super::windows_architecture::WindowsArchitecture;
+use crate::KwyckrCode;
 use crate::compiler::{ArtifactProvenance, publish, resolve_output_path};
 use crate::{BuildOptions, Failure, Project, ProjectDiscovery, WebCompiler};
 use sha2::{Digest, Sha256};
@@ -183,7 +184,7 @@ impl NativeCompiler {
             .build()
             .map_err(|error| {
                 Failure::one(diagnostic(
-                    1605,
+                    KwyckrCode::from_number(1605),
                     format!("Cannot start the native build runtime: {error}"),
                     None,
                     None,
@@ -355,7 +356,7 @@ impl NativeCompiler {
             .filter(|_| release);
         local.map_or(Ok(()), |origin| {
             Err(Failure::one(diagnostic(
-                1601,
+                KwyckrCode::from_number(1601),
                 format!("A release build cannot reach the local named origin {origin}."),
                 Some(String::from(
                     "Point each tac.yon.origins entry in client/manifest.json at an https server before `ty bundle --release`.",
@@ -372,7 +373,7 @@ impl NativeCompiler {
     ) -> Result<Option<String>, Failure> {
         if release {
             return Err(Failure::one(diagnostic(
-                1601,
+                KwyckrCode::from_number(1601),
                 "A release build cannot point the app at the development server.",
                 Some(String::from(
                     "Build the release with `ty bundle --release`, without `ty preview`.",
@@ -413,7 +414,7 @@ fn ensure_entry_route_is_a_page(
         }
     }
     Err(Failure::one(diagnostic(
-        1601,
+        KwyckrCode::from_number(1601),
         format!(
             "Native entry route '{}' does not identify a page.",
             application.entry_route
@@ -434,7 +435,7 @@ fn write_artifact_manifest(
     let manifest = artifact_manifest(options, generated, outputs);
     let mut manifest_bytes = serde_json::to_vec_pretty(&manifest).map_err(|error| {
         Failure::one(diagnostic(
-            1605,
+            KwyckrCode::from_number(1605),
             format!("Cannot serialize Artifact Manifest v1: {error}"),
             None,
             None,
@@ -482,7 +483,7 @@ fn write_host_descriptor(
 fn write_pretty_json(path: &Path, value: &serde_json::Value) -> Result<(), Failure> {
     let mut bytes = serde_json::to_vec_pretty(&SortedJson::value(value)).map_err(|error| {
         Failure::one(diagnostic(
-            1605,
+            KwyckrCode::from_number(1605),
             format!("Cannot serialize native compatibility artifact: {error}"),
             None,
             None,
@@ -594,7 +595,7 @@ fn native_companions(
         };
         if compiled.len() >= NativeCompiler::MAX_NATIVE_SERVICES {
             return Err(Failure::one(diagnostic(
-                1010,
+                KwyckrCode::from_number(1010),
                 "Native application exceeds the 128 native service limit.",
                 None,
                 None,
@@ -685,7 +686,7 @@ fn collect_outputs(root: &Path, excluded: &str) -> Result<Vec<ArtifactOutput>, F
                 fs::symlink_metadata(&path).map_err(|error| native_io_failure(&path, &error))?;
             if metadata.file_type().is_symlink() {
                 return Err(Failure::one(diagnostic(
-                    1605,
+                    KwyckrCode::from_number(1605),
                     "Native output contains a symlink.",
                     None,
                     None,
@@ -742,7 +743,7 @@ fn portable_path(path: &Path) -> String {
 
 fn native_io_failure(path: &Path, error: &io::Error) -> Failure {
     Failure::one(diagnostic(
-        1605,
+        KwyckrCode::from_number(1605),
         format!("Native build cannot access '{}': {error}", path.display()),
         Some(String::from(
             "Check permissions and keep generated output paths regular and project-contained.",
@@ -1094,7 +1095,7 @@ mod tests {
         fs::write(pages.join("tac.html"), "<main>Home</main>").expect("view");
         let error = NativeCompiler::build(root.path(), &NativeBuildOptions::default())
             .expect_err("missing entry");
-        assert!(error.to_string().contains("TY1601"));
+        assert!(error.to_string().contains("KW1601"));
         assert!(error.to_string().contains("'/missing'"));
     }
 
@@ -1120,7 +1121,7 @@ mod tests {
             };
             let error = NativeCompiler::build(root.path(), &options).expect_err("labelled version");
             let text = error.to_string();
-            assert!(text.contains("TY1601"), "{text}");
+            assert!(text.contains("YC1601"), "{text}");
             assert!(text.contains("'1.0-beta'"), "{text}");
         }
     }

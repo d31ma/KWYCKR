@@ -1,6 +1,7 @@
 use crate::backend_launch::BackendLaunch;
 use crate::backend_supervisor::BackendSupervisor;
 use kwyckr_cli::DevServing;
+use kyckr_cli::KyckrCode;
 use std::future::Future;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -23,8 +24,8 @@ impl SplitServer {
 
     pub(crate) fn executable() -> Result<PathBuf, Failure> {
         std::env::current_exe().map_err(|error| {
-            crate::CliFailure::create(
-                Self::FAILURE_CODE,
+            crate::CliFailure::coded(
+                KyckrCode::from_number(Self::FAILURE_CODE),
                 format!("Cannot find the running ty to start the backend server: {error}."),
                 "Start ty again from its installed path.",
             )
@@ -136,8 +137,8 @@ impl SplitServer {
     }
 
     fn launch_failure(error: &tokio::task::JoinError) -> Failure {
-        crate::CliFailure::create(
-            Self::FAILURE_CODE,
+        crate::CliFailure::coded(
+            KyckrCode::from_number(Self::FAILURE_CODE),
             format!("The backend server launcher stopped: {error}."),
             "Start ty again.",
         )

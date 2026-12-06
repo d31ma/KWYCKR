@@ -10,6 +10,7 @@ pub(crate) use needed_services::NeededServices;
 pub use runtime_build::RubyRuntimeBuild;
 
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::behavior::ServiceRolesExt;
 use crate::ruby_source::RubyMembers;
 use browser_api_fields::BrowserApiFields;
@@ -278,7 +279,7 @@ impl RubyWebServices {
 
     fn failure(message: &str) -> Failure {
         Failure::one(diagnostic(
-            Self::FAILURE_CODE,
+            KwyckrCode::from_number(Self::FAILURE_CODE),
             message,
             Some(String::from(
                 "Keep each Ruby service and model a readable UTF-8 file in its client folder.",

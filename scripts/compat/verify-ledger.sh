@@ -92,7 +92,7 @@ detect_typescript_expectation() {
     TS_EXPECTED="ok"
     return
   fi
-  TS_EXPECTED="TY1009"
+  TS_EXPECTED="KW1009"
   echo "note: TypeScript ${ts_major:-none} on PATH; TypeScript services expected to fail closed"
 }
 
@@ -207,7 +207,7 @@ EOF
 }
 
 check_polyglot_services() {
-  check "tac.py polyglot companion" "TY1401" <<EOF
+  check "tac.py polyglot companion" "KW1401" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${VIEW}
 client/components/test/view/tac.py	x = 1
@@ -226,7 +226,7 @@ client/services/TestViewService.rs	#[Service]\n#[derive(Default)]\nstruct TestVi
 client/services/TestViewService.js	${SERVICE}
 EOF
 
-  check "retired Dart Tac companion fails closed" "TY1401" <<EOF
+  check "retired Dart Tac companion fails closed" "KW1401" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${VIEW}
 client/components/test/view/tac.dart	class Companion {}
@@ -315,7 +315,7 @@ client/pages/_id/tac.html	${PAGE}
 client/components/test/view/tac.html	${VIEW}
 EOF
 
-  check "invalid dynamic segment name" "TY1006" <<EOF
+  check "invalid dynamic segment name" "YC1006" <<EOF
 client/pages/tac.html	${PAGE}
 client/pages/_1bad/tac.html	${PAGE}
 client/components/test/view/tac.html	${VIEW}
@@ -352,7 +352,7 @@ client/components/test/view/tac.html	<main aria-label="T"><clicker>s</clicker></
 client/components/clicker/tac.html	<article aria-label="C"><slot></slot></article>
 EOF
 
-  check "component shadowing an HTML element" "TY1401" <<EOF
+  check "component shadowing an HTML element" "KW1401" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	<main aria-label="T"><h1>T</h1></main>
 client/components/section/tac.html	<article aria-label="C">s</article>
@@ -360,7 +360,7 @@ EOF
 }
 
 check_yon_handlers() {
-  check "yon.html is rejected" "TY1008" <<EOF
+  check "yon.html is rejected" "YC1008" <<EOF
 server/yon.html	<main>not a Yon endpoint</main>
 EOF
 
@@ -398,12 +398,12 @@ client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	<main><loop :for="i of items"><p>{i}</p></loop></main>
 EOF
 
-  check_message "removed <if> element" "TY1367" "Write <logic :if" <<EOF
+  check_message "removed <if> element" "KW1367" "Write <logic :if" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	<main><if :when="on"><p>y</p></if></main>
 EOF
 
-  check_message "removed <for> element" "TY1367" "Write <loop :for" <<EOF
+  check_message "removed <for> element" "KW1367" "Write <loop :for" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	<main><for :each="i in items"><p>{i}</p></for></main>
 EOF
@@ -498,7 +498,7 @@ server/services/ProductsService.js	@Service()\nclass ProductsService {\nall() { 
 server/helpers/report.py	print("[]")
 EOF
 
-  check "Yon Gateway command file outside server/helpers" "TY1312" <<EOF
+  check "Yon Gateway command file outside server/helpers" "YC1312" <<EOF
 server/controllers/ProductsController.js	${YON_CONTROLLER}
 server/services/ProductsService.js	@Service()\nclass ProductsService {\nall() { return this.summarize() }\n@Gateway({"command":["python3","server/report.py"]})\nasync summarize() {}\n}
 server/report.py	print("[]")

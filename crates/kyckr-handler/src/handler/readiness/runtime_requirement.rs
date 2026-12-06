@@ -1,5 +1,6 @@
 use super::{PreparedProbe, ProbeKind, RuntimeRequirementKey};
 use crate::Failure;
+use crate::KyckrCode;
 use crate::handler::{FirecrackerIsolation, HandlerRuntimePrograms};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -363,7 +364,7 @@ impl RuntimeRequirement {
 
     fn readiness_internal(message: &str) -> Failure {
         Failure::one(diagnostic(
-            2101,
+            KyckrCode::from_number(2101),
             message,
             Some(String::from("Check temporary storage and retry startup.")),
             None,

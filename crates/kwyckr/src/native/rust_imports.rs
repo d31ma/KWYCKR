@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KwyckrCode;
 
 #[cfg(test)]
 mod tests;
@@ -235,7 +236,7 @@ impl RustImports {
 
     fn failure(path: &Path, message: &str) -> Failure {
         Failure::one(yckr_core::failure::diagnostic(
-            1406,
+            KwyckrCode::from_number(1406),
             message,
             None,
             yckr_core::failure::source_span(&path.to_string_lossy(), 0, 0),

@@ -1,4 +1,5 @@
 use super::BudgetLimit;
+use crate::KwyckrCode;
 use yckr_core::failure::diagnostic;
 use yckr_diagnostics::Diagnostic;
 
@@ -45,7 +46,12 @@ impl RouteSize {
             self.biggest_files(),
             self.limit.setting
         );
-        diagnostic(Self::CODE, message, Some(help), None)
+        diagnostic(
+            KwyckrCode::from_number(Self::CODE),
+            message,
+            Some(help),
+            None,
+        )
     }
 
     fn total(&self) -> u64 {

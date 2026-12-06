@@ -1,5 +1,6 @@
 use crate::build_target::BuildTarget;
 use crate::web_build_report::WebBuildReport;
+use kwyckr::KwyckrCode;
 use kwyckr::{BuildOptions, Failure, WebCompiler};
 use std::path::Path;
 
@@ -28,8 +29,8 @@ impl ShellBundle {
         if targets == [BuildTarget::Web] {
             return Ok(());
         }
-        Err(dyckr_cli::CliFailure::create(
-            Self::TARGET_CODE,
+        Err(dyckr_cli::CliFailure::coded(
+            KwyckrCode::from_number(Self::TARGET_CODE),
             "bundle --shell-only builds the web shell only.",
             "Drop --target, or use --target web.",
         ))

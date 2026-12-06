@@ -11,7 +11,7 @@ impl KeyFileCase {
     const KEY_FILE: &'static str = "backend.key";
     const USERS: &'static str = "S-1-5-32-545";
     const REFUSED: &'static str = "was refused";
-    const NO_PROJECT: &'static str = "TY1002";
+    const NO_PROJECT: &'static str = "KW1002";
     const BACKEND: &'static str = "http://127.0.0.1:9";
 
     fn new() -> Result<Self, Box<dyn Error>> {

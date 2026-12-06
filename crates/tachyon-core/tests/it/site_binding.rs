@@ -44,7 +44,7 @@ async fn unsafe_and_occupied_bindings_have_stable_diagnostics() {
     let unsafe_failure = SplitDev::bind(root.path(), &unsafe_options)
         .await
         .expect_err("unsafe bind");
-    assert!(unsafe_failure.to_string().contains("TY1301"));
+    assert!(unsafe_failure.to_string().contains("YC1301"));
 
     write_page_project(root.path());
     let occupied = StandardTcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
@@ -56,5 +56,5 @@ async fn unsafe_and_occupied_bindings_have_stable_diagnostics() {
     let occupied_failure = SplitDev::bind(root.path(), &options)
         .await
         .expect_err("occupied");
-    assert!(occupied_failure.to_string().contains("TY1302"));
+    assert!(occupied_failure.to_string().contains("YC1302"));
 }

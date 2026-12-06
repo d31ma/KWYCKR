@@ -1,3 +1,4 @@
+use crate::KwyckrCode;
 use std::path::Path;
 use yckr_core::companion_syntax::{
     after_declaration_keyword, class_body_named, closing_parenthesis, rust_field_declarations,
@@ -161,7 +162,7 @@ impl KotlinHeader {
 
     fn failure(path: &Path, message: &str) -> Failure {
         Failure::one(diagnostic(
-            1405,
+            KwyckrCode::from_number(1405),
             message,
             None,
             source_span(&path.to_string_lossy(), 0, 1),

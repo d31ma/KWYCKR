@@ -113,7 +113,7 @@ impl ConsoleStop {
     ) -> Result<(), Box<dyn Error>> {
         assert_ne!(status.code(), Some(Self::CONTROL_C_EXIT), "{text}");
         assert_eq!(status.code(), Some(0), "{text}");
-        assert!(!text.contains("TY2116"), "{text}");
+        assert!(!text.contains("KW2116"), "{text}");
         assert!(!text.contains("stopped before it was ready"), "{text}");
         std::thread::sleep(Duration::from_secs(5));
         for pid in backends {

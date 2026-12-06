@@ -1,5 +1,6 @@
 use crate::build_target::BuildTarget;
 use kwyckr::Failure;
+use kwyckr::KwyckrCode;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct DeviceChoice;
@@ -46,8 +47,8 @@ impl DeviceChoice {
     fn refuse_staging(device: bool, stages_only: bool) -> Result<(), Failure> {
         let refused = [device, stages_only] == [true, true];
         (!refused).then_some(()).ok_or_else(|| {
-            dyckr_cli::CliFailure::create(
-                1001,
+            dyckr_cli::CliFailure::coded(
+                KwyckrCode::from_number(1001),
                 "--device builds and signs the iOS app for a physical device, but --native only stages the host project.",
                 "Remove --native to build for a device, or remove --device to stage the project.",
             )
@@ -60,8 +61,8 @@ impl DeviceChoice {
             .any(|target| Self::IOS_TARGETS.contains(target));
         let refused = [device, ios] == [true, false];
         (!refused).then_some(()).ok_or_else(|| {
-            dyckr_cli::CliFailure::create(
-                1001,
+            dyckr_cli::CliFailure::coded(
+                KwyckrCode::from_number(1001),
                 "--device builds the iOS app for a physical iPhone or iPad, but no iOS app is being built.",
                 "Add --target ios, or remove --device.",
             )

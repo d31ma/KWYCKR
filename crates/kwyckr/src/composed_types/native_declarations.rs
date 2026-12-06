@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KwyckrCode;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use yckr_core::failure::{diagnostic, source_span};
@@ -182,7 +183,7 @@ impl NativeDeclarations {
 
     fn collision(&self, path: &Path, name: &str) -> Failure {
         Failure::one(diagnostic(
-            1410,
+            KwyckrCode::from_number(1410),
             format!(
                 "The composed {} browser type '{name}' conflicts with an existing composed name.",
                 self.language

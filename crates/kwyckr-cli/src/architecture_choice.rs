@@ -1,6 +1,7 @@
 use crate::build_target::BuildTarget;
 use crate::package_architectures::PackageArchitectures;
 use clap::ValueEnum;
+use kwyckr::KwyckrCode;
 use kwyckr::{
     AndroidArchitecture, AppTarget, Failure, MacOsArchitecture, TargetSupport, WindowsArchitecture,
 };
@@ -40,8 +41,8 @@ impl ArchitectureChoice {
     }
 
     fn refusal(self) -> Failure {
-        dyckr_cli::CliFailure::create(
-            1001,
+        dyckr_cli::CliFailure::coded(
+            KwyckrCode::from_number(1001),
             format!(
                 "--arch {} cannot be honored by any target being built.",
                 self.name()

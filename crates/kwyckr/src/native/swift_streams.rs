@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::events::{EventStream, EventType};
 use std::path::Path;
 use yckr_core::event_module::EventModule;
@@ -173,7 +174,7 @@ impl SwiftStreams {
 
     fn failure(path: &Path, message: &str) -> Failure {
         yckr_core::native_tool_failure::native_tool_failure(
-            1405,
+            KwyckrCode::from_number(1405),
             &format!("{}: {message}", path.display()),
         )
     }

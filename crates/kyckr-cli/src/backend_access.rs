@@ -1,5 +1,6 @@
 use crate::product_info::ProductInfo;
 use dyckr_cli::CliFailure;
+use kyckr::KyckrCode;
 use kyckr::{BackendSecret, Failure};
 use std::io;
 use std::net::SocketAddr;
@@ -76,8 +77,8 @@ impl BackendAccess {
             .ok()
             .flatten()
             .map_or_else(String::new, |record| format!(" (pid {})", record.pid));
-        CliFailure::create(
-            Self::REFUSED,
+        CliFailure::coded(
+            KyckrCode::from_number(Self::REFUSED),
             format!(
                 "a kyckr backend already runs for {}{owner}",
                 project.display()
@@ -107,16 +108,16 @@ impl BackendAccess {
     }
 
     fn key_file_failure(path: &Path, error: &io::Error) -> Failure {
-        CliFailure::create(
-            Self::REFUSED,
+        CliFailure::coded(
+            KyckrCode::from_number(Self::REFUSED),
             format!("The key file {} was refused: {error}", path.display()),
             Self::KEY_FILE_HELP,
         )
     }
 
     fn folder_failure(error: &io::Error) -> Failure {
-        CliFailure::create(
-            Self::REFUSED,
+        CliFailure::coded(
+            KyckrCode::from_number(Self::REFUSED),
             format!("The rendezvous folder cannot be used: {error}"),
             Self::FOLDER_HELP,
         )

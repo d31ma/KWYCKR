@@ -8,6 +8,7 @@ use crate::serve_request::ServeRequest;
 use crate::stop_request::StopRequest;
 use dyckr_cli::coverage_gate::CoverageGate;
 use dyckr_cli::{CliFailure, CommandWords};
+use kwyckr::KwyckrCode;
 use kwyckr::method_coverage::RecordedCalls;
 use kwyckr::{ApplicationConfig, DevServerOptions, Failure, Project, ProjectDiscovery};
 use std::future::Future;
@@ -34,8 +35,8 @@ impl LinkedBackend {
     }
 
     fn missing_record() -> Failure {
-        CliFailure::create(
-            Self::UNTESTED,
+        CliFailure::coded(
+            KwyckrCode::from_number(Self::UNTESTED),
             "This project has no current coverage record, so kwyckr preview cannot check that every public method was tested.",
             "Run ty test first: yckr --kw preview needs the coverage record that ty test writes.",
         )

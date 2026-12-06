@@ -1008,7 +1008,7 @@ async fn a_rebuild_and_a_broken_source_publish_the_same_updates_as_today() {
     }
     assert!(today[0].1.contains("event: hot"), "{}", today[0].1);
     assert!(today[1].1.contains("Changed"), "{}", today[1].1);
-    assert!(today[3].1.contains("\"code\":\"TY"), "{}", today[3].1);
+    assert!(today[3].1.contains("\"code\":\"KW"), "{}", today[3].1);
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -1055,7 +1055,7 @@ async fn a_start_failure_and_start_diagnostics_match_today() {
     let after = Answers::watch_normalized(&split.ask(&diagnostics, 30).await, root.path());
     split.stop().await;
     assert_eq!(after, today);
-    assert!(today.contains("\"code\":\"TY"), "{today}");
+    assert!(today.contains("\"code\":\"KW"), "{today}");
 }
 
 #[tokio::test(flavor = "multi_thread")]

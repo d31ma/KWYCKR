@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KwyckrCode;
 use yckr_core::failure::diagnostic;
 use yckr_core::native_site::SiteSettings;
 use yckr_core::routing::MountPath;
@@ -51,7 +52,7 @@ impl MountedApp {
 
     fn failure(mount: &MountPath, message: &str) -> Failure {
         Failure::one(diagnostic(
-            1601,
+            KwyckrCode::from_number(1601),
             format!("The page app at tac.mount {} {message}", mount.prefix()),
             Some(String::from(Self::HELP)),
             None,

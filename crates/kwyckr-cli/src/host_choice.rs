@@ -1,4 +1,5 @@
 use dyckr_cli::CliFailure;
+use kwyckr::KwyckrCode;
 use kwyckr::{Failure, ServerHost};
 use std::net::{IpAddr, Ipv4Addr};
 
@@ -80,8 +81,8 @@ impl HostChoice {
             .as_ref()
             .is_some_and(|host| !host.address().is_loopback());
         if [exposed, allow_non_loopback] == [true, false] {
-            return Err(CliFailure::create(
-                Self::REFUSED,
+            return Err(CliFailure::coded(
+                KwyckrCode::from_number(Self::REFUSED),
                 "Refusing to expose the server without explicit permission.",
                 "Use a loopback host or pass --allow-non-loopback.",
             ));
@@ -90,16 +91,16 @@ impl HostChoice {
     }
 
     fn invalid_host(value: &str) -> Failure {
-        CliFailure::create(
-            Self::INVALID,
+        CliFailure::coded(
+            KwyckrCode::from_number(Self::INVALID),
             format!("Invalid host address '{value}'."),
             "Use an IPv4 or IPv6 address, localhost, or a name under .localhost.",
         )
     }
 
     fn invalid_port(value: &str, name: &str) -> Failure {
-        CliFailure::create(
-            Self::INVALID,
+        CliFailure::coded(
+            KwyckrCode::from_number(Self::INVALID),
             format!("Invalid port '{value}' from {name}."),
             "Use a TCP port from 0 through 65535.",
         )

@@ -3,6 +3,7 @@ use crate::header_argument::HeaderArgument;
 use clap::Subcommand;
 use dyckr_cli::platform_signals::PlatformSignals;
 use dyckr_cli::{CliFailure, CommandWords};
+use kyckr::KyckrCode;
 use kyckr::{
     ApplicationConfig, EnvironmentPolicy, Failure, HandlerCancellation, HandlerRuntimePrograms,
     HandlerSource, HandlerSupervisor, HandlerSupervisorOptions, RouteInvocation,
@@ -85,8 +86,8 @@ impl HandlerCommand {
         } = self;
         let (source, application) = HandlerSource::discover_with_application(project, source)?;
         if source.streams_method(HttpMethod::from(*method)) {
-            return Err(CliFailure::create(
-                2006,
+            return Err(CliFailure::coded(
+                KyckrCode::from_number(2006),
                 "handler invoke cannot represent a multi-frame generator response.",
                 format!(
                     "Use {} preview or {} start and request this method over HTTP/SSE.",

@@ -5,6 +5,7 @@ use crate::resilient_serve::ResilientServe;
 use crate::serve_request::ServeRequest;
 use crate::serving_policy::ServingPolicy;
 use dyckr_cli::CliFailure;
+use kwyckr::KwyckrCode;
 use kwyckr::{ApplicationConfig, DevelopmentOrigin, Failure};
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::PathBuf;
@@ -82,16 +83,16 @@ impl<B: BackendSource + 'static> NativePreview<B> {
     }
 
     fn port_refusal() -> Failure {
-        CliFailure::create(
-            Self::REFUSED,
+        CliFailure::coded(
+            KwyckrCode::from_number(Self::REFUSED),
             "The native preview needs a fixed port, because the app is built to reach it.",
             "Pass --port with a free port number, such as --port 3000.",
         )
     }
 
     fn host_refusal() -> Failure {
-        CliFailure::create(
-            Self::REFUSED,
+        CliFailure::coded(
+            KwyckrCode::from_number(Self::REFUSED),
             "The native preview app reaches the development server on this machine's loopback address.",
             "Use a loopback host such as 127.0.0.1, or leave out --host.",
         )

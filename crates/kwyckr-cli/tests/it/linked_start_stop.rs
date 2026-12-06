@@ -116,7 +116,7 @@ fn a_stop_during_the_linked_start_ends_kwyckr_serve_quietly_and_ends_tsc()
         pipe.read_to_string(&mut output)?;
     }
     assert_eq!(status.code(), Some(0), "{output}");
-    assert!(!output.contains("TY2116"), "{output}");
+    assert!(!output.contains("KW2116"), "{output}");
     assert!(!LinkedStop::alive(tsc)?, "tsc is left");
     std::thread::sleep(Duration::from_secs(5));
     assert!(!LinkedStop::alive(tsc)?, "tsc is left 5 s later");

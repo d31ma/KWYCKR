@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::behavior::ServiceRolesExt;
 use std::path::{Path, PathBuf};
 use yckr_core::event_module::EventModule;
@@ -33,7 +34,7 @@ impl RustServicePlan {
         )
         .ok_or_else(|| {
             yckr_core::native_tool_failure::native_tool_failure(
-                1406,
+                KwyckrCode::from_number(1406),
                 "Native Rust Service must declare its filename's concrete struct.",
             )
         })?;
@@ -126,7 +127,7 @@ impl RustServicePlan {
             })
             .ok_or_else(|| {
                 yckr_core::native_tool_failure::native_tool_failure(
-                    1406,
+                    KwyckrCode::from_number(1406),
                     "Native Rust lifecycle method is missing.",
                 )
             })
@@ -135,7 +136,7 @@ impl RustServicePlan {
     fn validate_hook(method: &yckr_core::event_method::EventMethod) -> Result<(), Failure> {
         if method.asynchronous || !method.parameters.is_empty() {
             return Err(yckr_core::native_tool_failure::native_tool_failure(
-                1406,
+                KwyckrCode::from_number(1406),
                 "Native Rust service lifecycle must be synchronous and take no injected arguments.",
             ));
         }
@@ -168,7 +169,7 @@ impl RustServicePlan {
     pub(super) fn failure(&self, message: &str) -> Failure {
         let at = self.source.find(&self.name).unwrap_or(0);
         Failure::one(yckr_core::failure::diagnostic(
-            1406,
+            KwyckrCode::from_number(1406),
             message,
             None,
             yckr_core::failure::source_span(&self.path.to_string_lossy(), at, at + self.name.len()),
@@ -195,7 +196,7 @@ impl RustServicePlan {
     fn require_owned_events(listeners: bool) -> Result<(), Failure> {
         if listeners {
             return Err(yckr_core::native_tool_failure::native_tool_failure(
-                1406,
+                KwyckrCode::from_number(1406),
                 "Native peer Service event subscriptions require an exposed activation owner; only peer lifecycle hooks are supported by the page graph.",
             ));
         }

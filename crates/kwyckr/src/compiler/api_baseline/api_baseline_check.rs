@@ -1,4 +1,5 @@
 use super::{ApiDifference, ApplicationVersion};
+use crate::KwyckrCode;
 use crate::{Failure, ProjectDiscovery};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -64,7 +65,12 @@ impl ApiBaselineCheck {
             "The API breaks the last release in {}: {found}.",
             Self::BASELINE
         );
-        diagnostic(Self::CODE, message, Some(String::from(Self::HELP)), None)
+        diagnostic(
+            KwyckrCode::from_number(Self::CODE),
+            message,
+            Some(String::from(Self::HELP)),
+            None,
+        )
     }
 
     fn write_failure(path: &Path, error: &std::io::Error) -> Failure {
@@ -72,7 +78,12 @@ impl ApiBaselineCheck {
             "Cannot write the API baseline '{}': {error}",
             path.display()
         );
-        Failure::one(diagnostic(Self::OUTPUT_CODE, message, None, None))
+        Failure::one(diagnostic(
+            KwyckrCode::from_number(Self::OUTPUT_CODE),
+            message,
+            None,
+            None,
+        ))
     }
 
     fn result(diagnostics: Vec<Diagnostic>) -> Result<(), Failure> {

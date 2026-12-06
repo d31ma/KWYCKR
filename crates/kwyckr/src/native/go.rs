@@ -4,6 +4,7 @@ use super::go_needs::GoNeeds;
 use super::go_web_build::GoWebBuild;
 use super::host::native_io;
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::go::{GoTable, masked_code};
 use crate::wasm_release_step::WasmReleaseStep;
 use std::collections::{BTreeMap, BTreeSet};
@@ -310,7 +311,7 @@ impl GoServices {
 
     fn conflicting_source(path: &str) -> Failure {
         Failure::one(yckr_core::failure::diagnostic(
-            GoServices::FAILURE_CODE,
+            KwyckrCode::from_number(GoServices::FAILURE_CODE),
             "One authored Go path produced conflicting page declarations.",
             None,
             yckr_core::failure::source_span(path, 0, 1),
@@ -365,8 +366,12 @@ impl GoServices {
         let first_span = yckr_core::failure::source_span(first_path, first_start, first_start + 1);
         let second_span =
             yckr_core::failure::source_span(second_path, second_start, second_start + 1);
-        let mut diagnostic =
-            yckr_core::failure::diagnostic(GoServices::FAILURE_CODE, message, None, first_span);
+        let mut diagnostic = yckr_core::failure::diagnostic(
+            KwyckrCode::from_number(GoServices::FAILURE_CODE),
+            message,
+            None,
+            first_span,
+        );
         diagnostic.spans.extend(second_span);
         Failure::one(diagnostic)
     }
@@ -656,7 +661,7 @@ fn with_authored_paths(failure: &Failure) -> Failure {
     let staged = format!("{}/client/", GoServices::PAGE_PACKAGE);
     let message = yckr_core::portable_path::PortablePath::tool_output(&first.message)
         .replace(&staged, "client/");
-    native_tool_failure(GoServices::FAILURE_CODE, &message)
+    native_tool_failure(KwyckrCode::from_number(GoServices::FAILURE_CODE), &message)
 }
 
 use crate::behavior::ServiceRolesExt;
@@ -1030,7 +1035,7 @@ type PageClient interface {
         let failure = program_files(root.path(), &PageFixtures::services(root.path()))
             .expect_err("a Go Tac Delegate's Needs field names only its base service");
         let diagnostic = &failure.diagnostics()[0];
-        assert_eq!(diagnostic.code.to_string(), "TY1406");
+        assert_eq!(diagnostic.code.to_string(), "KW1406");
         assert!(
             diagnostic
                 .message

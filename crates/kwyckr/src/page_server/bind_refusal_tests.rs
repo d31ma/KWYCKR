@@ -1,6 +1,7 @@
 #![allow(clippy::expect_used)]
 use super::{BindRefusal, ServerListener};
 use crate::Failure;
+use crate::KwyckrCode;
 use std::net::{IpAddr, Ipv4Addr};
 use yckr_core::failure::diagnostic;
 
@@ -15,7 +16,12 @@ impl RefusalCase {
     const OTHER_CODE: u16 = 1303;
 
     fn failure(code: u16, message: &str) -> Failure {
-        Failure::one(diagnostic(code, String::from(message), None, None))
+        Failure::one(diagnostic(
+            KwyckrCode::from_number(code),
+            String::from(message),
+            None,
+            None,
+        ))
     }
 }
 

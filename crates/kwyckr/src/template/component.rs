@@ -3,6 +3,7 @@ use super::html_names::HtmlNames;
 use super::model::{AttributeValue, TemplateAttribute};
 use super::{TemplateNode, TemplateNodeKind, TemplateProgram};
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::compiler::portable_path;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -516,7 +517,7 @@ fn component_diagnostic(
     help: &str,
 ) -> Diagnostic {
     diagnostic(
-        number,
+        KwyckrCode::from_number(number),
         message,
         Some(String::from(help)),
         source_span(source_path, start, end),
@@ -582,7 +583,7 @@ mod tests {
         );
 
         let error = ComponentRegistry::discover(root.path()).expect_err("shadowed element");
-        assert!(error.to_string().contains("TY1401"), "{error}");
+        assert!(error.to_string().contains("KW1401"), "{error}");
         assert!(
             error.to_string().contains("standard HTML element"),
             "{error}"
@@ -622,7 +623,7 @@ mod tests {
 
         let failure = ComponentRegistry::discover(root.path()).expect_err("script beside view");
         let text = failure.to_string();
-        assert!(text.contains("TY1310"), "{text}");
+        assert!(text.contains("KW1310"), "{text}");
         assert!(text.contains("Components use services"), "{text}");
         assert!(text.contains("product/card/tac.js"), "{text}");
         assert!(
@@ -643,7 +644,7 @@ mod tests {
         );
 
         let failure = ComponentRegistry::discover(root.path()).expect_err("script beside view");
-        assert!(failure.to_string().contains("TY1310"), "{failure}");
+        assert!(failure.to_string().contains("KW1310"), "{failure}");
         assert!(
             failure.to_string().contains("typed/card/tac.ts"),
             "{failure}"
@@ -696,7 +697,7 @@ mod tests {
         );
 
         let failure = ComponentRegistry::discover(root.path()).expect_err("island sidecar");
-        assert!(failure.to_string().contains("TY1310"), "{failure}");
+        assert!(failure.to_string().contains("KW1310"), "{failure}");
         assert!(
             failure
                 .to_string()
@@ -718,7 +719,7 @@ mod tests {
         let failure =
             ComponentRegistry::discover(root.path()).expect_err("obsolete wasm companion");
         let text = failure.to_string();
-        assert!(text.contains("TY1401"), "{text}");
+        assert!(text.contains("KW1401"), "{text}");
         assert!(text.contains("tachyon-wasm.rs"), "{text}");
         assert!(
             text.contains("Component companion is not a supported file."),
@@ -759,8 +760,8 @@ mod tests {
         );
         write(&components.join("orphan/style/tac.css"), "p { margin: 0 }");
         let error = ComponentRegistry::discover(root.path()).expect_err("invalid components");
-        assert!(error.to_string().contains("TY1401"), "{error}");
-        assert!(error.to_string().contains("TY1403"), "{error}");
+        assert!(error.to_string().contains("KW1401"), "{error}");
+        assert!(error.to_string().contains("KW1403"), "{error}");
     }
 
     #[test]
@@ -777,8 +778,8 @@ mod tests {
         write(&component.join("tac.html"), "<main>");
         write(&component.join("tac.py"), "x = 1");
         let error = ComponentRegistry::discover(root.path()).expect_err("malformed");
-        assert!(error.to_string().contains("TY1301"));
-        assert!(error.to_string().contains("TY1401"));
+        assert!(error.to_string().contains("KW1301"));
+        assert!(error.to_string().contains("KW1401"));
     }
 
     #[test]
@@ -788,7 +789,7 @@ mod tests {
         write(&component.join("tac.html"), "<p>safe</p>");
         fs::write(component.join("tac.js"), b"bad\0script").unwrap_or_else(|_| unreachable!());
         let error = ComponentRegistry::discover(root.path()).expect_err("script beside view");
-        assert!(error.to_string().contains("TY1310"), "{error}");
+        assert!(error.to_string().contains("KW1310"), "{error}");
     }
 
     #[cfg(unix)]
