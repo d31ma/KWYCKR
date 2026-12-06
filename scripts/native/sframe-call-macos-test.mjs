@@ -18,7 +18,7 @@ class MacOsSframeCallTest {
   static project = path.join(MacOsSframeCallTest.temporary, 'project')
   static processName = `TachyonCall${process.pid}`
   static bundleIdentifier = `dev.tachyon.sframe-call.g${process.pid}`
-  static template = (name) => path.join(MacOsSframeCallTest.repository, 'crates/tachyon-core/src/template', name)
+  static template = (name) => path.join(MacOsSframeCallTest.repository, 'crates/kwyckr/src/template', name)
   static scripts = { '/tac-media.js': 'tac-media.js', '/.tachyon/tac-media-frames.js': 'tac-media-frames.js' }
   static waitRounds = 240
   static waitStep = 500
