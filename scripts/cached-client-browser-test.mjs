@@ -450,7 +450,7 @@ class JavaStampService {
         encoding: 'utf8', timeout: 120_000, killSignal: 'SIGKILL', maxBuffer: 4 * 1024 * 1024,
       })
       const output = `${built.stdout ?? ''}${built.stderr ?? ''}`
-      const diagnostics = output.match(/error\[TY[0-9]+\]/g) ?? []
+      const diagnostics = output.match(/error\[(?:KW|KY|YC|BY)[0-9]+\]/g) ?? []
       if (built.error || built.signal || built.status === null || built.status === 0
           || diagnostics.length !== 1 || diagnostics[0] !== 'error[KW1337]'
           || !output.includes("Route '/' loads") || !output.includes('budget is 200 KB')
