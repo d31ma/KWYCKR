@@ -277,6 +277,16 @@ release as the toolchain image:
 The container starts `bun runner/main.ts`, which starts the snippet host and
 the website pair, with the frontend on port 8000.
 
+`bun scripts/check-runner-image.mjs --example <runnable.json> --host-url
+http://127.0.0.1:8100 --website-url http://127.0.0.1:8000` checks a running
+image: it copies into the container and runs there, after
+`source /opt/tachyon/runner-env.sh`. It passes only when the snippet host
+answers its health check, the example runs through the host, the website
+page loads, the example runs through the website with the Host name
+`api.tachyon.develop.localhost`, and the website refuses the Host name
+`stranger.example` with 403. A `*.localhost` name is always allowed, so the
+refusal check needs a name that is not local.
+
 To try it on this machine, stage some examples, run `kwyckr bundle .` in
 each `project` folder, build the site, and run
 `SNIPPET_HOST_PROJECTS=<folder> SNIPPET_HOST_YCKR=<yckr>
