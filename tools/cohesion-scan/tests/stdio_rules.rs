@@ -7,8 +7,7 @@ type TestResult = Result<(), Box<dyn Error>>;
 struct StdioRules;
 
 impl StdioRules {
-    const CRATES: [&'static str; 8] = [
-        "dyckr-cli",
+    const CRATES: [&'static str; 7] = [
         "kwyckr-cli",
         "kyckr-cli",
         "kwyckr",
@@ -35,39 +34,7 @@ impl StdioRules {
     const MODULE_STARTS: [&'static str; 3] = ["mod ", "pub mod ", "pub(crate) mod "];
     const NEGATION: &'static str = "not(";
     const FUNCTION: &'static str = "fn ";
-    const STDOUT_FILES: [(&'static str, &'static str); 26] = [
-        (
-            "crates/dyckr-cli/src/cache_command.rs",
-            "cache command, run without a link",
-        ),
-        (
-            "crates/dyckr-cli/src/coverage_gate.rs",
-            "test coverage report, run without a link",
-        ),
-        (
-            "crates/dyckr-cli/src/restart.rs",
-            "self-restart message; self-restart is off under a link",
-        ),
-        (
-            "crates/dyckr-cli/src/test_output.rs",
-            "test command output, run without a link",
-        ),
-        (
-            "crates/dyckr-cli/src/test_results.rs",
-            "test command summary, run without a link",
-        ),
-        (
-            "crates/dyckr-cli/src/toolchain_report.rs",
-            "doctor report, run without a link",
-        ),
-        (
-            "crates/dyckr-cli/src/utils/product_output.rs",
-            "ProductOutput chooses stdout or stderr",
-        ),
-        (
-            "crates/dyckr-cli/src/utils/standard_output.rs",
-            "the private stdout copy for the link and the stop watchdog",
-        ),
+    const STDOUT_FILES: [(&'static str, &'static str); 18] = [
         (
             "crates/kwyckr-cli/src/add_command.rs",
             "add command, run without a link",
@@ -141,11 +108,7 @@ impl StdioRules {
             "test command, run without a link",
         ),
     ];
-    const CHILD_STARTS: [(&'static str, &'static str); 7] = [
-        (
-            "crates/dyckr-cli/src/restart.rs::run_new_process",
-            "self-restart keeps the terminal; it is off under a link",
-        ),
+    const CHILD_STARTS: [(&'static str, &'static str); 6] = [
         (
             "crates/kwyckr/src/tac_web/cpp_client_unit.rs::compiled_and_run",
             "std output: stdin null by default",

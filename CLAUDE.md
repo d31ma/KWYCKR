@@ -102,8 +102,8 @@ instructions and the task's data, sync, and active-work constraints.
 
 yckr starts `kwyckr serve` (also `dev`), `kwyckr preview`, `kwyckr start` and
 `kyckr serve` with `--control stdio`. The link code is in
-`crates/dyckr-cli/src/control/`; the protocol is YCKR's
-`api/launcher-protocol/v1` at the pinned revision.
+YCKR's `crates/dyckr-cli/src/control/` at the pinned revision; the protocol
+is YCKR's `api/launcher-protocol/v1` at the same revision.
 
 - Under a link, standard output is the link: launcher protocol lines only,
   `hello` first. Write user-facing lines in `kwyckr-cli` and `kyckr-cli`
