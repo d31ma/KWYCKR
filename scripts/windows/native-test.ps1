@@ -260,6 +260,24 @@ function Find-DevToolsWindow {
     return $null
 }
 
+function Test-WebViewFocus([IntPtr] $handle, [int] $seconds) {
+    $focusDeadline = [DateTime]::UtcNow.AddSeconds($seconds)
+    do {
+        if ([Tachyon.Foreground]::FocusClass($handle).StartsWith('Chrome_WidgetWin_')) { return $true }
+        Start-Sleep -Milliseconds 100
+    } while ([DateTime]::UtcNow -lt $focusDeadline)
+    return $false
+}
+
+function Move-FocusIntoWebView([IntPtr] $handle) {
+    if (Test-WebViewFocus $handle 3) { return }
+    Write-Host "NOTE: keyboard focus is on '$([Tachyon.Foreground]::FocusClass($handle))'; clicking the page"
+    $bounds = (Find-Control 'Shared module ready').Current.BoundingRectangle
+    [Tachyon.Foreground]::Click([int]($bounds.X + $bounds.Width / 2), [int]($bounds.Y + $bounds.Height / 2))
+    if (Test-WebViewFocus $handle 5) { return }
+    throw "keyboard focus is on '$([Tachyon.Foreground]::FocusClass($handle))', not on the WebView's input window, so F12 would not reach WebView2"
+}
+
 function Assert-DevTools([bool] $enabled) {
     Add-Type -AssemblyName System.Windows.Forms
     if (-not ('Tachyon.Foreground' -as [type])) {
@@ -267,8 +285,34 @@ function Assert-DevTools([bool] $enabled) {
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
 [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
+[StructLayout(LayoutKind.Sequential)] public struct ThreadInfo {
+    public int Size; public uint Flags; public IntPtr Active; public IntPtr Focus; public IntPtr Capture;
+    public IntPtr MenuOwner; public IntPtr MoveSize; public IntPtr Caret; public int Left; public int Top; public int Right; public int Bottom;
+}
+[DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint thread, ref ThreadInfo info);
+[DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, IntPtr process);
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassNameW(IntPtr window, System.Text.StringBuilder name, int size);
+[DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+[DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+[DllImport("user32.dll")] static extern void mouse_event(uint flags, int x, int y, uint data, UIntPtr extra);
+public static void UsePhysicalPixels() { SetThreadDpiAwarenessContext(new IntPtr(-4)); }
+public static string FocusClass(IntPtr window) {
+    ThreadInfo info = new ThreadInfo();
+    info.Size = Marshal.SizeOf(typeof(ThreadInfo));
+    uint thread = GetWindowThreadProcessId(window, IntPtr.Zero);
+    if (thread == 0 || !GetGUIThreadInfo(thread, ref info) || info.Focus == IntPtr.Zero) return "";
+    System.Text.StringBuilder name = new System.Text.StringBuilder(256);
+    GetClassNameW(info.Focus, name, name.Capacity);
+    return name.ToString();
+}
+public static void Click(int x, int y) {
+    SetCursorPos(x, y);
+    mouse_event(0x0002, 0, 0, 0, UIntPtr.Zero);
+    mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero);
+}
 '@
     }
+    [Tachyon.Foreground]::UsePhysicalPixels()
     if ($null -ne (Find-DevToolsWindow)) { throw 'a DevTools window was already open' }
     $handle = [IntPtr]$script:window.Current.NativeWindowHandle
     # F12 only reaches the app while its window is the foreground window. Right after a console sign-in the window can
@@ -291,8 +335,7 @@ function Assert-DevTools([bool] $enabled) {
             throw "the native window is not the foreground window for the DevTools check (foreground is $foreground, the app is $handle)"
         }
         Write-Host "OK: the app window is the foreground window, so F12 reaches it (attempt $attempt)"
-        try { (Find-Control 'Verify native Root').SetFocus() }
-        catch { Write-Host "NOTE: could not focus the page control: $($_.Exception.Message)" }
+        Move-FocusIntoWebView $handle
         [System.Windows.Forms.SendKeys]::SendWait('{F12}')
         $devToolsDeadline = [DateTime]::UtcNow.AddSeconds(10)
         do {
