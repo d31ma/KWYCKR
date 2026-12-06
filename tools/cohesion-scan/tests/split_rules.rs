@@ -24,6 +24,7 @@ impl SplitRules {
     const TRANSITION: [&'static str; 2] = [Self::TACHYON_CLI, Self::TACHYON_CORE];
     const PROCESS_START: &'static str = "Command::new(";
     const KILL_START: &'static str = "Command::new(Self::KILL)";
+    const TASKLIST_START: &'static str = "Command::new(Self::tasklist())";
     const METADATA_ARGUMENTS: [&'static str; 6] = [
         "metadata",
         "--format-version",
@@ -421,12 +422,18 @@ fn only_the_transition_crates_reach_both_products() -> TestResult {
 }
 
 #[test]
-fn kwyckr_cli_source_starts_no_process_but_kill() -> TestResult {
+fn kwyckr_cli_source_starts_no_process_but_kill_or_tasklist() -> TestResult {
     let files = SplitRules::source_text(SplitRules::KWYCKR_CLI)?;
     let starts = SplitRules::lines_with(&files, SplitRules::PROCESS_START);
     let kills = SplitRules::lines_with(&files, SplitRules::KILL_START);
-    assert_eq!(starts, kills, "kwyckr-cli may start only /bin/kill");
+    let tasklists = SplitRules::lines_with(&files, SplitRules::TASKLIST_START);
+    assert_eq!(
+        starts.len(),
+        kills.len() + tasklists.len(),
+        "kwyckr-cli may start only /bin/kill and tasklist: {starts:?}"
+    );
     assert_eq!(kills.len(), 1, "{kills:?}");
+    assert_eq!(tasklists.len(), 1, "{tasklists:?}");
     Ok(())
 }
 

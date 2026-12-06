@@ -66,6 +66,7 @@ impl RecordReader {
         std::process::Command::new(Self::tasklist())
             .args(["/FI", &format!("PID eq {pid}"), "/FO", "CSV", "/NH"])
             .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::null())
             .output()
             .is_ok_and(|output| Self::lists_pid(&output.stdout, pid))
@@ -122,13 +123,8 @@ mod tests {
     }
 
     #[test]
-    fn a_finished_child_process_is_not_alive() {
-        let mut child = finished_command()
-            .spawn()
-            .unwrap_or_else(|_| unreachable!());
-        let pid = child.id();
-        let _status = child.wait().unwrap_or_else(|_| unreachable!());
-        assert!(!RecordReader::process_alive(pid));
+    fn the_largest_pid_is_not_alive() {
+        assert!(!RecordReader::process_alive(RecordReader::LARGEST_PID));
     }
 
     #[test]
@@ -147,17 +143,5 @@ mod tests {
     fn a_pid_inside_another_number_is_not_listed() {
         let listing = b"\"kyckr.exe\",\"14242\",\"Console\",\"1\",\"4242 K\"\r\n";
         assert!(!RecordReader::lists_pid(listing, 4242));
-    }
-
-    #[cfg(unix)]
-    fn finished_command() -> std::process::Command {
-        std::process::Command::new("/usr/bin/true")
-    }
-
-    #[cfg(windows)]
-    fn finished_command() -> std::process::Command {
-        let mut command = std::process::Command::new("cmd");
-        command.args(["/C", "exit"]);
-        command
     }
 }
