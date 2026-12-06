@@ -1,75 +1,178 @@
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
+import { SupervisedCommand } from '../supervised-command.mjs'
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { withServer } from './server-probe.mjs';
 
-/** @param {string} root */
-async function writeFeatureProject(root) {
-  const pages = join(root, 'client/pages');
-  const view = join(root, 'client/components/feature/main');
-  await mkdir(pages, { recursive: true });
-  await mkdir(view, { recursive: true });
-  await writeFile(join(pages, 'tac.html'), '<feature-main />');
-  await writeFile(join(view, 'tac.html'), '\uFEFF<main title="&amp;lt;"><loop :for="let i = 3; i >= 0; i--"><p>{i}</p></loop></main>');
-  return view;
-}
+/** @typedef {{frontend: string, backend: string}} PairBinaries */
+/** @typedef {{output: string, published: string}} PublishedBundle */
+/** @typedef {{address: Promise<string>, read: (chunk: Buffer) => void, text: () => string}} BackendReadiness */
+/** @typedef {import('./server-probe.mjs').ProbeRequest} ProbeRequest */
 
-/**
- * @param {string} binary
- * @param {string} root
- */
-async function checkBundle(binary, root) {
-  const result = spawnSync(binary, ['bundle', root], { encoding: 'utf8', timeout: 30_000, maxBuffer: 1024 * 1024 });
-  assert.equal(result.status, 0, `${result.error ?? result.stderr}`);
-  const output = join(root, 'dist/web/index.html');
-  const published = await readFile(output, 'utf8');
-  const encoded = published.split('data-tachyon-runtime>')[1]?.split('</script>')[0];
-  assert.ok(encoded, 'client render plan is missing');
-  const plan = JSON.parse(encoded);
-  assert.equal(plan.route, '/');
-  assert.equal(plan.nodes[0].k, 'component');
-  assert.equal(plan.nodes[0].name, 'feature-main');
-  const [main] = plan.nodes[0].template;
-  const title = main.attributes.find((/** @type {{ name: string, value: string }} */ attribute) => attribute.name === 'title');
-  assert.equal(title?.value, '&lt;', 'entities must decode only once');
-  assert.equal(main.children[0].k, 'counted');
-  assert.equal(main.children[0].comparison, 'ge');
-  assert.ok(published.includes('name="viewport"'));
-  return { output, published };
-}
+class FeatureSmoke {
+  /** @type {'release'} */
+  static profile = 'release'
+  static loopback = '127.0.0.1'
+  static anyPort = '0'
+  static bundleMilliseconds = 30_000
+  static backendReadyMilliseconds = 30_000
+  static outputBytes = 1024 * 1024
+  static secretBytes = 32
+  static privateFileMode = 0o600
+  static projectFolder = 'project'
+  static keyFileName = 'backend.key'
+  static passMessage = 'PASS: counted loops, single entity decoding, route identity, viewport, immutable production start'
 
-/**
- * @param {string} binary
- * @param {string} root
- * @param {string} view
- * @param {string} output
- * @param {string} published
- */
-async function checkProductionStart(binary, root, view, output, published) {
-  await writeFile(join(view, 'tac.html'), '<main>Unpublished change</main>');
-  await withServer(binary, ['start', root, '--host', '127.0.0.1', '--port', '0'], async request => {
-    const response = await request('/');
-    assert.equal(response.status, 200);
-    assert.equal(await response.text(), published, 'production must serve the previously built bundle');
-    assert.equal((await request('/.tachyon/hot')).status, 404, 'production must not expose HMR');
-  });
-  assert.equal(await readFile(output, 'utf8'), published, 'start must not rebuild sources');
-}
+  static async run() {
+    const binaries = FeatureSmoke.#binaries()
+    await FeatureSmoke.#inTemporaryFolder(folder => FeatureSmoke.#check(binaries, folder))
+    console.log(FeatureSmoke.passMessage)
+  }
 
-async function main() {
-  const binary = process.env.TAC_BIN ?? CargoArtifacts.path('release', process.platform === 'win32' ? 'ty.exe' : 'ty');
-  const root = await mkdtemp(join(tmpdir(), 'tachyon-feature-'));
-  try {
-    const view = await writeFeatureProject(root);
-    const { output, published } = await checkBundle(binary, root);
-    await checkProductionStart(binary, root, view, output, published);
-    console.log('PASS: counted loops, single entity decoding, route identity, viewport, immutable production start');
-  } finally {
-    await rm(root, { recursive: true, force: true });
+  /** @returns {PairBinaries} */
+  static #binaries() {
+    return { frontend: ProductBinaries.kwyckr(FeatureSmoke.profile), backend: ProductBinaries.kyckr(FeatureSmoke.profile) }
+  }
+
+  /** @param {(folder: string) => Promise<void>} work @returns {Promise<void>} */
+  static async #inTemporaryFolder(work) {
+    const folder = await mkdtemp(join(tmpdir(), 'tachyon-feature-'))
+    try {
+      await work(folder)
+    } finally {
+      await rm(folder, { recursive: true, force: true })
+    }
+  }
+
+  /** @param {PairBinaries} binaries @param {string} folder @returns {Promise<void>} */
+  static async #check(binaries, folder) {
+    const project = join(folder, FeatureSmoke.projectFolder)
+    const view = await FeatureSmoke.#writeProject(project)
+    const bundle = await FeatureSmoke.#checkBundle(binaries.frontend, project)
+    await writeFile(join(view, 'tac.html'), '<main>Unpublished change</main>')
+    const keyFile = await FeatureSmoke.#writeKeyFile(folder)
+    await FeatureSmoke.#withBackend(binaries.backend, project, keyFile, address => FeatureSmoke.#checkProductionStart(binaries.frontend, project, keyFile, address, bundle.published))
+    assert.equal(await readFile(bundle.output, 'utf8'), bundle.published, 'start must not rebuild sources')
+  }
+
+  /** @param {string} project @returns {Promise<string>} */
+  static async #writeProject(project) {
+    const pages = join(project, 'client/pages')
+    const view = join(project, 'client/components/feature/main')
+    await mkdir(pages, { recursive: true })
+    await mkdir(view, { recursive: true })
+    await writeFile(join(pages, 'tac.html'), '<feature-main />')
+    await writeFile(join(view, 'tac.html'), '﻿<main title="&amp;lt;"><loop :for="let i = 3; i >= 0; i--"><p>{i}</p></loop></main>')
+    return view
+  }
+
+  /** @param {string} binary @param {string} project @returns {Promise<PublishedBundle>} */
+  static async #checkBundle(binary, project) {
+    const result = spawnSync(binary, ['bundle', project], { encoding: 'utf8', timeout: FeatureSmoke.bundleMilliseconds, maxBuffer: FeatureSmoke.outputBytes })
+    assert.equal(result.status, 0, `${result.error ?? result.stderr}`)
+    const output = join(project, 'dist/web/index.html')
+    const published = await readFile(output, 'utf8')
+    FeatureSmoke.#assertRenderPlan(published)
+    return { output, published }
+  }
+
+  /** @param {string} published */
+  static #assertRenderPlan(published) {
+    const encoded = published.split('data-tachyon-runtime>')[1]?.split('</script>')[0]
+    assert.ok(encoded, 'client render plan is missing')
+    const plan = JSON.parse(encoded)
+    assert.equal(plan.route, '/')
+    assert.equal(plan.nodes[0].k, 'component')
+    assert.equal(plan.nodes[0].name, 'feature-main')
+    const [main] = plan.nodes[0].template
+    const title = main.attributes.find((/** @type {{ name: string, value: string }} */ attribute) => attribute.name === 'title')
+    assert.equal(title?.value, '&lt;', 'entities must decode only once')
+    assert.equal(main.children[0].k, 'counted')
+    assert.equal(main.children[0].comparison, 'ge')
+    assert.ok(published.includes('name="viewport"'))
+  }
+
+  /** @param {string} folder @returns {Promise<string>} */
+  static async #writeKeyFile(folder) {
+    const keyFile = join(folder, FeatureSmoke.keyFileName)
+    const secret = randomBytes(FeatureSmoke.secretBytes).toString('base64url')
+    await writeFile(keyFile, `${secret}\n`, { mode: FeatureSmoke.privateFileMode, flag: 'wx' })
+    return keyFile
+  }
+
+  /**
+   * @param {string} binary
+   * @param {string} project
+   * @param {string} keyFile
+   * @param {(address: string) => Promise<void>} work
+   * @returns {Promise<void>}
+   */
+  static async #withBackend(binary, project, keyFile, work) {
+    const readiness = FeatureSmoke.#readiness()
+    const backend = await SupervisedCommand.start(binary, ['serve', project, '--production', '--key-file', keyFile], { onStdout: readiness.read, onStderr: readiness.read })
+    try {
+      await work(await FeatureSmoke.#backendAddress(readiness, backend))
+    } finally {
+      FeatureSmoke.#assertStopped(await backend.stop(), readiness)
+    }
+  }
+
+  /** @returns {BackendReadiness} */
+  static #readiness() {
+    let text = ''
+    /** @type {(address: string) => void} */
+    let found = () => {}
+    /** @type {Promise<string>} */
+    const address = new Promise(resolve => { found = resolve })
+    const read = (/** @type {Buffer} */ chunk) => { text += chunk; FeatureSmoke.#announceWhenReady(text, found) }
+    return { address, read, text: () => text }
+  }
+
+  /** @param {string} text @param {(address: string) => void} found */
+  static #announceWhenReady(text, found) {
+    const address = ProductBinaries.backendAddress(text)
+    if (address) found(address)
+  }
+
+  /** @param {BackendReadiness} readiness @param {SupervisedCommand} backend @returns {Promise<string>} */
+  static async #backendAddress(readiness, backend) {
+    /** @type {ReturnType<typeof setTimeout>|undefined} */
+    let timer
+    /** @type {Promise<never>} */
+    const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`kyckr serve was not ready in time: ${readiness.text()}`)), FeatureSmoke.backendReadyMilliseconds) })
+    const ended = backend.completion.then(result => { throw new Error(`kyckr serve ended before it was ready (${result.status ?? result.signal}): ${readiness.text()}`) })
+    return await Promise.race([readiness.address, late, ended]).finally(() => clearTimeout(timer))
+  }
+
+  /** @param {import('../supervised-command.mjs').CommandResult} result @param {BackendReadiness} readiness */
+  static #assertStopped(result, readiness) {
+    assert.ok(result.cleanupConfirmed, `kyckr serve cleanup unconfirmed: ${result.error?.message ?? readiness.text()}`)
+  }
+
+  /**
+   * @param {string} binary
+   * @param {string} project
+   * @param {string} keyFile
+   * @param {string} address
+   * @param {string} published
+   * @returns {Promise<void>}
+   */
+  static async #checkProductionStart(binary, project, keyFile, address, published) {
+    const startArguments = ['start', project, '--backend', `http://${address}`, '--key-file', keyFile, '--host', FeatureSmoke.loopback, '--port', FeatureSmoke.anyPort]
+    await withServer(binary, startArguments, request => FeatureSmoke.#assertProduction(request, published))
+  }
+
+  /** @param {ProbeRequest} request @param {string} published @returns {Promise<void>} */
+  static async #assertProduction(request, published) {
+    const response = await request('/')
+    assert.equal(response.status, 200)
+    assert.equal(await response.text(), published, 'production must serve the previously built bundle')
+    assert.equal((await request('/.tachyon/hot')).status, 404, 'production must not expose HMR')
   }
 }
 
-await main();
+await FeatureSmoke.run()
