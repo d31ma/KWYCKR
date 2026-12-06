@@ -24,10 +24,10 @@ class WindowsSystemBackTest {
     WindowsGate.requireDesktop()
     const started = Date.now()
     try {
-      const ty = await WindowsGate.ty()
+      const kwyckr = await WindowsGate.kwyckr()
       const project = path.join(this.fixture, 'app')
       MobileAccessibilityFixture.write(project, this.applicationId)
-      await WindowsGate.build(ty, project)
+      await WindowsGate.build(kwyckr, project)
       const executable = WindowsGate.executable(project, MobileAccessibilityFixture.NAME)
       const app = WindowsGate.launch(executable)
       try {

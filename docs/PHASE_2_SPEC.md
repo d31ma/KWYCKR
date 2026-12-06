@@ -100,6 +100,8 @@ Rules for the handler method:
   `content-type: application/json; charset=utf-8`.
 - Instead, a handler may return an explicit `{status, headers, body}`
   descriptor.
+  (Replaced by ADR 0062: JavaScript and TypeScript return a Fetch
+  `Response`; only Lua keeps a `{ status, headers, body }` table.)
 - Tachyon passes a `text/html` body through unchanged. It never treats the body
   as a Tachyon template.
 

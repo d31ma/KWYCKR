@@ -6,12 +6,12 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { PageServicesFixture } from '../native/page-services-fixture.mjs'
 
 class AndroidPageServicesTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  static binary = ProductBinaries.kwyckr('debug')
   static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'android-page-services-'))
   static evidence = process.env.TAC_ANDROID_PAGE_SERVICES_EVIDENCE ?? path.join(AndroidPageServicesTest.repository, 'target/android-page-services-evidence')
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT

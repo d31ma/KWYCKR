@@ -662,20 +662,20 @@ function Invoke-WindowShellGate {
     $hostArchitecture = Get-HostArchitecture
     Enable-Msvc $hostArchitecture
     Enable-WebViewSdk
-    $ty = Resolve-Ty
+    $kwyckr = Resolve-Kwyckr
     if ($Architecture -ne 'native') {
         Enable-Msvc $Architecture
         Enable-WebViewSdk
-        Invoke-GateApp "Shell Caption ($Architecture)" ${function:Write-CaptionFixture} $ty $Architecture {
+        Invoke-GateApp "Shell Caption ($Architecture)" ${function:Write-CaptionFixture} $kwyckr $Architecture {
             param([string] $fixture)
             Test-ArchitectureBuild $fixture $Architecture
         }
         Complete-Gate "the Windows app built with --arch $Architecture on a $hostArchitecture machine is $Architecture code and runs its WebView2 page"
     }
-    Invoke-GateApp 'Shell Bar' ${function:Write-BarFixture} $ty 'native' ${function:Test-IntegratedTitleBar}
-    Invoke-GateApp 'Shell Caption' ${function:Write-CaptionFixture} $ty 'native' ${function:Test-CaptionWindow}
-    Invoke-GateApp 'Shell Full' ${function:Write-FullFixture} $ty 'native' ${function:Test-FullscreenStart}
-    Invoke-GateApp 'Shell Page' ${function:Write-PageFixture} $ty 'native' ${function:Test-PageWindow}
+    Invoke-GateApp 'Shell Bar' ${function:Write-BarFixture} $kwyckr 'native' ${function:Test-IntegratedTitleBar}
+    Invoke-GateApp 'Shell Caption' ${function:Write-CaptionFixture} $kwyckr 'native' ${function:Test-CaptionWindow}
+    Invoke-GateApp 'Shell Full' ${function:Write-FullFixture} $kwyckr 'native' ${function:Test-FullscreenStart}
+    Invoke-GateApp 'Shell Page' ${function:Write-PageFixture} $kwyckr 'native' ${function:Test-PageWindow}
     Complete-Gate 'integrated title bar, caption colour, fullscreen start, default menus, page window controls, the background_color backdrop, a component-scoped style and a late window-control refusal in WebView2'
 }
 

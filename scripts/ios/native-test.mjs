@@ -229,11 +229,11 @@ impl IosTallyService {
 }
 
 function resolveBinary() {
-  let binary = process.env.TAC_BIN;
+  let binary = process.env.KWYCKR_BIN || process.env.TAC_BIN;
   if (!binary) {
-    run('cargo', ['build', '--locked', '--bin', 'ty'], 240000);
+    run('cargo', ['build', '--locked', '-p', 'kwyckr-cli', '--bin', 'kwyckr'], 240000);
     const metadata = JSON.parse(run('cargo', ['metadata', '--format-version', '1', '--no-deps']));
-    binary = path.join(metadata.target_directory, 'debug/ty');
+    binary = path.join(metadata.target_directory, 'debug/kwyckr');
   }
   return binary;
 }

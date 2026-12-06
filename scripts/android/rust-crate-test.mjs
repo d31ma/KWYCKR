@@ -6,11 +6,11 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 
 class AndroidRustCrateTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  static binary = ProductBinaries.kwyckr('debug')
   static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'android-rust-crate-'))
   static project = path.join(AndroidRustCrateTest.root, 'project')
   static evidence = process.env.TAC_ANDROID_RUST_CRATE_EVIDENCE ?? path.join(AndroidRustCrateTest.repository, 'target/android-rust-crate-evidence')

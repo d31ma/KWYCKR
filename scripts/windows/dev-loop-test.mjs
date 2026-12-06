@@ -6,6 +6,7 @@ import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { DevLoopFixture } from '../native/dev-loop-fixture.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { WindowsCommand } from './windows-command.mjs'
 import { WindowsGate } from './windows-gate.mjs'
 
@@ -47,9 +48,10 @@ class WindowsDevLoopTest {
   }
 
   /** @param {number} port */
-  static startPreview(ty, port) {
-    const args = [this.launcher, ty, 'preview', this.fixture, '--target', 'windows', '--port', String(port)]
-    const preview = spawn(this.python, args, { cwd: WindowsGate.repository, env: process.env, stdio: ['pipe', 'pipe', 'pipe'] })
+  static startPreview(port) {
+    const app = ProductBinaries.wholeApp(WindowsGate.profile)
+    const args = [this.launcher, app.binary, ...ProductBinaries.wholeAppArguments('preview', this.fixture, ['--target', 'windows', '--port', String(port)])]
+    const preview = spawn(this.python, args, { cwd: WindowsGate.repository, env: app.environment, stdio: ['pipe', 'pipe', 'pipe'] })
     preview.stdout.on('data', chunk => this.record(chunk))
     preview.stderr.on('data', chunk => this.record(chunk))
     preview.once('error', error => { this.record(`\nthe preview launcher failed: ${error.message}\n`) })
@@ -107,13 +109,13 @@ class WindowsDevLoopTest {
   static async openedTimes(count) {
     const deadline = Date.now() + this.openMilliseconds
     while (this.launches() < count) {
-      assert.ok(this.previewRunning(), `ty preview stopped early (${this.previewStatus})\n${this.output}`)
-      assert.ok(Date.now() < deadline, `ty preview did not open the app ${count} time(s)\n${this.output}`)
+      assert.ok(this.previewRunning(), `kwyckr preview stopped early (${this.previewStatus})\n${this.output}`)
+      assert.ok(Date.now() < deadline, `kwyckr preview did not open the app ${count} time(s)\n${this.output}`)
       await sleep(this.pollMilliseconds)
     }
     const running = await this.appProcesses()
     assert.equal(running.length, 1, `one ${DevLoopFixture.application}.exe runs after opening ${count} time(s), not ${running.length}: ${running.map(entry => entry.pid).join(', ')}`)
-    console.log(`OK: ty preview opened the app ${count} time(s) (process ${running[0].pid})`)
+    console.log(`OK: kwyckr preview opened the app ${count} time(s) (process ${running[0].pid})`)
   }
 
   static async drive() {
@@ -132,14 +134,14 @@ class WindowsDevLoopTest {
   }
 
   static async stopPreview() {
-    assert.equal((await this.appProcesses()).length, 1, 'the app runs before ty preview stops')
+    assert.equal((await this.appProcesses()).length, 1, 'the app runs before kwyckr preview stops')
     this.preview.stdin.write('break\n')
-    await WindowsCommand.waitUntilGone(entry => this.isApp(entry), this.stopMilliseconds, `${DevLoopFixture.application}.exe after ty preview stopped`)
-    console.log('OK: stopping ty preview (CTRL_BREAK) closed the app')
+    await WindowsCommand.waitUntilGone(entry => this.isApp(entry), this.stopMilliseconds, `${DevLoopFixture.application}.exe after kwyckr preview stopped`)
+    console.log('OK: stopping kwyckr preview (CTRL_BREAK) closed the app')
     const deadline = Date.now() + this.stopMilliseconds
     while (this.previewRunning() && Date.now() < deadline) await sleep(this.pollMilliseconds)
-    assert.ok(!this.previewRunning(), `ty preview still runs ${this.stopMilliseconds / 1000} s after CTRL_BREAK\n${this.output}`)
-    console.log(`OK: ty preview exited with code ${this.previewStatus}`)
+    assert.ok(!this.previewRunning(), `kwyckr preview still runs ${this.stopMilliseconds / 1000} s after CTRL_BREAK\n${this.output}`)
+    console.log(`OK: kwyckr preview exited with code ${this.previewStatus}`)
     await WindowsGate.waitForWebViewExit(this.executable())
   }
 
@@ -154,21 +156,21 @@ class WindowsDevLoopTest {
 
   static async main() {
     WindowsGate.requireDesktop()
-    const ty = await WindowsGate.ty()
+    await WindowsGate.kwyckr()
     DevLoopFixture.write(this.fixture)
     WindowsGate.write(this.handshake, '.keep', '')
     const port = await DevLoopFixture.freePort()
-    this.startPreview(ty, port)
+    this.startPreview(port)
     try {
       await this.drive()
-      assert.ok(existsSync(this.executable()), `ty preview left no ${this.executable()}`)
+      assert.ok(existsSync(this.executable()), `kwyckr preview left no ${this.executable()}`)
       await this.stopPreview()
     } finally {
       await this.forceStop()
       console.log(`preview log: ${this.log}`)
     }
     if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1') WindowsGate.remove(this.fixture)
-    console.log(`PASS: ty preview --target windows opened the app (WebView2) against http://127.0.0.1:${port}; its Yon calls reached the development server, a style edit arrived without a reload, a page edit reached the app, a manifest edit reopened it, and stopping ty preview closed it.`)
+    console.log(`PASS: kwyckr preview --target windows opened the app (WebView2) against http://127.0.0.1:${port}; its Yon calls reached the development server, a style edit arrived without a reload, a page edit reached the app, a manifest edit reopened it, and stopping kwyckr preview closed it.`)
   }
 }
 

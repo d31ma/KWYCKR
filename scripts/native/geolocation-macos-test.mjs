@@ -6,13 +6,13 @@ import { homedir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 
 assert.equal(process.platform, 'darwin', 'The macOS geolocation check needs macOS.')
 
 class MacOsGeolocationTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  static binary = ProductBinaries.kwyckr('debug')
   static root = path.join(process.env.TAC_PROBE_DIR ?? path.join(MacOsGeolocationTest.repository, 'target'), `macos-geolocation-${process.pid}`)
   static project = path.join(MacOsGeolocationTest.root, 'project')
   static probe = path.join(MacOsGeolocationTest.root, 'page-checks-macos-probe')

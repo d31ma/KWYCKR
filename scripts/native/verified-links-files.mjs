@@ -48,10 +48,11 @@ With --compare, it fetches https://<host>/.well-known/<file> and fails when a se
   }
 
   static binary() {
+    if (process.env.KWYCKR_BIN) return process.env.KWYCKR_BIN;
     if (process.env.TAC_BIN) return process.env.TAC_BIN;
     const { run } = VerifiedLinksFiles;
-    run('cargo', ['build', '--locked', '--bin', 'ty']);
-    return path.join(JSON.parse(run('cargo', ['metadata', '--format-version', '1', '--no-deps'])).target_directory, 'debug/ty');
+    run('cargo', ['build', '--locked', '-p', 'kwyckr-cli', '--bin', 'kwyckr']);
+    return path.join(JSON.parse(run('cargo', ['metadata', '--format-version', '1', '--no-deps'])).target_directory, 'debug/kwyckr');
   }
 
   static write(project, relative, source) {

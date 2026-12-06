@@ -2194,7 +2194,7 @@
         },
         {
           "name": "server/controllers/PageController.js",
-          "code": "@RequestRoute(\"/page\")\n@Public\nclass PageController {\n  /** @returns {{ status: number, headers: Record<string, string>, body: string }} */\n  @GetRoute\n  getPage() {\n    return {\n      status: 202,\n      headers: {\n        'content-type': 'text/html; charset=utf-8',\n        'x-origin': 'controller',\n      },\n      body: '<article><h1>Unchanged HTML</h1><p>{not-a-template}</p><if>literal</if></article>',\n    }\n  }\n}\n",
+          "code": "@RequestRoute(\"/page\")\n@Public\nclass PageController {\n  /** @returns {Response} */\n  @GetRoute\n  getPage() {\n    return new Response('<article><h1>Unchanged HTML</h1><p>{not-a-template}</p><if>literal</if></article>', {\n      status: 202,\n      headers: {\n        'content-type': 'text/html; charset=utf-8',\n        'x-origin': 'controller',\n      },\n    })\n  }\n}\n",
           "run": "b5684aadae1d2244"
         },
         {

@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { WindowsGate } from '../windows/windows-gate.mjs'
 
 class ProbeRecorder {
@@ -549,7 +549,7 @@ export default class SharedProbeService {
 
 
 class AsyncListenerAppTest {
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  static binary = ProductBinaries.kwyckr('debug')
   static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'async-listener-app-'))
   static checks = { listener: AsyncListenerApp, 'shared-setup': SharedSetupApp }
   static check = process.argv.find((argument) => argument.startsWith('--check='))?.slice('--check='.length) ?? 'listener'

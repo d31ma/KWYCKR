@@ -5,14 +5,16 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { withServer } from '../release/server-probe.mjs'
 import { SupervisedCommand } from '../supervised-command.mjs'
 import { PageChecksFixture } from '../native/page-checks-fixture.mjs'
 
 class LinuxPageChecksTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'debug'
+  static binary = ProductBinaries.kwyckr(LinuxPageChecksTest.profile)
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'linux-page-checks-'))
   static application = PageChecksFixture.application
   static pageOrigin = 'tachyon://app'
@@ -125,13 +127,14 @@ timeout 120s python3 "$PROBE" "$SECOND_STEPS"`
     try {
       await this.prepare(yonOrigin, undeclared.origin)
       this.checkBuild(yonOrigin, undeclared.origin)
-      await withServer(this.binary, ['serve', this.fixture, '--no-watch', '--port', String(yonPort)], async (yon) => {
+      const app = ProductBinaries.wholeApp(this.profile)
+      await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', this.fixture, ['--no-watch', '--port', String(yonPort)]), async (yon) => {
         await PageChecksFixture.checkYonAnswers(yon, this.pageOrigin)
         drive = await this.startDrive()
         await this.waitForRequest(drive, this.stopRequest)
         assert.deepEqual(undeclared.requests, [], `The undeclared host saw requests: ${undeclared.requests.join(', ')}`)
         console.log(`==> ${undeclared.origin} saw no request; stopping Yon`)
-      })
+      }, { env: app.environment })
       this.answerRequest(this.stopRequest)
       await this.finish(drive)
     } finally {

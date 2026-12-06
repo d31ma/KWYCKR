@@ -5,7 +5,7 @@ import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { withServer } from '../release/server-probe.mjs'
 import { SupervisedCommand } from '../supervised-command.mjs'
 import { LinuxDisplaySession } from './linux-display-session.mjs'
@@ -13,7 +13,9 @@ import { YonTlsFront } from './yon-tls-front.mjs'
 
 class LinuxYonOriginTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  /** @type {'debug'|'release'} */
+  static profile = 'debug'
+  static binary = ProductBinaries.kwyckr(LinuxYonOriginTest.profile)
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'linux-yon-origin-'))
   static application = 'YonReach'
   static pageOrigin = 'tachyon://app'
@@ -483,10 +485,11 @@ timeout 240s python3 "$PROBE" "$STEPS"`
     try {
       await this.prepare(yonOrigin)
       this.checkPolicy(yonOrigin)
-      await withServer(this.binary, ['serve', this.fixture, '--no-watch', '--port', String(yonPort)], async (yon) => {
+      const app = ProductBinaries.wholeApp(this.profile)
+      await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', this.fixture, ['--no-watch', '--port', String(yonPort)]), async (yon) => {
         await this.checkYonAnswers(yon)
         await this.drive()
-      })
+      }, { env: app.environment })
     } finally {
       front?.close()
     }

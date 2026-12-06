@@ -103,11 +103,12 @@ function Invoke-Tool([string] $description, [string] $line) {
     if ($LASTEXITCODE -ne 0) { throw "$description failed with exit code $LASTEXITCODE" }
 }
 
-function Resolve-Ty {
+function Resolve-Kwyckr {
+    if ($env:KWYCKR_BIN) { return $env:KWYCKR_BIN }
     if ($env:TAC_BIN) { return $env:TAC_BIN }
-    Invoke-Tool 'cargo build' 'cargo build --locked --bin ty'
+    Invoke-Tool 'cargo build' 'cargo build --locked -p kwyckr-cli --bin kwyckr'
     $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { 'target' }
-    return (Resolve-Path (Join-Path $target 'debug\ty.exe')).Path
+    return (Resolve-Path (Join-Path $target 'debug\kwyckr.exe')).Path
 }
 
 function Write-FixtureFile([string] $root, [string] $relative, [string] $text) {
@@ -756,10 +757,10 @@ function Start-UnpackagedApp([string] $app) {
     Wait-PageReady
 }
 
-function Test-GrantedApp([string] $ty, [string] $fixture, [string] $copyText) {
+function Test-GrantedApp([string] $kwyckr, [string] $fixture, [string] $copyText) {
     Write-Host '==> unpackaged app with clipboard, share, notifications and geolocation granted'
     Write-BrowserFixture $fixture 'dev.tachyon.browser-gate' @('clipboard', 'share', 'notifications', 'geolocation') '' '' $copyText 'Unused toast'
-    Invoke-Tool 'ty build (granted)' "`"$ty`" build `"$fixture`" --target windows"
+    Invoke-Tool 'ty build (granted)' "`"$kwyckr`" build `"$fixture`" --target windows"
     try {
         Start-UnpackagedApp (Join-Path $fixture 'dist\windows\BrowserGate')
         Write-Ok 'the granted unpackaged app rendered its page in WebView2'
@@ -776,10 +777,10 @@ function Test-GrantedApp([string] $ty, [string] $fixture, [string] $copyText) {
     finally { Stop-AppProcesses }
 }
 
-function Test-RefusedApp([string] $ty, [string] $fixture) {
+function Test-RefusedApp([string] $kwyckr, [string] $fixture) {
     Write-Host '==> unpackaged app with no browser API granted'
     Write-BrowserFixture $fixture 'dev.tachyon.browser-gate-refused' @() '' '' 'Refused copy' 'Refused toast'
-    Invoke-Tool 'ty build (refused)' "`"$ty`" build `"$fixture`" --target windows"
+    Invoke-Tool 'ty build (refused)' "`"$kwyckr`" build `"$fixture`" --target windows"
     try {
         Start-UnpackagedApp (Join-Path $fixture 'dist\windows\BrowserGate')
         Write-Ok 'the refused unpackaged app rendered its page in WebView2'
@@ -1134,7 +1135,7 @@ function Test-PackagedHostLink([string] $hostName) {
     Write-Skip "the shell did not open $link in the package ($support): it went to the default browser, as it does for an unverified host"
 }
 
-function Test-PackagedApp([string] $ty, [string] $fixture, [string] $scheme, [string] $hostName) {
+function Test-PackagedApp([string] $kwyckr, [string] $fixture, [string] $scheme, [string] $hostName) {
     Write-Host '==> MSIX package with every browser API granted, a scheme and a host'
     $identity = 'dev.tachyon.browser-gate-package'
     $toastTitle = "Tachyon toast $($script:token)"
@@ -1143,7 +1144,7 @@ function Test-PackagedApp([string] $ty, [string] $fixture, [string] $scheme, [st
     $certificate = $null
     try {
         $certificate = New-PackageCertificate 'CN=Tachyon Browser Gate' $pfx
-        Invoke-Tool 'ty bundle --release' "`"$ty`" bundle `"$fixture`" --target windows --release"
+        Invoke-Tool 'ty bundle --release' "`"$kwyckr`" bundle `"$fixture`" --target windows --release"
         $layout = Join-Path $fixture 'dist\windows\BrowserGate'
         $package = Join-Path $layout 'BrowserGate.msix'
         Invoke-Check 'package signature' { Assert-PackageSignature $package $certificate }
@@ -1196,14 +1197,14 @@ function Invoke-BrowserApisGate {
         $saved = Read-WindowsClipboard
         Enable-Msvc
         Enable-WebViewSdk
-        $ty = Resolve-Ty
+        $kwyckr = Resolve-Kwyckr
         if ($SkipUnpackaged) { Write-Skip 'the unpackaged apps (-SkipUnpackaged)' }
         else {
-            Test-GrantedApp $ty (Join-Path $root 'granted') "Copied by Tachyon $($script:token)"
-            Test-RefusedApp $ty (Join-Path $root 'refused')
+            Test-GrantedApp $kwyckr (Join-Path $root 'granted') "Copied by Tachyon $($script:token)"
+            Test-RefusedApp $kwyckr (Join-Path $root 'refused')
         }
         if ($SkipPackage) { Write-Skip 'the MSIX package (-SkipPackage)' }
-        else { Test-PackagedApp $ty (Join-Path $root 'package') 'sd1check' $LinkHost }
+        else { Test-PackagedApp $kwyckr (Join-Path $root 'package') 'sd1check' $LinkHost }
     }
     catch { Add-Failure "the gate stopped: $($_.Exception.Message)" }
     finally {
