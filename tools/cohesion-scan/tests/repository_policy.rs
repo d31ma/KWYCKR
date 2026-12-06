@@ -825,7 +825,7 @@ fn release_signatures_and_downloads_use_the_current_repository_name()
     let manifest = fs::read_to_string(root.join("Cargo.toml"))?;
 
     assert!(workflow.contains(
-        "--certificate-identity-regexp '^https://github.com/d31ma/TACHYON/.github/workflows/publish.yml@refs/tags/v'"
+        "--certificate-identity-regexp '^https://github.com/d31ma/KWYCKR/.github/workflows/publish.yml@refs/tags/v'"
     ));
     assert!(!workflow.contains("d31ma/Tachyon"));
     assert!(unix_installer.contains("REPO=\"d31ma/TACHYON\""));
