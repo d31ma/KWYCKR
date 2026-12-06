@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, statSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ProductBinaries } from '../../scripts/product-binaries.mjs'
@@ -42,7 +42,7 @@ class RunnerFixture {
   }
 
   static async answerOf(server: ExampleServer): Promise<Record<string, any>> {
-    const response = await fetch(`http://127.0.0.1:${server.port}/`)
+    const response = await fetch(`http://127.0.0.1:${server.port}/pair`)
     return await response.json() as Record<string, any>
   }
 }
@@ -52,12 +52,21 @@ afterEach(async () => {
   for (const folder of RunnerFixture.folders.splice(0)) rmSync(folder, { recursive: true, force: true })
 })
 
-describe('the snippet runner launcher command', () => {
-  test('it starts the whole app through yckr with both engines at the staged version', () => {
+describe('the snippet runner launcher commands', () => {
+  test('the backend starts through yckr as a production kyckr with the key file', () => {
     const settings = new RunnerSettings()
-    expect(LauncherCommand.start(settings, '/opt/example', '0')).toEqual([
-      'yckr', '--kw', '--k', '--kw-version', '0.0.0-local', '--k-version', '0.0.0-local',
-      'start', '/opt/example', '--host', '127.0.0.1', '--port', '0',
+    expect(LauncherCommand.backend(settings, '/opt/example', '/tmp/example/backend.key')).toEqual([
+      'yckr', '--k', '--k-version', '0.0.0-local', 'serve', '/opt/example',
+      '--production', '--key-file', '/tmp/example/backend.key', '--port', '0',
+    ])
+  })
+
+  test('the frontend starts through yckr against the backend with the same key file', () => {
+    const settings = new RunnerSettings()
+    const backend = { url: 'http://127.0.0.1:4100', keyFile: '/tmp/example/backend.key' }
+    expect(LauncherCommand.frontend(settings, '/opt/example', backend, '0')).toEqual([
+      'yckr', '--kw', '--kw-version', '0.0.0-local', 'start', '/opt/example',
+      '--backend', 'http://127.0.0.1:4100', '--key-file', '/tmp/example/backend.key', '--host', '127.0.0.1', '--port', '0',
     ])
   })
 
@@ -90,27 +99,37 @@ describe('the snippet runner launcher command', () => {
     expect(RunnerSettings.fromEnvironment({ YCKR_CACHE_DIR: '/tmp/yckr-cache' }).passedEnvironment).toEqual({ YCKR_CACHE_DIR: '/tmp/yckr-cache' })
   })
 
-  test('the launcher runtime folder is inside the folder it is given', () => {
-    expect(LauncherCommand.environment('/tmp/snippet-host')).toEqual({ XDG_RUNTIME_DIR: '/tmp/snippet-host/yckr-runtime' })
+  test('the website runs from SNIPPET_HOST_WEBSITE on WEBSITE_PORT', () => {
+    expect(RunnerProgram.websiteTarget({ SNIPPET_HOST_WEBSITE: '/srv/website', WEBSITE_PORT: '8040' })).toEqual({ project: '/srv/website', port: '8040' })
   })
 
-  test('the website starts through yckr on its own port', () => {
-    const settings = RunnerSettings.fromEnvironment({ SNIPPET_HOST_YCKR: '/usr/local/bin/yckr' })
-    expect(RunnerProgram.websiteCommand({ SNIPPET_HOST_WEBSITE: '/opt/tachyon/website', WEBSITE_PORT: '8000' }, settings)).toEqual([
-      '/usr/local/bin/yckr', '--kw', '--k', '--kw-version', '0.0.0-local', '--k-version', '0.0.0-local',
-      'start', '/opt/tachyon/website', '--host', '127.0.0.1', '--port', '8000',
-    ])
+  test('the website runs from the image folder on port 8000 by default', () => {
+    expect(RunnerProgram.websiteTarget({})).toEqual({ project: '/opt/tachyon/website', port: '8000' })
   })
 })
 
-describe('the example server ready line', () => {
-  test('an example server starts through the launcher with its own project copy', async () => {
+describe('the example server pair', () => {
+  test('the frontend starts against its own project copy and backend', async () => {
     const server = await RunnerFixture.start(undefined)
     const answer = await RunnerFixture.answerOf(server)
-    expect(answer.arguments).toEqual([
-      '--kw', '--k', '--kw-version', '0.0.0-local', '--k-version', '0.0.0-local',
-      'start', path.join(server.folder, 'project'), '--host', '127.0.0.1', '--port', '0',
+    expect(answer.arguments.slice(0, 6)).toEqual(['--kw', '--kw-version', '0.0.0-local', 'start', path.join(server.folder, 'project'), '--backend'])
+    expect(answer.arguments.slice(7)).toEqual(['--key-file', path.join(server.folder, 'backend.key'), '--host', '127.0.0.1', '--port', '0'])
+  })
+
+  test('the backend gets the same project copy and key file as the frontend', async () => {
+    const server = await RunnerFixture.start(undefined)
+    const answer = await RunnerFixture.answerOf(server)
+    expect(answer.backend.arguments).toEqual([
+      '--k', '--k-version', '0.0.0-local', 'serve', path.join(server.folder, 'project'),
+      '--production', '--key-file', answer.keyFile, '--port', '0',
     ])
+  })
+
+  test('the key file is readable only by its owner and holds one 32-byte secret', async () => {
+    const server = await RunnerFixture.start(undefined)
+    const answer = await RunnerFixture.answerOf(server)
+    expect(answer.keyMode).toBe(0o600)
+    expect(answer.secretLength).toBe(43)
   })
 
   test('the frontend port is read from the ready line on stderr', async () => {
@@ -125,14 +144,18 @@ describe('the example server ready line', () => {
     expect(server.port).toBe(answer.port)
   })
 
-  test('the launcher gets a private runtime folder for its backend rendezvous', async () => {
-    const server = await RunnerFixture.start(undefined)
+  test('stopping the server stops its backend too', async () => {
+    const server = await ExampleServer.start(RunnerFixture.project(), RunnerFixture.settings(undefined))
     const answer = await RunnerFixture.answerOf(server)
-    expect(path.dirname(answer.runtimeFolder)).toBe(server.folder)
-    expect(statSync(answer.runtimeFolder).mode & 0o777).toBe(0o700)
+    await server.stop()
+    expect(() => process.kill(answer.backend.pid, 0)).toThrow()
   })
 
-  test('a launcher that stops before it is ready fails the start', async () => {
-    await expect(RunnerFixture.start('never')).rejects.toThrow('The example server stopped before it was ready')
+  test('a backend that stops before it is ready fails the start', async () => {
+    await expect(RunnerFixture.start('backend-never')).rejects.toThrow('kyckr stopped before it was ready')
+  })
+
+  test('a frontend that stops before it is ready fails the start', async () => {
+    await expect(RunnerFixture.start('never')).rejects.toThrow('kwyckr stopped before it was ready')
   })
 })

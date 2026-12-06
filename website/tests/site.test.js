@@ -744,7 +744,7 @@ describe('house style', () => {
       expect(html.indexOf('<meta name="tachyon-yon-origin"'), route).toBeLessThan(html.indexOf('/shared/scripts/YonOrigin.js'))
     }
     const application = await readJson('server/application.json')
-    expect(application.server.hosts).toEqual(['api.tachyon.del.ma', 'api.staging.tachyon.del.ma'])
+    expect(application.server.hosts).toEqual(['api.tachyon.del.ma', 'api.staging.tachyon.del.ma', 'api.tachyon.develop.localhost'])
     expect(application.server.origins).toBeUndefined()
   })
 

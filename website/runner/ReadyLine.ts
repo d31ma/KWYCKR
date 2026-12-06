@@ -1,33 +1,35 @@
+import type { Subprocess } from 'bun'
+
 export class ReadyLine {
-  static readonly PATTERN = /ready at http:\/\/127\.0\.0\.1:(\d+)\//
   static readonly NEW_LINE = '\n'
-  static readonly STOPPED = 'The example server stopped before it was ready'
 
-  private readonly ready = Promise.withResolvers<number>()
+  private readonly ready = Promise.withResolvers<string>()
 
-  static wait(output: ReadableStream<Uint8Array>, errors: ReadableStream<Uint8Array>, milliseconds: number): Promise<number> {
-    const reader = new ReadyLine()
-    const following = Promise.all([reader.follow(output, ReadyLine.ignore), reader.follow(errors, ReadyLine.echo)])
+  private constructor(private readonly pattern: RegExp, private readonly name: string) {}
+
+  static wait(child: Subprocess<'ignore', 'pipe', 'pipe'>, pattern: RegExp, name: string, milliseconds: number): Promise<string> {
+    const reader = new ReadyLine(pattern, name)
+    const following = Promise.all([reader.follow(child.stdout, process.stdout), reader.follow(child.stderr, process.stderr)])
     void following.then(() => reader.stopped(), () => reader.stopped())
-    return Promise.race([reader.ready.promise, ReadyLine.failAfter(milliseconds)])
+    return Promise.race([reader.ready.promise, ReadyLine.failAfter(name, milliseconds)])
   }
 
-  private async follow(stream: ReadableStream<Uint8Array>, write: (line: string) => void): Promise<void> {
-    for await (const line of ReadyLine.lines(stream)) this.take(line, write)
+  private async follow(stream: ReadableStream<Uint8Array>, output: NodeJS.WriteStream): Promise<void> {
+    for await (const line of ReadyLine.lines(stream)) this.take(line, output)
   }
 
-  private take(line: string, write: (line: string) => void): void {
-    write(line)
+  private take(line: string, output: NodeJS.WriteStream): void {
+    output.write(`${line}${ReadyLine.NEW_LINE}`)
     this.check(line)
   }
 
   private check(line: string): void {
-    const match = line.match(ReadyLine.PATTERN)
-    if (match) this.ready.resolve(Number(match[1]))
+    const match = line.match(this.pattern)
+    if (match) this.ready.resolve(match[1])
   }
 
   private stopped(): void {
-    this.ready.reject(new Error(ReadyLine.STOPPED))
+    this.ready.reject(new Error(`${this.name} stopped before it was ready`))
   }
 
   private static async *lines(stream: ReadableStream<Uint8Array>): AsyncGenerator<string> {
@@ -41,14 +43,8 @@ export class ReadyLine {
     }
   }
 
-  private static async failAfter(milliseconds: number): Promise<never> {
+  private static async failAfter(name: string, milliseconds: number): Promise<never> {
     await Bun.sleep(milliseconds)
-    throw new Error(`The example server was not ready within ${milliseconds} ms`)
+    throw new Error(`${name} was not ready within ${milliseconds} ms`)
   }
-
-  private static echo(line: string): void {
-    process.stderr.write(`${line}${ReadyLine.NEW_LINE}`)
-  }
-
-  private static ignore(_line: string): void {}
 }

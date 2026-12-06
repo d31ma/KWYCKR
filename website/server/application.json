@@ -1,6 +1,6 @@
 {
   "server": {
-    "hosts": ["api.tachyon.del.ma", "api.staging.tachyon.del.ma"],
+    "hosts": ["api.tachyon.del.ma", "api.staging.tachyon.del.ma", "api.tachyon.develop.localhost"],
     "proxies": ["127.0.0.1", "::1"],
     "maxbody": 32768
   },

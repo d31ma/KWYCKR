@@ -201,15 +201,25 @@ CORS for the site origin, for the runs and for `GET /shared/data/runs/*`,
 so `server.origins` stays empty. When nothing answers, as on a static preview, the page says so and keeps the
 recorded output.
 
-A live run goes through three parts, all in one container:
+A live run goes through three parts, all in one container. Each server in
+it, the website and every example, is a production pair started through
+`yckr`: the runner writes an owner-only (0600) key file with one random
+secret, starts `yckr --k serve <project> --production --key-file <file>
+--port 0`, reads the backend address from the `kyckr ... ready at` line,
+then starts `yckr --kw start <project> --backend http://<address>
+--key-file <file> --host 127.0.0.1 --port <port>` and reads the frontend
+port from the `kwyckr ... ready at http://...` line (on standard output or
+standard error). Stopping a server stops both processes.
 
-1. `yckr --kw --k start website` serves `server/`. `SnippetRunController` is `@Public`.
+1. The website pair serves `server/`. `SnippetRunController` is `@Public`.
    It passes the run, and the client address that `kwyckr` puts in `X-Real-IP`
    (`server.proxies` trusts only loopback), to the snippet host. The address
    reaches the host as `X-Snippet-Client`. `server/application.json` lists
    the host as `snippets.localhost` in `outgoing.hosts`; that is the only
    loopback name a confined handler may reach. `server.hosts` lists
-   `api.tachyon.del.ma` and `api.staging.tachyon.del.ma`.
+   `api.tachyon.del.ma`, `api.staging.tachyon.del.ma` and
+   `api.tachyon.develop.localhost`. The last one is the Host name that the
+   edge proxy in front of the runner sends on PaaS develop.
 2. The snippet host (`runner/`, run with `bun runner/main.ts`) listens on
    `127.0.0.1:8100` and refuses other peers. It refuses an example that was
    not staged for this build, a path that is not one of the example's routes,
@@ -220,15 +230,13 @@ A live run goes through three parts, all in one container:
    first run on a newly started example server may take 20 seconds, because
    on a fresh machine, such as a new AWS Lambda environment, the language's
    files may still be loading.
-3. For each example, the host starts the example's own
-   `yckr --kw --k start` on first use, from a copy in a temporary folder, with a cleared environment and
+3. For each example, the host starts the example's own pair on first use, from a copy in a temporary folder, with a cleared environment and
    `YON_ISOLATION=process`, so every request gets a fresh process under the
    operating system's egress confinement. From its own environment the host
    passes on only `PATH`, the toolchain folders (`DOTNET_ROOT`, `JAVA_HOME`,
    `RUSTUP_HOME`, `CARGO_HOME`, `GOROOT`), `YCKR_CACHE_DIR` and
-   `YON_EGRESS_ENFORCEMENT`. Each launcher also gets `XDG_RUNTIME_DIR`, a
-   private folder inside its own temporary folder, where `kyckr` and
-   `kwyckr` find each other. Set
+   `YON_EGRESS_ENFORCEMENT`. The example's key file is in its temporary
+   folder and is deleted with it. Set
    `YON_EGRESS_ENFORCEMENT=proxy` only where the platform already blocks
    outgoing traffic, such as a Lambda function with no network rules
    (ADR 0113). An example server that has been
@@ -267,7 +275,7 @@ release as the toolchain image:
   each example keeps its own. The image has no `ty`.
 
 The container starts `bun runner/main.ts`, which starts the snippet host and
-`yckr --kw --k start website` on port 8000.
+the website pair, with the frontend on port 8000.
 
 To try it on this machine, stage some examples, run `kwyckr bundle .` in
 each `project` folder, build the site, and run

@@ -28,6 +28,7 @@ export class RunnerSettings {
   startMilliseconds = 30 * RunnerSettings.SECONDS
   runMilliseconds = 10 * RunnerSettings.SECONDS
   firstRunMilliseconds = 20 * RunnerSettings.SECONDS
+  websiteStartMilliseconds = 10 * RunnerSettings.MINUTE
   maxBodyBytes = 16 * 1024
   maxAnswerBytes = 64 * 1024
 
