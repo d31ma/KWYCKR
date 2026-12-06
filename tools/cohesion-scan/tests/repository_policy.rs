@@ -828,8 +828,8 @@ fn release_signatures_and_downloads_use_the_current_repository_name()
         "--certificate-identity-regexp '^https://github.com/d31ma/KWYCKR/.github/workflows/publish.yml@refs/tags/v'"
     ));
     assert!(!workflow.contains("d31ma/Tachyon"));
-    assert!(unix_installer.contains("REPO=\"d31ma/TACHYON\""));
-    assert!(windows_installer.contains("$repo = 'd31ma/TACHYON'"));
+    assert!(unix_installer.contains("REPO=\"d31ma/KWYCKR\""));
+    assert!(windows_installer.contains("$repo = 'd31ma/KWYCKR'"));
     assert!(manifest.contains("repository = \"https://github.com/d31ma/KWYCKR\""));
     Ok(())
 }
