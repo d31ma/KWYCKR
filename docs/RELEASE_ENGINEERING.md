@@ -274,8 +274,8 @@ To put back a previous release, run the installer with that release's download
 folder:
 
 ```sh
-curl -fsSL https://github.com/d31ma/TACHYON/releases/download/v26.36.01/install.sh \
-  | TAC_BASE_URL=https://github.com/d31ma/TACHYON/releases/download/v26.36.01 sh
+curl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.sh \
+  | TAC_BASE_URL=https://github.com/d31ma/KWYCKR/releases/download/v26.46.02 sh
 ```
 
 Rolling back the binary does not roll back source changes. If you ran

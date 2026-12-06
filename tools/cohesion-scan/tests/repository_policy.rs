@@ -621,6 +621,29 @@ fn legacy_framework_tree_cannot_return() -> Result<(), Box<dyn std::error::Error
 }
 
 #[test]
+fn release_tools_and_install_docs_use_the_kwyckr_repository()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = repository_root();
+    for relative in [
+        "scripts/release/lifecycle-drill.sh",
+        "README.md",
+        "docs/RELEASE_ENGINEERING.md",
+        "docs/SELF_HOSTED_RUNNERS.md",
+    ] {
+        let contents = fs::read_to_string(root.join(relative))?.to_lowercase();
+        assert!(
+            !contents.contains("d31ma/tachyon"),
+            "{relative} still names the old TACHYON repository"
+        );
+        assert!(
+            contents.contains("d31ma/kwyckr"),
+            "{relative} must name d31ma/KWYCKR"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn the_clients_folder_is_named_only_where_it_stays_an_alias()
 -> Result<(), Box<dyn std::error::Error>> {
     let root = repository_root();

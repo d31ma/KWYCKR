@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-RELEASES_URL="https://github.com/d31ma/TACHYON/releases"
+RELEASES_URL="https://github.com/d31ma/KWYCKR/releases"
 
 usage() {
   cat <<EOF
