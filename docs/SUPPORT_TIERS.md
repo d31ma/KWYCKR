@@ -2198,12 +2198,30 @@ bad worker key and a bad key id `invalid` (the page turns these into
 
 `test:phase4-macos` passed on the same tip with an unlocked screen.
 
-Owed: the iOS simulator check
-(`native_crypto_host_tests::ios_crypto_keeps_keys_in_the_simulator_keychain_across_a_relaunch`,
-which now includes the frame-key check, inside a `mac-heavy --vm=ios` job
-on Platform's go); an SFrame call between the built macOS app and a browser
-over a real `RTCPeerConnection`, each side decrypting the other's frames
-and refusing a wrong key (automated test planned, P5K2).
+`bun run test:sframe-call-macos` (P5K2, 2026-11-21, on macOS 27.2.1 with
+an unlocked screen through `mac-heavy --gui`) builds a macOS app that grants
+`peers`, `crypto` and `microphone` and holds one SFrame call with Chromium
+through a local coturn relay (`relayOnly` on both sides). The app imports a
+`derive` key into the native store and gets its frame keys through
+`browserApi.crypto.frameKey`; Chromium uses the page-key path with the same
+secret. Each side sends a drawn test pattern with its own key id (the app 7,
+Chromium 8) and opens the other's. With the same secret the app decoded 31
+and Chromium 34 frames of the other side, and both reported
+`MediaFrameKeyReady`; with a wrong secret on the Chromium side both decoded
+no frame and both reported `MediaFrameRejected`. The app and the test talk
+through a small local HTTP mailbox at `tac.yon.origin`; the test needs
+coturn, Playwright's Chromium and no Accessibility.
+
+`native_crypto_host_tests::ios_crypto_keeps_keys_in_the_simulator_keychain_across_a_relaunch`
+passed on 2026-11-21 on the iOS 27.2 simulator (the kept iPhone
+`TachyonExtras-iPhone-iOS-27-2`), on commit 9a2fb2303 (P5K plus the
+TAC-IOS-SCENE fixes, which the iOS shell needs to start on iOS 27.2). All ten
+frame-key checks answered as on macOS: the worker opened the sealed package
+as a non-extractable key whose frames equalled the page-key path, and a
+missing key, a wrong use, a bad worker key and a bad key id were refused. On
+that simulator the crypto key store is `none` (`keep: unsupported`), so the
+test checked the relaunch as "wiped"; the frame-key check does not depend on
+the store.
 
 ### Passkeys in the browser (2026-11-12, ADR 0126)
 

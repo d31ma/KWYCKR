@@ -651,7 +651,7 @@ impl MigrationFixPlan {
                     "This controller could not be read as UTF-8, so the fix leaves it unchanged.",
                 ),
                 String::from(
-                    "Save the controller as readable UTF-8, then run 'ty migrate fix' again.",
+                    "Save the controller as readable UTF-8, then run 'yckr --kw migrate fix' again.",
                 ),
             )
         });
@@ -803,7 +803,7 @@ impl MigrationFixPlan {
             Err(problem) => self.manual_steps.push(ManualStep::new(
                 relative,
                 problem,
-                String::from("Declare the HTTPClient or Store as a contract without bodies (TY1308), then run 'ty migrate fix --write' again."),
+                String::from("Declare the HTTPClient or Store as a contract without bodies (TY1308), then run 'yckr --kw migrate fix --write' again."),
             )),
         }
     }
@@ -937,7 +937,7 @@ impl MigrationFixPlan {
             ManualStep::new(
                 relative,
                 format!("The Go annotation on line {line} has a comment or a multi-line text value inside it, so it cannot become one `// @Name(...)` line."),
-                String::from("Write it as `// @Name(...)` on one line (ADR 0050), then run 'ty migrate fix' again."),
+                String::from("Write it as `// @Name(...)` on one line (ADR 0050), then run 'yckr --kw migrate fix' again."),
             )
         });
         self.manual_steps.extend(manual);
@@ -1790,7 +1790,7 @@ impl MigrationFixPlan {
             (true, _) => format!("\n{changes} file(s) changed, {moves}{manual} manual step(s)\n"),
             (false, true) => format!("\nNo automatic changes, {manual} manual step(s)\n"),
             (false, false) => format!(
-                "\n{changes} file(s) to change, {moves}{manual} manual step(s). Run 'ty migrate fix --write' to apply the changes.\n"
+                "\n{changes} file(s) to change, {moves}{manual} manual step(s). Run 'yckr --kw migrate fix --write' to apply the changes.\n"
             ),
         }
     }
