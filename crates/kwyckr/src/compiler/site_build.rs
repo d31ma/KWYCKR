@@ -26,6 +26,7 @@ use super::web_artifact_manifest::WebArtifactManifest;
 use super::web_push::WebPush;
 use super::yon_reads::YonReads;
 use super::{BuildOptions, BuildProfile, BuildResult, WebCompiler};
+use crate::KwyckrCode;
 use crate::tac_web::{BuildJobs, BuiltServices};
 use crate::template::{
     ClientViewRenderer, ComponentRegistry, ServiceDefinition, ServiceRegistry, TemplateFrontend,
@@ -326,7 +327,7 @@ impl<'a> SiteBuild<'a> {
 
     fn repeated_file(path: &Path) -> Failure {
         Failure::one(diagnostic(
-            1601,
+            KwyckrCode::from_number(1601),
             format!(
                 "Two apps of the site write the file {}. Rename the file in one of them.",
                 PortablePath::of(path)
@@ -783,7 +784,7 @@ impl<'a> SiteBuild<'a> {
     fn check_page_bindings(route: &str, page_bindings: bool) -> Result<(), Failure> {
         if page_bindings {
             return Err(Failure::one(diagnostic(
-                1306,
+                KwyckrCode::from_number(1306),
                 format!("Route '{route}' binds on:<event> but has no client module."),
                 Some(String::from(
                     "Add a colocated tac.js or tac.ts exporting the bound handlers.",
@@ -922,7 +923,7 @@ impl<'a> SiteBuild<'a> {
         }
         let bytes = fs::read(&manifest_source).map_err(|error| {
             Failure::one(diagnostic(
-                1201,
+                KwyckrCode::from_number(1201),
                 format!(
                     "Cannot read {}: {error}",
                     yckr_core::native_config::WebAppManifest::SOURCE_PATH
@@ -1074,7 +1075,7 @@ impl<'a> SiteBuild<'a> {
     fn pretty_json(value: &impl Serialize, name: &str) -> Result<Vec<u8>, Failure> {
         let mut bytes = serde_json::to_vec_pretty(value).map_err(|error| {
             Failure::one(diagnostic(
-                1201,
+                KwyckrCode::from_number(1201),
                 format!("Cannot serialize {name}: {error}"),
                 None,
                 None,

@@ -196,6 +196,9 @@ What this changes and what it does not:
 
 ## 1. Compatibility Evidence — Met
 
+The differential was retired on 2026-12-06. This record keeps its last result
+as history; the script and its CI step are gone.
+
 `node scripts/compat/differential.mjs`, 2026-07-31:
 
 ```

@@ -29,7 +29,7 @@ class HostFixture {
     settings.port = 0
     settings.projectsFolder = HostFixture.folder()
     settings.temporaryFolder = HostFixture.folder()
-    settings.tyCommand = [process.execPath, path.join(import.meta.dir, 'helpers', 'FakeTy.ts')]
+    settings.launcherCommand = [process.execPath, path.join(import.meta.dir, 'helpers', 'FakeLauncher.ts')]
     settings.childPath = path.dirname(process.execPath)
     settings.runMilliseconds = 1000
     settings.firstRunMilliseconds = 2000

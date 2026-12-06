@@ -6,6 +6,7 @@ use crate::stop_watch_parts::StopWatchParts;
 use crate::stop_watchdog::StopWatchdog;
 use dyckr_cli::CliFailure;
 use dyckr_cli::platform_signals::PlatformSignals;
+use kyckr_cli::KyckrCode;
 use std::sync::mpsc::{Receiver, SyncSender};
 use std::time::Duration;
 use tachyon_core::Failure;
@@ -119,8 +120,8 @@ impl BackendStopWatch {
     }
 
     fn failure(reason: &str) -> Failure {
-        CliFailure::create(
-            Self::CODE,
+        CliFailure::coded(
+            KyckrCode::from_number(Self::CODE),
             format!("The backend server cannot watch for stop requests: {reason}"),
             Self::HELP,
         )

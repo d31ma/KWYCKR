@@ -26,8 +26,8 @@ Review these:
 - the public contracts under `api/`.
 
 The archived JavaScript release is **not** in scope. It is not present in this
-branch. CI downloads its v26.30.04 executable, after verifying the checksum,
-only for the behavioral compatibility differential.
+branch, and CI does not download it. The behavioral compatibility differential
+that used it was retired on 2026-12-06.
 
 ## 2. Start Here
 

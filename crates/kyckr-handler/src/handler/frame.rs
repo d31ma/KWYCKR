@@ -5,6 +5,7 @@ pub(super) use frame_limits::FrameLimits;
 pub(super) use frame_prefix::FramePrefix;
 
 use crate::Failure;
+use crate::KyckrCode;
 use serde::Serialize;
 use std::cmp::Ordering;
 use yckr_contracts::{
@@ -12,6 +13,7 @@ use yckr_contracts::{
     HandlerResponse,
 };
 use yckr_core::failure::diagnostic;
+use yckr_diagnostics::DiagnosticCode;
 
 pub(crate) struct HandlerFrame;
 
@@ -26,7 +28,7 @@ impl HandlerFrame {
     }
 
     pub(in crate::handler) fn cancel(request_id: &str) -> Result<Vec<u8>, Failure> {
-        Self::encode(&HandlerCancel::v1(request_id))
+        Self::encode(&HandlerCancel::v2(request_id))
     }
 
     pub(crate) fn response(bytes: &[u8], request_id: &str) -> Result<HandlerResponse, Failure> {
@@ -41,7 +43,7 @@ impl HandlerFrame {
         let response = serde_json::from_str::<HandlerResponse>(json).map_err(|_| {
             Self::protocol_failure(
                 2102,
-                "Handler response is not a valid Handler Protocol v1 response.",
+                "Handler response is not a valid Handler Protocol v2 response.",
             )
         })?;
         Self::check_response(&response, request_id)?;
@@ -50,7 +52,7 @@ impl HandlerFrame {
 
     pub(in crate::handler) fn protocol_failure(number: u16, message: &str) -> Failure {
         Failure::one(diagnostic(
-            number,
+            KyckrCode::from_number(number),
             message,
             Some(String::from(
                 "Fix or replace the handler adapter before retrying.",
@@ -96,10 +98,10 @@ impl HandlerFrame {
     fn encode<T: Serialize>(envelope: &T) -> Result<Vec<u8>, Failure> {
         let json = serde_json::to_vec(envelope).map_err(|_| {
             Failure::one(diagnostic(
-                2005,
+                KyckrCode::from_number(2005),
                 "Handler request cannot be serialized.",
                 Some(String::from(
-                    "Use Handler Protocol v1-compatible request values.",
+                    "Use Handler Protocol v2-compatible request values.",
                 )),
                 None,
             ))
@@ -107,7 +109,7 @@ impl HandlerFrame {
         Self::check_request_size(&json)?;
         let length = u32::try_from(json.len()).map_err(|_| {
             Failure::one(diagnostic(
-                2005,
+                KyckrCode::from_number(2005),
                 "Handler request frame length cannot be represented.",
                 None,
                 None,
@@ -122,7 +124,7 @@ impl HandlerFrame {
     fn check_request_size(json: &[u8]) -> Result<(), Failure> {
         if json.len() > FrameLimits::MAX_BYTES {
             return Err(Failure::one(diagnostic(
-                2005,
+                KyckrCode::from_number(2005),
                 "Handler request frame exceeds the 16 MiB protocol limit.",
                 Some(String::from("Reduce request headers or body size.")),
                 None,
@@ -134,8 +136,8 @@ impl HandlerFrame {
     fn check_request(request: &HandlerRequest) -> Result<(), Failure> {
         if !Self::valid_request(request) {
             return Err(Failure::one(diagnostic(
-                2005,
-                "Handler request does not satisfy Handler Protocol v1.",
+                KyckrCode::from_number(2005),
+                "Handler request does not satisfy Handler Protocol v2.",
                 Some(String::from(
                     "Check the request ID, operation, route, deadline, headers, and body limits.",
                 )),
@@ -147,7 +149,7 @@ impl HandlerFrame {
 
     fn valid_request(request: &HandlerRequest) -> bool {
         Self::all_pass(&[
-            request.protocol_version == 1,
+            request.protocol_version == HandlerRequest::PROTOCOL_VERSION,
             Self::valid_identifier(&request.request_id),
             Self::valid_operation(&request.operation),
             Self::valid_route(&request.route),
@@ -163,7 +165,7 @@ impl HandlerFrame {
         if !Self::valid_response(response, request_id) {
             return Err(Self::protocol_failure(
                 2102,
-                "Handler response violates Handler Protocol v1 or does not match the request.",
+                "Handler response violates Handler Protocol v2 or does not match the request.",
             ));
         }
         Ok(())
@@ -171,7 +173,7 @@ impl HandlerFrame {
 
     fn valid_response(response: &HandlerResponse, request_id: &str) -> bool {
         Self::all_pass(&[
-            response.protocol_version == 1,
+            response.protocol_version == HandlerResponse::PROTOCOL_VERSION,
             response.request_id == request_id,
             Self::valid_identifier(&response.request_id),
             (100..=599).contains(&response.status),
@@ -263,9 +265,7 @@ impl HandlerFrame {
     }
 
     fn valid_code(code: &str) -> bool {
-        code.len() == 6
-            && code.starts_with("TY")
-            && code[2..].bytes().all(|byte| byte.is_ascii_digit())
+        code.parse::<DiagnosticCode>().is_ok()
     }
 
     fn all_pass(checks: &[bool]) -> bool {
@@ -348,7 +348,7 @@ mod tests {
         );
         let mut invalid = Vec::new();
         let mut protocol = baseline.clone();
-        protocol.protocol_version = 2;
+        protocol.protocol_version = 1;
         invalid.push(protocol);
         let mut status = baseline.clone();
         status.status = 99;
@@ -398,7 +398,7 @@ mod tests {
         let empty =
             HandlerResponse::error("req", 422, HandlerProtocolError::check_rejected(Vec::new()));
         assert!(HandlerFrame::response(&framed(&empty), "req").is_err());
-        let mut other_code = HandlerProtocolError::new("TY2201", "Handler failed.");
+        let mut other_code = HandlerProtocolError::new("KY2201", "Handler failed.");
         other_code.violations = violations;
         let smuggled = HandlerResponse::error("req", 500, other_code);
         assert!(HandlerFrame::response(&framed(&smuggled), "req").is_err());

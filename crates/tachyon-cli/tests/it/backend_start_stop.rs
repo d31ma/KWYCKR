@@ -439,7 +439,7 @@ impl StopProject {
             ended.stderr
         );
         let all = format!("{}{}", ended.stdout, ended.stderr);
-        assert!(!all.contains("TY2116"), "{all}");
+        assert!(!all.contains("KW2116"), "{all}");
         assert!(!all.contains("stopped before it was ready"), "{all}");
         assert!(!all.contains(Self::STOP_LINE), "{all}");
     }
@@ -485,7 +485,7 @@ fn a_probe_that_fails_still_refuses_the_start() -> Result<(), Box<dyn Error>> {
         "{}",
         ended.stdout
     );
-    assert!(ended.stdout.contains("TY2101"), "{}", ended.stdout);
+    assert!(ended.stdout.contains("KY2101"), "{}", ended.stdout);
     assert!(
         !ended.stdout.contains(StopProject::STOP_LINE),
         "{}",

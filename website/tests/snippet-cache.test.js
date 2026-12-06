@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
+import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -93,10 +94,31 @@ describe('the toolchain fingerprint names every setting that changes a result', 
       TAC_SWIFT_WASM_SDK: '/sdk',
       TAC_SNIPPETS_CONCURRENCY: '4',
       TAC_BIN: '/ty',
+      KWYCKR_BIN: '/kwyckr',
+      KYCKR_BIN: '/kyckr',
       RUSTUP_TOOLCHAIN: '1.90',
       HOME: '/home',
     })
     expect(settings).toEqual(['RUSTUP_TOOLCHAIN=1.90', 'TAC_SWIFT_WASM_SDK=/sdk'])
+  })
+
+  test('each product binary adds one line with its name and digest', async () => {
+    const folder = CacheFixture.folder()
+    writeFileSync(path.join(folder, 'yckr'), 'launcher')
+    writeFileSync(path.join(folder, 'kwyckr'), 'frontend')
+    const lines = await ToolchainFingerprint.binaryDigests([
+      { name: 'yckr', path: path.join(folder, 'yckr') },
+      { name: 'kwyckr', path: path.join(folder, 'kwyckr') },
+    ])
+    expect(lines).toEqual([
+      `yckr ${createHash('sha256').update('launcher').digest('hex')}`,
+      `kwyckr ${createHash('sha256').update('frontend').digest('hex')}`,
+    ])
+  })
+
+  test('a product binary that is not built is written as missing', async () => {
+    const lines = await ToolchainFingerprint.binaryDigests([{ name: 'kyckr', path: path.join(CacheFixture.folder(), 'kyckr') }])
+    expect(lines).toEqual(['kyckr missing'])
   })
 
   test('a missing tool is written as unavailable', async () => {

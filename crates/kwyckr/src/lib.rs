@@ -41,6 +41,7 @@ pub mod go;
 pub mod hot_update;
 pub mod kotlin_header;
 pub mod kotlin_members;
+mod kwyckr_code;
 pub mod linkage;
 mod native;
 pub mod owner_name;
@@ -83,6 +84,7 @@ pub use compiler::{
 };
 pub use compiler::{PageUpgrade, SplitStyles};
 pub use composed_types::ComposedTypes;
+pub use kwyckr_code::KwyckrCode;
 pub use native::{
     AndroidArchitecture, DevelopmentOrigin, MacOsArchitecture, NativeAppLaunch, NativeAppSources,
     NativeBuildOptions, NativeBuildResult, NativeCompiler, NativeUiChange, NativeUiContract,

@@ -20,7 +20,7 @@ impl ControlledFrontend {
     const READY_AT: &'static str = "ready at ";
     const BROKEN_PAGE: &'static str = "client/pages/broken/tac.html";
     const BROKEN_MARKUP: &'static str = "<main><h1>Broken</main>\n";
-    const BROKEN_CODE: &'static str = "TY1301";
+    const BROKEN_CODE: &'static str = "KW1301";
     const CONNECTION_FAILED: &'static str = "The control connection to the launcher failed";
     const NOT_PIPES: &'static str = "--control takes only stdio";
     const NO_BACKEND: &'static str = "no backend";

@@ -15,6 +15,7 @@ mod store_operation;
 #[cfg(not(feature = "storage-redis"))]
 mod unbuilt_redis_store;
 
+use crate::KyckrCode;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -340,7 +341,12 @@ impl ManagedStorage {
 }
 
 fn failure(message: &'static str) -> Failure {
-    Failure::one(diagnostic(2160, message, None, None))
+    Failure::one(diagnostic(
+        KyckrCode::from_number(2160),
+        message,
+        None,
+        None,
+    ))
 }
 
 fn check_size(value: &Value) -> Result<(), Failure> {

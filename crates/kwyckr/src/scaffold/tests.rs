@@ -61,6 +61,27 @@ fn scaffold_serializes_the_app_name_and_is_complete() {
 }
 
 #[test]
+fn scaffold_keeps_the_layout_changes_from_the_released_scaffold() {
+    let root = tempfile::tempdir().expect("workspace");
+    let target = root.path().join("app");
+    Scaffold::create(&target, Some("Parity App")).expect("scaffold");
+    assert!(!target.join(".env.test").exists());
+    assert!(!target.join("client/components/hero").exists());
+    assert!(!target.join("client/shared/assets/.gitkeep").exists());
+    assert!(!target.join("client/shared/scripts/imports.js").exists());
+    assert!(target.join("tachyon-behaviors.d.ts").is_file());
+    assert!(target.join("client/shared/styles/app.css").is_file());
+    assert!(target.join("client/shared/assets/icon.svg").is_file());
+    assert!(target.join("client/shared/assets/icon-192.png").is_file());
+    assert!(target.join("client/shared/assets/icon-512.png").is_file());
+    let package = fs::read_to_string(target.join("package.json")).expect("package");
+    assert!(
+        package.contains("\"test\": \"ty test --coverage\""),
+        "{package}"
+    );
+}
+
+#[test]
 fn generated_shell_startup_uses_its_injected_document_title_provider() {
     let (_root, app) = generated(&ProjectChoices::defaults());
     let relative = Path::new("client/tests/ShellServiceTest.js");
@@ -159,7 +180,7 @@ fn invalid_targets_and_names_fail_before_writing() {
         Scaffold::create(&file, None)
             .expect_err("file target")
             .to_string()
-            .contains("TY1401")
+            .contains("KW1401")
     );
 
     for name in ["", "\n", &"x".repeat(101)] {
@@ -168,7 +189,7 @@ fn invalid_targets_and_names_fail_before_writing() {
             Scaffold::create(&target, Some(name))
                 .expect_err("invalid name")
                 .to_string()
-                .contains("TY1403")
+                .contains("KW1403")
         );
         assert!(!target.exists());
     }
@@ -193,7 +214,7 @@ fn invalid_targets_and_names_fail_before_writing() {
     assert!(
         ScaffoldFailure::io(&file, &io_error)
             .to_string()
-            .contains("TY1401")
+            .contains("KW1401")
     );
     assert!(ScaffoldFailure::checked::<()>(Err(io_error), &file).is_err());
 }
@@ -212,7 +233,7 @@ fn symlinked_targets_are_rejected() {
         Scaffold::create(&link, None)
             .expect_err("symlink")
             .to_string()
-            .contains("TY1401")
+            .contains("KW1401")
     );
 }
 
@@ -253,7 +274,7 @@ fn no_answers_mean_both_realms_javascript_and_the_web() {
 fn unknown_and_conflicting_answers_are_refused_with_ty1408() {
     let unknown = error_text(&answers(None, Some("cobol"), None));
     assert!(
-        unknown.contains("TY1408") && unknown.contains("'cobol' is not a Tac language"),
+        unknown.contains("KW1408") && unknown.contains("'cobol' is not a Tac language"),
         "{unknown}"
     );
     assert!(
@@ -836,9 +857,9 @@ fn add_writes_a_new_language_feature_and_target_without_overwriting() {
     )));
     assert!(added.choices.yon.contains(&YonLanguage::Python));
     let again = ProjectAddition::language(&app, RealmChoice::Server, "python").expect_err("exists");
-    assert!(again.to_string().contains("TY1402"), "{again}");
+    assert!(again.to_string().contains("KW1402"), "{again}");
     let both = ProjectAddition::language(&app, RealmChoice::Both, "py").expect_err("realm");
-    assert!(both.to_string().contains("TY1408"), "{both}");
+    assert!(both.to_string().contains("KW1408"), "{both}");
     ProjectAddition::language(&app, RealmChoice::Client, "go").expect("go");
     let page = fs::read_to_string(app.join(PageFile::PATH)).expect("page");
     assert!(page.contains("<greeting-go hydrate=\"load\" />"), "{page}");

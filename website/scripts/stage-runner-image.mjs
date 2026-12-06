@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url'
 class StageRunnerImage {
   static website = fileURLToPath(new URL('..', import.meta.url))
   static WEBSITE_PARTS = ['client', 'server', 'runner']
-  static OPTIONS = ['--out', '--ty', '--runnable', '--website-dist']
+  static OPTIONS = ['--out', '--yckr', '--kwyckr', '--kyckr', '--runnable', '--website-dist']
+  static BINARIES = ['yckr', 'kwyckr', 'kyckr']
   static BUILD_OUTPUT = ['dist', '.tachyon', 'node_modules']
 
   static run() {
@@ -16,7 +17,7 @@ class StageRunnerImage {
     for (const part of StageRunnerImage.WEBSITE_PARTS) cpSync(path.join(StageRunnerImage.website, part), path.join(options.out, 'website', part), { recursive: true })
     cpSync(options.websiteDist, path.join(options.out, 'website', 'dist', 'web'), { recursive: true })
     cpSync(options.runnable, path.join(options.out, 'runnable'), { recursive: true, filter: source => !StageRunnerImage.isBuildOutput(source) })
-    cpSync(options.ty, path.join(options.out, 'ty'))
+    for (const binary of StageRunnerImage.BINARIES) cpSync(options[binary], path.join(options.out, binary))
     cpSync(path.join(StageRunnerImage.website, 'runner', 'Dockerfile'), path.join(options.out, 'Dockerfile'))
     console.log(`Staged the snippet runner image context in ${options.out}`)
   }
@@ -31,11 +32,11 @@ class StageRunnerImage {
 
   /**
    * @param {string[]} argumentsList
-   * @returns {{ out: string, ty: string, runnable: string, websiteDist: string }}
+   * @returns {{ out: string, yckr: string, kwyckr: string, kyckr: string, runnable: string, websiteDist: string }}
    */
   static options(argumentsList) {
-    const [out, ty, runnable, websiteDist] = StageRunnerImage.OPTIONS.map(name => StageRunnerImage.existingValue(argumentsList, name))
-    return { out, ty, runnable, websiteDist }
+    const [out, yckr, kwyckr, kyckr, runnable, websiteDist] = StageRunnerImage.OPTIONS.map(name => StageRunnerImage.existingValue(argumentsList, name))
+    return { out, yckr, kwyckr, kyckr, runnable, websiteDist }
   }
 
   /**

@@ -19,6 +19,7 @@ mod server;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
 mod yon_doctor;
+pub use kyckr_handler::KyckrCode;
 #[cfg(feature = "fuzzing")]
 pub use kyckr_handler::yon_fuzzing;
 

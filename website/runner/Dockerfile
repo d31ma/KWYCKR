@@ -1,6 +1,7 @@
 ARG TOOLCHAIN_IMAGE=tachyon-linux-ci:required
 ARG LAMBDA_ADAPTER=public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1
 ARG UBUNTU=24.04
+ARG ENGINE_VERSION=0.0.0-local
 
 FROM ${LAMBDA_ADAPTER} AS adapter
 
@@ -22,8 +23,20 @@ RUN set -eu \
  && test "$(wc -l < /opt/tachyon/apt-packages)" -eq 3 \
  && cp /etc/os-release /opt/tachyon/toolchain-os-release
 
+FROM ubuntu:${UBUNTU} AS engines
+ARG ENGINE_VERSION
+COPY --chmod=755 kwyckr kyckr /tmp/engines/
+RUN set -eu \
+ && case "$(uname -m)" in aarch64) arch=arm64 ;; x86_64) arch=x64 ;; *) echo "no yckr engine platform for $(uname -m)" >&2; exit 1 ;; esac \
+ && for pair in kw:kwyckr k:kyckr; do \
+      flag=${pair%%:*}; engine=${pair#*:}; folder=/yckr-engines/$flag/$ENGINE_VERSION/linux-$arch; \
+      mkdir -p "$folder" && cp /tmp/engines/$engine "$folder/$engine" \
+      && sha256sum "$folder/$engine" | cut -d' ' -f1 > "$folder/$engine.sha256"; \
+    done
+
 FROM ubuntu:${UBUNTU}
 ARG CI_UID=1001
+ARG ENGINE_VERSION
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
 COPY --from=toolchains /opt/tachyon/apt-packages /opt/tachyon/toolchain-os-release /tmp/toolchains/
 RUN set -eu \
@@ -42,14 +55,16 @@ RUN set -eu \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/log/apt /var/log/dpkg.log /tmp/*
 COPY --from=toolchains --chown=ci:ci /opt/tachyon /opt/tachyon
 COPY --from=adapter /lambda-adapter /opt/extensions/lambda-adapter
-COPY --chmod=755 ty /usr/local/bin/ty
+COPY --chmod=755 yckr /usr/local/bin/yckr
+COPY --from=engines /yckr-engines /opt/tachyon/yckr-engines
 COPY --chown=ci website /opt/tachyon/website
 COPY --chown=ci runnable /opt/tachyon/snippets
 RUN mkdir -p /opt/tachyon/cache && chown ci /opt/tachyon/cache
 USER ci
 ENV HOME=/tmp TMPDIR=/tmp TAC_CACHE_DIR=/opt/tachyon/cache \
     SNIPPET_HOST_PROJECTS=/opt/tachyon/snippets SNIPPET_HOST_WEBSITE=/opt/tachyon/website \
-    SNIPPET_HOST_TY=/usr/local/bin/ty WEBSITE_PORT=8000 \
+    SNIPPET_HOST_YCKR=/usr/local/bin/yckr SNIPPET_HOST_ENGINE_VERSION=${ENGINE_VERSION} \
+    YCKR_ENGINES=/opt/tachyon/yckr-engines YCKR_CACHE_DIR=/tmp/yckr-cache WEBSITE_PORT=8000 \
     AWS_LWA_PORT=8000 AWS_LWA_READINESS_CHECK_PATH=/
-RUN bash -c 'set -eo pipefail; source /opt/tachyon/runner-env.sh; ls -d /opt/tachyon/snippets/*/project | xargs -P 4 -I {} sh -c "cd {} && ty bundle . > /dev/null"; rm -rf /opt/tachyon/cache/runtime/handlers-v1 /tmp/* /tmp/.cache; du -sh /opt/tachyon/snippets /opt/tachyon/cache'
-CMD ["bash", "-c", "source /opt/tachyon/runner-env.sh && exec bun /opt/tachyon/website/runner/main.ts"]
+RUN bash -c 'set -eo pipefail; source /opt/tachyon/runner-env.sh; export KWYCKR=$(ls $YCKR_ENGINES/kw/$SNIPPET_HOST_ENGINE_VERSION/linux-*/kwyckr); ls -d /opt/tachyon/snippets/*/project | xargs -P 4 -I {} sh -c "cd {} && \"\$KWYCKR\" bundle . > /dev/null"; rm -rf /opt/tachyon/cache/runtime/handlers-v1 /tmp/* /tmp/.cache; du -sh /opt/tachyon/snippets /opt/tachyon/cache'
+CMD ["bash", "-c", "source /opt/tachyon/runner-env.sh && mkdir -p \"$YCKR_CACHE_DIR\" && cp -rsf \"$YCKR_ENGINES\"/. \"$YCKR_CACHE_DIR\"/ && exec bun /opt/tachyon/website/runner/main.ts"]

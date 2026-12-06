@@ -18,7 +18,7 @@ fn project_discovery_refuses_a_web_service_that_calls_the_browser() {
     let failure = crate::ProjectDiscovery::discover(root.path())
         .expect_err("browser interop is refused")
         .to_string();
-    assert!(failure.contains("TY1317"), "{failure}");
+    assert!(failure.contains("YC1317"), "{failure}");
     assert!(
         failure.contains("Go services cannot call browser APIs"),
         "{failure}"

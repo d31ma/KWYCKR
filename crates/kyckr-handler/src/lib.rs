@@ -35,3 +35,4 @@ pub use handler::{
     RuntimeProbeState, RuntimeRequirements, SocketChannels, SocketInput, SocketOutput,
     TopicDeliveries, TopicFolder, WarmSettings, Workers, YonIsolationPolicy, YonLanguage,
 };
+pub use kyckr_storage::KyckrCode;

@@ -1,5 +1,6 @@
 use super::CppTools;
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::tac_cpp::{CppFailure, CppProgram, CppTestUnit};
 use std::fmt::Write as _;
 use std::path::Path;
@@ -75,6 +76,6 @@ impl CppClientUnit {
 
     fn failure(relative: &Path, detail: &str) -> Failure {
         let message = format!("The C++ test unit did not run: {}", detail.trim());
-        CppFailure::coded(Self::FAILED, relative, 0, &message)
+        CppFailure::coded(KwyckrCode::from_number(Self::FAILED), relative, 0, &message)
     }
 }

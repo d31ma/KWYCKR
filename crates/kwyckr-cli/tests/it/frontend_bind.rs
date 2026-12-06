@@ -8,7 +8,7 @@ struct BindCase;
 impl BindCase {
     const READY_AT: &'static str = "ready at ";
     const BIND_TEXT: &'static str = "Cannot bind the ";
-    const BIND_CODE: &'static str = "TY1302";
+    const BIND_CODE: &'static str = "YC1302";
     const CONFIG: &'static str = "server/application.json";
     const BROKEN_CONFIG: &'static str = "{ \"tac\": {} }\n";
     const GOOD_CONFIG: &'static str = "{}\n";

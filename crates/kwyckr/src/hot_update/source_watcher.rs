@@ -1,3 +1,4 @@
+use crate::KwyckrCode;
 use crate::hot_update::SourceChanges;
 use notify::{Event, RecommendedWatcher, RecursiveMode, Watcher as _};
 use std::path::Path;
@@ -92,7 +93,7 @@ impl SourceWatcher {
 
     fn watcher_failure(error: &notify::Error) -> Failure {
         Failure::one(diagnostic(
-            1305,
+            KwyckrCode::from_number(1305),
             format!("Cannot watch project sources: {error}"),
             Some(String::from(
                 "Check source-directory permissions or run the development server with --no-watch.",

@@ -93,7 +93,7 @@ impl DoctorReport {
 
     fn project_missing(root: &Path) -> Failure {
         Failure::one(diagnostic(
-            1601,
+            Failure::yckr_code(1601),
             format!("Cannot inspect project '{}'.", root.display()),
             Some(String::from("Point ty doctor at a project directory.")),
             source_span("doctor", 0, 6),
@@ -925,6 +925,6 @@ mod tests {
     #[test]
     fn a_missing_project_fails_closed() {
         let error = check("/definitely/not/a/project").expect_err("missing");
-        assert!(error.to_string().contains("TY1601"), "{error}");
+        assert!(error.to_string().contains("YC1601"), "{error}");
     }
 }

@@ -567,8 +567,8 @@ fn legacy_framework_tree_cannot_return() -> Result<(), Box<dyn std::error::Error
 
     let workflow = fs::read_to_string(root.join(".github/workflows/rust-ci.yml"))?;
     assert!(workflow.contains("Rewrite-only repository policy"));
-    assert!(workflow.contains("TAC_LEGACY_BIN="));
     assert!(workflow.contains("scripts/fixtures/migration-fullstack"));
+    assert!(!workflow.contains("d31ma/TACHYON/releases/download"));
     Ok(())
 }
 

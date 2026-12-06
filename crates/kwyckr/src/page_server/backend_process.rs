@@ -2,6 +2,7 @@ use super::BackendLink;
 use super::BackendStopped;
 use super::{BackendStartAnswer, BackendStopLine, StartControl, StartStop};
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::backend_ready::BackendReady;
 use crate::backend_secret::BackendSecret;
 use std::io::{BufRead, BufReader, Write};
@@ -289,7 +290,7 @@ impl BackendProcess {
 
     fn stopped() -> Failure {
         Failure::one(diagnostic(
-            Self::STOPPED_CODE,
+            KwyckrCode::from_number(Self::STOPPED_CODE),
             "Start-up was stopped by a stop signal.",
             None,
             None,
@@ -345,7 +346,12 @@ impl BackendProcess {
     }
 
     fn failure(message: &str) -> Failure {
-        Failure::one(diagnostic(Self::CODE, message, None, None))
+        Failure::one(diagnostic(
+            KwyckrCode::from_number(Self::CODE),
+            message,
+            None,
+            None,
+        ))
     }
 }
 

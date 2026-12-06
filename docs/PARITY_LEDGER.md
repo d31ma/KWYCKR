@@ -9,10 +9,12 @@ This ledger compares two implementations, feature by feature:
 People update this ledger by hand, and tools check it:
 
 - `ty migrate check` classifies a real project with the same status words.
-- `scripts/compat/differential.mjs` proves the `identical` claims. It renders
-  both implementations in a real browser. Then it compares what a user or an
-  assistive technology (for example a screen reader) observes.
-- `TAC_LEGACY_BIN` selects the released legacy binary.
+- `scripts/compat/differential.mjs` proved the `identical` claims until
+  2026-12-06. It rendered both implementations in a real browser and compared
+  what a user or an assistive technology (for example a screen reader)
+  observes. It is retired: CI no longer downloads the released binary, and the
+  scaffold rules it checked are now asserted by the scaffold tests in
+  `crates/kwyckr/src/scaffold/tests.rs`.
 - `TAC_BIN` selects the Rust binary under test.
 
 The legacy source tree is not in this repository, on purpose.

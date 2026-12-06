@@ -140,7 +140,7 @@ fn the_stop_line_is_not_relayed_and_reads_as_a_stop() {
     )
     .err()
     .expect("a stop");
-    assert!(failure.to_string().contains("TY2116"), "{failure}");
+    assert!(failure.to_string().contains("KW2116"), "{failure}");
     assert_eq!(output.wait_for("before\n"), "before\n");
 }
 
@@ -161,7 +161,7 @@ fn a_stop_closes_the_backend_input_and_reads_as_a_stop() {
     .err()
     .expect("a stop");
     assert!(setter.join().is_ok());
-    assert!(failure.to_string().contains("TY2116"), "{failure}");
+    assert!(failure.to_string().contains("KW2116"), "{failure}");
 }
 
 #[cfg(unix)]
@@ -178,7 +178,7 @@ fn the_ready_limit_with_the_stop_set_reads_as_a_stop() {
     )
     .err()
     .expect("a stop");
-    assert!(failure.to_string().contains("TY2116"), "{failure}");
+    assert!(failure.to_string().contains("KW2116"), "{failure}");
     assert!(
         started.elapsed() < Duration::from_secs(10),
         "the backend was killed"

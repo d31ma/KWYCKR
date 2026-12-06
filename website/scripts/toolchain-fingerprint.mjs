@@ -4,12 +4,14 @@ import { createReadStream, existsSync, readdirSync, readFileSync } from 'node:fs
 import path from 'node:path'
 
 /** @typedef {[string, string[]]} VersionCommand */
+/** @typedef {{ name: string, path: string }} NamedBinary */
 
 export class ToolchainFingerprint {
   static versionTimeoutMilliseconds = 30_000
   static versionOutputBytes = 1024 * 1024
   static unavailable = 'unavailable'
-  static ignoredSettings = new Set(['TAC_BIN', 'TAC_CACHE_DIR', 'TAC_SNIPPETS_CONCURRENCY', 'TAC_SNIPPETS_SCRATCH'])
+  static missing = 'missing'
+  static ignoredSettings = new Set(['KWYCKR_BIN', 'KYCKR_BIN', 'YCKR_BIN', 'TAC_BIN', 'TAC_CACHE_DIR', 'TAC_SNIPPETS_CONCURRENCY', 'TAC_SNIPPETS_SCRATCH'])
   static settingPrefixes = ['TAC_', 'YON_']
   static otherSettings = ['RUSTUP_TOOLCHAIN', 'JAVA_HOME', 'DOTNET_ROOT', 'GOROOT', 'EM_CONFIG']
   static inputFiles = [
@@ -55,18 +57,35 @@ export class ToolchainFingerprint {
 
   /**
    * @param {string} repo
-   * @param {string} binary
+   * @param {NamedBinary[]} binaries
    * @returns {Promise<string>}
    */
-  static async read(repo, binary) {
+  static async read(repo, binaries) {
     const versions = await Promise.all(ToolchainFingerprint.versionCommands().map(ToolchainFingerprint.version))
     const parts = [
-      `ty ${await ToolchainFingerprint.fileDigest(binary)}`,
+      ...await ToolchainFingerprint.binaryDigests(binaries),
       ...ToolchainFingerprint.inputDigests(repo),
       ...ToolchainFingerprint.settings(process.env),
       ...versions,
     ]
     return parts.join('\n')
+  }
+
+  /**
+   * @param {NamedBinary[]} binaries
+   * @returns {Promise<string[]>}
+   */
+  static binaryDigests(binaries) {
+    return Promise.all(binaries.map(ToolchainFingerprint.binaryDigest))
+  }
+
+  /**
+   * @param {NamedBinary} binary
+   * @returns {Promise<string>}
+   */
+  static async binaryDigest(binary) {
+    const digest = existsSync(binary.path) ? await ToolchainFingerprint.fileDigest(binary.path) : ToolchainFingerprint.missing
+    return `${binary.name} ${digest}`
   }
 
   /**
@@ -108,7 +127,7 @@ export class ToolchainFingerprint {
       .map(name => path.join(ToolchainFingerprint.verifierFolder, name))
     return [...ToolchainFingerprint.inputFiles, ...verifierFiles].map(name => {
       const file = path.join(repo, name)
-      const digest = existsSync(file) ? createHash('sha256').update(readFileSync(file)).digest('hex') : 'missing'
+      const digest = existsSync(file) ? createHash('sha256').update(readFileSync(file)).digest('hex') : ToolchainFingerprint.missing
       return `${name} ${digest}`
     })
   }

@@ -1,5 +1,6 @@
 use clap::ValueEnum;
 use dyckr_cli::CliFailure;
+use kwyckr::KwyckrCode;
 use kwyckr::{AppTarget, Failure};
 use yckr_contracts::NativeTarget;
 
@@ -65,8 +66,8 @@ impl BuildTarget {
             "windows" | "win" | "win32" => Ok(Self::Windows),
             "android" => Ok(Self::Android),
             "all" => Ok(Self::All),
-            _ => Err(CliFailure::create(
-                1001,
+            _ => Err(CliFailure::coded(
+                KwyckrCode::from_number(1001),
                 format!("Unknown bundle target '{value}'."),
                 "Use web, macos, windows, linux, android, ios, or all.",
             )),

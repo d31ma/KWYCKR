@@ -67,7 +67,7 @@ build is worse than no example.
 
 `verify:snippets` remembers each build, test-unit and type-check step that
 passed. The next run skips a step when all of its inputs are the same: the
-example's files, the `ty` binary, the lock files, the verifier scripts, the
+example's files, the `ty`, `kwyckr`, `kyckr` and `yckr` binaries, the lock files, the verifier scripts, the
 `TAC_*` settings and the version of every toolchain (`rustc`, `dotnet`,
 `swiftc`, `go`, `tinygo`, `emcc`, `dart`, `kotlinc`, TeaVM and the others).
 A skipped step shows `(cached)`. HTTP and browser checks always run. A step that failed
@@ -201,15 +201,25 @@ CORS for the site origin, for the runs and for `GET /shared/data/runs/*`,
 so `server.origins` stays empty. When nothing answers, as on a static preview, the page says so and keeps the
 recorded output.
 
-A live run goes through three parts, all in one container:
+A live run goes through three parts, all in one container. Each server in
+it, the website and every example, is a production pair started through
+`yckr`: the runner writes an owner-only (0600) key file with one random
+secret, starts `yckr --k serve <project> --production --key-file <file>
+--port 0`, reads the backend address from the `kyckr ... ready at` line,
+then starts `yckr --kw start <project> --backend http://<address>
+--key-file <file> --host 127.0.0.1 --port <port>` and reads the frontend
+port from the `kwyckr ... ready at http://...` line (on standard output or
+standard error). Stopping a server stops both processes.
 
-1. `ty start website` serves `server/`. `SnippetRunController` is `@Public`.
-   It passes the run, and the client address that `ty` puts in `X-Real-IP`
+1. The website pair serves `server/`. `SnippetRunController` is `@Public`.
+   It passes the run, and the client address that `kwyckr` puts in `X-Real-IP`
    (`server.proxies` trusts only loopback), to the snippet host. The address
    reaches the host as `X-Snippet-Client`. `server/application.json` lists
    the host as `snippets.localhost` in `outgoing.hosts`; that is the only
    loopback name a confined handler may reach. `server.hosts` lists
-   `api.tachyon.del.ma` and `api.staging.tachyon.del.ma`.
+   `api.tachyon.del.ma`, `api.staging.tachyon.del.ma` and
+   `api.tachyon.develop.localhost`. The last one is the Host name that the
+   edge proxy in front of the runner sends on PaaS develop.
 2. The snippet host (`runner/`, run with `bun runner/main.ts`) listens on
    `127.0.0.1:8100` and refuses other peers. It refuses an example that was
    not staged for this build, a path that is not one of the example's routes,
@@ -220,12 +230,13 @@ A live run goes through three parts, all in one container:
    first run on a newly started example server may take 20 seconds, because
    on a fresh machine, such as a new AWS Lambda environment, the language's
    files may still be loading.
-3. For each example, the host starts the example's own `ty start` on first
-   use, from a copy in a temporary folder, with a cleared environment and
+3. For each example, the host starts the example's own pair on first use, from a copy in a temporary folder, with a cleared environment and
    `YON_ISOLATION=process`, so every request gets a fresh process under the
    operating system's egress confinement. From its own environment the host
    passes on only `PATH`, the toolchain folders (`DOTNET_ROOT`, `JAVA_HOME`,
-   `RUSTUP_HOME`, `CARGO_HOME`, `GOROOT`) and `YON_EGRESS_ENFORCEMENT`. Set
+   `RUSTUP_HOME`, `CARGO_HOME`, `GOROOT`), `YCKR_CACHE_DIR` and
+   `YON_EGRESS_ENFORCEMENT`. The example's key file is in its temporary
+   folder and is deleted with it. Set
    `YON_EGRESS_ENFORCEMENT=proxy` only where the platform already blocks
    outgoing traffic, such as a Lambda function with no network rules
    (ADR 0113). An example server that has been
@@ -234,8 +245,9 @@ A live run goes through three parts, all in one container:
 `TAC_SNIPPETS_STAGE_RUNNABLE=<folder> bun run verify:snippets` writes each
 controller that passes to `<folder>/<id>/project`, with `runnable.json`
 (its source, language and route templates). Examples that need FYLO are
-left out. `node scripts/stage-runner-image.mjs --out <context> --ty <Linux ty>
---runnable <folder> --website-dist <dist/web>` gathers the image context, and
+left out. `node scripts/stage-runner-image.mjs --out <context> --yckr <Linux yckr>
+--kwyckr <Linux kwyckr> --kyckr <Linux kyckr> --runnable <folder>
+--website-dist <dist/web>` gathers the image context, and
 `docker buildx build --build-arg TOOLCHAIN_IMAGE=<Linux toolchain image>
 <context>` builds `runner/Dockerfile`. The image keeps only what the Yon
 handler languages need at run time, on a plain Ubuntu base of the same
@@ -244,25 +256,45 @@ release as the toolchain image:
 - From the toolchain image it copies `/opt/tachyon` without Swift (Yon has no
   Swift handlers), .NET's WebAssembly workloads and older runtimes, Rust's
   clippy, rustfmt and WebAssembly target, nextest and sccache. Every
-  compiler stays: `ty start` checks each one and puts its version in the
+  compiler stays: `kyckr` checks each one and puts its version in the
   handler cache key, so a bundled handler still needs the compiler that
   built it.
 - From Ubuntu it installs the JDK, `php-cgi` and Lua packages that the
   toolchain image has, so their versions stay in step with
   `vm-setup-linux.sh`, plus clang, g++, `perl` (the relay examples) and the
   libraries Ruby and .NET load.
-- It adds the AWS Lambda Web Adapter, `ty`, the website and the staged
-  examples. The build bundles every example and then deletes Tachyon's
-  shared copy of each compiled handler, since each example keeps its own.
+- It adds the AWS Lambda Web Adapter, the `yckr` launcher, the website and
+  the staged examples. `kwyckr` and `kyckr` are staged in
+  `/opt/tachyon/yckr-engines/<kw|k>/<version>/linux-<arch>/` with their
+  SHA-256 files, at the version in `ENGINE_VERSION` (`0.0.0-local` by
+  default, the version `scripts/product-binaries.mjs` stages local builds
+  at). The container links them into `YCKR_CACHE_DIR` (`/tmp/yckr-cache`,
+  which stays writable on Lambda) before it starts, so `yckr` never
+  downloads an engine. The build bundles every example with `kwyckr bundle .`
+  and then deletes Tachyon's shared copy of each compiled handler, since
+  each example keeps its own. The image has no `ty`.
 
 The container starts `bun runner/main.ts`, which starts the snippet host and
-`ty start website` on port 8000.
+the website pair, with the frontend on port 8000.
 
-To try it on this machine, stage some examples, run `ty bundle .` in each
-`project` folder, build the site, and run
-`SNIPPET_HOST_PROJECTS=<folder> SNIPPET_HOST_TY=<ty> SNIPPET_HOST_WEBSITE=$PWD
-WEBSITE_PORT=8040 bun runner/main.ts`; the site and its API are then at
-`http://localhost:8040`.
+`bun scripts/check-runner-image.mjs --example <runnable.json> --host-url
+http://127.0.0.1:8100 --website-url http://127.0.0.1:8000` checks a running
+image: it copies into the container and runs there, after
+`source /opt/tachyon/runner-env.sh`. It passes only when the snippet host
+answers its health check, the example runs through the host, the website
+page loads, the example runs through the website with the Host name
+`api.tachyon.develop.localhost`, and the website refuses the Host name
+`stranger.example` with 403. A `*.localhost` name is always allowed, so the
+refusal check needs a name that is not local.
+
+To try it on this machine, stage some examples, run `kwyckr bundle .` in
+each `project` folder, build the site, and run
+`SNIPPET_HOST_PROJECTS=<folder> SNIPPET_HOST_YCKR=<yckr>
+YCKR_CACHE_DIR=<engine cache> SNIPPET_HOST_WEBSITE=$PWD WEBSITE_PORT=8040
+bun runner/main.ts`; the site and its API are then at
+`http://localhost:8040`. `SNIPPET_HOST_ENGINE_VERSION` picks the engine
+version (default `0.0.0-local`). The old name `SNIPPET_HOST_TY` still
+names the launcher when `SNIPPET_HOST_YCKR` is not set.
 
 ## Styles
 

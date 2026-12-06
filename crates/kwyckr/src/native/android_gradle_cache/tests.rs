@@ -1,6 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::AndroidGradleCache;
+use crate::KwyckrCode;
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::path::Path;
@@ -24,7 +25,12 @@ impl AndroidGradleCacheTests {
     }
 
     fn failure(message: &str) -> crate::Failure {
-        crate::Failure::one(diagnostic(1605, message, None, None))
+        crate::Failure::one(diagnostic(
+            KwyckrCode::from_number(1605),
+            message,
+            None,
+            None,
+        ))
     }
 }
 

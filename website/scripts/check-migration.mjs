@@ -6,6 +6,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ProductBinaries } from '../../scripts/product-binaries.mjs'
 import { withServer } from '../../scripts/release/server-probe.mjs'
 
 /** @typedef {{time: number, theme: string | null, background: string}} ThemeFrame */
@@ -24,7 +25,7 @@ class WebsiteMigrationAcceptance {
 
   /** @returns {Promise<void>} */
   static async run() {
-    const binary = path.resolve(WebsiteMigrationAcceptance.#required('TAC_BIN'))
+    const binary = path.resolve(WebsiteMigrationAcceptance.#frontend())
     const output = path.resolve(WebsiteMigrationAcceptance.#required('TAC_WEBSITE_OUTPUT'))
     const receiptPath = path.resolve(WebsiteMigrationAcceptance.#required('TAC_WEBSITE_ACCEPTANCE_RECEIPT'))
     assert.ok(!receiptPath.startsWith(WebsiteMigrationAcceptance.#website + path.sep), 'Retain acceptance receipts outside synced website source')
@@ -58,6 +59,13 @@ class WebsiteMigrationAcceptance {
   }
 
   /** @param {string} name @returns {string} */
+  /** @returns {string} */
+  static #frontend() {
+    const value = ProductBinaries.chosenKwyckr()
+    assert.ok(value, 'KWYCKR_BIN must identify the explicit retained website qualification input')
+    return value
+  }
+
   static #required(name) {
     const value = process.env[name]
     assert.ok(value, `${name} must identify the explicit retained website qualification input`)

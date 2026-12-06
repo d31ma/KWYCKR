@@ -45,7 +45,7 @@ fn implicit_members_opt_in_loads_as_framework_configuration() {
         &std::collections::BTreeMap::new(),
     )
     .expect("receiver acceptance fixture");
-    assert!(SimplerForms::report(root.path()).contains("TY1362"));
+    assert!(SimplerForms::report(root.path()).contains("YC1362"));
 }
 
 #[test]

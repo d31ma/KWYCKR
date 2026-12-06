@@ -1,4 +1,5 @@
 import { CargoArtifacts } from '../../scripts/cargo-artifacts.mjs'
+import { ProductBinaries } from '../../scripts/product-binaries.mjs'
 import { expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -54,7 +55,8 @@ function generatedPageFiles(classNames) {
 
 /** @param {string} repository */
 function findBinary(repository) {
-  if (process.env.TAC_BIN !== undefined) return process.env.TAC_BIN
+  const chosen = ProductBinaries.chosenKwyckr()
+  if (chosen !== undefined) return chosen
   const executable = process.platform === 'win32' ? 'ty.exe' : 'ty'
   const release = CargoArtifacts.path('release', executable)
   if (existsSync(release)) return release

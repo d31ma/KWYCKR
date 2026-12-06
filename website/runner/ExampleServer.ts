@@ -1,14 +1,12 @@
 import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import path from 'node:path'
-import type { Subprocess } from 'bun'
+import { LauncherCommand } from './LauncherCommand.ts'
 import type { RunnerSettings } from './RunnerSettings.ts'
+import { ServerPair } from './ServerPair.ts'
 
 export class ExampleServer {
-  static readonly READY = /ready at http:\/\/127\.0\.0\.1:(\d+)\//
-  static readonly LOCALHOST = '127.0.0.1'
   static readonly PROJECT = 'project'
   static readonly TEMPORARY = 'tmp'
-  static readonly STOP_MILLISECONDS = 5000
   static readonly LANGUAGE = 'C.UTF-8'
   static readonly ISOLATION = 'process'
 
@@ -16,23 +14,27 @@ export class ExampleServer {
   activeRuns = 0
   runsStarted = 0
 
-  private constructor(readonly port: number, private readonly child: Subprocess<'ignore', 'pipe', 'inherit'>, readonly folder: string) {}
+  private constructor(private readonly pair: ServerPair, readonly folder: string) {}
+
+  get port(): number {
+    return this.pair.port
+  }
 
   static async start(projectFolder: string, settings: RunnerSettings): Promise<ExampleServer> {
     const folder = ExampleServer.copyProject(projectFolder, settings.temporaryFolder)
-    const child = Bun.spawn(ExampleServer.command(folder, settings), {
-      env: ExampleServer.environment(folder, settings),
-      stdin: 'ignore',
-      stdout: 'pipe',
-      stderr: 'inherit',
-    })
-    const port = await ExampleServer.readyPort(child, settings.startMilliseconds).catch(error => ExampleServer.abandon(child, folder, error))
-    return new ExampleServer(port, child, folder)
+    const pair = await ServerPair.start({
+      settings,
+      project: path.join(folder, ExampleServer.PROJECT),
+      folder,
+      port: LauncherCommand.ANY_PORT,
+      environment: ExampleServer.environment(folder, settings),
+      milliseconds: settings.startMilliseconds,
+    }).catch(error => ExampleServer.abandon(folder, error))
+    return new ExampleServer(pair, folder)
   }
 
   async stop(): Promise<void> {
-    this.child.kill()
-    await ExampleServer.exitedWithin(this.child, ExampleServer.STOP_MILLISECONDS)
+    await this.pair.stop()
     rmSync(this.folder, { recursive: true, force: true })
   }
 
@@ -42,10 +44,6 @@ export class ExampleServer {
     cpSync(projectFolder, path.join(folder, ExampleServer.PROJECT), { recursive: true })
     mkdirSync(path.join(folder, ExampleServer.TEMPORARY))
     return folder
-  }
-
-  private static command(folder: string, settings: RunnerSettings): string[] {
-    return [...settings.tyCommand, 'start', path.join(folder, ExampleServer.PROJECT), '--host', ExampleServer.LOCALHOST, '--port', '0']
   }
 
   private static environment(folder: string, settings: RunnerSettings): Record<string, string> {
@@ -60,56 +58,8 @@ export class ExampleServer {
     }
   }
 
-  private static async readyPort(child: Subprocess<'ignore', 'pipe', 'inherit'>, timeout: number): Promise<number> {
-    const lines = ExampleServer.lines(child.stdout)
-    const port = await Promise.race([ExampleServer.portFrom(lines), ExampleServer.failAfter(timeout)])
-    void ExampleServer.drain(lines)
-    return port
-  }
-
-  private static async *lines(stream: ReadableStream<Uint8Array>): AsyncGenerator<string> {
-    const decoder = new TextDecoder()
-    let buffered = ''
-    for await (const chunk of stream) {
-      buffered += decoder.decode(chunk, { stream: true })
-      const parts = buffered.split('\n')
-      buffered = parts.pop() ?? ''
-      yield* parts
-    }
-  }
-
-  private static async portFrom(lines: AsyncGenerator<string>): Promise<number> {
-    for await (const line of lines) {
-      const match = line.match(ExampleServer.READY)
-      if (match) return Number(match[1])
-    }
-    throw new Error('The example server stopped before it was ready')
-  }
-
-  private static async failAfter(milliseconds: number): Promise<never> {
-    await Bun.sleep(milliseconds)
-    throw new Error(`The example server was not ready within ${milliseconds} ms`)
-  }
-
-  private static async drain(lines: AsyncGenerator<string>): Promise<void> {
-    for await (const _line of lines) continue
-  }
-
-  private static async abandon(child: Subprocess<'ignore', 'pipe', 'inherit'>, folder: string, error: unknown): Promise<never> {
-    child.kill()
-    await ExampleServer.exitedWithin(child, ExampleServer.STOP_MILLISECONDS)
+  private static abandon(folder: string, error: unknown): never {
     rmSync(folder, { recursive: true, force: true })
     throw error
-  }
-
-  private static async exitedWithin(child: Subprocess<'ignore', 'pipe', 'inherit'>, milliseconds: number): Promise<void> {
-    const exited = await Promise.race([child.exited.then(() => true), Bun.sleep(milliseconds).then(() => false)])
-    ExampleServer.forceUnless(child, exited)
-    await child.exited
-  }
-
-  private static forceUnless(child: Subprocess<'ignore', 'pipe', 'inherit'>, exited: boolean): void {
-    if (exited) return
-    child.kill('SIGKILL')
   }
 }

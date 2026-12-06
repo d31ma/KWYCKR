@@ -360,7 +360,7 @@ impl Section {
             .map(|failure| failure.to_string())
             .unwrap_or_default();
         assert!(
-            refusal.contains("TY1374"),
+            refusal.contains("YC1374"),
             "{}: a Delegate method with the name of a base method and other parameters must fail the build: {refusal}",
             language.extension
         );

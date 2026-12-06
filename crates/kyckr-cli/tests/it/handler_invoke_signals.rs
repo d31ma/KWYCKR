@@ -51,10 +51,10 @@ impl SlowHandler {
     };
     const SETTLE: Duration = Duration::from_secs(2);
     const BOUND: Duration = Duration::from_mins(1);
-    const CANCELLED: &'static str = "TY2111";
-    const TERMINATED: &'static str = "TY2115";
-    const CRASHED: &'static str = "TY2104";
-    const LOAD_FAILED: &'static str = "TY2201";
+    const CANCELLED: &'static str = "KY2111";
+    const TERMINATED: &'static str = "KY2115";
+    const CRASHED: &'static str = "KY2104";
+    const LOAD_FAILED: &'static str = "KY2201";
 
     fn project(&self) -> Result<tempfile::TempDir, Box<dyn Error>> {
         let root = tempfile::tempdir()?;

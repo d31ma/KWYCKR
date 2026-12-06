@@ -1,4 +1,5 @@
 use crate::build_target::BuildTarget;
+use kwyckr::KwyckrCode;
 use kwyckr::{Failure, ReleasePackaging};
 use yckr_contracts::NativeTarget;
 
@@ -31,8 +32,8 @@ impl ReleaseChoice {
     fn refuse_staging(release: bool, stages_only: bool) -> Result<(), Failure> {
         let refused = [release, stages_only] == [true, true];
         (!refused).then_some(()).ok_or_else(|| {
-            dyckr_cli::CliFailure::create(
-                1001,
+            dyckr_cli::CliFailure::coded(
+                KwyckrCode::from_number(1001),
                 "--release builds a signed package, but --native only stages the host project.",
                 "Remove --native to build the release package, or remove --release to stage the project.",
             )
@@ -42,8 +43,8 @@ impl ReleaseChoice {
     fn refuse_web_only(release: bool, natives: &[NativeTarget]) -> Result<(), Failure> {
         let refused = [release, natives.is_empty()] == [true, true];
         (!refused).then_some(()).ok_or_else(|| {
-            dyckr_cli::CliFailure::create(
-                1001,
+            dyckr_cli::CliFailure::coded(
+                KwyckrCode::from_number(1001),
                 "--release builds a signed native package, but no native target is being built. The web bundle is always a release build.",
                 "Add --target android, --target macos, --target linux, --target windows or --target ios, or remove --release.",
             )

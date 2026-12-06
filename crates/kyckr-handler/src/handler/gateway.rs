@@ -781,7 +781,7 @@ mod tests {
         ];
         for (methods, expected) in cases {
             let failure = go_target_failure(&methods).expect("refused Go target");
-            assert!(failure.contains("TY1312"), "{methods}: {failure}");
+            assert!(failure.contains("YC1312"), "{methods}: {failure}");
             assert!(failure.contains(expected), "{methods}: {failure}");
         }
     }

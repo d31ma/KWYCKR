@@ -92,6 +92,7 @@ impl InvocationStorage {
 #[cfg(test)]
 mod tests {
     #![allow(clippy::expect_used)]
+    use crate::KyckrCode;
 
     use super::InvocationStorage;
     use crate::Failure;
@@ -113,7 +114,7 @@ mod tests {
     async fn the_failure_event_names_the_request_and_the_diagnostic() {
         let storage = invocation_storage().await;
         let failure = Failure::one(diagnostic(
-            2160,
+            KyckrCode::from_number(2160),
             "FYLO operation failed (EROOTLOCKED).",
             None,
             None,
@@ -124,7 +125,7 @@ mod tests {
             json!({
                 "event": "handler.storage_failed",
                 "request_id": "request-7",
-                "diagnostics": [{"code": "TY2160", "message": "FYLO operation failed (EROOTLOCKED)."}],
+                "diagnostics": [{"code": "KY2160", "message": "FYLO operation failed (EROOTLOCKED)."}],
             })
         );
     }

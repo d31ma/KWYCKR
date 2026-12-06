@@ -1,12 +1,11 @@
 import { mkdirSync } from 'node:fs'
-import type { Subprocess } from 'bun'
 import { RunnerSettings } from './RunnerSettings.ts'
+import { ServerPair } from './ServerPair.ts'
 import { SnippetHost } from './SnippetHost.ts'
 
 export class RunnerProgram {
   static readonly DEFAULT_WEBSITE = '/opt/tachyon/website'
   static readonly DEFAULT_WEBSITE_PORT = '8000'
-  static readonly LOCALHOST = '127.0.0.1'
   static readonly LANGUAGE = 'C.UTF-8'
   static readonly SIGNALS: NodeJS.Signals[] = ['SIGTERM', 'SIGINT']
 
@@ -15,21 +14,44 @@ export class RunnerProgram {
     mkdirSync(settings.temporaryFolder, { recursive: true })
     const host = new SnippetHost(settings)
     console.log(`Snippet host ready at ${host.url()}`)
-    const website = RunnerProgram.startWebsite(environment, settings)
+    const website = await RunnerProgram.startWebsite(environment, settings)
     for (const signal of RunnerProgram.SIGNALS) process.on(signal, () => website.kill(signal))
-    const code = await website.exited
+    const code = await website.exited()
+    await website.stop()
     await host.stop()
     return code
   }
 
-  private static startWebsite(environment: Record<string, string | undefined>, settings: RunnerSettings): Subprocess {
-    const website = environment.SNIPPET_HOST_WEBSITE ?? RunnerProgram.DEFAULT_WEBSITE
-    const port = environment.WEBSITE_PORT ?? RunnerProgram.DEFAULT_WEBSITE_PORT
-    return Bun.spawn([...settings.tyCommand, 'start', website, '--host', RunnerProgram.LOCALHOST, '--port', port], {
-      env: { ...settings.passedEnvironment, PATH: settings.childPath, LANG: RunnerProgram.LANGUAGE, HOME: settings.temporaryFolder, TMPDIR: settings.temporaryFolder, TAC_CACHE_DIR: settings.cacheFolder },
-      stdin: 'ignore',
-      stdout: 'inherit',
-      stderr: 'inherit',
+  static websiteTarget(environment: Record<string, string | undefined>): { project: string, port: string } {
+    return { project: RunnerProgram.websiteFolder(environment), port: RunnerProgram.websitePort(environment) }
+  }
+
+  private static startWebsite(environment: Record<string, string | undefined>, settings: RunnerSettings): Promise<ServerPair> {
+    return ServerPair.start({
+      settings,
+      ...RunnerProgram.websiteTarget(environment),
+      folder: settings.temporaryFolder,
+      environment: RunnerProgram.websiteEnvironment(settings),
+      milliseconds: settings.websiteStartMilliseconds,
     })
+  }
+
+  private static websiteEnvironment(settings: RunnerSettings): Record<string, string> {
+    return {
+      ...settings.passedEnvironment,
+      PATH: settings.childPath,
+      LANG: RunnerProgram.LANGUAGE,
+      HOME: settings.temporaryFolder,
+      TMPDIR: settings.temporaryFolder,
+      TAC_CACHE_DIR: settings.cacheFolder,
+    }
+  }
+
+  private static websiteFolder(environment: Record<string, string | undefined>): string {
+    return environment.SNIPPET_HOST_WEBSITE ?? RunnerProgram.DEFAULT_WEBSITE
+  }
+
+  private static websitePort(environment: Record<string, string | undefined>): string {
+    return environment.WEBSITE_PORT ?? RunnerProgram.DEFAULT_WEBSITE_PORT
   }
 }

@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::ruby_source::{NeededField, RubyNeeds, UntypedField};
 use std::collections::BTreeSet;
 use std::ops::Range;
@@ -76,7 +77,12 @@ impl NeededServices {
     fn failure(path: &Path, span: &Range<usize>, message: String, help: String) -> Failure {
         let portable = path.to_string_lossy().replace('\\', "/");
         let located = source_span(&portable, span.start, span.end);
-        Failure::one(diagnostic(Self::CODE, message, Some(help), located))
+        Failure::one(diagnostic(
+            KwyckrCode::from_number(Self::CODE),
+            message,
+            Some(help),
+            located,
+        ))
     }
 
     fn message(&self, field: &NeededField) -> String {

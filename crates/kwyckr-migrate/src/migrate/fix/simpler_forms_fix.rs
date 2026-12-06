@@ -14,7 +14,7 @@ impl SimplerFormsFix {
 
     fn edit(form: &SimplerForm) -> (TextEdit, String) {
         let note = format!(
-            "A simpler form (TY{}): {}",
+            "A simpler form (YC{}): {}",
             form.pattern.code(),
             form.pattern.message()
         );

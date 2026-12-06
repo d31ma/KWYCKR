@@ -2,6 +2,7 @@ use super::{
     LuaConverterProviders, LuaHeldStreams, LuaHelperFields, LuaRuntimeBuild, LuaRuntimeSources,
 };
 use crate::Failure;
+use crate::KwyckrCode;
 use crate::behavior::HttpClientSourceExt;
 use crate::behavior::ServiceRolesExt;
 use crate::lua_source::{LuaBehaviorEdits, LuaSource, LuaView};
@@ -284,7 +285,7 @@ const transport = (text) => lua.invoke(text)
     fn failure(path: &Path, text: &str, message: &str) -> Failure {
         let portable = path.to_string_lossy().replace('\\', "/");
         Failure::one(diagnostic(
-            2015,
+            KwyckrCode::from_number(2015),
             format!("Cannot build the Lua service '{portable}': {message}"),
             None,
             source_span(&portable, 0, text.len()),

@@ -10,6 +10,12 @@ impl RecordReader {
     const LARGEST_PID: u32 = 2_147_483_647;
     #[cfg(unix)]
     const KILL: &'static str = "/bin/kill";
+    #[cfg(windows)]
+    const SYSTEM_ROOT: &'static str = "SystemRoot";
+    #[cfg(windows)]
+    const DEFAULT_SYSTEM_ROOT: &'static str = "C:\\Windows";
+    #[cfg(windows)]
+    const TASKLIST: &'static str = "System32\\tasklist.exe";
 
     #[must_use]
     pub fn usable(root: &Path) -> Option<PeerLink> {
@@ -55,9 +61,27 @@ impl RecordReader {
             .is_ok_and(|status| status.success())
     }
 
-    #[cfg(not(unix))]
-    fn process_alive(_pid: u32) -> bool {
-        false
+    #[cfg(windows)]
+    fn process_alive(pid: u32) -> bool {
+        std::process::Command::new(Self::tasklist())
+            .args(["/FI", &format!("PID eq {pid}"), "/FO", "CSV", "/NH"])
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::null())
+            .output()
+            .is_ok_and(|output| Self::lists_pid(&output.stdout, pid))
+    }
+
+    #[cfg(windows)]
+    fn tasklist() -> std::path::PathBuf {
+        let root =
+            std::env::var_os(Self::SYSTEM_ROOT).unwrap_or_else(|| Self::DEFAULT_SYSTEM_ROOT.into());
+        Path::new(&root).join(Self::TASKLIST)
+    }
+
+    #[cfg(any(windows, test))]
+    fn lists_pid(listing: &[u8], pid: u32) -> bool {
+        String::from_utf8_lossy(listing).contains(&format!("\",\"{pid}\","))
     }
 }
 
@@ -93,15 +117,31 @@ mod tests {
         assert_eq!(RecordReader::loopback(address), Some(address));
     }
 
-    #[cfg(unix)]
     #[test]
-    fn the_running_test_process_is_alive_for_the_absolute_kill() {
+    fn the_running_test_process_is_alive() {
         assert!(RecordReader::process_alive(std::process::id()));
     }
 
-    #[cfg(not(unix))]
     #[test]
-    fn without_unix_no_record_pid_counts_as_alive() {
-        assert!(!RecordReader::process_alive(std::process::id()));
+    fn the_largest_pid_is_not_alive() {
+        assert!(!RecordReader::process_alive(RecordReader::LARGEST_PID));
+    }
+
+    #[test]
+    fn a_csv_listing_with_the_pid_column_lists_the_pid() {
+        let listing = b"\"kyckr.exe\",\"4242\",\"Console\",\"1\",\"10,000 K\"\r\n";
+        assert!(RecordReader::lists_pid(listing, 4242));
+    }
+
+    #[test]
+    fn a_listing_without_tasks_does_not_list_the_pid() {
+        let listing = b"INFO: No tasks are running which match the specified criteria.\r\n";
+        assert!(!RecordReader::lists_pid(listing, 4242));
+    }
+
+    #[test]
+    fn a_pid_inside_another_number_is_not_listed() {
+        let listing = b"\"kyckr.exe\",\"14242\",\"Console\",\"1\",\"4242 K\"\r\n";
+        assert!(!RecordReader::lists_pid(listing, 4242));
     }
 }

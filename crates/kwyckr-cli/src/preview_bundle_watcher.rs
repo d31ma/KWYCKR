@@ -2,6 +2,7 @@ use crate::preview_rebuild::PreviewRebuild;
 use dyckr_cli::CliFailure;
 use dyckr_cli::shutdown::ShutdownSignals;
 use kwyckr::Failure;
+use kwyckr::KwyckrCode;
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
 
@@ -53,8 +54,8 @@ impl PreviewBundleWatcher {
             return Ok(());
         };
         task.await.map_err(|error| {
-            CliFailure::create(
-                Self::STOPPED,
+            CliFailure::coded(
+                KwyckrCode::from_number(Self::STOPPED),
                 format!("Preview rebuild watcher stopped unexpectedly: {error}"),
                 "Restart the preview server.",
             )
