@@ -8,12 +8,13 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { ProductBinaries } from '../product-binaries.mjs'
 import { PeersNativeProbe } from './peers-native-probe.mjs'
 import { SframeCallProbe } from './sframe-call-probe.mjs'
 
 class MacOsSframeCallTest {
   static repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-  static binary = process.env.TAC_BIN ?? CargoArtifacts.path('debug/ty')
+  static binary = ProductBinaries.chosenKwyckr() ?? CargoArtifacts.path('debug/ty')
   static temporary = mkdtempSync(path.join(tmpdir(), 'tachyon-sframe-call-macos-'))
   static project = path.join(MacOsSframeCallTest.temporary, 'project')
   static processName = `TachyonCall${process.pid}`

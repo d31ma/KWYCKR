@@ -2,7 +2,10 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-TY="${TAC_BIN:-${CARGO_TARGET_DIR:-${REPO}/target}/release/ty}"
+if [ -z "${KWYCKR_BIN:-}" ] && [ -n "${TAC_BIN:-}" ]; then
+  echo "Warning: TAC_BIN is deprecated and will be removed. Set KWYCKR_BIN to the kwyckr frontend binary instead." >&2
+fi
+TY="${KWYCKR_BIN:-${TAC_BIN:-${CARGO_TARGET_DIR:-${REPO}/target}/release/ty}}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/ty-verify-XXXXXX")"
 
 PAGE='<test-view />'

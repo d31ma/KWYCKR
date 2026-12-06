@@ -60,7 +60,7 @@ describe('verify-snippets cleans only a scratch folder that it made itself', () 
   test('without TAC_SNIPPETS_SCRATCH the gate stops at once and writes nothing to the temporary folder', () => {
     const temporary = ScratchFolders.path('system-temporary')
     mkdirSync(temporary)
-    const { TAC_SNIPPETS_SCRATCH: _scratch, TAC_BIN: _binary, ...environment } = process.env
+    const { TAC_SNIPPETS_SCRATCH: _scratch, TAC_BIN: _binary, KWYCKR_BIN: _frontend, KYCKR_BIN: _backend, ...environment } = process.env
     const result = spawnSync('node', [ScratchFolders.gate, '--suite=commands'], {
       env: { ...environment, TMPDIR: temporary, CARGO_TARGET_DIR: ScratchFolders.path('no-target') },
       encoding: 'utf8',

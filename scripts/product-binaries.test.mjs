@@ -303,3 +303,24 @@ test('staging the same backend engine again does not rewrite the staged file', {
   assert.deepEqual([after.ino, after.mtimeNs, after.ctimeNs], [before.ino, before.mtimeNs, before.ctimeNs])
   assert.equal(StagedBackend.sha256(staged), StagedBackend.sha256(engines.backend))
 })
+
+test('KWYCKR_BIN names the frontend and TAC_BIN is not read', () => {
+  const folder = WholeAppRun.folder()
+  const result = WholeAppRun.run(folder, { KWYCKR_BIN: '/new/kwyckr', TAC_BIN: '/old/ty' }, 'chosenKwyckr()')
+  assert.equal(result.stdout, '/new/kwyckr')
+  assert.equal(result.stderr, '')
+})
+
+test('TAC_BIN alone still names the frontend and warns that it is deprecated', () => {
+  const folder = WholeAppRun.folder()
+  const result = WholeAppRun.run(folder, { TAC_BIN: '/old/ty' }, "kwyckr('debug')")
+  assert.equal(result.stdout, '/old/ty')
+  assert.match(result.stderr, /TAC_BIN is deprecated.*Set KWYCKR_BIN/)
+})
+
+test('without KWYCKR_BIN or TAC_BIN no frontend is chosen', () => {
+  const folder = WholeAppRun.folder()
+  const result = WholeAppRun.run(folder, {}, 'chosenKwyckr()')
+  assert.equal(result.stdout, 'undefined')
+  assert.equal(result.stderr, '')
+})

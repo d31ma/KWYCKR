@@ -1,6 +1,7 @@
 // @ts-check
 import { SiteArtifacts } from '../../../scripts/site-artifacts.mjs'
 import { CargoArtifacts } from '../../../scripts/cargo-artifacts.mjs'
+import { ProductBinaries } from '../../../scripts/product-binaries.mjs'
 import { chmod, lstat, mkdir, rm, stat } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { tmpdir, userInfo } from 'node:os'
@@ -89,7 +90,7 @@ export async function newestFile(paths) {
 
 async function runBundle() {
     const built = await newestFile([CargoArtifacts.path('release/ty'), CargoArtifacts.path('debug/ty')])
-    const binary = process.env.TAC_BIN || built
+    const binary = ProductBinaries.chosenKwyckr() || built
     const command = binary
         ? [binary, 'bundle', '.', '--out-dir', WEB_DIST]
         : [await rustupWhich('cargo'), 'run', '--release', '--locked', '--bin', 'ty', '--manifest-path', '../Cargo.toml', '--', 'bundle', '.', '--out-dir', WEB_DIST]

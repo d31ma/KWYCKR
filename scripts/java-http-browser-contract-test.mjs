@@ -281,9 +281,9 @@ class ${name} {
     const phases = process.argv.filter(value => value.startsWith('--phase='))
     assert.ok(phases.length <= 1, 'choose one fixture phase')
     const phase = phases[0]?.slice('--phase='.length) ?? 'all'
-    const binary = process.env.KWYCKR_BIN ?? process.env.TAC_BIN
+    const binary = ProductBinaries.chosenKwyckr()
     const output = process.env.TAC_JAVA_HTTP_ARTIFACT_ROOT
-    assert.ok(binary && path.isAbsolute(binary), 'KWYCKR_BIN or TAC_BIN must name the coordinator-qualified compiler')
+    assert.ok(binary && path.isAbsolute(binary), 'KWYCKR_BIN must name the coordinator-qualified compiler')
     assert.ok(output && path.isAbsolute(output), 'TAC_JAVA_HTTP_ARTIFACT_ROOT must name an external retained output folder')
     assert.ok(process.env.TAC_COMPILER_SOURCE_SHA?.match(/^[a-f0-9]{40}$/), 'record the actual compiler source SHA in TAC_COMPILER_SOURCE_SHA')
     return { phase, binary, output }

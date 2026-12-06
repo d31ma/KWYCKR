@@ -94,6 +94,8 @@ describe('the toolchain fingerprint names every setting that changes a result', 
       TAC_SWIFT_WASM_SDK: '/sdk',
       TAC_SNIPPETS_CONCURRENCY: '4',
       TAC_BIN: '/ty',
+      KWYCKR_BIN: '/kwyckr',
+      KYCKR_BIN: '/kyckr',
       RUSTUP_TOOLCHAIN: '1.90',
       HOME: '/home',
     })
