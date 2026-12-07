@@ -306,7 +306,7 @@ impl PlannedManifest {
             ManualStep::new(
                 source,
                 String::from("postBundle is removed; with tac.origin set, the build writes sitemap.xml and robots.txt itself (ADR 0052)."),
-                String::from("Set tac.origin, and list the values of each page route with a path variable in tac.sitemap, such as \"/docs/_topic\": { \"data\": \"/shared/data/docs.json\", \"values\": \"/order\" }. Generate any other file before 'ty bundle'."),
+                String::from("Set tac.origin, and list the values of each page route with a path variable in tac.sitemap, such as \"/docs/_topic\": { \"data\": \"/shared/data/docs.json\", \"values\": \"/order\" }. Generate any other file before 'yckr --kw bundle'."),
             )
         }));
         self.manual_steps.push(ManualStep::new(
