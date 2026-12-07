@@ -2,7 +2,6 @@ mod client_tests;
 mod composed_types_cli;
 mod doctor_storage;
 #[cfg(unix)]
-#[path = "../../../kyckr-cli/tests/it/fake_launcher.rs"]
 mod fake_launcher;
 #[cfg(unix)]
 mod frontend_bind;
@@ -29,7 +28,6 @@ mod linked_start_stop;
 mod macos_release_cli;
 mod native_architecture_cli;
 mod native_capability_cli;
-#[path = "../../../tachyon-cli/tests/it/one_test_per_case.rs"]
 mod one_test_per_case;
 #[cfg(unix)]
 mod outside_engine;
@@ -37,7 +35,6 @@ mod phase4_cli;
 mod phase6_cli;
 mod phase7_cli;
 #[cfg(unix)]
-#[path = "../../../kyckr-cli/tests/it/process_tree.rs"]
 mod process_tree;
 mod reconciled_templates;
 mod release_cli;
