@@ -32,6 +32,9 @@ mod html_names;
 mod model;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
+mod model_page_plan_tests;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
 mod native_events_tests;
 mod owner_method_binding;
 #[cfg(test)]

@@ -33,6 +33,16 @@ impl RealmGlobals {
 
     fn generated(root: &Path, realm: &str) -> String {
         ComposedTypes::write(root).expect("composed types");
+        Self::declarations(root, realm)
+    }
+
+    fn built(root: &Path, realm: &str) -> String {
+        crate::WebCompiler::build(root, &crate::BuildOptions::default())
+            .unwrap_or_else(|failure| panic!("{failure}"));
+        Self::declarations(root, realm)
+    }
+
+    fn declarations(root: &Path, realm: &str) -> String {
         fs::read_to_string(
             root.join(".tachyon/types")
                 .join(realm)
@@ -492,4 +502,25 @@ fn javascript_models_become_global_types_in_their_realm() {
             .contains("  type Order = import(\"../../../server/models/orders/Order.js\").Order;\n"),
         "{server}"
     );
+}
+
+#[test]
+fn the_build_writes_the_composed_types() {
+    let root = tempfile::tempdir().expect("project");
+    RealmGlobals::write_all(
+        root.path(),
+        &[
+            ("client/pages/tac.html", "<home-view />\n"),
+            (
+                "client/components/home/view/tac.html",
+                "<main>Home</main>\n",
+            ),
+            (
+                "client/services/HomeService.js",
+                "@Service\nexport default class HomeService {}\n",
+            ),
+        ],
+    );
+    let text = RealmGlobals::built(root.path(), RealmGlobals::CLIENT);
+    assert_eq!(RealmGlobals::names(&text), ["HomeService"]);
 }
