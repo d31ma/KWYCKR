@@ -66,6 +66,7 @@ impl BackendSource for ChildBackend {
 mod tests {
     use super::ChildBackend;
     use crate::backend_launch::BackendLaunch;
+    use dyckr_cli::shutdown::LongRunningCommand;
     use kwyckr_cli::{AdviceReport, ResilientServe, ServeRequest, ServingPolicy};
     use std::error::Error;
     use std::io::{Read as _, Write as _};
@@ -73,7 +74,6 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::time::{Duration, Instant};
-    use yckr_cli::shutdown::LongRunningCommand;
 
     fn built_ty() -> Result<PathBuf, Box<dyn Error>> {
         let tests = std::env::current_exe()?;

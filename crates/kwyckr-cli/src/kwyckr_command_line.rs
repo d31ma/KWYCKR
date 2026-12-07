@@ -9,8 +9,8 @@ use crate::kwyckr_command::KwyckrCommand;
 use crate::native_bundle_command::NativeBundleCommand;
 use crate::types_command::TypesCommand;
 use clap::{CommandFactory, FromArgMatches as _, Parser};
+use dyckr_cli::{CacheCommand, CommandWords, DiagnosticFormat};
 use kwyckr::Failure;
-use yckr_cli::{CacheCommand, CommandWords, DiagnosticFormat};
 
 #[derive(Debug, Parser)]
 #[command(

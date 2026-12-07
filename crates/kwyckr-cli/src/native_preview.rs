@@ -4,12 +4,12 @@ use crate::native_app_keeper::NativeAppKeeper;
 use crate::resilient_serve::ResilientServe;
 use crate::serve_request::ServeRequest;
 use crate::serving_policy::ServingPolicy;
+use dyckr_cli::CliFailure;
 use kwyckr::KwyckrCode;
 use kwyckr::{ApplicationConfig, DevelopmentOrigin, Failure};
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::PathBuf;
 use tokio::sync::watch;
-use yckr_cli::CliFailure;
 use yckr_contracts::NativeTarget;
 
 pub struct NativePreview<B: BackendSource> {

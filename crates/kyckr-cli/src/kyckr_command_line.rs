@@ -4,8 +4,8 @@ use crate::serve_command::ServeCommand;
 use crate::serve_options::ServeOptions;
 use crate::server_test_command::ServerTestCommand;
 use clap::{CommandFactory, Parser};
+use dyckr_cli::{CacheCommand, CommandWords, DiagnosticFormat};
 use kyckr::{EgressLaunch, Failure};
-use yckr_cli::{CacheCommand, CommandWords, DiagnosticFormat};
 
 #[derive(Debug, Parser)]
 #[command(

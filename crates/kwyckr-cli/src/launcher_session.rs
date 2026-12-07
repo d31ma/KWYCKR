@@ -1,12 +1,12 @@
 use crate::frontend_control::FrontendControl;
 use crate::frontend_life::FrontendLife;
 use crate::launcher_link::LauncherLink;
+use dyckr_cli::control::{ControlLink, ControlTransport, StopReason, StopRequest};
 use kwyckr::Failure;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use tokio::sync::watch;
-use yckr_cli::control::{ControlLink, ControlTransport, StopReason, StopRequest};
 
 pub struct LauncherSession {
     life: Arc<FrontendLife>,

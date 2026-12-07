@@ -1,7 +1,7 @@
 use clap::ValueEnum;
+use dyckr_cli::CliFailure;
 use kwyckr::KwyckrCode;
 use kwyckr::{AppTarget, Failure};
-use yckr_cli::CliFailure;
 use yckr_contracts::NativeTarget;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]

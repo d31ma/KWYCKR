@@ -1,6 +1,6 @@
+use dyckr_cli::CliFailure;
 use kwyckr::Failure;
 use kwyckr::KwyckrCode;
-use yckr_cli::CliFailure;
 
 pub struct StartStopped;
 
@@ -36,7 +36,7 @@ mod tests {
     #[test]
     fn only_a_lone_stop_reads_as_a_stop() {
         assert!(StartStopped::is(&StartStopped::failure()));
-        let other = yckr_cli::CliFailure::coded(KwyckrCode::from_number(1302), "other", "help");
+        let other = dyckr_cli::CliFailure::coded(KwyckrCode::from_number(1302), "other", "help");
         assert!(!StartStopped::is(&other));
     }
 }

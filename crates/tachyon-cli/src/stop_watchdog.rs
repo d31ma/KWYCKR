@@ -1,9 +1,9 @@
 use crate::bind_outcome::BindOutcome;
+use dyckr_cli::utils::StandardOutput;
 use std::fs::File;
 use std::io::{self, Write};
 use std::time::Duration;
 use tachyon_core::{BackendStopLine, CompilerGroups};
-use yckr_cli::utils::StandardOutput;
 
 pub(crate) struct StopWatchdog;
 

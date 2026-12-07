@@ -7,6 +7,7 @@ use crate::linked_peer::LinkedPeer;
 use crate::peer_link::PeerLink;
 use crate::status_poll::StatusPoll;
 use crate::status_watch::StatusWatch;
+use dyckr_cli::CommandWords;
 use kwyckr::{
     ApplicationConfig, BackendAbsence, BuildResult, DevServerOptions, Failure, FrontendLinks,
     FrontendServer, Project, ToolRestart,
@@ -14,7 +15,6 @@ use kwyckr::{
 use std::future::Future;
 use std::path::Path;
 use std::sync::Arc;
-use yckr_cli::CommandWords;
 use yckr_contracts::PRODUCT_VERSION;
 
 pub struct LinkedServer {

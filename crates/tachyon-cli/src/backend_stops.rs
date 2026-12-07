@@ -1,8 +1,8 @@
 use crate::stop_state::StopState;
+use dyckr_cli::stop_event::StopEvent;
 use std::future::pending;
 use std::time::Duration;
 use tokio::sync::watch;
-use yckr_cli::stop_event::StopEvent;
 
 #[derive(Clone, Debug)]
 pub(crate) struct BackendStops {

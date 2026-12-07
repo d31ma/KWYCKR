@@ -5,11 +5,11 @@ use crate::ty_help::TyHelp;
 use crate::ty_host::TyHost;
 use crate::ty_test::TyTest;
 use clap::{CommandFactory, Parser};
+use dyckr_cli::{CacheCommand, CommandWords, DiagnosticFormat};
 use kwyckr_cli::{
     AddCommand, BuildCommand, BundleCommand, InitCommand, NativeBundleCommand, TypesCommand,
 };
 use tachyon_core::Failure;
-use yckr_cli::{CacheCommand, CommandWords, DiagnosticFormat};
 
 #[derive(Debug, Parser)]
 #[command(

@@ -1,6 +1,6 @@
+use dyckr_cli::utils::ProductOutput;
 use kwyckr::{AppTarget, BuildResult, Failure, TargetSupport};
 use std::path::Path;
-use yckr_cli::utils::ProductOutput;
 
 pub struct WebBuildReport;
 

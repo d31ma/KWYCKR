@@ -1,5 +1,5 @@
 use crate::environment_value::EnvironmentValue;
-use yckr_cli::shutdown::LongRunningCommand;
+use dyckr_cli::shutdown::LongRunningCommand;
 
 #[derive(Clone, Copy, Debug)]
 pub struct ServingPolicy {

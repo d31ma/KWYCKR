@@ -1,5 +1,5 @@
+use dyckr_cli::stop_event::StopEvent;
 use tachyon_core::{DevServer, Failure};
-use yckr_cli::stop_event::StopEvent;
 
 pub(crate) enum BindPhase {
     Bound(Result<DevServer, Failure>),

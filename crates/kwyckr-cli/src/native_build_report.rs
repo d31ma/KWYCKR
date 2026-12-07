@@ -1,5 +1,5 @@
+use dyckr_cli::utils::ProductOutput;
 use kwyckr::NativeBuildResult;
-use yckr_cli::utils::ProductOutput;
 use yckr_contracts::NativeTarget;
 
 pub struct NativeBuildReport;

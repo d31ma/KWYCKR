@@ -1,6 +1,6 @@
+use dyckr_cli::CliFailure;
 use kwyckr::Failure;
 use kwyckr::KwyckrCode;
-use yckr_cli::CliFailure;
 
 pub struct RenderMode;
 
