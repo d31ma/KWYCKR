@@ -33,6 +33,11 @@ impl MiddlewareBackend {
         Router::new().fallback(|headers: HeaderMap| async move { Self::refusing_answer(&headers) })
     }
 
+    fn continuing() -> Router {
+        Router::new()
+            .fallback(|headers: HeaderMap| async move { Self::continuing_answer(&headers) })
+    }
+
     fn replacing() -> Router {
         Router::new().fallback(|method: Method, headers: HeaderMap| async move {
             Self::replacing_answer(&method, &headers)
@@ -60,6 +65,15 @@ impl MiddlewareBackend {
         match Self::call(headers) {
             BackendCallNames::MIDDLEWARE_BEFORE => Self::refused(),
             BackendCallNames::MIDDLEWARE_AFTER => {
+                Self::marked(StatusCode::NO_CONTENT, BackendCallNames::CONTINUE, "")
+            }
+            _ => Self::api_answer(),
+        }
+    }
+
+    fn continuing_answer(headers: &HeaderMap) -> Response<Body> {
+        match Self::call(headers) {
+            BackendCallNames::MIDDLEWARE_BEFORE | BackendCallNames::MIDDLEWARE_AFTER => {
                 Self::marked(StatusCode::NO_CONTENT, BackendCallNames::CONTINUE, "")
             }
             _ => Self::api_answer(),
@@ -134,6 +148,28 @@ impl MiddlewareSite {
     const HOST: &'static str = "localhost";
     const HOME: &'static str = "/";
     const AFTER_HEADER: &'static str = "x-after";
+    const AFTER_GET: &'static str = "after-GET";
+    const PAGE_TEXT: &'static str = "Ready";
+    const PYTHON_MIDDLEWARE: [(&'static str, &'static str); 2] = [
+        (
+            "server/models/Badge.py",
+            "from dataclasses import dataclass\n\n\n@dataclass\nclass Badge:\n    name: str\n    level: int\n",
+        ),
+        (
+            "middleware.py",
+            "from models import Badge\n\n\nclass Middleware:\n    @staticmethod\n    def after(request):\n        badge = Badge('gold', 3)\n        return (204, {'x-badge': f'{badge.name}-{badge.level}'}, '')\n",
+        ),
+    ];
+    const PHP_MIDDLEWARE: [(&'static str, &'static str); 2] = [
+        (
+            "server/models/Badge.php",
+            "<?php\nclass Badge\n{\n    public function __construct(public string $name, public int $level) {}\n}\n",
+        ),
+        (
+            "middleware.php",
+            "<?php\nuse Models\\Badge;\n\nclass Middleware {\n    public static function after(): void {\n        $badge = new Badge('silver', 2);\n        header('x-badge: ' . $badge->name . '-' . $badge->level);\n    }\n}\n",
+        ),
+    ];
     const HEAD_PAGE: &'static str = "HEAD / HTTP/1.1\r\nHost: localhost\r\nSec-Fetch-Mode: navigate\r\nAccept: text/html\r\nConnection: close\r\n\r\n";
     const VARY: &'static str = "vary:";
     const ORIGIN_VARY: [&'static str; 1] = ["vary: origin"];
@@ -155,6 +191,19 @@ impl MiddlewareSite {
         );
         Self::write_middleware(root.path(), middleware);
         root
+    }
+
+    fn create_with(files: &[(&str, &str)]) -> tempfile::TempDir {
+        let root = Self::create(false);
+        for (relative, contents) in files {
+            TestSite::write(root.path(), relative, contents);
+        }
+        root
+    }
+
+    async fn ask_page(root: &Path, backend: Router) -> String {
+        let link = RecordingBackend::start(backend).await;
+        Self::ask_linked(root, link, Self::HOME, Self::NAVIGATE).await
     }
 
     fn write_middleware(root: &Path, middleware: bool) {
@@ -205,7 +254,7 @@ async fn middleware_that_adds_headers_runs_on_a_page() {
     assert_eq!(TestSite::status(&answer), RecordingBackend::OK, "{answer}");
     assert_eq!(
         TestSite::header(&answer, MiddlewareSite::AFTER_HEADER).as_deref(),
-        Some("after-GET"),
+        Some(MiddlewareSite::AFTER_GET),
         "{answer}"
     );
     assert!(
@@ -395,4 +444,59 @@ async fn a_shared_path_api_request_reaches_the_backend_marked_as_shared() {
         answer.contains(MiddlewareSite::SHARED_PATH_SEEN),
         "{answer}"
     );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_page_that_middleware_lets_through_keeps_its_text() {
+    let answer = MiddlewareSite::ask(
+        MiddlewareBackend::continuing(),
+        MiddlewareSite::HOME,
+        MiddlewareSite::NAVIGATE,
+    )
+    .await;
+    assert_eq!(TestSite::status(&answer), RecordingBackend::OK, "{answer}");
+    assert!(answer.contains(MiddlewareSite::PAGE_TEXT), "{answer}");
+    assert_eq!(
+        TestSite::header(&answer, MiddlewareSite::AFTER_HEADER),
+        None,
+        "{answer}"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn middleware_that_adds_headers_keeps_the_page_text() {
+    let answer = MiddlewareSite::ask(
+        MiddlewareBackend::adding(),
+        MiddlewareSite::HOME,
+        MiddlewareSite::NAVIGATE,
+    )
+    .await;
+    assert_eq!(
+        TestSite::header(&answer, MiddlewareSite::AFTER_HEADER).as_deref(),
+        Some(MiddlewareSite::AFTER_GET),
+        "{answer}"
+    );
+    assert!(answer.contains(MiddlewareSite::PAGE_TEXT), "{answer}");
+}
+
+async fn assert_a_middleware_file_adjusts_the_page(files: &[(&str, &str)]) {
+    let root = MiddlewareSite::create_with(files);
+    let answer = MiddlewareSite::ask_page(root.path(), MiddlewareBackend::adding()).await;
+    assert_eq!(TestSite::status(&answer), RecordingBackend::OK, "{answer}");
+    assert_eq!(
+        TestSite::header(&answer, MiddlewareSite::AFTER_HEADER).as_deref(),
+        Some(MiddlewareSite::AFTER_GET),
+        "{answer}"
+    );
+    assert!(answer.contains(MiddlewareSite::PAGE_TEXT), "{answer}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_python_middleware_adjusts_a_page_and_keeps_its_text() {
+    assert_a_middleware_file_adjusts_the_page(&MiddlewareSite::PYTHON_MIDDLEWARE).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_php_middleware_adjusts_a_page_and_keeps_its_text() {
+    assert_a_middleware_file_adjusts_the_page(&MiddlewareSite::PHP_MIDDLEWARE).await;
 }

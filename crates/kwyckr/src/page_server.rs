@@ -54,6 +54,8 @@ mod asset_caching_tests;
 mod forwarded_headers_wiring_tests;
 #[cfg(test)]
 mod frontend_stop_tests;
+#[cfg(test)]
+mod generated_output_tests;
 mod host_guard;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
