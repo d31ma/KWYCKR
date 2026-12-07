@@ -45,7 +45,9 @@ impl SiteOutput {
                 "Cannot serve missing bundle directory {}.",
                 output_directory.display()
             ),
-            Some(String::from("Run `ty bundle` or remove --no-bundle.")),
+            Some(String::from(
+                "Run `yckr --kw bundle` or remove --no-bundle.",
+            )),
             None,
         )))
     }

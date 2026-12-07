@@ -9,7 +9,7 @@ impl CppTools {
     const REQUIREMENT: &'static str = "C++ services on the web";
     const TEST_REQUIREMENT: &'static str = "C++ test units";
     const VERSION: [&'static str; 1] = ["--version"];
-    const TEST_INSTALL: &'static str = "Install clang++ (Xcode Command Line Tools on macOS, the clang package on Linux, LLVM on Windows) or set TAC_CPP_TEST_COMPILER to a C++20 compiler. `ty test` compiles C++ test units with it.";
+    const TEST_INSTALL: &'static str = "Install clang++ (Xcode Command Line Tools on macOS, the clang package on Linux, LLVM on Windows) or set TAC_CPP_TEST_COMPILER to a C++20 compiler. `yckr --kw test` compiles C++ test units with it.";
 
     #[must_use]
     pub fn toolchains() -> Vec<Toolchain> {

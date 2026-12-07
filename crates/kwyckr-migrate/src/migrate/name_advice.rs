@@ -21,7 +21,7 @@ impl NameAdvice {
         ),
         (
             "YON_SKIP_BUNDLE",
-            "pass --no-bundle to ty preview, or set YON_SKIP_BUNDLE in the shell that runs it",
+            "pass --no-bundle to yckr --kw preview, or set YON_SKIP_BUNDLE in the shell that runs it",
         ),
     ];
     const OTHER_SETTING: &'static str = "set this framework setting in server/application.json or a profile, or in the shell that runs ty";

@@ -132,7 +132,7 @@ impl GoCompiler {
     fn replaced(self, glue: &str, before: &str, after: &str) -> Result<String, Failure> {
         if !glue.contains(before) {
             return Err(self.glue_failure(&format!(
-                "it no longer contains `{}`; install the {} version that Tachyon supports (run `ty doctor`)",
+                "it no longer contains `{}`; install the {} version that Tachyon supports (run `yckr --kw doctor`)",
                 before.trim(),
                 self.name
             )));

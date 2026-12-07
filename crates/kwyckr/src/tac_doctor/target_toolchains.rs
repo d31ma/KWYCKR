@@ -23,13 +23,13 @@ impl TargetToolchains {
             target: AppTarget::Windows,
             command: "TAC_MAKEMSIX",
             probe: TargetProbe::NamedFile("TAC_MAKEMSIX"),
-            install: "Optional away from Windows: ty does not run it. Tachyon's MSIX package test packs and validates a Windows package on Linux or macOS with makemsix from Microsoft's MSIX SDK (https://github.com/microsoft/msix-packaging). Build it, then set TAC_MAKEMSIX to the makemsix file.",
+            install: "Optional away from Windows: yckr --kw does not run it. Tachyon's MSIX package test packs and validates a Windows package on Linux or macOS with makemsix from Microsoft's MSIX SDK (https://github.com/microsoft/msix-packaging). Build it, then set TAC_MAKEMSIX to the makemsix file.",
         },
         TargetToolchain {
             target: AppTarget::Windows,
             command: "osslsigncode",
             probe: TargetProbe::Version("osslsigncode", &["--version"]),
-            install: "Optional away from Windows: ty does not run it. Tachyon's MSIX package test signs and verifies a Windows package on Linux or macOS with osslsigncode, for example: sudo apt-get install -y osslsigncode (brew install osslsigncode on macOS).",
+            install: "Optional away from Windows: yckr --kw does not run it. Tachyon's MSIX package test signs and verifies a Windows package on Linux or macOS with osslsigncode, for example: sudo apt-get install -y osslsigncode (brew install osslsigncode on macOS).",
         },
     ];
     const BUILDS_HERE: [bool; 6] = [
@@ -75,13 +75,13 @@ impl TargetToolchains {
             target: AppTarget::Android,
             command: "gradle",
             probe: TargetProbe::Version("gradle", &["--version"]),
-            install: "Run `ty doctor --install`, which installs Gradle 8.14.5, or put Gradle 8.14 or newer on PATH.",
+            install: "Run `yckr --kw doctor --install`, which installs Gradle 8.14.5, or put Gradle 8.14 or newer on PATH.",
         },
         TargetToolchain {
             target: AppTarget::Android,
             command: "javac",
             probe: TargetProbe::Version("javac", &["-version"]),
-            install: "Run `ty doctor --install`, which installs the Temurin 21 JDK, or put a JDK 17 or newer on PATH. The Android Gradle plugin needs JDK 17 or newer.",
+            install: "Run `yckr --kw doctor --install`, which installs the Temurin 21 JDK, or put a JDK 17 or newer on PATH. The Android Gradle plugin needs JDK 17 or newer.",
         },
         TargetToolchain {
             target: AppTarget::Windows,
@@ -114,13 +114,13 @@ impl TargetToolchains {
             target: AppTarget::Linux,
             command: "pkg-config gtk4",
             probe: TargetProbe::Version("pkg-config", &["--modversion", "gtk4"]),
-            install: "Install pkg-config and GTK 4, for example: sudo apt-get install -y pkg-config libgtk-4-dev. Run `ty doctor --install` for Fedora and Arch.",
+            install: "Install pkg-config and GTK 4, for example: sudo apt-get install -y pkg-config libgtk-4-dev. Run `yckr --kw doctor --install` for Fedora and Arch.",
         },
         TargetToolchain {
             target: AppTarget::Linux,
             command: "pkg-config webkitgtk-6.0",
             probe: TargetProbe::Version("pkg-config", &["--modversion", "webkitgtk-6.0"]),
-            install: "Install WebKitGTK 6.0, for example: sudo apt-get install -y libwebkitgtk-6.0-dev. Run `ty doctor --install` for Fedora and Arch.",
+            install: "Install WebKitGTK 6.0, for example: sudo apt-get install -y libwebkitgtk-6.0-dev. Run `yckr --kw doctor --install` for Fedora and Arch.",
         },
     ];
 

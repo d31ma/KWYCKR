@@ -674,7 +674,10 @@ mod tests {
         let tea_vm = &report.toolchains[1];
         assert_eq!(tea_vm.requirement, "Java services on the web");
         assert!(tea_vm.required, "{tea_vm:?}");
-        assert!(tea_vm.install.contains("ty doctor --install"), "{tea_vm:?}");
+        assert!(
+            tea_vm.install.contains("yckr --kw doctor --install"),
+            "{tea_vm:?}"
+        );
         assert!(tea_vm.install.contains("TeaVM 0.15.0"), "{tea_vm:?}");
     }
 

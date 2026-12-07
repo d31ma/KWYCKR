@@ -35,7 +35,7 @@ impl ToolTrap {
             .arg(project)
             .env("PATH", format!("{}:/usr/bin:/bin", self.folder.display()))
             .output()
-            .expect("ty bundle")
+            .expect("kwyckr bundle")
     }
 
     fn started(&self) -> String {
@@ -50,7 +50,7 @@ fn initialized(workspace: &Path, name: &str) -> PathBuf {
         .arg(&project)
         .args(["--realm", "client", "--tac", "js,dart", "--skip-tools"])
         .output()
-        .expect("ty init");
+        .expect("kwyckr init");
     assert!(output.status.success(), "{}", text(&output));
     let service = project.join("client/services/DartGreetingService.dart");
     let unique = workspace

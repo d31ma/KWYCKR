@@ -38,7 +38,7 @@ impl LinkedBackend {
         CliFailure::coded(
             KwyckrCode::from_number(Self::UNTESTED),
             "This project has no current coverage record, so kwyckr preview cannot check that every public method was tested.",
-            "Run ty test first: yckr --kw preview needs the coverage record that ty test writes.",
+            "Run yckr --kw test first: yckr --kw preview needs the coverage record that yckr --kw test writes.",
         )
     }
 }

@@ -54,7 +54,7 @@ impl CppClientUnit {
             .map_err(|error| {
                 Self::failure(
                     relative,
-                    &format!("cannot start the C++ compiler: {error}. Run ty doctor"),
+                    &format!("cannot start the C++ compiler: {error}. Run yckr --kw doctor"),
                 )
             })?;
         Self::succeeded(relative, &compiled)?;

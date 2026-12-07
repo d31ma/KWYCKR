@@ -34,7 +34,7 @@ impl RuntimeDoctor {
             command: String::from("pyodide.asm.wasm"),
             state: Self::state(root, result),
             install: format!(
-                "Copy the five core files from the official Pyodide release archive {} into '{}'. ty does not install the runtime or Python packages.",
+                "Copy the five core files from the official Pyodide release archive {} into '{}'. yckr --kw does not install the runtime or Python packages.",
                 RuntimeAssets::ARCHIVE,
                 root.display()
             ),
