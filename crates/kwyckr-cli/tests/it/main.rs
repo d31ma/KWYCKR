@@ -40,6 +40,7 @@ mod phase1_serving_cli;
 mod phase2_cli;
 mod phase3_cli;
 mod phase4_cli;
+mod phase5_cli;
 mod phase6_cli;
 mod phase7_cli;
 #[cfg(unix)]
