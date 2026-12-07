@@ -35,7 +35,7 @@ class FeatureSmoke {
 
   /** @returns {PairBinaries} */
   static #binaries() {
-    return { frontend: ProductBinaries.kwyckr(FeatureSmoke.profile), backend: ProductBinaries.kyckr(FeatureSmoke.profile) }
+    return { frontend: ProductBinaries.kwyckr(FeatureSmoke.profile), backend: ProductBinaries.presentKyckr() }
   }
 
   /** @param {(folder: string) => Promise<void>} work @returns {Promise<void>} */

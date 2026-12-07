@@ -10,8 +10,7 @@ choose_frontend() {
 
 choose_backend() {
   if [[ -n "${KYCKR_BIN:-}" ]]; then return; fi
-  cargo build --locked -p kyckr-cli --bin kyckr
-  KYCKR_BIN="${CARGO_TARGET_DIR:-target}/debug/kyckr"
+  KYCKR_BIN=$(node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.presentKyckr())")
 }
 
 build_native_app() {

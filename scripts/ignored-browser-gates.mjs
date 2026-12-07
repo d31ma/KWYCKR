@@ -140,7 +140,7 @@ class IgnoredBrowserGates {
     return {
       ...process.env,
       KWYCKR_BIN: ProductBinaries.kwyckr('debug'),
-      KYCKR_BIN: ProductBinaries.kyckr('debug'),
+      KYCKR_BIN: ProductBinaries.kyckr(),
       TAC_CACHE_DIR: path.join(root, 'cache'),
       [`${family.prefix}_FIXTURE_OUT`]: root,
       [`${family.prefix}_SOURCE_COMMIT`]: commit

@@ -4,6 +4,7 @@ import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSyn
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CargoArtifacts } from './cargo-artifacts.mjs'
+import { MachineConfig } from './machine-config.mjs'
 
 export class ProductBinaries {
   static repository = fileURLToPath(new URL('..', import.meta.url))
@@ -36,10 +37,14 @@ export class ProductBinaries {
     return process.env.KWYCKR_BIN || ProductBinaries.#oldFrontend()
   }
 
-  /** @param {'debug'|'release'} profile @returns {string} */
-  static kyckr(profile = 'debug') {
-    const built = CargoArtifacts.path(profile, ProductBinaries.#executable('kyckr'))
-    return ProductBinaries.#first([process.env.KYCKR_BIN], built)
+  /** @returns {string} */
+  static kyckr() {
+    return ProductBinaries.#first([process.env.KYCKR_BIN, MachineConfig.engine('kyckr')], '')
+  }
+
+  /** @returns {string} */
+  static presentKyckr() {
+    return ProductBinaries.#present(ProductBinaries.kyckr(), process.env.KYCKR_BIN, ProductBinaries.#missingBackend)
   }
 
   /** @returns {string} */
@@ -74,7 +79,7 @@ export class ProductBinaries {
   /** @param {'debug'|'release'} profile @returns {{binary: string, environment: NodeJS.ProcessEnv}} */
   static wholeApp(profile = 'debug') {
     const cacheRoot = CargoArtifacts.path(ProductBinaries.engineFolder, profile)
-    const backend = ProductBinaries.#present(ProductBinaries.kyckr(profile), process.env.KYCKR_BIN, ProductBinaries.#missingBackend)
+    const backend = ProductBinaries.presentKyckr()
     const launcher = ProductBinaries.launcher()
     ProductBinaries.stageEngines(cacheRoot, { frontend: ProductBinaries.kwyckr(profile), backend })
     return { binary: launcher, environment: ProductBinaries.launcherEnvironment(cacheRoot) }
@@ -129,7 +134,7 @@ export class ProductBinaries {
 
   /** @param {string} path @returns {string} */
   static #missingBackend(path) {
-    return `The whole app needs a kyckr backend: KYCKR_BIN is not set and ${path} does not exist. Build it with \`cargo build --locked -p kyckr-cli --bin kyckr\` (add --release for a release run) or set KYCKR_BIN.`
+    return `The whole app needs a kyckr backend built by KYCKR: KYCKR_BIN is not set and "engines"."kyckr" in ${MachineConfig.shownFile} names no file (found "${path}"). Write {"format": 1, "engines": {"kyckr": "<path to kyckr>"}} there or set KYCKR_BIN.`
   }
 
   /** @param {string} path @returns {string} */

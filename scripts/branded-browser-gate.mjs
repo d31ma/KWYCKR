@@ -73,7 +73,7 @@ class BrandedBrowserGate {
   /** @param {string} browser @param {string} engine @param {string} receipt */
   static environment(browser, engine, receipt) {
     const engines = Object.fromEntries(BrandedBrowserGate.engineVariables.map((name) => [name, engine]))
-    const compilers = { KWYCKR_BIN: ProductBinaries.kwyckr(BrandedBrowserGate.profile), KYCKR_BIN: ProductBinaries.kyckr(BrandedBrowserGate.profile) }
+    const compilers = { KWYCKR_BIN: ProductBinaries.kwyckr(BrandedBrowserGate.profile), KYCKR_BIN: ProductBinaries.kyckr() }
     return { ...compilers, ...process.env, ...engines, TAC_BRANDED_BROWSER: browser, TAC_BRANDED_RECEIPT: receipt }
   }
 

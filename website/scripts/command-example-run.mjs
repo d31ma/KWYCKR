@@ -48,7 +48,7 @@ export class CommandExampleRun {
   static resolveProducts() {
     return {
       frontend: CommandExampleRun.#resolved('kwyckr', ProductBinaries.kwyckr('release')),
-      backend: CommandExampleRun.#resolved('kyckr', ProductBinaries.kyckr('release')),
+      backend: CommandExampleRun.#resolved('kyckr', ProductBinaries.presentKyckr()),
       launcher: CommandExampleRun.#resolved('yckr', ProductBinaries.yckr()),
     }
   }

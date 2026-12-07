@@ -132,7 +132,7 @@ class WholeAppRun {
     const helper = new URL('./product-binaries.mjs', import.meta.url).href
     const script = `const { ProductBinaries } = await import(${JSON.stringify(helper)}); console.log(ProductBinaries.${call})`
     const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => !WholeAppRun.chosenVariables.includes(name)))
-    const environment = { ...inherited, ...chosen, CARGO_TARGET_DIR: join(folder, 'target'), PATH: `${join(folder, 'bin')}:${process.env.PATH}` }
+    const environment = { ...inherited, ...chosen, HOME: folder, CARGO_TARGET_DIR: join(folder, 'target'), PATH: `${join(folder, 'bin')}:${process.env.PATH}` }
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { env: environment, encoding: 'utf8' })
     return { status: result.status, stdout: result.stdout.trim(), stderr: result.stderr, cargoCalled: existsSync(join(folder, 'cargo-was-called')), staged: existsSync(join(folder, 'target', 'yckr-engines')) }
   }
@@ -145,11 +145,10 @@ class WholeAppRun {
     return launcher
   }
 
-  /** @param {string} folder @returns {string} */
-  static builtBackend(folder) {
-    const backend = join(folder, 'target', 'debug', 'kyckr')
-    mkdirSync(join(backend, '..'), { recursive: true })
-    writeFileSync(backend, 'built backend bytes')
+  /** @param {string} folder @param {string} backend @returns {string} */
+  static configuredBackend(folder, backend) {
+    mkdirSync(join(folder, '.yckr'))
+    writeFileSync(join(folder, '.yckr', 'config.json'), JSON.stringify({ format: 1, engines: { kyckr: backend } }))
     return backend
   }
 }
@@ -164,14 +163,31 @@ test('the whole app without YCKR_BIN and without the pinned launcher stops at on
   assert.equal(result.staged, false)
 })
 
-test('the whole app without KYCKR_BIN and without a built kyckr stops at once and never runs cargo', WholeAppRun.shellRecorder, () => {
+test('the whole app without KYCKR_BIN and without engines.kyckr in the machine config stops at once and never runs cargo', WholeAppRun.shellRecorder, () => {
   const folder = WholeAppRun.folder()
   const result = WholeAppRun.run(folder, { KWYCKR_BIN: join(folder, 'frontend'), YCKR_BIN: join(folder, 'launcher') })
   assert.notEqual(result.status, 0)
-  assert.match(result.stderr, /KYCKR_BIN is not set and \S+kyckr does not exist/)
-  assert.match(result.stderr, /cargo build --locked -p kyckr-cli --bin kyckr/)
+  assert.match(result.stderr, /KYCKR_BIN is not set and "engines"."kyckr" in ~\/\.yckr\/config\.json names no file/)
   assert.equal(result.cargoCalled, false)
   assert.equal(result.staged, false)
+})
+
+test('the whole app stops when engines.kyckr in the machine config names a missing file', WholeAppRun.shellRecorder, () => {
+  const folder = WholeAppRun.folder()
+  WholeAppRun.configuredBackend(folder, join(folder, 'missing-kyckr'))
+  const result = WholeAppRun.run(folder, { KWYCKR_BIN: join(folder, 'frontend'), YCKR_BIN: join(folder, 'launcher') })
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /names no file \(found "\S+missing-kyckr"\)/)
+  assert.equal(result.staged, false)
+})
+
+test('the whole app stops with the file name when the machine config is not valid JSON', WholeAppRun.shellRecorder, () => {
+  const folder = WholeAppRun.folder()
+  mkdirSync(join(folder, '.yckr'))
+  writeFileSync(join(folder, '.yckr', 'config.json'), '{')
+  const result = WholeAppRun.run(folder, { KWYCKR_BIN: join(folder, 'frontend'), YCKR_BIN: join(folder, 'launcher') })
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /~\/\.yckr\/config\.json is not valid JSON/)
 })
 
 test('the launcher for a gate without YCKR_BIN and without the pinned launcher stops at once and never runs cargo', WholeAppRun.shellRecorder, () => {
@@ -189,10 +205,10 @@ test('the launcher for a gate is YCKR_BIN when it is set, even before the file e
   assert.equal(result.stdout, join(folder, 'launcher'))
 })
 
-test('the whole app without KYCKR_BIN and YCKR_BIN uses a built kyckr and an installed pinned launcher', WholeAppRun.shellRecorder, () => {
+test('the whole app without KYCKR_BIN and YCKR_BIN uses engines.kyckr from the machine config and an installed pinned launcher', WholeAppRun.shellRecorder, () => {
   const folder = WholeAppRun.folder()
   const launcher = WholeAppRun.installedLauncher(folder)
-  WholeAppRun.builtBackend(folder)
+  WholeAppRun.configuredBackend(folder, join(folder, 'backend'))
   const result = WholeAppRun.run(folder, { KWYCKR_BIN: join(folder, 'frontend') })
   assert.equal(result.status, 0, result.stderr)
   assert.equal(result.stdout, launcher)
@@ -202,7 +218,7 @@ test('the whole app without KYCKR_BIN and YCKR_BIN uses a built kyckr and an ins
 
 class StagedBackend {
   static readyMilliseconds = 30000
-  static source = ProductBinaries.kyckr('debug')
+  static source = ProductBinaries.kyckr()
   static otherSigned = ProductBinaries.kwyckr('debug')
   static launcher = ProductBinaries.yckr()
   static skipReason = StagedBackend.#skipReason()
@@ -210,7 +226,7 @@ class StagedBackend {
   /** @returns {string|false} */
   static #skipReason() {
     if (process.platform !== 'darwin') return 'the code signature check is macOS only'
-    if (!existsSync(StagedBackend.source)) return `no kyckr engine at ${StagedBackend.source}; build it or set KYCKR_BIN`
+    if (!existsSync(StagedBackend.source)) return `no kyckr engine at "${StagedBackend.source}"; name a KYCKR build in engines.kyckr of ~/.yckr/config.json or set KYCKR_BIN`
     if (!existsSync(StagedBackend.otherSigned)) return `no kwyckr engine at ${StagedBackend.otherSigned}; build it or set KWYCKR_BIN`
     if (!existsSync(StagedBackend.launcher)) return `no yckr launcher at ${StagedBackend.launcher}; install it or set YCKR_BIN`
     return false
