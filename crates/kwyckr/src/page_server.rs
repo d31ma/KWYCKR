@@ -47,6 +47,8 @@ mod frontend_server;
 mod frontend_target;
 use yckr_serve::header_names;
 #[cfg(test)]
+mod api_reference_serving_tests;
+#[cfg(test)]
 mod asset_caching_tests;
 #[cfg(test)]
 mod forwarded_headers_wiring_tests;

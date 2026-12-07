@@ -1,5 +1,7 @@
 mod api_baseline;
 mod api_reference;
+#[cfg(test)]
+mod api_reference_tests;
 pub(crate) use api_reference::ApiReference;
 mod artifact_provenance;
 mod build_options;
