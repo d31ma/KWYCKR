@@ -10,6 +10,11 @@ export class ProductBinaries {
   static repository = fileURLToPath(new URL('..', import.meta.url))
   static launcherPackage = 'yckr-core'
   static launcherFolder = 'yckr-launcher'
+  static backendFolder = 'kyckr-engine'
+  static backendSource = 'https://github.com/d31ma/KYCKR'
+  static backendRevision = 'eb244c40cde9b4919b10721d2a5a2224366a4070'
+  static backendPackage = 'kyckr-cli'
+  static backendFeatures = 'shipped'
   static engineFolder = 'yckr-engines'
   static executableMode = 0o755
   static temporaryNameBytes = 6
@@ -67,6 +72,18 @@ export class ProductBinaries {
     const source = ProductBinaries.#packageSource(ProductBinaries.#launcherBlock(lock))
     const parts = ProductBinaries.#gitParts(source)
     return { url: ProductBinaries.#secureAddress(parts.address), revision: ProductBinaries.#commit(parts.commit) }
+  }
+
+  /** @returns {string} */
+  static installKyckr() {
+    const backend = join(CargoArtifacts.path(ProductBinaries.backendFolder, ProductBinaries.backendRevision), 'bin', ProductBinaries.#executable('kyckr'))
+    ProductBinaries.#installBackendWhenMissing(backend)
+    return backend
+  }
+
+  /** @param {string} root @returns {string[]} */
+  static backendInstallArguments(root) {
+    return ['install', '--locked', '--git', ProductBinaries.backendSource, '--rev', ProductBinaries.backendRevision, ProductBinaries.backendPackage, '--bin', 'kyckr', '--features', ProductBinaries.backendFeatures, '--root', resolve(root)]
   }
 
   /** @returns {string} */
@@ -191,6 +208,13 @@ export class ProductBinaries {
   static #installWhenMissing(launcher) {
     if (existsSync(launcher)) return
     ProductBinaries.#cargoInstall(join(launcher, '..', '..'))
+  }
+
+  /** @param {string} backend */
+  static #installBackendWhenMissing(backend) {
+    if (existsSync(backend)) return
+    const result = spawnSync('cargo', ProductBinaries.backendInstallArguments(join(backend, '..', '..')), { stdio: 'inherit' })
+    if (result.status !== 0) throw new Error(`cargo install of kyckr ${ProductBinaries.backendRevision} from ${ProductBinaries.backendSource} failed (${result.status ?? result.signal}).`)
   }
 
   /** @param {string} root */

@@ -340,3 +340,27 @@ test('without KWYCKR_BIN or TAC_BIN no frontend is chosen', () => {
   assert.equal(result.stdout, 'undefined')
   assert.equal(result.stderr, '')
 })
+
+test('the kyckr engine comes from KYCKR at one full pinned commit with the shipped features', () => {
+  assert.match(ProductBinaries.backendRevision, /^[0-9a-f]{40}$/)
+  assert.deepEqual(ProductBinaries.backendInstallArguments('/engine'), ['install', '--locked', '--git', 'https://github.com/d31ma/KYCKR', '--rev', ProductBinaries.backendRevision, 'kyckr-cli', '--bin', 'kyckr', '--features', 'shipped', '--root', '/engine'])
+})
+
+test('installing kyckr runs cargo install once and stops with the pinned commit when it fails', WholeAppRun.shellRecorder, () => {
+  const folder = WholeAppRun.folder()
+  const result = WholeAppRun.run(folder, {}, 'installKyckr()')
+  assert.notEqual(result.status, 0)
+  assert.equal(result.cargoCalled, true)
+  assert.match(result.stderr, new RegExp(`cargo install of kyckr ${ProductBinaries.backendRevision} from https://github.com/d31ma/KYCKR failed`))
+})
+
+test('installing kyckr runs no cargo when the pinned engine is already installed', WholeAppRun.shellRecorder, () => {
+  const folder = WholeAppRun.folder()
+  const backend = join(folder, 'target', 'kyckr-engine', ProductBinaries.backendRevision, 'bin', 'kyckr')
+  mkdirSync(join(backend, '..'), { recursive: true })
+  writeFileSync(backend, 'installed backend bytes')
+  const result = WholeAppRun.run(folder, {}, 'installKyckr()')
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stdout, backend)
+  assert.equal(result.cargoCalled, false)
+})
