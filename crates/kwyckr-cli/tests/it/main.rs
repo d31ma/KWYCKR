@@ -1,4 +1,7 @@
 mod api_cli;
+mod client_coverage_cli;
+#[cfg(unix)]
+mod client_coverage_preview;
 mod client_tests;
 mod composed_types_cli;
 mod doctor_storage;
@@ -25,6 +28,7 @@ mod frontend_support;
 #[cfg(unix)]
 mod frontend_switch;
 mod help_names;
+mod init_wizard_cli;
 mod ios_device_cli;
 #[cfg(unix)]
 mod linked_start_stop;
