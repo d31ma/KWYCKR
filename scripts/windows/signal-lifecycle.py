@@ -32,7 +32,10 @@ def next_line(output: queue.Queue[str], description: str) -> str:
 
 def next_event(output: queue.Queue[str], name: str) -> dict:
     while True:
-        event = json.loads(next_line(output, name))
+        line = next_line(output, name)
+        if not line.startswith("{"):
+            continue
+        event = json.loads(line)
         if event.get("event") == name:
             return event
         check_egress_warning(event)

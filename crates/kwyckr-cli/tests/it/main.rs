@@ -49,6 +49,10 @@ mod preview_resilience;
 mod process_tree;
 mod reconciled_templates;
 mod release_cli;
+#[cfg(unix)]
+mod signal_lifecycle;
+#[cfg(windows)]
+mod signal_lifecycle_windows;
 mod slow_advice;
 #[cfg(unix)]
 mod static_preview_cli;
