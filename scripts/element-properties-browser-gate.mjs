@@ -18,7 +18,7 @@ class ElementPropertiesBrowserGate {
   static _timeout = 15_000
   static _engines = ['chromium', 'firefox', 'webkit']
   static _repository = fileURLToPath(new URL('..', import.meta.url))
-  static _fixture = 'crates/tachyon-core/tests/fixtures/tac-element-properties'
+  static _fixture = 'crates/kwyckr/tests/fixtures/tac-element-properties'
   static _probeElement = `
     class ProbeChart extends HTMLElement {
       constructor() { super(); this.pointsWrites = 0; this.optionsWrites = 0 }

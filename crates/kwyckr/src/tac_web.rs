@@ -4,6 +4,8 @@ use std::time::{Duration, Instant};
 pub(crate) use topic_streams::TopicStreams;
 use yckr_core::sorted_json::SortedJson;
 
+#[cfg(test)]
+mod converter_mapping_languages_tests;
 mod cpp_client_unit;
 mod cpp_tools;
 #[cfg(test)]

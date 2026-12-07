@@ -9,6 +9,8 @@ mod java_types_tests;
 mod kotlin_types_tests;
 mod model_declaration;
 mod native_declarations;
+#[cfg(test)]
+mod realm_globals_tests;
 mod realm_types;
 
 use crate::Failure;

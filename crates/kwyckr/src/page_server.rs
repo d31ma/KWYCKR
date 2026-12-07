@@ -46,10 +46,16 @@ mod frontend_runtime;
 mod frontend_server;
 mod frontend_target;
 use yckr_serve::header_names;
+#[cfg(test)]
+mod asset_caching_tests;
+#[cfg(test)]
+mod frontend_stop_tests;
 mod host_guard;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod host_guard_tests;
+#[cfg(test)]
+mod host_name_wiring_tests;
 mod hot_update_hub;
 #[cfg(test)]
 mod hot_update_hub_tests;
@@ -73,6 +79,8 @@ mod rebuild_discovery;
 mod replay_request;
 mod shutdown_cut;
 mod site_address;
+#[cfg(test)]
+mod site_binding_tests;
 mod site_builder;
 mod site_output;
 mod source_location;
@@ -82,6 +90,8 @@ mod static_files;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod static_files_tests;
+#[cfg(test)]
+mod test_site;
 mod watch_plan;
 mod watch_setup;
 mod watch_task;

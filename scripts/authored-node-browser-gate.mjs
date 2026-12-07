@@ -18,7 +18,7 @@ class AuthoredNodeBrowserGate {
   static _settle = 80
   static _engines = ['chromium', 'firefox', 'webkit']
   static _repository = fileURLToPath(new URL('..', import.meta.url))
-  static _fixture = 'crates/tachyon-core/tests/fixtures/tac-authored-node-retention'
+  static _fixture = 'crates/kwyckr/tests/fixtures/tac-authored-node-retention'
   static _standaloneHost = '<!doctype html><html lang="en"><head><title>Standalone retention</title><script src="/shared/assets/duvay/duvay-wc-card.min.js"></script><script type="module" src="/.tachyon/elements/retention-panel.js"></script></head><body><retention-panel></retention-panel></body></html>'
 
   /** @returns {Promise<void>} */

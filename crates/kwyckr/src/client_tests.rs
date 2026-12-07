@@ -41,7 +41,11 @@ mod python_unit;
 mod test_unit_error;
 
 #[cfg(test)]
+mod cache_key_languages_tests;
+#[cfg(test)]
 mod cpp_unit_tests;
+#[cfg(test)]
+mod csharp_await_failure_tests;
 #[cfg(test)]
 mod csharp_first_app_helper_tests;
 #[cfg(test)]
@@ -55,11 +59,23 @@ mod dotnet_helper_unit_tests;
 #[cfg(test)]
 mod dotnet_unit_exit_tests;
 #[cfg(test)]
+mod first_app_languages_tests;
+#[cfg(test)]
+mod fsharp_behaviors_tests;
+#[cfg(test)]
+mod fsharp_checks_tests;
+#[cfg(test)]
+mod fsharp_context_tests;
+#[cfg(test)]
+mod fsharp_http_unit_tests;
+#[cfg(test)]
 mod go_construct_tests;
 #[cfg(test)]
 mod go_marker_unit_tests;
 #[cfg(test)]
 mod hooked_utilities_tests;
+#[cfg(test)]
+mod http_verbs_languages_tests;
 #[cfg(test)]
 mod java_construct_tests;
 #[cfg(test)]
@@ -75,6 +91,8 @@ mod java_test_settings_tests;
 #[cfg(test)]
 mod java_unit_marker_tests;
 #[cfg(test)]
+mod model_unit_tests;
+#[cfg(test)]
 mod module_url_tests;
 #[cfg(test)]
 mod request_parts_tests;
@@ -84,6 +102,10 @@ mod ruby_http_construct_tests;
 mod ruby_marker_unit_tests;
 #[cfg(test)]
 mod rust_construct_tests;
+#[cfg(test)]
+mod test_settings_languages_tests;
+#[cfg(test)]
+mod unit_tool;
 
 #[cfg(test)]
 mod java_publisher_tests;

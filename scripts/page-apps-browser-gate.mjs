@@ -23,7 +23,7 @@ class PageAppsBrowserGate {
   static _deploys = ['bundle', 'separate']
   static _plainHttpPrefetch = 'Prefetch request denied: URL must be secure (HTTPS)'
   static _repository = fileURLToPath(new URL('..', import.meta.url))
-  static _fixture = 'crates/tachyon-core/tests/fixtures/tac-page-apps'
+  static _fixture = 'crates/kwyckr/tests/fixtures/tac-page-apps'
   static _shellScript = '/.tachyon/tac-shell.js'
   static _otherTachyon = '0.0.0-other'
   static _plainFiles = {

@@ -33,6 +33,8 @@ pub mod constructor_field_policy;
 mod explicit_compiler;
 #[cfg(test)]
 mod file_picker_page_tests;
+#[cfg(test)]
+mod fixture_declaration_tests;
 pub mod fsharp_source_consts;
 pub mod fsharp_task_members;
 #[cfg(feature = "fuzzing")]
@@ -44,6 +46,8 @@ pub mod kotlin_members;
 mod kwyckr_code;
 pub mod linkage;
 mod native;
+#[cfg(test)]
+mod one_test_per_case;
 pub mod owner_name;
 pub mod owner_table;
 mod page_server;
@@ -52,6 +56,8 @@ mod project_discovery;
 #[cfg(test)]
 mod project_discovery_tests;
 pub mod publish;
+#[cfg(test)]
+mod published_files;
 #[cfg(any(test, feature = "test-support"))]
 mod required_toolchain;
 pub mod rust_companion_output;

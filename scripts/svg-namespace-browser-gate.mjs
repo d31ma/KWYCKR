@@ -19,7 +19,7 @@ class SvgNamespaceBrowserGate {
   static #timeout = 15_000
   static #engines = ['chromium', 'firefox', 'webkit']
   static #repository = fileURLToPath(new URL('..', import.meta.url))
-  static #fixture = 'crates/tachyon-core/tests/fixtures/tac-svg-namespace'
+  static #fixture = 'crates/kwyckr/tests/fixtures/tac-svg-namespace'
   static #svgNamespace = 'http://www.w3.org/2000/svg'
   static #htmlNamespace = 'http://www.w3.org/1999/xhtml'
   static #standaloneHost = `<!doctype html><html lang="en"><head><title>Standalone SVG namespace regression</title><script type="module" src="/.tachyon/elements/svg-namespace.js"></script></head><body><svg-namespace></svg-namespace></body></html>`

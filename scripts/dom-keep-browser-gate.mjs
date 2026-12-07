@@ -28,7 +28,7 @@ class DomKeepBrowserGate {
   static _counterOrder = ['H1#title', 'OUTPUT#count', 'BUTTON#bump', 'P#positive', 'NAV']
   static _mountRenders = [1, 2]
   static _repository = fileURLToPath(new URL('..', import.meta.url))
-  static _fixture = 'crates/tachyon-core/tests/fixtures/tac-dom-keep'
+  static _fixture = 'crates/kwyckr/tests/fixtures/tac-dom-keep'
   static _typedFirst = 'abc'
   static _typedLater = 'def'
   static _choice = 'Cherry'

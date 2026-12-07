@@ -14,7 +14,7 @@ import { RunInputs } from './run-inputs.mjs'
 
 class CppServicesBrowserGate {
   /** @type {string} */
-  static fixture = fileURLToPath(new URL('../crates/tachyon-core/tests/fixtures/tac-cpp-services', import.meta.url))
+  static fixture = fileURLToPath(new URL('../crates/kwyckr/tests/fixtures/tac-cpp-services', import.meta.url))
   /** @type {number} */
   static timeout = 20_000
   /** @type {Record<string, import('playwright').BrowserType>} */

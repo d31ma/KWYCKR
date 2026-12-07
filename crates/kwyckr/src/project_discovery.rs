@@ -6,6 +6,11 @@ use yckr_diagnostics::Diagnostic;
 use yckr_source::handler_declaration::DeclaredHandler;
 use yckr_source::project::DiscoveryChecks;
 
+#[cfg(test)]
+mod annotation_layout_tests;
+#[cfg(test)]
+mod client_configuration_tests;
+
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ProjectDiscovery;
 

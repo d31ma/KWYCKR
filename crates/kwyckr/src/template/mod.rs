@@ -23,6 +23,8 @@ mod event_options;
 mod event_options_tests;
 use crate::events::expression;
 #[cfg(test)]
+mod event_modifier_languages_tests;
+#[cfg(test)]
 #[allow(clippy::expect_used)]
 mod feature_inputs_tests;
 mod frontend;

@@ -21,7 +21,7 @@ class ComponentScopeBrowserGate {
   static #timeout = 15_000
   static #engines = ['chromium', 'firefox', 'webkit']
   static #repository = fileURLToPath(new URL('..', import.meta.url))
-  static #fixture = 'crates/tachyon-core/tests/fixtures/tac-component-scope'
+  static #fixture = 'crates/kwyckr/tests/fixtures/tac-component-scope'
   /** @type {string} */
   static #parentColor = 'rgb(12, 34, 56)'
   /** @type {string} */

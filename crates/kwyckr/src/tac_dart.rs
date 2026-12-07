@@ -26,6 +26,8 @@ mod dart_http_constructor_tests;
 mod dart_http_scope;
 #[cfg(test)]
 pub(crate) mod dart_marker_proof_tests;
+#[cfg(test)]
+mod dart_model_fields_tests;
 mod dart_model_shape;
 #[cfg(test)]
 mod dart_named_stop_tests;
