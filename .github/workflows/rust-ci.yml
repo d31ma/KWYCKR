@@ -207,9 +207,6 @@ jobs:
       - name: Run unit and Phase 4 real-process acceptance tests in the nextest groups
         run: cargo nextest run --workspace --all-targets --features shipped --locked --no-tests=fail
 
-      - name: Run the storage tests without the optional storage drivers
-        run: "cargo nextest run -p kyckr --lib --locked --no-tests=fail storage::"
-
       - name: Execute target-native companion behavior through the built CLI
         run: node scripts/native/companion-test.mjs
         env:
@@ -514,11 +511,11 @@ jobs:
       - name: Run the real-browser Tac stream contract
         run: bun run test:streams-browser
 
-      - name: Build the kwyckr and kyckr engines the whole-app gates stage
-        run: |
-          cargo build --release --locked -p kwyckr-cli --bin kwyckr
-          cargo build --release --locked -p kyckr-cli --bin kyckr
-          cargo build --locked -p kyckr-cli --bin kyckr
+      - name: Build the release kwyckr engine the whole-app gates stage
+        run: cargo build --release --locked -p kwyckr-cli --bin kwyckr
+
+      - name: Install the kyckr engine from KYCKR at the commit pinned in scripts/product-binaries.mjs
+        run: node scripts/ci/install-kyckr.mjs
 
       - name: Install the yckr launcher pinned in Cargo.lock
         shell: bash
@@ -681,6 +678,7 @@ jobs:
           bun run test:python-tac-public-assets
           bun run test:server-probe
           bun run test:product-binaries
+          bun run test:install-kyckr
 
       - name: Run topic streams, .localhost names and the published socket client in browsers
         run: |
@@ -879,9 +877,9 @@ jobs:
       - name: Build the release kwyckr frontend the gates stage
         run: cargo build --release --locked -p kwyckr-cli --bin kwyckr
 
-      - name: Build the release kyckr backend the whole app stages
+      - name: Install the kyckr engine from KYCKR at the commit pinned in scripts/product-binaries.mjs
         if: matrix.gate == 'held-clients-browser'
-        run: cargo build --release --locked -p kyckr-cli --bin kyckr
+        run: node scripts/ci/install-kyckr.mjs
 
       - name: Install the yckr launcher pinned in Cargo.lock
         if: matrix.gate == 'held-clients-browser'
@@ -1146,11 +1144,11 @@ jobs:
         env:
           TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS: "1"
 
-      - name: Build the debug kwyckr and kyckr engines the ignored browser gates stage
+      - name: Build the debug kwyckr engine and install kyckr from KYCKR for the ignored browser gates
         if: matrix.part == 'gates'
         run: |
           cargo build --locked -p kwyckr-cli --bin kwyckr
-          cargo build --locked -p kyckr-cli --bin kyckr
+          node scripts/ci/install-kyckr.mjs
 
       - name: Run the C#, F#, Kotlin and Java browser fixture gates that tests mark as ignored
         if: matrix.part == 'gates'
@@ -1203,11 +1201,11 @@ jobs:
           done
           redis-cli ping
 
-      - name: Build the release kwyckr and kyckr engines the snippets stage
+      - name: Build the release kwyckr engine and install kyckr from KYCKR for the snippets stage
         if: matrix.part == 'snippets'
         run: |
           cargo build --release --locked -p kwyckr-cli --bin kwyckr
-          cargo build --release --locked -p kyckr-cli --bin kyckr --features shipped
+          node scripts/ci/install-kyckr.mjs
 
       - name: Install the yckr launcher pinned in Cargo.lock
         if: matrix.part == 'snippets'
@@ -1262,7 +1260,7 @@ jobs:
           -v "$PWD":/workspace -w /workspace
           -e CARGO_TARGET_DIR=/tmp/ty-target
           tachyon-linux-gate:${{ env.RUST_TOOLCHAIN }}
-          bash -c "node --input-type=module -e 'const { ProductBinaries } = await import(\"./scripts/product-binaries.mjs\"); console.log(ProductBinaries.installLauncher())' && ./scripts/linux/native-test.sh"
+          bash -c "node --input-type=module -e 'const { ProductBinaries } = await import(\"./scripts/product-binaries.mjs\"); console.log(ProductBinaries.installLauncher())' && node scripts/ci/install-kyckr.mjs && ./scripts/linux/native-test.sh"
 
       - name: Send the Linux app to the background and back
         run: >-
@@ -1417,8 +1415,8 @@ jobs:
           echo '--- emulator log ---'
           tail -200 /tmp/emulator.log || true
 
-      - name: Build the debug kyckr backend the whole app stages
-        run: cargo build --locked -p kyckr-cli --bin kyckr
+      - name: Install the kyckr engine from KYCKR at the commit pinned in scripts/product-binaries.mjs
+        run: node scripts/ci/install-kyckr.mjs
 
       - name: Install the yckr launcher pinned in Cargo.lock
         shell: bash
@@ -1613,21 +1611,21 @@ jobs:
 
       - name: Run the library suite under AddressSanitizer
         run: >-
-          cargo +nightly-2026-07-20 test -p kwyckr -p kyckr -p tachyon-core --lib
+          cargo +nightly-2026-07-20 test -p kwyckr -p tachyon-core --lib
           -Zbuild-std
           --target x86_64-unknown-linux-gnu
           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-Zsanitizer=address"]'
 
       - name: Run the library suite under LeakSanitizer
         run: >-
-          cargo +nightly-2026-07-20 test -p kwyckr -p kyckr -p tachyon-core --lib
+          cargo +nightly-2026-07-20 test -p kwyckr -p tachyon-core --lib
           -Zbuild-std
           --target x86_64-unknown-linux-gnu
           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-Zsanitizer=leak"]'
 
       - name: Run the library suite under ThreadSanitizer
         run: >-
-          cargo +nightly-2026-07-20 test -p kwyckr -p kyckr -p tachyon-core --lib
+          cargo +nightly-2026-07-20 test -p kwyckr -p tachyon-core --lib
           -Zbuild-std
           --target x86_64-unknown-linux-gnu
           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-Zsanitizer=thread"]'

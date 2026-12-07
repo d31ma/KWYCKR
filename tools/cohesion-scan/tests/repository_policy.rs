@@ -193,6 +193,44 @@ fn a_local_gate_builds_the_release_binary_with_the_shipped_features()
 }
 
 #[test]
+fn ci_takes_kyckr_from_kyckr_at_one_full_pinned_commit() -> Result<(), Box<dyn std::error::Error>> {
+    let root = repository_root();
+    let binaries = fs::read_to_string(root.join("scripts/product-binaries.mjs"))?;
+    let workflow = fs::read_to_string(root.join(".github/workflows/rust-ci.yml"))?;
+    let pin = pinned_kyckr_revision(&binaries)
+        .ok_or("scripts/product-binaries.mjs has no backendRevision")?;
+    assert!(
+        is_full_commit(pin),
+        "backendRevision must be a full 40-character commit, not {pin:?}"
+    );
+    assert!(
+        workflow.contains("node scripts/ci/install-kyckr.mjs"),
+        "rust-ci.yml must install kyckr through scripts/ci/install-kyckr.mjs"
+    );
+    assert!(
+        !workflow.contains("-p kyckr-cli"),
+        "rust-ci.yml must not build kyckr from this repository"
+    );
+    assert!(
+        !workflow.contains("d31ma/KYCKR"),
+        "rust-ci.yml must not name a KYCKR revision of its own; the pin lives in backendRevision"
+    );
+    Ok(())
+}
+
+fn pinned_kyckr_revision(binaries: &str) -> Option<&str> {
+    let start = binaries.split("static backendRevision = '").nth(1)?;
+    start.split('\'').next()
+}
+
+fn is_full_commit(text: &str) -> bool {
+    text.len() == 40
+        && text
+            .bytes()
+            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+#[test]
 fn release_artifact_inputs_are_present_and_nonempty() -> Result<(), Box<dyn std::error::Error>> {
     let root = repository_root();
     for relative in ["LICENSE", "NOTICE", "VERSION", "docs/SUPPORT_TIERS.md"] {
