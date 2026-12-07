@@ -277,16 +277,28 @@ impl Drop for RunningProcess {
 
 pub(crate) struct HttpAnswer {
     pub(crate) status: u16,
+    pub(crate) head: String,
     pub(crate) body: String,
 }
 
 impl HttpAnswer {
+    const GET: &'static str = "GET";
+
     pub(crate) fn get(address: &str, path: &str, accept: &str) -> Result<Self, Box<dyn Error>> {
+        Self::send(address, Self::GET, path, accept)
+    }
+
+    pub(crate) fn send(
+        address: &str,
+        method: &str,
+        path: &str,
+        accept: &str,
+    ) -> Result<Self, Box<dyn Error>> {
         let mut stream = TcpStream::connect(address)?;
         stream.set_read_timeout(Some(Duration::from_secs(30)))?;
         write!(
             stream,
-            "GET {path} HTTP/1.1\r\nHost: localhost\r\nAccept: {accept}\r\nSec-Fetch-Mode: cors\r\nConnection: close\r\n\r\n"
+            "{method} {path} HTTP/1.1\r\nHost: localhost\r\nAccept: {accept}\r\nSec-Fetch-Mode: cors\r\nConnection: close\r\n\r\n"
         )?;
         let mut answer = String::new();
         stream.read_to_string(&mut answer)?;
@@ -295,11 +307,11 @@ impl HttpAnswer {
             .nth(1)
             .ok_or("no status line")?
             .parse()?;
-        let body = answer
+        let (head, body) = answer
             .split_once("\r\n\r\n")
-            .map(|(_head, body)| body.to_owned())
+            .map(|(head, body)| (head.to_owned(), body.to_owned()))
             .unwrap_or_default();
-        Ok(Self { status, body })
+        Ok(Self { status, head, body })
     }
 
     pub(crate) fn address_after(line: &str, marker: &str) -> Result<String, Box<dyn Error>> {
