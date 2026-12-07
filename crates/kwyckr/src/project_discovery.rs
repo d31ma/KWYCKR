@@ -10,6 +10,8 @@ use yckr_source::project::DiscoveryChecks;
 mod annotation_layout_tests;
 #[cfg(test)]
 mod client_configuration_tests;
+#[cfg(test)]
+mod route_manifest_tests;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ProjectDiscovery;

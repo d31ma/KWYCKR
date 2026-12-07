@@ -83,6 +83,14 @@ mod route_tests;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
+mod controller_route_tests;
+
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod middleware_fix_once_tests;
+
+#[cfg(test)]
+#[allow(clippy::expect_used)]
 mod page_layout_tests;
 
 #[cfg(test)]

@@ -49,6 +49,8 @@ use yckr_serve::header_names;
 #[cfg(test)]
 mod asset_caching_tests;
 #[cfg(test)]
+mod forwarded_headers_wiring_tests;
+#[cfg(test)]
 mod frontend_stop_tests;
 mod host_guard;
 #[cfg(test)]
@@ -60,10 +62,16 @@ mod hot_update_hub;
 #[cfg(test)]
 mod hot_update_hub_tests;
 mod idle_sender;
+#[cfg(test)]
+mod internal_header_wiring_tests;
 mod listener_retry;
 #[cfg(test)]
 mod listener_retry_tests;
 mod live_reload;
+#[cfg(test)]
+mod middleware_wiring_tests;
+#[cfg(test)]
+mod page_drain_tests;
 mod page_routes;
 #[cfg(test)]
 mod page_serving_tests;
@@ -76,6 +84,8 @@ mod public_assets;
 #[allow(clippy::expect_used)]
 mod public_assets_tests;
 mod rebuild_discovery;
+#[cfg(test)]
+mod recording_backend;
 mod replay_request;
 mod shutdown_cut;
 mod site_address;

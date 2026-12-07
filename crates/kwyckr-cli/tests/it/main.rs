@@ -1,4 +1,6 @@
 mod api_cli;
+#[cfg(unix)]
+mod application_config_cli;
 mod client_coverage_cli;
 #[cfg(unix)]
 mod client_coverage_preview;
@@ -24,6 +26,8 @@ mod frontend_link;
 mod frontend_link_output;
 #[cfg(unix)]
 mod frontend_start;
+#[cfg(windows)]
+mod frontend_start_stop_windows;
 #[cfg(unix)]
 mod frontend_support;
 #[cfg(unix)]
@@ -54,6 +58,9 @@ mod preview_resilience;
 mod process_tree;
 mod reconciled_templates;
 mod release_cli;
+mod scaffold_upgrade_cli;
+#[cfg(unix)]
+mod server_exposure_cli;
 #[cfg(unix)]
 mod signal_lifecycle;
 #[cfg(windows)]

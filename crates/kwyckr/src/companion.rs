@@ -5,6 +5,8 @@ mod csharp_browser_members_tests;
 #[cfg(test)]
 mod csharp_task_model_tests;
 #[cfg(test)]
+mod implicit_member_tests;
+#[cfg(test)]
 pub(crate) use yckr_core::csharp_task_members::CsharpTaskMembers;
 mod kotlin_members;
 #[cfg(test)]

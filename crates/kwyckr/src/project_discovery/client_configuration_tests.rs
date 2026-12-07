@@ -145,3 +145,47 @@ fn the_manifest_tac_member_is_held_to_the_public_rules() {
     );
     assert!(ProjectDiscovery::discover(root.path()).is_err());
 }
+
+struct ImplicitMembersProject;
+
+impl ImplicitMembersProject {
+    const MANIFEST_TEXT: &'static str = r#"{"name":"Basket","start_url":"/","tac":{"implicitmembers":{"suggest":true},"catalog":{"label":"Basket"}}}"#;
+    const SERVICE: &'static str = "client/services/CounterService.java";
+    const SERVICE_TEXT: &'static str = "@Service\nclass CounterService {\n int count = 0;\n void increment() { this.count++; }\n}\n";
+    const SUGGESTION_CODE: &'static str = "YC1362";
+
+    fn project() -> tempfile::TempDir {
+        let root = ConfigurationProject::project();
+        ConfigurationProject::write(
+            root.path(),
+            ConfigurationProject::MANIFEST,
+            Self::MANIFEST_TEXT,
+        );
+        root
+    }
+}
+
+#[test]
+fn the_implicit_members_switch_loads_with_the_client_configuration() {
+    let root = ImplicitMembersProject::project();
+    let options = ConfigurationProject::options(root.path());
+    WebCompiler::build(root.path(), &options).expect("bundle");
+    let manifest: serde_json::Value =
+        serde_json::from_str(&ConfigurationProject::published(root.path())).expect("JSON");
+    assert_eq!(manifest["tac"]["catalog"]["label"], "Basket");
+}
+
+#[test]
+fn the_implicit_members_switch_in_the_manifest_turns_on_receiver_suggestions() {
+    let root = ImplicitMembersProject::project();
+    ConfigurationProject::write(
+        root.path(),
+        ImplicitMembersProject::SERVICE,
+        ImplicitMembersProject::SERVICE_TEXT,
+    );
+    let report = crate::SimplerForms::report(root.path());
+    assert!(
+        report.contains(ImplicitMembersProject::SUGGESTION_CODE),
+        "{report}"
+    );
+}

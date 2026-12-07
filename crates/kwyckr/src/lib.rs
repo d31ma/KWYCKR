@@ -65,6 +65,8 @@ pub mod rust_graph;
 mod scaffold;
 #[cfg(test)]
 mod service_description_tests;
+#[cfg(test)]
+mod structure_validation_tests;
 mod tac_dart;
 mod tac_doctor;
 mod tac_lua;
