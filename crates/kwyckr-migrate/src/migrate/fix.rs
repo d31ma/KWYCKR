@@ -91,6 +91,14 @@ mod middleware_fix_once_tests;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
+mod go_markers_tests;
+
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod old_project_fixture_tests;
+
+#[cfg(test)]
+#[allow(clippy::expect_used)]
 mod page_layout_tests;
 
 #[cfg(test)]

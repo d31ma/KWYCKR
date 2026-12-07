@@ -9,6 +9,8 @@ use yckr_source::project::DiscoveryChecks;
 #[cfg(test)]
 mod annotation_layout_tests;
 #[cfg(test)]
+mod behavior_annotation_tests;
+#[cfg(test)]
 mod client_configuration_tests;
 #[cfg(test)]
 mod route_manifest_tests;

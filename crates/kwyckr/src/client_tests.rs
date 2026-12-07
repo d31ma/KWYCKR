@@ -127,6 +127,17 @@ mod kotlin_stream_unit_tests;
 #[cfg(test)]
 mod swift_construct_tests;
 
+#[cfg(test)]
+mod asserted_unit_tests;
+#[cfg(test)]
+mod browser_runtime_unit_tests;
+#[cfg(test)]
+mod dart_injected_service_tests;
+#[cfg(test)]
+mod fsharp_called_members_tests;
+#[cfg(test)]
+mod own_realm_unit_tests;
+
 pub use crate::method_coverage::test_units::units;
 
 pub fn run(project: &Path, relative: &Path) -> Result<TestReport, Failure> {

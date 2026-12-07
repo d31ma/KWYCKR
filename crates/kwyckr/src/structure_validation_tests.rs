@@ -241,6 +241,10 @@ impl StructureCheck {
     fn tac_language(flag: &str) -> TacLanguage {
         TacLanguage::named(flag).expect("a Tac language")
     }
+
+    fn yon_language(flag: &str) -> YonLanguage {
+        YonLanguage::named(flag).expect("a Yon language")
+    }
 }
 
 #[test]
@@ -279,6 +283,37 @@ one_test_per_case!(
         kotlin => "kt",
         java => "java",
         python => "py",
+    ]
+);
+
+fn assert_the_yon_language_alone_passes(flag: &str) {
+    let language = StructureCheck::yon_language(flag);
+    let picked = StructureCheck::choices(RealmChoice::Server, &[], &[language]);
+    let (_workspace, root) = StructureCheck::scaffolded(&picked);
+    let found = StructureCheck::problems(&root);
+    assert!(found.is_empty(), "{flag}: {found:#?}");
+}
+
+one_test_per_case!(
+    each_yon_language_alone_passes_the_structure_validation,
+    assert_the_yon_language_alone_passes,
+    all YonLanguage::ALL.iter().map(|language| language.flag_name()),
+    [
+        javascript => "js",
+        typescript => "ts",
+        python => "py",
+        go => "go",
+        java => "java",
+        groovy => "groovy",
+        kotlin => "kt",
+        csharp => "cs",
+        fsharp => "fs",
+        php => "php",
+        ruby => "rb",
+        lua => "lua",
+        rust => "rs",
+        dart => "dart",
+        cpp => "cpp",
     ]
 );
 

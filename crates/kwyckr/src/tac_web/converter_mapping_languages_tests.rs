@@ -1,10 +1,19 @@
 #![allow(clippy::expect_used)]
 
+use crate::one_test_per_case::one_test_per_case;
 use crate::required_toolchain::RequiredToolchain;
+use crate::tac_lua::LuaRuntimeBuild;
 use crate::{BuildOptions, WebCompiler};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use yckr_core::node_driver::NodeDriver;
+
+struct MappingLanguage {
+    extension: &'static str,
+    files: &'static [(&'static str, &'static str)],
+    provider_check: &'static str,
+    ready: fn() -> bool,
+}
 
 struct ConverterMapping;
 
@@ -17,6 +26,9 @@ const result = await service.read()
 console.log(JSON.stringify(result))
 process.exit(0)
 ";
+    const READ_CALL: &'static str = "const result = await service.read()";
+    const NO_PROVIDER_CHECK: &'static str = "";
+    const LUA_PROVIDER_CHECK: &'static str = "if (Object.keys(service).some(key => ['converter', 'productConverter'].includes(key))) throw new Error('Converter provider exposed as a page field')\n";
     const PAGE: [(&'static str, &'static str); 2] = [
         ("client/pages/tac.html", "<catalog-panel />"),
         (
@@ -154,6 +166,148 @@ process.exit(0)
             "use crate::models::{Product, Detail, Summary};\n#[Service]\n#[derive(Default)]\nstruct CatalogService {\n#[Needs]\nconverter: std::sync::Arc<ProductConverter>,\n}\nimpl CatalogService {\npub fn read(&self) -> Summary { self.read_mapped().expect(\"mapping\") }\nfn read_mapped(&self) -> BehaviorResult<Summary> {\nlet detail = Detail{name: \"detail\".into(), secret: \"hidden\".into()};\nlet source = self.converter.copy(Product{id:7, name:\"Anvil\".into(), detail:detail.clone(), items:vec![detail], secret:\"hidden\".into()})?;\nself.converter.map(source)\n}\n}\n",
         ),
     ];
+    const JAVA: [(&'static str, &'static str); 6] = [
+        (
+            "client/models/Product.java",
+            "import models.Detail;\nrecord Product(int id, String name, Detail detail, java.util.List<Detail> items, String secret) {}\n",
+        ),
+        (
+            "client/models/Detail.java",
+            "record Detail(String name, String secret) {}\n",
+        ),
+        (
+            "client/models/Summary.java",
+            "import models.ShortDetail;\nrecord Summary(int id, String name, ShortDetail detail, java.util.List<ShortDetail> items, String kind) {}\n",
+        ),
+        (
+            "client/models/ShortDetail.java",
+            "record ShortDetail(String name) {}\n",
+        ),
+        (
+            "client/converters/ProductConverter.java",
+            "import models.Product;\nimport models.Summary;\n@Converter\ninterface ProductConverter {\n@Convert({\"fields\":[{\"target\":\"kind\",\"constant\":\"product\"}]})\nSummary map(Product product);\nProduct copy(Product product);\n}\n",
+        ),
+        (
+            "client/services/CatalogService.java",
+            "import models.Product;\nimport models.Detail;\nimport models.Summary;\n@Service\nclass CatalogService {\n@Needs\nProductConverter converter;\npublic Summary read() {\nDetail detail = new Detail(\"detail\", \"inner\");\nreturn converter.map(converter.copy(new Product(7, \"Anvil\", detail, java.util.List.of(detail), \"hidden\")));\n}\n}\n",
+        ),
+    ];
+    const DART: [(&'static str, &'static str); 6] = [
+        (
+            "client/models/Product.dart",
+            "import 'Detail.dart';\nclass Product {\nfinal int id;\nfinal String name;\nfinal Detail detail;\nfinal List<Detail> items;\nfinal String secret;\nconst Product(this.id, this.name, this.detail, this.items, this.secret);\n}\n",
+        ),
+        (
+            "client/models/Detail.dart",
+            "class Detail {\nfinal String name;\nfinal String secret;\nconst Detail(this.name, this.secret);\n}\n",
+        ),
+        (
+            "client/models/Summary.dart",
+            "import 'ShortDetail.dart';\nclass Summary {\nfinal int id;\nfinal String name;\nfinal ShortDetail detail;\nfinal List<ShortDetail> items;\nfinal String kind;\nconst Summary(this.id, this.name, this.detail, this.items, this.kind);\n}\n",
+        ),
+        (
+            "client/models/ShortDetail.dart",
+            "class ShortDetail {\nfinal String name;\nconst ShortDetail(this.name);\n}\n",
+        ),
+        (
+            "client/converters/ProductConverter.dart",
+            "import 'models/Product.dart';\nimport 'models/Summary.dart';\n@Converter\nabstract interface class ProductConverter {\n@Convert({\"fields\":[{\"target\":\"kind\",\"constant\":\"product\"}]})\nSummary map(Product product);\nProduct copy(Product product);\n}\n",
+        ),
+        (
+            "client/services/CatalogService.dart",
+            "import \"models/Product.dart\";\nimport \"models/Detail.dart\";\nimport \"models/Summary.dart\";\n@Service\nclass CatalogService {\n@Needs\nfinal ProductConverter converter;\nSummary read() {\nconst detail = Detail(\"detail\", \"inner\");\nreturn converter.map(converter.copy(Product(7, \"Anvil\", detail, [detail], \"hidden\")));\n}\n}\n",
+        ),
+    ];
+    const LUA: [(&'static str, &'static str); 6] = [
+        (
+            "client/models/Product.lua",
+            "---@class Product\n---@field id integer\n---@field name string\n---@field detail Detail\n---@field items Detail[]\n---@field secret string\nProduct = {}\n",
+        ),
+        (
+            "client/models/Detail.lua",
+            "---@class Detail\n---@field name string\n---@field secret string\nDetail = {}\n",
+        ),
+        (
+            "client/models/Summary.lua",
+            "---@class Summary\n---@field id number\n---@field name string\n---@field detail ShortDetail\n---@field items ShortDetail[]\n---@field kind string\nSummary = {}\n",
+        ),
+        (
+            "client/models/ShortDetail.lua",
+            "---@class ShortDetail\n---@field name string\nShortDetail = {}\n",
+        ),
+        (
+            "client/converters/ProductConverter.lua",
+            "-- @Converter\nProductConverter = {}\n---@param product Product\n---@return Summary\n-- @Convert({\"fields\":[{\"target\":\"kind\",\"constant\":\"product\"}]})\nfunction ProductConverter:map(product)\nend\n---@param product Product\n---@return Product\nfunction ProductConverter:copy(product)\nend\n",
+        ),
+        (
+            "client/services/CatalogService.lua",
+            "-- @Service\nCatalogService = {\n-- @Needs\n---@type ProductConverter\nconverter = nil,\n}\n---@return Summary\nfunction CatalogService:read()\n  local detail = setmetatable({name = \"detail\", secret = \"detail-private\"}, Detail)\n  local product = setmetatable({id = 7, name = \"Anvil\", detail = detail, items = {detail}, secret = \"product-private\"}, Product)\n  return self.converter:map(self.converter:copy(product))\nend\n",
+        ),
+    ];
+    const LANGUAGES: [MappingLanguage; 8] = [
+        MappingLanguage {
+            extension: "java",
+            files: &Self::JAVA,
+            provider_check: Self::NO_PROVIDER_CHECK,
+            ready: super::java_tests::java_web_ready,
+        },
+        MappingLanguage {
+            extension: "kt",
+            files: &Self::KOTLIN,
+            provider_check: Self::NO_PROVIDER_CHECK,
+            ready: super::kotlin_tests::kotlin_web_ready,
+        },
+        MappingLanguage {
+            extension: "cs",
+            files: &Self::CSHARP,
+            provider_check: Self::NO_PROVIDER_CHECK,
+            ready: Self::dotnet_ready,
+        },
+        MappingLanguage {
+            extension: "fs",
+            files: &Self::FSHARP,
+            provider_check: Self::NO_PROVIDER_CHECK,
+            ready: Self::dotnet_ready,
+        },
+        MappingLanguage {
+            extension: "go",
+            files: &Self::GO,
+            provider_check: Self::NO_PROVIDER_CHECK,
+            ready: Self::go_ready,
+        },
+        MappingLanguage {
+            extension: "rs",
+            files: &Self::RUST,
+            provider_check: Self::NO_PROVIDER_CHECK,
+            ready: super::rust_marker_proof_tests::RustPage::ready,
+        },
+        MappingLanguage {
+            extension: "dart",
+            files: &Self::DART,
+            provider_check: Self::NO_PROVIDER_CHECK,
+            ready: Self::dart_ready,
+        },
+        MappingLanguage {
+            extension: "lua",
+            files: &Self::LUA,
+            provider_check: Self::LUA_PROVIDER_CHECK,
+            ready: Self::lua_ready,
+        },
+    ];
+
+    fn named(extension: &str) -> &'static MappingLanguage {
+        Self::LANGUAGES
+            .iter()
+            .find(|language| language.extension == extension)
+            .unwrap_or_else(|| panic!("no mapping language uses .{extension}"))
+    }
+
+    fn extensions() -> Vec<&'static str> {
+        Self::LANGUAGES
+            .iter()
+            .map(|language| language.extension)
+            .collect()
+    }
 
     fn write(root: &Path, relative: &str, source: &str) {
         let path = root.join(relative);
@@ -185,14 +339,38 @@ process.exit(0)
         RequiredToolchain::checked("go and node", tools == [true, true])
     }
 
+    fn dart_ready() -> bool {
+        let tools = [
+            crate::program_probe::ProgramProbe::answers("dart", "--version"),
+            NodeDriver::available(),
+        ];
+        RequiredToolchain::checked("dart and node", tools == [true, true])
+    }
+
+    fn lua_ready() -> bool {
+        let tools = [
+            LuaRuntimeBuild::unavailable_reason().is_none(),
+            NodeDriver::available(),
+        ];
+        RequiredToolchain::checked("the Lua runtime build and node", tools == [true, true])
+    }
+
     fn output(root: &Path) -> PathBuf {
         root.join("dist/.tachyon/services")
     }
 
-    fn execute(root: &Path) -> serde_json::Value {
+    fn driver(provider_check: &str) -> String {
+        Self::DRIVER.replacen(
+            Self::READ_CALL,
+            &format!("{provider_check}{}", Self::READ_CALL),
+            1,
+        )
+    }
+
+    fn execute(root: &Path, provider_check: &str) -> serde_json::Value {
         let output = Self::output(root);
         std::fs::write(output.join("package.json"), "{\"type\":\"module\"}").expect("package");
-        std::fs::write(output.join("drive.mjs"), Self::DRIVER).expect("driver");
+        std::fs::write(output.join("drive.mjs"), Self::driver(provider_check)).expect("driver");
         let result =
             NodeDriver::output(NodeDriver::command().arg("drive.mjs").current_dir(&output))
                 .expect("node driver");
@@ -205,9 +383,9 @@ process.exit(0)
         serde_json::from_slice(&result.stdout).expect("JSON")
     }
 
-    async fn check(language: &str, files: &[(&str, &str)]) {
+    async fn check(language: &MappingLanguage) {
         let root = tempfile::tempdir().expect("project");
-        Self::write_all(root.path(), files);
+        Self::write_all(root.path(), language.files);
         Self::write_all(root.path(), &Self::PAGE);
         let options = BuildOptions {
             output_directory: root.path().join("dist"),
@@ -216,52 +394,37 @@ process.exit(0)
         };
         WebCompiler::build_async(root.path(), &options)
             .await
-            .unwrap_or_else(|failure| panic!("{language}: {failure}"));
-        let actual = Self::execute(root.path());
+            .unwrap_or_else(|failure| panic!("{}: {failure}", language.extension));
+        let actual = Self::execute(root.path(), language.provider_check);
         assert_eq!(
             actual,
             serde_json::json!({"id":7,"name":"Anvil","kind":"product","detail":{"name":"detail"},"items":[{"name":"detail"}]}),
-            "{language}"
+            "{}",
+            language.extension
         );
     }
 }
 
-#[tokio::test]
-async fn tac_implicit_mapping_kt_compiles_and_executes() {
-    if !super::kotlin_tests::kotlin_web_ready() {
+async fn implicit_mapping_compiles_and_executes_in(extension: &str) {
+    let language = ConverterMapping::named(extension);
+    if !(language.ready)() {
         return;
     }
-    ConverterMapping::check("kt", &ConverterMapping::KOTLIN).await;
+    ConverterMapping::check(language).await;
 }
 
-#[tokio::test]
-async fn tac_implicit_mapping_cs_compiles_and_executes() {
-    if !ConverterMapping::dotnet_ready() {
-        return;
-    }
-    ConverterMapping::check("cs", &ConverterMapping::CSHARP).await;
-}
-
-#[tokio::test]
-async fn tac_implicit_mapping_fs_compiles_and_executes() {
-    if !ConverterMapping::dotnet_ready() {
-        return;
-    }
-    ConverterMapping::check("fs", &ConverterMapping::FSHARP).await;
-}
-
-#[tokio::test]
-async fn tac_implicit_mapping_go_compiles_and_executes() {
-    if !ConverterMapping::go_ready() {
-        return;
-    }
-    ConverterMapping::check("go", &ConverterMapping::GO).await;
-}
-
-#[tokio::test]
-async fn tac_implicit_mapping_rs_compiles_and_executes() {
-    if !super::rust_marker_proof_tests::RustPage::ready() {
-        return;
-    }
-    ConverterMapping::check("rs", &ConverterMapping::RUST).await;
-}
+one_test_per_case!(
+    tac_implicit_mapping_compiles_and_executes,
+    async implicit_mapping_compiles_and_executes_in,
+    all ConverterMapping::extensions(),
+    [
+        java => "java",
+        kotlin => "kt",
+        csharp => "cs",
+        fsharp => "fs",
+        go => "go",
+        rust => "rs",
+        dart => "dart",
+        lua => "lua",
+    ]
+);

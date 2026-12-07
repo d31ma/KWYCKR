@@ -35,7 +35,13 @@ mod foundation_rules;
 mod foundation_selectors;
 mod foundation_values;
 #[cfg(test)]
+mod guarded_api_reference_tests;
+#[cfg(test)]
+pub(crate) mod guarded_route_project;
+#[cfg(test)]
 mod included_folder_tests;
+#[cfg(test)]
+mod inert_handler_bundle_tests;
 mod module_code;
 mod mounted_app;
 mod output_path;
@@ -102,6 +108,8 @@ mod script_named_needs_tests;
 mod script_reach_marker_tests;
 #[cfg(test)]
 mod script_stored_state_tests;
+#[cfg(test)]
+mod server_configuration_tests;
 mod service_checks;
 mod service_script;
 mod service_worker;
