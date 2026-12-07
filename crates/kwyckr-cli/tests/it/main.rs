@@ -1,8 +1,11 @@
+mod api_cli;
 mod client_tests;
 mod composed_types_cli;
 mod doctor_storage;
 #[cfg(unix)]
 mod fake_launcher;
+#[cfg(unix)]
+mod first_build_stop;
 #[cfg(unix)]
 mod frontend_bind;
 #[cfg(unix)]
@@ -31,14 +34,19 @@ mod native_capability_cli;
 mod one_test_per_case;
 #[cfg(unix)]
 mod outside_engine;
+mod phase2_cli;
 mod phase4_cli;
 mod phase6_cli;
 mod phase7_cli;
 #[cfg(unix)]
+mod preview_resilience;
+#[cfg(unix)]
 mod process_tree;
 mod reconciled_templates;
 mod release_cli;
+mod slow_advice;
 #[cfg(unix)]
 mod static_preview_cli;
 #[cfg(unix)]
 mod structure_validation_cli;
+mod test_preflight;

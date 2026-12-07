@@ -1,0 +1,253 @@
+use std::error::Error;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+
+type TestResult = Result<(), Box<dyn Error>>;
+
+struct ApiProject;
+
+impl ApiProject {
+    const CONTROLLER: &'static str = "server/controllers/ItemsController.js";
+    const BASELINE: &'static str = "server/api-baseline.json";
+    const CACHE_VARIABLE: &'static str = "TAC_CACHE_DIR";
+    const REMOVED_ROUTE: &'static str = "/items/echo";
+    const HELP: &'static str = "--help";
+    const API: &'static str = "api";
+    const BUNDLE: &'static str = "bundle";
+    const CACHE: &'static str = "cache";
+    const DOCTOR: &'static str = "doctor";
+    const MIGRATE: &'static str = "migrate";
+    const RUNTIME: &'static str = "runtime";
+    const KEPT_FILE: &'static str = "kept/file";
+
+    const BOTH_ROUTES: &'static str = r"@RequestRoute('/items')
+@Public
+export class ItemsController {
+  /** @param {number} id */
+  @GetRoute('/{id}')
+  get(@FromPath id) {
+    return { id };
+  }
+
+  /** @param {string} name */
+  @PostRoute('/echo')
+  postEcho(@FromQuery name) {
+    return { name };
+  }
+}
+";
+
+    const ONE_ROUTE: &'static str = r"@RequestRoute('/items')
+@Public
+export class ItemsController {
+  /** @param {number} id */
+  @GetRoute('/{id}')
+  get(@FromPath id) {
+    return { id };
+  }
+}
+";
+
+    fn kwyckr() -> Command {
+        Command::new(env!("CARGO_BIN_EXE_kwyckr"))
+    }
+
+    fn run(arguments: &[&str]) -> Result<Output, Box<dyn Error>> {
+        Ok(Self::kwyckr().args(arguments).output()?)
+    }
+
+    fn run_on(arguments: &[&str], project: &Path) -> Result<Output, Box<dyn Error>> {
+        Ok(Self::kwyckr().args(arguments).arg(project).output()?)
+    }
+
+    fn run_with_cache(arguments: &[&str], cache: &Path) -> Result<Output, Box<dyn Error>> {
+        Ok(Self::kwyckr()
+            .args(arguments)
+            .env(Self::CACHE_VARIABLE, cache)
+            .output()?)
+    }
+
+    fn write(path: &Path, contents: &str) -> TestResult {
+        std::fs::create_dir_all(path.parent().ok_or("the file has no folder")?)?;
+        std::fs::write(path, contents)?;
+        Ok(())
+    }
+
+    fn stdout(output: &Output) -> String {
+        String::from_utf8_lossy(&output.stdout).into_owned()
+    }
+
+    fn stderr(output: &Output) -> String {
+        String::from_utf8_lossy(&output.stderr).into_owned()
+    }
+
+    fn initialized(workspace: &Path, name: &str) -> Result<PathBuf, Box<dyn Error>> {
+        let project = workspace.join(name);
+        let init = Self::kwyckr()
+            .arg("init")
+            .arg(&project)
+            .arg("--skip-tools")
+            .output()?;
+        assert!(init.status.success(), "{}", Self::stderr(&init));
+        Ok(project)
+    }
+
+    fn heading(report: &str, platform: &str) -> bool {
+        report.contains(&format!("\n{platform}\n\n"))
+    }
+}
+
+#[test]
+fn api_freeze_saves_the_baseline_that_later_bundles_enforce() -> TestResult {
+    let workspace = tempfile::tempdir()?;
+    let project = ApiProject::initialized(workspace.path(), "frozen")?;
+    ApiProject::write(
+        &project.join(ApiProject::CONTROLLER),
+        ApiProject::BOTH_ROUTES,
+    )?;
+
+    let frozen = ApiProject::run_on(&[ApiProject::API, "freeze"], &project)?;
+    assert!(frozen.status.success(), "{}", ApiProject::stderr(&frozen));
+    assert!(ApiProject::stdout(&frozen).contains("Wrote the API baseline"));
+    let baseline = std::fs::read_to_string(project.join(ApiProject::BASELINE))?;
+    assert!(baseline.contains(ApiProject::REMOVED_ROUTE), "{baseline}");
+    assert!(baseline.contains("application_version"), "{baseline}");
+
+    let unchanged = ApiProject::run_on(&[ApiProject::BUNDLE], &project)?;
+    assert!(
+        unchanged.status.success(),
+        "{}",
+        ApiProject::stderr(&unchanged)
+    );
+
+    ApiProject::write(&project.join(ApiProject::CONTROLLER), ApiProject::ONE_ROUTE)?;
+    let broken = ApiProject::run_on(&[ApiProject::BUNDLE], &project)?;
+    let message = ApiProject::stderr(&broken);
+    assert!(!broken.status.success(), "{message}");
+    assert!(message.contains("KW1338"), "{message}");
+    assert!(message.contains(ApiProject::REMOVED_ROUTE), "{message}");
+    Ok(())
+}
+
+#[test]
+fn cache_status_and_clean_work_on_the_tac_cache_dir() -> TestResult {
+    let cache = tempfile::tempdir()?;
+    ApiProject::write(
+        &cache.path().join("runtime/native-v1/entry"),
+        ApiProject::RUNTIME,
+    )?;
+    ApiProject::write(&cache.path().join("go-wasm/build/output"), "build")?;
+    ApiProject::write(&cache.path().join(ApiProject::KEPT_FILE), "not ours")?;
+
+    let status = ApiProject::run_with_cache(&[ApiProject::CACHE], cache.path())?;
+    assert!(status.status.success(), "{}", ApiProject::stderr(&status));
+    let report = ApiProject::stdout(&status);
+    assert!(report.contains("Runtime entries: 1"), "{report}");
+    assert!(
+        report.contains("Build cache go-wasm: 1 entries"),
+        "{report}"
+    );
+
+    let cleaned = ApiProject::run_with_cache(&[ApiProject::CACHE, "clean"], cache.path())?;
+    assert!(cleaned.status.success(), "{}", ApiProject::stderr(&cleaned));
+    assert!(ApiProject::stdout(&cleaned).contains("runtime and build caches under"));
+    assert!(!cache.path().join(ApiProject::RUNTIME).exists());
+    assert!(!cache.path().join("go-wasm").exists());
+    assert!(cache.path().join(ApiProject::KEPT_FILE).is_file());
+    Ok(())
+}
+
+#[test]
+fn bundle_explain_targets_reports_support_without_building() -> TestResult {
+    let workspace = tempfile::tempdir()?;
+    let project = ApiProject::initialized(workspace.path(), "explained")?;
+
+    let explained = ApiProject::kwyckr()
+        .arg(ApiProject::BUNDLE)
+        .arg(&project)
+        .args(["--explain-targets", "--target", "web"])
+        .output()?;
+    assert!(
+        explained.status.success(),
+        "{}",
+        ApiProject::stderr(&explained)
+    );
+    let report = ApiProject::stdout(&explained);
+    assert!(report.starts_with("Web\n"), "{report}");
+    assert!(!ApiProject::heading(&report, "macOS"), "{report}");
+    assert!(!ApiProject::heading(&report, "Windows"), "{report}");
+    assert!(!ApiProject::heading(&report, "Linux"), "{report}");
+    assert!(!ApiProject::heading(&report, "iOS"), "{report}");
+    assert!(!ApiProject::heading(&report, "Android"), "{report}");
+    assert!(!project.join("dist").exists());
+    Ok(())
+}
+
+#[test]
+fn doctor_yes_without_install_is_refused_before_anything_runs() -> TestResult {
+    let refused = ApiProject::run(&[ApiProject::DOCTOR, "--yes"])?;
+    assert_eq!(
+        refused.status.code(),
+        Some(2),
+        "{}",
+        ApiProject::stderr(&refused)
+    );
+    Ok(())
+}
+
+#[test]
+fn doctor_install_with_json_is_refused_before_anything_runs() -> TestResult {
+    let refused = ApiProject::run(&[ApiProject::DOCTOR, "--install", "--json"])?;
+    assert_eq!(
+        refused.status.code(),
+        Some(2),
+        "{}",
+        ApiProject::stderr(&refused)
+    );
+    Ok(())
+}
+
+#[test]
+fn dev_still_accepts_the_bundle_watch_flag() -> TestResult {
+    let accepted = ApiProject::run(&["dev", "--bundle-watch", ApiProject::HELP])?;
+    assert!(
+        accepted.status.success(),
+        "{}",
+        ApiProject::stderr(&accepted)
+    );
+    Ok(())
+}
+
+#[test]
+fn preview_still_accepts_the_skip_native_checks_flag() -> TestResult {
+    let accepted = ApiProject::run(&["preview", "--skip-native-checks", ApiProject::HELP])?;
+    assert!(
+        accepted.status.success(),
+        "{}",
+        ApiProject::stderr(&accepted)
+    );
+    Ok(())
+}
+
+#[test]
+fn doctor_migrate_and_api_help_describe_what_they_do() -> TestResult {
+    let help = ApiProject::run(&["help"])?;
+    assert!(help.status.success(), "{}", ApiProject::stderr(&help));
+    let help = ApiProject::stdout(&help);
+    assert!(help.contains(ApiProject::DOCTOR), "{help}");
+    assert!(help.contains(ApiProject::MIGRATE), "{help}");
+    assert!(help.contains(ApiProject::API), "{help}");
+
+    let migrate = ApiProject::run(&[ApiProject::MIGRATE, ApiProject::HELP])?;
+    assert!(migrate.status.success(), "{}", ApiProject::stderr(&migrate));
+    let migrate = ApiProject::stdout(&migrate);
+    assert!(migrate.contains("does not yet support"), "{migrate}");
+    assert!(migrate.contains("automatic fixes"), "{migrate}");
+
+    let api = ApiProject::run(&[ApiProject::API, ApiProject::HELP])?;
+    assert!(api.status.success(), "{}", ApiProject::stderr(&api));
+    let api = ApiProject::stdout(&api);
+    assert!(api.contains("baseline"), "{api}");
+    assert!(!api.contains("or check"), "{api}");
+    Ok(())
+}
