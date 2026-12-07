@@ -25,7 +25,7 @@ impl FirstBuildStop {
     const PATH: &'static str = "PATH";
     const PREVIEW: &'static str = "preview";
     const WATCH: &'static str = "--watch";
-    const LATE_WAIT: &'static str = "sleep 2";
+    const LATE_COMPILER: &'static str = "#!/bin/sh\nsleep 2\ncase \"$1\" in --version) echo 'Version 7.0.2'; exit 0;; esac\nprintf 'export default class SlowService {\\n  initialize() {\\n    console.log(\"started\")\\n  }\\n}\\n' > \"$3/SlowService.js\"\n";
     const TOOL_MODE: u32 = 0o755;
     const PROBE_WAIT: Duration = Duration::from_mins(1);
     const STARTUP_BOUND: Duration = Duration::from_mins(1);
@@ -38,24 +38,10 @@ impl FirstBuildStop {
         let project = FrontendProject::new()?;
         project.write(Self::SERVICE_FILE, Self::SERVICE)?;
         let tools = tempfile::tempdir()?;
-        let real = Self::real_tool(Self::LATE_TOOL)?;
-        let script = format!(
-            "#!/bin/sh\n{wait}\nexec '{real}' \"$@\"\n",
-            wait = Self::LATE_WAIT
-        );
         let tool = tools.path().join(Self::LATE_TOOL);
-        std::fs::write(&tool, script)?;
+        std::fs::write(&tool, Self::LATE_COMPILER)?;
         std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(Self::TOOL_MODE))?;
         Ok(Self { project, tools })
-    }
-
-    fn real_tool(name: &str) -> Result<String, Box<dyn Error>> {
-        let found = Command::new("sh")
-            .args(["-c", &format!("command -v {name}")])
-            .output()?;
-        let path = String::from_utf8(found.stdout)?.trim().to_owned();
-        assert!(!path.is_empty(), "{name} must be on PATH for this test");
-        Ok(path)
     }
 
     fn path_value(&self) -> Result<std::ffi::OsString, Box<dyn Error>> {
