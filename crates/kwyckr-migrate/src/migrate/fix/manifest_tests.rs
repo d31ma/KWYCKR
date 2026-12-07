@@ -224,3 +224,33 @@ fn invalid_manifest_json_is_reported_before_anything_moves() {
     assert_eq!(planned.delete_count(), 0);
     assert!(manual_text(&planned).contains("not valid JSON"));
 }
+
+#[test]
+fn invalid_manifest_json_asks_to_run_the_fix_with_write() {
+    let root = project(&[
+        ("client/manifest.json", "{"),
+        ("tachyon.json", Fixture::LEGACY),
+    ]);
+    let planned = plan(root.path());
+    assert!(
+        manual_text(&planned)
+            .contains("Correct its JSON, then run 'yckr --kw migrate fix --write' again."),
+        "{}",
+        manual_text(&planned)
+    );
+}
+
+#[test]
+fn a_manifest_that_is_not_an_object_asks_to_run_the_fix_with_write() {
+    let root = project(&[
+        ("client/manifest.json", "[]"),
+        ("tachyon.json", Fixture::LEGACY),
+    ]);
+    let planned = plan(root.path());
+    assert!(
+        manual_text(&planned)
+            .contains("Make both JSON objects, then run 'yckr --kw migrate fix --write' again."),
+        "{}",
+        manual_text(&planned)
+    );
+}
