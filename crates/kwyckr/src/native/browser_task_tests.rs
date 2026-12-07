@@ -8,8 +8,7 @@ use yckr_core::native_companion::NativeCompanion;
 struct TaskOwnerFixture;
 
 impl TaskOwnerFixture {
-    const SERVICE: &'static str =
-        include_str!("../../../tachyon-core/tests/fixtures/behavior/DelayService.cs");
+    const SERVICE: &'static str = include_str!("../../tests/fixtures/behavior/DelayService.cs");
     const PROJECT: &'static str = "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net9.0</TargetFramework><AllowUnsafeBlocks>true</AllowUnsafeBlocks><Nullable>disable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup><ItemGroup><Compile Include=\"Program.cs\" /></ItemGroup></Project>";
 
     fn registry(root: &Path, browser: bool) -> String {
@@ -69,8 +68,8 @@ impl TaskOwnerFixture {
                 include_str!("browser/TacSocketTransport.cs")
             ),
             crate::web_services::CsharpWebApis::with_events(&[]),
-            include_str!("../../../tachyon-core/tests/fixtures/behavior/TaskSignals.cs"),
-            include_str!("../../../tachyon-core/tests/fixtures/behavior/TaskOwnerDriver.cs"),
+            include_str!("../../tests/fixtures/behavior/TaskSignals.cs"),
+            include_str!("../../tests/fixtures/behavior/TaskOwnerDriver.cs"),
         );
         std::fs::write(root.path().join("Program.cs"), program).expect("Task program");
         let project = root.path().join("tasks.csproj");

@@ -636,7 +636,7 @@ mod tests {
             "{}\n{}\n{}",
             RubyWebServices::PRELUDE,
             yckr_source::shared_runtimes::SharedRuntimes::RUBY_BEHAVIOR,
-            include_str!("../../tachyon-core/tests/fixtures/behavior/ruby_runtime_contract.rb")
+            include_str!("../tests/fixtures/behavior/ruby_runtime_contract.rb")
         );
         std::fs::write(root.path().join("program.rb"), program).expect("program");
         let report = Page::run(root.path(), Page::CONTRACT_DRIVER);

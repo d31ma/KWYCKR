@@ -226,7 +226,7 @@ fn the_website_platform_tabs_match_the_table() {
         assert_eq!(
             actual,
             expected,
-            "{} is stale; run {}=1 cargo test -p tachyon-core --lib target_support",
+            "{} is stale; run {}=1 cargo test -p kwyckr --lib target_support",
             path.display(),
             TargetSupportTests::WRITE_TABS
         );
