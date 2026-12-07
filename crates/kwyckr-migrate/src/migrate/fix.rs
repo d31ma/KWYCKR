@@ -136,6 +136,10 @@ mod private_member_tests;
 #[allow(clippy::expect_used)]
 mod type_comment_tests;
 
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod simpler_forms_tests;
+
 #[cfg(any(test, feature = "test-support"))]
 #[allow(clippy::expect_used)]
 pub(crate) mod visibility_off;

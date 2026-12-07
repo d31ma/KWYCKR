@@ -87,7 +87,8 @@ pub enum KwyckrCommand {
         command: ApiCommand,
     },
     #[command(
-        about = "Find what a project must change for this release, and apply the automatic fixes"
+        about = "Find what a project must change for this release, and apply the automatic fixes",
+        after_help = "`yckr --kw migrate check` lists the constructs this release does not support. `yckr --kw migrate fix` prints the automatic fixes for the breaking changes and the manual steps; `yckr --kw migrate fix --write` applies the fixes."
     )]
     Migrate {
         #[command(subcommand)]

@@ -49,12 +49,16 @@ pub mod owner_table;
 mod page_server;
 pub mod program_probe;
 mod project_discovery;
+#[cfg(test)]
+mod project_discovery_tests;
 pub mod publish;
 #[cfg(any(test, feature = "test-support"))]
 mod required_toolchain;
 pub mod rust_companion_output;
 pub mod rust_graph;
 mod scaffold;
+#[cfg(test)]
+mod service_description_tests;
 mod tac_dart;
 mod tac_doctor;
 mod tac_lua;

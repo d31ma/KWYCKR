@@ -280,6 +280,8 @@ mod registry;
 mod release_packaging;
 mod routes;
 mod rust;
+#[cfg(test)]
+mod rust_behavior_bridge_tests;
 mod rust_crate_build;
 #[cfg(test)]
 mod rust_filename_tests;

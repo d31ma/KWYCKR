@@ -17,6 +17,7 @@ impl ApiProject {
     const CACHE: &'static str = "cache";
     const DOCTOR: &'static str = "doctor";
     const MIGRATE: &'static str = "migrate";
+    const WRITE_FIX: &'static str = "migrate fix --write";
     const RUNTIME: &'static str = "runtime";
     const KEPT_FILE: &'static str = "kept/file";
 
@@ -243,11 +244,23 @@ fn doctor_migrate_and_api_help_describe_what_they_do() -> TestResult {
     let migrate = ApiProject::stdout(&migrate);
     assert!(migrate.contains("does not yet support"), "{migrate}");
     assert!(migrate.contains("automatic fixes"), "{migrate}");
+    assert!(migrate.contains(ApiProject::WRITE_FIX), "{migrate}");
 
     let api = ApiProject::run(&[ApiProject::API, ApiProject::HELP])?;
     assert!(api.status.success(), "{}", ApiProject::stderr(&api));
     let api = ApiProject::stdout(&api);
     assert!(api.contains("baseline"), "{api}");
     assert!(!api.contains("or check"), "{api}");
+    Ok(())
+}
+
+#[test]
+fn the_migrate_help_names_the_command_that_writes_the_fixes() -> TestResult {
+    let migrate = Command::new(env!("CARGO_BIN_EXE_kwyckr"))
+        .args([ApiProject::MIGRATE, ApiProject::HELP])
+        .output()?;
+    assert!(migrate.status.success(), "{}", ApiProject::stderr(&migrate));
+    let text = ApiProject::stdout(&migrate);
+    assert!(text.contains(ApiProject::WRITE_FIX), "{text}");
     Ok(())
 }

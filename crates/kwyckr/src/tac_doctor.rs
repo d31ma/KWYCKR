@@ -1,4 +1,6 @@
 mod client_toolchains;
+#[cfg(test)]
+mod client_toolchains_tests;
 mod keychain_identities;
 pub(crate) mod known_toolchains;
 mod release_toolchains;

@@ -6,6 +6,8 @@ use yckr_core::sorted_json::SortedJson;
 
 mod cpp_client_unit;
 mod cpp_tools;
+#[cfg(test)]
+mod cpp_tools_tests;
 pub(crate) use cpp_client_unit::CppClientUnit;
 pub use cpp_tools::CppTools;
 mod service_timers;
@@ -1055,6 +1057,8 @@ mod go_marker_proof_tests;
 #[cfg(test)]
 pub(crate) mod needed_state_proof;
 
+#[cfg(test)]
+mod model_sources_tests;
 #[cfg(test)]
 mod store_partition_cpp_tests;
 #[cfg(test)]
