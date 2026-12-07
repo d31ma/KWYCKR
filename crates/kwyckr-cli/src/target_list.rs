@@ -1,8 +1,8 @@
 use crate::build_target::BuildTarget;
 use crate::command_host::CommandHost;
-use dyckr_cli::CliFailure;
 use kwyckr::Failure;
 use kwyckr::KwyckrCode;
+use yckr_cli::CliFailure;
 
 pub struct TargetList;
 

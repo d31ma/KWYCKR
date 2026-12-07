@@ -79,7 +79,7 @@ impl FrontendProject {
     }
 
     pub(crate) fn kyckr(&self, arguments: &[&str]) -> Result<Command, Box<dyn Error>> {
-        let mut command = Command::new(OutsideEngine::path("kyckr")?);
+        let mut command = Command::new(OutsideEngine::kyckr()?);
         command.arg("serve").arg(self.root()?).args(arguments);
         self.isolate(&mut command);
         Ok(command)

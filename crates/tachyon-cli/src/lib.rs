@@ -28,7 +28,7 @@ mod ty_serve_switches;
 mod ty_start_args;
 mod ty_test;
 
-pub(crate) use dyckr_cli::{
+pub use ty_command_line::TyCommandLine;
+pub(crate) use yckr_cli::{
     CliFailure, coverage_gate, local_end, restart_log, shutdown, test_output,
 };
-pub use ty_command_line::TyCommandLine;

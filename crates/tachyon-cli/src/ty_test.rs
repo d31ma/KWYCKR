@@ -1,10 +1,10 @@
 use crate::CliFailure;
 use crate::test_output::TestOutput;
-use dyckr_cli::TestResults;
 use kwyckr_cli::ClientTestRunner;
 use kyckr_cli::ServerTestRunner;
 use std::path::{Path, PathBuf};
 use tachyon_core::{ComposedTypes, Failure, method_coverage::RecordedCalls};
+use yckr_cli::TestResults;
 
 pub struct TyTest;
 

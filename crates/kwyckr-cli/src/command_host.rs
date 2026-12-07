@@ -1,6 +1,6 @@
-use dyckr_cli::CommandWords;
 use kwyckr::{ClientToolchains, Failure, ProjectDiscovery};
 use std::path::Path;
+use yckr_cli::CommandWords;
 use yckr_source::toolchain::Toolchain;
 
 #[derive(Clone, Copy)]

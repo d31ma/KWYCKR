@@ -1,11 +1,11 @@
 use crate::dev_serving::DevServing;
 use crate::serving_policy::ServingPolicy;
-use dyckr_cli::restart::SelfRestart;
-use dyckr_cli::utils::ProductOutput;
 use kwyckr::{BuildResult, Failure, ToolRestart};
 use std::future::Future;
 use std::io::Write as _;
 use std::pin::Pin;
+use yckr_cli::restart::SelfRestart;
+use yckr_cli::utils::ProductOutput;
 
 pub struct ServeLoop;
 

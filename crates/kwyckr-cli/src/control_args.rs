@@ -1,5 +1,5 @@
 use clap::Args;
-use dyckr_cli::control::ControlTransport;
+use yckr_cli::control::ControlTransport;
 
 #[derive(Args, Clone, Debug)]
 pub struct ControlArgs {

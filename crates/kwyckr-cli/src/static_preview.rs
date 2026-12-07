@@ -5,10 +5,10 @@ use crate::preview_rebuild::PreviewRebuild;
 use crate::preview_root::PreviewRoot;
 use crate::serving_policy::ServingPolicy;
 use crate::target_build::TargetBuild;
-use dyckr_cli::shutdown::{LongRunningCommand, ShutdownSignals};
 use kwyckr::{ApplicationConfig, Failure, PreviewServer, PreviewServerOptions, ServerHost};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
+use yckr_cli::shutdown::{LongRunningCommand, ShutdownSignals};
 
 pub struct StaticPreview<'a> {
     pub host: CommandHost,

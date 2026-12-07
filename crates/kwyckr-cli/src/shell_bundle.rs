@@ -29,7 +29,7 @@ impl ShellBundle {
         if targets == [BuildTarget::Web] {
             return Ok(());
         }
-        Err(dyckr_cli::CliFailure::coded(
+        Err(yckr_cli::CliFailure::coded(
             KwyckrCode::from_number(Self::TARGET_CODE),
             "bundle --shell-only builds the web shell only.",
             "Drop --target, or use --target web.",

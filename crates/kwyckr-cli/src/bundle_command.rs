@@ -13,11 +13,11 @@ use crate::shell_bundle::ShellBundle;
 use crate::source_fingerprint::SourceFingerprint;
 use crate::target_build::TargetBuild;
 use crate::target_list::TargetList;
-use dyckr_cli::shutdown::{LongRunningCommand, ShutdownSignals};
-use dyckr_cli::signals_announcement::SignalsAnnouncement;
 use kwyckr::{AppTarget, Failure, TargetSupport};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
+use yckr_cli::shutdown::{LongRunningCommand, ShutdownSignals};
+use yckr_cli::signals_announcement::SignalsAnnouncement;
 
 pub struct BundleCommand;
 

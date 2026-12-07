@@ -1,9 +1,9 @@
 use crate::client_test_runner::ClientTestRunner;
-use dyckr_cli::test_output::TestOutput;
-use dyckr_cli::{ProjectRoot, TestResults};
 use kwyckr::method_coverage::RecordedCalls;
 use kwyckr::{ComposedTypes, Failure, SimplerForms};
 use std::path::{Path, PathBuf};
+use yckr_cli::test_output::TestOutput;
+use yckr_cli::{ProjectRoot, TestResults};
 
 pub struct ClientTestCommand;
 
