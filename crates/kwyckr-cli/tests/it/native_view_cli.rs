@@ -24,11 +24,11 @@ impl NativeViewProject {
     const KEYS: &'static str = "dist/.tachyon/native-view-keys.json";
     const INDEX: &'static str = "dist/index.html";
     const SCRIPT_TAG: &'static str = r#"src="/.tachyon/native-view.js""#;
-    const KEY: &'static str = "basket-counter/basket/summary";
     const UNKNOWN_SERVICE_CODE: &'static str = "KW1412";
     const UNKNOWN_METHOD_CODE: &'static str = "KW1413";
     const NO_CONTENT_CODE: &'static str = "KW1414";
     const CODE_BESIDE_COMPONENT: &'static str = "1310";
+    const PLAIN_PAGE_CODE: &'static str = "1309";
     const PLAIN_VIEW: &'static str = "<p>Hello</p>";
 
     fn write(root: &Path, relative: &str, contents: &str) -> Result<(), Box<dyn Error>> {
@@ -87,7 +87,8 @@ impl NativeViewProject {
 }
 
 #[test]
-fn a_component_with_a_native_view_builds_and_ships_its_view_script() -> Result<(), Box<dyn Error>> {
+fn a_component_with_a_native_view_builds_for_the_web_without_a_view_script()
+-> Result<(), Box<dyn Error>> {
     if !NativeViewProject::typescript_ready() {
         return Ok(());
     }
@@ -104,11 +105,34 @@ fn a_component_with_a_native_view_builds_and_ships_its_view_script() -> Result<(
         "{}",
         NativeViewProject::text(&output)
     );
-    assert!(root.join(NativeViewProject::SCRIPT).is_file());
-    let keys = NativeViewProject::read(root, NativeViewProject::KEYS)?;
-    assert!(keys.contains(NativeViewProject::KEY), "{keys}");
+    assert!(!root.join(NativeViewProject::SCRIPT).exists());
+    assert!(!root.join(NativeViewProject::KEYS).exists());
     let index = NativeViewProject::read(root, NativeViewProject::INDEX)?;
-    assert!(index.contains(NativeViewProject::SCRIPT_TAG), "{index}");
+    assert!(!index.contains(NativeViewProject::SCRIPT_TAG), "{index}");
+    Ok(())
+}
+
+#[test]
+fn a_native_view_written_in_a_page_still_fails_with_1309() -> Result<(), Box<dyn Error>> {
+    let project = tempfile::tempdir()?;
+    let root = project.path();
+    NativeViewProject::project(
+        root,
+        NativeViewProject::COMPONENT_VIEW,
+        NativeViewProject::SERVICE_SOURCE,
+    )?;
+    NativeViewProject::write(
+        root,
+        NativeViewProject::PAGE,
+        NativeViewProject::COMPONENT_VIEW,
+    )?;
+    let output = NativeViewProject::build(root)?;
+    let message = NativeViewProject::text(&output);
+    assert!(!output.status.success(), "{message}");
+    assert!(
+        message.contains(NativeViewProject::PLAIN_PAGE_CODE),
+        "{message}"
+    );
     Ok(())
 }
 

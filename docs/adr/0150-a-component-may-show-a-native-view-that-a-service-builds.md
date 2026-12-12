@@ -195,6 +195,10 @@ Five operations are added:
   same, byte for byte, as before this ADR.
 - A route with native views counts the view builder and the page code for
   the bridge operations in its size budget (ADR 0100).
+- The view builder ships only in a build for a target whose toolkit draws
+  native views (macOS in the first slice). A web build, and a build for a
+  target without a toolkit yet, ships no view builder; the page shows the
+  HTML inside `<native-view>`.
 
 ### New codes
 

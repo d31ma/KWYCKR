@@ -4,6 +4,7 @@ use super::page_native_view::PageNativeView;
 use crate::template::ComponentRegistry;
 use std::fs;
 use std::path::Path;
+use yckr_contracts::NativeTarget;
 
 struct NativePages;
 
@@ -29,15 +30,41 @@ impl NativePages {
 #[test]
 fn a_page_without_native_views_keeps_the_same_bytes() {
     assert_eq!(
-        PageNativeView::with_tag(NativePages::PAGE.to_owned()),
+        PageNativeView::with_tag(NativePages::PAGE.to_owned(), true),
         NativePages::PAGE
     );
 }
 
 #[test]
 fn a_page_with_a_native_view_loads_the_native_view_script() {
-    let html = PageNativeView::with_tag(NativePages::NATIVE_PAGE.to_owned());
+    let html = PageNativeView::with_tag(NativePages::NATIVE_PAGE.to_owned(), true);
     assert!(html.contains("src=\"/.tachyon/native-view.js\""), "{html}");
+}
+
+#[test]
+fn a_web_page_with_a_native_view_keeps_the_same_bytes() {
+    assert_eq!(
+        PageNativeView::with_tag(NativePages::NATIVE_PAGE.to_owned(), false),
+        NativePages::NATIVE_PAGE
+    );
+}
+
+#[test]
+fn only_a_target_with_a_toolkit_draws_native_views() {
+    assert!(PageNativeView::drawn_for(Some(NativeTarget::Macos)));
+    assert!(!PageNativeView::drawn_for(None));
+    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Linux)));
+    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Windows)));
+    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Android)));
+    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Ios)));
+}
+
+#[test]
+fn a_web_build_ships_no_native_view_files() {
+    let registry =
+        NativePages::registry("<native-view view=\"basket.summary\"><p>Total</p></native-view>");
+    assert!(PageNativeView::shipped(true, &registry));
+    assert!(!PageNativeView::shipped(false, &registry));
 }
 
 #[test]

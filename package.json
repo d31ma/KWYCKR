@@ -86,6 +86,7 @@
     "test:wasm-features-app": "node scripts/native/wasm-features-app-test.mjs",
     "test:cpp-services-browser": "node scripts/cpp-services-browser-gate.mjs",
     "test:lua-null-arguments-browser": "node scripts/lua-null-arguments-browser-gate.mjs",
+    "test:native-view-web-browser": "node scripts/native-view-web-browser-gate.mjs",
     "test:go-page-provider-identity-browser": "node scripts/go-page-provider-identity-browser-test.mjs",
     "test:first-app-dart-browser": "node scripts/first-app-dart-browser-gate.mjs",
     "test:website-lua-browser": "node scripts/website-lua-browser-test.mjs",

@@ -264,6 +264,8 @@ mod native_ui_runtime_tests;
 mod native_ui_styles_sources;
 #[cfg(all(test, target_os = "macos"))]
 mod native_ui_styles_tests;
+#[cfg(all(test, target_os = "macos"))]
+mod native_view_bridge_tests;
 mod native_view_host_source;
 #[cfg(test)]
 mod native_web_api_tests;

@@ -1,5 +1,5 @@
 use super::page_head::PageHead;
-use crate::native_view::NativeViewKeys;
+use crate::native_view::{NativeToolkit, NativeViewKeys};
 use crate::template::{ComponentRegistry, NativeViewUse, ShippedScript};
 
 pub(super) struct PageNativeView;
@@ -14,6 +14,14 @@ impl PageNativeView {
     const TEMPLATE_MARK: &'static str = "\"native-view\"";
     const BUILDER: &'static str = include_str!("../template/native-view-builder.js");
     const RUNTIME: &'static str = include_str!("../template/native-view-runtime.js");
+
+    pub(super) fn drawn_for(target: Option<yckr_contracts::NativeTarget>) -> bool {
+        target.and_then(NativeToolkit::for_target).is_some()
+    }
+
+    pub(super) fn shipped(drawn: bool, components: &ComponentRegistry) -> bool {
+        drawn && Self::used_by(components)
+    }
 
     pub(super) fn used_by(components: &ComponentRegistry) -> bool {
         !Self::keys(components).is_empty()
@@ -31,8 +39,8 @@ impl PageNativeView {
         serde_json::to_vec(&Self::keys(components)).unwrap_or_else(|_| unreachable!())
     }
 
-    pub(super) fn with_tag(html: String) -> String {
-        if Self::page_uses(&html) {
+    pub(super) fn with_tag(html: String, drawn: bool) -> String {
+        if drawn && Self::page_uses(&html) {
             return PageHead::inject_before_runtime(&html, Self::SCRIPT_TAG);
         }
         html

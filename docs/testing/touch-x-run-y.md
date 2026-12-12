@@ -54,6 +54,8 @@ Use a release ty built with `--features shipped` for tier 3 (`TAC_BIN=<path>`).
 
 | If you change | Run |
 | --- | --- |
+| `template/native-view-builder.js`, `template/native-view-runtime.js`, `compiler/page_native_view.rs`, `scripts/native-view-web-browser-gate.mjs` | `test:native-view-web-browser` |
+| `native/native_view_host/**`, `native/native_view_host_source.rs`, `template/native-view-runtime.js`, `scripts/native/native-view-macos-test.mjs`, `scripts/native/NativeViewMacOsCheck.swift` | `test:native-view-macos` (macOS only, `mac-heavy --gui`) |
 | `template/tac-client.js` | `test:tac-client`, `test:runtime-browser`, `test:tac-events`, `test:dom-keep-browser`, `test:page-apps-browser` |
 | `template/tac-shell.js`, `compiler/shell_layout.rs`, `tests/fixtures/tac-page-apps/**`, `scripts/page-apps-browser-gate.mjs` | `test:page-apps-browser` |
 | `template/tac-storage.js`, `template/tac-preference-*.js`, `src/storage/**`, `src/storage.rs` | `test:storage-browser` |
