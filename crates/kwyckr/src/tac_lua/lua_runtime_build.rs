@@ -22,7 +22,6 @@ impl LuaRuntimeBuild {
         "lstring", "lstrlib", "ltable", "ltablib", "ltm", "lundump", "lutf8lib", "lvm", "lzio",
     ];
 
-    #[must_use]
     pub fn cached_path() -> Result<PathBuf, Failure> {
         Ok(yckr_core::cache::root()?
             .join(Self::CACHE_FOLDER)

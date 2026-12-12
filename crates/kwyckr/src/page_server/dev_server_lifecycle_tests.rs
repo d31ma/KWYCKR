@@ -368,7 +368,11 @@ async fn startup_serves_the_project_snapshot_it_was_bound_with() {
     );
     let options = DevServerLifecycle::options(workspace.path(), false);
     let application = project
-        .load_application_for_server(Some(options.host.into()), Some(options.port))
+        .load_application_for_server(&yckr_source::application::ServerOverrides {
+            host: Some(options.host.into()),
+            port: Some(options.port),
+            ..yckr_source::application::ServerOverrides::default()
+        })
         .expect("application");
     let server = FrontendServer::bind(
         &project,

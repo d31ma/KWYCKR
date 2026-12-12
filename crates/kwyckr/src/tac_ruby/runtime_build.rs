@@ -20,7 +20,6 @@ impl RubyRuntimeBuild {
     const COMPILE_LIMIT: Duration = Duration::from_mins(40);
     const LINK_LIMIT: Duration = Duration::from_mins(10);
 
-    #[must_use]
     pub fn cached_path() -> Result<PathBuf, Failure> {
         Ok(yckr_core::cache::root()?
             .join(Self::CACHE_FOLDER)
