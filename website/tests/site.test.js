@@ -302,7 +302,7 @@ describe('language coverage', () => {
     }
   })
 
-  test('Tac configuration binding declares the same complete prefix in every language', async () => {
+  test('Tac configuration binding declares the same settings path in every language', async () => {
     const docs = await SiteData.docs()
     const section = Found.required(docs.topics.annotations.sections.find(section => section.heading === 'Configuration binding: Tac'))
     const manifest = JSON.parse(Found.required(section.files.find(file => file.name === 'client/manifest.json')).code)
@@ -314,7 +314,8 @@ describe('language coverage', () => {
       const extension = file.name.split('.').pop()
       const bound = extension === 'hpp' ? settingsModel : file
       const policy = JSON.parse(Found.required(bound.code.match(/[Ss]ettings\((\{[^\n]*\})\)/))[1])
-      expect(policy.prefix).toBe('TAC_CATALOG_')
+      expect(policy.path).toBe('catalog')
+      expect(policy.prefix).toBeUndefined()
       expect(policy.fields).toBeUndefined()
       const fields = extension === 'rb' || extension === 'lua' ? ['page_size', 'cache_enabled'] : ['pageSize', 'cacheEnabled']
       const limits = extension === 'py' ? ['min(1)', 'max(100)'] : ['Min(1)', 'Max(100)']
