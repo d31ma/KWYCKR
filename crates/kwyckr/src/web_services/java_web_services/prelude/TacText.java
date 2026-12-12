@@ -2,6 +2,8 @@ final class TacText {
     private static final int LONGEST_PROFILE = 64;
     private static final int LONGEST_SEGMENT = 256;
     private static final int LONGEST_HEADER = 128;
+    private static final int LONGEST_PROPERTY_SEGMENT = 128;
+    private static final int MOST_PROPERTY_SEGMENTS = 16;
     private static final String SEGMENT_MARKS = "._~-";
     private static final String HEADER_MARKS = "!#$%&'*+.^_`|~-";
     private static final String HEX_DIGITS = "0123456789abcdef";
@@ -31,13 +33,13 @@ final class TacText {
         return allOf(text, LONGEST_HEADER, HEADER_MARKS);
     }
 
-    static boolean settingName(String text) {
-        if (text.isEmpty() || !isUpper(text.charAt(0))) {
+    static boolean propertyKey(String text) {
+        String[] segments = parts(withoutLastDot(text), '.');
+        if (segments.length > MOST_PROPERTY_SEGMENTS) {
             return false;
         }
-        for (int index = 1; index < text.length(); index++) {
-            char character = text.charAt(index);
-            if (!isUpper(character) && !isDigit(character) && character != '_') {
+        for (String segment : segments) {
+            if (segment.length() > LONGEST_PROPERTY_SEGMENT || !lowerWord(segment)) {
                 return false;
             }
         }
@@ -106,6 +108,13 @@ final class TacText {
             }
         }
         return true;
+    }
+
+    private static String withoutLastDot(String text) {
+        if (!text.endsWith(".")) {
+            return text;
+        }
+        return text.substring(0, text.length() - 1);
     }
 
     private static int minusEnd(String text) {

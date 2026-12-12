@@ -86,9 +86,9 @@ class SettingsService {
         (
             "client/setups/CatalogSetup.java",
             r#"@Setup
-@Settings({"prefix":"TAC_CATALOG_"})
+@Settings({"path":"catalog"})
 @WhenProfile("public")
-@WhenSetting({"name":"TAC_CATALOG_CACHE_ENABLED","havingValue":"true","matchIfMissing":false})
+@WhenSetting({"name":"catalog.cache.enabled","havingValue":"true","matchIfMissing":false})
 class CatalogSetup {
     @Min(1)
     @Max(100)
@@ -269,7 +269,7 @@ impl TextCheck {
     static void check(String sample) {
         same(sample, TacText.profileName(sample), "[A-Za-z_$][A-Za-z0-9_$]{0,63}");
         same(sample, TacText.pathSegment(sample), "[A-Za-z0-9._~-]{1,256}");
-        same(sample, TacText.settingName(sample), "[A-Z][A-Z0-9_]*");
+        same(sample, TacText.propertyKey(sample), "[a-z][a-z0-9]{0,127}(\\.[a-z][a-z0-9]{0,127}){0,15}\\.?");
         same(sample, TacText.lowerWord(sample), "[a-z][a-z0-9]*");
         same(sample, TacText.integerText(sample), "-?(0|[1-9][0-9]*)");
         same(sample, TacText.numberText(sample), "-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?");
@@ -303,6 +303,11 @@ impl TextCheck {
             samples.add("1".repeat(length));
         }
         samples.addAll(java.util.List.of("-0.5E-3", "12.25e+10", "1e", "1.", ".5", "-", "007", "a b", "é"));
+        for (int count : new int[] {15, 16, 17}) {
+            samples.add(String.join(".", java.util.Collections.nCopies(count, "a1")));
+            samples.add(String.join(".", java.util.Collections.nCopies(count, "a1")) + ".");
+        }
+        samples.addAll(java.util.List.of("a".repeat(128) + ".b", "a".repeat(129) + ".b", "b." + "a".repeat(128) + "."));
         for (String sample : samples) {
             check(sample);
         }
