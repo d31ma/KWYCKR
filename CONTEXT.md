@@ -126,7 +126,7 @@ The rewrite never imports private code from the legacy implementation.
   host or platform. By default, access is denied.
 - **Native view** is a set of real platform controls that a component shows
   in a native app. The component asks for it with
-  `<native-view service="basket" view="summary">` in its `tac.html`. The
+  `<native-view view="basket.summary">` in its `tac.html`. The
   HTML inside that element is shown on every target without a toolkit. The
   web view stays the host, and the native view is drawn over it. It is
   opt-in for each component (ADR 0150).

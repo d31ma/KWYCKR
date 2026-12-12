@@ -1,3 +1,5 @@
+#![allow(clippy::expect_used)]
+
 use super::{NativeControlKind, NativeEventKind, NativeValue, NativeViewDocument, NativeViewError};
 
 struct Documents;

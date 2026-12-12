@@ -9,7 +9,7 @@ struct NativePages;
 
 impl NativePages {
     const PAGE: &'static str = "<html><head></head><body><main><p>Hello</p></main></body></html>";
-    const NATIVE_PAGE: &'static str = "<html><head></head><body><native-view service=\"basket\" view=\"summary\"><p>Total</p></native-view></body></html>";
+    const NATIVE_PAGE: &'static str = "<html><head></head><body><native-view view=\"basket.summary\"><p>Total</p></native-view></body></html>";
 
     fn registry(component: &str) -> ComponentRegistry {
         let root = tempfile::tempdir().expect("root");
@@ -42,9 +42,8 @@ fn a_page_with_a_native_view_loads_the_native_view_script() {
 
 #[test]
 fn components_with_native_views_give_one_key_each() {
-    let registry = NativePages::registry(
-        "<native-view service=\"basket\" view=\"summary\"><p>Total</p></native-view>",
-    );
+    let registry =
+        NativePages::registry("<native-view view=\"basket.summary\"><p>Total</p></native-view>");
     assert_eq!(
         PageNativeView::keys(&registry),
         vec!["basket-counter/basket/summary".to_owned()]

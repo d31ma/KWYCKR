@@ -11,8 +11,8 @@ pub(crate) struct NativeViewUse<'node> {
 
 impl<'node> NativeViewUse<'node> {
     pub(crate) const TAG: &'static str = "native-view";
-    const SERVICE_ATTRIBUTE: &'static str = "service";
     const VIEW_ATTRIBUTE: &'static str = "view";
+    const MEMBER_SEPARATOR: char = '.';
 
     pub(crate) fn all_in(nodes: &'node [TemplateNode]) -> Vec<NativeViewUse<'node>> {
         let mut found = Vec::new();
@@ -45,12 +45,21 @@ impl<'node> NativeViewUse<'node> {
         attributes: &BTreeMap<String, TemplateAttribute>,
         children: &[TemplateNode],
     ) -> NativeViewUse<'node> {
+        let written = Self::text_of(attributes.get(Self::VIEW_ATTRIBUTE));
+        let (service, view) = Self::split(&written);
         NativeViewUse {
             node,
-            service: Self::text_of(attributes.get(Self::SERVICE_ATTRIBUTE)),
-            view: Self::text_of(attributes.get(Self::VIEW_ATTRIBUTE)),
+            service,
+            view,
             has_content: children.iter().any(Self::is_content),
         }
+    }
+
+    fn split(written: &str) -> (String, String) {
+        written
+            .split_once(Self::MEMBER_SEPARATOR)
+            .map(|(service, view)| (service.to_owned(), view.to_owned()))
+            .unwrap_or_default()
     }
 
     fn text_of(attribute: Option<&TemplateAttribute>) -> String {

@@ -13,6 +13,9 @@ class NativeViewRuntime extends (globalThis.HTMLElement ?? Object) {
   static placeholderPrefix = 'native-view-'
   /** @type {string} */
   static keySeparator = '/'
+
+  /** @type {string} */
+  static memberSeparator = '.'
   /** @type {Map<string, NativeViewRuntime>} */
   static shown = new Map()
   /** @type {number} */
@@ -272,20 +275,32 @@ class NativeViewRuntime extends (globalThis.HTMLElement ?? Object) {
   /** @returns {NativeViewTarget | null} */
   #target() {
     const host = this.closest(NativeViewRuntime.componentTag)
-    const service = NativeViewRuntime.#serviceOf(host, this.#attribute('service'))
-    return NativeViewRuntime.#hasMethod(service, this.#attribute('view')) ? this.#targetFor(host, service) : null
+    const service = NativeViewRuntime.#serviceOf(host, this.#serviceName())
+    return NativeViewRuntime.#hasMethod(service, this.#viewName()) ? this.#targetFor(host, service) : null
   }
 
   /** @param {Element} host @param {Record<string, Function>} service @returns {NativeViewTarget} */
   #targetFor(host, service) {
-    const view = this.#attribute('view')
-    const key = [host.dataset.tachyonComponent, this.#attribute('service'), view].join(NativeViewRuntime.keySeparator)
+    const view = this.#viewName()
+    const key = [host.dataset.tachyonComponent, this.#serviceName(), view].join(NativeViewRuntime.keySeparator)
     return { service, view, key, refresh: host.tachyonComponent.refresh }
   }
 
-  /** @param {string} name @returns {string} */
-  #attribute(name) {
-    return this.getAttribute(name) ?? ''
+  /** @returns {string} */
+  #serviceName() {
+    return this.#viewParts()[0]
+  }
+
+  /** @returns {string} */
+  #viewName() {
+    return this.#viewParts()[1]
+  }
+
+  /** @returns {[string, string]} */
+  #viewParts() {
+    const written = this.getAttribute('view') ?? ''
+    const at = written.indexOf(NativeViewRuntime.memberSeparator)
+    return at < 0 ? ['', ''] : [written.slice(0, at), written.slice(at + 1)]
   }
 
   /** @param {NativeViewMessage} message @returns {Promise<void>} */

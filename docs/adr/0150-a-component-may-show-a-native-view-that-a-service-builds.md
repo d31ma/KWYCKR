@@ -42,14 +42,16 @@ keeps the web view as the host, and does not bring back the old planner.
 A component opts in with one new element in its `tac.html`:
 
 ```html
-<native-view service="basket" view="summary">
+<native-view view="basket.summary">
   <p>Total: {basket.total}</p>
   <button on:click="basket.add()">Add one</button>
 </native-view>
 ```
 
-- `service` is the instance name of a service (ADR 0030). `view` is the name
-  of a method on that service. The method returns a view tree.
+- `view` names a service instance (ADR 0030) and one of its methods, joined
+  by a dot, the same way `on:click="basket.add()"` names a method. The
+  method returns a view tree. The dotted form also lets the visibility
+  check see that the view uses the method.
 - The HTML inside the element is required. It is the declared view on every
   target that has no toolkit, or where native views are off. It is not a
   hidden fallback: the build report lists, for each target, which
@@ -74,7 +76,7 @@ A view tree is a small JSON document, the **native view document v1**:
     "kind": "verticalStack",
     "children": [
       { "id": "total", "kind": "text", "properties": { "text": "Total: 0" } },
-      { "id": "add", "kind": "button", "properties": { "label": "Add one" },
+      { "id": "addOne", "kind": "button", "properties": { "label": "Add one" },
         "events": { "tap": "add" } }
     ]
   }
@@ -107,7 +109,7 @@ In TypeScript:
 summary(view: NativeViewBuilder): NativeView {
   return view.verticalStack("root", [
     view.text("total", `Total: ${this.total}`),
-    view.button("add", "Add one").onTap("add"),
+    view.button("addOne", "Add one").onTap("add"),
   ]);
 }
 ```

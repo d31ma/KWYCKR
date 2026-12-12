@@ -7,11 +7,16 @@ struct NativeViewProject;
 impl NativeViewProject {
     const BUILD: &'static str = "build";
     const PAGE: &'static str = "client/pages/tac.html";
-    const PAGE_VIEW: &'static str = "<basket-counter />";
+    const PAGE_VIEW: &'static str = "<basket-counter /><basket-total />";
+    const TOTAL_COMPONENT: &'static str = "client/components/basket/total/tac.html";
+    const TOTAL_VIEW: &'static str =
+        r#"<p>{basket.total}</p><button on:click="basket.add()">Add</button>"#;
+    const PLAIN_PAGE_VIEW: &'static str = "<plain-greeting />";
+    const PLAIN_COMPONENT: &'static str = "client/components/plain/greeting/tac.html";
     const COMPONENT: &'static str = "client/components/basket/counter/tac.html";
-    const COMPONENT_VIEW: &'static str = r#"<native-view service="basket" view="summary"><p>Total: {basket.total}</p><button on:click="basket.add()">Add one</button></native-view>"#;
+    const COMPONENT_VIEW: &'static str = r#"<native-view view="basket.summary"><p>Total: {basket.total}</p><button on:click="basket.add()">Add one</button></native-view>"#;
     const SERVICE: &'static str = "client/services/BasketService.ts";
-    const SERVICE_SOURCE: &'static str = "@Service\nexport default class BasketService {\n  total = 0;\n  add(): void {\n    this.total += 1;\n  }\n  summary(view: NativeViewBuilder): NativeView {\n    return view.verticalStack(\"root\", [\n      view.text(\"total\", `Total: ${this.total}`),\n      view.button(\"add\", \"Add one\").onTap(\"add\"),\n    ]);\n  }\n}\n";
+    const SERVICE_SOURCE: &'static str = "@Service\nexport default class BasketService {\n  total = 0;\n  add(): void {\n    this.total += 1;\n  }\n  summary(view: NativeViewBuilder): NativeView {\n    return view.verticalStack(\"root\", [\n      view.text(\"total\", `Total: ${this.total}`),\n      view.button(\"addOne\", \"Add one\").onTap(\"add\"),\n    ]);\n  }\n}\n";
     const SCRIPT: &'static str = "dist/.tachyon/native-view.js";
     const KEYS: &'static str = "dist/.tachyon/native-view-keys.json";
     const INDEX: &'static str = "dist/index.html";
@@ -21,7 +26,7 @@ impl NativeViewProject {
     const UNKNOWN_METHOD_CODE: &'static str = "KW1413";
     const NO_CONTENT_CODE: &'static str = "KW1414";
     const CODE_BESIDE_COMPONENT: &'static str = "1310";
-    const PLAIN_PAGE: &'static str = "<main>page</main>";
+    const PLAIN_VIEW: &'static str = "<p>Hello</p>";
 
     fn write(root: &Path, relative: &str, contents: &str) -> Result<(), Box<dyn Error>> {
         let path = root.join(relative);
@@ -33,6 +38,7 @@ impl NativeViewProject {
     fn project(root: &Path, component: &str) -> Result<(), Box<dyn Error>> {
         Self::write(root, Self::PAGE, Self::PAGE_VIEW)?;
         Self::write(root, Self::COMPONENT, component)?;
+        Self::write(root, Self::TOTAL_COMPONENT, Self::TOTAL_VIEW)?;
         Self::write(root, Self::SERVICE, Self::SERVICE_SOURCE)
     }
 
@@ -69,7 +75,11 @@ fn a_component_with_a_native_view_builds_and_ships_its_view_script() -> Result<(
     let root = project.path();
     NativeViewProject::project(root, NativeViewProject::COMPONENT_VIEW)?;
     let output = NativeViewProject::build(root)?;
-    assert!(output.status.success(), "{}", NativeViewProject::text(&output));
+    assert!(
+        output.status.success(),
+        "{}",
+        NativeViewProject::text(&output)
+    );
     assert!(root.join(NativeViewProject::SCRIPT).is_file());
     let keys = NativeViewProject::read(root, NativeViewProject::KEYS)?;
     assert!(keys.contains(NativeViewProject::KEY), "{keys}");
@@ -82,9 +92,22 @@ fn a_component_with_a_native_view_builds_and_ships_its_view_script() -> Result<(
 fn an_app_without_native_views_ships_no_view_script() -> Result<(), Box<dyn Error>> {
     let project = tempfile::tempdir()?;
     let root = project.path();
-    NativeViewProject::write(root, NativeViewProject::PAGE, NativeViewProject::PLAIN_PAGE)?;
+    NativeViewProject::write(
+        root,
+        NativeViewProject::PAGE,
+        NativeViewProject::PLAIN_PAGE_VIEW,
+    )?;
+    NativeViewProject::write(
+        root,
+        NativeViewProject::PLAIN_COMPONENT,
+        NativeViewProject::PLAIN_VIEW,
+    )?;
     let output = NativeViewProject::build(root)?;
-    assert!(output.status.success(), "{}", NativeViewProject::text(&output));
+    assert!(
+        output.status.success(),
+        "{}",
+        NativeViewProject::text(&output)
+    );
     assert!(!root.join(NativeViewProject::SCRIPT).exists());
     assert!(!root.join(NativeViewProject::KEYS).exists());
     let index = NativeViewProject::read(root, NativeViewProject::INDEX)?;
@@ -94,28 +117,37 @@ fn an_app_without_native_views_ships_no_view_script() -> Result<(), Box<dyn Erro
 
 #[test]
 fn a_native_view_naming_a_missing_service_fails() -> Result<(), Box<dyn Error>> {
-    let component = NativeViewProject::COMPONENT_VIEW.replace(r#"service="basket""#, r#"service="cart""#);
+    let component = NativeViewProject::COMPONENT_VIEW.replace("basket.summary", "cart.summary");
     let (succeeded, message) = NativeViewProject::refusal(&component)?;
     assert!(!succeeded, "{message}");
-    assert!(message.contains(NativeViewProject::UNKNOWN_SERVICE_CODE), "{message}");
+    assert!(
+        message.contains(NativeViewProject::UNKNOWN_SERVICE_CODE),
+        "{message}"
+    );
     Ok(())
 }
 
 #[test]
 fn a_native_view_naming_a_missing_method_fails() -> Result<(), Box<dyn Error>> {
-    let component = NativeViewProject::COMPONENT_VIEW.replace(r#"view="summary""#, r#"view="details""#);
+    let component = NativeViewProject::COMPONENT_VIEW.replace("basket.summary", "basket.details");
     let (succeeded, message) = NativeViewProject::refusal(&component)?;
     assert!(!succeeded, "{message}");
-    assert!(message.contains(NativeViewProject::UNKNOWN_METHOD_CODE), "{message}");
+    assert!(
+        message.contains(NativeViewProject::UNKNOWN_METHOD_CODE),
+        "{message}"
+    );
     Ok(())
 }
 
 #[test]
 fn a_native_view_without_content_fails() -> Result<(), Box<dyn Error>> {
     let (succeeded, message) =
-        NativeViewProject::refusal(r#"<native-view service="basket" view="summary"></native-view>"#)?;
+        NativeViewProject::refusal(r#"<native-view view="basket.summary"></native-view>"#)?;
     assert!(!succeeded, "{message}");
-    assert!(message.contains(NativeViewProject::NO_CONTENT_CODE), "{message}");
+    assert!(
+        message.contains(NativeViewProject::NO_CONTENT_CODE),
+        "{message}"
+    );
     Ok(())
 }
 
@@ -124,10 +156,17 @@ fn a_code_file_beside_a_native_view_component_still_fails() -> Result<(), Box<dy
     let project = tempfile::tempdir()?;
     let root = project.path();
     NativeViewProject::project(root, NativeViewProject::COMPONENT_VIEW)?;
-    NativeViewProject::write(root, "client/components/basket/counter/tac.ts", "export {};\n")?;
+    NativeViewProject::write(
+        root,
+        "client/components/basket/counter/tac.ts",
+        "export {};\n",
+    )?;
     let output = NativeViewProject::build(root)?;
     let message = NativeViewProject::text(&output);
     assert!(!output.status.success(), "{message}");
-    assert!(message.contains(NativeViewProject::CODE_BESIDE_COMPONENT), "{message}");
+    assert!(
+        message.contains(NativeViewProject::CODE_BESIDE_COMPONENT),
+        "{message}"
+    );
     Ok(())
 }
