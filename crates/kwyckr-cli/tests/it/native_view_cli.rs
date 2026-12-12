@@ -1,6 +1,6 @@
 use std::error::Error;
 use std::path::Path;
-use std::process::{Command, Output};
+use std::process::{Command, Output, Stdio};
 
 struct NativeViewProject;
 
@@ -17,6 +17,9 @@ impl NativeViewProject {
     const COMPONENT_VIEW: &'static str = r#"<native-view view="basket.summary"><p>Total: {basket.total}</p><button on:click="basket.add()">Add one</button></native-view>"#;
     const SERVICE: &'static str = "client/services/BasketService.ts";
     const SERVICE_SOURCE: &'static str = "@Service\nexport default class BasketService {\n  total = 0;\n  add(): void {\n    this.total += 1;\n  }\n  summary(view: NativeViewBuilder): NativeView {\n    return view.verticalStack(\"root\", [\n      view.text(\"total\", `Total: ${this.total}`),\n      view.button(\"addOne\", \"Add one\").onTap(\"add\"),\n    ]);\n  }\n}\n";
+    const PLAIN_SERVICE_SOURCE: &'static str = "@Service\nexport default class BasketService {\n  total = 0;\n  add(): void {\n    this.total += 1;\n  }\n}\n";
+    const TYPESCRIPT: &'static str = "tsc";
+    const CONTINUOUS_INTEGRATION: &'static str = "CI";
     const SCRIPT: &'static str = "dist/.tachyon/native-view.js";
     const KEYS: &'static str = "dist/.tachyon/native-view-keys.json";
     const INDEX: &'static str = "dist/index.html";
@@ -35,11 +38,25 @@ impl NativeViewProject {
         Ok(())
     }
 
-    fn project(root: &Path, component: &str) -> Result<(), Box<dyn Error>> {
+    fn project(root: &Path, component: &str, service: &str) -> Result<(), Box<dyn Error>> {
         Self::write(root, Self::PAGE, Self::PAGE_VIEW)?;
         Self::write(root, Self::COMPONENT, component)?;
         Self::write(root, Self::TOTAL_COMPONENT, Self::TOTAL_VIEW)?;
-        Self::write(root, Self::SERVICE, Self::SERVICE_SOURCE)
+        Self::write(root, Self::SERVICE, service)
+    }
+
+    fn typescript_ready() -> bool {
+        let ready = Command::new(Self::TYPESCRIPT)
+            .arg("--version")
+            .stdin(Stdio::null())
+            .output()
+            .is_ok_and(|output| output.status.success());
+        let in_ci = std::env::var_os(Self::CONTINUOUS_INTEGRATION).is_some();
+        assert!(
+            ready || !in_ci,
+            "CI is set, so the TypeScript compiler (tsc) must be on PATH and this test must run"
+        );
+        ready
     }
 
     fn build(root: &Path) -> Result<Output, Box<dyn Error>> {
@@ -59,7 +76,7 @@ impl NativeViewProject {
 
     fn refusal(component: &str) -> Result<(bool, String), Box<dyn Error>> {
         let project = tempfile::tempdir()?;
-        Self::project(project.path(), component)?;
+        Self::project(project.path(), component, Self::PLAIN_SERVICE_SOURCE)?;
         let output = Self::build(project.path())?;
         Ok((output.status.success(), Self::text(&output)))
     }
@@ -71,9 +88,16 @@ impl NativeViewProject {
 
 #[test]
 fn a_component_with_a_native_view_builds_and_ships_its_view_script() -> Result<(), Box<dyn Error>> {
+    if !NativeViewProject::typescript_ready() {
+        return Ok(());
+    }
     let project = tempfile::tempdir()?;
     let root = project.path();
-    NativeViewProject::project(root, NativeViewProject::COMPONENT_VIEW)?;
+    NativeViewProject::project(
+        root,
+        NativeViewProject::COMPONENT_VIEW,
+        NativeViewProject::SERVICE_SOURCE,
+    )?;
     let output = NativeViewProject::build(root)?;
     assert!(
         output.status.success(),
@@ -155,7 +179,11 @@ fn a_native_view_without_content_fails() -> Result<(), Box<dyn Error>> {
 fn a_code_file_beside_a_native_view_component_still_fails() -> Result<(), Box<dyn Error>> {
     let project = tempfile::tempdir()?;
     let root = project.path();
-    NativeViewProject::project(root, NativeViewProject::COMPONENT_VIEW)?;
+    NativeViewProject::project(
+        root,
+        NativeViewProject::COMPONENT_VIEW,
+        NativeViewProject::SERVICE_SOURCE,
+    )?;
     NativeViewProject::write(
         root,
         "client/components/basket/counter/tac.ts",
