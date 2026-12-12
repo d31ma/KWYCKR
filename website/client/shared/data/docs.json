@@ -5860,7 +5860,7 @@
             },
             {
               "name": "client/models/CatalogSettings.swift",
-              "code": "@Settings({\"path\":\"catalog\"})\nstruct CatalogSettings {\n    @Min(1)\n    @Max(100)\n    var pageSize: Int = 20\n}\n"
+              "code": "@Settings({\"prefix\":\"TAC_CATALOG_\"})\nstruct CatalogSettings {\n    @Min(1)\n    @Max(100)\n    var pageSize: Int = 20\n}\n"
             },
             {
               "name": "client/models/PublicValues.swift",
