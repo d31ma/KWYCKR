@@ -13,8 +13,28 @@ impl OutsideEngine {
     #[cfg(not(windows))]
     const HOME_VARIABLE: &'static str = "HOME";
     const EXECUTE_BITS: u32 = 0o111;
+    const VARIABLE_SUFFIX: &'static str = "_BIN";
 
     pub(crate) fn path(name: &str) -> Result<PathBuf, Box<dyn Error>> {
+        let named = std::env::var_os(Self::variable(name));
+        Self::chosen(name, named)
+    }
+
+    pub(crate) fn variable(name: &str) -> String {
+        format!("{}{}", name.to_uppercase(), Self::VARIABLE_SUFFIX)
+    }
+
+    pub(crate) fn chosen(
+        name: &str,
+        named: Option<std::ffi::OsString>,
+    ) -> Result<PathBuf, Box<dyn Error>> {
+        match named {
+            Some(value) => Self::checked(PathBuf::from(value), &Self::variable(name)),
+            None => Self::from_settings(name),
+        }
+    }
+
+    fn from_settings(name: &str) -> Result<PathBuf, Box<dyn Error>> {
         let home = std::env::var_os(Self::HOME_VARIABLE)
             .ok_or_else(|| format!("{} is not set", Self::HOME_VARIABLE))?;
         let file = Path::new(&home)
@@ -36,18 +56,17 @@ impl OutsideEngine {
                 Self::ENGINES_KEY,
             )
         })?;
-        Self::checked(name, PathBuf::from(value))
+        let source = format!("{} \"{}\".\"{name}\"", Self::SHOWN_FILE, Self::ENGINES_KEY);
+        Self::checked(PathBuf::from(value), &source)
     }
 
-    fn checked(name: &str, binary: PathBuf) -> Result<PathBuf, Box<dyn Error>> {
+    fn checked(binary: PathBuf, source: &str) -> Result<PathBuf, Box<dyn Error>> {
         if Self::is_executable(&binary) {
             return Ok(binary);
         }
         Err(format!(
-            "{} names {} for \"{}\".\"{name}\", but that is not an executable file",
-            Self::SHOWN_FILE,
+            "{source} names {}, but that is not an executable file",
             binary.display(),
-            Self::ENGINES_KEY,
         )
         .into())
     }

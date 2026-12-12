@@ -43,6 +43,8 @@ mod native_capability_cli;
 mod one_test_per_case;
 #[cfg(unix)]
 mod outside_engine;
+#[cfg(unix)]
+mod outside_engine_tests;
 mod phase1_cli;
 #[cfg(unix)]
 mod phase1_serving_cli;
