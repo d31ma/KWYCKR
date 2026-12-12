@@ -12,7 +12,7 @@ export class ProductBinaries {
   static launcherFolder = 'yckr-launcher'
   static backendFolder = 'kyckr-engine'
   static backendSource = 'https://github.com/d31ma/KYCKR'
-  static backendRevision = '893cf82610f15c81ebdf838bfed9301063e2f9cd'
+  static backendRevision = '619efa3d3be9a5838dcbcc38301b416044926a34'
   static backendPackage = 'kyckr-cli'
   static backendFeatures = 'shipped'
   static engineFolder = 'yckr-engines'
