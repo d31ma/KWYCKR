@@ -47,9 +47,7 @@ impl TyServeArgs {
 
     async fn backend_child(&self) -> Result<CommandExit, Failure> {
         BackendServe::run(
-            &self.project,
-            (self.address.host.as_deref(), self.address.port),
-            self.address.allow_non_loopback,
+            self.address.request(&self.project),
             BackendLaunch::kind(self.child.production),
         )
         .await

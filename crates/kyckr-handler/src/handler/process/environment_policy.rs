@@ -143,7 +143,7 @@ impl EnvironmentPolicy {
                 KyckrCode::from_number(2006),
                 format!("Environment allowlist name '{name}' is one of ty's own variables."),
                 Some(String::from(
-                    "TAC_*, TACHYON_*, YON_* and the proxy settings of the outgoing request guard stay with ty. Allow only the application's own variables.",
+                    "YON_* and the proxy settings of the outgoing request guard stay with yckr --k. Allow only the application's own variables.",
                 )),
                 None,
             )));
@@ -202,11 +202,10 @@ mod tests {
     }
 
     #[test]
-    fn operator_allowlists_refuse_ty_variables_and_keep_application_names() {
+    fn operator_allowlists_refuse_yckr_variables_and_keep_application_names() {
         for name in [
-            "TAC_TOKEN",
-            "tachyon_home",
             "YON_PUBLIC_SETTING",
+            "yon_public_setting",
             "HTTPS_PROXY",
             "no_proxy",
             "NODE_USE_ENV_PROXY",
@@ -219,14 +218,28 @@ mod tests {
         }
         let invalid = EnvironmentPolicy::from_operator_names(["BAD-NAME"]).expect_err("invalid");
         assert!(invalid.to_string().contains("is invalid"));
-        let policy =
-            EnvironmentPolicy::from_operator_names(["HOME", "TACO_SETTING", "HTTP_PROXY_EXTRA"])
-                .expect("application names");
+        let policy = EnvironmentPolicy::from_operator_names([
+            "HOME",
+            "TACO_SETTING",
+            "HTTP_PROXY_EXTRA",
+            "TAC_TOKEN",
+            "tachyon_home",
+        ])
+        .expect("application names");
         let names = HostEnvironment::passed(
             &policy,
-            &["HOME", "TACO_SETTING", "HTTP_PROXY_EXTRA", "TAC_TOKEN"],
+            &[
+                "HOME",
+                "TACO_SETTING",
+                "HTTP_PROXY_EXTRA",
+                "TAC_TOKEN",
+                "TACHYON_ROOT",
+            ],
         );
-        assert_eq!(names, ["HOME", "TACO_SETTING", "HTTP_PROXY_EXTRA"]);
+        assert_eq!(
+            names,
+            ["HOME", "TACO_SETTING", "HTTP_PROXY_EXTRA", "TAC_TOKEN"]
+        );
     }
 
     #[test]

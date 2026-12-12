@@ -6,4 +6,5 @@ pub struct ServeRequest {
     pub host: Option<String>,
     pub port: Option<u16>,
     pub allow_non_loopback: bool,
+    pub profiles: Vec<String>,
 }

@@ -24,7 +24,7 @@ impl ChildBackend {
         let overrides = tachyon_core::ServerOverrides {
             host,
             port: request.port,
-            ..tachyon_core::ServerOverrides::default()
+            profiles: request.profiles.clone(),
         };
         let application = project.load_application_for_server(&overrides)?;
         Ok((project, application))
@@ -128,6 +128,7 @@ mod tests {
                 host: None,
                 port: Some(port),
                 allow_non_loopback: false,
+                profiles: Vec::new(),
             },
             output: PathBuf::from("dist/web"),
             policy: ServingPolicy {

@@ -103,12 +103,12 @@ fn file_profile_and_cli_resolve_before_server_binding() {
     )
     .expect("base endpoints");
     fs::write(
-        project.path().join("server/application-test.json"),
+        project.path().join("server/application.test.json"),
         r#"{"server":{"host":"localhost","port":0}}"#,
     )
     .expect("profile");
     let mut profile = command(project.path());
-    profile.env("YON_PROFILE", "test");
+    profile.args(["--profile", "test"]);
     assert!(ready(profile).contains("http://127.0.0.1:"));
 
     let mut environment = command(project.path());
@@ -154,8 +154,7 @@ fn configuration_cannot_enable_public_binding_or_leak_invalid_values() {
     assert!(!String::from_utf8_lossy(&output.stdout).contains("secret-canary"));
 
     fs::write(project.path().join("server/application.json"), "{}").expect("empty config");
-    fs::write(project.path().join(".env"), "TAC_TOKEN=secret-canary")
-        .expect("invalid client secret");
+    fs::write(project.path().join(".env"), "token=secret-canary").expect("misshaped secret name");
     let output = command(project.path())
         .output()
         .expect("secret boundary rejection");
@@ -173,12 +172,12 @@ fn a_name_under_localhost_binds_loopback_and_prints_the_name() {
     assert!(ready(explicit).contains("http://shop.localhost:"));
 
     fs::write(
-        project.path().join("server/application-test.json"),
+        project.path().join("server/application.test.json"),
         r#"{"server":{"host":"Admin.Localhost","port":0}}"#,
     )
     .expect("profile");
     let mut profile = command(project.path());
-    profile.env("YON_PROFILE", "test");
+    profile.args(["--profile", "test"]);
     assert!(ready(profile).contains("http://admin.localhost:"));
 
     for host in ["example.com", "a..localhost", ".localhost"] {

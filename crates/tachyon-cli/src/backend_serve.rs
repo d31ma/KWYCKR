@@ -8,7 +8,6 @@ use kwyckr_cli::{ServeRequest, StartStopped};
 use kyckr_cli::KyckrCode;
 use std::future::Future;
 use std::io::{BufRead, Write};
-use std::path::Path;
 use std::pin::Pin;
 use tachyon_core::{
     ApplicationConfig, BackendReady, BackendStopLine, CompilerGroups, DevServer, Failure, Project,
@@ -19,35 +18,21 @@ use tokio::task::JoinError;
 pub struct BackendServe;
 
 impl BackendServe {
-    pub async fn run(
-        project: &Path,
-        address: (Option<&str>, Option<u16>),
-        allow_non_loopback: bool,
-        kind: ServerKind,
-    ) -> Result<CommandExit, Failure> {
+    pub async fn run(request: ServeRequest, kind: ServerKind) -> Result<CommandExit, Failure> {
         let outcome = BindOutcome::default();
         let (stops, input) = BackendStopWatch::start(outcome.clone())?;
         let secret = Self::secret_from_input()?;
         input.watch();
-        let bind = Self::bind(project, address, (allow_non_loopback, kind), secret);
+        let bind = Self::bind(request, kind, secret);
         let phase = Self::race(bind, stops.clone()).await;
         Self::after_bind(phase, &outcome, stops).await
     }
 
     async fn bind(
-        project: &Path,
-        address: (Option<&str>, Option<u16>),
-        access: (bool, ServerKind),
+        request: ServeRequest,
+        kind: ServerKind,
         secret: String,
     ) -> Result<DevServer, Failure> {
-        let (host, port) = address;
-        let (allow_non_loopback, kind) = access;
-        let request = ServeRequest {
-            project: project.to_path_buf(),
-            host: host.map(String::from),
-            port,
-            allow_non_loopback,
-        };
         let (project, application) = Self::joined_off_thread(request).await?;
         DevServer::bind_backend(&project, kind, application, secret).await
     }

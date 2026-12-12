@@ -9,7 +9,12 @@ struct ApiProject;
 impl ApiProject {
     const CONTROLLER: &'static str = "server/controllers/ItemsController.js";
     const BASELINE: &'static str = "server/api-baseline.json";
-    const CACHE_VARIABLE: &'static str = "TAC_CACHE_DIR";
+    const SETTINGS_FILE: &'static str = ".yckr/config.json";
+    const SETTINGS_FORMAT: u32 = 1;
+    #[cfg(windows)]
+    const HOME_VARIABLE: &'static str = "USERPROFILE";
+    #[cfg(not(windows))]
+    const HOME_VARIABLE: &'static str = "HOME";
     const REMOVED_ROUTE: &'static str = "/items/echo";
     const HELP: &'static str = "--help";
     const API: &'static str = "api";
@@ -61,10 +66,19 @@ export class ItemsController {
         Ok(Self::kwyckr().args(arguments).arg(project).output()?)
     }
 
-    fn run_with_cache(arguments: &[&str], cache: &Path) -> Result<Output, Box<dyn Error>> {
+    fn run_with_cache(
+        arguments: &[&str],
+        home: &Path,
+        cache: &Path,
+    ) -> Result<Output, Box<dyn Error>> {
+        let settings = serde_json::json!({
+            "format": Self::SETTINGS_FORMAT,
+            "cache": { "dir": cache },
+        });
+        Self::write(&home.join(Self::SETTINGS_FILE), &settings.to_string())?;
         Ok(Self::kwyckr()
             .args(arguments)
-            .env(Self::CACHE_VARIABLE, cache)
+            .env(Self::HOME_VARIABLE, home)
             .output()?)
     }
 
@@ -131,7 +145,8 @@ fn api_freeze_saves_the_baseline_that_later_bundles_enforce() -> TestResult {
 }
 
 #[test]
-fn cache_status_and_clean_work_on_the_tac_cache_dir() -> TestResult {
+fn cache_status_and_clean_work_on_the_cache_dir_of_the_machine_settings() -> TestResult {
+    let home = tempfile::tempdir()?;
     let cache = tempfile::tempdir()?;
     ApiProject::write(
         &cache.path().join("runtime/native-v1/entry"),
@@ -140,7 +155,7 @@ fn cache_status_and_clean_work_on_the_tac_cache_dir() -> TestResult {
     ApiProject::write(&cache.path().join("go-wasm/build/output"), "build")?;
     ApiProject::write(&cache.path().join(ApiProject::KEPT_FILE), "not ours")?;
 
-    let status = ApiProject::run_with_cache(&[ApiProject::CACHE], cache.path())?;
+    let status = ApiProject::run_with_cache(&[ApiProject::CACHE], home.path(), cache.path())?;
     assert!(status.status.success(), "{}", ApiProject::stderr(&status));
     let report = ApiProject::stdout(&status);
     assert!(report.contains("Runtime entries: 1"), "{report}");
@@ -149,7 +164,8 @@ fn cache_status_and_clean_work_on_the_tac_cache_dir() -> TestResult {
         "{report}"
     );
 
-    let cleaned = ApiProject::run_with_cache(&[ApiProject::CACHE, "clean"], cache.path())?;
+    let cleaned =
+        ApiProject::run_with_cache(&[ApiProject::CACHE, "clean"], home.path(), cache.path())?;
     assert!(cleaned.status.success(), "{}", ApiProject::stderr(&cleaned));
     assert!(ApiProject::stdout(&cleaned).contains("runtime and build caches under"));
     assert!(!cache.path().join(ApiProject::RUNTIME).exists());

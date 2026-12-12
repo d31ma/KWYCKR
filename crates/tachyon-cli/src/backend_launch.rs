@@ -15,6 +15,8 @@ impl BackendLaunch {
     const HOST_FLAG: &'static str = "--host";
     const PORT_FLAG: &'static str = "--port";
     const NON_LOOPBACK_FLAG: &'static str = "--allow-non-loopback";
+    const PROFILE_FLAG: &'static str = "--profile";
+    const PROFILE_SEPARATOR: &'static str = ",";
 
     pub(crate) const fn new(executable: PathBuf, kind: ServerKind) -> Self {
         Self {
@@ -33,6 +35,7 @@ impl BackendLaunch {
             Self::host_arguments(address.host.as_deref()),
             Self::port_arguments(address.port),
             Self::permission_arguments(address.allow_non_loopback),
+            Self::profile_arguments(&address.profile),
         ]
         .concat();
         self
@@ -82,6 +85,16 @@ impl BackendLaunch {
         }
         Vec::new()
     }
+
+    fn profile_arguments(profiles: &[String]) -> Vec<String> {
+        if profiles.is_empty() {
+            return Vec::new();
+        }
+        vec![
+            String::from(Self::PROFILE_FLAG),
+            profiles.join(Self::PROFILE_SEPARATOR),
+        ]
+    }
 }
 
 #[cfg(test)]
@@ -101,11 +114,12 @@ mod tests {
     }
 
     #[test]
-    fn the_backend_gets_the_host_port_and_permission_from_the_command_line() {
+    fn the_backend_gets_the_host_port_permission_and_profiles_from_the_command_line() {
         let address = AddressArgs {
             host: Some(String::from("0.0.0.0")),
             port: Some(0),
             allow_non_loopback: true,
+            profile: vec![String::from("lambda"), String::from("local")],
         };
         let launch = BackendLaunch::development(PathBuf::from("ty")).with_address(&address);
         assert_eq!(
@@ -118,7 +132,9 @@ mod tests {
                 "0.0.0.0",
                 "--port",
                 "0",
-                "--allow-non-loopback"
+                "--allow-non-loopback",
+                "--profile",
+                "lambda,local"
             ]
         );
     }
@@ -129,6 +145,7 @@ mod tests {
             host: None,
             port: None,
             allow_non_loopback: false,
+            profile: Vec::new(),
         };
         let kind = BackendLaunch::kind(true);
         let launch = BackendLaunch::new(PathBuf::from("ty"), kind).with_address(&address);

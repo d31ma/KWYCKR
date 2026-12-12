@@ -144,6 +144,7 @@ impl SlowAdvice {
                 host: None,
                 port: Some(port),
                 allow_non_loopback: false,
+                profiles: Vec::new(),
             },
             output: PathBuf::from("dist/web"),
             policy: ServingPolicy {

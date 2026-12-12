@@ -54,7 +54,7 @@ impl BackendSource for LinkedBackend {
         let overrides = yckr_source::application::ServerOverrides {
             host,
             port: request.port,
-            ..yckr_source::application::ServerOverrides::default()
+            profiles: request.profiles.clone(),
         };
         let application = project.load_application_for_server(&overrides)?;
         Ok((project, application))
