@@ -54,7 +54,7 @@ impl BuiltPythonApp {
                 .unwrap_or_else(|| panic!("pinned filename"));
             Self::write(
                 &RuntimeAssets::cached_root()
-                    .expect("python cache root")
+                    .unwrap_or_else(|failure| panic!("python cache root: {failure}"))
                     .join(name),
                 &bytes,
             );

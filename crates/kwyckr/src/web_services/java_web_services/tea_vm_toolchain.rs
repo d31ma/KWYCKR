@@ -82,15 +82,20 @@ mod tests {
     #[test]
     fn without_tac_teavm_home_the_jars_come_from_the_tachyon_cache() {
         let managed = yckr_core::cache::root()
-            .expect("cache root")
+            .unwrap_or_else(|failure| panic!("cache root: {failure}"))
             .join("teavm-0.15.0");
-        assert_eq!(TeaVmToolchain::home_from(None).expect("home"), managed);
         assert_eq!(
-            TeaVmToolchain::home_from(Some(OsString::new())).expect("home"),
+            TeaVmToolchain::home_from(None).unwrap_or_else(|failure| panic!("home: {failure}")),
             managed
         );
         assert_eq!(
-            TeaVmToolchain::home_from(Some(OsString::from("/opt/teavm"))).expect("home"),
+            TeaVmToolchain::home_from(Some(OsString::new()))
+                .unwrap_or_else(|failure| panic!("home: {failure}")),
+            managed
+        );
+        assert_eq!(
+            TeaVmToolchain::home_from(Some(OsString::from("/opt/teavm")))
+                .unwrap_or_else(|failure| panic!("home: {failure}")),
             PathBuf::from("/opt/teavm")
         );
     }

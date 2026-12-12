@@ -501,7 +501,7 @@ impl PythonNativeProject {
 
     fn has_pyodide() -> bool {
         let cached = yckr_core::cache::root()
-            .expect("cache root")
+            .unwrap_or_else(|failure| panic!("cache root: {failure}"))
             .join(Self::PYODIDE)
             .is_file();
         let in_ci = std::env::var_os(NativeServiceProject::CONTINUOUS_INTEGRATION).is_some();
