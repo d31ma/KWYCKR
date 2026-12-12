@@ -95,7 +95,7 @@ mod tests {
         let controller = RoutingRename::message("Controller").unwrap_or_default();
         assert!(
             controller.starts_with(
-                "'@Controller' is written @RequestRoute in Tachyon: it marks a controller"
+                "'@Controller' is written @RequestRoute in yckr: it marks a controller"
             ),
             "{controller}"
         );

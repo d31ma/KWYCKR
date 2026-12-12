@@ -45,7 +45,7 @@ fn checked_in_fixtures_declare_one_behavior_bearing_type() {
         "one native Tac unit: a cached class has no role, so no file of its own";
     const ASSEMBLED_ENTRY: &str = "one assembled Yon entry, as discovery composes it";
     const CONTRACT: &str = "a declaration contract tsc reads, never a project";
-    const EXEMPT: [(&str, &str); 14] = [
+    const EXEMPT: [(&str, &str); 15] = [
         ("tests/fixtures/behavior/csharp-annotations.cs", NATIVE_UNIT),
         (
             "tests/fixtures/behavior/dart-annotations.dart",
@@ -63,6 +63,10 @@ fn checked_in_fixtures_declare_one_behavior_bearing_type() {
         (
             "tests/fixtures/behavior/rust_annotations.yon.rs",
             ASSEMBLED_ENTRY,
+        ),
+        (
+            "../kwyckr/tests/fixtures/behavior/rust_annotations.rs",
+            "one assembled Tac companion, as the behavior bridge test composes it",
         ),
         ("../../types/tests/behavior-annotations.js", CONTRACT),
         ("../../types/tests/behavior-annotations.ts", CONTRACT),

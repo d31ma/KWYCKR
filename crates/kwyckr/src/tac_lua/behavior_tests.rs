@@ -279,7 +279,7 @@ impl SettingsPage {
     const FILES: [(&str, &str); 3] = [
         (
             "client/models/CatalogSettings.lua",
-            "-- @Settings({\"prefix\":\"TAC_APP_\"})\n---@class CatalogSettings\nCatalogSettings = {\n  -- @Min(1)\n  -- @Max(100)\n  ---@type integer\n  size = 20,\n}\n",
+            "-- @Settings({\"path\":\"app\"})\n---@class CatalogSettings\nCatalogSettings = {\n  -- @Min(1)\n  -- @Max(100)\n  ---@type integer\n  size = 20,\n}\n",
         ),
         (
             "client/models/Endpoint.lua",
@@ -287,7 +287,7 @@ impl SettingsPage {
         ),
         (
             "client/setups/CatalogSetup.lua",
-            "-- @Setup\n-- @WhenProfile(\"test\")\n-- @WhenSetting({\"name\":\"TAC_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\n---@class CatalogSetup\nCatalogSetup = {}\n\n---@param execution table\n---@return table\nfunction CatalogSetup.configure(execution)\n  return {}\nend\n",
+            "-- @Setup\n-- @WhenProfile(\"test\")\n-- @WhenSetting({\"name\":\"cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\n---@class CatalogSetup\nCatalogSetup = {}\n\n---@param execution table\n---@return table\nfunction CatalogSetup.configure(execution)\n  return {}\nend\n",
         ),
     ];
 
@@ -356,7 +356,7 @@ impl UnitPage {
     const FILES: [(&str, &str); 3] = [
         (
             "client/tests/UnitTestSetup.lua",
-            "-- @TestSetup\n-- @WhenSetting({\"name\":\"TAC_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\n---@class UnitTestSetup\nUnitTestSetup = {}\n\n---@param execution table\n---@return table\nfunction UnitTestSetup.configure(execution)\n  local entries = {}\n  local cache = {\n    get = function(_, key) return entries[key] or { hit = false } end,\n    set = function(_, key, value, call) entries[key] = { hit = true, value = value, expiresAt = call.expires_at } end,\n    delete = function(_, key) entries[key] = nil end,\n  }\n  return { caches = { prices = cache }, authorize = function() return true end }\nend\n",
+            "-- @TestSetup\n-- @WhenSetting({\"name\":\"cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\n---@class UnitTestSetup\nUnitTestSetup = {}\n\n---@param execution table\n---@return table\nfunction UnitTestSetup.configure(execution)\n  local entries = {}\n  local cache = {\n    get = function(_, key) return entries[key] or { hit = false } end,\n    set = function(_, key, value, call) entries[key] = { hit = true, value = value, expiresAt = call.expires_at } end,\n    delete = function(_, key) entries[key] = nil end,\n  }\n  return { caches = { prices = cache }, authorize = function() return true end }\nend\n",
         ),
         (
             "client/services/PriceService.lua",

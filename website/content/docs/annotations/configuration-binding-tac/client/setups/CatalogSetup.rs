@@ -1,7 +1,7 @@
 #[Setup]
-#[Settings({"prefix":"TAC_CATALOG_","defaults":{"pageSize":20,"cacheEnabled":false,"title":"Catalog"}})]
+#[Settings({"path":"catalog","defaults":{"pageSize":20,"cacheEnabled":false,"title":"Catalog"}})]
 #[WhenProfile("public")]
-#[WhenSetting({"name":"TAC_CATALOG_CACHE_ENABLED","havingValue":"true","matchIfMissing":false})]
+#[WhenSetting({"name":"catalog.cache.enabled","havingValue":"true","matchIfMissing":false})]
 struct CatalogSetup {
     #[Min(1)]
     #[Max(100)]

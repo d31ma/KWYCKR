@@ -7,9 +7,9 @@ struct JavaUnitMarkerProject;
 impl JavaUnitMarkerProject {
     const SETUP_PATH: &'static str = "client/tests/CatalogTestSetup.java";
     const SETUP: &'static str = r#"@TestSetup
-@Settings({"prefix":"TAC_CATALOG_"})
+@Settings({"path":"catalog"})
 @WhenProfile("test")
-@WhenSetting({"name":"TAC_CATALOG_CACHE_ENABLED","havingValue":"true","matchIfMissing":true})
+@WhenSetting({"name":"catalog.cache.enabled","havingValue":"true","matchIfMissing":true})
 class CatalogTestSetup {
     @Min(1)
     @Max(100)

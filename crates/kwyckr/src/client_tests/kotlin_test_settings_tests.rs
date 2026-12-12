@@ -16,9 +16,9 @@ class __NAME__ {
 }
 "#;
     const SETUPS: [(&'static str, &'static str, &'static str); 3] = [
-        ("CacheTestSetup", "TAC_CATALOG_CACHE_ENABLED", "true"),
-        ("PageTestSetup", "TAC_CATALOG_PAGE_SIZE", "5"),
-        ("TitleTestSetup", "TAC_CATALOG_TITLE", "Test catalog"),
+        ("CacheTestSetup", "catalog.cache.enabled", "true"),
+        ("PageTestSetup", "catalog.page.size", "5"),
+        ("TitleTestSetup", "catalog.title", "Test catalog"),
     ];
     const UNIT: &'static str = "@Test(__SETUP__::class)\n@UseProfiles(\"test\")\n__SETTINGS__\nclass __NAME__ {\n    fun testTheSetupIsActive() {}\n}\n";
     const ALL_SETTINGS: &'static str = r#"@TestSettings({"tac.catalog.page.size":5,"tac.catalog.cache.enabled":true,"tac.catalog.title":"Test catalog"})"#;

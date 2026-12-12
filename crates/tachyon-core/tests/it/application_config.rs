@@ -11,6 +11,7 @@ use tachyon_core::{
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use yckr_contracts::{HandlerRequest, HttpMethod};
+use yckr_source::application::ServerOverrides;
 
 struct ConfigurationFixture;
 
@@ -19,7 +20,7 @@ impl ConfigurationFixture {
   "server": {"host": "127.0.0.1", "port": 8081},
   "datasource": {"driver": "sqlite", "url": "sqlite::memory:"},
   "catalog": {"size": 20},
-  "tenant": {"owner": "reader"},
+  "tenant": {"owner": "reader", "secret": "${YON_TENANT_SECRET}"},
   "mailout": {"directenabled": false, "maxageminutes": 7200}
 }"#;
 
@@ -46,6 +47,10 @@ class Handler:
     def GET(request):
         return json.loads(os.environ["YON_APPLICATION_JSON"])
 "#;
+
+    const PROFILE: &str = "test";
+    const PROFILE_FILE: &str = "server/application.test.json";
+    const PROFILE_CONFIGURATION: &str = r#"{"catalog":{"size":30},"tenant":{"owner":"profile-reader"},"mailout":{"directenabled":true,"maxageminutes":60}}"#;
 }
 
 fn write(root: &Path, relative: &str, contents: &str) {
@@ -62,16 +67,15 @@ fn configuration(root: &Path) -> ApplicationConfig {
     );
     write(
         root,
-        "server/application-test.json",
-        r#"{"catalog":{"size":30},"tenant":{"owner":"profile-reader"}}"#,
+        ConfigurationFixture::PROFILE_FILE,
+        ConfigurationFixture::PROFILE_CONFIGURATION,
     );
     write(
         root,
         ".env",
-        "YON_TENANT_SECRET=private-configuration-canary\nYON_MAILOUT_DIRECTENABLED=true\nYON_MAILOUT_MAXAGEMINUTES=60",
+        "YON_TENANT_SECRET=private-configuration-canary",
     );
     let mut environment = BTreeMap::from([
-        ("YON_PROFILE".into(), "test".into()),
         (
             "YON_TEST_DATABASE".into(),
             "postgres://owned.invalid/catalog".into(),
@@ -80,12 +84,12 @@ fn configuration(root: &Path) -> ApplicationConfig {
     ]);
     let application = ApplicationConfig::load_with_environment(
         root,
-        &yckr_source::application::ServerOverrides::default(),
+        &ServerOverrides::with_profiles(&[ConfigurationFixture::PROFILE]),
         &environment,
     )
     .expect("resolved private configuration");
     write(root, "server/application.json", "{}");
-    write(root, "server/application-test.json", "{}");
+    write(root, ConfigurationFixture::PROFILE_FILE, "{}");
     write(root, ".env", "YON_TENANT_SECRET=changed");
     environment.insert("YON_TEST_DATABASE".into(), "changed".into());
     application
@@ -172,7 +176,7 @@ async fn application_properties_feed_the_existing_typed_binding_contract() {
     exercise(
         "js",
         r#"
-@Settings({"prefix":"YON_CATALOG_"})
+@Settings({"path":"catalog"})
 export class Handler {
   @Min(1)
   @Max(100)
@@ -339,7 +343,7 @@ func (Handler) GET(request *http.Request) *http.Response {
 }
 
 #[tokio::test]
-async fn go_decodes_typed_dotenv_overrides_into_typed_fields() {
+async fn go_decodes_typed_profile_overrides_into_typed_fields() {
     if !available("go") {
         let required = cfg!(unix) && std::env::var_os("CI").is_some();
         assert!(
@@ -389,7 +393,7 @@ func (Handler) GET(request *http.Request) *http.Response {
 }
 
 #[tokio::test]
-async fn javascript_reads_typed_dotenv_overrides_as_typed_values() {
+async fn javascript_reads_typed_profile_overrides_as_typed_values() {
     exercise(
         "js",
         r"
@@ -407,7 +411,7 @@ export class Handler {
 }
 
 #[tokio::test]
-async fn python_reads_typed_dotenv_overrides_as_typed_values() {
+async fn python_reads_typed_profile_overrides_as_typed_values() {
     exercise(
         "py",
         r#"
@@ -521,7 +525,7 @@ fn tac_build_does_not_resolve_or_publish_server_configuration() {
     );
     write(
         root.path(),
-        "server/application-production.json",
+        "server/application.production.json",
         r#"{"redis":{"password":"private-configuration-canary"}}"#,
     );
     let project =
@@ -602,7 +606,7 @@ async fn http_dispatch_uses_the_supplied_configuration_snapshot() {
 async fn assert_private_paths_hidden(address: std::net::SocketAddr) {
     for path in [
         "/server/application.json",
-        "/server/application-test.json",
+        "/server/application.test.json",
         "/application.json",
         "/.env",
     ] {

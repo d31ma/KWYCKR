@@ -397,7 +397,7 @@ mod tests {
             (
                 r#"{"ios":"16.4"}"#,
                 NativeTarget::Ios,
-                "below iOS 17.4, the oldest system the Tachyon iOS app supports",
+                "below iOS 17.4, the oldest system the yckr iOS app supports",
             ),
             (
                 r#"{"android":24}"#,

@@ -157,7 +157,7 @@ fn an_import_from_the_behaviors_module_is_refused_in_tac() {
     assert!(failure.contains(BehaviorProject::POLICY_CODE), "{failure}");
     assert!(
         failure.contains(
-            "client/services/PageViewService.js:1: Tachyon annotations and types are global; delete this import"
+            "client/services/PageViewService.js:1: yckr annotations and types are global; delete this import"
         ),
         "{failure}"
     );

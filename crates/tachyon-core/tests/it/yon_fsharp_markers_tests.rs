@@ -120,9 +120,9 @@ type OrdersController(orders: OrdersService) =
         (
             "server/setups/CatalogSetup.fs",
             r#"[<Setup>]
-[<Settings({"prefix":"YON_CATALOG_"})>]
+[<Settings({"path":"catalog"})>]
 [<WhenProfile("development")>]
-[<WhenSetting({"name":"YON_CATALOG_CACHE_ENABLED","havingValue":"true","matchIfMissing":false})>]
+[<WhenSetting({"name":"catalog.cache.enabled","havingValue":"true","matchIfMissing":false})>]
 type CatalogSetup() =
     [<Min(1)>]
     [<Max(100)>]

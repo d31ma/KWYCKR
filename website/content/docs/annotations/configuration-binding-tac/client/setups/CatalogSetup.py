@@ -2,9 +2,9 @@ from typing import Annotated
 
 
 @setup
-@settings({"prefix":"TAC_CATALOG_"})
+@settings({"path":"catalog"})
 @when_profile("public")
-@when_setting({"name":"TAC_CATALOG_CACHE_ENABLED","havingValue":"true","matchIfMissing":false})
+@when_setting({"name":"catalog.cache.enabled","havingValue":"true","matchIfMissing":false})
 class CatalogSetup:
     pageSize: Annotated[int, min(1), max(100)] = 20
     cacheEnabled: bool = False

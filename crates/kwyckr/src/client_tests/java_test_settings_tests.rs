@@ -7,7 +7,7 @@ struct JavaTestSettingsProject;
 impl JavaTestSettingsProject {
     const SETUP: (&'static str, &'static str) = (
         "client/tests/LabelTestSetup.java",
-        "@TestSetup\n@WhenSetting({\"name\":\"TAC_LABEL_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nclass LabelTestSetup {\n    static Behaviors.Configuration configure(Behaviors.Execution execution) {\n        return new Behaviors.Configuration(java.util.Map.of(), java.util.Map.of(), java.util.Map.of(), (call, current) -> true);\n    }\n}\n",
+        "@TestSetup\n@WhenSetting({\"name\":\"label.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nclass LabelTestSetup {\n    static Behaviors.Configuration configure(Behaviors.Execution execution) {\n        return new Behaviors.Configuration(java.util.Map.of(), java.util.Map.of(), java.util.Map.of(), (call, current) -> true);\n    }\n}\n",
     );
     const SERVICE: (&'static str, &'static str) = (
         "client/services/LabelService.java",

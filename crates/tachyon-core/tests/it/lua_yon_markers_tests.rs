@@ -271,9 +271,9 @@ end
         (
             "server/setups/CatalogSetup.lua",
             r#"-- @Setup
--- @Settings({"prefix":"YON_CATALOG_"})
+-- @Settings({"path":"catalog"})
 -- @WhenProfile("development")
--- @WhenSetting({"name":"YON_CATALOG_CACHE_ENABLED","havingValue":"true","matchIfMissing":false})
+-- @WhenSetting({"name":"catalog.cache.enabled","havingValue":"true","matchIfMissing":false})
 ---@class CatalogSetup
 CatalogSetup = {
   -- @Min(1)
@@ -352,20 +352,20 @@ end
 ---@return table
 -- @GetRoute
 function SettingsController:get_settings()
-  local enabled = { YON_CATALOG_CACHE_ENABLED = "true" }
+  local enabled = { ["catalog.cache.enabled"] = "true" }
   return {
-    bound = self:_bound({ YON_CATALOG_PAGE_SIZE = "20", YON_CATALOG_CACHE_ENABLED = "true" }),
+    bound = self:_bound({ ["catalog.page.size"] = "20", ["catalog.cache.enabled"] = "true" }),
     application = self:_bound({ yon = { catalog = { page = { size = 30 }, cache = { enabled = false } } } }),
-    undeclared = self:_bound({ YON_CATALOG_PAGE_SIZE = "20", YON_CATALOG_CACHE_ENABLED = "true", YON_CATALOG_COLOR = "red" }),
-    not_a_number = self:_bound({ YON_CATALOG_PAGE_SIZE = "twenty", YON_CATALOG_CACHE_ENABLED = "true" }),
-    at_min = self:_bound({ YON_CATALOG_PAGE_SIZE = "1", YON_CATALOG_CACHE_ENABLED = "false" }),
-    below_min = self:_bound({ YON_CATALOG_PAGE_SIZE = "0", YON_CATALOG_CACHE_ENABLED = "false" }),
-    at_max = self:_bound({ YON_CATALOG_PAGE_SIZE = "100", YON_CATALOG_CACHE_ENABLED = "false" }),
-    above_max = self:_bound({ YON_CATALOG_PAGE_SIZE = "101", YON_CATALOG_CACHE_ENABLED = "false" }),
+    undeclared = self:_bound({ ["catalog.page.size"] = "20", ["catalog.cache.enabled"] = "true", ["catalog.color"] = "red" }),
+    not_a_number = self:_bound({ ["catalog.page.size"] = "twenty", ["catalog.cache.enabled"] = "true" }),
+    at_min = self:_bound({ ["catalog.page.size"] = "1", ["catalog.cache.enabled"] = "false" }),
+    below_min = self:_bound({ ["catalog.page.size"] = "0", ["catalog.cache.enabled"] = "false" }),
+    at_max = self:_bound({ ["catalog.page.size"] = "100", ["catalog.cache.enabled"] = "false" }),
+    above_max = self:_bound({ ["catalog.page.size"] = "101", ["catalog.cache.enabled"] = "false" }),
     active = self:_selected({ "development" }, enabled),
     other_profile = self:_selected({ "production" }, enabled),
     no_profile = self:_selected({}, enabled),
-    setting_off = self:_selected({ "development" }, { YON_CATALOG_CACHE_ENABLED = "false" }),
+    setting_off = self:_selected({ "development" }, { ["catalog.cache.enabled"] = "false" }),
     setting_missing = self:_selected({ "development" }, {}),
   }
 end

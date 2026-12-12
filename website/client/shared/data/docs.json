@@ -5517,7 +5517,7 @@
             },
             {
               "name": "server/setups/CatalogSetup.lua",
-              "code": "-- @Setup\n-- @Settings({\"prefix\":\"YON_CATALOG_\"})\n-- @WhenProfile(\"development\")\n-- @WhenSetting({\"name\":\"YON_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\n---@class CatalogSetup\nCatalogSetup = {\n  -- @Min(1)\n  -- @Max(100)\n  ---@type integer\n  page_size = 0,\n  ---@type boolean\n  cache_enabled = false,\n}\n\n---@param execution table\n---@return table\nfunction CatalogSetup.configure(execution)\n  return {}\nend\n"
+              "code": "-- @Setup\n-- @Settings({\"path\":\"catalog\"})\n-- @WhenProfile(\"development\")\n-- @WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\n---@class CatalogSetup\nCatalogSetup = {\n  -- @Min(1)\n  -- @Max(100)\n  ---@type integer\n  page_size = 0,\n  ---@type boolean\n  cache_enabled = false,\n}\n\n---@param execution table\n---@return table\nfunction CatalogSetup.configure(execution)\n  return {}\nend\n"
             },
             {
               "name": "server/controllers/SettingsController.lua",
@@ -5825,7 +5825,7 @@
             },
             {
               "name": "server/models/CatalogSettings.lua",
-              "code": "-- @Settings({\"prefix\":\"YON_CATALOG_\"})\n---@class CatalogSettings\nCatalogSettings = {\n  -- @Min(1)\n  -- @Max(100)\n  ---@type integer\n  page_size = 20,\n}\n"
+              "code": "-- @Settings({\"path\":\"catalog\"})\n---@class CatalogSettings\nCatalogSettings = {\n  -- @Min(1)\n  -- @Max(100)\n  ---@type integer\n  page_size = 20,\n}\n"
             },
             {
               "name": "server/models/Endpoint.lua",
@@ -5860,7 +5860,7 @@
             },
             {
               "name": "client/models/CatalogSettings.swift",
-              "code": "@Settings({\"prefix\":\"TAC_CATALOG_\"})\nstruct CatalogSettings {\n    @Min(1)\n    @Max(100)\n    var pageSize: Int = 20\n}\n"
+              "code": "@Settings({\"path\":\"catalog\"})\nstruct CatalogSettings {\n    @Min(1)\n    @Max(100)\n    var pageSize: Int = 20\n}\n"
             },
             {
               "name": "client/models/PublicValues.swift",
@@ -16539,7 +16539,7 @@
             },
             {
               "name": "server/setups/CatalogSetup.lua",
-              "code": "-- @Setup\n-- @Settings({\"prefix\":\"YON_CATALOG_\"})\n-- @WhenProfile(\"development\")\n-- @WhenSetting({\"name\":\"YON_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\n---@class CatalogSetup\nCatalogSetup = {\n  -- @Min(1)\n  -- @Max(100)\n  ---@type integer\n  page_size = 0,\n  ---@type boolean\n  cache_enabled = false,\n}\n\n---@param execution table\n---@return table\nfunction CatalogSetup.configure(execution)\n  return {}\nend\n"
+              "code": "-- @Setup\n-- @Settings({\"path\":\"catalog\"})\n-- @WhenProfile(\"development\")\n-- @WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\n---@class CatalogSetup\nCatalogSetup = {\n  -- @Min(1)\n  -- @Max(100)\n  ---@type integer\n  page_size = 0,\n  ---@type boolean\n  cache_enabled = false,\n}\n\n---@param execution table\n---@return table\nfunction CatalogSetup.configure(execution)\n  return {}\nend\n"
             },
             {
               "name": "server/controllers/SettingsController.lua",
@@ -16580,7 +16580,7 @@
         {
           "heading": "Configuration binding: Tac",
           "axis": "language",
-          "summary": "Tac binds only values that are explicitly public. Its source is the tac member of client/manifest.json. This is the web app manifest that the build publishes at /manifest.webmanifest. server/application.json and .env belong to Yon and never reach Tac. So Settings uses a TAC_ prefix, Setting uses tac. paths and WhenSetting names a TAC_ property. A private Yon secret cannot be bound here at all. Browser services load the published manifest through an injected HTTPClient. Native services bind a public snapshot that is supplied explicitly. A native service file keeps its service type first. The class that Setting reads is a model in `client/models/` (ADR 0092), so a service reaches it like any model: C# and F# open `Models`, Rust uses `crate::models::PublicValues` and Dart imports `models/PublicValues.dart`. Every key under TAC_CATALOG_ must be a field of the Settings class, including title. Setting demonstrates binding that same title individually; it does not exempt the key from prefix validation. Every language passes the full public snapshot to both binders.",
+          "summary": "Tac binds only values that are explicitly public. Its source is the tac member of client/manifest.json. This is the web app manifest that the build publishes at /manifest.webmanifest. server/application.json and .env belong to Yon and never reach Tac. So Settings names a property path, Setting uses tac. paths and WhenSetting names a dotted lowercase property. A private Yon secret cannot be bound here at all. Browser services load the published manifest through an injected HTTPClient. Native services bind a public snapshot that is supplied explicitly. A native service file keeps its service type first. The class that Setting reads is a model in `client/models/` (ADR 0092), so a service reaches it like any model: C# and F# open `Models`, Rust uses `crate::models::PublicValues` and Dart imports `models/PublicValues.dart`. Every key under the catalog path must be a field of the Settings class, including title. Setting demonstrates binding that same title individually; it does not exempt the key from path validation. Every language passes the full public snapshot to both binders.",
           "body": "A Lua service binds the same snapshot with `Behaviors.properties(CatalogSetup, published)` and `Behaviors.values(PublicValues, published)`, and reads the size as `catalog.page_size`. In C++, Settings and Setting go on models, so the Setup only selects: `Behaviors::properties<T>(...)` and `Behaviors::values<T>(...)` bind the snapshot, and `options.withApplication(published)` gives `Behaviors::create<CatalogSetup>(options)` the same public values for WhenSetting (ADR 0099).",
           "files": [
             {
@@ -16601,7 +16601,7 @@
             },
             {
               "name": "client/setups/CatalogSetup.js",
-              "code": "@Setup\n@Settings({\"prefix\":\"TAC_CATALOG_\"})\n@WhenProfile('public')\n@WhenSetting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nexport default class CatalogSetup {\n  @Min(1)\n  @Max(100)\n  pageSize = 20;\n  cacheEnabled = false;\n  title = 'Catalog';\n  /** @returns {object} */\n  static configure() { return {}; }\n}\n"
+              "code": "@Setup\n@Settings({\"path\":\"catalog\"})\n@WhenProfile('public')\n@WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nexport default class CatalogSetup {\n  @Min(1)\n  @Max(100)\n  pageSize = 20;\n  cacheEnabled = false;\n  title = 'Catalog';\n  /** @returns {object} */\n  static configure() { return {}; }\n}\n"
             },
             {
               "name": "client/services/SettingsService.js",
@@ -16613,7 +16613,7 @@
             },
             {
               "name": "client/setups/CatalogSetup.ts",
-              "code": "@Setup\n@Settings({\"prefix\":\"TAC_CATALOG_\"})\n@WhenProfile('public')\n@WhenSetting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nexport default class CatalogSetup {\n  @Min(1)\n  @Max(100)\n  pageSize: integer = 20;\n  cacheEnabled: boolean = false;\n  title: string = 'Catalog';\n  static configure() { return {}; }\n}\n"
+              "code": "@Setup\n@Settings({\"path\":\"catalog\"})\n@WhenProfile('public')\n@WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nexport default class CatalogSetup {\n  @Min(1)\n  @Max(100)\n  pageSize: integer = 20;\n  cacheEnabled: boolean = false;\n  title: string = 'Catalog';\n  static configure() { return {}; }\n}\n"
             },
             {
               "name": "client/services/SettingsService.ts",
@@ -16621,11 +16621,11 @@
             },
             {
               "name": "client/setups/CatalogSetup.swift",
-              "code": "@Setup\n@Settings({\"prefix\":\"TAC_CATALOG_\"})\n@WhenProfile(\"public\")\n@WhenSetting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nfinal class CatalogSetup {\n    @Min(1)\n    @Max(100)\n    var pageSize: Int = 20\n    var cacheEnabled: Bool = false\n    var title: String = \"Catalog\"\n    static func configure(_ execution: BehaviorExecution) -> BehaviorAdapters { BehaviorAdapters() }\n}\n"
+              "code": "@Setup\n@Settings({\"path\":\"catalog\"})\n@WhenProfile(\"public\")\n@WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nfinal class CatalogSetup {\n    @Min(1)\n    @Max(100)\n    var pageSize: Int = 20\n    var cacheEnabled: Bool = false\n    var title: String = \"Catalog\"\n    static func configure(_ execution: BehaviorExecution) -> BehaviorAdapters { BehaviorAdapters() }\n}\n"
             },
             {
               "name": "client/setups/CatalogSetup.java",
-              "code": "@Setup\n@Settings({\"prefix\":\"TAC_CATALOG_\"})\n@WhenProfile(\"public\")\n@WhenSetting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nclass CatalogSetup {\n    @Min(1)\n    @Max(100)\n    int pageSize = 20;\n    boolean cacheEnabled = false;\n    String title = \"Catalog\";\n    static Behaviors.Configuration configure(Behaviors.Execution execution) {\n        return new Behaviors.Configuration();\n    }\n}\n"
+              "code": "@Setup\n@Settings({\"path\":\"catalog\"})\n@WhenProfile(\"public\")\n@WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nclass CatalogSetup {\n    @Min(1)\n    @Max(100)\n    int pageSize = 20;\n    boolean cacheEnabled = false;\n    String title = \"Catalog\";\n    static Behaviors.Configuration configure(Behaviors.Execution execution) {\n        return new Behaviors.Configuration();\n    }\n}\n"
             },
             {
               "name": "client/services/SettingsService.swift",
@@ -16637,7 +16637,7 @@
             },
             {
               "name": "client/setups/CatalogSetup.kt",
-              "code": "@Setup\n@Settings({\"prefix\":\"TAC_CATALOG_\"})\n@WhenProfile(\"public\")\n@WhenSetting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nclass CatalogSetup {\n    @Min(1)\n    @Max(100)\n    var pageSize: Int = 20\n    var cacheEnabled: Boolean = false\n    var title: String = \"Catalog\"\n    companion object {\n        fun configure(execution: Behaviors.Execution): Behaviors.Configuration = Behaviors.Configuration()\n    }\n}\n"
+              "code": "@Setup\n@Settings({\"path\":\"catalog\"})\n@WhenProfile(\"public\")\n@WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nclass CatalogSetup {\n    @Min(1)\n    @Max(100)\n    var pageSize: Int = 20\n    var cacheEnabled: Boolean = false\n    var title: String = \"Catalog\"\n    companion object {\n        fun configure(execution: Behaviors.Execution): Behaviors.Configuration = Behaviors.Configuration()\n    }\n}\n"
             },
             {
               "name": "client/services/SettingsService.kt",
@@ -16645,11 +16645,11 @@
             },
             {
               "name": "client/setups/CatalogSetup.cs",
-              "code": "[Setup]\n[Settings({\"prefix\":\"TAC_CATALOG_\"})]\n[WhenProfile(\"public\")]\n[WhenSetting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})]\npublic sealed class CatalogSetup {\n    [Min(1)]\n    [Max(100)]\n    public int pageSize = 20;\n    public bool cacheEnabled = false;\n    public string title = \"Catalog\";\n    public static BehaviorAdapters configure(BehaviorExecution execution) { return new BehaviorAdapters(); }\n}\n"
+              "code": "[Setup]\n[Settings({\"path\":\"catalog\"})]\n[WhenProfile(\"public\")]\n[WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})]\npublic sealed class CatalogSetup {\n    [Min(1)]\n    [Max(100)]\n    public int pageSize = 20;\n    public bool cacheEnabled = false;\n    public string title = \"Catalog\";\n    public static BehaviorAdapters configure(BehaviorExecution execution) { return new BehaviorAdapters(); }\n}\n"
             },
             {
               "name": "client/setups/CatalogSetup.fs",
-              "code": "[<Setup>]\n[<Settings({\"prefix\":\"TAC_CATALOG_\"})>]\n[<WhenProfile(\"public\")>]\n[<WhenSetting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})>]\ntype CatalogSetup() =\n    [<Min(1)>]\n    [<Max(100)>]\n    member val pageSize : int = 20 with get, set\n\n    member val cacheEnabled : bool = false with get, set\n    member val title : string = \"Catalog\" with get, set\n\n    static member configure(execution: BehaviorExecution) : BehaviorAdapters = BehaviorAdapters()\n"
+              "code": "[<Setup>]\n[<Settings({\"path\":\"catalog\"})>]\n[<WhenProfile(\"public\")>]\n[<WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})>]\ntype CatalogSetup() =\n    [<Min(1)>]\n    [<Max(100)>]\n    member val pageSize : int = 20 with get, set\n\n    member val cacheEnabled : bool = false with get, set\n    member val title : string = \"Catalog\" with get, set\n\n    static member configure(execution: BehaviorExecution) : BehaviorAdapters = BehaviorAdapters()\n"
             },
             {
               "name": "client/services/SettingsService.cs",
@@ -16661,7 +16661,7 @@
             },
             {
               "name": "client/setups/CatalogSetup.rs",
-              "code": "#[Setup]\n#[Settings({\"prefix\":\"TAC_CATALOG_\",\"defaults\":{\"pageSize\":20,\"cacheEnabled\":false,\"title\":\"Catalog\"}})]\n#[WhenProfile(\"public\")]\n#[WhenSetting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})]\nstruct CatalogSetup {\n    #[Min(1)]\n    #[Max(100)]\n    pageSize: i64,\n    cacheEnabled: bool,\n    title: String,\n}\nimpl CatalogSetup {\n    fn configure(_execution: &BehaviorExecution) -> BehaviorResult<BehaviorConfiguration> {\n        Ok(BehaviorConfiguration::default())\n    }\n}\n"
+              "code": "#[Setup]\n#[Settings({\"path\":\"catalog\",\"defaults\":{\"pageSize\":20,\"cacheEnabled\":false,\"title\":\"Catalog\"}})]\n#[WhenProfile(\"public\")]\n#[WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})]\nstruct CatalogSetup {\n    #[Min(1)]\n    #[Max(100)]\n    pageSize: i64,\n    cacheEnabled: bool,\n    title: String,\n}\nimpl CatalogSetup {\n    fn configure(_execution: &BehaviorExecution) -> BehaviorResult<BehaviorConfiguration> {\n        Ok(BehaviorConfiguration::default())\n    }\n}\n"
             },
             {
               "name": "client/services/SettingsService.rs",
@@ -16701,7 +16701,7 @@
             },
             {
               "name": "client/setups/CatalogSetup.go",
-              "code": "// @Setup\n// @Settings({\"prefix\":\"TAC_CATALOG_\",\"defaults\":{\"pageSize\":20,\"cacheEnabled\":false,\"title\":\"Catalog\"}})\n// @WhenProfile(\"public\")\n// @WhenSetting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\ntype CatalogSetup struct {\n\t// @Min(1)\n\t// @Max(100)\n\tpageSize     int64\n\tcacheEnabled bool\n\ttitle        string\n}\n\nfunc (CatalogSetup) Configure(execution *BehaviorExecution) (*BehaviorConfiguration, error) {\n\treturn NewBehaviorConfiguration(), nil\n}\n"
+              "code": "// @Setup\n// @Settings({\"path\":\"catalog\",\"defaults\":{\"pageSize\":20,\"cacheEnabled\":false,\"title\":\"Catalog\"}})\n// @WhenProfile(\"public\")\n// @WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\ntype CatalogSetup struct {\n\t// @Min(1)\n\t// @Max(100)\n\tpageSize     int64\n\tcacheEnabled bool\n\ttitle        string\n}\n\nfunc (CatalogSetup) Configure(execution *BehaviorExecution) (*BehaviorConfiguration, error) {\n\treturn NewBehaviorConfiguration(), nil\n}\n"
             },
             {
               "name": "client/services/SettingsService.go",
@@ -16713,7 +16713,7 @@
             },
             {
               "name": "client/setups/CatalogSetup.dart",
-              "code": "@Setup\n@Settings({\"prefix\":\"TAC_CATALOG_\"})\n@WhenProfile(\"public\")\n@WhenSetting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nclass CatalogSetup {\n  @Min(1)\n  @Max(100)\n  int pageSize = 20;\n  bool cacheEnabled = false;\n  String title = 'Catalog';\n  static BehaviorAdapters configure(BehaviorExecution execution) {\n    return BehaviorAdapters();\n  }\n}\n"
+              "code": "@Setup\n@Settings({\"path\":\"catalog\"})\n@WhenProfile(\"public\")\n@WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nclass CatalogSetup {\n  @Min(1)\n  @Max(100)\n  int pageSize = 20;\n  bool cacheEnabled = false;\n  String title = 'Catalog';\n  static BehaviorAdapters configure(BehaviorExecution execution) {\n    return BehaviorAdapters();\n  }\n}\n"
             },
             {
               "name": "client/services/SettingsService.dart",
@@ -16725,7 +16725,7 @@
             },
             {
               "name": "client/setups/CatalogSetup.rb",
-              "code": "#[Setup]\n#[Settings({\"prefix\":\"TAC_CATALOG_\"})]\n#[WhenProfile(\"public\")]\n#[WhenSetting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})]\nclass CatalogSetup\n  # @return [Integer]\n  #[Min(1)]\n  #[Max(100)]\n  attr_reader :page_size\n\n  # @return [Boolean]\n  attr_reader :cache_enabled\n\n  # @return [String]\n  attr_reader :title\n\n  # @param execution [BehaviorExecution]\n  # @return [Hash]\n  def self.configure(execution)\n    {}\n  end\nend\n"
+              "code": "#[Setup]\n#[Settings({\"path\":\"catalog\"})]\n#[WhenProfile(\"public\")]\n#[WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})]\nclass CatalogSetup\n  # @return [Integer]\n  #[Min(1)]\n  #[Max(100)]\n  attr_reader :page_size\n\n  # @return [Boolean]\n  attr_reader :cache_enabled\n\n  # @return [String]\n  attr_reader :title\n\n  # @param execution [BehaviorExecution]\n  # @return [Hash]\n  def self.configure(execution)\n    {}\n  end\nend\n"
             },
             {
               "name": "client/services/SettingsService.rb",
@@ -16737,7 +16737,7 @@
             },
             {
               "name": "client/setups/CatalogSetup.lua",
-              "code": "-- @Setup\n-- @Settings({\"prefix\":\"TAC_CATALOG_\"})\n-- @WhenProfile(\"public\")\n-- @WhenSetting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\n---@class CatalogSetup\nCatalogSetup = {\n  -- @Min(1)\n  -- @Max(100)\n  ---@type integer\n  page_size = 20,\n  ---@type boolean\n  cache_enabled = false,\n  ---@type string\n  title = \"Catalog\",\n}\n\n---@param execution table\n---@return table\nfunction CatalogSetup.configure(execution)\n  return {}\nend\n"
+              "code": "-- @Setup\n-- @Settings({\"path\":\"catalog\"})\n-- @WhenProfile(\"public\")\n-- @WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\n---@class CatalogSetup\nCatalogSetup = {\n  -- @Min(1)\n  -- @Max(100)\n  ---@type integer\n  page_size = 20,\n  ---@type boolean\n  cache_enabled = false,\n  ---@type string\n  title = \"Catalog\",\n}\n\n---@param execution table\n---@return table\nfunction CatalogSetup.configure(execution)\n  return {}\nend\n"
             },
             {
               "name": "client/services/SettingsService.lua",
@@ -16749,7 +16749,7 @@
             },
             {
               "name": "client/setups/CatalogSetup.py",
-              "code": "from typing import Annotated\n\n\n@setup\n@settings({\"prefix\":\"TAC_CATALOG_\"})\n@when_profile(\"public\")\n@when_setting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nclass CatalogSetup:\n    pageSize: Annotated[int, min(1), max(100)] = 20\n    cacheEnabled: bool = False\n    title: str = 'Catalog'\n\n    @staticmethod\n    def configure(execution: object) -> dict[str, object]:\n        return {}\n"
+              "code": "from typing import Annotated\n\n\n@setup\n@settings({\"path\":\"catalog\"})\n@when_profile(\"public\")\n@when_setting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nclass CatalogSetup:\n    pageSize: Annotated[int, min(1), max(100)] = 20\n    cacheEnabled: bool = False\n    title: str = 'Catalog'\n\n    @staticmethod\n    def configure(execution: object) -> dict[str, object]:\n        return {}\n"
             },
             {
               "name": "client/services/SettingsService.py",
@@ -16761,7 +16761,7 @@
             },
             {
               "name": "client/models/CatalogSettings.hpp",
-              "code": "#pragma once\n#include <string>\n\nstruct [[Settings({\"prefix\":\"TAC_CATALOG_\"})]] CatalogSettings {\n    [[Min(1)]] [[Max(100)]] int pageSize = 20;\n    bool cacheEnabled = false;\n    std::string title = \"Catalog\";\n};\n"
+              "code": "#pragma once\n#include <string>\n\nstruct [[Settings({\"path\":\"catalog\"})]] CatalogSettings {\n    [[Min(1)]] [[Max(100)]] int pageSize = 20;\n    bool cacheEnabled = false;\n    std::string title = \"Catalog\";\n};\n"
             },
             {
               "name": "client/models/PublicValues.hpp",
@@ -16769,7 +16769,7 @@
             },
             {
               "name": "client/setups/CatalogSetup.hpp",
-              "code": "#pragma once\n\nclass [[Setup, WhenProfile(\"public\"), WhenSetting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})]] CatalogSetup {\npublic:\n    static BehaviorAdapters configure(const BehaviorExecution& execution) {\n        return BehaviorAdapters();\n    }\n};\n"
+              "code": "#pragma once\n\nclass [[Setup, WhenProfile(\"public\"), WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})]] CatalogSetup {\npublic:\n    static BehaviorAdapters configure(const BehaviorExecution& execution) {\n        return BehaviorAdapters();\n    }\n};\n"
             },
             {
               "name": "client/services/SettingsService.hpp",

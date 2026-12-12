@@ -53,7 +53,7 @@ impl SettingsLanguage {
 "#,
             setup: r#"@TestSetup
 @WhenProfile("test")
-@WhenSetting({"name":"TAC_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+@WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 class ProofTestSetup {
   static configure() { return {}; }
 }
@@ -95,7 +95,7 @@ export default class ProofServiceTest {
 "#,
             setup: r#"@TestSetup
 @WhenProfile("test")
-@WhenSetting({"name":"TAC_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+@WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 class ProofTestSetup {
   static configure() { return {}; }
 }
@@ -137,7 +137,7 @@ export default class ProofServiceTest {
 "#,
             setup: r#"@TestSetup
 @when_profile("test")
-@when_setting({"name":"TAC_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+@when_setting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 class ProofTestSetup:
     @staticmethod
     def configure(execution):
@@ -176,7 +176,7 @@ class ProofServiceTest:
 "#,
             setup: r#"@TestSetup
 @WhenProfile("test")
-@WhenSetting({"name":"TAC_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+@WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 class ProofTestSetup {
     companion object {
         fun configure(execution: Behaviors.Execution): Behaviors.Configuration = Behaviors.Configuration()
@@ -222,7 +222,7 @@ class ProofServiceTest {
 "#,
             setup: r#"[TestSetup]
 [WhenProfile("test")]
-[WhenSetting({"name":"TAC_PROOF_MODE","havingValue":"on","matchIfMissing":false})]
+[WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})]
 public sealed class ProofTestSetup {
     public static BehaviorAdapters configure(BehaviorExecution execution) { return new BehaviorAdapters(); }
 }
@@ -264,7 +264,7 @@ sealed class ProofServiceTest {
 "#,
             setup: r#"[<TestSetup>]
 [<WhenProfile("test")>]
-[<WhenSetting({"name":"TAC_PROOF_MODE","havingValue":"on","matchIfMissing":false})>]
+[<WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})>]
 type ProofTestSetup() =
     static member configure(execution: BehaviorExecution) : BehaviorAdapters =
         BehaviorAdapters()
@@ -302,7 +302,7 @@ type ProofServiceTest() =
 "#,
             setup: r#"@TestSetup
 @WhenProfile("test")
-@WhenSetting({"name":"TAC_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+@WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 class ProofTestSetup {
   static BehaviorAdapters configure(BehaviorExecution execution) {
     return BehaviorAdapters();
@@ -346,7 +346,7 @@ class ProofServiceTest {
 "#,
             setup: r#"#[TestSetup]
 #[WhenProfile("test")]
-#[WhenSetting({"name":"TAC_PROOF_MODE","havingValue":"on","matchIfMissing":false})]
+#[WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})]
 struct ProofTestSetup {}
 impl ProofTestSetup {
     fn configure(_execution: &BehaviorExecution) -> BehaviorResult<BehaviorConfiguration> { Ok(BehaviorConfiguration::default()) }
@@ -394,7 +394,7 @@ impl ProofServiceTest {
 "#,
             setup: r#"// @TestSetup
 // @WhenProfile("test")
-// @WhenSetting({"name":"TAC_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+// @WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 type ProofTestSetup struct{}
 
 func (ProofTestSetup) Configure(execution *BehaviorExecution) (*BehaviorConfiguration, error) {
@@ -444,7 +444,7 @@ func (test *ProofServiceTest) TestTakesEachInput(value int) {
 "#,
             setup: r#"#[TestSetup]
 #[WhenProfile("test")]
-#[WhenSetting({"name":"TAC_PROOF_MODE","havingValue":"on","matchIfMissing":false})]
+#[WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})]
 class ProofTestSetup
   def self.configure(execution)
     {}
@@ -488,7 +488,7 @@ end
 "#,
             setup: r#"-- @TestSetup
 -- @WhenProfile("test")
--- @WhenSetting({"name":"TAC_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+-- @WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 ProofTestSetup = {}
 
 function ProofTestSetup.configure(execution)
@@ -537,7 +537,7 @@ end
 "#,
             setup: r#"@TestSetup
 @WhenProfile("test")
-@WhenSetting({"name":"TAC_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+@WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 final class ProofTestSetup {
     static func configure(_ execution: BehaviorExecution) -> BehaviorAdapters {
         BehaviorAdapters()
@@ -580,7 +580,7 @@ final class ProofServiceTest {
             settings: r#", TestSettings({"tac.proof.mode":"on"})"#,
             setup: r#"#pragma once
 
-class [[TestSetup, WhenProfile("test"), WhenSetting({"name":"TAC_PROOF_MODE","havingValue":"on","matchIfMissing":false})]] ProofTestSetup {
+class [[TestSetup, WhenProfile("test"), WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})]] ProofTestSetup {
 public:
     static BehaviorAdapters configure(const BehaviorExecution&) {
         return BehaviorAdapters();
