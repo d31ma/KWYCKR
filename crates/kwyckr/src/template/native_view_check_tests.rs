@@ -9,7 +9,7 @@ use std::path::Path;
 struct NativeViews;
 
 impl NativeViews {
-    const COMPONENT: &'static str = "client/components/counter/tac.html";
+    const COMPONENT: &'static str = "client/components/basket/counter/tac.html";
     const SERVICE: &'static str = "client/services/BasketService.ts";
     const GOOD_SERVICE: &'static str = "@Service\nexport default class BasketService {\n  total = 0;\n  add(): void { this.total += 1; }\n  summary(view: NativeViewBuilder): NativeView {\n    return view.verticalStack(\"root\", [view.text(\"total\", `Total: ${this.total}`), view.button(\"add\", \"Add one\").onTap(\"add\")]);\n  }\n}\n";
     const GOOD_COMPONENT: &'static str = "<native-view service=\"basket\" view=\"summary\"><p>Total: {basket.total}</p><button on:click=\"basket.add()\">Add one</button></native-view>";
@@ -26,9 +26,12 @@ impl NativeViews {
         Self::write(root.path(), Self::SERVICE, service);
         let components = ComponentRegistry::discover(root.path()).expect("components");
         let services = ServiceRegistry::discover(root.path()).expect("services");
-        let program =
-            TemplateFrontend::compile("<counter />", "client/pages/tac.html", &components.names())
-                .expect("page");
+        let program = TemplateFrontend::compile(
+            "<basket-counter />",
+            "client/pages/tac.html",
+            &components.names(),
+        )
+        .expect("page");
         ClientViewRenderer::new(&components, &services, &BTreeSet::new())
             .render(&program, "index.html", &Scope::new(), "/")
             .map(|_| ())

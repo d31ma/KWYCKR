@@ -13,7 +13,9 @@ impl NativePages {
 
     fn registry(component: &str) -> ComponentRegistry {
         let root = tempfile::tempdir().expect("root");
-        let path = root.path().join("client/components/counter/tac.html");
+        let path = root
+            .path()
+            .join("client/components/basket/counter/tac.html");
         Self::write(&path, component);
         ComponentRegistry::discover(root.path()).expect("components")
     }
@@ -45,7 +47,7 @@ fn components_with_native_views_give_one_key_each() {
     );
     assert_eq!(
         PageNativeView::keys(&registry),
-        vec!["counter/basket/summary".to_owned()]
+        vec!["basket-counter/basket/summary".to_owned()]
     );
     assert!(PageNativeView::used_by(&registry));
 }
