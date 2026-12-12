@@ -230,6 +230,10 @@ that place shows the component's HTML.
   method in every language. The first set stays small for this reason.
 - The bridge gains five operations. They follow the same origin, frame and
   registry checks as the others, so these checks stay security boundaries.
+- Known limit: the shared visibility check (YC1333) does not see a service
+  method that only a native tap calls (`onTap("x")`), so such a method must
+  also be used by the HTML inside `<native-view>` until a YCKR change teaches
+  the check to read taps.
 
 ## Slices
 
