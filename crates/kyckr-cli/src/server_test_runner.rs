@@ -1,10 +1,10 @@
-use dyckr_cli::TestResults;
 use kyckr::method_coverage::test_units;
 use kyckr::{
     ApplicationConfig, Failure, HandlerCancellation, HandlerSource, HandlerSupervisor,
     HandlerSupervisorOptions,
 };
 use std::path::{Path, PathBuf};
+use yckr_cli::TestResults;
 use yckr_contracts::{HandlerProtocolError, HandlerRequest, HandlerResponse, HttpMethod};
 
 pub struct ServerTestRunner;

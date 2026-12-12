@@ -345,7 +345,10 @@ impl PythonNativeProject {
     const PYODIDE: &'static str = "python-web/314.0.7/pyodide.asm.wasm";
 
     fn has_pyodide() -> bool {
-        let cached = tachyon_core::cache::root().join(Self::PYODIDE).is_file();
+        let cached = tachyon_core::cache::root()
+            .expect("cache root")
+            .join(Self::PYODIDE)
+            .is_file();
         assert!(
             cached || std::env::var_os("CI").is_none(),
             "CI installs the pinned Pyodide with scripts/ci/install-toolchains.mjs, so the Python native bundles must run there"

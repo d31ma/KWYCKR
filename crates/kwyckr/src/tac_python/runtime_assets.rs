@@ -10,6 +10,8 @@ pub(crate) struct RuntimeAssets;
 
 impl RuntimeAssets {
     pub(crate) const VERSION: &'static str = "314.0.7";
+    pub(crate) const UNKNOWN_ROOT: &'static str =
+        "the python-web folder of the yckr cache (cache.dir in ~/.yckr/config.json)";
     pub(crate) const ABI: &'static str = "2026_0";
     pub(crate) const RUNTIME: &'static str = "pyodide-314.0.7";
     pub(crate) const PROFILE: &'static str = "offline";
@@ -47,10 +49,17 @@ impl RuntimeAssets {
         },
     ];
 
-    pub(crate) fn cached_root() -> PathBuf {
-        yckr_core::cache::root()
+    pub(crate) fn cached_root() -> Result<PathBuf, Failure> {
+        Ok(yckr_core::cache::root()?
             .join("python-web")
-            .join(Self::VERSION)
+            .join(Self::VERSION))
+    }
+
+    pub(crate) fn shown_root() -> String {
+        Self::cached_root().map_or_else(
+            |_| String::from(Self::UNKNOWN_ROOT),
+            |root| root.display().to_string(),
+        )
     }
 
     pub(crate) fn read(root: &Path) -> Result<Vec<(String, Vec<u8>)>, Failure> {
@@ -81,10 +90,10 @@ impl RuntimeAssets {
             KwyckrCode::from_number(1605),
             format!("Cannot use the pinned Python browser runtime: {message}"),
             Some(format!(
-                "Copy the five core files from the official Pyodide {} release archive {} into '{}'. ty checks the size and SHA-256 hash of each file. It never downloads Python or Python packages.",
+                "Copy the five core files from the official Pyodide {} release archive {} into '{}'. yckr --kw checks the size and SHA-256 hash of each file. It never downloads Python or Python packages.",
                 Self::VERSION,
                 Self::ARCHIVE,
-                Self::cached_root().display()
+                Self::shown_root()
             )),
             source_span(path, 0, path.len()),
         ))

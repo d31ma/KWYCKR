@@ -138,7 +138,7 @@ class ChatService:
         if !node_available() {
             return Some(String::from("node is unavailable"));
         }
-        let assets = crate::tac_python::RuntimeAssets::cached_root();
+        let assets = crate::tac_python::RuntimeAssets::cached_root().expect("python cache root");
         let missing = crate::tac_python::RuntimeAssets::read(&assets).is_err();
         assert!(
             !missing || std::env::var_os("CI").is_none(),

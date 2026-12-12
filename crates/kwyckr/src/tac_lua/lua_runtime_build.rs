@@ -23,29 +23,29 @@ impl LuaRuntimeBuild {
     ];
 
     #[must_use]
-    pub fn cached_path() -> PathBuf {
-        yckr_core::cache::root()
+    pub fn cached_path() -> Result<PathBuf, Failure> {
+        Ok(yckr_core::cache::root()?
             .join(Self::CACHE_FOLDER)
             .join(LuaRuntimeSources::SOURCES.fingerprint())
-            .join(Self::FILE_NAME)
+            .join(Self::FILE_NAME))
     }
 
     pub(crate) async fn runtime() -> Result<Vec<u8>, Failure> {
         let _turn = Self::build_turn().lock().await;
-        let cached = Self::cached_path();
+        let cached = Self::cached_path()?;
         Self::build_if_missing(&cached).await?;
         LuaRuntimeSources::SOURCES.step.read_file(&cached)
     }
 
     pub(crate) fn toolchains() -> Vec<Toolchain> {
-        Self::toolchains_for(&Self::cached_path())
+        Self::toolchains_for(Self::cached_path().ok().as_deref())
     }
 
     #[cfg(any(test, feature = "test-support"))]
     #[must_use]
     pub fn unavailable_reason() -> Option<String> {
         let ready = [
-            Self::cached_path().is_file(),
+            Self::cached_path().is_ok_and(|cached| cached.is_file()),
             LuaRuntimeTools::readiness().is_ok(),
         ];
         (!ready.contains(&true)).then(|| {
@@ -58,8 +58,10 @@ impl LuaRuntimeBuild {
         TURN.get_or_init(|| Mutex::new(()))
     }
 
-    fn toolchains_for(cached: &Path) -> Vec<Toolchain> {
-        if cached.is_file() {
+    fn toolchains_for(cached: Option<&Path>) -> Vec<Toolchain> {
+        if let Some(cached) = cached
+            && cached.is_file()
+        {
             return LuaRuntimeTools::cached_rows(cached);
         }
         LuaRuntimeTools::toolchains()
@@ -77,7 +79,7 @@ impl LuaRuntimeBuild {
         let sources = LuaRuntimeSources::SOURCES;
         let folder = sources
             .step
-            .work_folder(&yckr_core::cache::root().join(Self::CACHE_FOLDER))?;
+            .work_folder(&yckr_core::cache::root()?.join(Self::CACHE_FOLDER))?;
         let work = folder.path();
         sources.write_into(&work.join("runtime"))?;
         sources

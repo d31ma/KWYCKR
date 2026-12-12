@@ -225,7 +225,7 @@ fn every_tool_has_a_plan_on_every_system_and_automatic_plans_stay_in_the_home_fo
                 {
                     assert!(
                         folder.starts_with(home.path())
-                            || folder.starts_with(yckr_core::cache::root()),
+                            || folder.starts_with(yckr_core::cache::root().expect("cache root")),
                         "{tool:?} on {system}: {text}"
                     );
                 }
@@ -317,9 +317,10 @@ fn teavm_installs_the_five_pinned_maven_central_jars_of_the_ci_job_into_the_tach
         &context(home.path(), HostPlatform::MACOS),
     );
     assert_eq!(plan.kind, PlanKind::Automatic);
-    let folder = crate::web_services::JavaWebServices::managed_teavm_folder();
+    let folder =
+        crate::web_services::JavaWebServices::managed_teavm_folder().expect("teavm folder");
     assert!(
-        folder.starts_with(yckr_core::cache::root()),
+        folder.starts_with(yckr_core::cache::root().expect("cache root")),
         "{}",
         folder.display()
     );

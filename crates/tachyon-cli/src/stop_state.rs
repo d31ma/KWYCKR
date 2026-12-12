@@ -1,5 +1,5 @@
-use dyckr_cli::stop_event::StopEvent;
 use std::time::Duration;
+use yckr_cli::stop_event::StopEvent;
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum StopState {

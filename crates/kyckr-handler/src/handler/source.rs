@@ -327,8 +327,10 @@ impl HandlerSource {
                 "Cannot open the handler project directory.",
             )
         })?;
-        let application =
-            crate::ApplicationConfig::load_directory_for_server(&project, None, None)?;
+        let application = crate::ApplicationConfig::load_directory_for_server(
+            &project,
+            &yckr_source::application::ServerOverrides::default(),
+        )?;
         let source = Self::discover_opened(project_root, &project, relative_source)?;
         Ok((source, application))
     }
@@ -1113,7 +1115,7 @@ fn build_once_under_lock(
     )?;
     if !cache.is_valid_file(artefact) {
         remove_incomplete_artifact(cache, artefact, portable)?;
-        let shared = SharedHandlerArtifacts::in_user_cache();
+        let shared = SharedHandlerArtifacts::in_user_cache()?;
         if !shared.restore(cache, artefact) {
             build()?;
             shared.publish(cache, artefact);

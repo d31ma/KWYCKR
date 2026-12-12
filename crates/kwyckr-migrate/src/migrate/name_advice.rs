@@ -33,8 +33,7 @@ impl NameAdvice {
     fn advised(name: &str, refusal: NameRefusal) -> Self {
         match refusal {
             NameRefusal::Reserved => Self::Setting(Self::setting(name)),
-            NameRefusal::NotSecret => Self::renamed(name),
-            NameRefusal::Segments => Self::Unnamed,
+            NameRefusal::Shape => Self::renamed(name),
         }
     }
 

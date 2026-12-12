@@ -1,5 +1,5 @@
-use dyckr_cli::TestResults;
 use std::path::Path;
+use yckr_cli::TestResults;
 
 pub struct ClientTestRunner;
 

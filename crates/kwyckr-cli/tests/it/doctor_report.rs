@@ -1,7 +1,7 @@
-use dyckr_cli::ToolchainReport;
 use std::error::Error;
 use std::path::Path;
 use std::process::{Command, Output};
+use yckr_cli::ToolchainReport;
 use yckr_source::toolchain::Toolchain;
 use yckr_source::toolchain_state::ToolchainState;
 

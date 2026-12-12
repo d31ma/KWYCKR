@@ -194,7 +194,11 @@ mod tests {
             ..DevServerOptions::default()
         };
         let application = project
-            .load_application_for_server(Some(options.host.into()), Some(options.port))
+            .load_application_for_server(&tachyon_core::ServerOverrides {
+                host: Some(options.host.into()),
+                port: Some(options.port),
+                ..tachyon_core::ServerOverrides::default()
+            })
             .expect("application");
         let server = StartServer::bind(&project, &options, application)
             .await

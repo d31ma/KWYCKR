@@ -177,21 +177,34 @@ impl KnownToolchains {
 
     pub(super) fn tea_vm() -> Toolchain {
         let home = crate::web_services::JavaWebServices::teavm_home();
-        let state = if crate::web_services::JavaWebServices::teavm_installed() {
-            ToolchainState::Ready(format!("TeaVM 0.15.0 in {}", home.display()))
-        } else {
-            ToolchainState::Missing
-        };
+        let folder = crate::web_services::JavaWebServices::managed_teavm_folder();
         Toolchain {
             requirement: String::from("Java services on the web"),
             command: String::from("teavm"),
-            state,
+            state: Self::tea_vm_state(home),
             install: format!(
-                "Run `yckr --kw doctor --install`. Tachyon downloads the five TeaVM 0.15.0 jars from Maven Central, checks each one against the SHA-256 that it pins, and keeps them in {}. Or put the jars into a folder of your own and set TAC_TEAVM_HOME to it.",
-                crate::web_services::JavaWebServices::managed_teavm_folder().display()
+                "Run `yckr --kw doctor --install`. yckr --kw downloads the five TeaVM 0.15.0 jars from Maven Central, checks each one against the SHA-256 that it pins, and keeps them in {}. Or put the jars into a folder of your own and set TAC_TEAVM_HOME to it.",
+                Self::shown_folder(folder)
             ),
             required: true,
         }
+    }
+
+    fn tea_vm_state(home: Result<PathBuf, crate::Failure>) -> ToolchainState {
+        match home {
+            Ok(home) if crate::web_services::JavaWebServices::teavm_installed() => {
+                ToolchainState::Ready(format!("TeaVM 0.15.0 in {}", home.display()))
+            }
+            Ok(_) => ToolchainState::Missing,
+            Err(failure) => ToolchainState::Incomplete(failure.to_string()),
+        }
+    }
+
+    fn shown_folder(folder: Result<PathBuf, crate::Failure>) -> String {
+        folder.map_or_else(
+            |failure| failure.to_string(),
+            |folder| folder.display().to_string(),
+        )
     }
 
     pub(super) fn swift_web() -> Toolchain {

@@ -334,9 +334,9 @@ async fn the_lua_runtime_is_built_once_into_the_user_cache_and_never_into_the_pr
     assert!(runtime.starts_with(b"\0asm"));
     assert!(runtime.len() < 1024 * 1024, "{}", runtime.len());
     assert_eq!(files[1].0, "lua/tachyon-lua.js");
-    let cached = LuaRuntimeBuild::cached_path();
+    let cached = LuaRuntimeBuild::cached_path().expect("cached path");
     assert!(
-        cached.starts_with(yckr_core::cache::root()),
+        cached.starts_with(yckr_core::cache::root().expect("cache root")),
         "{}",
         cached.display()
     );

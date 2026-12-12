@@ -10,8 +10,8 @@ use crate::preview_args::PreviewArgs;
 use crate::serve_args::ServeArgs;
 use crate::start_args::StartArgs;
 use clap::Subcommand;
-use dyckr_cli::{CacheCommand, CommandWords};
 use std::path::PathBuf;
+use yckr_cli::{CacheCommand, CommandWords};
 
 #[derive(Debug, Subcommand)]
 pub enum KwyckrCommand {

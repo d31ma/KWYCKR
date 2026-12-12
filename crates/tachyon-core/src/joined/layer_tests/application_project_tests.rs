@@ -56,8 +56,7 @@ fn retained_capability_reads_original_configuration_and_secrets() {
     let config = loaded(ApplicationConfig::load_opened(
         &project.capability(),
         &|_| Ok(None),
-        None,
-        None,
+        &yckr_source::application::ServerOverrides::default(),
     ));
     assert_eq!(json(&config)["yon"]["name"], "original");
     assert_eq!(json(&config)["yon"]["custom"], "private-original");

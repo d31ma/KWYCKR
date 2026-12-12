@@ -30,7 +30,10 @@ impl UnitTool {
     }
 
     fn cpp_compiler_available() -> bool {
-        let found = ProgramProbe::answers(&CppCompilers::test_compiler(), Self::VERSION_FLAG);
+        let found = ProgramProbe::answers(
+            &CppCompilers::test_compiler().to_string_lossy(),
+            Self::VERSION_FLAG,
+        );
         RequiredToolchain::checked(Self::CPP_COMPILER_LABEL, found)
     }
 }

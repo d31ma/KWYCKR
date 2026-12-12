@@ -711,6 +711,15 @@ fn set_root_urls(command: &mut Command, directory: &Path, project: &Path) -> std
     Ok(())
 }
 
+fn deno_cache() -> std::io::Result<PathBuf> {
+    match std::env::var_os("DENO_DIR") {
+        Some(folder) => Ok(PathBuf::from(folder)),
+        None => yckr_core::cache::root()
+            .map(|root| root.join("deno"))
+            .map_err(|failure| std::io::Error::other(failure.to_string())),
+    }
+}
+
 fn configure_deno(
     command: &mut Command,
     directory: &Path,
@@ -728,8 +737,7 @@ fn configure_deno(
             serde_json::Value::String(ModuleUrl::file(unit)?),
         ),
     )?;
-    let cache = std::env::var_os("DENO_DIR")
-        .map_or_else(|| yckr_core::cache::root().join("deno"), PathBuf::from);
+    let cache = deno_cache()?;
     command
         .args(["run", "--quiet", "--node-modules-dir=manual"])
         .args(["--allow-read", "--allow-env", "--allow-sys"])

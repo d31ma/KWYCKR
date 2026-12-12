@@ -83,7 +83,11 @@ impl Running {
         let options = Self::options();
         let project = ProjectDiscovery::discover(root).expect("discover");
         let application = project
-            .load_application_for_server(Some(options.host.into()), Some(options.port))
+            .load_application_for_server(&yckr_source::application::ServerOverrides {
+                host: Some(options.host.into()),
+                port: Some(options.port),
+                ..yckr_source::application::ServerOverrides::default()
+            })
             .expect("application");
         let server = DevServer::bind_backend(
             &project,

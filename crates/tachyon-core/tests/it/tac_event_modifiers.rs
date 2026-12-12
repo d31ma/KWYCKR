@@ -83,6 +83,7 @@ impl MenuLanguage {
 
     fn pyodide_found() -> bool {
         let found = tachyon_core::cache::root()
+            .expect("cache root")
             .join(Self::PYODIDE_WASM)
             .is_file();
         assert!(

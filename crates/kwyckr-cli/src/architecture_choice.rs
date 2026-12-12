@@ -41,7 +41,7 @@ impl ArchitectureChoice {
     }
 
     fn refusal(self) -> Failure {
-        dyckr_cli::CliFailure::coded(
+        yckr_cli::CliFailure::coded(
             KwyckrCode::from_number(1001),
             format!(
                 "--arch {} cannot be honored by any target being built.",

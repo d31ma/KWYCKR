@@ -12,6 +12,7 @@ use std::time::Duration;
 use tokio::net::TcpListener;
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
+use yckr_source::application::ServerOverrides;
 
 pub struct ErrorPageServer {
     address: SocketAddr,
@@ -84,7 +85,8 @@ impl ErrorPageServer {
     }
 
     fn host_guard(project_root: &Path, options: &DevServerOptions) -> HostGuard {
-        let application = crate::ApplicationConfig::load_for_server(project_root, None, None);
+        let application =
+            crate::ApplicationConfig::load_for_server(project_root, &ServerOverrides::default());
         let hosts = application
             .map(|application| application.hosts().to_vec())
             .unwrap_or_default();

@@ -21,7 +21,12 @@ impl ChildBackend {
     ) -> Result<(Project, ApplicationConfig), Failure> {
         let host = HostChoice::checked(request.host.as_deref(), request.allow_non_loopback)?;
         let project = PreparedProject::discover(&request.project, &PageChecks)?.into_project();
-        let application = project.load_application_for_server(host, request.port)?;
+        let overrides = tachyon_core::ServerOverrides {
+            host,
+            port: request.port,
+            ..tachyon_core::ServerOverrides::default()
+        };
+        let application = project.load_application_for_server(&overrides)?;
         Ok((project, application))
     }
 
@@ -66,7 +71,6 @@ impl BackendSource for ChildBackend {
 mod tests {
     use super::ChildBackend;
     use crate::backend_launch::BackendLaunch;
-    use dyckr_cli::shutdown::LongRunningCommand;
     use kwyckr_cli::{AdviceReport, ResilientServe, ServeRequest, ServingPolicy};
     use std::error::Error;
     use std::io::{Read as _, Write as _};
@@ -74,6 +78,7 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::time::{Duration, Instant};
+    use yckr_cli::shutdown::LongRunningCommand;
 
     fn built_ty() -> Result<PathBuf, Box<dyn Error>> {
         let tests = std::env::current_exe()?;

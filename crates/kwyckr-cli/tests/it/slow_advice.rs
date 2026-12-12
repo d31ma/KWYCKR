@@ -1,4 +1,3 @@
-use dyckr_cli::shutdown::LongRunningCommand;
 use kwyckr::{
     ApplicationConfig, BackendAbsence, BuildResult, DevServerOptions, Failure, FrontendLinks,
     FrontendServer, Project, ProjectDiscovery, RebuildDiscovery, ToolRestart,
@@ -15,6 +14,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use tokio::sync::watch;
+use yckr_cli::shutdown::LongRunningCommand;
 
 struct PagesDiscovery;
 
@@ -79,7 +79,12 @@ impl BackendSource for PagesOnly {
     fn application(&self, request: &ServeRequest) -> Result<(Project, ApplicationConfig), Failure> {
         let host = HostChoice::checked(request.host.as_deref(), request.allow_non_loopback)?;
         let project = ProjectDiscovery::discover(&request.project)?;
-        let application = project.load_application_for_server(host, request.port)?;
+        let overrides = yckr_source::application::ServerOverrides {
+            host,
+            port: request.port,
+            ..yckr_source::application::ServerOverrides::default()
+        };
+        let application = project.load_application_for_server(&overrides)?;
         Ok((project, application))
     }
 

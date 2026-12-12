@@ -52,7 +52,12 @@ impl BuiltPythonApp {
             let name = Path::new(&path)
                 .file_name()
                 .unwrap_or_else(|| panic!("pinned filename"));
-            Self::write(&RuntimeAssets::cached_root().join(name), &bytes);
+            Self::write(
+                &RuntimeAssets::cached_root()
+                    .expect("python cache root")
+                    .join(name),
+                &bytes,
+            );
         }
     }
 

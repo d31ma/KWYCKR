@@ -26,6 +26,7 @@ impl TypeScriptCache {
         ]);
         Some(
             yckr_core::cache::root()
+                .ok()?
                 .join("typescript")
                 .join(format!("{key}.js")),
         )

@@ -78,8 +78,12 @@ fn configuration(root: &Path) -> ApplicationConfig {
         ),
         ("YON_CATALOG_SIZE".into(), "40".into()),
     ]);
-    let application = ApplicationConfig::load_with_environment(root, &environment)
-        .expect("resolved private configuration");
+    let application = ApplicationConfig::load_with_environment(
+        root,
+        &yckr_source::application::ServerOverrides::default(),
+        &environment,
+    )
+    .expect("resolved private configuration");
     write(root, "server/application.json", "{}");
     write(root, "server/application-test.json", "{}");
     write(root, ".env", "YON_TENANT_SECRET=changed");

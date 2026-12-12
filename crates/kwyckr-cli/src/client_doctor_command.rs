@@ -1,9 +1,9 @@
 use crate::command_host::CommandHost;
 use crate::doctor_args::DoctorArgs;
 use crate::tool_step::ToolStep;
-use dyckr_cli::ToolchainReport;
 use kwyckr::Failure;
 use std::path::Path;
+use yckr_cli::ToolchainReport;
 
 pub struct ClientDoctorCommand;
 

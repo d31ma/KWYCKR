@@ -27,7 +27,7 @@ fn doctor_lists_emscripten_and_the_test_compiler_for_cpp_services() {
         CppDoctorRows::commands(),
         [
             String::from(EmscriptenTool::EMCC),
-            CppCompilers::test_compiler()
+            CppCompilers::test_compiler().to_string_lossy().into_owned()
         ]
     );
 }

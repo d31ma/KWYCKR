@@ -92,7 +92,7 @@ impl FrontendServer {
 
     #[must_use]
     pub fn drain_grace() -> Duration {
-        ServerDrain::drain_grace()
+        ServerDrain::drain_grace(None)
     }
 
     #[must_use]
@@ -142,7 +142,7 @@ impl FrontendServer {
         S: FnOnce(StopWindow) -> B,
         B: Future<Output = Result<(), Failure>>,
     {
-        let grace = ServerDrain::drain_grace();
+        let grace = ServerDrain::drain_grace(None);
         self.run_until_stopping_with_grace(shutdown, grace, stop_backend)
             .await
     }

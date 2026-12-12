@@ -299,11 +299,11 @@ impl DoctorProject {
     }
 
     fn lua_runtime_built() -> bool {
-        LuaRuntimeBuild::cached_path().is_file()
+        LuaRuntimeBuild::cached_path().is_ok_and(|cached| cached.is_file())
     }
 
     fn ruby_runtime_built() -> bool {
-        RubyRuntimeBuild::cached_path().is_file()
+        RubyRuntimeBuild::cached_path().is_ok_and(|cached| cached.is_file())
     }
 
     fn rows_through_dot_dot(root: &Path) -> Vec<Toolchain> {

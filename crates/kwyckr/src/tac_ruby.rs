@@ -738,9 +738,9 @@ mod tests {
             crate::tac_web::build_all(root.path(), &chosen, &jobs, crate::BuildProfile::Release)
                 .await
                 .expect("build");
-        let cached = super::RubyRuntimeBuild::cached_path();
+        let cached = super::RubyRuntimeBuild::cached_path().expect("cached path");
         assert!(
-            cached.starts_with(yckr_core::cache::root()),
+            cached.starts_with(yckr_core::cache::root().expect("cache root")),
             "{}",
             cached.display()
         );

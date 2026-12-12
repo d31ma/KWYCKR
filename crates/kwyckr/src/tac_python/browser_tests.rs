@@ -94,7 +94,7 @@ impl PythonTacFixture {
     fn require_local_cache(&self) {
         assert!(self.root.is_absolute(), "fixture root must be absolute");
         assert_eq!(
-            yckr_core::cache::root(),
+            yckr_core::cache::root().expect("cache root"),
             self.root.join("cache"),
             "set TAC_CACHE_DIR to the explicit fixture's cache; the probe never writes the global cache"
         );
@@ -110,7 +110,7 @@ impl PythonTacFixture {
     fn stage_assets(&self) {
         let verified = RuntimeAssets::read(&self.core)
             .unwrap_or_else(|error| panic!("pinned fixture assets: {error:?}"));
-        let target = RuntimeAssets::cached_root();
+        let target = RuntimeAssets::cached_root().expect("python cache root");
         for (path, bytes) in verified {
             let name = Path::new(&path)
                 .file_name()

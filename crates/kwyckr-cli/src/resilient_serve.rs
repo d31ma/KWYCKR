@@ -7,10 +7,6 @@ use crate::serve_request::ServeRequest;
 use crate::serving_policy::ServingPolicy;
 use crate::start_step::StartStep;
 use crate::start_stopped::StartStopped;
-use dyckr_cli::restart::SelfRestart;
-use dyckr_cli::shutdown::ShutdownSignals;
-use dyckr_cli::signals_announcement::SignalsAnnouncement;
-use dyckr_cli::utils::ProductOutput;
 use kwyckr::{
     ApplicationConfig, BindRefusal, DevServerOptions, DevelopmentOrigin, ErrorPageServer,
     ErrorPageWait, Failure,
@@ -19,6 +15,10 @@ use std::io::Write as _;
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::{Path, PathBuf};
 use tokio::sync::watch;
+use yckr_cli::restart::SelfRestart;
+use yckr_cli::shutdown::ShutdownSignals;
+use yckr_cli::signals_announcement::SignalsAnnouncement;
+use yckr_cli::utils::ProductOutput;
 
 pub struct ResilientServe<B: BackendSource> {
     pub request: ServeRequest,

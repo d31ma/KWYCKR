@@ -130,7 +130,11 @@ impl Running {
     ) -> Self {
         let project = ProjectDiscovery::discover(root).expect("discover");
         let application = project
-            .load_application_for_server(Some(options.host.into()), Some(options.port))
+            .load_application_for_server(&yckr_source::application::ServerOverrides {
+                host: Some(options.host.into()),
+                port: Some(options.port),
+                ..yckr_source::application::ServerOverrides::default()
+            })
             .expect("application");
         let backend = DevServer::bind_backend(
             &project,
@@ -876,7 +880,11 @@ async fn the_frontend_refuses_a_port_in_use_with_the_same_message_as_today() {
     };
     let project = ProjectDiscovery::discover(root.path()).expect("discover");
     let application = project
-        .load_application_for_server(Some(options.host.into()), Some(options.port))
+        .load_application_for_server(&yckr_source::application::ServerOverrides {
+            host: Some(options.host.into()),
+            port: Some(options.port),
+            ..yckr_source::application::ServerOverrides::default()
+        })
         .expect("application");
     let today = Answers::recorded("port_in_use").remove(0).1;
     let link = BackendLink {
@@ -1023,7 +1031,11 @@ async fn a_start_failure_and_start_diagnostics_match_today() {
     let options = Running::options();
     let today_failure = Answers::recorded("start_failure").remove(0).1;
     let application = project
-        .load_application_for_server(Some(options.host.into()), Some(options.port))
+        .load_application_for_server(&yckr_source::application::ServerOverrides {
+            host: Some(options.host.into()),
+            port: Some(options.port),
+            ..yckr_source::application::ServerOverrides::default()
+        })
         .expect("application");
     let link = BackendLink {
         port: 9,
