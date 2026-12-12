@@ -40,6 +40,7 @@ mod linked_start_stop;
 mod macos_release_cli;
 mod native_architecture_cli;
 mod native_capability_cli;
+mod native_view_cli;
 mod one_test_per_case;
 #[cfg(unix)]
 mod outside_engine;
