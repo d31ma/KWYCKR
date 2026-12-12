@@ -26,6 +26,8 @@ mod cross_origin;
 #[allow(clippy::expect_used)]
 mod cross_origin_tests;
 mod declared_route;
+#[cfg(test)]
+mod dev_server_lifecycle_tests;
 mod dev_server_options;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
