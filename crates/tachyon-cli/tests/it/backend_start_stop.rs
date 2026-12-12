@@ -24,6 +24,7 @@ impl StopProject {
     const CONTROLLER: &'static str = "@RequestRoute(\"/items\")\n@Public\nclass ItemsController {\n  @GetRoute\n  getItems() { return [1, 2] }\n}\n";
     const PROBE_WAIT: Duration = Duration::from_mins(1);
     const SLOW_COMMAND: &'static str = "sleep 30";
+    const HANGING_PROBE: &'static str = "setTimeout(() => {}, 60000)";
     const LATE_WAIT: &'static str = "sleep 2";
     const TYPESCRIPT_SERVICE: &'static str = "@Service\nexport default class SlowService {\n  @OnStart\n  initialize(): void {\n    console.log('started')\n  }\n}\n";
     const STARTUP_BOUND: Duration = Duration::from_mins(1);
@@ -132,6 +133,10 @@ impl StopProject {
 
     fn slow_child_of(parent: u32) -> Result<u32, Box<dyn Error>> {
         Self::child_running(parent, Self::SLOW_COMMAND)
+    }
+
+    fn probe_of(parent: u32) -> Result<u32, Box<dyn Error>> {
+        Self::child_running(parent, Self::HANGING_PROBE)
     }
 
     fn child_running(parent: u32, text: &str) -> Result<u32, Box<dyn Error>> {
@@ -260,8 +265,9 @@ impl StopProject {
         let node = self.tools.path().join("node");
         let real = Self::real_node()?;
         let script = format!(
-            "#!/bin/sh\nif [ -f '{flag}' ]; then exec '{real}' -e 'setTimeout(() => {{}}, 60000)'; fi\nexec '{real}' \"$@\"\n",
-            flag = self.flag().display()
+            "#!/bin/sh\nif [ -f '{flag}' ]; then exec '{real}' -e '{probe}'; fi\nexec '{real}' \"$@\"\n",
+            flag = self.flag().display(),
+            probe = Self::HANGING_PROBE
         );
         std::fs::write(&node, script)?;
         std::fs::set_permissions(&node, std::fs::Permissions::from_mode(0o755))?;
@@ -449,7 +455,7 @@ impl StopProject {
 fn a_stop_during_bind_cuts_it_after_ten_seconds_and_ends_the_probe() -> Result<(), Box<dyn Error>> {
     let project = StopProject::create(true)?;
     let (backend, _input) = project.backend()?;
-    let probe = StopProject::first_child(backend.id())?;
+    let probe = StopProject::probe_of(backend.id())?;
     StopProject::send("INT", backend.id())?;
     let ended = StopProject::ended(backend, StopProject::BIND_STOP_BOUND)?;
     StopProject::assert_stopped(&ended);
@@ -461,7 +467,7 @@ fn a_stop_during_bind_cuts_it_after_ten_seconds_and_ends_the_probe() -> Result<(
 fn a_probe_ended_by_sigint_reads_as_a_stop() -> Result<(), Box<dyn Error>> {
     let project = StopProject::create(true)?;
     let (backend, _input) = project.backend()?;
-    let probe = StopProject::first_child(backend.id())?;
+    let probe = StopProject::probe_of(backend.id())?;
     StopProject::send("INT", probe)?;
     let ended = StopProject::ended(backend, Duration::from_secs(8))?;
     StopProject::assert_stopped(&ended);
@@ -498,7 +504,7 @@ fn a_probe_that_fails_still_refuses_the_start() -> Result<(), Box<dyn Error>> {
 fn closed_input_during_bind_stops_the_backend_within_its_bound() -> Result<(), Box<dyn Error>> {
     let project = StopProject::create(true)?;
     let (backend, input) = project.backend()?;
-    let probe = StopProject::first_child(backend.id())?;
+    let probe = StopProject::probe_of(backend.id())?;
     drop(input);
     let ended = StopProject::ended(backend, StopProject::BIND_STOP_BOUND)?;
     StopProject::assert_stopped(&ended);
@@ -509,7 +515,7 @@ fn closed_input_during_bind_stops_the_backend_within_its_bound() -> Result<(), B
 fn a_second_signal_during_bind_exits_at_once_with_the_forced_code() -> Result<(), Box<dyn Error>> {
     let project = StopProject::create(true)?;
     let (backend, _input) = project.backend()?;
-    let probe = StopProject::first_child(backend.id())?;
+    let probe = StopProject::probe_of(backend.id())?;
     StopProject::send("INT", backend.id())?;
     std::thread::sleep(Duration::from_millis(300));
     StopProject::send("INT", backend.id())?;
@@ -528,7 +534,7 @@ fn stop_during_start(watch: bool) -> Result<(), Box<dyn Error>> {
     let project = StopProject::create(true)?;
     let server = project.serve(watch)?;
     let backend = StopProject::first_child(server.id())?;
-    let probe = StopProject::first_child(backend)?;
+    let probe = StopProject::probe_of(backend)?;
     StopProject::send("INT", server.id())?;
     let ended = StopProject::ended(server, Duration::from_secs(40))?;
     StopProject::assert_quiet_stop(&ended);
@@ -550,7 +556,7 @@ fn a_forced_exit_of_ty_serve_during_bind_leaves_no_backend_behind() -> Result<()
     let project = StopProject::create(true)?;
     let server = project.serve(false)?;
     let backend = StopProject::first_child(server.id())?;
-    let probe = StopProject::first_child(backend)?;
+    let probe = StopProject::probe_of(backend)?;
     StopProject::send("INT", server.id())?;
     std::thread::sleep(Duration::from_millis(300));
     StopProject::send("INT", server.id())?;
@@ -575,7 +581,7 @@ fn a_stop_during_a_backend_restart_ends_ty_serve_and_the_new_backend() -> Result
     project.set_slow(true)?;
     StopProject::send("KILL", backend)?;
     let restarted = StopProject::wait_for_new_child(server.id(), backend)?;
-    let probe = StopProject::first_child(restarted)?;
+    let probe = StopProject::probe_of(restarted)?;
     StopProject::send("INT", server.id())?;
     let ended = StopProject::ended(server, Duration::from_secs(40))?;
     assert_eq!(ended.status.code(), Some(0), "{}", ended.stderr);
