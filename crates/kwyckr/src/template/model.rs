@@ -159,7 +159,7 @@ pub(crate) enum TextPart {
 }
 
 impl TextPart {
-    fn is_blank(&self) -> bool {
+    pub(crate) fn is_blank(&self) -> bool {
         match self {
             Self::Literal(value, _) => value.trim().is_empty(),
             Self::Interpolation(_, _) => false,

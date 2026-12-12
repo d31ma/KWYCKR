@@ -445,6 +445,7 @@ impl<'a> Encoder<'a> {
         self.enclosing.pop();
         let template = template?;
         super::ViewMemberCheck::run(self.services, &template, &component.program().source_path)?;
+        super::NativeViewCheck::run(self.services, name, template_nodes)?;
         let slot = self.nodes(&slotted.unnamed)?;
         let slots = self.named_slot_nodes(&slotted)?;
         Ok(json!({

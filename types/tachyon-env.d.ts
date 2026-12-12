@@ -71,6 +71,22 @@ declare global {
     };
   }
 
+  interface NativeView {
+    readonly id: string;
+    readonly kind: 'verticalStack' | 'text' | 'button';
+    readonly properties: Readonly<Record<string, string | number | boolean>>;
+    readonly events: Readonly<Partial<Record<'tap', string>>>;
+    readonly children: readonly NativeView[];
+  }
+  interface NativeViewButton extends NativeView {
+    onTap(method: string): NativeView;
+  }
+  interface NativeViewBuilder {
+    verticalStack(id: string, children: readonly NativeView[]): NativeView;
+    text(id: string, text: string): NativeView;
+    button(id: string, label: string): NativeViewButton;
+  }
+
   type TacProps = Record<string, unknown>;
   interface TacPlatformContext {
     platform: 'web' | 'native';

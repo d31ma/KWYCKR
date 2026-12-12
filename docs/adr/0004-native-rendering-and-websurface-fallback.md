@@ -1,6 +1,6 @@
 # ADR 0004: Native Rendering and WebSurface Fallback
 
-- Status: Accepted
+- Status: Superseded by [ADR 0018](0018-native-hosts-run-the-platform-javascript-engine.md)
 - Date: 2026-07-26
 
 ## Context

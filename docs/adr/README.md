@@ -162,3 +162,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [147. A Page App Deployed Apart Reads the Shell Plan From One File](0147-a-page-app-deployed-apart-reads-the-shell-plan-from-one-file.md)
 - [148. A Server Can Leave Schedule Workers to an Outside Scheduler](0148-a-server-can-leave-schedule-workers-to-an-outside-scheduler.md)
 - [149. Tac and Yon Build in Their Own Crates](0149-tac-and-yon-build-in-their-own-crates.md)
+- [150. A Component May Show a Native View That a Service Builds](0150-a-component-may-show-a-native-view-that-a-service-builds.md)

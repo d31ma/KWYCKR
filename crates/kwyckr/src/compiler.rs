@@ -71,6 +71,9 @@ mod page_media_native_keys_tests;
 #[cfg(test)]
 mod page_media_tests;
 mod page_module;
+mod page_native_view;
+#[cfg(test)]
+mod page_native_view_tests;
 #[cfg(test)]
 mod page_passkeys_prf_tests;
 #[cfg(test)]

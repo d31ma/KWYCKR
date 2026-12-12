@@ -46,6 +46,7 @@ pub mod kotlin_members;
 mod kwyckr_code;
 pub mod linkage;
 mod native;
+pub mod native_view;
 #[cfg(test)]
 mod one_test_per_case;
 pub mod owner_name;

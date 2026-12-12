@@ -36,6 +36,10 @@ mod model_page_plan_tests;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod native_events_tests;
+mod native_view_check;
+#[cfg(test)]
+mod native_view_check_tests;
+mod native_view_use;
 mod owner_method_binding;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -83,6 +87,8 @@ pub(crate) use model::{
     AttributeValue, HydrationPolicy, TemplateAttribute, TemplateNode, TemplateNodeKind,
     TemplateProgram, TextPart, is_trivia,
 };
+pub(crate) use native_view_check::NativeViewCheck;
+pub(crate) use native_view_use::NativeViewUse;
 pub(crate) use service::{ServiceDefinition, ServiceRegistry};
 pub(crate) use service_reach::ServiceReach;
 pub(crate) use shipped_script::ShippedScript;

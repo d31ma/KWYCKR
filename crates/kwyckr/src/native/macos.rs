@@ -60,7 +60,10 @@ impl MacOsHostGenerator {
         );
         write_host_source(
             &swift_path,
-            &swift_source_serving(application, call, index, pages),
+            &super::native_view_host_source::NativeViewHostSource::with_keys(
+                &swift_source_serving(application, call, index, pages),
+                &crate::native_view::NativeViewKeys::read(web_bundle),
+            ),
         )?;
         let icon = stage_icon(application, web_bundle, &resources).await?;
         write(
@@ -338,11 +341,14 @@ pub(super) fn swift_source(
     companion_call: &str,
     index: &NativeRouteIndex,
 ) -> String {
-    swift_source_serving(
-        application,
-        companion_call,
-        index,
-        super::development_pages::DevelopmentPages::none(),
+    super::native_view_host_source::NativeViewHostSource::with_keys(
+        &swift_source_serving(
+            application,
+            companion_call,
+            index,
+            super::development_pages::DevelopmentPages::none(),
+        ),
+        &[],
     )
 }
 
@@ -371,6 +377,10 @@ pub(super) fn swift_source_serving(
         .replace(
             "__NATIVE_TITLE_BAR__",
             &super::mac_os_title_bar_source::MacOsTitleBarSource::swift_types(),
+        )
+        .replace(
+            super::native_view_host_source::NativeViewHostSource::HOST_PLACEHOLDER,
+            super::native_view_host_source::NativeViewHostSource::swift(),
         )
         .replace(
             "__NATIVE_SHIM__",
@@ -645,6 +655,7 @@ __NATIVE_MENU_CALLS__
 __NATIVE_TITLE_BAR__
 __NATIVE_APPLICATION_STATE__
 __NATIVE_WINDOW_APPEARANCE__
+__NATIVE_VIEW_HOST__
 
 private let tachyonEntryDocument = "__ENTRY_DOCUMENT__"
 private let tachyonTrayHidesWindow = __NATIVE_TRAY_HIDES__
@@ -808,6 +819,10 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
             return
         }
         let payload = body["payload"] as? String ?? "{}"
+        if NativeViewMessages.handles(capability) {
+            replyHandler(NativeViewLayer.shared.call(capability, payload, message.webView), nil)
+            return
+        }
         if capability.hasPrefix(AppleBrowserApis.cryptoPrefix) {
             AppleBrowserApis.shared.crypto(capability, payload) { replyHandler($0, nil) }
             return
@@ -964,7 +979,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         configuration.websiteDataStore = .default()
         AppleMediaCapture.prepare(configuration, AppleBrowserApis.shared.granted)
         let shim = WKUserScript(
-            source: TACHYON_NATIVE_SHIM + "\nglobalThis.__tachyonNativeFilePicker = true; globalThis.__tachyonNativeFilePickerRoute = true; globalThis.__tachyonNativeGrants = __NATIVE_GRANTS__;",
+            source: TACHYON_NATIVE_SHIM + "\nglobalThis.__tachyonNativeFilePicker = true; globalThis.__tachyonNativeFilePickerRoute = true; globalThis.__tachyonNativeGrants = __NATIVE_GRANTS__; globalThis.__nativeViewsEnabled = __NATIVE_VIEWS_ENABLED__;",
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         )
@@ -1048,6 +1063,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         guard let closing = notification.object as? NSWindow, closing === window else { return }
         tachyonDisposeCompanions()
         MacOsFilePicker.shared.disposeAll()
+        NativeViewLayer.shared.removeAll()
         webView?.navigationDelegate = nil
         webView?.stopLoading()
         closing.delegate = nil
@@ -1108,6 +1124,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         tachyonDisposeCompanions()
         MacOsFilePicker.shared.disposeAll()
+        NativeViewLayer.shared.removeAll()
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
@@ -1208,6 +1225,20 @@ mod tests {
         assert!(source.contains("__tachyonNativeHostCall"));
         assert!(!source.contains("case \"control.button\""));
         assert!(!source.contains("nodeView"));
+    }
+
+    #[test]
+    fn the_host_draws_native_views_only_through_the_checked_bridge() {
+        let source = catalog_swift_source("tacNativeInvoke(payload)");
+        assert!(source.contains(
+            "replyHandler(NativeViewLayer.shared.call(capability, payload, message.webView), nil)"
+        ));
+        assert!(source.contains("static let registryText = \"[]\""));
+        assert!(source.contains("NativeViewLayer.shared.removeAll()"));
+        assert!(!source.contains("__NATIVE_VIEW_"));
+        let origin = source.find("message.frameInfo.isMainFrame");
+        let hook = source.find("NativeViewMessages.handles(capability)");
+        assert!(matches!((origin, hook), (Some(origin), Some(hook)) if origin < hook));
     }
 
     #[test]

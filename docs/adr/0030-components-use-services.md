@@ -1,6 +1,7 @@
 # ADR 0030: Components Use Services
 
 - Status: Accepted; native service activation qualification in progress
+- Amended by: [ADR 0150](0150-a-component-may-show-a-native-view-that-a-service-builds.md): a service may build a view tree that a native host draws
 - Date: 2026-09-15
 - Amends: [ADR 0029](0029-pages-compose-components.md) (component-owned
   companions), [ADR 0019](0019-companions-compile-for-their-target.md)

@@ -124,6 +124,21 @@ The rewrite never imports private code from the legacy implementation.
   exists for that part. It is not a render mode for the whole application.
 - **Capability** is an explicit permission to use a sensitive resource of the
   host or platform. By default, access is denied.
+- **Native view** is a set of real platform controls that a component shows
+  in a native app. The component asks for it with
+  `<native-view service="basket" view="summary">` in its `tac.html`. The
+  HTML inside that element is shown on every target without a toolkit. The
+  web view stays the host, and the native view is drawn over it. It is
+  opt-in for each component (ADR 0150).
+- **Toolkit** is the platform's own set of controls that draws a native
+  view: SwiftUI on macOS and iOS, WinUI 3 on Windows, and later GTK4 on
+  Linux and Jetpack Compose on Android. The web has no toolkit.
+- **View tree** is the description of a native view in one small JSON
+  document (version 1). Each node has an id, a kind of control, properties,
+  events that name service methods, and child nodes. It is the same for
+  every language and every toolkit.
+- **View builder** is the typed API that the framework generates in each
+  service language. A service method uses it to build a view tree.
 - **Buildable**, **simulator-tested**, **native-tested**, **preview** and
   **supported** are separate evidence levels. `docs/SUPPORT_TIERS.md` defines
   them.
@@ -147,7 +162,9 @@ The rewrite never imports private code from the legacy implementation.
 
 ## Non-Negotiable Invariants
 
-- HTML is the only view language that application developers use.
+- HTML is the only view language that application developers use. The one
+  exception is a native view, which a service builds as a view tree; its
+  component still holds HTML for targets without a toolkit (ADR 0150).
 - Only the client renders Tac. The server never renders a Tac expression,
   branch, loop or component subtree.
 - Yon supports REST only. It never renders a template, and it never runs

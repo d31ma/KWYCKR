@@ -1,6 +1,7 @@
 # ADR 0018: Native Hosts Run the Platform's Web Engine
 
 - Status: Accepted; per-route companion selection amended to per-component activation by [ADR 0029](0029-pages-compose-components.md), then to per-service activation by [ADR 0030](0030-components-use-services.md)
+- Amended by: [ADR 0150](0150-a-component-may-show-a-native-view-that-a-service-builds.md): a component may opt in to a native view that a service builds; the web view stays the host, and the native view is drawn over it
 - Date: 2026-08-30
 - Reconciles: the unshipped native-host decision dated 2026-08-21
 - Amends: the native-planning paragraph of ADR 0015

@@ -364,6 +364,7 @@ impl<'a> SiteBuild<'a> {
         self.add_peers_file();
         self.add_blobs_file();
         self.add_locks_file();
+        self.add_native_view_file();
         let version = ServiceWorker::version(&self.files, self.build_config_digest.as_deref());
         let python_profile =
             crate::tac_python::RuntimeProfile::for_files(self.snapshot_root, &self.files)?;
@@ -752,6 +753,7 @@ impl<'a> SiteBuild<'a> {
         self.view_services.extend(rendered.services.iter().cloned());
         let html = PageHead::apply(site, rendered.html, route.route());
         let html = self.add_runtime_links(&html);
+        let html = super::page_native_view::PageNativeView::with_tag(html);
         let key = PortablePath::route_key(route.route());
         let ir_path = PathBuf::from(format!(".tachyon/view-ir/{key}.json"));
         let map_path = PathBuf::from(format!(".tachyon/source-maps/{key}.map.json"));
@@ -821,6 +823,19 @@ impl<'a> SiteBuild<'a> {
     fn service_worker_link(&self) -> &'static str {
         let mounted = !self.project.mount().is_root();
         [WebCompiler::SERVICE_WORKER_LINK, ""][usize::from(mounted)]
+    }
+
+    fn add_native_view_file(&mut self) {
+        if super::page_native_view::PageNativeView::used_by(&self.components) {
+            self.add_file(
+                super::page_native_view::PageNativeView::PATH,
+                super::page_native_view::PageNativeView::script(),
+            );
+            self.add_file(
+                super::page_native_view::PageNativeView::KEYS_PATH,
+                super::page_native_view::PageNativeView::keys_json(&self.components),
+            );
+        }
     }
 
     fn add_file(&mut self, path: &str, bytes: Vec<u8>) {

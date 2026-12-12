@@ -2,6 +2,7 @@
 
 - Status: Accepted; component-owned companions superseded by [ADR 0030](0030-components-use-services.md);
   site-wide scripts and styles moved to the manifest by [ADR 0052](0052-the-manifest-is-the-tac-configuration.md)
+- Amended by: [ADR 0150](0150-a-component-may-show-a-native-view-that-a-service-builds.md): a component view may hold a `<native-view>` element; a page still holds component tags only
 - Date: 2026-09-15
 - Amends: [ADR 0018](0018-native-hosts-run-the-platform-javascript-engine.md)
   and [ADR 0019](0019-companions-compile-for-their-target.md) (per-route
