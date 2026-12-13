@@ -20,5 +20,5 @@ MRuby::CrossBuild.new('ruby-runtime') do |conf|
   conf.gem core: 'mruby-compiler'
   conf.gem core: 'mruby-eval'
   conf.gem core: 'mruby-binding'
-  conf.gem File.join(__dir__, 'kwyckr-web')
+  conf.gem File.join(__dir__, 'runtime-web')
 end

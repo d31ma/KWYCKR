@@ -486,7 +486,7 @@ tac_free(void *pointer)
 }
 
 void
-mrb_kwyckr_web_gem_init(mrb_state *mrb)
+mrb_runtime_web_gem_init(mrb_state *mrb)
 {
   struct RClass *json = mrb_define_module(mrb, "JSON");
   struct RClass *base = mrb_define_class_under(mrb, json, "JSONError", E_STANDARD_ERROR);
@@ -501,6 +501,6 @@ mrb_kwyckr_web_gem_init(mrb_state *mrb)
 }
 
 void
-mrb_kwyckr_web_gem_final(mrb_state *mrb)
+mrb_runtime_web_gem_final(mrb_state *mrb)
 {
 }

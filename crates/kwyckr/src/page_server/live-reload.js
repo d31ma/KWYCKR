@@ -156,7 +156,7 @@ source.addEventListener('hot', (event) => {
   try { message = JSON.parse(event.data) }
   catch { location.reload(); return }
   applying = applying.then(() => apply(message)).catch((error) => {
-    console.error('[KWYCKR hot update]', error)
+    console.error('[hot update]', error)
     location.reload()
   })
 })

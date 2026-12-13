@@ -23,7 +23,7 @@ module Kernel
   end
 end
 
-class KwyckrConsole
+class RuntimeConsole
   def write(*values)
     values.each { |value| TachyonWeb.host_write(value.to_s) }
     values.sum { |value| value.to_s.bytesize }
@@ -38,8 +38,8 @@ class KwyckrConsole
   end
 end
 
-STDOUT = KwyckrConsole.new
-STDERR = KwyckrConsole.new
+STDOUT = RuntimeConsole.new
+STDERR = RuntimeConsole.new
 $stdout = STDOUT
 $stderr = STDERR
 

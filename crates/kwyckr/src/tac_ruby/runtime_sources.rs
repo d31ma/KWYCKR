@@ -27,20 +27,20 @@ impl RubyRuntimeSources {
         ("ruby-runtime.js", Self::GLUE),
         ("THIRD_PARTY_NOTICES.txt", Self::NOTICES),
         (
-            "kwyckr-web/mrbgem.rake",
-            include_str!("../../../../runtimes/ruby-web/kwyckr-web/mrbgem.rake"),
+            "runtime-web/mrbgem.rake",
+            include_str!("../../../../runtimes/ruby-web/runtime-web/mrbgem.rake"),
         ),
         (
-            "kwyckr-web/mrblib/json.rb",
-            include_str!("../../../../runtimes/ruby-web/kwyckr-web/mrblib/json.rb"),
+            "runtime-web/mrblib/json.rb",
+            include_str!("../../../../runtimes/ruby-web/runtime-web/mrblib/json.rb"),
         ),
         (
-            "kwyckr-web/mrblib/prelude.rb",
-            include_str!("../../../../runtimes/ruby-web/kwyckr-web/mrblib/prelude.rb"),
+            "runtime-web/mrblib/prelude.rb",
+            include_str!("../../../../runtimes/ruby-web/runtime-web/mrblib/prelude.rb"),
         ),
         (
-            "kwyckr-web/src/kwyckr_web.c",
-            include_str!("../../../../runtimes/ruby-web/kwyckr-web/src/kwyckr_web.c"),
+            "runtime-web/src/runtime_web.c",
+            include_str!("../../../../runtimes/ruby-web/runtime-web/src/runtime_web.c"),
         ),
     ];
 }

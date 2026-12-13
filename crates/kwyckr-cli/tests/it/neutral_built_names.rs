@@ -18,6 +18,9 @@ impl NeutralBuiltNames {
     const VIEW_TEXT: &'static str = "<main><h1>Home</h1></main>";
     const COMPRESSED: [&'static str; 2] = ["br", "gz"];
     const TOOL_NAME: &'static str = "kwyckr";
+    const WEB_SOURCE_FOLDERS: [&'static str; 2] = ["runtimes", "crates/kwyckr/src"];
+    const NATIVE_APP_FOLDER: &'static str = "crates/kwyckr/src/native";
+    const RUST_EXTENSION: &'static str = "rs";
     const OLD_NAMES: [&'static str; 2] = ["tachyon", "tac-"];
     const OLD_NAMES_STILL_WRITTEN: [&'static str; 65] = [
         "--_tac-owner",
@@ -158,6 +161,49 @@ impl NeutralBuiltNames {
         Ok(format!("{shown}\n{contents}").to_ascii_lowercase())
     }
 
+    fn names_tool(path: &Path) -> Result<bool, Box<dyn Error>> {
+        let bytes = std::fs::read(path)?.to_ascii_lowercase();
+        let name = Self::TOOL_NAME.as_bytes();
+        Ok(bytes.windows(name.len()).any(|window| window == name))
+    }
+
+    fn workspace() -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..")
+    }
+
+    fn is_web_source(workspace: &Path, path: &Path) -> bool {
+        let native = workspace.join(Self::NATIVE_APP_FOLDER);
+        let rust = path
+            .extension()
+            .is_some_and(|extension| extension == Self::RUST_EXTENSION);
+        !rust && !path.starts_with(native)
+    }
+
+    fn web_sources() -> Result<Vec<PathBuf>, Box<dyn Error>> {
+        let workspace = Self::workspace();
+        let mut found = Vec::new();
+        for folder in Self::WEB_SOURCE_FOLDERS {
+            Self::files(&workspace.join(folder), &mut found)?;
+        }
+        found.retain(|path| Self::is_web_source(&workspace, path));
+        Ok(found)
+    }
+
+    fn files_naming_tool(paths: &[PathBuf]) -> Result<Vec<PathBuf>, Box<dyn Error>> {
+        let mut naming = Vec::new();
+        for path in paths {
+            Self::add_when_naming(path, &mut naming)?;
+        }
+        Ok(naming)
+    }
+
+    fn add_when_naming(path: &Path, naming: &mut Vec<PathBuf>) -> CheckResult {
+        if Self::names_tool(path)? {
+            naming.push(path.to_path_buf());
+        }
+        Ok(())
+    }
+
     fn findings(site: &Path, path: &Path, new_words: &mut BTreeSet<String>) -> CheckResult {
         let lower = Self::text(site, path)?;
         new_words.extend(Self::words_with(&lower, Self::TOOL_NAME));
@@ -190,6 +236,23 @@ fn a_built_site_names_no_tool() -> CheckResult {
     assert!(
         new_words.is_empty(),
         "built files name a tool: {new_words:?}"
+    );
+    let naming = NeutralBuiltNames::files_naming_tool(&files)?;
+    assert!(
+        naming.is_empty(),
+        "built files hold the tool name as bytes: {naming:?}"
+    );
+    Ok(())
+}
+
+#[test]
+fn web_runtime_sources_name_no_tool() -> CheckResult {
+    let sources = NeutralBuiltNames::web_sources()?;
+    assert!(!sources.is_empty(), "no web runtime sources were found");
+    let naming = NeutralBuiltNames::files_naming_tool(&sources)?;
+    assert!(
+        naming.is_empty(),
+        "sources compiled into web files hold the tool name: {naming:?}"
     );
     Ok(())
 }
