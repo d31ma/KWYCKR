@@ -1,8 +1,8 @@
 use flate2::Compression;
 use flate2::write::GzEncoder;
+use kwyckr_compression::BrotliEncoder;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
-use kwyckr_compression::BrotliEncoder;
 
 #[derive(Clone, Copy)]
 pub(super) struct ContentEncoding {
