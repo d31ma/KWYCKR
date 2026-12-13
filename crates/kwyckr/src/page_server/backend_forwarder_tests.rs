@@ -21,6 +21,7 @@ impl Servers {
         "This server answers only the yckr development server that started it.\n";
     const OWNERS_ONLY: &'static str = "Only owners may see this.\n";
     const HINT: &'static str = "Start the backend: kyckr serve /work/shop";
+    const SLOW_ANSWER: Duration = Duration::from_millis(1500);
 
     async fn backend() -> SocketAddr {
         let app = Router::new()
@@ -42,6 +43,7 @@ impl Servers {
                 get(|| async { Self::forbidden("application/json", Self::GUARD_REFUSAL) }),
             )
             .route("/ticks", get(|| async { Self::ticks() }))
+            .route("/slow", get(|| async { Self::slow().await }))
             .route(
                 "/ws",
                 get(|upgrade: WebSocketUpgrade| async move { Self::socket(upgrade) }),
@@ -56,6 +58,11 @@ impl Servers {
             Self::absence(),
         );
         Self::frontend_of(forwarder).await
+    }
+
+    async fn slow() -> &'static str {
+        tokio::time::sleep(Self::SLOW_ANSWER).await;
+        "late"
     }
 
     fn absence() -> BackendAbsence {
@@ -423,4 +430,16 @@ async fn a_403_with_the_guard_words_but_not_plain_text_passes_through_unchanged(
     assert!(json.starts_with("HTTP/1.1 403"), "{json}");
     assert!(json.contains("application/json"), "{json}");
     assert!(json.ends_with(Servers::GUARD_REFUSAL), "{json}");
+}
+
+#[tokio::test]
+async fn a_live_backend_that_answers_slowly_is_waited_for_and_not_called_down() {
+    let frontend = Servers::frontend(Servers::backend().await).await;
+    let slow = Client::exchange(
+        frontend,
+        "GET /slow HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n",
+    )
+    .await;
+    assert!(slow.starts_with("HTTP/1.1 200"), "{slow}");
+    assert!(slow.ends_with("late"), "{slow}");
 }

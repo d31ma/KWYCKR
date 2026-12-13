@@ -15,6 +15,7 @@ use hyper::client::conn::http1::{self, SendRequest};
 use hyper::upgrade::OnUpgrade;
 use hyper_util::rt::TokioIo;
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::net::TcpStream;
 
 #[derive(Clone, Debug)]
@@ -27,6 +28,7 @@ impl BackendForwarder {
     const KEEP_ALIVE: axum::http::HeaderName = axum::http::HeaderName::from_static("keep-alive");
     const EVENT_STREAM: &'static str = "text/event-stream";
     const CLOSE: &'static str = "close";
+    const CONNECT_WAIT: Duration = Duration::from_millis(500);
 
     pub(crate) fn with(target: Option<BackendTarget>, absence: BackendAbsence) -> Self {
         Self {
@@ -242,9 +244,17 @@ impl BackendForwarder {
     }
 
     async fn connect(target: &BackendTarget) -> Option<SendRequest<Body>> {
-        let stream = TcpStream::connect(target.address).await.ok()?;
+        let stream = Self::reach(target).await?;
         let (sender, connection) = http1::handshake(TokioIo::new(stream)).await.ok()?;
         tokio::spawn(connection.with_upgrades());
         Some(sender)
+    }
+
+    async fn reach(target: &BackendTarget) -> Option<TcpStream> {
+        let attempt = TcpStream::connect(target.address);
+        let finished = tokio::time::timeout(Self::CONNECT_WAIT, attempt)
+            .await
+            .ok()?;
+        finished.ok()
     }
 }
