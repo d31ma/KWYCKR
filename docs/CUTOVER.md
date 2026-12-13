@@ -122,7 +122,7 @@ release commit is still required.
 ## Reconciliation gate (2026-08-30)
 
 Release v26.35.07 completed the real
-[Stable Release run 33301688118](https://github.com/d31ma/Tachyon/actions/runs/33301688118).
+Stable Release run 33301688118 (old repository, removed).
 During the reconciliation audit, its downloadable artifacts passed checksum and
 provenance verification. So the original provenance condition no longer waits
 for a first release.
@@ -248,7 +248,7 @@ Executed 2026-07-31 on a macOS arm64 test machine:
 | Android | `./scripts/android/native-test.sh` on the `tachyon-gate` emulator (API 36, `google_apis`, arm64) | `PASS: Android native gate`. 5 accessible names on native widgets. `Increase count` is a `Button` and `Your name` is an `EditText`. Activation through accessibility moved the bound output to `1`. The lifecycle log is complete. |
 | Linux | `./scripts/linux/native-test.sh` inside the pinned `debian:trixie-slim` image | `PASS: Linux native gate`. The generated GTK4 host compiled under `-Werror` and launched under `Xvfb` and `dbus-run-session`. 7 declared accessible names reached AT-SPI (the Linux accessibility bus) with correct platform roles. AT-SPI activation incremented the bound state. |
 | macOS | `node scripts/phase4-macos-test.mjs` | **Blocked, not failed.** The process that runs the probe needs macOS Accessibility permission. Without it the probe cannot read the window and reports: `phase4 accessibility probe: macOS Accessibility permission is not enabled for this process`. Grant it in System Settings → Privacy & Security → Accessibility and run again. |
-| Windows | `scripts/windows/native-test.ps1` in [CI run 30714886154](https://github.com/d31ma/Tachyon/actions/runs/30714886154) | `PASS: Windows native gate`. The generated `PE32+` app compiled and launched. It showed its visible names through UI Automation (UIA) and a real `Button` HWND (window handle). It processed `BM_CLICK`, changed bound state `0 → 1`, recorded lifecycle, and closed. The managed UIA client reports only pane roles. This is still a named gap that blocks promotion. |
+| Windows | `scripts/windows/native-test.ps1` in CI run 30714886154 (old repository, removed) | `PASS: Windows native gate`. The generated `PE32+` app compiled and launched. It showed its visible names through UI Automation (UIA) and a real `Button` HWND (window handle). It processed `BM_CLICK`, changed bound state `0 → 1`, recorded lifecycle, and closed. The managed UIA client reports only pane roles. This is still a named gap that blocks promotion. |
 
 On 2026-08-01 the migrated website ran again:
 
@@ -294,8 +294,8 @@ releases:
 
 | Release | Run | Tag commit | Published |
 | --- | --- | --- | --- |
-| v26.35.07 | [33301688118](https://github.com/d31ma/Tachyon/actions/runs/33301688118) | `4a2e41a9` | 2026-08-30 |
-| v26.36.01 | [33363597481](https://github.com/d31ma/Tachyon/actions/runs/33363597481) (attempt 2) | `61589a7c` | 2026-08-31 |
+| v26.35.07 | 33301688118 (old repository, removed) | `4a2e41a9` | 2026-08-30 |
+| v26.36.01 | 33363597481 (old repository, removed) (attempt 2) | `61589a7c` | 2026-08-31 |
 
 Both runs finished with `success`. In each run, these jobs passed in order:
 
@@ -317,28 +317,24 @@ Both runs finished with `success`. In each run, these jobs passed in order:
 both public releases were downloaded from GitHub into a clean Linux container
 that had no part in the build, and checked there.
 
-History: the commands below are the record of that 2026-10-18 check. They
-name `d31ma/Tachyon`, the repository that held those two releases then.
-Releases are now published from `d31ma/KWYCKR`; to check a current release,
-use `repos/d31ma/KWYCKR/releases/tags/<tag>` and `--repo d31ma/KWYCKR`.
+History: on 2026-10-18 the release assets were downloaded with `gh` and checked
+with `sha256sum --check --strict SHA256SUMS` and `gh attestation verify`.
+Result: v26.35.07 and v26.36.01 each had 15 of 15 checksums OK and 16 of 16
+attestations verified, signed by the old repository's `publish.yml` at the
+release tag. That repository is removed, so those two releases cannot be
+checked again; the immutable v26.30.04 binary in `corpus/` is the
+compatibility reference. To check a current release:
 
 ```bash
-gh api repos/d31ma/Tachyon/releases/tags/<tag>   # download every asset
+gh api repos/d31ma/KWYCKR/releases/tags/<tag>   # download every asset
 sha256sum --check --strict SHA256SUMS
 for file in *; do
   [[ "${file}" == *.sigstore.json ]] && continue
-  gh attestation verify "${file}" --repo d31ma/Tachyon
+  gh attestation verify "${file}" --repo d31ma/KWYCKR
 done
 ```
 
-```
-v26.35.07: 15 of 15 checksums OK, 16 of 16 attestations verified
-v26.36.01: 15 of 15 checksums OK, 16 of 16 attestations verified
-```
-
-Each attestation names the signing workflow
-`d31ma/Tachyon/.github/workflows/publish.yml@refs/tags/<tag>`, the tag commit,
-and the run that built it. That container did not re-run `cosign verify-blob`
+That container did not re-run `cosign verify-blob`
 on the signature bundles. The verify runners in each release run did that.
 
 **Reproducible: met.**

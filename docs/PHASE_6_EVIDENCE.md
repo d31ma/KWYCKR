@@ -146,7 +146,7 @@ need two implementations run directly against the Rust executable.
 | Diagnostic parity | The legacy implementation raises runtime errors without types. Today we compare only whether both accept or both reject, not the messages. |
 
 The `compatibility` job passed on pull request run
-[30715759023](https://github.com/d31ma/Tachyon/actions/runs/30715759023).
+30715759023 (old repository, removed).
 That run included the released oracle, pinned by checksum, and the standalone
 Rust workflow.
 

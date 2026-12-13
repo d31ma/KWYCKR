@@ -74,7 +74,7 @@ Result: `85 passed; 0 failed`. No `AddressSanitizer` report.
 `LeakSanitizer` and `ThreadSanitizer` are not available for
 `aarch64-apple-darwin`. The `sanitizers` CI job runs all three on
 `x86_64-unknown-linux-gnu`. That job passed on pull request run
-[30715759023](https://github.com/d31ma/Tachyon/actions/runs/30715759023).
+30715759023 (old repository, removed).
 
 ## 3. Recovery Drills
 
@@ -154,7 +154,7 @@ tag-driven workflow run that publishes attested archives.
 
 The `fuzz`, `sanitizers`, `soak`, and `provenance` jobs, including Linux
 LeakSanitizer and ThreadSanitizer, passed on pull request run
-[30715759023](https://github.com/d31ma/Tachyon/actions/runs/30715759023).
+30715759023 (old repository, removed).
 
 This document promotes no target to `supported`. Automated security
 qualification is complete. Tag-driven release provenance remains open until
