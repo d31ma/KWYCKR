@@ -18,6 +18,9 @@ struct Servers;
 
 impl Servers {
     const SECRET: &'static str = "test-secret-value";
+    const GUARD_REFUSAL: &'static str =
+        "This server answers only the yckr development server that started it.\n";
+    const OWNERS_ONLY: &'static str = "Only owners may see this.\n";
 
     async fn backend() -> SocketAddr {
         let app = Router::new()
@@ -26,6 +29,18 @@ impl Servers {
                 get(|headers: HeaderMap| async move { Self::seen(&headers) }),
             )
             .route("/echo", post(|body: Bytes| async move { body }))
+            .route(
+                "/guarded",
+                get(|headers: HeaderMap| async move { Self::guarded(&headers) }),
+            )
+            .route(
+                "/owners-text",
+                get(|| async { Self::forbidden("text/plain; charset=utf-8", Self::OWNERS_ONLY) }),
+            )
+            .route(
+                "/guard-words-json",
+                get(|| async { Self::forbidden("application/json", Self::GUARD_REFUSAL) }),
+            )
             .route("/ticks", get(|| async { Self::ticks() }))
             .route(
                 "/ws",
@@ -80,6 +95,22 @@ impl Servers {
             .collect();
         let internal = internal.join(",");
         format!("signed={signed} client={client} internal=[{internal}]")
+    }
+
+    fn guarded(headers: &HeaderMap) -> Response {
+        let secret = BackendSecret::from_text(String::from(Self::SECRET));
+        if secret.matches(headers.get(BackendSecret::HEADER)) {
+            return Response::new(Body::from("inside"));
+        }
+        Self::forbidden("text/plain; charset=utf-8", Self::GUARD_REFUSAL)
+    }
+
+    fn forbidden(content_type: &'static str, text: &'static str) -> Response {
+        Response::builder()
+            .status(axum::http::StatusCode::FORBIDDEN)
+            .header(axum::http::header::CONTENT_TYPE, content_type)
+            .body(Body::from(text))
+            .expect("forbidden answer")
     }
 
     fn ticks() -> Body {
@@ -348,4 +379,51 @@ async fn a_frontend_without_a_backend_answers_503_with_the_hint_until_it_is_poin
         linked.ends_with("signed=true client=none internal=[]"),
         "{linked}"
     );
+}
+
+#[tokio::test]
+async fn the_backend_guard_refusing_an_old_secret_answers_503_with_the_hint_until_the_secret_is_new()
+{
+    let backend = Servers::backend().await;
+    let hint = String::from("Start the backend: kyckr serve /work/shop");
+    let forwarder = BackendForwarder::with(None, BackendAbsence::Missing { hint: hint.clone() });
+    let switch = forwarder.switch();
+    let frontend = Servers::frontend_of(forwarder).await;
+    let guarded = "GET /guarded HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
+    switch.point_to_address(backend, String::from("an-old-secret"));
+    let old = Client::exchange(frontend, guarded).await;
+    switch.point_to_address(backend, String::from(Servers::SECRET));
+    let new = Client::exchange(frontend, guarded).await;
+    assert!(old.starts_with("HTTP/1.1 503"), "{old}");
+    assert!(
+        old.ends_with(&format!("No backend is linked to this frontend.\n{hint}\n")),
+        "{old}"
+    );
+    assert!(new.starts_with("HTTP/1.1 200"), "{new}");
+    assert!(new.ends_with("inside"), "{new}");
+}
+
+#[tokio::test]
+async fn a_403_from_the_application_itself_passes_through_unchanged() {
+    let frontend = Servers::frontend(Servers::backend().await).await;
+    let owners = Client::exchange(
+        frontend,
+        "GET /owners-text HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n",
+    )
+    .await;
+    assert!(owners.starts_with("HTTP/1.1 403"), "{owners}");
+    assert!(owners.ends_with(Servers::OWNERS_ONLY), "{owners}");
+}
+
+#[tokio::test]
+async fn a_403_with_the_guard_words_but_not_plain_text_passes_through_unchanged() {
+    let frontend = Servers::frontend(Servers::backend().await).await;
+    let json = Client::exchange(
+        frontend,
+        "GET /guard-words-json HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n",
+    )
+    .await;
+    assert!(json.starts_with("HTTP/1.1 403"), "{json}");
+    assert!(json.contains("application/json"), "{json}");
+    assert!(json.ends_with(Servers::GUARD_REFUSAL), "{json}");
 }
