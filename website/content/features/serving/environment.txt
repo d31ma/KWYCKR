@@ -7,9 +7,6 @@ Serving a built bundle
   YON_PROFILE                  parent profile selector
   YON_APPLICATION_JSON         reserved private output to Yon children
   /manifest.webmanifest        the published manifest, tac member included
-  YON_JAVASCRIPT_RUNTIME       JavaScript runtime (node)
-  YON_PYTHON_RUNTIME           Python runtime (python3; python on Windows)
-  YON_RUBY_RUNTIME             Ruby runtime (ruby, 3.3 or newer)
   TAC_CACHE_DIR                standalone runtime cache location
 
 CLI host/port > profile > base file > command defaults.

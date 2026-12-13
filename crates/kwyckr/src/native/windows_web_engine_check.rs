@@ -71,7 +71,7 @@ mod tests {
 
     #[cfg(windows)]
     #[test]
-    #[ignore = "Requires Windows, MSVC cl on PATH (vcvars), TAC_WEBVIEW2_SDK and an installed WebView2 Runtime; runs the startup check against the installed, an old and a missing runtime, not a WebView2 page"]
+    #[ignore = "Requires Windows, MSVC cl on PATH (vcvars), toolchains.webview2Sdk and an installed WebView2 Runtime; runs the startup check against the installed, an old and a missing runtime, not a WebView2 page"]
     fn the_webview2_check_refuses_an_old_or_missing_runtime_with_the_install_message() {
         use crate::native::windows::WindowsHostGenerator;
         use crate::native::windows_architecture::WindowsArchitecture;
@@ -79,9 +79,10 @@ mod tests {
         use std::process::Command;
 
         let root = tempfile::tempdir().unwrap_or_else(|error| panic!("{error}"));
-        let sdk = std::path::PathBuf::from(
-            std::env::var_os("TAC_WEBVIEW2_SDK").unwrap_or_else(|| panic!("set TAC_WEBVIEW2_SDK")),
-        );
+        let sdk = crate::MachineToolchains::current()
+            .ok()
+            .and_then(crate::MachineToolchains::webview2_sdk)
+            .unwrap_or_else(|| panic!("set toolchains.webview2Sdk in application.local.json"));
         let missing = root.path().join("no-runtime");
         std::fs::create_dir_all(&missing).unwrap_or_else(|error| panic!("{error}"));
         let mut application =

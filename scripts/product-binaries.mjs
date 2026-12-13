@@ -30,8 +30,6 @@ export class ProductBinaries {
   static backendReady = /ready at (\S+), waiting for a frontend/
   static platformNames = { darwin: 'macos', linux: 'linux', win32: 'windows' }
   static architectureNames = { arm64: 'arm64', x64: 'x64' }
-  static oldFrontendVariable = 'TAC_BIN'
-  static oldFrontendWarning = 'Warning: TAC_BIN is deprecated and will be removed. Set KWYCKR_BIN to the kwyckr frontend binary instead.\n'
 
   /** @param {'debug'|'release'} profile @returns {string} */
   static kwyckr(profile = 'debug') {
@@ -41,7 +39,7 @@ export class ProductBinaries {
 
   /** @returns {string|undefined} */
   static chosenKwyckr() {
-    return process.env.KWYCKR_BIN || ProductBinaries.#oldFrontend()
+    return process.env.KWYCKR_BIN || undefined
   }
 
   /** @returns {string} */
@@ -149,13 +147,6 @@ export class ProductBinaries {
   /** @param {string} name @returns {string} */
   static #executable(name) {
     return process.platform === 'win32' ? `${name}.exe` : name
-  }
-
-  /** @returns {string|undefined} */
-  static #oldFrontend() {
-    const chosen = process.env[ProductBinaries.oldFrontendVariable]
-    if (chosen) process.stderr.write(ProductBinaries.oldFrontendWarning)
-    return chosen || undefined
   }
 
   /** @param {(string|undefined)[]} chosen @param {string} fallback @returns {string} */

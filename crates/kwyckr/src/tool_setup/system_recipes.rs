@@ -59,7 +59,7 @@ impl SystemRecipes {
     const WEBVIEW2: [&'static str; 3] = [
         Self::WINDOWS_ONLY,
         Self::WINDOWS_ONLY,
-        "Download the Microsoft.Web.WebView2 package from https://www.nuget.org/packages/Microsoft.Web.WebView2 (Download package). The .nupkg file is a zip file: unzip it into a folder in your home folder.\nSet TAC_WEBVIEW2_SDK to that folder, for example: setx TAC_WEBVIEW2_SDK \"%USERPROFILE%\\WebView2SDK\"\nThe folder must hold build\\native\\include\\WebView2.h.",
+        "Download the Microsoft.Web.WebView2 package from https://www.nuget.org/packages/Microsoft.Web.WebView2 (Download package). The .nupkg file is a zip file: unzip it into a folder in your home folder.\nSet toolchains.webview2Sdk in application.local.json to that folder, for example: {\"toolchains\": {\"webview2Sdk\": \"C:/Users/you/WebView2SDK\"}}\nThe folder must hold build\\native\\include\\WebView2.h.",
     ];
 
     pub(crate) fn plan(tool: NeededTool, context: &InstallContext) -> InstallPlan {

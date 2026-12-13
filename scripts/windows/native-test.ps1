@@ -40,13 +40,15 @@ function Install-WebViewSdk([string] $version, [string] $directory) {
 }
 
 function Enable-WebViewSdk {
-    if ($env:TAC_WEBVIEW2_SDK) { return }
+    node scripts/machine-toolchains.mjs get webview2Sdk 2>$null
+    if ($LASTEXITCODE -eq 0) { return }
     $version = '1.0.3485.44'
     $directory = Join-Path $env:TEMP "tachyon-webview2-$version"
     if (-not (Test-Path (Join-Path $directory 'build\native\include\WebView2.h'))) {
         Install-WebViewSdk $version $directory
     }
-    $env:TAC_WEBVIEW2_SDK = $directory
+    node scripts/machine-toolchains.mjs set webview2Sdk $directory
+    if ($LASTEXITCODE -ne 0) { throw 'could not write toolchains.webview2Sdk' }
 }
 
 function Write-UiaFailureDiagnostics($window) {
@@ -144,7 +146,6 @@ function Build-NativeApp([string] $fixture) {
     python scripts/native/desktop-fixture.py $fixture windows
     if ($LASTEXITCODE -ne 0) { throw 'fixture generation failed' }
     $kwyckr = $env:KWYCKR_BIN
-    if (-not $kwyckr) { $kwyckr = $env:TAC_BIN }
     if (-not $kwyckr) {
         cargo build --locked -p kwyckr-cli --bin kwyckr
         if ($LASTEXITCODE -ne 0) { throw 'cargo build failed' }

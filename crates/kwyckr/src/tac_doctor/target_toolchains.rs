@@ -21,9 +21,12 @@ impl TargetToolchains {
     const PACKAGE_CHECK_ROWS: [TargetToolchain; 2] = [
         TargetToolchain {
             target: AppTarget::Windows,
-            command: "TAC_MAKEMSIX",
-            probe: TargetProbe::NamedFile("TAC_MAKEMSIX"),
-            install: "Optional away from Windows: yckr --kw does not run it. Tachyon's MSIX package test packs and validates a Windows package on Linux or macOS with makemsix from Microsoft's MSIX SDK (https://github.com/microsoft/msix-packaging). Build it, then set TAC_MAKEMSIX to the makemsix file.",
+            command: "makemsix",
+            probe: TargetProbe::MachineFile {
+                key: "makemsix",
+                read: crate::MachineToolchains::makemsix,
+            },
+            install: "Optional away from Windows: yckr --kw does not run it. Tachyon's MSIX package test packs and validates a Windows package on Linux or macOS with makemsix from Microsoft's MSIX SDK (https://github.com/microsoft/msix-packaging). Build it, then set toolchains.makemsix in application.local.json to the makemsix file.",
         },
         TargetToolchain {
             target: AppTarget::Windows,
@@ -97,12 +100,13 @@ impl TargetToolchains {
         },
         TargetToolchain {
             target: AppTarget::Windows,
-            command: "TAC_WEBVIEW2_SDK",
-            probe: TargetProbe::Folder {
-                variables: &["TAC_WEBVIEW2_SDK"],
+            command: "WebView2 SDK",
+            probe: TargetProbe::MachineFolder {
+                key: "webview2Sdk",
+                read: crate::MachineToolchains::webview2_sdk,
                 marker: "build/native/include/WebView2.h",
             },
-            install: "Download the Microsoft.Web.WebView2 package from https://www.nuget.org/packages/Microsoft.Web.WebView2, unzip the .nupkg file, and set TAC_WEBVIEW2_SDK to that folder.",
+            install: "Download the Microsoft.Web.WebView2 package from https://www.nuget.org/packages/Microsoft.Web.WebView2, unzip the .nupkg file, and set toolchains.webview2Sdk in application.local.json to that folder.",
         },
         TargetToolchain {
             target: AppTarget::Linux,

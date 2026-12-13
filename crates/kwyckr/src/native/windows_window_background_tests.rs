@@ -82,7 +82,7 @@ fn the_windows_host_paints_background_color_before_webview2_draws_the_page() {
 
 #[cfg(unix)]
 #[test]
-#[ignore = "Requires the x86_64-w64-mingw32-gcc cross compiler and TAC_WEBVIEW2_SDK; compiles the whole generated host with background_color against the Win32 and WebView2 headers, not MSVC"]
+#[ignore = "Requires the x86_64-w64-mingw32-gcc cross compiler and toolchains.webview2Sdk; compiles the whole generated host with background_color against the Win32 and WebView2 headers, not MSVC"]
 fn the_windows_host_with_background_color_compiles_against_the_win32_and_webview2_headers() {
     let root = tempfile::tempdir().expect("fixture");
     let headers = WindowsTitleBarTests::headers(root.path());

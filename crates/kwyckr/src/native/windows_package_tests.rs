@@ -469,9 +469,12 @@ fn the_package_folder_helper_runs_unpackaged_under_wine() {
 }
 
 #[test]
-#[ignore = "Requires makemsix from the MSIX SDK (TAC_MAKEMSIX), osslsigncode and openssl; validates the package against Microsoft's schemas and signs it, not makeappx, signtool or an install"]
+#[ignore = "Requires makemsix from the MSIX SDK (toolchains.makemsix), osslsigncode and openssl; validates the package against Microsoft's schemas and signs it, not makeappx, signtool or an install"]
 fn the_staged_layout_packs_and_signs_with_the_msix_sdk() {
-    let makemsix = std::env::var_os("TAC_MAKEMSIX").expect("TAC_MAKEMSIX names makemsix");
+    let makemsix = crate::MachineToolchains::current()
+        .ok()
+        .and_then(crate::MachineToolchains::makemsix)
+        .expect("toolchains.makemsix names makemsix");
     assert!(WindowsPackageTests::tool_available("osslsigncode"));
     let root = tempfile::tempdir().expect("root");
     let path = |name: &str| root.path().join(name).display().to_string();

@@ -4,21 +4,14 @@ use std::path::PathBuf;
 pub(crate) struct ExplicitCompiler;
 
 impl ExplicitCompiler {
-    pub(crate) const FALLBACK: &'static str = "TAC_BIN";
+    pub(crate) const VARIABLE: &'static str = "KWYCKR_BIN";
 
-    pub(crate) fn path(names: [&str; 2]) -> PathBuf {
-        PathBuf::from(Self::first_set(names))
+    pub(crate) fn path(name: &str) -> PathBuf {
+        let chosen = std::env::var_os(name);
+        PathBuf::from(chosen.unwrap_or_else(|| Self::missing(name)))
     }
 
-    fn first_set(names: [&str; 2]) -> OsString {
-        names
-            .into_iter()
-            .find_map(std::env::var_os)
-            .unwrap_or_else(|| {
-                panic!(
-                    "{} or {} must name the explicit compiler",
-                    names[0], names[1]
-                )
-            })
+    fn missing(name: &str) -> OsString {
+        panic!("{name} must name the explicit compiler")
     }
 }

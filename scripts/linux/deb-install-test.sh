@@ -66,7 +66,7 @@ use_private_folders() {
 
 build_release_deb() {
   python3 scripts/native/desktop-fixture.py "$FIXTURE" linux
-  KWYCKR_BIN="${KWYCKR_BIN:-${TAC_BIN:-}}"
+  KWYCKR_BIN="${KWYCKR_BIN:-}"
   if [[ -z "${KWYCKR_BIN}" ]]; then
     cargo build --locked -p kwyckr-cli --bin kwyckr
     KWYCKR_BIN="${CARGO_TARGET_DIR:-target}/debug/kwyckr"

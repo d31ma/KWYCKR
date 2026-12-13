@@ -74,14 +74,14 @@ impl WindowsTitleBarTests {
     const EVENT_TOKEN: &str = "#pragma once\ntypedef struct EventRegistrationToken { __int64 value; } EventRegistrationToken;\n";
 
     fn webview2_include() -> Option<std::path::PathBuf> {
-        let sdk = std::env::var_os("TAC_WEBVIEW2_SDK").map(std::path::PathBuf::from)?;
+        let sdk = crate::MachineToolchains::current().ok()?.webview2_sdk()?;
         let include = sdk.join("build/native/include");
         include.join("WebView2.h").is_file().then_some(include)
     }
 
     #[cfg(unix)]
     pub(super) fn headers(root: &std::path::Path) -> Vec<std::ffi::OsString> {
-        let include = Self::webview2_include().expect("TAC_WEBVIEW2_SDK");
+        let include = Self::webview2_include().expect("toolchains.webview2Sdk");
         let shims = root.join("shims");
         std::fs::create_dir_all(&shims).expect("shims");
         std::fs::write(shims.join("EventToken.h"), Self::EVENT_TOKEN).expect("EventToken.h");
@@ -211,7 +211,7 @@ fn a_button_inset_does_not_change_the_windows_title_bar() {
 
 #[cfg(unix)]
 #[test]
-#[ignore = "Requires the x86_64-w64-mingw32-gcc cross compiler and TAC_WEBVIEW2_SDK; compiles the whole generated host against the Win32 and WebView2 headers, not MSVC"]
+#[ignore = "Requires the x86_64-w64-mingw32-gcc cross compiler and toolchains.webview2Sdk; compiles the whole generated host against the Win32 and WebView2 headers, not MSVC"]
 fn the_windows_host_with_each_title_bar_compiles_against_the_win32_and_webview2_headers() {
     let root = tempfile::tempdir().expect("fixture");
     let headers = WindowsTitleBarTests::headers(root.path());
@@ -240,7 +240,7 @@ fn the_windows_host_with_each_title_bar_compiles_against_the_win32_and_webview2_
 
 #[cfg(unix)]
 #[test]
-#[ignore = "Requires the MinGW cross compiler for its architecture (x86_64-w64-mingw32-gcc, or aarch64-w64-mingw32-gcc from llvm-mingw on arm64 Linux), Wine, an X display or xvfb-run, and TAC_WEBVIEW2_SDK; drives the title bar frame, hit test, menus and insets on a Win32 window under Wine, without DWM or WebView2"]
+#[ignore = "Requires the MinGW cross compiler for its architecture (x86_64-w64-mingw32-gcc, or aarch64-w64-mingw32-gcc from llvm-mingw on arm64 Linux), Wine, an X display or xvfb-run, and toolchains.webview2Sdk; drives the title bar frame, hit test, menus and insets on a Win32 window under Wine, without DWM or WebView2"]
 fn the_windows_title_bar_drives_a_win32_window_under_wine() {
     let root = tempfile::tempdir().expect("fixture");
     let headers = WindowsTitleBarTests::headers(root.path());
@@ -269,9 +269,9 @@ fn the_windows_title_bar_drives_a_win32_window_under_wine() {
 
 #[cfg(windows)]
 #[test]
-#[ignore = "Requires Windows, MSVC cl on PATH (vcvars) and TAC_WEBVIEW2_SDK; drives the title bar frame, hit test, menus and insets on a real Win32 window, not WebView2"]
+#[ignore = "Requires Windows, MSVC cl on PATH (vcvars) and toolchains.webview2Sdk; drives the title bar frame, hit test, menus and insets on a real Win32 window, not WebView2"]
 fn the_windows_title_bar_drives_a_real_win32_window() {
-    let include = WindowsTitleBarTests::webview2_include().expect("TAC_WEBVIEW2_SDK");
+    let include = WindowsTitleBarTests::webview2_include().expect("toolchains.webview2Sdk");
     let root = tempfile::tempdir().expect("fixture");
     let window = WindowsTitleBarTests::window(NativeTitleBar::Integrated);
     let source = root.path().join("title-bar.c");

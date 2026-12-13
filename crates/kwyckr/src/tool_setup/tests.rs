@@ -407,7 +407,7 @@ fn native_targets_install_the_tools_their_hosts_link() {
     assert_eq!(msvc.kind, PlanKind::Manual);
     assert!(msvc.lines.join(" ").contains("rc.exe"), "{msvc:?}");
     assert!(
-        webview.lines.join(" ").contains("TAC_WEBVIEW2_SDK"),
+        webview.lines.join(" ").contains("toolchains.webview2Sdk"),
         "{webview:?}"
     );
 }

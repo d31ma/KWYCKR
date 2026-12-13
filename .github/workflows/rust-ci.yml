@@ -558,7 +558,6 @@ jobs:
         run: bun run test:scaffold-browser
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
-          YON_JAVASCRIPT_RUNTIME: bun
 
       - name: Verify shared Tac and Yon behavior adapters
         run: |

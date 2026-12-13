@@ -207,7 +207,7 @@ class AndroidSecondService {
 }
 
 function resolveBinary() {
-  let binary = process.env.KWYCKR_BIN || process.env.TAC_BIN;
+  let binary = process.env.KWYCKR_BIN;
   if (!binary) {
     run('cargo', ['build', '--locked', '-p', 'kwyckr-cli', '--bin', 'kwyckr']);
     binary = path.join(JSON.parse(run('cargo', ['metadata', '--format-version', '1', '--no-deps'])).target_directory, 'debug/kwyckr');

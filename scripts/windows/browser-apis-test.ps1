@@ -89,13 +89,15 @@ function Install-WebViewSdk([string] $version, [string] $directory) {
 }
 
 function Enable-WebViewSdk {
-    if ($env:TAC_WEBVIEW2_SDK) { return }
+    node scripts/machine-toolchains.mjs get webview2Sdk 2>$null
+    if ($LASTEXITCODE -eq 0) { return }
     $version = '1.0.3485.44'
     $directory = Join-Path $env:TEMP "tachyon-webview2-$version"
     if (-not (Test-Path (Join-Path $directory 'build\native\include\WebView2.h'))) {
         Install-WebViewSdk $version $directory
     }
-    $env:TAC_WEBVIEW2_SDK = $directory
+    node scripts/machine-toolchains.mjs set webview2Sdk $directory
+    if ($LASTEXITCODE -ne 0) { throw 'could not write toolchains.webview2Sdk' }
 }
 
 function Invoke-Tool([string] $description, [string] $line) {
@@ -105,7 +107,6 @@ function Invoke-Tool([string] $description, [string] $line) {
 
 function Resolve-Kwyckr {
     if ($env:KWYCKR_BIN) { return $env:KWYCKR_BIN }
-    if ($env:TAC_BIN) { return $env:TAC_BIN }
     Invoke-Tool 'cargo build' 'cargo build --locked -p kwyckr-cli --bin kwyckr'
     $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { 'target' }
     return (Resolve-Path (Join-Path $target 'debug\kwyckr.exe')).Path

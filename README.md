@@ -573,8 +573,8 @@ JavaScript and TypeScript, a `Stream` or `Iterator` in Java and Groovy,
 ([Yon annotations](docs/YON_ANNOTATIONS.md) lists them all). When a
 subscriber drops or a deadline passes, Tachyon ends the whole handler process
 group.
-`YON_JAVASCRIPT_RUNTIME`, `YON_PYTHON_RUNTIME` and `YON_RUBY_RUNTIME` override
-the runtimes.
+The properties `runtimes.javascript`, `runtimes.python` and `runtimes.ruby`
+in `server/application.json` choose the runtimes.
 
 ## Server runtime
 

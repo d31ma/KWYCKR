@@ -3,7 +3,6 @@ set -euo pipefail
 
 choose_frontend() {
   if [[ -n "${KWYCKR_BIN:-}" ]]; then return; fi
-  if [[ -n "${TAC_BIN:-}" ]]; then KWYCKR_BIN=$TAC_BIN; return; fi
   cargo build --locked -p kwyckr-cli --bin kwyckr
   KWYCKR_BIN="${CARGO_TARGET_DIR:-target}/debug/kwyckr"
 }
@@ -169,14 +168,14 @@ reach_yon() {
   local services
   for services in javascript rust; do
     echo "==> reaching Yon on its declared origin from the packaged Linux app (${services} services)"
-    KWYCKR_BIN="$KWYCKR_BIN" KYCKR_BIN="$KYCKR_BIN" TAC_YON_SERVICES="$services" YON_JAVASCRIPT_RUNTIME="${YON_JAVASCRIPT_RUNTIME:-bun}" \
+    KWYCKR_BIN="$KWYCKR_BIN" KYCKR_BIN="$KYCKR_BIN" TAC_YON_SERVICES="$services" \
       timeout 600s node scripts/linux/yon-origin-native-test.mjs
   done
 }
 
 preview_against_the_dev_server() {
   echo '==> opening the Linux app with ty preview --target linux and editing it while it runs'
-  KWYCKR_BIN="$KWYCKR_BIN" KYCKR_BIN="$KYCKR_BIN" YON_JAVASCRIPT_RUNTIME="${YON_JAVASCRIPT_RUNTIME:-bun}" \
+  KWYCKR_BIN="$KWYCKR_BIN" KYCKR_BIN="$KYCKR_BIN" \
     timeout 900s node scripts/linux/dev-loop-native-test.mjs
 }
 

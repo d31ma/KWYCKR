@@ -11,6 +11,8 @@ pub struct MachineToolchains {
     swift_wasm_compiler: Option<PathBuf>,
     cpp_wasm_compiler: Option<PathBuf>,
     teavm_home: Option<PathBuf>,
+    webview2_sdk: Option<PathBuf>,
+    makemsix: Option<PathBuf>,
     #[serde(skip)]
     folder: PathBuf,
 }
@@ -54,6 +56,16 @@ impl MachineToolchains {
     #[must_use]
     pub fn teavm_home(&self) -> Option<PathBuf> {
         self.resolved(self.teavm_home.as_deref())
+    }
+
+    #[must_use]
+    pub fn webview2_sdk(&self) -> Option<PathBuf> {
+        self.resolved(self.webview2_sdk.as_deref())
+    }
+
+    #[must_use]
+    pub fn makemsix(&self) -> Option<PathBuf> {
+        self.resolved(self.makemsix.as_deref())
     }
 
     fn loaded() -> &'static OnceLock<Result<Self, String>> {

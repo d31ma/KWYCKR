@@ -112,7 +112,7 @@ impl WindowsHostGenerator {
     const FILE_PICKER: &str = include_str!("windows_file_picker.c");
     const PAGE_MESSAGES: &str = include_str!("windows_page_messages.c");
     const CAPABILITY_ROUTE: &str = include_str!("windows_capability_route.c");
-    const WEBVIEW2_SDK: &str = "TAC_WEBVIEW2_SDK";
+    const WEBVIEW2_SDK: &str = "toolchains.webview2Sdk";
     const DEVELOPER_TARGET: &str = "VSCMD_ARG_TGT_ARCH";
     pub(super) const LINKER_ARGUMENTS: [&str; 15] = [
         "WebView2LoaderStatic.lib",
@@ -725,26 +725,27 @@ pub(super) fn object_directory(executable: &str) -> String {
 }
 
 fn webview2_sdk() -> Result<PathBuf, Failure> {
-    let variable = WindowsHostGenerator::WEBVIEW2_SDK;
-    let Some(path) = std::env::var_os(variable).map(PathBuf::from) else {
-        return Err(native_tool_failure(
-            KwyckrCode::from_number(1605),
-            &format!(
-                "The Windows host needs the WebView2 SDK. Restore Microsoft.Web.WebView2 \
-                 and set {variable} to the extracted package directory."
-            ),
-        ));
+    let setting = WindowsHostGenerator::WEBVIEW2_SDK;
+    let file = crate::MachineToolchains::FILE;
+    let toolchains =
+        crate::MachineToolchains::current().map_err(|problem| webview2_failure(&problem))?;
+    let Some(path) = toolchains.webview2_sdk() else {
+        return Err(webview2_failure(&format!(
+            "The Windows host needs the WebView2 SDK. Restore Microsoft.Web.WebView2 \
+             and set {setting} in {file} to the extracted package directory."
+        )));
     };
     if path.join("build/native/include/WebView2.h").is_file() {
         return Ok(path);
     }
-    Err(native_tool_failure(
-        KwyckrCode::from_number(1605),
-        &format!(
-            "{variable} does not contain build/native/include/WebView2.h. \
-             Point it at an extracted Microsoft.Web.WebView2 package."
-        ),
-    ))
+    Err(webview2_failure(&format!(
+        "{setting} in {file} does not contain build/native/include/WebView2.h. \
+         Point it at an extracted Microsoft.Web.WebView2 package."
+    )))
+}
+
+fn webview2_failure(message: &str) -> Failure {
+    native_tool_failure(KwyckrCode::from_number(1605), message)
 }
 
 fn compiler_path(path: &Path, label: &str) -> Result<String, Failure> {

@@ -230,7 +230,7 @@ impl DoctorProject {
 
     fn package_checks_away_from_windows() -> Vec<(&'static str, &'static str)> {
         let checks = vec![
-            ("windows package checks", "TAC_MAKEMSIX"),
+            ("windows package checks", "makemsix"),
             ("windows package checks", "osslsigncode"),
         ];
         checks.into_iter().filter(|_| !cfg!(windows)).collect()
@@ -240,7 +240,7 @@ impl DoctorProject {
         let mut rows = vec![
             ("windows apps", "cl"),
             ("windows apps", "rc.exe"),
-            ("windows apps", "TAC_WEBVIEW2_SDK"),
+            ("windows apps", "WebView2 SDK"),
             ("linux apps", "cc"),
             ("linux apps", "pkg-config gtk4"),
             ("linux apps", "pkg-config webkitgtk-6.0"),

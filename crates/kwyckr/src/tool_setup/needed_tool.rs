@@ -62,7 +62,7 @@ impl NeededTool {
     const ENTRIES: [ToolEntry; 26] = [
         ToolEntry {
             label: "Bun, the JavaScript and TypeScript runtime",
-            commands: &["bun", "node", "YON_JAVASCRIPT_RUNTIME"],
+            commands: &["bun", "node"],
         },
         ToolEntry {
             label: "the TypeScript compiler of this project",
@@ -166,8 +166,8 @@ impl NeededTool {
             commands: &["cl", "rc.exe"],
         },
         ToolEntry {
-            label: "the WebView2 SDK (TAC_WEBVIEW2_SDK)",
-            commands: &["TAC_WEBVIEW2_SDK"],
+            label: "the WebView2 SDK (toolchains.webview2Sdk in application.local.json)",
+            commands: &["WebView2 SDK"],
         },
     ];
 

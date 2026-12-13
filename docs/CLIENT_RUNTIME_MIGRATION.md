@@ -487,13 +487,13 @@ rendered, and it owns the whole `<body>` until its first render (ADR 0137).
 ## Acceptance against the installed or published binary
 
 ```sh
-TAC_BIN=/absolute/path/to/ty node scripts/runtime-browser-test.mjs
-TAC_BIN=/absolute/path/to/ty node scripts/authored-node-browser-gate.mjs
-TAC_BIN=/absolute/path/to/ty node scripts/dom-keep-browser-gate.mjs
-TAC_BIN=/absolute/path/to/ty node scripts/service-worker-browser-test.mjs
-TAC_BIN=/absolute/path/to/ty node scripts/storage-browser-test.mjs
-TAC_BIN=/absolute/path/to/ty node scripts/native/companion-test.mjs
-TAC_BIN=/absolute/path/to/ty node scripts/website-browser-test.mjs
+KWYCKR_BIN=/absolute/path/to/kwyckr node scripts/runtime-browser-test.mjs
+KWYCKR_BIN=/absolute/path/to/kwyckr node scripts/authored-node-browser-gate.mjs
+KWYCKR_BIN=/absolute/path/to/kwyckr node scripts/dom-keep-browser-gate.mjs
+KWYCKR_BIN=/absolute/path/to/kwyckr node scripts/service-worker-browser-test.mjs
+KWYCKR_BIN=/absolute/path/to/kwyckr node scripts/storage-browser-test.mjs
+KWYCKR_BIN=/absolute/path/to/kwyckr node scripts/native/companion-test.mjs
+KWYCKR_BIN=/absolute/path/to/kwyckr node scripts/website-browser-test.mjs
 KWYCKR_BIN=/absolute/path/to/kwyckr KYCKR_BIN=/absolute/path/to/kyckr bash scripts/compat/verify-ledger.sh
 ```
 

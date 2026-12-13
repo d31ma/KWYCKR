@@ -72,6 +72,6 @@ RUN curl --proto '=https' --tlsv1.2 -fsSL -o /tmp/webview2.nupkg \
  && mkdir -p /opt/webview2 \
  && unzip -q /tmp/webview2.nupkg -d /opt/webview2 \
  && rm /tmp/webview2.nupkg
-ENV TAC_WEBVIEW2_SDK=/opt/webview2
+RUN node -e "const fs = require('fs'); const file = '/application.local.json'; const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}; settings.toolchains = { ...(settings.toolchains || {}), webview2Sdk: '/opt/webview2' }; fs.writeFileSync(file, JSON.stringify(settings) + '\\n')"
 
 RUN rustup target add aarch64-pc-windows-gnullvm x86_64-pc-windows-gnu

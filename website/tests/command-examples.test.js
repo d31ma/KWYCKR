@@ -65,9 +65,9 @@ describe('verify-snippets runs the yckr command examples of the docs', () => {
   })
 
   test('leading variables become the command environment', () => {
-    const [command] = CommandExamples.parse('TAC_DIST_PATH=dist/web \\\nYON_JAVASCRIPT_RUNTIME=node \\\n  yckr --kw start --port 8080\n')
-    expect(command.text).toBe('TAC_DIST_PATH=dist/web YON_JAVASCRIPT_RUNTIME=node yckr --kw start --port 8080')
-    expect(command.environment).toEqual({ TAC_DIST_PATH: 'dist/web', YON_JAVASCRIPT_RUNTIME: 'node' })
+    const [command] = CommandExamples.parse('TAC_DIST_PATH=dist/web \\\nEXAMPLE_RUNTIME=node \\\n  yckr --kw start --port 8080\n')
+    expect(command.text).toBe('TAC_DIST_PATH=dist/web EXAMPLE_RUNTIME=node yckr --kw start --port 8080')
+    expect(command.environment).toEqual({ TAC_DIST_PATH: 'dist/web', EXAMPLE_RUNTIME: 'node' })
     expect(command.program).toBe('yckr')
   })
 

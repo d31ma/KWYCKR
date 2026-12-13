@@ -17,10 +17,7 @@ impl OrdinaryBrowserFixture {
     pub(super) fn read(names: [&str; 3]) -> Self {
         Self {
             root: PathBuf::from(Self::required(names[0])),
-            binary: crate::explicit_compiler::ExplicitCompiler::path([
-                names[1],
-                crate::explicit_compiler::ExplicitCompiler::FALLBACK,
-            ]),
+            binary: crate::explicit_compiler::ExplicitCompiler::path(names[1]),
             repo: Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
             source: Self::required(names[2]),
         }

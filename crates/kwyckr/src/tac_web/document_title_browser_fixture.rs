@@ -21,10 +21,9 @@ impl DocumentTitleBrowserFixture {
     async fn run() {
         let fixture = Self {
             root: Self::required_path("TAC_DOCUMENT_TITLE_FIXTURE_OUT"),
-            binary: crate::explicit_compiler::ExplicitCompiler::path([
-                "KWYCKR_BIN",
-                crate::explicit_compiler::ExplicitCompiler::FALLBACK,
-            ]),
+            binary: crate::explicit_compiler::ExplicitCompiler::path(
+                crate::explicit_compiler::ExplicitCompiler::VARIABLE,
+            ),
         };
         assert!(fixture.root.is_absolute(), "fixture root must be absolute");
         assert!(

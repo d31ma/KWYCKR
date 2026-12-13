@@ -170,7 +170,7 @@ async fn a_release_build_refuses_the_development_server() {
 
 #[cfg(unix)]
 #[tokio::test]
-#[ignore = "Requires the x86_64-w64-mingw32-gcc cross compiler and TAC_WEBVIEW2_SDK; compiles the preview Windows host against the Win32, WinHTTP and WebView2 headers, not MSVC"]
+#[ignore = "Requires the x86_64-w64-mingw32-gcc cross compiler and toolchains.webview2Sdk; compiles the preview Windows host against the Win32, WinHTTP and WebView2 headers, not MSVC"]
 async fn the_preview_windows_host_compiles_against_the_win32_and_webview2_headers() {
     use super::windows_title_bar_tests::WindowsTitleBarTests;
     let root = DevelopmentPreviewProject::project();

@@ -139,7 +139,7 @@ async fn a_packaged_ios_app_is_byte_identical_when_built_twice() {
 
 #[cfg(target_os = "windows")]
 #[tokio::test]
-#[ignore = "Requires MSVC and TAC_WEBVIEW2_SDK in a developer prompt; run explicitly on the Windows lane"]
+#[ignore = "Requires MSVC and toolchains.webview2Sdk in a developer prompt; run explicitly on the Windows lane"]
 async fn a_packaged_windows_app_is_byte_identical_when_built_twice() {
     NativeReproducibleBuildTests::assert_repeatable(NativeTarget::Windows, true).await;
 }

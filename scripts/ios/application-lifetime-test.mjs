@@ -45,7 +45,6 @@ class IosLifetimeGate {
 
   static binary() {
     if (process.env.KWYCKR_BIN) return process.env.KWYCKR_BIN;
-    if (process.env.TAC_BIN) return process.env.TAC_BIN;
     IosLifetimeGate.run('cargo', ['build', '--locked', '-p', 'kwyckr-cli', '--bin', 'kwyckr']);
     const metadata = JSON.parse(IosLifetimeGate.run('cargo', ['metadata', '--format-version', '1', '--no-deps']));
     return path.join(metadata.target_directory, 'debug/kwyckr');

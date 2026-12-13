@@ -75,10 +75,9 @@ impl PythonTacFixture {
         Self {
             root: PathBuf::from(Self::required("TAC_PYTHON_FIXTURE_OUT")),
             core: PathBuf::from(Self::required("TAC_PYTHON_CORE")),
-            binary: crate::explicit_compiler::ExplicitCompiler::path([
-                "KWYCKR_BIN",
-                crate::explicit_compiler::ExplicitCompiler::FALLBACK,
-            ]),
+            binary: crate::explicit_compiler::ExplicitCompiler::path(
+                crate::explicit_compiler::ExplicitCompiler::VARIABLE,
+            ),
             repo: Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
             source: Self::required("TAC_PYTHON_SOURCE_COMMIT")
                 .to_string_lossy()

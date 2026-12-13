@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
+import { MachineToolchains } from '../machine-toolchains.mjs'
 import { ProductBinaries } from '../product-binaries.mjs'
 import { WindowsCommand } from './windows-command.mjs'
 
@@ -20,7 +21,7 @@ export class WindowsGate {
   static requireDesktop() {
     assert.equal(process.platform, 'win32', 'This gate runs on Windows, inside the signed-in desktop session (scripts\\windows\\desktop-run.ps1)')
     const onPath = (process.env.PATH ?? '').split(path.delimiter).some(folder => folder && existsSync(path.join(folder, 'cl.exe')))
-    assert.ok(onPath && process.env.TAC_WEBVIEW2_SDK, 'MSVC (cl.exe) and TAC_WEBVIEW2_SDK are not set: run this gate through scripts\\windows\\developer-run.ps1')
+    assert.ok(onPath && MachineToolchains.exists('webview2Sdk'), 'MSVC (cl.exe) or toolchains.webview2Sdk in application.local.json is missing: run this gate through scripts\\windows\\developer-run.ps1')
   }
 
   /** @param {string} prefix */
@@ -37,7 +38,7 @@ export class WindowsGate {
 
   /** @returns {Promise<string>} */
   static async kwyckr() {
-    if (process.env.KWYCKR_BIN || process.env.TAC_BIN) return ProductBinaries.kwyckr(this.profile)
+    if (process.env.KWYCKR_BIN) return ProductBinaries.kwyckr(this.profile)
     console.log('==> building kwyckr (cargo build --locked -p kwyckr-cli --bin kwyckr)')
     await WindowsCommand.check('cargo', ['build', '--locked', '-p', 'kwyckr-cli', '--bin', 'kwyckr'], {
       cwd: this.repository, timeoutMilliseconds: 3_600_000, onStderr: chunk => process.stderr.write(chunk),

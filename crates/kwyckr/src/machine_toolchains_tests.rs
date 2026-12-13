@@ -52,6 +52,32 @@ fn every_web_language_path_is_read() {
 }
 
 #[test]
+fn the_windows_package_paths_are_read() {
+    let machine = tempfile::tempdir().expect("machine");
+    write(
+        machine.path(),
+        r#"{"toolchains": {"webview2Sdk": "webview2", "makemsix": "/bin/makemsix"}}"#,
+    );
+    let toolchains = MachineToolchains::read(machine.path()).expect("read");
+    assert_eq!(
+        toolchains.webview2_sdk(),
+        Some(machine.path().join("webview2"))
+    );
+    assert_eq!(toolchains.makemsix(), Some(PathBuf::from("/bin/makemsix")));
+}
+
+#[test]
+fn a_snake_case_windows_key_is_refused() {
+    let machine = tempfile::tempdir().expect("machine");
+    write(
+        machine.path(),
+        r#"{"toolchains": {"webview2_sdk": "/sdk"}}"#,
+    );
+    let problem = MachineToolchains::read(machine.path()).expect_err("refused");
+    assert!(problem.contains("toolchains"), "{problem}");
+}
+
+#[test]
 fn an_unknown_toolchain_name_is_refused() {
     let machine = tempfile::tempdir().expect("machine");
     write(

@@ -5,6 +5,8 @@ use super::sdk_build_tools::SdkBuildTools;
 use std::path::{Path, PathBuf};
 use yckr_source::program_search::ProgramSearch;
 
+pub(super) type MachineRead = fn(&crate::MachineToolchains) -> Option<PathBuf>;
+
 #[derive(Clone, Copy, Debug)]
 pub(super) enum TargetProbe {
     Version(&'static str, &'static [&'static str]),
@@ -18,7 +20,15 @@ pub(super) enum TargetProbe {
         variables: &'static [&'static str],
         files: &'static [&'static str],
     },
-    NamedFile(&'static str),
+    MachineFile {
+        key: &'static str,
+        read: MachineRead,
+    },
+    MachineFolder {
+        key: &'static str,
+        read: MachineRead,
+        marker: &'static str,
+    },
     AndroidNdk,
 }
 
@@ -39,7 +49,8 @@ impl TargetProbe {
             Self::Folder { variables, marker } => Self::folder(variables, marker),
             Self::Identity(kinds) => KeychainIdentities::state(kinds),
             Self::BuildTool { variables, files } => Self::build_tool(variables, files),
-            Self::NamedFile(variable) => Self::named_file(variable),
+            Self::MachineFile { key, read } => Self::machine_file(key, read),
+            Self::MachineFolder { key, read, marker } => Self::machine_folder(key, read, marker),
             Self::AndroidNdk => Self::android_ndk(),
         }
     }
@@ -84,11 +95,30 @@ impl TargetProbe {
         )
     }
 
-    fn named_file(variable: &'static str) -> ToolchainState {
-        Self::named_folder(&[variable]).map_or_else(
-            || Self::not_set(&[variable]),
-            |file| Self::file_state(&file),
-        )
+    fn machine_file(key: &str, read: MachineRead) -> ToolchainState {
+        match Self::machine_path(key, read) {
+            Ok(file) => Self::file_state(&file),
+            Err(state) => state,
+        }
+    }
+
+    fn machine_folder(key: &str, read: MachineRead, marker: &str) -> ToolchainState {
+        match Self::machine_path(key, read) {
+            Ok(folder) => Self::folder_state(&folder, marker),
+            Err(state) => state,
+        }
+    }
+
+    fn machine_path(key: &str, read: MachineRead) -> Result<PathBuf, ToolchainState> {
+        let toolchains = crate::MachineToolchains::current().map_err(ToolchainState::Incomplete)?;
+        read(toolchains).ok_or_else(|| Self::key_not_set(key))
+    }
+
+    fn key_not_set(key: &str) -> ToolchainState {
+        ToolchainState::Incomplete(format!(
+            "toolchains.{key} is not set in {}",
+            crate::MachineToolchains::FILE
+        ))
     }
 
     fn file_state(file: &Path) -> ToolchainState {
@@ -180,6 +210,16 @@ mod tests {
         assert_eq!(
             TargetProbe::file_state(&file),
             ToolchainState::Ready(file.display().to_string())
+        );
+    }
+
+    #[test]
+    fn an_unset_machine_key_names_the_key_and_the_file() {
+        assert_eq!(
+            TargetProbe::key_not_set("makemsix"),
+            ToolchainState::Incomplete(String::from(
+                "toolchains.makemsix is not set in application.local.json"
+            ))
         );
     }
 

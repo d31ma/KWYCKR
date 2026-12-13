@@ -88,7 +88,7 @@ export default class GreetingController {
   }
 
   static binary() {
-    if (process.env.KWYCKR_BIN || process.env.TAC_BIN) return ProductBinaries.kwyckr(this.profile)
+    if (process.env.KWYCKR_BIN) return ProductBinaries.kwyckr(this.profile)
     this.run('cargo', ['build', '--locked', '-p', 'kwyckr-cli', '--bin', 'kwyckr'])
     return ProductBinaries.kwyckr(this.profile)
   }

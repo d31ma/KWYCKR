@@ -327,14 +327,14 @@ test('KWYCKR_BIN names the frontend and TAC_BIN is not read', () => {
   assert.equal(result.stderr, '')
 })
 
-test('TAC_BIN alone still names the frontend and warns that it is deprecated', () => {
+test('an old frontend variable alone names no frontend', () => {
   const folder = WholeAppRun.folder()
-  const result = WholeAppRun.run(folder, { TAC_BIN: '/old/ty' }, "kwyckr('debug')")
-  assert.equal(result.stdout, '/old/ty')
-  assert.match(result.stderr, /TAC_BIN is deprecated.*Set KWYCKR_BIN/)
+  const result = WholeAppRun.run(folder, { TAC_BIN: '/old/ty' }, 'chosenKwyckr()')
+  assert.equal(result.stdout, 'undefined')
+  assert.equal(result.stderr, '')
 })
 
-test('without KWYCKR_BIN or TAC_BIN no frontend is chosen', () => {
+test('without KWYCKR_BIN no frontend is chosen', () => {
   const folder = WholeAppRun.folder()
   const result = WholeAppRun.run(folder, {}, 'chosenKwyckr()')
   assert.equal(result.stdout, 'undefined')

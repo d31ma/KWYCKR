@@ -48,7 +48,7 @@ class Settings {
   static binary = findCheckedFrontend(Settings.products.frontend.path)
   /** @type {{binary: string, environment: NodeJS.ProcessEnv} | undefined} */
   static wholeApp = undefined
-  static bun = process.env.TAC_BUN ?? process.env.YON_JAVASCRIPT_RUNTIME ?? 'bun'
+  static bun = process.env.TAC_BUN ?? 'bun'
   static {
     prepareToolEnvironment(Settings.repo, Settings.bun)
   }
@@ -206,7 +206,6 @@ function prepareToolEnvironment(repo, bun) {
   if (process.env.GOROOT) searchPath.push(path.join(process.env.GOROOT, 'bin'))
   searchPath.push(process.env.PATH ?? '')
   process.env.PATH = searchPath.join(path.delimiter)
-  process.env.YON_JAVASCRIPT_RUNTIME = bun
 }
 
 /** @param {string} prefix */
