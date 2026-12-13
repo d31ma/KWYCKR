@@ -26,6 +26,7 @@ impl NativeViewHostSource {
         include_str!("native_view_host/NativeViewMessages.swift"),
         include_str!("native_view_host/NativeViewRenderer.swift"),
         include_str!("native_view_host/NativeViewLayer.swift"),
+        include_str!("native_view_host/NativeViewContainer.swift"),
     );
 
     pub(super) const fn swift() -> &'static str {

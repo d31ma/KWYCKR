@@ -73,7 +73,9 @@ final class NativeViewLayer {
             NativeViewCheck(passed: NativeViewMessages.allowed(request.key), reason: NativeViewLayer.refusedKey),
             NativeViewCheck(passed: request.document.supported, reason: NativeViewLayer.unsupportedDocument),
             NativeViewCheck(passed: request.frame.valid, reason: NativeViewLayer.invalidFrame),
-            NativeViewCheck(passed: webView != nil, reason: NativeViewLayer.missingWebView),
+            NativeViewCheck(
+                passed: NativeViewContainer.containerOf(webView) != nil,
+                reason: NativeViewLayer.missingWebView),
             NativeViewCheck(passed: hasRoom(request.placeholderId), reason: NativeViewLayer.tooManyViews),
         ])
     }
@@ -110,7 +112,7 @@ final class NativeViewLayer {
         views[request.placeholderId]?.removeFromSuperview()
         let view = NSHostingView(rootView: renderer(request.placeholderId, request.document.root))
         view.frame = rectangle(request.frame)
-        webView?.addSubview(view)
+        NativeViewContainer.containerOf(webView)?.addSubview(view, positioned: .above, relativeTo: webView)
         views[request.placeholderId] = view
     }
 
@@ -144,7 +146,12 @@ final class NativeViewLayer {
         let width = CGFloat(max(frame.width, 0)) * zoom
         let height = CGFloat(max(frame.height, 0)) * zoom
         let top = pageTop(CGFloat(frame.y) * zoom, height)
-        return NSRect(x: CGFloat(frame.x) * zoom, y: top, width: width, height: height)
+        return outside(NSRect(x: CGFloat(frame.x) * zoom, y: top, width: width, height: height))
+    }
+
+    private func outside(_ rectangle: NSRect) -> NSRect {
+        guard let webView, let container = NativeViewContainer.containerOf(webView) else { return rectangle }
+        return webView.convert(rectangle, to: container)
     }
 
     private func pageTop(_ top: CGFloat, _ height: CGFloat) -> CGFloat {

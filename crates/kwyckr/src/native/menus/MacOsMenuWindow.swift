@@ -20,7 +20,7 @@ final class MacOsMenuWindow: NSObject {
 
     private func attached(_ view: WKWebView) -> Bool {
         guard !closed, let window else { return false }
-        return view.window === window && window.contentView === view
+        return view.window === window && NativeViewContainer.holds(window.contentView, view)
     }
 
     @objc private func willClose(_ notification: Notification) {

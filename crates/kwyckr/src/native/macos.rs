@@ -1008,7 +1008,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
             defer: false
         )
         window.title = "__APP_NAME__"
-        window.contentView = view
+        window.contentView = NativeViewContainer.content(view)
         window.center()
         window.contentMinSize = NSSize(width: __WINDOW_MIN_WIDTH__, height: __WINDOW_MIN_HEIGHT__)
         window.collectionBehavior.insert(.fullScreenPrimary)
@@ -1235,6 +1235,9 @@ mod tests {
         ));
         assert!(source.contains("static let registryText = \"[]\""));
         assert!(source.contains("NativeViewLayer.shared.removeAll()"));
+        assert!(source.contains("window.contentView = NativeViewContainer.content(view)"));
+        assert!(source.contains("final class NativeViewContainer: NSView"));
+        assert!(source.contains("NativeViewContainer.holds(window.contentView, view)"));
         assert!(!source.contains("__NATIVE_VIEW_"));
         let origin = source.find("message.frameInfo.isMainFrame");
         let hook = source.find("NativeViewMessages.handles(capability)");
