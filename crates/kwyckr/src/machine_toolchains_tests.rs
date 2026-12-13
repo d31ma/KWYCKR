@@ -1,3 +1,5 @@
+#![allow(clippy::expect_used)]
+
 use crate::MachineToolchains;
 use std::path::{Path, PathBuf};
 

@@ -6,7 +6,7 @@ use crate::tac_lua::LuaRuntimeBuild;
 use crate::tac_ruby::RubyRuntimeBuild;
 use crate::wasm_optimizer::WasmOptimizer;
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use tempfile::TempDir;
 use yckr_source::go_version::GoVersion;
 use yckr_source::toolchain::Toolchain;
@@ -36,7 +36,6 @@ impl DoctorProject {
     const JAVA_REQUIREMENT: &'static str = "Java services on the web";
     const KOTLIN_WEB_REQUIREMENT: &'static str = "Kotlin services on the web";
     const KOTLIN_WEB_COMMAND: &'static str = "kotlinc-js + toolchains.kotlinWasmStdlib";
-    const KOTLIN_LIBRARY: &'static str = "toolchains.kotlinWasmStdlib";
     const KOTLIN_WEB_REQUIRED: &'static str = "TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS";
     const SWIFT_SDK: &'static str = "toolchains.swiftWasmSdk";
     const EMSCRIPTEN: &'static str = "emcc";
