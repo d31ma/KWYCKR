@@ -63,7 +63,8 @@ impl LinkedServer {
             discovery: Arc::new(FrontendDiscovery),
             absence: BackendAbsence::Missing {
                 hint: format!(
-                    "Start the backend: {} serve {}",
+                    "The backend is not answering. Under {} it starts again by itself, so try again in a moment. If you started it yourself, start it again: {} serve {}",
+                    CommandWords::YCKR.both,
                     CommandWords::YCKR.backend,
                     root.display()
                 ),

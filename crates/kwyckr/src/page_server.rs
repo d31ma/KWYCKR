@@ -47,6 +47,7 @@ mod frontend_middleware;
 mod frontend_runtime;
 mod frontend_server;
 mod frontend_target;
+mod guard_refusal;
 use yckr_serve::header_names;
 #[cfg(test)]
 mod api_reference_serving_tests;
