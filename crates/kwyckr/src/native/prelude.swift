@@ -157,7 +157,7 @@ private func tacAssignProperties(_ activation: TacActivation, _ props: [String: 
     guard let props else { return }
     let required = tacServiceRequired(activation.service)
     for (property, given) in props where required.contains("*") || required.contains(property) {
-        if case .field(_, let write?)? = activation.members[property] { write(kwyckrSwiftJSONValue(given)) }
+        if case .field(_, let write?)? = activation.members[property] { write(tachyonSwiftJSONValue(given)) }
     }
 }
 
@@ -240,10 +240,10 @@ private func tacHandle(_ raw: String) throws -> String {
         guard let write else {
             return "{\"error\":" + tacEncode("Companion field is read-only: " + name) + "}"
         }
-        write(kwyckrSwiftJSONValue(request["value"]))
+        write(tachyonSwiftJSONValue(request["value"]))
         return "{\"value\":null}"
     case ("event", .listener(let listener)):
-        return try tacReceive(owner, listener, kwyckrSwiftJSONValue(request["value"]))
+        return try tacReceive(owner, listener, tachyonSwiftJSONValue(request["value"]))
     case ("call", .method(let invoke)):
         return "{\"value\":" + tacEncode(try invoke(tacCallArguments(request))) + "}"
     case ("call", .task(let invoke)):
@@ -254,7 +254,7 @@ private func tacHandle(_ raw: String) throws -> String {
 }
 
 private func tacCallArguments(_ request: [String: Any]) -> [Any?] {
-    (request["args"] as? [Any] ?? []).map(kwyckrSwiftJSONValue)
+    (request["args"] as? [Any] ?? []).map(tachyonSwiftJSONValue)
 }
 
 func tacNativeInvoke(_ request: String) -> String {

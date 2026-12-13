@@ -58,7 +58,7 @@ func kwyckrCanonicalJSONRequest(_ request: [String: Any]) -> String? {
     return String(data: data, encoding: .utf8)
 }
 
-func kwyckrSwiftJSONValue(_ value: Any?) -> Any? {
+func tachyonSwiftJSONValue(_ value: Any?) -> Any? {
     guard let value, !(value is NSNull) else { return nil }
     if let number = value as? NSNumber {
         if CFGetTypeID(number) == CFBooleanGetTypeID() { return number.boolValue }
@@ -66,7 +66,7 @@ func kwyckrSwiftJSONValue(_ value: Any?) -> Any? {
         return real.isFinite && real == real.rounded() && real.magnitude < 9_007_199_254_740_992
             ? Int(real) : real
     }
-    if let values = value as? [Any] { return values.map(kwyckrSwiftJSONValue) }
-    if let values = value as? [String: Any] { return values.mapValues(kwyckrSwiftJSONValue) }
+    if let values = value as? [Any] { return values.map(tachyonSwiftJSONValue) }
+    if let values = value as? [String: Any] { return values.mapValues(tachyonSwiftJSONValue) }
     return value
 }

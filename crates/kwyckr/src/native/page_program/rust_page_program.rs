@@ -17,7 +17,7 @@ pub(super) struct RustPageProgram {
 
 impl RustPageProgram {
     const UNIT: &'static str = "//__TACHYON_PAGE_UNIT__ ";
-    const PAGE: &'static str = "KwyckrPage";
+    const PAGE: &'static str = "TachyonPage";
 
     pub(super) fn lowered((selected, _, _): PageServices<'_, '_>) -> Result<PageProgram, Failure> {
         let mut page = Self {

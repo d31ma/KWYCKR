@@ -95,7 +95,7 @@ impl PageFixture {
 fn rust_services_of_one_page_share_one_runtime_and_one_setup() {
     let source = PageFixture::source();
     for (once, label) in [
-        ("mod KwyckrPage {", "one page module"),
+        ("mod TachyonPage {", "one page module"),
         ("pub struct Behaviors;", "one behavior runtime"),
         ("struct PageProgramSetup {", "one Setup"),
         ("use crate::models::ProgramState;", "one merged import"),
@@ -103,8 +103,8 @@ fn rust_services_of_one_page_share_one_runtime_and_one_setup() {
         assert_eq!(source.matches(once).count(), 1, "{label}: {source}");
     }
     for expected in [
-        "\"reader\" => Some(KwyckrPage::TachyonService0::tac_create()),",
-        "\"writer\" => Some(KwyckrPage::TachyonService1::tac_create()),",
+        "\"reader\" => Some(TachyonPage::TachyonService0::tac_create()),",
+        "\"writer\" => Some(TachyonPage::TachyonService1::tac_create()),",
         "(\"remember\", TacMember::Task(",
     ] {
         assert!(source.contains(expected), "{expected}: {source}");
