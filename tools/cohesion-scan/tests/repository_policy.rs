@@ -1265,6 +1265,7 @@ fn native_host_code_holds_no_retired_shared_name() -> Result<(), Box<dyn std::er
     let mut found = Vec::new();
     for folder in [
         "crates/kwyckr/src/native",
+        "crates/kwyckr/tests/fixtures/native",
         "scripts/linux",
         "scripts/windows",
     ] {
