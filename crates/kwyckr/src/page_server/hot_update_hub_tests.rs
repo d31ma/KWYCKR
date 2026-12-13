@@ -20,10 +20,10 @@ async fn hot_update_script_serves_the_event_connection_and_document_lifecycle() 
         .expect("hot update script");
     let source = std::str::from_utf8(&body).expect("JavaScript source");
     assert_eq!(source, HotUpdateHub::LIVE_RELOAD_CLIENT);
-    assert_eq!(body.len(), 6821);
+    assert_eq!(body.len(), 6822);
     assert_eq!(
         hex_digest(Sha256::digest(&body)),
-        "0bc65c3435c07205b7a9b2f55dc38b21878302493ff98b21796b129e39f3bd0a"
+        "c5176d04e9506e209f8e6946390de0e788ce594237b12a348c13a5d68b4f0672"
     );
 }
 

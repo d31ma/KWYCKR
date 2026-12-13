@@ -14,7 +14,7 @@ module Kernel
   end
 
   def warn(*messages)
-    messages.each { |message| KwyckrWeb.host_write("#{message}\n") }
+    messages.each { |message| TachyonWeb.host_write("#{message}\n") }
     nil
   end
 
@@ -25,7 +25,7 @@ end
 
 class KwyckrConsole
   def write(*values)
-    values.each { |value| KwyckrWeb.host_write(value.to_s) }
+    values.each { |value| TachyonWeb.host_write(value.to_s) }
     values.sum { |value| value.to_s.bytesize }
   end
 

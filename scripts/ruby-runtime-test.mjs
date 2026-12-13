@@ -9,7 +9,7 @@ import { KwyckrRuby } from '../runtimes/ruby-web/kwyckr-ruby.js'
 
 class RubyRuntimeTest {
   static folder = new URL('../runtimes/ruby-web/', import.meta.url)
-  static dispatcher = `module KwyckrWeb
+  static dispatcher = `module TachyonWeb
     def self.invoke(text)
       JSON.generate(eval(JSON.parse(text)['source']))
     end
@@ -113,7 +113,7 @@ class RubyRuntimeTest {
       assert.deepEqual(answer, this.nativeAnswer(source), name)
       console.log(`PASS CRuby/mruby: ${name}`)
     }
-    assert.equal(JSON.parse(runtime.invoke(this.request(`KwyckrWeb.host_emit(JSON.generate({event:'order.created', value:{id:7}, retain:true})); nil`))), null)
+    assert.equal(JSON.parse(runtime.invoke(this.request(`TachyonWeb.host_emit(JSON.generate({event:'order.created', value:{id:7}, retain:true})); nil`))), null)
     assert.deepEqual(events, [{ event: 'order.created', value: { id: 7 }, retain: true }])
     assert.equal(JSON.parse(runtime.invoke(this.request(`puts 'Ruby output'; 42`))), 42)
     assert.deepEqual(output, ['Ruby output'])
@@ -136,7 +136,7 @@ class RubyRuntimeTest {
     const runtime = await KwyckrRuby.start(module, failing, failing)
     assert.equal(runtime.boot(this.dispatcher), null)
     for (let round = 0; round < 300; round += 1) {
-      assert.throws(() => runtime.invoke(this.request(`[1].map { KwyckrWeb.host_emit('x') }; 1`)), /host failed/)
+      assert.throws(() => runtime.invoke(this.request(`[1].map { TachyonWeb.host_emit('x') }; 1`)), /host failed/)
     }
     assert.throws(() => runtime.invoke(this.request(`puts 'line'; 1`)), /host failed/)
     const rescued = runtime.invoke(this.request(`begin; raise 'inner'; rescue => error; error.message; end`))
@@ -150,7 +150,7 @@ class RubyRuntimeTest {
       const events = [];
       const ruby = await KwyckrRuby.start('/runtime.wasm', () => {}, text => events.push(JSON.parse(text)));
       const boot = ruby.boot(${JSON.stringify(this.dispatcher)});
-      const answer = JSON.parse(ruby.invoke(${JSON.stringify(this.request(`KwyckrWeb.host_emit(JSON.generate({event:'ready', value:42})); 42`))}));
+      const answer = JSON.parse(ruby.invoke(${JSON.stringify(this.request(`TachyonWeb.host_emit(JSON.generate({event:'ready', value:42})); 42`))}));
       document.body.dataset.result = JSON.stringify({boot, answer, events});`
     const server = createServer((request, response) => {
       response.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'")

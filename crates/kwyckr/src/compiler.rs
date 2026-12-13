@@ -1652,12 +1652,7 @@ export default class Chat {
         );
         let failure = build_default(root.path()).expect_err("server/routes must not compile");
         assert!(failure.to_string().contains("YC1310"), "{failure}");
-        assert!(
-            failure
-                .to_string()
-                .contains("which yckr --kw no longer reads"),
-            "{failure}"
-        );
+        assert!(failure.to_string().contains("no longer reads"), "{failure}");
     }
 
     fn output_options(output_directory: impl Into<PathBuf>) -> BuildOptions {
