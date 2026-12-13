@@ -27,13 +27,13 @@ mod tests {
         let mut application =
             NativeApplication::discover(root.path()).unwrap_or_else(|failure| panic!("{failure}"));
         let source = LinuxWebEngineCheck::source(&application);
-        assert!(source.contains("#define TACHYON_WEBKITGTK_MAJOR 2u"));
-        assert!(source.contains("#define TACHYON_WEBKITGTK_MINOR 40u"));
+        assert!(source.contains("#define KWYCKR_WEBKITGTK_MAJOR 2u"));
+        assert!(source.contains("#define KWYCKR_WEBKITGTK_MINOR 40u"));
         application.minimum_system = application
             .minimum_system
             .with_floor(NativeTarget::Linux, SystemVersion::new(2, 46));
         let raised = LinuxWebEngineCheck::source(&application);
-        assert!(raised.contains("#define TACHYON_WEBKITGTK_MINOR 46u"));
+        assert!(raised.contains("#define KWYCKR_WEBKITGTK_MINOR 46u"));
         assert!(raised.contains("webkit_get_minor_version()"));
         assert!(!raised.contains("__WEBKITGTK_"));
     }

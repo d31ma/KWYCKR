@@ -85,10 +85,10 @@ return results.join(',');";
 #[test]
 fn the_linux_host_carries_native_crypto_only_for_the_crypto_grant() {
     let granted = LinuxCryptoTests::host(&["crypto"]);
-    assert!(granted.contains("{\"browserApi.crypto.agree\", 7, tachyon_crypto_agree}"));
+    assert!(granted.contains("{\"browserApi.crypto.agree\", 7, kwyckr_crypto_agree}"));
     assert!(
         granted.contains(
-            "secret_password_store_sync(tachyon_crypto_schema(), collection, label, text"
+            "secret_password_store_sync(kwyckr_crypto_schema(), collection, label, text"
         )
     );
     assert!(granted.contains("if (strcmp(api, \"crypto\") == 0) return TRUE;"));
@@ -97,7 +97,7 @@ fn the_linux_host_carries_native_crypto_only_for_the_crypto_grant() {
     assert!(!refused.contains("EVP_"));
     assert!(!refused.contains("libsecret/secret.h"));
     for source in [&granted, &refused] {
-        assert!(source.contains("if (g_str_has_prefix(capability, \"browserApi.crypto.\")) {\n    tachyon_crypto_start(capability, payload, value, reply);"));
+        assert!(source.contains("if (g_str_has_prefix(capability, \"browserApi.crypto.\")) {\n    kwyckr_crypto_start(capability, payload, value, reply);"));
         assert!(!source.contains("__NATIVE_CRYPTO__"));
     }
 }
@@ -122,18 +122,18 @@ fn only_a_crypto_grant_links_libsecret_and_openssl() {
 fn the_linux_crypto_host_matches_the_page_format_and_limits() {
     let source = LinuxCrypto::SOURCE;
     for line in [
-        "#define TACHYON_CRYPTO_ROUNDS 600000",
-        "#define TACHYON_CRYPTO_VERSION 1",
-        "#define TACHYON_CRYPTO_NONCE_BYTES 12",
-        "#define TACHYON_CRYPTO_SEALED_EXTRA 29",
-        "#define TACHYON_CRYPTO_MOST_BYTES 32768",
-        "g_task_set_task_data(task, job, NULL);\n  g_task_run_in_thread(task, tachyon_crypto_job_run);",
+        "#define KWYCKR_CRYPTO_ROUNDS 600000",
+        "#define KWYCKR_CRYPTO_VERSION 1",
+        "#define KWYCKR_CRYPTO_NONCE_BYTES 12",
+        "#define KWYCKR_CRYPTO_SEALED_EXTRA 29",
+        "#define KWYCKR_CRYPTO_MOST_BYTES 32768",
+        "g_task_set_task_data(task, job, NULL);\n  g_task_run_in_thread(task, kwyckr_crypto_job_run);",
         "return agreed && any != 0;",
-        "gboolean open = collection != NULL && tachyon_crypto_unlocked(service, collection, unlock);",
-        "return tachyon_crypto_lookup(name, &found, kept) == TACHYON_KEY_FOUND;",
-        "#define TACHYON_CRYPTO_UNLOCK_SECONDS 60",
+        "gboolean open = collection != NULL && kwyckr_crypto_unlocked(service, collection, unlock);",
+        "return kwyckr_crypto_lookup(name, &found, kept) == KWYCKR_KEY_FOUND;",
+        "#define KWYCKR_CRYPTO_UNLOCK_SECONDS 60",
         "if (unlocked <= 0) g_crypto_unlock_refused_at = g_get_monotonic_time();",
-        "return collection != NULL ? collection : tachyon_crypto_listed_collection(service);",
+        "return collection != NULL ? collection : kwyckr_crypto_listed_collection(service);",
         "return !g_str_has_suffix(path, \"/session\") && (!unlocked || !secret_collection_get_locked(collection));",
     ] {
         assert!(source.contains(line), "{line}");

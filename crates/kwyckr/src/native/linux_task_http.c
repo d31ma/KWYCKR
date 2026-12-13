@@ -1,4 +1,4 @@
-#define TACHYON_HTTP_CHUNK 16384
+#define KWYCKR_HTTP_CHUNK 16384
 
 typedef void (*TachyonTaskDispatch)(void);
 typedef void (*TachyonCompanionSetDispatch)(TachyonTaskDispatch);
@@ -55,12 +55,12 @@ static void tachyon_http_finish(TachyonHttpCall *call, guint32 status, const cha
   g_free(call);
 }
 
-static const char *tachyon_http_failure(TachyonHttpCall *call, GError *error) {
+static const char *kwyckr_http_failure(TachyonHttpCall *call, GError *error) {
   g_clear_error(&error);
   return call->expired ? "DEADLINE" : "HTTP_NETWORK";
 }
 
-static gboolean tachyon_http_expire(gpointer data) {
+static gboolean kwyckr_http_expire(gpointer data) {
   TachyonHttpCall *call = data;
   call->timer = 0;
   call->expired = TRUE;
@@ -68,31 +68,31 @@ static gboolean tachyon_http_expire(gpointer data) {
   return G_SOURCE_REMOVE;
 }
 
-static void tachyon_http_read(GObject *source, GAsyncResult *result, gpointer data) {
+static void kwyckr_http_read(GObject *source, GAsyncResult *result, gpointer data) {
   TachyonHttpCall *call = data;
   GError *error = NULL;
   GBytes *chunk = g_input_stream_read_bytes_finish(G_INPUT_STREAM(source), result, &error);
-  if (chunk == NULL) { tachyon_http_finish(call, 0, tachyon_http_failure(call, error)); return; }
+  if (chunk == NULL) { tachyon_http_finish(call, 0, kwyckr_http_failure(call, error)); return; }
   gsize size = 0;
   const guint8 *bytes = g_bytes_get_data(chunk, &size);
   if (size == 0) { g_bytes_unref(chunk); tachyon_http_finish(call, soup_message_get_status(call->message), NULL); return; }
   if (call->received->len + size > call->limit) { g_bytes_unref(chunk); tachyon_http_finish(call, 0, "HTTP_LIMIT"); return; }
   g_byte_array_append(call->received, bytes, size);
   g_bytes_unref(chunk);
-  g_input_stream_read_bytes_async(call->stream, TACHYON_HTTP_CHUNK, G_PRIORITY_DEFAULT, call->cancel, tachyon_http_read, call);
+  g_input_stream_read_bytes_async(call->stream, KWYCKR_HTTP_CHUNK, G_PRIORITY_DEFAULT, call->cancel, kwyckr_http_read, call);
 }
 
-static void tachyon_http_sent(GObject *source, GAsyncResult *result, gpointer data) {
+static void kwyckr_http_sent(GObject *source, GAsyncResult *result, gpointer data) {
   TachyonHttpCall *call = data;
   GError *error = NULL;
   call->stream = soup_session_send_finish(SOUP_SESSION(source), result, &error);
-  if (call->stream == NULL) { tachyon_http_finish(call, 0, tachyon_http_failure(call, error)); return; }
+  if (call->stream == NULL) { tachyon_http_finish(call, 0, kwyckr_http_failure(call, error)); return; }
   guint status = soup_message_get_status(call->message);
   if (status < 200 || status >= 300) { tachyon_http_finish(call, status, NULL); return; }
-  g_input_stream_read_bytes_async(call->stream, TACHYON_HTTP_CHUNK, G_PRIORITY_DEFAULT, call->cancel, tachyon_http_read, call);
+  g_input_stream_read_bytes_async(call->stream, KWYCKR_HTTP_CHUNK, G_PRIORITY_DEFAULT, call->cancel, kwyckr_http_read, call);
 }
 
-static void tachyon_http_headers(SoupMessage *message, const gchar *lines) {
+static void kwyckr_http_headers(SoupMessage *message, const gchar *lines) {
   SoupMessageHeaders *headers = soup_message_get_request_headers(message);
   gchar **parts = g_strsplit(lines, "\n", -1);
   for (guint index = 0; parts[index] != NULL && parts[index + 1] != NULL; index += 2) {
@@ -107,16 +107,16 @@ static gboolean tachyon_http_begin(gpointer data) {
   call->message = soup_message_new(call->method, call->url);
   if (call->message == NULL) { tachyon_http_finish(call, 0, "HTTP_REQUEST"); return G_SOURCE_REMOVE; }
   soup_message_add_flags(call->message, SOUP_MESSAGE_NO_REDIRECT);
-  tachyon_http_headers(call->message, call->headers);
+  kwyckr_http_headers(call->message, call->headers);
   if (call->body != NULL) soup_message_set_request_body_from_bytes(call->message, NULL, call->body);
   call->cancel = g_cancellable_new();
   call->received = g_byte_array_new();
-  call->timer = g_timeout_add((guint)CLAMP(call->timeout, 1, G_MAXUINT), tachyon_http_expire, call);
-  soup_session_send_async(g_http_session, call->message, G_PRIORITY_DEFAULT, call->cancel, tachyon_http_sent, call);
+  call->timer = g_timeout_add((guint)CLAMP(call->timeout, 1, G_MAXUINT), kwyckr_http_expire, call);
+  soup_session_send_async(g_http_session, call->message, G_PRIORITY_DEFAULT, call->cancel, kwyckr_http_sent, call);
   return G_SOURCE_REMOVE;
 }
 
-static void tachyon_http_send(guint64 ticket, const char *method, const char *url, const char *headers,
+static void kwyckr_http_send(guint64 ticket, const char *method, const char *url, const char *headers,
                               const guint8 *body, gsize body_length, guint64 timeout, gsize limit) {
   TachyonHttpCall *call = g_new0(TachyonHttpCall, 1);
   call->ticket = ticket;
@@ -136,5 +136,5 @@ static void tachyon_tasks_bind(GModule *module) {
   TachyonCompanionSetHttpSender set_sender = NULL;
   g_module_symbol(module, "tac_native_set_http_sender", (gpointer *)&set_sender);
   g_module_symbol(module, "tac_native_http_answer", (gpointer *)&g_http_answer);
-  if (set_sender != NULL && g_http_answer != NULL) set_sender(tachyon_http_send);
+  if (set_sender != NULL && g_http_answer != NULL) set_sender(kwyckr_http_send);
 }

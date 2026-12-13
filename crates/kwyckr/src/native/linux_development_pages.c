@@ -9,7 +9,7 @@ static void tachyon_development_failed(WebKitURISchemeRequest *request, const ch
   g_error_free(error);
 }
 
-static void tachyon_development_answered(GObject *source, GAsyncResult *result, gpointer data) {
+static void kwyckr_development_answered(GObject *source, GAsyncResult *result, gpointer data) {
   WebKitURISchemeRequest *request = WEBKIT_URI_SCHEME_REQUEST(data);
   SoupMessage *message = soup_session_get_async_result_message(SOUP_SESSION(source), result);
   GError *error = NULL;
@@ -52,7 +52,7 @@ static gboolean tachyon_development_request(WebKitURISchemeRequest *request, con
   soup_message_add_flags(message, SOUP_MESSAGE_NO_REDIRECT);
   if (g_development_session == NULL) g_development_session = soup_session_new_with_options("timeout", 30, NULL);
   soup_session_send_and_read_async(g_development_session, message, G_PRIORITY_DEFAULT, NULL,
-                                   tachyon_development_answered, g_object_ref(request));
+                                   kwyckr_development_answered, g_object_ref(request));
   g_object_unref(message);
   return TRUE;
 }

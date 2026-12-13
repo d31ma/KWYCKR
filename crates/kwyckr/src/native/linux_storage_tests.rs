@@ -59,14 +59,14 @@ fn the_linux_web_view_keeps_its_data_in_the_user_data_and_cache_folders() {
             "g_build_filename(g_get_user_cache_dir(), TACHYON_BUNDLE_ID, \"webkit\", NULL)"
         )
     );
-    assert!(source.contains("WebKitNetworkSession *session = tachyon_network_session();"));
+    assert!(source.contains("WebKitNetworkSession *session = kwyckr_network_session();"));
     let shutdown = source
-        .split("static void tachyon_shutdown(")
+        .split("static void kwyckr_shutdown(")
         .nth(1)
         .expect("shutdown handler");
     assert!(
         shutdown
-            .find("tachyon_settle_web_storage();")
+            .find("kwyckr_settle_web_storage();")
             .expect("settle")
             < shutdown
                 .find("tachyon_companion_dispose();")

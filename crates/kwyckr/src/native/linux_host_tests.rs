@@ -134,7 +134,7 @@ impl LinuxHostTests {
         }
         let host = super::linux::c_source(application, &Self::index()).replacen(
             "int main(int argc, char **argv) {",
-            "static int tachyon_host_main(int argc, char **argv) {",
+            "static int kwyckr_host_main(int argc, char **argv) {",
             1,
         );
         let check = root.join("linux_host_check.c");
@@ -172,22 +172,22 @@ fn linux_host_installs_declared_menus_with_gtk_actions_and_accelerators() {
 #[test]
 fn linux_host_starts_the_application_once_before_its_window_and_stops_it_at_shutdown() {
     let source = LinuxHostTests::host(NativeMenuConfig::default());
-    let startup = LinuxHostTests::section(&source, "static void tachyon_startup(");
+    let startup = LinuxHostTests::section(&source, "static void kwyckr_startup(");
     assert!(
         startup.find("tachyon_companion_load();").expect("load")
             < startup.find("g_application_start()").expect("start")
     );
     assert!(startup.contains("tachyon_record(\"application.start.failed\");"));
-    let activate = LinuxHostTests::section(&source, "static void tachyon_activate(");
+    let activate = LinuxHostTests::section(&source, "static void kwyckr_activate(");
     assert!(
         activate.contains(
             "if (g_application_failed) { g_application_quit(G_APPLICATION(app)); return; }"
         )
     );
     assert!(!activate.contains("tachyon_companion_load"));
-    let load = LinuxHostTests::section(&source, "static void tachyon_on_load(");
+    let load = LinuxHostTests::section(&source, "static void kwyckr_on_load(");
     assert!(!load.contains("tachyon_application_stop"));
-    let shutdown = LinuxHostTests::section(&source, "static void tachyon_shutdown(");
+    let shutdown = LinuxHostTests::section(&source, "static void kwyckr_shutdown(");
     assert!(
         shutdown
             .find("tachyon_companion_dispose();")
@@ -196,9 +196,9 @@ fn linux_host_starts_the_application_once_before_its_window_and_stops_it_at_shut
     );
     let stop = LinuxHostTests::section(&source, "static void tachyon_application_stop(");
     assert!(stop.contains("if (g_application_stopped) return;"));
-    assert!(source.contains("g_unix_signal_add(SIGTERM, tachyon_terminate, app);"));
+    assert!(source.contains("g_unix_signal_add(SIGTERM, kwyckr_terminate, app);"));
     assert!(
-        source.contains("g_signal_connect(app, \"startup\", G_CALLBACK(tachyon_startup), NULL);")
+        source.contains("g_signal_connect(app, \"startup\", G_CALLBACK(kwyckr_startup), NULL);")
     );
     assert!(source.contains("static const int TACHYON_MENU_ITEM_COUNT = 0;"));
 }
@@ -220,7 +220,7 @@ fn linux_host_always_shows_file_edit_and_window_menus_sent_to_the_web_view() {
     }
     let edit = LinuxHostTests::section(&source, "static gboolean tachyon_menu_edit(");
     assert!(edit.contains("webkit_web_view_execute_editing_command(g_view, command);"));
-    let maximize = LinuxHostTests::section(&source, "static void tachyon_menu_maximize(");
+    let maximize = LinuxHostTests::section(&source, "static void kwyckr_menu_maximize(");
     assert!(
         maximize.contains("if (gtk_window_is_maximized(window)) gtk_window_unmaximize(window);")
     );
@@ -244,16 +244,16 @@ async fn linux_generated_host_runs_menu_actions_and_one_application_lifetime() {
 #[test]
 fn linux_host_sends_the_application_state_when_no_window_is_active_or_it_is_suspended() {
     let source = LinuxHostTests::host(NativeMenuConfig::default());
-    let activate = LinuxHostTests::section(&source, "static void tachyon_activate(");
-    assert!(activate.contains("tachyon_application_state_watch(GTK_WINDOW(window));"));
-    let watch = LinuxHostTests::section(&source, "static void tachyon_application_state_watch(");
+    let activate = LinuxHostTests::section(&source, "static void kwyckr_activate(");
+    assert!(activate.contains("kwyckr_application_state_watch(GTK_WINDOW(window));"));
+    let watch = LinuxHostTests::section(&source, "static void kwyckr_application_state_watch(");
     assert!(watch.contains("\"notify::is-active\""));
     assert!(watch.contains("\"notify::suspended\""));
     let check =
-        LinuxHostTests::section(&source, "static gboolean tachyon_application_state_check(");
+        LinuxHostTests::section(&source, "static gboolean kwyckr_application_state_check(");
     assert!(check.contains("gtk_window_list_toplevels()"));
     assert!(check.contains("gtk_window_is_active(window) && !gtk_window_is_suspended(window)"));
-    let load = LinuxHostTests::section(&source, "static void tachyon_on_load(");
+    let load = LinuxHostTests::section(&source, "static void kwyckr_on_load(");
     assert!(load.contains("tachyon_application_state_post();"));
     let host_call = LinuxHostTests::section(&source, "static gboolean tachyon_on_host_call(");
     assert!(host_call.contains("tachyon_payload_string_matches(payload, \"op\", \"event\")"));

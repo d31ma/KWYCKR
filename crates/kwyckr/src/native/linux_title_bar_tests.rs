@@ -30,7 +30,7 @@ impl LinuxTitleBarTests {
 
     fn declared_inset_fixture() -> String {
         format!(
-            "#define TACHYON_BAR_DECLARED_TOP {}\n#define TACHYON_BAR_DECLARED_SIDE {}\n{}",
+            "#define KWYCKR_BAR_DECLARED_TOP {}\n#define KWYCKR_BAR_DECLARED_SIDE {}\n{}",
             Self::DECLARED_INSET.top,
             Self::DECLARED_INSET.leading,
             include_str!("linux_title_bar_fixture.c")
@@ -73,11 +73,11 @@ fn the_linux_host_wraps_an_integrated_page_and_routes_its_drag_regions() {
         &super::linux_host_tests::LinuxHostTests::index(),
     );
     assert!(source.contains(
-        "gtk_window_set_child(GTK_WINDOW(window), tachyon_title_bar_content(GTK_WINDOW(window), view, manager));"
+        "gtk_window_set_child(GTK_WINDOW(window), kwyckr_title_bar_content(GTK_WINDOW(window), view, manager));"
     ));
-    assert!(source.contains("answer = tachyon_title_bar_regions(payload);"));
+    assert!(source.contains("answer = kwyckr_title_bar_regions(payload);"));
     assert!(
-        source.contains("gtk_window_set_title(g_native_window, tachyon_title_bar_title(title));")
+        source.contains("gtk_window_set_title(g_native_window, kwyckr_title_bar_title(title));")
     );
     assert!(source.contains("TACHYON_TITLE_BAR_INTEGRATED = TRUE;"));
     assert!(!source.contains("__NATIVE_TITLE_BAR__"));
@@ -104,7 +104,7 @@ fn an_integrated_title_bar_leaves_no_room_for_the_theme_color_header_bar() {
 fn a_declared_inset_reaches_the_title_bar_fixture() {
     let fixture = LinuxTitleBarTests::declared_inset_fixture();
     assert!(fixture.starts_with(
-        "#define TACHYON_BAR_DECLARED_TOP 14\n#define TACHYON_BAR_DECLARED_SIDE 20\n"
+        "#define KWYCKR_BAR_DECLARED_TOP 14\n#define KWYCKR_BAR_DECLARED_SIDE 20\n"
     ));
     assert!(fixture.contains("NotifyPointerMotionRelative"));
 }

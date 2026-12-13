@@ -23,7 +23,7 @@ static void tachyon_capability_route_answer(WebKitURISchemeRequest *request, gch
 
 static gboolean tachyon_capability_route_run(gpointer data) {
   TachyonCapabilityRequest *call = data;
-  tachyon_capability_route_answer(call->request, tachyon_capability_page_call(call->capability, call->payload));
+  tachyon_capability_route_answer(call->request, kwyckr_capability_page_call(call->capability, call->payload));
   g_object_unref(call->request);
   g_free(call->capability);
   g_free(call->payload);

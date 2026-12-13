@@ -101,11 +101,11 @@ fn the_linux_host_turns_on_media_capture_only_for_a_media_grant() {
     let source = LinuxMediaPermissionTests::host(&["microphone"]);
     assert!(
         source.contains(
-            "webkit_settings_set_enable_media_stream(settings, tachyon_media_granted());"
+            "webkit_settings_set_enable_media_stream(settings, kwyckr_media_granted());"
         )
     );
     assert!(source.contains(
-        "webkit_settings_set_media_playback_requires_user_gesture(settings, !tachyon_media_granted());"
+        "webkit_settings_set_media_playback_requires_user_gesture(settings, !kwyckr_media_granted());"
     ));
     assert!(source.contains("if (strcmp(api, \"microphone\") == 0) return TRUE;"));
     assert!(source.contains("return tachyon_browser_api_granted(\"camera\") || tachyon_browser_api_granted(\"microphone\") || tachyon_browser_api_granted(\"screen\");"));
@@ -131,25 +131,25 @@ fn the_linux_host_allows_each_capture_kind_only_with_its_grant() {
         ),
     ] {
         assert!(source.contains(&format!(
-            "tachyon_media_kind_allowed({asked}(request), \"{api}\")"
+            "kwyckr_media_kind_allowed({asked}(request), \"{api}\")"
         )));
     }
-    assert!(source.contains("if (WEBKIT_IS_USER_MEDIA_PERMISSION_REQUEST(request)) return tachyon_user_media_granted(WEBKIT_USER_MEDIA_PERMISSION_REQUEST(request));"));
+    assert!(source.contains("if (WEBKIT_IS_USER_MEDIA_PERMISSION_REQUEST(request)) return kwyckr_user_media_granted(WEBKIT_USER_MEDIA_PERMISSION_REQUEST(request));"));
     assert!(source.contains(
-        "if (WEBKIT_IS_DEVICE_INFO_PERMISSION_REQUEST(request)) return tachyon_media_granted();"
+        "if (WEBKIT_IS_DEVICE_INFO_PERMISSION_REQUEST(request)) return kwyckr_media_granted();"
     ));
-    assert!(source.contains("if (tachyon_trusted_view(view) && tachyon_permission_granted(request)) webkit_permission_request_allow(request);"));
+    assert!(source.contains("if (tachyon_trusted_view(view) && kwyckr_permission_granted(request)) webkit_permission_request_allow(request);"));
 }
 
 #[test]
 fn the_linux_host_turns_on_speaker_choice_for_a_media_grant_when_webkit_has_it() {
     let source = LinuxMediaPermissionTests::host(&["microphone"]);
-    assert!(source.contains("  tachyon_speaker_choice(settings);\n"));
+    assert!(source.contains("  kwyckr_speaker_choice(settings);\n"));
     assert!(source.contains(
-        "static const char *const TACHYON_SPEAKER_FEATURES[] = {\"ExposeSpeakers\", \"PerElementSpeakerSelection\"};"
+        "static const char *const KWYCKR_SPEAKER_FEATURES[] = {\"ExposeSpeakers\", \"PerElementSpeakerSelection\"};"
     ));
     assert!(
-        source.contains("if (!tachyon_media_granted() || !tachyon_feature_calls(&calls)) return;")
+        source.contains("if (!kwyckr_media_granted() || !kwyckr_feature_calls(&calls)) return;")
     );
     assert!(source.contains("g_module_symbol(self, \"webkit_settings_get_all_features\""));
     assert!(!source.contains("webkit_settings_get_all_features()"));
@@ -160,7 +160,7 @@ fn the_linux_host_hides_screen_sharing_without_the_grant_or_a_screen_cast_portal
     let source = LinuxMediaPermissionTests::host(&["screen"]);
     assert!(
         source.contains(
-            "TACHYON_NATIVE_SHIM, TACHYON_FILE_PICKER_PAGE, tachyon_screen_share_page());"
+            "TACHYON_NATIVE_SHIM, KWYCKR_FILE_PICKER_PAGE, kwyckr_screen_share_page());"
         )
     );
     assert!(
@@ -168,7 +168,7 @@ fn the_linux_host_hides_screen_sharing_without_the_grant_or_a_screen_cast_portal
             "g_variant_new(\"(ss)\", \"org.freedesktop.portal.ScreenCast\", \"version\")"
         )
     );
-    assert!(source.contains("return tachyon_browser_api_granted(\"screen\") && tachyon_screen_cast_ready() ? \"\" : TACHYON_SCREEN_SHARE_HIDDEN;"));
+    assert!(source.contains("return tachyon_browser_api_granted(\"screen\") && kwyckr_screen_cast_ready() ? \"\" : KWYCKR_SCREEN_SHARE_HIDDEN;"));
     assert!(source.contains("delete MediaDevices.prototype.getDisplayMedia;"));
 }
 
@@ -176,10 +176,10 @@ fn the_linux_host_hides_screen_sharing_without_the_grant_or_a_screen_cast_portal
 fn the_media_permission_fixture_fills_every_placeholder() {
     let fixture = LinuxMediaPermissionTests::fixture("video", true);
     assert!(!fixture.contains("__MEDIA_"));
-    assert!(fixture.contains("if (TRUE) tachyon_fake_portal_start();"));
+    assert!(fixture.contains("if (TRUE) kwyckr_fake_portal_start();"));
     assert!(
         LinuxMediaPermissionTests::fixture("video", false)
-            .contains("if (FALSE) tachyon_fake_portal_start();")
+            .contains("if (FALSE) kwyckr_fake_portal_start();")
     );
     assert!(fixture.contains("webkit_settings_set_enable_mock_capture_devices"));
 }

@@ -1,4 +1,4 @@
-static gboolean tachyon_fixture_check(gpointer data) {
+static gboolean kwyckr_fixture_check(gpointer data) {
   (void)data;
   GApplication *application = g_application_get_default();
   GtkWindow *shown = application != NULL
@@ -20,6 +20,6 @@ static gboolean tachyon_fixture_check(gpointer data) {
 }
 
 int main(int argc, char **argv) {
-  g_timeout_add(3000, tachyon_fixture_check, NULL);
-  return tachyon_host_main(argc, argv);
+  g_timeout_add(3000, kwyckr_fixture_check, NULL);
+  return kwyckr_host_main(argc, argv);
 }

@@ -1,11 +1,11 @@
-#define TACHYON_WEBKITGTK_MAJOR __WEBKITGTK_MAJOR__u
-#define TACHYON_WEBKITGTK_MINOR __WEBKITGTK_MINOR__u
+#define KWYCKR_WEBKITGTK_MAJOR __WEBKITGTK_MAJOR__u
+#define KWYCKR_WEBKITGTK_MINOR __WEBKITGTK_MINOR__u
 
 static gboolean g_web_engine_too_old = FALSE;
 
 static gboolean tachyon_web_engine_ready(void) {
   guint installed = webkit_get_major_version() * 10000u + webkit_get_minor_version();
-  return installed >= TACHYON_WEBKITGTK_MAJOR * 10000u + TACHYON_WEBKITGTK_MINOR;
+  return installed >= KWYCKR_WEBKITGTK_MAJOR * 10000u + KWYCKR_WEBKITGTK_MINOR;
 }
 
 static void tachyon_show_web_engine_message(GtkApplication *app) {
@@ -14,7 +14,7 @@ static void tachyon_show_web_engine_message(GtkApplication *app) {
   gchar *message = g_strdup_printf(
       "%s needs WebKitGTK %u.%u or newer, and this system has %u.%u.\n"
       "Update the webkitgtk-6.0 package, then open %s again.",
-      TACHYON_APP_NAME, TACHYON_WEBKITGTK_MAJOR, TACHYON_WEBKITGTK_MINOR,
+      TACHYON_APP_NAME, KWYCKR_WEBKITGTK_MAJOR, KWYCKR_WEBKITGTK_MINOR,
       webkit_get_major_version(), webkit_get_minor_version(), TACHYON_APP_NAME);
   g_printerr("%s\n", message);
   GtkWidget *window = gtk_application_window_new(app);

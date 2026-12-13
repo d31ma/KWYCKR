@@ -53,7 +53,7 @@ impl AppearanceService {
     fn fixture(fullscreen: bool) -> String {
         let (flag, steps) = if fullscreen { (1, 2) } else { (0, 6) };
         format!(
-            "#define TACHYON_APPEARANCE_FULLSCREEN {flag}\n#define TACHYON_APPEARANCE_STEPS {steps}\n{}",
+            "#define KWYCKR_APPEARANCE_FULLSCREEN {flag}\n#define KWYCKR_APPEARANCE_STEPS {steps}\n{}",
             include_str!("linux_window_appearance_fixture.c")
         )
     }
@@ -106,7 +106,7 @@ fn the_appearance_fixture_checks_each_declared_member_of_both_windows() {
         ),
         &super::linux_host_tests::LinuxHostTests::index(),
     );
-    assert!(themed.contains("tachyon_window_appearance(GTK_WINDOW(window), GTK_WIDGET(view));"));
+    assert!(themed.contains("kwyckr_window_appearance(GTK_WINDOW(window), GTK_WIDGET(view));"));
     let source = super::linux_window_appearance::LinuxWindowAppearance::source(
         &LinuxWindowAppearanceTests::themed_window(),
     );
@@ -123,7 +123,7 @@ fn the_appearance_fixture_checks_each_declared_member_of_both_windows() {
     assert!(!fullscreen.contains("webkit_web_view_set_background_color"));
     for fullscreen in [false, true] {
         let fixture = LinuxWindowAppearanceTests::fixture(fullscreen);
-        assert!(fixture.contains("tachyon_capability_call(\"window.resize\""));
+        assert!(fixture.contains("kwyckr_capability_call(\"window.resize\""));
         assert!(fixture.contains("int main(int argc, char **argv)"));
     }
     assert!(LinuxWindowAppearanceTests::SERVICE.contains("struct AppearanceService"));

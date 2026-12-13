@@ -15,7 +15,7 @@ static void tachyon_application_state_send(const gchar *state) {
   tachyon_application_state_post();
 }
 
-static gboolean tachyon_application_state_check(gpointer data) {
+static gboolean kwyckr_application_state_check(gpointer data) {
   (void)data;
   g_application_state_check = 0;
   gboolean foreground = FALSE;
@@ -29,14 +29,14 @@ static gboolean tachyon_application_state_check(gpointer data) {
   return G_SOURCE_REMOVE;
 }
 
-static void tachyon_application_state_changed(GObject *window, GParamSpec *property, gpointer data) {
+static void kwyckr_application_state_changed(GObject *window, GParamSpec *property, gpointer data) {
   (void)window;
   (void)property;
   (void)data;
-  if (g_application_state_check == 0) g_application_state_check = g_idle_add(tachyon_application_state_check, NULL);
+  if (g_application_state_check == 0) g_application_state_check = g_idle_add(kwyckr_application_state_check, NULL);
 }
 
-static void tachyon_application_state_watch(GtkWindow *window) {
-  g_signal_connect(window, "notify::is-active", G_CALLBACK(tachyon_application_state_changed), NULL);
-  g_signal_connect(window, "notify::suspended", G_CALLBACK(tachyon_application_state_changed), NULL);
+static void kwyckr_application_state_watch(GtkWindow *window) {
+  g_signal_connect(window, "notify::is-active", G_CALLBACK(kwyckr_application_state_changed), NULL);
+  g_signal_connect(window, "notify::suspended", G_CALLBACK(kwyckr_application_state_changed), NULL);
 }

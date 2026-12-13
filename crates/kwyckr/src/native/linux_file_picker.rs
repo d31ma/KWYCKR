@@ -41,15 +41,15 @@ mod tests {
     fn linux_file_picker_keeps_the_macos_limits() {
         let source = LinuxFilePicker::source(&[]);
         for limit in [
-            "#define TACHYON_FILE_PICKER_BYTE_LIMIT 65536",
-            "#define TACHYON_FILE_PICKER_HANDLE_LIMIT 128",
-            "#define TACHYON_FILE_PICKER_OWNER_LIMIT 8",
+            "#define KWYCKR_FILE_PICKER_BYTE_LIMIT 65536",
+            "#define KWYCKR_FILE_PICKER_HANDLE_LIMIT 128",
+            "#define KWYCKR_FILE_PICKER_OWNER_LIMIT 8",
             "#define TACHYON_FILE_PICKER_LIFETIME (300 * G_USEC_PER_SEC)",
-            "#define TACHYON_FILE_PICKER_DIALOG_SECONDS 30",
+            "#define KWYCKR_FILE_PICKER_DIALOG_SECONDS 30",
         ] {
             assert!(source.contains(limit), "{limit}");
         }
         assert!(source.contains("gtk_file_dialog_open(dialog, parent, cancellable"));
-        assert!(source.contains("tachyon_file_picker_allowed_type"));
+        assert!(source.contains("kwyckr_file_picker_allowed_type"));
     }
 }

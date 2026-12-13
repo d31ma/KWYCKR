@@ -87,12 +87,12 @@ return String(typeof window.record) + '|' + globalThis.__tachyonBrowserApiBridge
 #[test]
 fn the_linux_host_answers_the_recorder_calls_in_its_main_loop() {
     let source = LinuxRecorderTests::host(&LinuxRecorderTests::GRANTS);
-    assert!(source.contains("if (g_str_has_prefix(capability, \"browserApi.recorder.\")) {\n    tachyon_recorder_start(capability, payload, value, reply);"));
+    assert!(source.contains("if (g_str_has_prefix(capability, \"browserApi.recorder.\")) {\n    kwyckr_recorder_start(capability, payload, value, reply);"));
     assert!(
-        source.contains("tachyon_file_picker_dispose_all();\n    tachyon_recorder_dispose_all();")
+        source.contains("tachyon_file_picker_dispose_all();\n    kwyckr_recorder_dispose_all();")
     );
     assert!(source.contains("if (strcmp(api, \"files\") == 0) return TRUE;"));
-    assert!(source.contains("static gboolean tachyon_recorder_granted(void) {"));
+    assert!(source.contains("static gboolean kwyckr_recorder_granted(void) {"));
     assert!(!source.contains("__NATIVE_RECORDER__"));
     let refused = LinuxRecorderTests::host(&["microphone"]);
     assert!(!refused.contains("if (strcmp(api, \"files\") == 0) return TRUE;"));
@@ -101,9 +101,9 @@ fn the_linux_host_answers_the_recorder_calls_in_its_main_loop() {
 #[test]
 fn the_linux_recorder_keeps_the_page_limits_and_messages() {
     for line in [
-        "#define TACHYON_RECORDER_CHUNK_LIMIT 49152",
-        "#define TACHYON_RECORDER_FILE_NAME_LIMIT 128",
-        "#define TACHYON_RECORDER_NAME_LIMIT 64",
+        "#define KWYCKR_RECORDER_CHUNK_LIMIT 49152",
+        "#define KWYCKR_RECORDER_FILE_NAME_LIMIT 128",
+        "#define KWYCKR_RECORDER_NAME_LIMIT 64",
         "There is no such recording (unknown).",
         "A recording call has a bad argument (invalid).",
         "A save dialog is already open (invalid).",
@@ -111,10 +111,10 @@ fn the_linux_recorder_keeps_the_page_limits_and_messages() {
         "The recording file could not be made there (denied).",
         "The recording could not be written (failed).",
         "There is no disk space left for the recording (full).",
-        "return number == ENOSPC || number == EDQUOT ? TACHYON_RECORDER_FULL : TACHYON_RECORDER_FAILED;",
+        "return number == ENOSPC || number == EDQUOT ? KWYCKR_RECORDER_FULL : KWYCKR_RECORDER_FAILED;",
         "ssize_t count = pwrite(file, data + written, length - written, position + (off_t)written);",
         "gboolean saved = fsync(GPOINTER_TO_INT(file)) == 0;",
-        "gtk_file_dialog_save(dialog, tachyon_file_picker_parent(), cancellable, tachyon_recorder_saved, opening);",
+        "gtk_file_dialog_save(dialog, kwyckr_file_picker_parent(), cancellable, kwyckr_recorder_saved, opening);",
         "gtk_file_dialog_set_initial_name(dialog, file_name);",
         "g_get_user_special_dir(G_USER_DIRECTORY_VIDEOS)",
         "gtk_file_filter_add_suffix(filter, format);",
@@ -133,8 +133,8 @@ fn the_linux_recorder_keeps_the_page_limits_and_messages() {
 fn the_recorder_fixture_fills_every_placeholder() {
     let fixture = LinuxRecorderTests::fixture("/tmp/recordings");
     assert!(!fixture.contains("__RECORDER_"));
-    assert!(fixture.contains("#define TACHYON_RECORDER_FOLDER \"/tmp/recordings\""));
-    assert!(fixture.contains("tachyon_fixture_press(TACHYON_RECORDER_ESCAPE, FALSE);"));
+    assert!(fixture.contains("#define KWYCKR_RECORDER_FOLDER \"/tmp/recordings\""));
+    assert!(fixture.contains("kwyckr_fixture_press(KWYCKR_RECORDER_ESCAPE, FALSE);"));
 }
 
 #[cfg(target_os = "linux")]

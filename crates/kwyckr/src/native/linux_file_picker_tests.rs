@@ -133,7 +133,7 @@ fn the_file_picker_fixture_stages_a_granted_service_and_the_page_provider() {
     assert!(source.contains("struct ImportService"));
     let fixture = LinuxFilePickerTests::fixture(Path::new("/tmp/ty-picker-7"));
     assert!(fixture.contains("TacNativeCapabilities.filePicker()"));
-    assert!(fixture.contains("#define TACHYON_PICKER_FOLDER \"/tmp/ty-picker-7\""));
+    assert!(fixture.contains("#define KWYCKR_PICKER_FOLDER \"/tmp/ty-picker-7\""));
     assert!(fixture.contains("XTestFakeKeyEvent"));
     assert!(fixture.contains("\"NotifyKeyboardKeysym\""));
     assert!(!fixture.contains("__PAGE_"));
@@ -149,12 +149,12 @@ fn the_file_picker_fixture_stages_a_granted_service_and_the_page_provider() {
     assert!(host.contains("static gboolean g_file_picker_granted = TRUE;"));
     assert!(
         host.contains(
-            "TACHYON_NATIVE_SHIM, TACHYON_FILE_PICKER_PAGE, tachyon_screen_share_page());"
+            "TACHYON_NATIVE_SHIM, KWYCKR_FILE_PICKER_PAGE, kwyckr_screen_share_page());"
         )
     );
-    assert!(host.contains("answer = tachyon_capability_page_call(capability, payload);"));
+    assert!(host.contains("answer = kwyckr_capability_page_call(capability, payload);"));
     assert!(host.contains(
-        "picked = tachyon_file_picker_call(operation + strlen(\"filePicker.\"), request);"
+        "picked = kwyckr_file_picker_call(operation + strlen(\"filePicker.\"), request);"
     ));
     assert!(!host.contains("__NATIVE_FILE_PICKER__"));
 }
@@ -170,7 +170,7 @@ fn the_linux_host_answers_webassembly_pickers_through_the_page_route() {
         &super::linux_host_tests::LinuxHostTests::index(),
     );
     let scheme = host
-        .split("static void tachyon_scheme_request(")
+        .split("static void kwyckr_scheme_request(")
         .nth(1)
         .expect("scheme handler");
     assert!(scheme.starts_with(
@@ -183,7 +183,7 @@ fn the_linux_host_answers_webassembly_pickers_through_the_page_route() {
         "soup_message_headers_get_one(headers, \"X-Tachyon-Capability\")",
         "webkit_uri_scheme_request_get_web_view(request) == g_view && tachyon_trusted_view(g_view)",
         "g_idle_add(tachyon_capability_route_run, call);",
-        "tachyon_capability_page_call(call->capability, call->payload)",
+        "kwyckr_capability_page_call(call->capability, call->payload)",
         "globalThis.__tachyonNativeFilePickerRoute = true;",
     ] {
         assert!(host.contains(check), "{check}");

@@ -56,8 +56,8 @@ mod tests {
         };
         let source = LinuxTitleBar::source(&window);
         assert!(source.contains("TACHYON_TITLE_BAR_INTEGRATED = TRUE;"));
-        assert!(source.contains("TACHYON_TITLE_BAR_TOP = 6;"));
-        assert!(source.contains("TACHYON_TITLE_BAR_SIDE = 6;"));
+        assert!(source.contains("KWYCKR_TITLE_BAR_TOP = 6;"));
+        assert!(source.contains("KWYCKR_TITLE_BAR_SIDE = 6;"));
         assert!(
             source.contains("globalThis.__tachyonTitleBar \\?\\?= new (class TacTitleBar {\\n")
         );
@@ -84,7 +84,7 @@ mod tests {
             ..WindowConfiguration::default()
         };
         let source = LinuxTitleBar::source(&window);
-        assert!(source.contains("TACHYON_TITLE_BAR_TOP = 35;"));
-        assert!(source.contains("TACHYON_TITLE_BAR_SIDE = 20;"));
+        assert!(source.contains("KWYCKR_TITLE_BAR_TOP = 35;"));
+        assert!(source.contains("KWYCKR_TITLE_BAR_SIDE = 20;"));
     }
 }
