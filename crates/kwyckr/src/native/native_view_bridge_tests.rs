@@ -9,7 +9,7 @@ impl NativeViewBridgeTests {
     const KEY: &'static str = "basket-counter/basket/summary";
     const SOURCE_NAME: &'static str = "NativeViewBridgeCheck.swift";
     const PROGRAM_NAME: &'static str = "native-view-bridge-check";
-    const PARSER: &'static str = "import Foundation\nfunc tachyonParseJSONRequest(_ raw: String) -> [String: Any]? {\n    (try? JSONSerialization.jsonObject(with: Data(raw.utf8))) as? [String: Any]\n}\n";
+    const PARSER: &'static str = "import Foundation\nfunc kwyckrParseJSONRequest(_ raw: String) -> [String: Any]? {\n    (try? JSONSerialization.jsonObject(with: Data(raw.utf8))) as? [String: Any]\n}\n";
     const MAIN: &'static str = r#"
 @main
 @MainActor

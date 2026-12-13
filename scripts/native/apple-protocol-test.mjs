@@ -73,7 +73,7 @@ final class WKWebView {}
 struct TestRequest { let url: URL? }
 struct TestFrame { let isMainFrame: Bool; let request: TestRequest }
 struct WKScriptMessage { let webView: WKWebView?; let frameInfo: TestFrame; let body: Any }
-func tachyonRoute(_ path: String) -> String? {
+func kwyckrRoute(_ path: String) -> String? {
     path == "/" || path == "/index.html" ? "/" : path == "/other" ? "/other" : nil
 }
 func require(_ okay: @autoclosure () -> Bool, _ message: String) {

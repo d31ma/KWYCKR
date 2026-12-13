@@ -2,7 +2,7 @@ import Foundation
 
 @MainActor struct NativeUiHostRoutesFixture {
     static func check(_ assets: NativeUiStyleAssets) throws {
-        let scheme = NativeUiStyleHostScheme(assets, tachyonDocument)
+        let scheme = NativeUiStyleHostScheme(assets, kwyckrDocument)
         try routes(scheme, assets)
         try denied(scheme, assets)
         try documents(assets)
@@ -10,7 +10,7 @@ import Foundation
     }
 
     static func selectedDocument(_ path: String) -> String? {
-        tachyonRoute(path).flatMap { tachyonRouteDocuments[$0] }
+        kwyckrRoute(path).flatMap { kwyckrRouteDocuments[$0] }
     }
 
     private static func documents(_ assets: NativeUiStyleAssets) throws {

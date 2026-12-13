@@ -2,7 +2,7 @@ import Foundation
 import WebKit
 
 @MainActor struct NativeUiStyleCall {
-    static let world = WKContentWorld.world(name: "TachyonNativeStylesV1")
+    static let world = WKContentWorld.world(name: "KwyckrNativeStylesV1")
 
     static func run(_ view: WKWebView, _ operation: String, _ ticket: NativeUiStyleTicket, _ styles: [String: [String: String]] = [:]) async throws -> String {
         let arguments = try checked(operation, ticket, styles)

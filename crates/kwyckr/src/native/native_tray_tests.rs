@@ -269,7 +269,7 @@ fn the_macos_host_builds_a_status_item_and_can_leave_the_dock() {
         "NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)",
         "tray = MacOsTray(\"Linux Host Check\", \"shared/tray.png\", true, \"Tray tooltip é\", [MacOsTrayItem(id: \"dashboard\", label: \"Dashboard\", route: \"/help\", event: \"\")",
         "MacOsTrayItem(id: \"tray-refresh\", label: \"Refresh\", route: \"\", event: \"\")",
-        "private let tachyonTrayHidesWindow = true",
+        "private let kwyckrTrayHidesWindow = true",
         "application.setActivationPolicy(.accessory)",
         "func windowShouldClose(_ sender: NSWindow) -> Bool {",
         "@_silgen_name(\"tac_native_menu_action\")",
@@ -281,7 +281,7 @@ fn the_macos_host_builds_a_status_item_and_can_leave_the_dock() {
     let plain = super::linux_host_tests::LinuxHostTests::application(NativeMenuConfig::default());
     let quiet = super::macos::swift_source(&plain, "tacRustInvoke(payload)", &index);
     assert!(quiet.contains("application.setActivationPolicy(.regular)"));
-    assert!(quiet.contains("private let tachyonTrayHidesWindow = false"));
+    assert!(quiet.contains("private let kwyckrTrayHidesWindow = false"));
     assert!(!quiet.contains("tray = MacOsTray("));
     assert!(source.contains("Telemetry.shared.record(tray?.iconEvent ?? \"tray.icon.missing\")"));
     assert!(

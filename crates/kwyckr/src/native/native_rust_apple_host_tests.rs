@@ -43,7 +43,7 @@ final class ApplePlatformProbe: @unchecked Sendable {
     }
 }
 
-private func tachyonRelayPublish(_ payload: String) {
+private func kwyckrRelayPublish(_ payload: String) {
     ApplePlatformProbe.shared.publish(payload)
 }
 

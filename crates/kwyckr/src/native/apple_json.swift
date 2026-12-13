@@ -1,14 +1,14 @@
 import Foundation
 import CoreFoundation
 
-func tachyonParseJSONRequest(_ raw: String) -> [String: Any]? {
+func kwyckrParseJSONRequest(_ raw: String) -> [String: Any]? {
     guard raw.utf8.count <= 65536 else { return nil }
     let bytes = Array(raw.utf8)
-    guard tachyonJSONStructureAllowed(bytes) else { return nil }
+    guard kwyckrJSONStructureAllowed(bytes) else { return nil }
     return (try? JSONSerialization.jsonObject(with: Data(bytes))) as? [String: Any]
 }
 
-private func tachyonJSONQuotedTokenEnd(_ bytes: [UInt8], start: Int) -> Int? {
+private func kwyckrJSONQuotedTokenEnd(_ bytes: [UInt8], start: Int) -> Int? {
     var index = start + 1
     while index < bytes.count {
         if bytes[index] == 34 { return index }
@@ -18,7 +18,7 @@ private func tachyonJSONQuotedTokenEnd(_ bytes: [UInt8], start: Int) -> Int? {
     return nil
 }
 
-private func tachyonJSONRootKey(_ bytes: [UInt8], start: Int, end: Int) -> String? {
+private func kwyckrJSONRootKey(_ bytes: [UInt8], start: Int, end: Int) -> String? {
     var next = end + 1
     while next < bytes.count && [9, 10, 13, 32].contains(bytes[next]) { next += 1 }
     guard next < bytes.count, bytes[next] == 58 else { return nil }
@@ -26,7 +26,7 @@ private func tachyonJSONRootKey(_ bytes: [UInt8], start: Int, end: Int) -> Strin
         with: Data(bytes[start...end]), options: [.fragmentsAllowed])) as? String
 }
 
-private func tachyonJSONStructureAllowed(_ bytes: [UInt8]) -> Bool {
+private func kwyckrJSONStructureAllowed(_ bytes: [UInt8]) -> Bool {
     var index = 0
     var depth = 0
     var keys = Set<String>()
@@ -40,9 +40,9 @@ private func tachyonJSONStructureAllowed(_ bytes: [UInt8]) -> Bool {
             if depth < 0 { return false }
         case 34:
             let start = index
-            guard let end = tachyonJSONQuotedTokenEnd(bytes, start: start) else { return false }
+            guard let end = kwyckrJSONQuotedTokenEnd(bytes, start: start) else { return false }
             index = end
-            if depth == 1, let key = tachyonJSONRootKey(bytes, start: start, end: end) {
+            if depth == 1, let key = kwyckrJSONRootKey(bytes, start: start, end: end) {
                 if !keys.insert(key).inserted { return false }
             }
         default: break
@@ -52,13 +52,13 @@ private func tachyonJSONStructureAllowed(_ bytes: [UInt8]) -> Bool {
     return depth == 0
 }
 
-func tachyonCanonicalJSONRequest(_ request: [String: Any]) -> String? {
+func kwyckrCanonicalJSONRequest(_ request: [String: Any]) -> String? {
     guard let data = try? JSONSerialization.data(withJSONObject: request, options: [.sortedKeys]),
           data.count <= 65536 else { return nil }
     return String(data: data, encoding: .utf8)
 }
 
-func tachyonSwiftJSONValue(_ value: Any?) -> Any? {
+func kwyckrSwiftJSONValue(_ value: Any?) -> Any? {
     guard let value, !(value is NSNull) else { return nil }
     if let number = value as? NSNumber {
         if CFGetTypeID(number) == CFBooleanGetTypeID() { return number.boolValue }
@@ -66,7 +66,7 @@ func tachyonSwiftJSONValue(_ value: Any?) -> Any? {
         return real.isFinite && real == real.rounded() && real.magnitude < 9_007_199_254_740_992
             ? Int(real) : real
     }
-    if let values = value as? [Any] { return values.map(tachyonSwiftJSONValue) }
-    if let values = value as? [String: Any] { return values.mapValues(tachyonSwiftJSONValue) }
+    if let values = value as? [Any] { return values.map(kwyckrSwiftJSONValue) }
+    if let values = value as? [String: Any] { return values.mapValues(kwyckrSwiftJSONValue) }
     return value
 }

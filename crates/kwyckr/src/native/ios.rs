@@ -433,7 +433,7 @@ impl IosHostGenerator {
         <key>UISceneConfigurations</key><dict>\
         <key>UIWindowSceneSessionRoleApplication</key><array><dict>\
         <key>UISceneConfigurationName</key><string>Default Configuration</string>\
-        <key>UISceneDelegateClassName</key><string>TachyonSceneDelegate</string>\
+        <key>UISceneDelegateClassName</key><string>KwyckrSceneDelegate</string>\
         </dict></array></dict></dict>";
     const APPLICATION_START: &str = "guard tacRustNativeApplicationStart() else { Telemetry.shared.record(\"application.start.failed\"); exit(EXIT_FAILURE) }";
     const APPLICATION_STOP: &str = "tacRustNativeApplicationShutdown()";
@@ -449,16 +449,16 @@ __TACHYON_RUST_SHIM__
 __TACHYON_JSON_REQUEST__
 __NATIVE_BROWSER_APIS__
 
-private let tachyonEntryDocument = "__ENTRY_DOCUMENT__"
-private let tachyonRouteDocuments: [String: String] = __ROUTE_DOCUMENTS__
+private let kwyckrEntryDocument = "__ENTRY_DOCUMENT__"
+private let kwyckrRouteDocuments: [String: String] = __ROUTE_DOCUMENTS__
 __NATIVE_DEEP_LINKS__
 
-private func tachyonRoute(_ path: String) -> String? {
+private func kwyckrRoute(_ path: String) -> String? {
     guard path.utf8.count <= 2048, !path.contains("\\"), !path.split(separator: "/").contains("..") else { return nil }
-    if tachyonRouteDocuments[path] != nil { return path }
-    if let document = tachyonRouteDocuments.first(where: { "/" + $0.value == path }) { return document.key }
+    if kwyckrRouteDocuments[path] != nil { return path }
+    if let document = kwyckrRouteDocuments.first(where: { "/" + $0.value == path }) { return document.key }
     let parts = path.split(separator: "/")
-    let patterns = tachyonRouteDocuments.keys.sorted {
+    let patterns = kwyckrRouteDocuments.keys.sorted {
         let a = $0.split(separator: "/").filter { !$0.hasPrefix("_") }.count
         let b = $1.split(separator: "/").filter { !$0.hasPrefix("_") }.count
         return a == b ? $0 < $1 : a > b
@@ -470,13 +470,13 @@ private func tachyonRoute(_ path: String) -> String? {
     return nil
 }
 
-private func tachyonDocument(_ path: String) -> String? {
-    if let route = tachyonRoute(path) { return tachyonRouteDocuments[route] }
+private func kwyckrDocument(_ path: String) -> String? {
+    if let route = kwyckrRoute(path) { return kwyckrRouteDocuments[route] }
     let parts = path.split(separator: "/")
     guard parts.count > 1 else { return nil }
     for count in stride(from: parts.count - 1, through: 1, by: -1) {
         let prefix = "/" + parts.prefix(count).joined(separator: "/")
-        if let route = tachyonRoute(prefix), route.contains("/_"), let document = tachyonRouteDocuments[route] {
+        if let route = kwyckrRoute(prefix), route.contains("/_"), let document = kwyckrRouteDocuments[route] {
             let directory = (document as NSString).deletingLastPathComponent
             return directory + "/" + parts.dropFirst(count).joined(separator: "/")
         }
@@ -509,8 +509,8 @@ private final class Telemetry {
 
 __DEVELOPMENT_PAGES__
 
-private final class TachyonAssetSchemeHandler: NSObject, WKURLSchemeHandler {
-    static let shared = TachyonAssetSchemeHandler()
+private final class KwyckrAssetSchemeHandler: NSObject, WKURLSchemeHandler {
+    static let shared = KwyckrAssetSchemeHandler()
 
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         if IosCapabilityRoute.start(webView, task) { return }
@@ -519,12 +519,12 @@ private final class TachyonAssetSchemeHandler: NSObject, WKURLSchemeHandler {
               url.host == "bundle", url.port == nil, url.user == nil, url.password == nil,
               let resources = Bundle.main.resourceURL
         else {
-            task.didFailWithError(NSError(domain: "TachyonAsset", code: 1))
+            task.didFailWithError(NSError(domain: "KwyckrAsset", code: 1))
             return
         }
         let root = resources.appendingPathComponent("WebBundle").standardizedFileURL
         var path = url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        if let document = tachyonDocument(url.path) { path = document }
+        if let document = kwyckrDocument(url.path) { path = document }
         if TacDevelopmentPages.start(task, path, "__CONTENT_SECURITY_POLICY__") { return }
         var file = root.appendingPathComponent(path).standardizedFileURL
         var isDirectory: ObjCBool = false
@@ -540,7 +540,7 @@ private final class TachyonAssetSchemeHandler: NSObject, WKURLSchemeHandler {
               let size = attributes[.size] as? NSNumber, size.uint64Value <= 16 * 1024 * 1024,
               let data = try? Data(contentsOf: file)
         else {
-            task.didFailWithError(NSError(domain: "TachyonAsset", code: 2))
+            task.didFailWithError(NSError(domain: "KwyckrAsset", code: 2))
             return
         }
         let response = HTTPURLResponse(
@@ -548,14 +548,14 @@ private final class TachyonAssetSchemeHandler: NSObject, WKURLSchemeHandler {
             statusCode: 200,
             httpVersion: "HTTP/1.1",
             headerFields: [
-                "Content-Type": TachyonAssetSchemeHandler.mimeType(file.pathExtension),
+                "Content-Type": KwyckrAssetSchemeHandler.mimeType(file.pathExtension),
                 "Content-Length": String(data.count),
                 "Content-Security-Policy": "__CONTENT_SECURITY_POLICY__",
                 "X-Content-Type-Options": "nosniff",
             ]
         )
         guard let response else {
-            task.didFailWithError(NSError(domain: "TachyonAsset", code: 3))
+            task.didFailWithError(NSError(domain: "KwyckrAsset", code: 3))
             return
         }
         task.didReceive(response)
@@ -613,14 +613,14 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
             return
         }
         guard capability.utf8.count <= 64,
-              let request = tachyonParseJSONRequest(payload) else {
+              let request = kwyckrParseJSONRequest(payload) else {
             replyHandler(nil, "invalid or oversized host call"); return
         }
         if capability == "companion.invoke" {
             guard let operation = request["op"] as? String,
                   ["init", "get", "set", "call", "event", "dispose"].contains(operation),
                   let path = message.frameInfo.request.url?.path,
-                  let route = tachyonRoute(path), request["route"] as? String == route else {
+                  let route = kwyckrRoute(path), request["route"] as? String == route else {
                 replyHandler(nil, "companion route does not belong to this page"); return
             }
         }
@@ -628,7 +628,7 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
             AppleBrowserApis.shared.call(capability, request, webView) { replyHandler($0, nil) }
             return
         }
-        guard let canonicalPayload = tachyonCanonicalJSONRequest(request) else {
+        guard let canonicalPayload = kwyckrCanonicalJSONRequest(request) else {
             replyHandler(nil, "invalid or oversized host call"); return
         }
         if capability.hasPrefix("filePicker.") {
@@ -639,7 +639,7 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
     }
 
     fileprivate func handle(_ capability: String, _ payload: String) -> String {
-        if capability.hasPrefix("filePicker."), let request = tachyonParseJSONRequest(payload) {
+        if capability.hasPrefix("filePicker."), let request = kwyckrParseJSONRequest(payload) {
             return IosFilePicker.shared.callNow(String(capability.dropFirst(11)), request)
         }
         let data = payload.data(using: .utf8) ?? Data()
@@ -685,7 +685,7 @@ __NATIVE_MENUS__
 
 __NATIVE_MENU_CALLS__
 
-private func tachyonRelayPublish(_ payload: String) {
+private func kwyckrRelayPublish(_ payload: String) {
     guard let quoted = try? JSONSerialization.data(withJSONObject: payload, options: [.fragmentsAllowed]),
           let literal = String(data: quoted, encoding: .utf8) else { return }
     Task { @MainActor in
@@ -718,7 +718,7 @@ private final class RootViewController: UIViewController, WKNavigationDelegate, 
         super.viewDidLoad()
         Telemetry.shared.record("controller.created")
         let configuration = WKWebViewConfiguration()
-        configuration.setURLSchemeHandler(TachyonAssetSchemeHandler.shared, forURLScheme: "tachyon-app")
+        configuration.setURLSchemeHandler(KwyckrAssetSchemeHandler.shared, forURLScheme: "tachyon-app")
         configuration.websiteDataStore = .default()
         AppleMediaCapture.prepare(configuration, AppleBrowserApis.shared.granted)
         configuration.userContentController.addUserScript(
@@ -749,7 +749,7 @@ private final class RootViewController: UIViewController, WKNavigationDelegate, 
         NativeBridge.shared.webView = view
         IosFilePicker.shared.presenter = self
         __TACHYON_COMPANION_EMIT__
-        let first = launchTarget.flatMap { URL(string: $0) } ?? URL(string: "tachyon-app://bundle/" + tachyonEntryDocument)!
+        let first = launchTarget.flatMap { URL(string: $0) } ?? URL(string: "tachyon-app://bundle/" + kwyckrEntryDocument)!
         launchTarget = nil
         AppleBrowserApis.shared.prepare(view) {
             view.load(URLRequest(url: first))
@@ -768,7 +768,7 @@ private final class RootViewController: UIViewController, WKNavigationDelegate, 
     }
 
     @objc func runMenuAction(_ command: UICommand) {
-        guard let action = IosMenus.action(command, webView), tachyonMenuPerform(action.id) else {
+        guard let action = IosMenus.action(command, webView), kwyckrMenuPerform(action.id) else {
             Telemetry.shared.record("menu.refused")
             return
         }
@@ -809,7 +809,7 @@ private final class RootViewController: UIViewController, WKNavigationDelegate, 
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-        tachyonDisposeCompanions()
+        kwyckrDisposeCompanions()
         IosFilePicker.shared.disposeAll()
     }
 
@@ -843,7 +843,7 @@ private final class AppDelegate: UIResponder, UIApplicationDelegate {
         options: UIScene.ConnectionOptions
     ) -> UISceneConfiguration {
         let configuration = UISceneConfiguration(name: "Default Configuration", sessionRole: session.role)
-        configuration.delegateClass = TachyonSceneDelegate.self
+        configuration.delegateClass = KwyckrSceneDelegate.self
         return configuration
     }
 
@@ -853,14 +853,14 @@ private final class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationWillTerminate(_ application: UIApplication) {
-        tachyonDisposeCompanions()
+        kwyckrDisposeCompanions()
         __NATIVE_APPLICATION_STOP__
         Telemetry.shared.record("controller.destroyed")
     }
 }
 
-@objc(TachyonSceneDelegate)
-final class TachyonSceneDelegate: UIResponder, UIWindowSceneDelegate {
+@objc(KwyckrSceneDelegate)
+final class KwyckrSceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     private var root: RootViewController?
 
@@ -871,7 +871,7 @@ final class TachyonSceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: windowScene)
         let root = RootViewController()
-        if let target = TachyonSceneDelegate.launchTarget(connectionOptions) {
+        if let target = KwyckrSceneDelegate.launchTarget(connectionOptions) {
             root.open(target)
         }
         window.rootViewController = root
@@ -886,7 +886,7 @@ final class TachyonSceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, continue activity: NSUserActivity) {
-        guard let target = TachyonSceneDelegate.webTarget(activity) else { return }
+        guard let target = KwyckrSceneDelegate.webTarget(activity) else { return }
         root?.open(target)
     }
 
@@ -901,7 +901,7 @@ final class TachyonSceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 }
 
-private func tachyonDisposeCompanions() {
+private func kwyckrDisposeCompanions() {
     let payload = "{\"op\":\"host-dispose\"}"
     _ = __TACHYON_COMPANION_CALL__
 }
@@ -972,11 +972,11 @@ mod tests {
         assert!(source.contains("import UIKit"));
         assert!(!source.contains("import AppKit"));
         assert!(source.contains("controller.created"));
-        assert!(source.contains("TachyonAssetSchemeHandler"));
+        assert!(source.contains("KwyckrAssetSchemeHandler"));
         assert!(source.contains("tachyon-app://bundle/"));
         assert!(source.contains("WKScriptMessageHandlerWithReply"));
         assert!(source.contains("didStartProvisionalNavigation"));
-        assert!(source.contains("tachyonDisposeCompanions()"));
+        assert!(source.contains("kwyckrDisposeCompanions()"));
         assert!(
             source.contains(
                 r#"["init", "get", "set", "call", "event", "dispose"].contains(operation)"#
@@ -1017,7 +1017,7 @@ mod tests {
             assert!(plist.contains("<key>UIApplicationSceneManifest</key><dict>"));
             assert!(plist.contains("<key>UIApplicationSupportsMultipleScenes</key><false/>"));
             assert!(plist.contains(
-                "<key>UIWindowSceneSessionRoleApplication</key><array><dict><key>UISceneConfigurationName</key><string>Default Configuration</string><key>UISceneDelegateClassName</key><string>TachyonSceneDelegate</string></dict></array>"
+                "<key>UIWindowSceneSessionRoleApplication</key><array><dict><key>UISceneConfigurationName</key><string>Default Configuration</string><key>UISceneDelegateClassName</key><string>KwyckrSceneDelegate</string></dict></array>"
             ));
         }
     }
@@ -1025,9 +1025,9 @@ mod tests {
     #[test]
     fn the_scene_delegate_owns_the_window_and_the_application_delegate_names_it() {
         let source = swift_source(&application(), "tacNativeInvoke(payload)", &index());
-        assert!(source.contains("@objc(TachyonSceneDelegate)\nfinal class TachyonSceneDelegate: UIResponder, UIWindowSceneDelegate {"));
+        assert!(source.contains("@objc(KwyckrSceneDelegate)\nfinal class KwyckrSceneDelegate: UIResponder, UIWindowSceneDelegate {"));
         assert!(source.contains("let window = UIWindow(windowScene: windowScene)"));
-        assert!(source.contains("configuration.delegateClass = TachyonSceneDelegate.self"));
+        assert!(source.contains("configuration.delegateClass = KwyckrSceneDelegate.self"));
         assert!(source.contains(
             "UISceneConfiguration(name: \"Default Configuration\", sessionRole: session.role)"
         ));
@@ -1036,7 +1036,7 @@ mod tests {
         let delegate = source
             .split("private final class AppDelegate")
             .nth(1)
-            .and_then(|rest| rest.split("final class TachyonSceneDelegate").next())
+            .and_then(|rest| rest.split("final class KwyckrSceneDelegate").next())
             .unwrap_or_default();
         assert!(!delegate.contains("UIWindow"), "{delegate}");
     }
@@ -1166,7 +1166,7 @@ mod tests {
             "IosFilePicker.shared.call(String(capability.dropFirst(11)), request, answered)",
             "IosFilePicker.shared.granted = true",
             "IosFilePicker.shared.presenter = self",
-            "tachyonDisposeCompanions()\n        IosFilePicker.shared.disposeAll()",
+            "kwyckrDisposeCompanions()\n        IosFilePicker.shared.disposeAll()",
             "globalThis.__tachyonNativeFilePickerRoute = true; globalThis.__tachyonNativeGrants = [\\\"filePicker\\\"];",
             "struct FilePickerResult: Codable",
         ] {
@@ -1198,7 +1198,7 @@ mod tests {
         let plist = info_plist(&turned, &[], &IosDestination::SIMULATOR.plist_keys(""));
         assert!(plist.contains("<string>UIInterfaceOrientationLandscapeLeft</string>"));
         assert!(!plist.contains("UIInterfaceOrientationPortrait"));
-        assert!(plist.contains("<key>UIColorName</key><string>TachyonLaunchBackground</string>"));
+        assert!(plist.contains("<key>UIColorName</key><string>KwyckrLaunchBackground</string>"));
         let default = info_plist(
             &application(),
             &[],
@@ -1236,7 +1236,7 @@ mod tests {
     fn bundle_assets_forbid_content_type_sniffing() {
         let source = swift_source(&application(), "tacNativeInvoke(payload)", &index());
         let response = source
-            .split("\"Content-Type\": TachyonAssetSchemeHandler.mimeType(file.pathExtension),")
+            .split("\"Content-Type\": KwyckrAssetSchemeHandler.mimeType(file.pathExtension),")
             .nth(1)
             .and_then(|rest| rest.split(']').next())
             .unwrap_or_default();

@@ -160,7 +160,7 @@ fn native_ui_host_fixture_preserves_default_generator_and_requires_exact_owned_s
     let original = fixture.original(&companion);
     assert!(!original.contains("NativeUiStyleHost"));
     let injected = NativeUiHostSources::host(&original).expect("opt-in fixture");
-    assert!(injected.contains("liveStyleHost.configure(configuration, tachyonDocument, NativeUiHostRoutesFixture.selectedDocument)"));
+    assert!(injected.contains("liveStyleHost.configure(configuration, kwyckrDocument, NativeUiHostRoutesFixture.selectedDocument)"));
     assert!(injected.contains("liveStyleHost.invalidate()"));
     assert!(injected.contains("fixtureFrame.configure(configuration)"));
     assert_eq!(
@@ -170,7 +170,7 @@ fn native_ui_host_fixture_preserves_default_generator_and_requires_exact_owned_s
         1
     );
     assert!(injected.contains("addScriptMessageHandler("));
-    assert!(injected.contains("tachyonDisposeCompanions()"));
+    assert!(injected.contains("kwyckrDisposeCompanions()"));
     assert!(!injected.contains("let delegate = AppDelegate()"));
     assert!(
         NativeUiHostSources::host(&original.replace(

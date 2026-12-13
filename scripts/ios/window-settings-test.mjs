@@ -370,8 +370,8 @@ impl RustTitleService {
     const middle = result.image.pixel(result.image.width / 2, result.image.height * 0.6);
     assert.ok(near(middle, '#ffaa00'), `background_color shows through the page: ${middle}`);
     const plist = path.join(bundle, 'Info.plist');
-    assert.equal(run('/usr/bin/plutil', ['-extract', 'UILaunchScreen.UIColorName', 'raw', plist]), 'TachyonLaunchBackground');
-    assert.match(run('/usr/bin/xcrun', ['assetutil', '--info', path.join(bundle, 'Assets.car')]), /TachyonLaunchBackground/);
+    assert.equal(run('/usr/bin/plutil', ['-extract', 'UILaunchScreen.UIColorName', 'raw', plist]), 'KwyckrLaunchBackground');
+    assert.match(run('/usr/bin/xcrun', ['assetutil', '--info', path.join(bundle, 'Assets.car')]), /KwyckrLaunchBackground/);
     IosWindowSettingsGate.checkTitle(result, 'iPhone');
   }
 

@@ -70,8 +70,8 @@ impl NativeUiHostSources {
     fn configuration(source: &str) -> Result<String, Failure> {
         Self::replace(
             source,
-            "        configuration.setURLSchemeHandler(TachyonAssetSchemeHandler.shared, forURLScheme: \"tachyon-app\")",
-            "        liveStyleHost.configure(configuration, tachyonDocument, NativeUiHostRoutesFixture.selectedDocument)\n        fixtureFrame.configure(configuration)",
+            "        configuration.setURLSchemeHandler(KwyckrAssetSchemeHandler.shared, forURLScheme: \"tachyon-app\")",
+            "        liveStyleHost.configure(configuration, kwyckrDocument, NativeUiHostRoutesFixture.selectedDocument)\n        fixtureFrame.configure(configuration)",
         )
     }
 

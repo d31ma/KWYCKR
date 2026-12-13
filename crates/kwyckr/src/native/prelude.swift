@@ -157,7 +157,7 @@ private func tacAssignProperties(_ activation: TacActivation, _ props: [String: 
     guard let props else { return }
     let required = tacServiceRequired(activation.service)
     for (property, given) in props where required.contains("*") || required.contains(property) {
-        if case .field(_, let write?)? = activation.members[property] { write(tachyonSwiftJSONValue(given)) }
+        if case .field(_, let write?)? = activation.members[property] { write(kwyckrSwiftJSONValue(given)) }
     }
 }
 
@@ -170,7 +170,7 @@ private func tacHandle(_ raw: String) throws -> String {
     guard size <= TacNativeState.startUpRequestLimit else {
         return tacTooLarge("request", size, TacNativeState.startUpRequestLimit)
     }
-    guard let request = tachyonParseJSONRequest(raw) else {
+    guard let request = kwyckrParseJSONRequest(raw) else {
         return "{\"error\":\"Malformed companion request.\"}"
     }
     guard let operation = request["op"] as? String else {
@@ -240,10 +240,10 @@ private func tacHandle(_ raw: String) throws -> String {
         guard let write else {
             return "{\"error\":" + tacEncode("Companion field is read-only: " + name) + "}"
         }
-        write(tachyonSwiftJSONValue(request["value"]))
+        write(kwyckrSwiftJSONValue(request["value"]))
         return "{\"value\":null}"
     case ("event", .listener(let listener)):
-        return try tacReceive(owner, listener, tachyonSwiftJSONValue(request["value"]))
+        return try tacReceive(owner, listener, kwyckrSwiftJSONValue(request["value"]))
     case ("call", .method(let invoke)):
         return "{\"value\":" + tacEncode(try invoke(tacCallArguments(request))) + "}"
     case ("call", .task(let invoke)):
@@ -254,7 +254,7 @@ private func tacHandle(_ raw: String) throws -> String {
 }
 
 private func tacCallArguments(_ request: [String: Any]) -> [Any?] {
-    (request["args"] as? [Any] ?? []).map(tachyonSwiftJSONValue)
+    (request["args"] as? [Any] ?? []).map(kwyckrSwiftJSONValue)
 }
 
 func tacNativeInvoke(_ request: String) -> String {

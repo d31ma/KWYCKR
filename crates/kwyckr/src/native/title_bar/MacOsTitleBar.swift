@@ -71,7 +71,7 @@ __NATIVE_TITLE_BAR_PAGE_SCRIPT__
     }
 
     func updateRegions(_ payload: String) -> String {
-        guard let request = tachyonParseJSONRequest(payload), let parsed = MacOsDragRegions.parse(request) else {
+        guard let request = kwyckrParseJSONRequest(payload), let parsed = MacOsDragRegions.parse(request) else {
             return "{\"error\":\"Drag regions must be at most 256 rectangles of four numbers.\"}"
         }
         regions = parsed

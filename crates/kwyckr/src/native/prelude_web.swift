@@ -1,21 +1,21 @@
-func tachyonSwiftJSONValue(_ value: Any?) -> Any? {
+func kwyckrSwiftJSONValue(_ value: Any?) -> Any? {
     switch value {
     case nil, is TacJSONReader.Null: return nil
     case let real as Double: return Int(exactly: real) ?? real
-    case let values as [Any]: return values.map(tachyonSwiftJSONValue)
-    case let values as [String: Any]: return values.mapValues(tachyonSwiftJSONValue)
+    case let values as [Any]: return values.map(kwyckrSwiftJSONValue)
+    case let values as [String: Any]: return values.mapValues(kwyckrSwiftJSONValue)
     default: return value
     }
 }
 
-func tachyonParseJSONRequest(_ raw: String) -> [String: Any]? {
+func kwyckrParseJSONRequest(_ raw: String) -> [String: Any]? {
     var reader = TacJSONReader(raw)
     return reader.document() as? [String: Any]
 }
 
 func tacParseJSON(_ text: String) -> Any? {
     var reader = TacJSONReader(text)
-    return tachyonSwiftJSONValue(reader.document())
+    return kwyckrSwiftJSONValue(reader.document())
 }
 
 func tacModel<T: Decodable>(_ type: T.Type, _ value: Any?) throws -> T {

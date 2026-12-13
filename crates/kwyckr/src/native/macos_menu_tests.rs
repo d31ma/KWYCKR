@@ -75,7 +75,7 @@ fn macos_menus_are_installed_after_the_owned_window_without_changing_bridge_life
     ));
     assert!(source.contains("private var menus: MacOsMenus?"));
     assert!(source.contains("applicationWillTerminate"));
-    assert!(source.contains("tachyonDisposeCompanions()"));
+    assert!(source.contains("kwyckrDisposeCompanions()"));
     assert!(source.contains("MacOsFilePicker.shared.disposeAll()"));
     assert!(source.contains("let fullscreen = windowItem(\"Enter Full Screen\", #selector(NSWindow.toggleFullScreen(_:)), \"f\", window)"));
     assert!(source.contains("fullscreen.keyEquivalentModifierMask = [.command, .control]"));

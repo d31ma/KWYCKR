@@ -68,7 +68,7 @@ int main(void) {
 "#;
     const SWIFT_MAIN: &'static str = r#"
 var failures = 0
-for (link, expected) in tachyonDeepLinkCases {
+for (link, expected) in kwyckrDeepLinkCases {
     let actual = TacDeepLink.target(link)
     if actual != expected {
         print("\(link) opened \(actual ?? "nothing"), expected \(expected ?? "nothing")")
@@ -171,9 +171,9 @@ exit(failures == 0 ? 0 : 1)
     fn swift_harness() -> String {
         let host = super::macos::host_source();
         let route = host
-            .split("private func tachyonRoute(")
+            .split("private func kwyckrRoute(")
             .nth(1)
-            .and_then(|rest| rest.split("private func tachyonDocument(").next())
+            .and_then(|rest| rest.split("private func kwyckrDocument(").next())
             .expect("the macOS route matcher");
         let cases: Vec<String> = Self::CASES
             .iter()
@@ -191,7 +191,7 @@ exit(failures == 0 ? 0 : 1)
             })
             .collect();
         format!(
-            "import Foundation\nprivate let tachyonEntryDocument = \"index.html\"\nprivate let tachyonRouteDocuments: [String: String] = {}\nprivate func tachyonRoute({route}\n{}\nlet tachyonDeepLinkCases: [(String, String?)] = [{}]\n{}",
+            "import Foundation\nprivate let kwyckrEntryDocument = \"index.html\"\nprivate let kwyckrRouteDocuments: [String: String] = {}\nprivate func kwyckrRoute({route}\n{}\nlet kwyckrDeepLinkCases: [(String, String?)] = [{}]\n{}",
             yckr_core::native_route_index::swift_routes(&Self::index()),
             super::native_deep_link::NativeDeepLink::swift_helper(&Self::links()),
             cases.join(",\n"),

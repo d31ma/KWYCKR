@@ -39,7 +39,7 @@ private enum TacDevelopmentPages {
                 "X-Content-Type-Options": "nosniff",
             ]
         ) else {
-            task.didFailWithError(NSError(domain: "TachyonDevelopment", code: 1))
+            task.didFailWithError(NSError(domain: "KwyckrDevelopment", code: 1))
             return
         }
         task.didReceive(reply)

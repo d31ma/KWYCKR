@@ -9,9 +9,9 @@ private enum MacOsCapabilityRoute {
               task.request.value(forHTTPHeaderField: "X-Tachyon-Capability") == capability,
               task.request.mainDocumentURL.map({ $0.scheme == "tachyon-app" && $0.host == "bundle" }) ?? false,
               let body = task.request.httpBody, body.count <= 65536,
-              let request = String(data: body, encoding: .utf8).flatMap(tachyonParseJSONRequest),
-              let payload = tachyonCanonicalJSONRequest(request) else {
-            task.didFailWithError(NSError(domain: "TachyonCapability", code: 1))
+              let request = String(data: body, encoding: .utf8).flatMap(kwyckrParseJSONRequest),
+              let payload = kwyckrCanonicalJSONRequest(request) else {
+            task.didFailWithError(NSError(domain: "KwyckrCapability", code: 1))
             return true
         }
         let key = ObjectIdentifier(task as AnyObject)
@@ -43,7 +43,7 @@ private enum MacOsCapabilityRoute {
                 "X-Content-Type-Options": "nosniff",
             ]
         ) else {
-            task.didFailWithError(NSError(domain: "TachyonCapability", code: 2))
+            task.didFailWithError(NSError(domain: "KwyckrCapability", code: 2))
             return
         }
         task.didReceive(response)

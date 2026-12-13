@@ -59,7 +59,7 @@ fn ios_route_items_go_into_the_main_menu_and_into_iphone_shortcuts() {
         source.contains("guard UIDevice.current.userInterfaceIdiom == .phone else { return [] }")
     );
     assert!(source.contains("override var keyCommands: [UIKeyCommand]?"));
-    assert!(source.contains("tachyonRouteDocuments[entry.route] != nil"));
+    assert!(source.contains("kwyckrRouteDocuments[entry.route] != nil"));
     assert!(!source.contains("__NATIVE_MENU"));
 }
 
@@ -142,10 +142,10 @@ fn ios_action_items_call_the_application_service_while_a_page_listens() {
     ));
     assert!(source.contains("@_silgen_name(\"tac_native_menu_action\")"));
     assert!(source.contains(
-        "guard let action = IosMenus.action(command, webView), tachyonMenuPerform(action.id) else {"
+        "guard let action = IosMenus.action(command, webView), kwyckrMenuPerform(action.id) else {"
     ));
     assert!(source.contains(
-        "return entry.event.isEmpty || (view != nil && tachyonMenuReady(entry.event)) ? entry : nil"
+        "return entry.event.isEmpty || (view != nil && kwyckrMenuReady(entry.event)) ? entry : nil"
     ));
     assert!(source.contains(
         "override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {"
@@ -157,7 +157,7 @@ fn ios_action_items_call_the_application_service_while_a_page_listens() {
         "tacRustInvoke(payload)",
         &MobileMenuHostTests::index(),
     );
-    assert!(routes.contains("private func tachyonMenuPerform(_ id: String) -> Bool { false }"));
+    assert!(routes.contains("private func kwyckrMenuPerform(_ id: String) -> Bool { false }"));
     assert!(!source.contains("__NATIVE_MENU"));
 }
 
@@ -182,7 +182,7 @@ fn ios_hosts_start_the_application_before_the_window_and_stop_it_on_termination(
         .find("func applicationWillTerminate(")
         .expect("termination");
     let dispose = source[terminate..]
-        .find("tachyonDisposeCompanions()")
+        .find("kwyckrDisposeCompanions()")
         .expect("page disposal")
         + terminate;
     let stop = source[terminate..]

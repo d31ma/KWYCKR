@@ -158,11 +158,11 @@ pub(super) fn companion_call(swift: Option<&Path>, rust: Option<&Path>) -> &'sta
 
 pub(super) fn companion_emit(companion_call: &str) -> &'static str {
     if companion_call.contains("tacRustInvoke") && companion_call.contains("tacNativeInvoke") {
-        "TacBridge.emit = tachyonRelayPublish; tacRustNativeSetEmit(tacRustEmit); tacRustNativeSetCapabilityAdapter(tacRustCapabilityCall, tacRustCapabilityFree); TacRustTasks.install()"
+        "TacBridge.emit = kwyckrRelayPublish; tacRustNativeSetEmit(tacRustEmit); tacRustNativeSetCapabilityAdapter(tacRustCapabilityCall, tacRustCapabilityFree); TacRustTasks.install()"
     } else if companion_call.contains("tacRustInvoke") {
         "tacRustNativeSetEmit(tacRustEmit); tacRustNativeSetCapabilityAdapter(tacRustCapabilityCall, tacRustCapabilityFree); TacRustTasks.install()"
     } else if companion_call.contains("tacNativeInvoke") {
-        "TacBridge.emit = tachyonRelayPublish"
+        "TacBridge.emit = kwyckrRelayPublish"
     } else {
         "// No companion, so nothing publishes."
     }
@@ -287,7 +287,7 @@ fn info_plist(application: &NativeApplication, icon: Option<&str>) -> String {
 fn window_controls(window: &yckr_core::native_config::WindowConfiguration) -> String {
     let granted = serde_json::to_string(&window.controls).unwrap_or_else(|_| String::from("[]"));
     let mut arms = format!(
-        "        case \"window.granted\":\n            let request = tachyonParseJSONRequest(payload) ?? [:]\n            let granted: [String] = {granted}\n            let control = request[\"control\"] as? String ?? \"\"\n            return granted.contains(control) ? \"{{\\\"granted\\\":true}}\" : \"{{\\\"granted\\\":false}}\"\n"
+        "        case \"window.granted\":\n            let request = kwyckrParseJSONRequest(payload) ?? [:]\n            let granted: [String] = {granted}\n            let control = request[\"control\"] as? String ?? \"\"\n            return granted.contains(control) ? \"{{\\\"granted\\\":true}}\" : \"{{\\\"granted\\\":false}}\"\n"
     );
     if window.grants("minimize") {
         arms.push_str("        case \"window.minimize\":\n            window?.miniaturize(nil)\n            return \"{\\\"ok\\\":true}\"\n");
@@ -617,7 +617,7 @@ private func tacRustInvoke(_ request: String) -> String {
 
 private func tacRustEmit(_ payload: UnsafePointer<CChar>?) {
     guard let payload else { return }
-    tachyonRelayPublish(String(cString: payload))
+    kwyckrRelayPublish(String(cString: payload))
 }
 
 @_silgen_name("tac_native_set_dispatch")
@@ -658,17 +658,17 @@ __NATIVE_APPLICATION_STATE__
 __NATIVE_WINDOW_APPEARANCE__
 __NATIVE_VIEW_HOST__
 
-private let tachyonEntryDocument = "__ENTRY_DOCUMENT__"
-private let tachyonTrayHidesWindow = __NATIVE_TRAY_HIDES__
-private let tachyonRouteDocuments: [String: String] = __ROUTE_DOCUMENTS__
+private let kwyckrEntryDocument = "__ENTRY_DOCUMENT__"
+private let kwyckrTrayHidesWindow = __NATIVE_TRAY_HIDES__
+private let kwyckrRouteDocuments: [String: String] = __ROUTE_DOCUMENTS__
 __NATIVE_DEEP_LINKS__
 
-private func tachyonRoute(_ path: String) -> String? {
+private func kwyckrRoute(_ path: String) -> String? {
     guard path.utf8.count <= 2048, !path.contains("\\"), !path.split(separator: "/").contains("..") else { return nil }
-    if tachyonRouteDocuments[path] != nil { return path }
-    if let document = tachyonRouteDocuments.first(where: { "/" + $0.value == path }) { return document.key }
+    if kwyckrRouteDocuments[path] != nil { return path }
+    if let document = kwyckrRouteDocuments.first(where: { "/" + $0.value == path }) { return document.key }
     let parts = path.split(separator: "/")
-    let patterns = tachyonRouteDocuments.keys.sorted {
+    let patterns = kwyckrRouteDocuments.keys.sorted {
         let a = $0.split(separator: "/").filter { !$0.hasPrefix("_") }.count
         let b = $1.split(separator: "/").filter { !$0.hasPrefix("_") }.count
         return a == b ? $0 < $1 : a > b
@@ -680,13 +680,13 @@ private func tachyonRoute(_ path: String) -> String? {
     return nil
 }
 
-private func tachyonDocument(_ path: String) -> String? {
-    if let route = tachyonRoute(path) { return tachyonRouteDocuments[route] }
+private func kwyckrDocument(_ path: String) -> String? {
+    if let route = kwyckrRoute(path) { return kwyckrRouteDocuments[route] }
     let parts = path.split(separator: "/")
     guard parts.count > 1 else { return nil }
     for count in stride(from: parts.count - 1, through: 1, by: -1) {
         let prefix = "/" + parts.prefix(count).joined(separator: "/")
-        if let route = tachyonRoute(prefix), route.contains("/_"), let document = tachyonRouteDocuments[route] {
+        if let route = kwyckrRoute(prefix), route.contains("/_"), let document = kwyckrRouteDocuments[route] {
             let directory = (document as NSString).deletingLastPathComponent
             return directory + "/" + parts.dropFirst(count).joined(separator: "/")
         }
@@ -719,8 +719,8 @@ private final class Telemetry {
 
 __DEVELOPMENT_PAGES__
 
-private final class TachyonAssetSchemeHandler: NSObject, WKURLSchemeHandler {
-    static let shared = TachyonAssetSchemeHandler()
+private final class KwyckrAssetSchemeHandler: NSObject, WKURLSchemeHandler {
+    static let shared = KwyckrAssetSchemeHandler()
 
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         if MacOsCapabilityRoute.start(webView, task) { return }
@@ -729,12 +729,12 @@ private final class TachyonAssetSchemeHandler: NSObject, WKURLSchemeHandler {
               url.host == "bundle", url.port == nil, url.user == nil, url.password == nil,
               let resources = Bundle.main.resourceURL
         else {
-            task.didFailWithError(NSError(domain: "TachyonAsset", code: 1))
+            task.didFailWithError(NSError(domain: "KwyckrAsset", code: 1))
             return
         }
         let root = resources.appendingPathComponent("WebBundle").standardizedFileURL
         var path = url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        if let document = tachyonDocument(url.path) { path = document }
+        if let document = kwyckrDocument(url.path) { path = document }
         if TacDevelopmentPages.start(task, path, "__CONTENT_SECURITY_POLICY__") { return }
         var file = root.appendingPathComponent(path).standardizedFileURL
         var isDirectory: ObjCBool = false
@@ -750,7 +750,7 @@ private final class TachyonAssetSchemeHandler: NSObject, WKURLSchemeHandler {
               let size = attributes[.size] as? NSNumber, size.uint64Value <= 16 * 1024 * 1024,
               let data = try? Data(contentsOf: file)
         else {
-            task.didFailWithError(NSError(domain: "TachyonAsset", code: 2))
+            task.didFailWithError(NSError(domain: "KwyckrAsset", code: 2))
             return
         }
         let response = HTTPURLResponse(
@@ -758,14 +758,14 @@ private final class TachyonAssetSchemeHandler: NSObject, WKURLSchemeHandler {
             statusCode: 200,
             httpVersion: "HTTP/1.1",
             headerFields: [
-                "Content-Type": TachyonAssetSchemeHandler.mimeType(file.pathExtension),
+                "Content-Type": KwyckrAssetSchemeHandler.mimeType(file.pathExtension),
                 "Content-Length": String(data.count),
                 "Content-Security-Policy": "__CONTENT_SECURITY_POLICY__",
                 "X-Content-Type-Options": "nosniff",
             ]
         )
         guard let response else {
-            task.didFailWithError(NSError(domain: "TachyonAsset", code: 3))
+            task.didFailWithError(NSError(domain: "KwyckrAsset", code: 3))
             return
         }
         task.didReceive(response)
@@ -829,14 +829,14 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
             return
         }
         guard capability.utf8.count <= 64,
-              let request = tachyonParseJSONRequest(payload) else {
+              let request = kwyckrParseJSONRequest(payload) else {
             replyHandler(nil, "invalid or oversized host call"); return
         }
         if capability == "companion.invoke" {
             guard let operation = request["op"] as? String,
                   ["init", "get", "set", "call", "event", "dispose"].contains(operation),
                   let path = message.frameInfo.request.url?.path,
-                  let route = tachyonRoute(path), request["route"] as? String == route else {
+                  let route = kwyckrRoute(path), request["route"] as? String == route else {
                 replyHandler(nil, "companion route does not belong to this page"); return
             }
         }
@@ -844,7 +844,7 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
             AppleBrowserApis.shared.call(capability, request, webView) { replyHandler($0, nil) }
             return
         }
-        guard let canonicalPayload = tachyonCanonicalJSONRequest(request) else {
+        guard let canonicalPayload = kwyckrCanonicalJSONRequest(request) else {
             replyHandler(nil, "invalid or oversized host call"); return
         }
         replyHandler(handle(capability, canonicalPayload), nil)
@@ -875,7 +875,7 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
         if capability.hasPrefix("window."), capability != "window.granted", window == nil {
             return "{\"error\":\"Native window unavailable.\"}"
         }
-        if capability.hasPrefix("filePicker."), let request = tachyonParseJSONRequest(payload) {
+        if capability.hasPrefix("filePicker."), let request = kwyckrParseJSONRequest(payload) {
             return MacOsFilePicker.shared.call(String(capability.dropFirst(11)), request)
         }
         switch capability {
@@ -901,7 +901,7 @@ __WINDOW_CONTROLS__
     }
 }
 
-private func tachyonRelayPublish(_ payload: String) {
+private func kwyckrRelayPublish(_ payload: String) {
     guard let quoted = try? JSONSerialization.data(withJSONObject: payload, options: [.fragmentsAllowed]),
           let literal = String(data: quoted, encoding: .utf8) else { return }
     Task { @MainActor in
@@ -976,7 +976,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
 
     private func openWindow() {
         let configuration = WKWebViewConfiguration()
-        configuration.setURLSchemeHandler(TachyonAssetSchemeHandler.shared, forURLScheme: "tachyon-app")
+        configuration.setURLSchemeHandler(KwyckrAssetSchemeHandler.shared, forURLScheme: "tachyon-app")
         configuration.websiteDataStore = .default()
         AppleMediaCapture.prepare(configuration, AppleBrowserApis.shared.granted)
         let shim = WKUserScript(
@@ -1025,7 +1025,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         NativeBridge.shared.window = window
         installMenus(view, window)
 
-        let first = launchTarget.flatMap { URL(string: $0) } ?? URL(string: "tachyon-app://bundle/" + tachyonEntryDocument)!
+        let first = launchTarget.flatMap { URL(string: $0) } ?? URL(string: "tachyon-app://bundle/" + kwyckrEntryDocument)!
         launchTarget = nil
         AppleBrowserApis.shared.prepare(view) {
             view.load(URLRequest(url: first))
@@ -1034,8 +1034,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
 
     private func installMenus(_ view: WKWebView?, _ window: NSWindow?) {
         let menus = MacOsMenus()
-        let menuNavigation = MacOsMenuNavigation(view, window, tachyonRouteDocuments, __NATIVE_MENU_ROUTES__)
-        let menuActions = MacOsMenuActions(view, window, __NATIVE_MENU_ACTIONS__, tachyonMenuReady, tachyonMenuPerform)
+        let menuNavigation = MacOsMenuNavigation(view, window, kwyckrRouteDocuments, __NATIVE_MENU_ROUTES__)
+        let menuActions = MacOsMenuActions(view, window, __NATIVE_MENU_ACTIONS__, kwyckrMenuReady, kwyckrMenuPerform)
         menus.install(NSApplication.shared, window, "__APP_NAME__", menuNavigation, menuActions,
                       MacOsMenuHistory(view, window))
         self.menus = menus
@@ -1054,7 +1054,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        guard tachyonTrayHidesWindow, tray != nil, sender === window, !terminated else { return true }
+        guard kwyckrTrayHidesWindow, tray != nil, sender === window, !terminated else { return true }
         sender.orderOut(nil)
         Telemetry.shared.record("window.hidden")
         return false
@@ -1062,7 +1062,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
 
     func windowWillClose(_ notification: Notification) {
         guard let closing = notification.object as? NSWindow, closing === window else { return }
-        tachyonDisposeCompanions()
+        kwyckrDisposeCompanions()
         MacOsFilePicker.shared.disposeAll()
         NativeViewLayer.shared.removeAll()
         webView?.navigationDelegate = nil
@@ -1123,7 +1123,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-        tachyonDisposeCompanions()
+        kwyckrDisposeCompanions()
         MacOsFilePicker.shared.disposeAll()
         NativeViewLayer.shared.removeAll()
     }
@@ -1135,14 +1135,14 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     func applicationWillTerminate(_ notification: Notification) {
         guard !terminated else { return }
         terminated = true
-        tachyonDisposeCompanions()
+        kwyckrDisposeCompanions()
         MacOsFilePicker.shared.disposeAll()
         __NATIVE_APPLICATION_STOP__
         Telemetry.shared.record("controller.destroyed")
     }
 }
 
-private func tachyonDisposeCompanions() {
+private func kwyckrDisposeCompanions() {
     let payload = "{\"op\":\"host-dispose\"}"
     _ = __TACHYON_COMPANION_CALL__
 }
@@ -1212,12 +1212,12 @@ mod tests {
         let source = catalog_swift_source("tacNativeInvoke(payload)");
         assert!(source.contains("controller.created"));
         assert!(source.contains("controller.destroyed"));
-        assert!(source.contains("TachyonAssetSchemeHandler"));
+        assert!(source.contains("KwyckrAssetSchemeHandler"));
         assert!(source.contains("tachyon-app://bundle/"));
         assert!(source.contains("tacNativeInvoke(payload)"));
         assert!(source.contains("WKScriptMessageHandlerWithReply"));
         assert!(source.contains("didStartProvisionalNavigation"));
-        assert!(source.contains("tachyonDisposeCompanions()"));
+        assert!(source.contains("kwyckrDisposeCompanions()"));
         assert!(
             source.contains(
                 r#"["init", "get", "set", "call", "event", "dispose"].contains(operation)"#
@@ -1425,7 +1425,7 @@ mod tests {
     fn bundle_assets_forbid_content_type_sniffing() {
         let source = catalog_swift_source("tacNativeInvoke(payload)");
         let response = source
-            .split("\"Content-Type\": TachyonAssetSchemeHandler.mimeType(file.pathExtension),")
+            .split("\"Content-Type\": KwyckrAssetSchemeHandler.mimeType(file.pathExtension),")
             .nth(1)
             .and_then(|rest| rest.split(']').next())
             .unwrap_or_default();

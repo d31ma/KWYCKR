@@ -8,7 +8,7 @@ use yckr_core::system_version::SystemVersion;
 pub(super) struct IosLaunchScreen;
 
 impl IosLaunchScreen {
-    const COLOR_NAME: &'static str = "TachyonLaunchBackground";
+    const COLOR_NAME: &'static str = "KwyckrLaunchBackground";
     const CATALOG: &'static str = "LaunchScreen.xcassets";
     const CATALOG_CONTENTS: &'static str = r#"{"info":{"author":"xcode","version":1}}"#;
 
@@ -109,7 +109,7 @@ mod tests {
         );
         assert_eq!(
             IosLaunchScreen::plist_entry(&colored()),
-            "<key>UILaunchScreen</key><dict><key>UIColorName</key><string>TachyonLaunchBackground</string></dict>"
+            "<key>UILaunchScreen</key><dict><key>UIColorName</key><string>KwyckrLaunchBackground</string></dict>"
         );
     }
 
@@ -128,7 +128,7 @@ mod tests {
         let contents = std::fs::read_to_string(
             catalog
                 .path()
-                .join("TachyonLaunchBackground.colorset/Contents.json"),
+                .join("KwyckrLaunchBackground.colorset/Contents.json"),
         )
         .expect("contents");
         let parsed: serde_json::Value = serde_json::from_str(&contents).expect("json");

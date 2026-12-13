@@ -126,7 +126,7 @@ fn swift_and_rust_services_share_one_ios_app() {
     let source = IosRustLinkCheck::host(call);
     assert!(source.contains("tacServiceKnown(request[\"service\"] as? String ?? \"\") ? tacNativeInvoke(payload) : tacRustInvoke(payload)"));
     assert!(
-        source.contains("TacBridge.emit = tachyonRelayPublish; tacRustNativeSetEmit(tacRustEmit)")
+        source.contains("TacBridge.emit = kwyckrRelayPublish; tacRustNativeSetEmit(tacRustEmit)")
     );
 }
 

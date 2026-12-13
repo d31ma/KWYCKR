@@ -21,7 +21,7 @@ fn csharp_http_bindings_capture_only_qualified_runtime_namespaces_and_typed_erro
 #[test]
 fn fsharp_detached_http_bindings_keep_captured_namespace_indices_and_identity() {
     let authored = "namespace TachyonService0 { class PlainService {} }\nnamespace TachyonService1 { class AsyncService {} }\nnamespace TachyonService2 { internal static class BehaviorBrowserHttp {} }";
-    let runtime = "namespace TachyonService1 { internal static class BehaviorBrowserHttp {} }\nnamespace TachyonService2 { internal static class BehaviorBrowserHttp {} }\nnamespace TachyonService7Injected { internal static class BehaviorBrowserHttp {} }";
+    let runtime = "namespace TachyonService1 { internal static class BehaviorBrowserHttp {} }\nnamespace TachyonService2 { internal static class BehaviorBrowserHttp {} }\nnamespace KwyckrService7Injected { internal static class BehaviorBrowserHttp {} }";
     let bindings = CsharpBrowserBindings::read_with_runtime(authored, runtime);
     assert!(
         bindings

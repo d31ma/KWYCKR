@@ -34,7 +34,7 @@ enum NativeViewMessages {
     }
 
     private static func checkedData(_ payload: String) -> Data? {
-        tachyonParseJSONRequest(payload).map { _ in Data(payload.utf8) }
+        kwyckrParseJSONRequest(payload).map { _ in Data(payload.utf8) }
     }
 
     private static func decoded<Value: Decodable>(_ type: Value.Type, _ data: Data) -> Value? {

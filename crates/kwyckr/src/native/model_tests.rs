@@ -342,7 +342,7 @@ fn swift_and_kotlin_generate_the_constructor_for_required_immutable_fields() {
     for (language, constructor, created) in [
         (
             NativeCompanion::Swift,
-            "init?(tacProps: [String: Any]) {\nguard let path = tachyonSwiftJSONValue(tacProps[\"path\"]) as? String else { return nil }\nself.path = path\nguard let label = tachyonSwiftJSONValue(tacProps[\"label\"]) as? String else { return nil }\nself.label = label\n}\n",
+            "init?(tacProps: [String: Any]) {\nguard let path = kwyckrSwiftJSONValue(tacProps[\"path\"]) as? String else { return nil }\nself.path = path\nguard let label = kwyckrSwiftJSONValue(tacProps[\"label\"]) as? String else { return nil }\nself.label = label\n}\n",
             "guard let tacInstance = BadgeService(tacProps: tacProps) else { return nil }",
         ),
         (

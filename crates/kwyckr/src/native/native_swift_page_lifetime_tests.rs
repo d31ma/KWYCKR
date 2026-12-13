@@ -18,9 +18,9 @@ final class CounterService {
     func identity() -> Int { ObjectIdentifier(self).hashValue }
     func available() -> Bool { filePicker.available() }
     @OnStart
-    func started() { tachyonProbe("counter.start") }
+    func started() { kwyckrProbe("counter.start") }
     @OnStop
-    func stopped() { tachyonProbe("counter.stop") }
+    func stopped() { kwyckrProbe("counter.stop") }
 }
 "#;
     const TALLY: &str = r#"@Service
@@ -34,9 +34,9 @@ final class TallyService {
     }
     func identity() -> Int { ObjectIdentifier(self).hashValue }
     @OnStart
-    func started() { tachyonProbe("tally.start") }
+    func started() { kwyckrProbe("tally.start") }
     @OnStop
-    func stopped() { tachyonProbe(filePicker.available() ? "tally.stop" : "tally.stop.revoked") }
+    func stopped() { kwyckrProbe(filePicker.available() ? "tally.stop" : "tally.stop.revoked") }
 }
 "#;
     const LABEL: &str = r#"@Service
@@ -44,9 +44,9 @@ final class TallyService {
 final class LabelService {
     var label: String = "label"
     @OnStart
-    func started() { tachyonProbe("label.start") }
+    func started() { kwyckrProbe("label.start") }
     @OnStop
-    func stopped() { tachyonProbe("label.stop") }
+    func stopped() { kwyckrProbe("label.stop") }
 }
 "#;
     const BROKEN: &str = r#"import Foundation
@@ -56,20 +56,20 @@ final class BrokenService {
     var label: String = "broken"
     @OnStart
     func started() throws {
-        tachyonProbe("broken.start")
+        kwyckrProbe("broken.start")
         throw NSError(domain: "private startup detail", code: 7)
     }
     @OnStop
-    func stopped() { tachyonProbe("broken.stop") }
+    func stopped() { kwyckrProbe("broken.stop") }
 }
 "#;
     #[cfg(target_os = "macos")]
     const CALLER: &str = r#"import Foundation
 
-nonisolated(unsafe) var tachyonProbeTape: [String] = []
-nonisolated(unsafe) var tachyonCapabilityOwners: [String] = []
+nonisolated(unsafe) var kwyckrProbeTape: [String] = []
+nonisolated(unsafe) var kwyckrCapabilityOwners: [String] = []
 
-func tachyonProbe(_ event: String) { tachyonProbeTape.append(event) }
+func kwyckrProbe(_ event: String) { kwyckrProbeTape.append(event) }
 
 @main struct Caller {
     static let one = "00000000-0000-4000-8000-000000000001"
@@ -82,9 +82,9 @@ func tachyonProbe(_ event: String) { tachyonProbeTape.append(event) }
 
     static func pageExit() { _ = tacNativeInvoke("{\"op\":\"host-dispose\"}") }
 
-    static func events(_ prefix: String) -> [String] { tachyonProbeTape.filter { $0.hasPrefix(prefix) } }
+    static func events(_ prefix: String) -> [String] { kwyckrProbeTape.filter { $0.hasPrefix(prefix) } }
 
-    static func count(_ event: String) -> Int { tachyonProbeTape.filter { $0 == event }.count }
+    static func count(_ event: String) -> Int { kwyckrProbeTape.filter { $0 == event }.count }
 
     static func started(_ answer: String) {
         precondition(!answer.contains("error"), answer)
@@ -99,7 +99,7 @@ func tachyonProbe(_ event: String) { tachyonProbeTape.append(event) }
         precondition(count("counter.start") == 1, "page singleton startup must run only once")
         _ = request("counter", one, "dispose")
         precondition(request("counter", two, "call", "available") == "{\"value\":true}", "disposing the first component must not revoke the shared provider capability")
-        precondition(tachyonCapabilityOwners.allSatisfy { $0.hasPrefix("00000000-0000-4000-a000-") }, "a page singleton must own its capability under a provider identity")
+        precondition(kwyckrCapabilityOwners.allSatisfy { $0.hasPrefix("00000000-0000-4000-a000-") }, "a page singleton must own its capability under a provider identity")
         _ = request("counter", two, "dispose")
         precondition(count("counter.stop") == 0, "singleton survives zero component owners")
         started(request("counter", two, "init"))
@@ -155,11 +155,11 @@ func tachyonProbe(_ event: String) { tachyonProbeTape.append(event) }
         started(request("label", three, "init"))
         _ = request("counter", one, "dispose")
         _ = request("label", three, "dispose")
-        precondition(tachyonProbeTape.filter { $0.hasSuffix(".stop") }.isEmpty, "owner disposal must leave page singletons running")
+        precondition(kwyckrProbeTape.filter { $0.hasSuffix(".stop") }.isEmpty, "owner disposal must leave page singletons running")
         pageExit()
-        precondition(tachyonProbeTape.filter { $0.hasSuffix(".stop") } == ["label.stop", "tally.stop", "counter.stop"], "page exit must stop services in reverse creation order")
+        precondition(kwyckrProbeTape.filter { $0.hasSuffix(".stop") } == ["label.stop", "tally.stop", "counter.stop"], "page exit must stop services in reverse creation order")
         pageExit()
-        precondition(tachyonProbeTape.filter { $0.hasSuffix(".stop") }.count == 3, "cleanup must happen exactly once")
+        precondition(kwyckrProbeTape.filter { $0.hasSuffix(".stop") }.count == 3, "cleanup must happen exactly once")
     }
 
     static func refusesProviderOwners() {
@@ -169,8 +169,8 @@ func tachyonProbe(_ event: String) { tachyonProbeTape.append(event) }
     }
 
     static func scenario(_ run: () -> Void) {
-        tachyonProbeTape = []
-        tachyonCapabilityOwners = []
+        kwyckrProbeTape = []
+        kwyckrCapabilityOwners = []
         run()
         pageExit()
     }
@@ -179,7 +179,7 @@ func tachyonProbe(_ event: String) { tachyonProbeTape.append(event) }
         NativeCapabilities.call = { operation, payload in
             if operation == "filePicker.available" {
                 let request = (try? JSONSerialization.jsonObject(with: Data(payload.utf8))) as? [String: Any]
-                tachyonCapabilityOwners.append(request?["owner"] as? String ?? "")
+                kwyckrCapabilityOwners.append(request?["owner"] as? String ?? "")
                 return "{\"status\":\"available\"}"
             }
             return "{\"status\":\"cancelled\"}"

@@ -21,14 +21,14 @@ final class IosMenus {
     static func destination(_ command: UICommand) -> URL? {
         guard let id = command.propertyList as? String,
               let entry = routes.first(where: { (route: IosMenuRoute) -> Bool in route.id == id && !route.action }),
-              tachyonRouteDocuments[entry.route] != nil else { return nil }
+              kwyckrRouteDocuments[entry.route] != nil else { return nil }
         return URL(string: "tachyon-app://bundle" + entry.route)
     }
 
     static func action(_ command: UICommand, _ view: WKWebView?) -> IosMenuRoute? {
         guard routes.count <= 64, let id = command.propertyList as? String,
               let entry = routes.first(where: { (route: IosMenuRoute) -> Bool in route.id == id && route.action }) else { return nil }
-        return entry.event.isEmpty || (view != nil && tachyonMenuReady(entry.event)) ? entry : nil
+        return entry.event.isEmpty || (view != nil && kwyckrMenuReady(entry.event)) ? entry : nil
     }
 
     private static func selector(_ route: IosMenuRoute) -> Selector {

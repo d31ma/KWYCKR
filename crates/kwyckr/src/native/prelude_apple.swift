@@ -21,7 +21,7 @@ public enum TacStore {
 }
 
 func tacParseJSON(_ text: String) -> Any? {
-    tachyonSwiftJSONValue(
+    kwyckrSwiftJSONValue(
         try? JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed]))
 }
 

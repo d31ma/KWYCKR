@@ -11,8 +11,8 @@ impl NativeExternalLinkTests {
     const LINUX_ORIGIN: &'static str = "tachyon://app";
     #[cfg(unix)]
     const RULE_HARNESS: &'static str = r#"
-typedef struct { const char *uri; int opens; } TachyonLinkCase;
-static const TachyonLinkCase TACHYON_LINK_CASES[] = {
+typedef struct { const char *uri; int opens; } KwyckrLinkCase;
+static const KwyckrLinkCase TACHYON_LINK_CASES[] = {
   {"https://example.com/", 1},
   {"HTTPS://Example.com/a?b=1#c", 1},
   {"http://example.org", 1},
@@ -49,7 +49,7 @@ int main(void) {
   (void)tachyon_payload_route_matches;
   int failures = 0;
   for (size_t index = 0; index < sizeof(TACHYON_LINK_CASES) / sizeof(TACHYON_LINK_CASES[0]); index++) {
-    const TachyonLinkCase *test = &TACHYON_LINK_CASES[index];
+    const KwyckrLinkCase *test = &TACHYON_LINK_CASES[index];
     if (tachyon_external_link(test->uri) != test->opens) { fprintf(stderr, "wrong answer for %s\n", test->uri); failures++; }
   }
   if (tachyon_external_link(NULL)) { fprintf(stderr, "a missing link opened\n"); failures++; }

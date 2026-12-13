@@ -6,7 +6,7 @@ private enum TacDeepLink {
     static func target(_ link: String) -> String? {
         guard let (path, suffix) = parts(link) else { return nil }
         let route = "/" + path
-        guard tachyonRoute(route) != nil else { return "tachyon-app://bundle/" + tachyonEntryDocument }
+        guard kwyckrRoute(route) != nil else { return "tachyon-app://bundle/" + kwyckrEntryDocument }
         return "tachyon-app://bundle" + route + suffix
     }
 
