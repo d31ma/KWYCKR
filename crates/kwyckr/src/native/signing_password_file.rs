@@ -10,8 +10,12 @@ impl SigningPasswordFile {
 
     pub(super) fn read(key: &str, file: &Path, project: &Path) -> Result<String, String> {
         Self::check(key, file, project)?;
-        let text = std::fs::read_to_string(file)
-            .map_err(|error| format!("{key} names '{}', which cannot be read: {error}", file.display()))?;
+        let text = std::fs::read_to_string(file).map_err(|error| {
+            format!(
+                "{key} names '{}', which cannot be read: {error}",
+                file.display()
+            )
+        })?;
         Ok(text.trim_end_matches(['\r', '\n']).to_owned())
     }
 

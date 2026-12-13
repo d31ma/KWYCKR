@@ -189,9 +189,11 @@ mod tests {
             .expect_err("missing keystore");
         let text = failure.to_string();
         assert!(text.contains("KW1605"));
-        assert!(text.contains(
-            "missing: signing.android.keystore, signing.android.keystorePasswordFile."
-        ));
+        assert!(
+            text.contains(
+                "missing: signing.android.keystore, signing.android.keystorePasswordFile."
+            )
+        );
         assert!(!text.contains("upload"));
     }
 
@@ -218,7 +220,10 @@ mod tests {
         let text = AndroidRelease::from_environment(lookup(&values), root.path())
             .expect_err("missing password file")
             .to_string();
-        assert!(text.contains("signing.android.keystorePasswordFile names"), "{text}");
+        assert!(
+            text.contains("signing.android.keystorePasswordFile names"),
+            "{text}"
+        );
         assert!(text.contains("absent.txt"), "{text}");
     }
 
@@ -234,7 +239,10 @@ mod tests {
         let text = AndroidRelease::from_environment(lookup(&values), root.path())
             .expect_err("password file in the project")
             .to_string();
-        assert!(text.contains("signing.android.keyPasswordFile names a file inside the project folder"), "{text}");
+        assert!(
+            text.contains("signing.android.keyPasswordFile names a file inside the project folder"),
+            "{text}"
+        );
         assert!(!text.contains("made-up-password"), "{text}");
     }
 

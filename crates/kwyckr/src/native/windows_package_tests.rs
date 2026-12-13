@@ -565,7 +565,9 @@ fn a_certificate_password_file_inside_the_project_is_refused() {
     let mut values = WindowsPackageTests::signed_with_file(root.path(), root.path());
     let text = WindowsPackageTests::refusal(&values, root.path());
     assert!(
-        text.contains("signing.windows.certificatePasswordFile names a file inside the project folder"),
+        text.contains(
+            "signing.windows.certificatePasswordFile names a file inside the project folder"
+        ),
         "{text}"
     );
     assert!(!text.contains("secret-value"), "{text}");

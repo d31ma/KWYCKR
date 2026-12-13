@@ -7,7 +7,6 @@ mod android_file_picker;
 mod android_gradle_build;
 mod android_gradle_cache;
 mod android_release;
-mod signing_password_file;
 mod android_rust_libraries;
 #[cfg(test)]
 mod android_rust_library_tests;
@@ -77,6 +76,7 @@ mod kotlin_held_streams_tests;
 mod kotlin_helper_tests;
 mod kotlin_model_order;
 mod kotlin_web_services;
+mod signing_password_file;
 
 #[cfg(test)]
 mod kotlin_document_title_tests;

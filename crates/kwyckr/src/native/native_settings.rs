@@ -23,8 +23,7 @@ impl NativeSettings {
     pub const IOS_PROVISIONING_PROFILE: &'static str = "signing.ios.provisioningProfile";
     pub const ANDROID_KEYSTORE: &'static str = "signing.android.keystore";
     pub const ANDROID_KEY_ALIAS: &'static str = "signing.android.keyAlias";
-    pub const ANDROID_KEYSTORE_PASSWORD_FILE: &'static str =
-        "signing.android.keystorePasswordFile";
+    pub const ANDROID_KEYSTORE_PASSWORD_FILE: &'static str = "signing.android.keystorePasswordFile";
     pub const ANDROID_KEY_PASSWORD_FILE: &'static str = "signing.android.keyPasswordFile";
     pub const WINDOWS_CERTIFICATE: &'static str = "signing.windows.certificate";
     pub const WINDOWS_CERTIFICATE_PASSWORD_FILE: &'static str =

@@ -96,10 +96,8 @@ impl AndroidGradleBuild {
                 &format!("Cannot read the working directory: {error}"),
             )
         })?;
-        let signing = AndroidRelease::from_environment(
-            |name| settings.value(name),
-            &working_directory,
-        )?;
+        let signing =
+            AndroidRelease::from_environment(|name| settings.value(name), &working_directory)?;
         let version = Self::prepared_gradle(project).await?;
         let environment = signing.gradle_environment();
         let environment: Vec<(&str, &str)> = environment
