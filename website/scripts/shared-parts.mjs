@@ -19,7 +19,6 @@ export class SharedParts {
   static OTHER_PARTS = [
     'content/docs/glossary',
     'client/components/site/family',
-    'client/shared/data/family.json',
     'client/shared/styles/site.css',
     'client/components/site/layout',
     'client/components/docs/sidebar',

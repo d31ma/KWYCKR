@@ -26,7 +26,7 @@ afterEach(() => SharedPartsFixture.clean())
 
 describe('shared site parts', () => {
   test('lists the design-rule topics, the glossary, the family strip, the layout, the styles, the docs menu and the DuVay SDK parts', () => {
-    expect(SharedParts.parts().length).toBe(23)
+    expect(SharedParts.parts().length).toBe(22)
     expect(SharedParts.parts()).toContain('content/docs/glossary')
     expect(SharedParts.parts()).toContain('client/shared/styles/site.css')
   })
@@ -37,8 +37,8 @@ describe('shared site parts', () => {
 
   test('a changed copy is reported', () => {
     const folder = SharedPartsFixture.copied()
-    appendFileSync(path.join(folder, 'client/shared/data/family.json'), ' ')
-    expect(SharedParts.differences(SharedParts.website, folder)).toEqual(['client/shared/data/family.json'])
+    appendFileSync(path.join(folder, 'client/shared/styles/site.css'), ' ')
+    expect(SharedParts.differences(SharedParts.website, folder)).toEqual(['client/shared/styles/site.css'])
   })
 
   test('an extra file in a copied folder is reported', () => {

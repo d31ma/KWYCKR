@@ -10,12 +10,6 @@
       "href": "https://kw.yckr.dev"
     },
     {
-      "id": "kyckr",
-      "name": "KYCKR",
-      "summary": "Backend: REST controllers in many languages",
-      "href": "https://k.yckr.dev"
-    },
-    {
       "id": "byckr",
       "name": "BYCKR",
       "summary": "Storage for your app data",

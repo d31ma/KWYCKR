@@ -5,12 +5,12 @@ display: contents;
   --site-line: color-mix(in srgb, var(--site-from) 18%, transparent);
 }
 
-[data-site="kwyckr"] {
+[data-site="cyan"] {
 --w-border: light-dark(color-mix(in srgb, #0e7490 20%, transparent), var(--site-line));
   --w-divider: light-dark(color-mix(in srgb, #0e7490 14%, transparent), var(--site-line));
 }
 
-[data-site="kyckr"] {
+[data-site="amber"] {
 --site-from: light-dark(#b45309, #fbbf24);
   --site-to: light-dark(#c2410c, #fb923c);
   --w-primary: light-dark(#b45309, #fbbf24);
@@ -24,7 +24,7 @@ display: contents;
   --w-divider: light-dark(color-mix(in srgb, #b45309 14%, transparent), var(--site-line));
 }
 
-[data-site="byckr"] {
+[data-site="violet"] {
 --site-from: light-dark(#7c3aed, #a78bfa);
   --site-to: light-dark(#a21caf, #e879f9);
   --w-primary: light-dark(#6d28d9, #c4b5fd);
@@ -38,7 +38,7 @@ display: contents;
   --w-divider: light-dark(color-mix(in srgb, #6d28d9 14%, transparent), var(--site-line));
 }
 
-[data-site="yckr"] {
+[data-site="blue"] {
 --site-from: light-dark(#1d4ed8, #60a5fa);
   --site-to: light-dark(#4338ca, #818cf8);
   --w-primary: light-dark(#1e40af, #93c5fd);
