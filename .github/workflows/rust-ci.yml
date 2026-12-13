@@ -680,11 +680,12 @@ jobs:
           bun run test:product-binaries
           bun run test:install-kyckr
 
-      - name: Run topic streams, .localhost names and the published socket client in browsers
+      - name: Run topic streams, .localhost names, the published socket client and native view HTML in browsers
         run: |
           bun run test:topics-browser
           bun run test:localhost-subdomain-browser
           bun run test:remotes-socket-browser
+          bun run test:native-view-web-browser
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
