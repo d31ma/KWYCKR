@@ -7,6 +7,7 @@ mod android_file_picker;
 mod android_gradle_build;
 mod android_gradle_cache;
 mod android_release;
+mod signing_password_file;
 mod android_rust_libraries;
 #[cfg(test)]
 mod android_rust_library_tests;

@@ -15,7 +15,7 @@ function Set-NativeSetting([string] $file, [string] $section, [string] $platform
     [IO.File]::WriteAllText($file, $text, [Text.UTF8Encoding]::new($false))
 }
 
-function Set-WindowsSigning([string] $project, [string] $certificate, [string] $publisher) {
-    Set-NativeSetting (Join-Path $project 'application.local.json') 'signing' 'windows' @{ certificate = $certificate }
+function Set-WindowsSigning([string] $project, [string] $certificate, [string] $publisher, [string] $passwordFile) {
+    Set-NativeSetting (Join-Path $project 'application.local.json') 'signing' 'windows' @{ certificate = $certificate; certificatePasswordFile = $passwordFile }
     Set-NativeSetting (Join-Path $project 'client\manifest.json') 'native' 'windows' @{ publisher = $publisher }
 }

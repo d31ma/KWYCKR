@@ -563,13 +563,14 @@ function buildRelease(binary, project) {
   const keys = mkdtempSync(path.join(tmpdir(), 'tachyon-android-keys-'));
   const keystore = path.join(keys, 'upload.p12');
   run('keytool', ['-genkeypair', '-keystore', keystore, '-storetype', 'PKCS12', '-storepass', AndroidReleaseGate.password, '-keypass', AndroidReleaseGate.password, '-alias', AndroidReleaseGate.alias, '-keyalg', 'RSA', '-keysize', '2048', '-validity', '2', '-dname', AndroidReleaseGate.signer]);
-  const env = { ...process.env, TAC_ANDROID_KEYSTORE_PASSWORD: AndroidReleaseGate.password };
-  NativeSettings.setSigning(project, 'android', { keystore, keyAlias: AndroidReleaseGate.alias });
+  const keystorePasswordFile = path.join(keys, 'store-password.txt');
+  writeFileSync(keystorePasswordFile, AndroidReleaseGate.password);
+  NativeSettings.setSigning(project, 'android', { keystore, keyAlias: AndroidReleaseGate.alias, keystorePasswordFile });
   try {
-    const built = run(binary, ['bundle', project, '--target', 'android', '--release', '--out-dir', 'dist-release'], { env, timeout: 900000 });
+    const built = run(binary, ['bundle', project, '--target', 'android', '--release', '--out-dir', 'dist-release'], { timeout: 900000 });
     assert.ok(!built.includes(AndroidReleaseGate.password), 'A release build never prints the keystore password');
   } finally {
-    NativeSettings.setSigning(project, 'android', { keystore: null, keyAlias: null });
+    NativeSettings.setSigning(project, 'android', { keystore: null, keyAlias: null, keystorePasswordFile: null });
     rmSync(keys, {recursive:true,force:true});
   }
   const bundle = path.join(project, 'dist-release/android/PhaseFive');

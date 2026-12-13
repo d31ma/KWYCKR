@@ -10,11 +10,6 @@ impl ReleaseCli {
     const MANIFEST: &'static str = r#"{"name":"Release Check","start_url":"/","tac":{"application":{"id":"dev.tachyon.release-check","version":"1.2.0","build":3},"visibility":{"check":false}}}"#;
     const PAGE: &'static str = "<release-panel />\n";
     const COMPONENT: &'static str = "<main aria-label=\"Home\"><h1>Home</h1></main>\n";
-    const SECRETS: [&'static str; 3] = [
-        "TAC_ANDROID_KEYSTORE_PASSWORD",
-        "TAC_ANDROID_KEYSTORE_KEY_PASSWORD",
-        "TAC_WINDOWS_CERTIFICATE_PASSWORD",
-    ];
     const ANDROID_SIGNING: &'static str =
         r#"{"signing":{"android":{"keystore":"keys/upload.jks","keyAlias":"upload"}}}"#;
     #[cfg(unix)]
@@ -22,6 +17,7 @@ impl ReleaseCli {
 if [ "$1" = "--version" ]; then echo "Gradle 8.11.1"; exit 0; fi
 printf '%s\n' "$*" > "$GRADLE_RECORD/arguments.txt"
 printenv signing.android.keystore > "$GRADLE_RECORD/keystore.txt"
+printenv signing.android.keystorePasswordFile > "$GRADLE_RECORD/password-file.txt"
 mkdir -p app/build/outputs/apk/release app/build/outputs/bundle/release
 printf 'apk' > app/build/outputs/apk/release/app-release.apk
 printf 'aab' > app/build/outputs/bundle/release/app-release.aab
@@ -40,6 +36,21 @@ printf 'aab' > app/build/outputs/bundle/release/app-release.aab
         project
     }
 
+    fn password_file(secrets: &Path) -> String {
+        let file = secrets.join("password.txt");
+        Self::write(&file, "made-up-password\n");
+        file.display().to_string()
+    }
+
+    fn android_signing_with_password(secrets: &Path) -> String {
+        serde_json::json!({"signing": {"android": {
+            "keystore": "keys/upload.jks",
+            "keyAlias": "upload",
+            "keystorePasswordFile": Self::password_file(secrets),
+        }}})
+        .to_string()
+    }
+
     fn local_settings(project: &Path, contents: &str) {
         Self::write(&project.join("application.local.json"), contents);
     }
@@ -52,9 +63,6 @@ printf 'aab' > app/build/outputs/bundle/release/app-release.aab
     fn command(project: &Path, arguments: &[&str]) -> Command {
         let mut command = Command::new(env!("CARGO_BIN_EXE_kwyckr"));
         command.arg("bundle").arg(project).args(arguments);
-        for name in Self::SECRETS {
-            command.env_remove(name);
-        }
         command
     }
 
@@ -152,13 +160,14 @@ fn a_release_without_a_keystore_stops_before_gradle_builds() {
     command
         .current_dir(project.path())
         .env("TAC_ANDROID_KEYSTORE", "keys/upload.jks")
-        .env("TAC_ANDROID_KEYSTORE_ALIAS", "upload");
+        .env("TAC_ANDROID_KEYSTORE_ALIAS", "upload")
+        .env("TAC_ANDROID_KEYSTORE_PASSWORD", "made-up-password");
     let output = command.output().expect("kwyckr starts");
     assert!(!output.status.success());
     let message = String::from_utf8_lossy(&output.stderr);
     assert!(message.contains("KW1605"), "{message}");
     assert!(
-        message.contains("missing: signing.android.keystore, TAC_ANDROID_KEYSTORE_PASSWORD, signing.android.keyAlias."),
+        message.contains("missing: signing.android.keystore, signing.android.keystorePasswordFile, signing.android.keyAlias."),
         "{message}"
     );
     assert!(!tools.path().join("arguments.txt").exists());
@@ -172,8 +181,11 @@ fn a_release_publishes_the_signed_apk_and_app_bundle() {
     ReleaseCli::write(&project.path().join("keys/upload.jks"), "keystore");
     let mut command = ReleaseCli::command(project.path(), &["--target", "android", "--release"]);
     ReleaseCli::with_fake_gradle(&mut command, tools.path());
-    ReleaseCli::local_settings(project.path(), ReleaseCli::ANDROID_SIGNING);
-    command.env("TAC_ANDROID_KEYSTORE_PASSWORD", "store-secret");
+    let secrets = tempfile::tempdir().expect("secrets");
+    ReleaseCli::local_settings(
+        project.path(),
+        &ReleaseCli::android_signing_with_password(secrets.path()),
+    );
     let output = command.output().expect("ty starts");
     assert!(
         output.status.success(),
@@ -205,7 +217,13 @@ fn a_release_publishes_the_signed_apk_and_app_bundle() {
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("ReleaseCheck.apk"), "{stdout}");
     assert!(stdout.contains("Note: Gradle downloads"), "{stdout}");
-    assert!(!stdout.contains("store-secret"));
+    assert!(!stdout.contains("made-up-password"));
+    let password_file =
+        fs::read_to_string(tools.path().join("password-file.txt")).expect("password file");
+    assert_eq!(
+        password_file.trim(),
+        secrets.path().join("password.txt").display().to_string()
+    );
 }
 
 #[test]
@@ -226,10 +244,12 @@ fn a_windows_release_without_a_certificate_stops_before_the_host_is_compiled() {
 fn a_signed_windows_release_passes_the_signing_check_and_reaches_the_windows_tools() {
     let project = ReleaseCli::project();
     ReleaseCli::write(&project.path().join("signing.pfx"), "certificate");
-    ReleaseCli::local_settings(
-        project.path(),
-        r#"{"signing":{"windows":{"certificate":"signing.pfx"}}}"#,
-    );
+    let secrets = tempfile::tempdir().expect("secrets");
+    let settings = serde_json::json!({"signing": {"windows": {
+        "certificate": "signing.pfx",
+        "certificatePasswordFile": ReleaseCli::password_file(secrets.path()),
+    }}});
+    ReleaseCli::local_settings(project.path(), &settings.to_string());
     ReleaseCli::write(
         &project.path().join("client/manifest.json"),
         &ReleaseCli::MANIFEST.replacen(
@@ -239,7 +259,6 @@ fn a_signed_windows_release_passes_the_signing_check_and_reaches_the_windows_too
         ),
     );
     let output = ReleaseCli::command(project.path(), &["--target", "windows", "--release"])
-        .env("TAC_WINDOWS_CERTIFICATE_PASSWORD", "secret-value")
         .output()
         .expect("kwyckr starts");
     assert!(!output.status.success());
@@ -249,7 +268,11 @@ fn a_signed_windows_release_passes_the_signing_check_and_reaches_the_windows_too
         !message.contains("signing.windows.certificate"),
         "{message}"
     );
-    assert!(!message.contains("secret-value"), "{message}");
+    assert!(
+        !message.contains("signing.windows.certificatePasswordFile"),
+        "{message}"
+    );
+    assert!(!message.contains("made-up-password"), "{message}");
 }
 
 #[cfg(unix)]
@@ -261,8 +284,11 @@ fn a_release_runs_gradle_offline_when_its_cache_holds_the_pinned_modules() {
     ReleaseCli::fill_gradle_cache(tools.path());
     let mut command = ReleaseCli::command(project.path(), &["--target", "android", "--release"]);
     ReleaseCli::with_fake_gradle(&mut command, tools.path());
-    ReleaseCli::local_settings(project.path(), ReleaseCli::ANDROID_SIGNING);
-    command.env("TAC_ANDROID_KEYSTORE_PASSWORD", "store-secret");
+    let secrets = tempfile::tempdir().expect("secrets");
+    ReleaseCli::local_settings(
+        project.path(),
+        &ReleaseCli::android_signing_with_password(secrets.path()),
+    );
     let output = command.output().expect("ty starts");
     assert!(
         output.status.success(),

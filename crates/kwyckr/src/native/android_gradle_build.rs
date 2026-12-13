@@ -97,7 +97,7 @@ impl AndroidGradleBuild {
             )
         })?;
         let signing = AndroidRelease::from_environment(
-            |name| settings.value_or_secret(name, &AndroidRelease::SECRETS),
+            |name| settings.value(name),
             &working_directory,
         )?;
         let version = Self::prepared_gradle(project).await?;

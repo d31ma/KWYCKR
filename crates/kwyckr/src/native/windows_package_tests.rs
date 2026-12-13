@@ -32,13 +32,19 @@ impl WindowsPackageTests {
         |name| values.get(name).map(OsString::from)
     }
 
-    fn signed_with_file(root: &Path) -> BTreeMap<&'static str, String> {
+    fn password_file(secrets: &Path) -> String {
+        let file = secrets.join("certificate-password.txt");
+        std::fs::write(&file, "secret-value\r\n").expect("password file");
+        file.display().to_string()
+    }
+
+    fn signed_with_file(root: &Path, secrets: &Path) -> BTreeMap<&'static str, String> {
         std::fs::write(root.join("signing.pfx"), b"certificate").expect("certificate");
         BTreeMap::from([
             (WindowsRelease::CERTIFICATE, String::from("signing.pfx")),
             (
-                WindowsRelease::CERTIFICATE_PASSWORD,
-                String::from("secret-value"),
+                WindowsRelease::CERTIFICATE_PASSWORD_FILE,
+                Self::password_file(secrets),
             ),
             (
                 WindowsRelease::CERTIFICATE_PUBLISHER,
@@ -268,12 +274,13 @@ fn an_app_without_a_png_icon_gets_plain_tiles_in_its_theme_color() {
 #[test]
 fn the_staged_layout_holds_the_package_manifest_and_every_tile() {
     let root = tempfile::tempdir().expect("root");
+    let secrets = tempfile::tempdir().expect("secrets");
     let web = root.path().join("web");
     std::fs::create_dir_all(web.join("icons")).expect("icons");
     std::fs::write(web.join("icons/app.png"), b"declared icon").expect("icon");
     let mut application = WindowsPackageTests::application(root.path());
     application.icons = vec![(64, String::from("/icons/app.png"))];
-    let values = WindowsPackageTests::signed_with_file(root.path());
+    let values = WindowsPackageTests::signed_with_file(root.path(), secrets.path());
     let release =
         WindowsRelease::from_environment(WindowsPackageTests::lookup(&values), root.path())
             .expect("release");
@@ -295,7 +302,8 @@ fn the_staged_layout_holds_the_package_manifest_and_every_tile() {
 #[test]
 fn a_release_build_names_what_is_missing_from_the_signing_environment() {
     let root = tempfile::tempdir().expect("root");
-    let mut values = WindowsPackageTests::signed_with_file(root.path());
+    let secrets = tempfile::tempdir().expect("secrets");
+    let mut values = WindowsPackageTests::signed_with_file(root.path(), secrets.path());
     values.remove(WindowsRelease::CERTIFICATE_PUBLISHER);
     let text = WindowsPackageTests::refusal(&values, root.path());
     assert!(text.contains("KW1605"));
@@ -308,24 +316,24 @@ fn a_release_build_names_what_is_missing_from_the_signing_environment() {
     );
     assert!(WindowsPackageTests::refusal(&values, root.path()).contains("has no CN= part"));
 
-    let mut values = WindowsPackageTests::signed_with_file(root.path());
+    let mut values = WindowsPackageTests::signed_with_file(root.path(), secrets.path());
     values.remove(WindowsRelease::CERTIFICATE);
     assert!(
         WindowsPackageTests::refusal(&values, root.path())
             .contains("neither signing.windows.certificate nor signing.windows.thumbprint")
     );
 
-    let mut values = WindowsPackageTests::signed_with_file(root.path());
+    let mut values = WindowsPackageTests::signed_with_file(root.path(), secrets.path());
     values.insert(WindowsRelease::CERTIFICATE_THUMBPRINT, "AB".repeat(20));
     assert!(WindowsPackageTests::refusal(&values, root.path()).contains("Set only one of"));
 
-    let mut values = WindowsPackageTests::signed_with_file(root.path());
+    let mut values = WindowsPackageTests::signed_with_file(root.path(), secrets.path());
     values.insert(WindowsRelease::CERTIFICATE, String::from("missing.pfx"));
     let text = WindowsPackageTests::refusal(&values, root.path());
     assert!(text.contains("missing.pfx', which is not a certificate file"));
     assert!(!text.contains("secret-value"));
 
-    let mut values = WindowsPackageTests::signed_with_file(root.path());
+    let mut values = WindowsPackageTests::signed_with_file(root.path(), secrets.path());
     values.remove(WindowsRelease::CERTIFICATE);
     values.insert(
         WindowsRelease::CERTIFICATE_THUMBPRINT,
@@ -333,7 +341,7 @@ fn a_release_build_names_what_is_missing_from_the_signing_environment() {
     );
     assert!(WindowsPackageTests::refusal(&values, root.path()).contains("40 hexadecimal digits"));
 
-    let mut values = WindowsPackageTests::signed_with_file(root.path());
+    let mut values = WindowsPackageTests::signed_with_file(root.path(), secrets.path());
     values.insert(
         WindowsRelease::CERTIFICATE_TIMESTAMP_URL,
         String::from("ftp://time.example"),
@@ -347,6 +355,7 @@ fn a_release_build_names_what_is_missing_from_the_signing_environment() {
 #[test]
 fn makeappx_and_signtool_get_sha256_and_the_chosen_certificate() {
     let root = tempfile::tempdir().expect("root");
+    let secrets = tempfile::tempdir().expect("secrets");
     assert_eq!(
         WindowsRelease::pack_arguments(r"C:\stage\Notes", r"C:\stage\Notes.msix"),
         [
@@ -360,7 +369,7 @@ fn makeappx_and_signtool_get_sha256_and_the_chosen_certificate() {
             r"C:\stage\Notes.msix"
         ]
     );
-    let mut values = WindowsPackageTests::signed_with_file(root.path());
+    let mut values = WindowsPackageTests::signed_with_file(root.path(), secrets.path());
     values.insert(
         WindowsRelease::CERTIFICATE_TIMESTAMP_URL,
         String::from("http://timestamp.example"),
@@ -477,6 +486,7 @@ fn the_staged_layout_packs_and_signs_with_the_msix_sdk() {
         .expect("toolchains.makemsix names makemsix");
     assert!(WindowsPackageTests::tool_available("osslsigncode"));
     let root = tempfile::tempdir().expect("root");
+    let secrets = tempfile::tempdir().expect("secrets");
     let path = |name: &str| root.path().join(name).display().to_string();
     WindowsPackageTests::self_signed_certificate(root.path());
     let web = root.path().join("web");
@@ -489,8 +499,8 @@ fn the_staged_layout_packs_and_signs_with_the_msix_sdk() {
     let values = BTreeMap::from([
         (WindowsRelease::CERTIFICATE, String::from("signing.pfx")),
         (
-            WindowsRelease::CERTIFICATE_PASSWORD,
-            String::from("secret-value"),
+            WindowsRelease::CERTIFICATE_PASSWORD_FILE,
+            WindowsPackageTests::password_file(secrets.path()),
         ),
         (
             WindowsRelease::CERTIFICATE_PUBLISHER,
@@ -547,4 +557,24 @@ fn the_staged_layout_packs_and_signs_with_the_msix_sdk() {
         std::fs::read_to_string(root.path().join("unpacked/AppxManifest.xml")).expect("manifest");
     assert!(unpacked.contains(r#"Name="ma.del.notes-app""#));
     assert!(unpacked.contains(r#"<uap3:Host Name="notes.example.com"/>"#));
+}
+
+#[test]
+fn a_certificate_password_file_inside_the_project_is_refused() {
+    let root = tempfile::tempdir().expect("root");
+    let mut values = WindowsPackageTests::signed_with_file(root.path(), root.path());
+    let text = WindowsPackageTests::refusal(&values, root.path());
+    assert!(
+        text.contains("signing.windows.certificatePasswordFile names a file inside the project folder"),
+        "{text}"
+    );
+    assert!(!text.contains("secret-value"), "{text}");
+
+    let missing = root.path().join("..").join("absent-password.txt");
+    values.insert(
+        WindowsRelease::CERTIFICATE_PASSWORD_FILE,
+        missing.display().to_string(),
+    );
+    let text = WindowsPackageTests::refusal(&values, root.path());
+    assert!(text.contains("which is not a password file"), "{text}");
 }

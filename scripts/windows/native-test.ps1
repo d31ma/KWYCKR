@@ -148,7 +148,7 @@ function Build-NativeApp([string] $fixture) {
     python scripts/native/desktop-fixture.py $fixture windows
     if ($LASTEXITCODE -ne 0) { throw 'fixture generation failed' }
     if ($null -ne $script:msixSigning) {
-        Set-WindowsSigning $fixture $script:msixSigning.Certificate $script:msixSigning.Publisher
+        Set-WindowsSigning $fixture $script:msixSigning.Certificate $script:msixSigning.Publisher $script:msixSigning.PasswordFile
     }
     $kwyckr = $env:KWYCKR_BIN
     if (-not $kwyckr) {
@@ -413,8 +413,9 @@ function New-MsixSigningCertificate([string] $subject, [string] $pfx, [string] $
         -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddDays(2)
     $secret = ConvertTo-SecureString $password -AsPlainText -Force
     Export-PfxCertificate -Cert $certificate -FilePath $pfx -Password $secret | Out-Null
-    $env:TAC_WINDOWS_CERTIFICATE_PASSWORD = $password
-    $script:msixSigning = @{ Certificate = $pfx; Publisher = $subject }
+    $passwordFile = "$pfx.password.txt"
+    [IO.File]::WriteAllText($passwordFile, $password)
+    $script:msixSigning = @{ Certificate = $pfx; Publisher = $subject; PasswordFile = $passwordFile }
     return $certificate
 }
 
@@ -480,7 +481,7 @@ function Remove-MsixGate($certificate, [string] $pfx) {
     }
     if ($null -ne $certificate) { Remove-Item -LiteralPath "Cert:\CurrentUser\My\$($certificate.Thumbprint)" }
     if (Test-Path $pfx) { Remove-Item $pfx }
-    [Environment]::SetEnvironmentVariable('TAC_WINDOWS_CERTIFICATE_PASSWORD', $null, 'Process')
+    if (Test-Path "$pfx.password.txt") { Remove-Item "$pfx.password.txt" }
     $script:msixSigning = $null
 }
 

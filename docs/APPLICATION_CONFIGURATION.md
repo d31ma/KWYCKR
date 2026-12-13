@@ -268,14 +268,16 @@ Android:
 | Setting | Value |
 | --- | --- |
 | `signing.android.keystore` in `application.local.json` | The keystore file (`.jks` or `.p12`). |
-| `TAC_ANDROID_KEYSTORE_PASSWORD` (environment) | The keystore password. |
+| `signing.android.keystorePasswordFile` in `application.local.json` | A text file that holds the keystore password. Keep it outside the project; a file inside the project folder is refused. |
 | `signing.android.keyAlias` in `application.local.json` | The alias of the upload key in the keystore. |
-| `TAC_ANDROID_KEYSTORE_KEY_PASSWORD` (environment) | Optional. The key's own password; the keystore password when it is not set. |
+| `signing.android.keyPasswordFile` in `application.local.json` | Optional. A text file, outside the project, that holds the key's own password; the keystore password file is used when it is not set. |
 
 A release build stops with `TY1605` before Gradle runs when one of the first
-three is missing or the keystore is not a file. `kwyckr` passes the keystore
-and the alias to the staged Gradle project; the passwords stay in the
-environment.
+three is missing, the keystore or a password file is not a file, or a
+password file is inside the project folder. `yckr --kw` passes the keystore,
+the alias and the paths of the password files to the staged Gradle project,
+and Gradle reads the passwords from those files; `yckr --kw` never reads or
+prints the Android passwords.
 
 macOS:
 
@@ -335,7 +337,7 @@ certificate store.
 | Setting | Value |
 | --- | --- |
 | `signing.windows.certificate` in `application.local.json` | The code-signing certificate as a `.pfx` file. |
-| `TAC_WINDOWS_CERTIFICATE_PASSWORD` (environment) | Optional. The `.pfx` file's password. |
+| `signing.windows.certificatePasswordFile` in `application.local.json` | Optional. A text file, outside the project, that holds the `.pfx` file's password. A file inside the project folder is refused. |
 | `signing.windows.thumbprint` in `application.local.json` | Instead of a file: the SHA-1 thumbprint of a certificate in the current user's certificate store, such as one on a hardware token. |
 | `native.windows.publisher` in `client/manifest.json` | The certificate's subject, exactly as the certificate states it, such as `CN=Contoso Ltd, O=Contoso Ltd, C=US`. It becomes the package publisher, which Windows requires to match the certificate. |
 | `signing.windows.timestampUrl` in `application.local.json` | Optional. An `http://` or `https://` timestamp server, so the signature stays valid after the certificate expires. |

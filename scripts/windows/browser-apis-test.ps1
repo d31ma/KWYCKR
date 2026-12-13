@@ -802,8 +802,9 @@ function New-PackageCertificate([string] $subject, [string] $pfx, [string] $fixt
     $password = [guid]::NewGuid().ToString('N')
     $secret = ConvertTo-SecureString $password -AsPlainText -Force
     Export-PfxCertificate -Cert $certificate -FilePath $pfx -Password $secret | Out-Null
-    $env:TAC_WINDOWS_CERTIFICATE_PASSWORD = $password
-    Set-WindowsSigning $fixture $pfx $subject
+    $passwordFile = "$pfx.password.txt"
+    [IO.File]::WriteAllText($passwordFile, $password)
+    Set-WindowsSigning $fixture $pfx $subject $passwordFile
     return $certificate
 }
 
@@ -812,7 +813,7 @@ function Remove-PackageCertificate($certificate, [string] $pfx) {
         Remove-Item -LiteralPath "Cert:\CurrentUser\My\$($certificate.Thumbprint)" -ErrorAction SilentlyContinue
     }
     if (Test-Path -LiteralPath $pfx) { Remove-Item -LiteralPath $pfx }
-    [Environment]::SetEnvironmentVariable('TAC_WINDOWS_CERTIFICATE_PASSWORD', $null, 'Process')
+    if (Test-Path -LiteralPath "$pfx.password.txt") { Remove-Item -LiteralPath "$pfx.password.txt" }
 }
 
 function Assert-PackageSignature([string] $package, $certificate) {

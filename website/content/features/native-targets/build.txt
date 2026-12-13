@@ -25,9 +25,9 @@ arm64_amd64 for x64). The host compiles with warnings as errors
 yckr --kw bundle --target android --release builds a signed APK and an
 Android App Bundle (.aab) for Google Play. In application.local.json,
 set signing.android.keystore to the keystore file and
-signing.android.keyAlias to the upload key's alias. Put the password
-in the environment variable TAC_ANDROID_KEYSTORE_PASSWORD. A missing
-one stops the build with TY1605 before Gradle runs. R8 shrinks the
+signing.android.keyAlias to the upload key's alias, and
+signing.android.keystorePasswordFile to a file outside the project
+that holds the password. A missing one stops the build with TY1605 before Gradle runs. R8 shrinks the
 release; its keep rules keep the host, bridge and service classes.
 --arch arm64 or --arch x64 builds an Android app for one ABI
 (arm64-v8a or x86_64); without --arch it holds both. Once Gradle's
@@ -51,8 +51,9 @@ GTK 4 and WebKitGTK 6. The build needs dpkg-deb and mksquashfs
 
 yckr --kw bundle --target windows --release builds an MSIX package signed
 with signtool. In application.local.json, set
-signing.windows.certificate to a .pfx file (its password goes in the
-environment variable TAC_WINDOWS_CERTIFICATE_PASSWORD), or
+signing.windows.certificate to a .pfx file (and
+signing.windows.certificatePasswordFile to a file outside the
+project that holds its password), or
 signing.windows.thumbprint to a certificate in your store. Set
 native.windows.publisher in client/manifest.json to the
 certificate's subject.

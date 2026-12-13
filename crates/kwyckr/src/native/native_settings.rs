@@ -23,7 +23,12 @@ impl NativeSettings {
     pub const IOS_PROVISIONING_PROFILE: &'static str = "signing.ios.provisioningProfile";
     pub const ANDROID_KEYSTORE: &'static str = "signing.android.keystore";
     pub const ANDROID_KEY_ALIAS: &'static str = "signing.android.keyAlias";
+    pub const ANDROID_KEYSTORE_PASSWORD_FILE: &'static str =
+        "signing.android.keystorePasswordFile";
+    pub const ANDROID_KEY_PASSWORD_FILE: &'static str = "signing.android.keyPasswordFile";
     pub const WINDOWS_CERTIFICATE: &'static str = "signing.windows.certificate";
+    pub const WINDOWS_CERTIFICATE_PASSWORD_FILE: &'static str =
+        "signing.windows.certificatePasswordFile";
     pub const WINDOWS_THUMBPRINT: &'static str = "signing.windows.thumbprint";
     pub const WINDOWS_TIMESTAMP_URL: &'static str = "signing.windows.timestampUrl";
     pub const APP_IMAGE_RUNTIME: &'static str = "signing.linux.appImageRuntime";
@@ -37,7 +42,7 @@ impl NativeSettings {
         Self::WINDOWS_PUBLISHER,
         Self::LINUX_MAINTAINER,
     ];
-    const LOCAL_KEYS: [&'static str; 11] = [
+    const LOCAL_KEYS: [&'static str; 14] = [
         Self::APPLE_NOTARY_PROFILE,
         Self::MACOS_IDENTITY,
         Self::MACOS_PROVISIONING_PROFILE,
@@ -45,16 +50,22 @@ impl NativeSettings {
         Self::IOS_PROVISIONING_PROFILE,
         Self::ANDROID_KEYSTORE,
         Self::ANDROID_KEY_ALIAS,
+        Self::ANDROID_KEYSTORE_PASSWORD_FILE,
+        Self::ANDROID_KEY_PASSWORD_FILE,
         Self::WINDOWS_CERTIFICATE,
+        Self::WINDOWS_CERTIFICATE_PASSWORD_FILE,
         Self::WINDOWS_THUMBPRINT,
         Self::WINDOWS_TIMESTAMP_URL,
         Self::APP_IMAGE_RUNTIME,
     ];
-    const PATH_KEYS: [&'static str; 5] = [
+    const PATH_KEYS: [&'static str; 8] = [
         Self::MACOS_PROVISIONING_PROFILE,
         Self::IOS_PROVISIONING_PROFILE,
         Self::ANDROID_KEYSTORE,
+        Self::ANDROID_KEYSTORE_PASSWORD_FILE,
+        Self::ANDROID_KEY_PASSWORD_FILE,
         Self::WINDOWS_CERTIFICATE,
+        Self::WINDOWS_CERTIFICATE_PASSWORD_FILE,
         Self::APP_IMAGE_RUNTIME,
     ];
 
@@ -79,14 +90,6 @@ impl NativeSettings {
     #[must_use]
     pub fn value(&self, key: &str) -> Option<OsString> {
         self.values.get(key).cloned()
-    }
-
-    #[must_use]
-    pub fn value_or_secret(&self, key: &str, secrets: &[&str]) -> Option<OsString> {
-        if secrets.contains(&key) {
-            return std::env::var_os(key);
-        }
-        self.value(key)
     }
 
     #[must_use]

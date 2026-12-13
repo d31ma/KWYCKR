@@ -1,4 +1,5 @@
 use super::host::{native_io, run_tool, write};
+use super::signing_password_file::SigningPasswordFile;
 use super::windows_architecture::WindowsArchitecture;
 use super::windows_package_manifest::WindowsPackageManifest;
 use super::windows_package_tiles::WindowsPackageTiles;
@@ -19,10 +20,10 @@ pub(super) struct WindowsRelease {
 
 impl WindowsRelease {
     pub(super) const CERTIFICATE: &'static str = super::NativeSettings::WINDOWS_CERTIFICATE;
-    pub(super) const CERTIFICATE_PASSWORD: &'static str = "TAC_WINDOWS_CERTIFICATE_PASSWORD";
+    pub(super) const CERTIFICATE_PASSWORD_FILE: &'static str =
+        super::NativeSettings::WINDOWS_CERTIFICATE_PASSWORD_FILE;
     pub(super) const CERTIFICATE_THUMBPRINT: &'static str =
         super::NativeSettings::WINDOWS_THUMBPRINT;
-    pub(super) const SECRETS: [&'static str; 1] = [Self::CERTIFICATE_PASSWORD];
     pub(super) const CERTIFICATE_PUBLISHER: &'static str = super::NativeSettings::WINDOWS_PUBLISHER;
     pub(super) const CERTIFICATE_TIMESTAMP_URL: &'static str =
         super::NativeSettings::WINDOWS_TIMESTAMP_URL;
@@ -30,7 +31,8 @@ impl WindowsRelease {
     pub(super) const SIGNER: &'static str = "signtool.exe";
     const THUMBPRINT_LENGTH: usize = 40;
     const HELP: &'static str = "Set signing.windows.certificate to a .pfx file (with \
-         TAC_WINDOWS_CERTIFICATE_PASSWORD when it has one), or signing.windows.thumbprint to \
+         signing.windows.certificatePasswordFile naming a file outside the project that holds \
+         its password, when it has one), or signing.windows.thumbprint to \
          the SHA-1 thumbprint of a certificate in your certificate store. Set \
          native.windows.publisher to the certificate's subject, such as \
          CN=Contoso Ltd, O=Contoso Ltd, C=US. To build the app folder without a package, remove \
@@ -52,9 +54,13 @@ impl WindowsRelease {
         Self::require_one_signer(certificate.as_deref(), thumbprint.as_deref())?;
         let timestamp = text(Self::CERTIFICATE_TIMESTAMP_URL);
         Self::require_timestamp(timestamp.as_deref())?;
+        let password = Self::password(
+            text(Self::CERTIFICATE_PASSWORD_FILE).map(|named| working_directory.join(named)),
+            working_directory,
+        )?;
         Ok(Self {
             certificate,
-            password: text(Self::CERTIFICATE_PASSWORD),
+            password,
             thumbprint,
             publisher,
             timestamp,
@@ -109,6 +115,15 @@ impl WindowsRelease {
                     })
             }
         }
+    }
+
+    fn password(file: Option<PathBuf>, project: &Path) -> Result<Option<String>, Failure> {
+        let Some(file) = file else {
+            return Ok(None);
+        };
+        SigningPasswordFile::read(Self::CERTIFICATE_PASSWORD_FILE, &file, project)
+            .map(Some)
+            .map_err(|message| Self::failure(&message))
     }
 
     fn require_timestamp(timestamp: Option<&str>) -> Result<(), Failure> {

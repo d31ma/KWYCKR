@@ -1,3 +1,4 @@
+use super::signing_password_file::SigningPasswordFile;
 use crate::Failure;
 use crate::KwyckrCode;
 use std::ffi::OsString;
@@ -8,32 +9,50 @@ use yckr_core::failure::diagnostic;
 pub(super) struct AndroidRelease {
     keystore: PathBuf,
     key_alias: String,
+    keystore_password_file: PathBuf,
+    key_password_file: Option<PathBuf>,
 }
 
 impl AndroidRelease {
     pub(super) const KEYSTORE: &'static str = super::NativeSettings::ANDROID_KEYSTORE;
-    pub(super) const KEYSTORE_PASSWORD: &'static str = "TAC_ANDROID_KEYSTORE_PASSWORD";
+    pub(super) const KEYSTORE_PASSWORD_FILE: &'static str =
+        super::NativeSettings::ANDROID_KEYSTORE_PASSWORD_FILE;
     pub(super) const KEY_ALIAS: &'static str = super::NativeSettings::ANDROID_KEY_ALIAS;
-    pub(super) const KEY_PASSWORD: &'static str = "TAC_ANDROID_KEYSTORE_KEY_PASSWORD";
+    pub(super) const KEY_PASSWORD_FILE: &'static str =
+        super::NativeSettings::ANDROID_KEY_PASSWORD_FILE;
     pub(super) const GRADLE_TASKS: [&'static str; 2] = ["assembleRelease", "bundleRelease"];
     pub(super) const BUILT_APK: &'static str = "app/build/outputs/apk/release/app-release.apk";
     pub(super) const BUILT_BUNDLE: &'static str =
         "app/build/outputs/bundle/release/app-release.aab";
-    pub(super) const SECRETS: [&'static str; 2] = [Self::KEYSTORE_PASSWORD, Self::KEY_PASSWORD];
-    const REQUIRED: [&'static str; 3] = [Self::KEYSTORE, Self::KEYSTORE_PASSWORD, Self::KEY_ALIAS];
-    const HELP: &'static str = "Set signing.android.keystore to the keystore file, \
-         TAC_ANDROID_KEYSTORE_PASSWORD to its password and signing.android.keyAlias to the key's \
-         alias. Set TAC_ANDROID_KEYSTORE_KEY_PASSWORD only when the key has its own password. \
-         To build a debug APK instead, remove --release.";
+    const REQUIRED: [&'static str; 3] = [
+        Self::KEYSTORE,
+        Self::KEYSTORE_PASSWORD_FILE,
+        Self::KEY_ALIAS,
+    ];
+    const HELP: &'static str = "In application.local.json, set signing.android.keystore to the \
+         keystore file, signing.android.keystorePasswordFile to a file outside the project that \
+         holds its password, and signing.android.keyAlias to the key's alias. Set \
+         signing.android.keyPasswordFile only when the key has its own password. To build a \
+         debug APK instead, remove --release.";
 
     pub(super) fn from_environment(
         lookup: impl Fn(&str) -> Option<OsString>,
         working_directory: &Path,
     ) -> Result<Self, Failure> {
         Self::require_variables(&lookup)?;
-        let named = PathBuf::from(lookup(Self::KEYSTORE).unwrap_or_default());
-        let keystore = working_directory.join(named);
+        let path = |name: &str| working_directory.join(lookup(name).unwrap_or_default());
+        let keystore = path(Self::KEYSTORE);
         Self::require_file(&keystore)?;
+        let keystore_password_file = path(Self::KEYSTORE_PASSWORD_FILE);
+        Self::require_password_file(
+            Self::KEYSTORE_PASSWORD_FILE,
+            &keystore_password_file,
+            working_directory,
+        )?;
+        let key_password_file = lookup(Self::KEY_PASSWORD_FILE)
+            .filter(|value| !value.is_empty())
+            .map(|value| working_directory.join(value));
+        Self::require_key_password_file(key_password_file.as_deref(), working_directory)?;
         let key_alias = lookup(Self::KEY_ALIAS)
             .unwrap_or_default()
             .to_string_lossy()
@@ -41,6 +60,8 @@ impl AndroidRelease {
         Ok(Self {
             keystore,
             key_alias,
+            keystore_password_file,
+            key_password_file,
         })
     }
 
@@ -67,10 +88,33 @@ impl AndroidRelease {
         })
     }
 
+    fn require_key_password_file(file: Option<&Path>, project: &Path) -> Result<(), Failure> {
+        let Some(file) = file else {
+            return Ok(());
+        };
+        Self::require_password_file(Self::KEY_PASSWORD_FILE, file, project)
+    }
+
+    fn require_password_file(key: &str, file: &Path, project: &Path) -> Result<(), Failure> {
+        SigningPasswordFile::check(key, file, project).map_err(|message| Self::failure(&message))
+    }
+
     pub(super) fn gradle_environment(&self) -> Vec<(&'static str, String)> {
+        let key_password_file = self
+            .key_password_file
+            .as_ref()
+            .unwrap_or(&self.keystore_password_file);
         vec![
             (Self::KEYSTORE, self.keystore.display().to_string()),
             (Self::KEY_ALIAS, self.key_alias.clone()),
+            (
+                Self::KEYSTORE_PASSWORD_FILE,
+                self.keystore_password_file.display().to_string(),
+            ),
+            (
+                Self::KEY_PASSWORD_FILE,
+                key_password_file.display().to_string(),
+            ),
         ]
     }
 
@@ -79,16 +123,16 @@ impl AndroidRelease {
             r#"  signingConfigs {{
     create("release") {{
       System.getenv("{keystore}")?.let {{ storeFile = file(it) }}
-      storePassword = System.getenv("{keystore_password}")
+      storePassword = System.getenv("{keystore_password_file}")?.let {{ file(it).readText().trimEnd('\r', '\n') }}
       keyAlias = System.getenv("{key_alias}")
-      keyPassword = System.getenv("{key_password}") ?: System.getenv("{keystore_password}")
+      keyPassword = System.getenv("{key_password_file}")?.let {{ file(it).readText().trimEnd('\r', '\n') }}
     }}
   }}
 "#,
             keystore = Self::KEYSTORE,
-            keystore_password = Self::KEYSTORE_PASSWORD,
+            keystore_password_file = Self::KEYSTORE_PASSWORD_FILE,
             key_alias = Self::KEY_ALIAS,
-            key_password = Self::KEY_PASSWORD,
+            key_password_file = Self::KEY_PASSWORD_FILE,
         )
     }
 
@@ -109,6 +153,7 @@ mod tests {
     use super::AndroidRelease;
     use std::collections::BTreeMap;
     use std::ffi::OsString;
+    use std::path::Path;
 
     fn lookup<'values>(
         values: &'values BTreeMap<&'static str, String>,
@@ -116,73 +161,116 @@ mod tests {
         |name| values.get(name).map(OsString::from)
     }
 
+    fn password_file(folder: &Path, name: &str) -> String {
+        let file = folder.join(name);
+        std::fs::write(&file, "made-up-password\n").expect("password file");
+        file.display().to_string()
+    }
+
+    fn signed(root: &Path, secrets: &Path) -> BTreeMap<&'static str, String> {
+        std::fs::create_dir_all(root.join("keys")).expect("keys");
+        std::fs::write(root.join("keys/upload.jks"), b"keystore").expect("keystore");
+        BTreeMap::from([
+            (AndroidRelease::KEYSTORE, String::from("keys/upload.jks")),
+            (
+                AndroidRelease::KEYSTORE_PASSWORD_FILE,
+                password_file(secrets, "store.txt"),
+            ),
+            (AndroidRelease::KEY_ALIAS, String::from("upload")),
+        ])
+    }
+
     #[test]
-    fn a_release_build_names_every_missing_signing_variable() {
+    fn a_release_build_names_every_missing_signing_setting() {
         let root = tempfile::tempdir().expect("root");
         let mut values = BTreeMap::new();
         values.insert(AndroidRelease::KEY_ALIAS, String::from("upload"));
-        values.insert(AndroidRelease::KEYSTORE_PASSWORD, String::new());
         let failure = AndroidRelease::from_environment(lookup(&values), root.path())
             .expect_err("missing keystore");
         let text = failure.to_string();
         assert!(text.contains("KW1605"));
-        assert!(text.contains("missing: signing.android.keystore, TAC_ANDROID_KEYSTORE_PASSWORD."));
+        assert!(text.contains(
+            "missing: signing.android.keystore, signing.android.keystorePasswordFile."
+        ));
         assert!(!text.contains("upload"));
     }
 
     #[test]
     fn a_keystore_that_is_not_a_file_is_refused_before_gradle_runs() {
         let root = tempfile::tempdir().expect("root");
-        let mut values = BTreeMap::new();
+        let secrets = tempfile::tempdir().expect("secrets");
+        let mut values = signed(root.path(), secrets.path());
         values.insert(AndroidRelease::KEYSTORE, String::from("missing.jks"));
-        values.insert(
-            AndroidRelease::KEYSTORE_PASSWORD,
-            String::from("secret-value"),
-        );
-        values.insert(AndroidRelease::KEY_ALIAS, String::from("upload"));
         let failure = AndroidRelease::from_environment(lookup(&values), root.path())
             .expect_err("missing file");
         let text = failure.to_string();
         assert!(text.contains("missing.jks"));
-        assert!(!text.contains("secret-value"));
+        assert!(!text.contains("made-up-password"));
     }
 
     #[test]
-    fn the_keystore_path_and_the_key_alias_reach_gradle() {
+    fn a_missing_password_file_is_refused_before_gradle_runs() {
         let root = tempfile::tempdir().expect("root");
-        std::fs::create_dir_all(root.path().join("keys")).expect("keys");
-        std::fs::write(root.path().join("keys/upload.jks"), b"keystore").expect("keystore");
-        let mut values = BTreeMap::new();
-        values.insert(AndroidRelease::KEYSTORE, String::from("keys/upload.jks"));
+        let secrets = tempfile::tempdir().expect("secrets");
+        let mut values = signed(root.path(), secrets.path());
+        let missing = secrets.path().join("absent.txt").display().to_string();
+        values.insert(AndroidRelease::KEYSTORE_PASSWORD_FILE, missing);
+        let text = AndroidRelease::from_environment(lookup(&values), root.path())
+            .expect_err("missing password file")
+            .to_string();
+        assert!(text.contains("signing.android.keystorePasswordFile names"), "{text}");
+        assert!(text.contains("absent.txt"), "{text}");
+    }
+
+    #[test]
+    fn a_password_file_inside_the_project_is_refused() {
+        let root = tempfile::tempdir().expect("root");
+        let secrets = tempfile::tempdir().expect("secrets");
+        let mut values = signed(root.path(), secrets.path());
         values.insert(
-            AndroidRelease::KEYSTORE_PASSWORD,
-            String::from("secret-value"),
+            AndroidRelease::KEY_PASSWORD_FILE,
+            password_file(root.path(), "key.txt"),
         );
-        values.insert(AndroidRelease::KEY_ALIAS, String::from("upload"));
+        let text = AndroidRelease::from_environment(lookup(&values), root.path())
+            .expect_err("password file in the project")
+            .to_string();
+        assert!(text.contains("signing.android.keyPasswordFile names a file inside the project folder"), "{text}");
+        assert!(!text.contains("made-up-password"), "{text}");
+    }
+
+    #[test]
+    fn the_signing_files_and_the_key_alias_reach_gradle() {
+        let root = tempfile::tempdir().expect("root");
+        let secrets = tempfile::tempdir().expect("secrets");
+        let values = signed(root.path(), secrets.path());
         let release =
             AndroidRelease::from_environment(lookup(&values), root.path()).expect("release");
-        let expected = root.path().join("keys/upload.jks").display().to_string();
+        let keystore = root.path().join("keys/upload.jks").display().to_string();
+        let password = secrets.path().join("store.txt").display().to_string();
         assert_eq!(
             release.gradle_environment(),
             vec![
-                (AndroidRelease::KEYSTORE, expected),
+                (AndroidRelease::KEYSTORE, keystore),
                 (AndroidRelease::KEY_ALIAS, String::from("upload")),
+                (AndroidRelease::KEYSTORE_PASSWORD_FILE, password.clone()),
+                (AndroidRelease::KEY_PASSWORD_FILE, password),
             ]
         );
     }
 
     #[test]
-    fn the_gradle_signing_config_reads_only_environment_variable_names() {
+    fn the_gradle_signing_config_reads_the_passwords_from_files() {
         let gradle = AndroidRelease::gradle_signing_config();
         assert!(gradle.contains("create(\"release\")"));
         for name in [
             AndroidRelease::KEYSTORE,
-            AndroidRelease::KEYSTORE_PASSWORD,
+            AndroidRelease::KEYSTORE_PASSWORD_FILE,
             AndroidRelease::KEY_ALIAS,
-            AndroidRelease::KEY_PASSWORD,
+            AndroidRelease::KEY_PASSWORD_FILE,
         ] {
             assert!(gradle.contains(&format!("System.getenv(\"{name}\")")));
         }
-        assert!(gradle.contains("?: System.getenv(\"TAC_ANDROID_KEYSTORE_PASSWORD\")"));
+        assert!(gradle.contains("file(it).readText()"));
+        assert!(!gradle.contains("PASSWORD"));
     }
 }

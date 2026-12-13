@@ -256,11 +256,7 @@ impl WindowsHostGenerator {
             )
         })?;
         let release = WindowsRelease::from_environment(
-            |name| {
-                options
-                    .settings
-                    .value_or_secret(name, &WindowsRelease::SECRETS)
-            },
+            |name| options.settings.value(name),
             &working_directory,
         )?;
         release.stage_layout(
