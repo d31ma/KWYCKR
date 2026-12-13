@@ -6,6 +6,7 @@ mod client_coverage_cli;
 mod client_coverage_preview;
 mod client_tests;
 mod composed_types_cli;
+mod current_folder_cli;
 mod doctor_report;
 mod doctor_storage;
 #[cfg(unix)]

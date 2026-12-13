@@ -1,6 +1,6 @@
 use kwyckr::{ClientToolchains, Failure, ProjectDiscovery};
 use std::path::Path;
-use yckr_cli::CommandWords;
+use yckr_cli::{CommandWords, ToolchainReport};
 use yckr_source::toolchain::Toolchain;
 
 #[derive(Clone, Copy)]
@@ -18,6 +18,7 @@ impl CommandHost {
     };
 
     pub fn client_toolchains_for(root: &Path, release: bool) -> Result<Vec<Toolchain>, Failure> {
+        let root = &ToolchainReport::existing_project(root, CommandWords::YCKR.frontend)?;
         let client = ClientToolchains::discover(root)?;
         let mut toolchains = client.services(root)?;
         toolchains.extend(client.targets(root, release));
