@@ -21,7 +21,15 @@ export class SharedParts {
     'client/components/site/family',
     'client/shared/data/family.json',
     'client/shared/styles/site.css',
-  'client/components/site/layout',
+    'client/components/site/layout',
+    'client/components/docs/sidebar',
+    'client/services/DrawerService.js',
+    'client/tests/DrawerServiceTest.js',
+    'client/shared/assets/duvay',
+    'scripts/build-duvay.mjs',
+    'duvay.project.json',
+    'vendor/duvay',
+    'ui',
   ]
   static COPY = '--copy'
   static CHECK = '--check'
