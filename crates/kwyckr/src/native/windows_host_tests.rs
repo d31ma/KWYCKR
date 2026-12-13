@@ -26,25 +26,25 @@ impl WindowsHostTests {
 #include <stdio.h>
 
 static HWND g_window = NULL;
-static BOOL tachyon_menu_window_open(void) { return g_window != NULL; }
-static BOOL tachyon_menu_page_shown(void) { return g_window != NULL; }
-static void tachyon_menu_open_route(const char *route) { (void)route; }
-static BOOL tachyon_menu_edit(const char *command) { return command != NULL; }
+static BOOL kwyckr_menu_window_open(void) { return g_window != NULL; }
+static BOOL kwyckr_menu_page_shown(void) { return g_window != NULL; }
+static void kwyckr_menu_open_route(const char *route) { (void)route; }
+static BOOL kwyckr_menu_edit(const char *command) { return command != NULL; }
 ";
     #[cfg(unix)]
     const HARNESS_MAIN: &str = r#"
 int main(void) {
   HMODULE library = LoadLibraryW(L"TachyonRustCompanion.dll");
-  if (library != NULL) tachyon_menus_bind(library);
+  if (library != NULL) kwyckr_menus_bind(library);
   MSG message = {0};
-  tachyon_menus_install(g_window);
-  tachyon_menus_refresh(NULL);
-  BOOL handled = tachyon_menus_command(g_window, 0) || tachyon_menus_translate(g_window, &message) || tachyon_menus_key(g_window, 'W');
-  tachyon_menus_destroy();
-  tachyon_tray_install(g_window);
-  handled = handled || tachyon_tray_message(g_window, 0, 0, 0) || tachyon_tray_hides_window(g_window);
-  tachyon_tray_remove();
-  handled = handled || tachyon_tray_icon_event() != NULL;
+  kwyckr_menus_install(g_window);
+  kwyckr_menus_refresh(NULL);
+  BOOL handled = kwyckr_menus_command(g_window, 0) || kwyckr_menus_translate(g_window, &message) || kwyckr_menus_key(g_window, 'W');
+  kwyckr_menus_destroy();
+  kwyckr_tray_install(g_window);
+  handled = handled || kwyckr_tray_message(g_window, 0, 0, 0) || kwyckr_tray_hides_window(g_window);
+  kwyckr_tray_remove();
+  handled = handled || kwyckr_tray_icon_event() != NULL;
   return handled ? 1 : 0;
 }
 "#;
@@ -124,7 +124,7 @@ int main(void) {
 
     #[cfg(unix)]
     fn harness(menus: &NativeMenuConfig) -> String {
-        Self::harness_with(menus, "#define TACHYON_TRAY 0\n", Self::HARNESS_MAIN)
+        Self::harness_with(menus, "#define KWYCKR_TRAY 0\n", Self::HARNESS_MAIN)
     }
 
     #[cfg(unix)]
@@ -168,22 +168,22 @@ int main(void) {
 #[test]
 fn windows_host_installs_a_menu_bar_with_accelerators_for_the_window_and_the_web_view() {
     let source = WindowsHostTests::host(WindowsHostTests::menus());
-    assert!(source.contains("static const int TACHYON_MENU_ITEM_COUNT = 3;"));
+    assert!(source.contains("static const int KWYCKR_MENU_ITEM_COUNT = 3;"));
     assert!(source.contains(
-        "{\"show-running\", \"What's Running\", TACHYON_MENU_VIEW, NULL, \"SectionChosen\", '1', 5}"
+        "{\"show-running\", \"What's Running\", KWYCKR_MENU_VIEW, NULL, \"SectionChosen\", '1', 5}"
     ));
     assert!(source.contains("\"Refresh && Reload\""));
     assert!(source.contains("SetMenu(window, bar);"));
     assert!(source.contains("g_menu_accelerators = CreateAcceleratorTableW(accelerators, count);"));
-    assert!(source.contains("if (tachyon_menus_translate(g_window, &message)) continue;"));
-    assert!(source.contains("tachyon_menus_install(g_window);"));
+    assert!(source.contains("if (kwyckr_menus_translate(g_window, &message)) continue;"));
+    assert!(source.contains("kwyckr_menus_install(g_window);"));
     assert!(source.contains("ICoreWebView2Controller_add_AcceleratorKeyPressed("));
     let window = WindowsHostTests::section(&source, "static LRESULT CALLBACK tachyon_window_proc(");
-    assert!(window.contains("case WM_INITMENUPOPUP:\n      tachyon_menus_refresh((HMENU)wparam);"));
-    assert!(window.contains("if (tachyon_menus_command(window, LOWORD(wparam))) return 0;"));
-    let command = WindowsHostTests::section(&source, "static BOOL tachyon_menus_command(");
-    assert!(command.contains("if (!tachyon_menu_enabled(item)) MessageBeep(MB_OK);"));
-    let key = WindowsHostTests::section(&source, "static BOOL tachyon_menus_key(");
+    assert!(window.contains("case WM_INITMENUPOPUP:\n      kwyckr_menus_refresh((HMENU)wparam);"));
+    assert!(window.contains("if (kwyckr_menus_command(window, LOWORD(wparam))) return 0;"));
+    let command = WindowsHostTests::section(&source, "static BOOL kwyckr_menus_command(");
+    assert!(command.contains("if (!kwyckr_menu_enabled(item)) MessageBeep(MB_OK);"));
+    let key = WindowsHostTests::section(&source, "static BOOL kwyckr_menus_key(");
     assert!(key.contains("if (g_menu_accelerators == NULL) return FALSE;"));
     assert!(!source.contains("__NATIVE_MENU"));
 }
@@ -191,20 +191,20 @@ fn windows_host_installs_a_menu_bar_with_accelerators_for_the_window_and_the_web
 #[test]
 fn windows_host_always_shows_file_edit_and_window_menus_sent_to_the_web_view() {
     let source = WindowsHostTests::host(NativeMenuConfig::default());
-    assert!(source.contains("static const int TACHYON_MENU_ITEM_COUNT = 0;"));
-    let install = WindowsHostTests::section(&source, "static void tachyon_menus_install(");
-    assert!(!install.contains("TACHYON_MENU_ITEM_COUNT == 0"));
+    assert!(source.contains("static const int KWYCKR_MENU_ITEM_COUNT = 0;"));
+    let install = WindowsHostTests::section(&source, "static void kwyckr_menus_install(");
+    assert!(!install.contains("KWYCKR_MENU_ITEM_COUNT == 0"));
     assert!(install.contains("L\"&Edit\""));
     assert!(install.contains("L\"&Window\""));
     assert!(source.contains("{\"Undo\", \"Redo\", \"Cut\", \"Copy\", \"Paste\", \"SelectAll\"}"));
     assert!(source.contains("L\"&Redo\\tCtrl+Y\""));
-    let command = WindowsHostTests::section(&source, "static BOOL tachyon_menus_command(");
+    let command = WindowsHostTests::section(&source, "static BOOL kwyckr_menus_command(");
     assert!(command.contains("ShowWindow(window, SW_MINIMIZE);"));
     assert!(command.contains("ShowWindow(window, IsZoomed(window) ? SW_RESTORE : SW_MAXIMIZE);"));
-    assert!(command.contains("if (!tachyon_menu_edit(edit)) MessageBeep(MB_OK);"));
+    assert!(command.contains("if (!kwyckr_menu_edit(edit)) MessageBeep(MB_OK);"));
     let edit = WindowsHostTests::section(
         &source,
-        "static BOOL tachyon_menu_edit(const char *command) {",
+        "static BOOL kwyckr_menu_edit(const char *command) {",
     );
     assert!(edit.contains("tachyon_web_view_focus();"));
     assert!(edit.contains("L\"Input.dispatchKeyEvent\""));
@@ -220,7 +220,7 @@ fn windows_host_gives_control_shortcuts_the_ctrl_accelerator() {
     }))
     .expect("menu declarations");
     let source = WindowsHostTests::host(menus);
-    assert!(source.contains("{\"find\", \"Find\", TACHYON_MENU_VIEW, \"/help\", NULL, 'k', 5}"));
+    assert!(source.contains("{\"find\", \"Find\", KWYCKR_MENU_VIEW, \"/help\", NULL, 'k', 5}"));
 }
 
 #[test]
@@ -239,7 +239,7 @@ fn windows_host_starts_the_application_before_its_window_and_stops_it_once_after
     assert!(
         main.find("GetMessageW").expect("loop")
             < main
-                .find("tachyon_application_stop();\n  tachyon_menus_destroy();")
+                .find("tachyon_application_stop();\n  kwyckr_menus_destroy();")
                 .expect("stop")
     );
     let window = WindowsHostTests::section(&source, "static LRESULT CALLBACK tachyon_window_proc(");

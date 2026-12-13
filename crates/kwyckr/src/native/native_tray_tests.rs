@@ -221,31 +221,31 @@ fn desktop_hosts_get_the_tray_settings_and_rows_only_when_a_tray_is_declared() {
     let index = super::linux_host_tests::LinuxHostTests::index();
     let linux = super::linux::c_source(&application, &index);
     for expected in [
-        "#define TACHYON_TRAY 1\n",
-        "#define TACHYON_TRAY_CLOSE_HIDES 1\n",
-        "#define TACHYON_TRAY_ICON \"shared/tray.png\"\n",
-        "#define TACHYON_TRAY_TOOLTIP \"Tray tooltip \\303\\251\"\n",
-        "#define TACHYON_TRAY_OPEN_LABEL \"Open Linux Host Check\"\n",
-        "#define TACHYON_TRAY_QUIT_LABEL \"Quit Linux Host Check\"\n",
-        "{\"dashboard\", \"Dashboard\", TACHYON_MENU_TRAY, \"/help\", NULL, 0, 0}",
-        "{\"tray-refresh\", \"Refresh\", TACHYON_MENU_TRAY, NULL, \"\", 0, 0}",
+        "#define KWYCKR_TRAY 1\n",
+        "#define KWYCKR_TRAY_CLOSE_HIDES 1\n",
+        "#define KWYCKR_TRAY_ICON \"shared/tray.png\"\n",
+        "#define KWYCKR_TRAY_TOOLTIP \"Tray tooltip \\303\\251\"\n",
+        "#define KWYCKR_TRAY_OPEN_LABEL \"Open Linux Host Check\"\n",
+        "#define KWYCKR_TRAY_QUIT_LABEL \"Quit Linux Host Check\"\n",
+        "{\"dashboard\", \"Dashboard\", KWYCKR_MENU_TRAY, \"/help\", NULL, 0, 0}",
+        "{\"tray-refresh\", \"Refresh\", KWYCKR_MENU_TRAY, NULL, \"\", 0, 0}",
         "org.kde.StatusNotifierItem-%d-1",
-        "g_signal_connect(window, \"close-request\", G_CALLBACK(tachyon_tray_close_request), NULL);",
-        "if (TACHYON_MENU_ITEMS[index].group != TACHYON_MENU_TRAY) tachyon_menu_item(",
+        "g_signal_connect(window, \"close-request\", G_CALLBACK(kwyckr_tray_close_request), NULL);",
+        "if (KWYCKR_MENU_ITEMS[index].group != KWYCKR_MENU_TRAY) kwyckr_menu_item(",
     ] {
         assert!(linux.contains(expected), "{expected}");
     }
     assert!(!linux.contains("__NATIVE_TRAY"));
     let windows = super::windows::c_source(&application, &index, &[]);
     for expected in [
-        "#define TACHYON_TRAY_QUIT_LABEL \"Exit Linux Host Check\"\n",
-        "#define TACHYON_TRAY_ICON_FILE L\"tray.ico\"\n",
+        "#define KWYCKR_TRAY_QUIT_LABEL \"Exit Linux Host Check\"\n",
+        "#define KWYCKR_TRAY_ICON_FILE L\"tray.ico\"\n",
         "Shell_NotifyIconW(NIM_ADD, &g_tray)",
         "RegisterWindowMessageW(L\"TaskbarCreated\")",
-        "if (tachyon_tray_message(window, message, wparam, lparam)) return 0;",
-        "if (tachyon_tray_hides_window(window)) return 0;",
-        "tachyon_tray_install(g_window);",
-        "if (tachyon_tray_command(window, command)) return TRUE;",
+        "if (kwyckr_tray_message(window, message, wparam, lparam)) return 0;",
+        "if (kwyckr_tray_hides_window(window)) return 0;",
+        "kwyckr_tray_install(g_window);",
+        "if (kwyckr_tray_command(window, command)) return TRUE;",
     ] {
         assert!(windows.contains(expected), "{expected}");
     }
@@ -254,8 +254,8 @@ fn desktop_hosts_get_the_tray_settings_and_rows_only_when_a_tray_is_declared() {
         super::linux::c_source(&plain, &index),
         super::windows::c_source(&plain, &index, &[]),
     ] {
-        assert!(source.contains("#define TACHYON_TRAY 0\n"));
-        assert!(!source.contains("#define TACHYON_TRAY_ICON"));
+        assert!(source.contains("#define KWYCKR_TRAY 0\n"));
+        assert!(!source.contains("#define KWYCKR_TRAY_ICON"));
         assert!(!source.contains("__NATIVE_TRAY"));
     }
 }

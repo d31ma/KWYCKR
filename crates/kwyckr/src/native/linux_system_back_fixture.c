@@ -31,7 +31,7 @@ static gboolean kwyckr_fixture_tick(gpointer data) {
   switch (g_fixture_step) {
     case 0: if (!kwyckr_fixture_at(HOME, "/")) return G_SOURCE_CONTINUE;
       if (webkit_web_view_can_go_back(g_view)) kwyckr_fixture_fail("the first route has a page to go back to");
-      tachyon_menu_open_route("/help"); break;
+      kwyckr_menu_open_route("/help"); break;
     case 1: if (!kwyckr_fixture_at(HELP, "/help")) return G_SOURCE_CONTINUE; kwyckr_fixture_input("key alt+Left"); break;
     case 2: if (!kwyckr_fixture_at(HOME, "/")) return G_SOURCE_CONTINUE; kwyckr_fixture_input("key alt+Right"); break;
     case 3: if (!kwyckr_fixture_at(HELP, "/help")) return G_SOURCE_CONTINUE; kwyckr_fixture_input("click 8"); break;

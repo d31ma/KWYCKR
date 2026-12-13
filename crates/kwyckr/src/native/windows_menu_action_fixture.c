@@ -14,8 +14,8 @@ static TachyonFixtureCount g_fixture_count = NULL;
 static char g_fixture_signals[4096] = {0};
 
 static LRESULT CALLBACK tachyon_fixture_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
-  if (message == WM_COMMAND && tachyon_menus_command(window, LOWORD(wparam))) return 0;
-  if (message == WM_INITMENUPOPUP) { tachyon_menus_refresh((HMENU)wparam); return 0; }
+  if (message == WM_COMMAND && kwyckr_menus_command(window, LOWORD(wparam))) return 0;
+  if (message == WM_INITMENUPOPUP) { kwyckr_menus_refresh((HMENU)wparam); return 0; }
   return DefWindowProcW(window, message, wparam, lparam);
 }
 
@@ -42,8 +42,8 @@ static BOOL tachyon_fixture_answer(const char *operation, const char *name, cons
 }
 
 static UINT tachyon_fixture_command(const char *id) {
-  for (int index = 0; index < TACHYON_MENU_ITEM_COUNT; index += 1) {
-    if (strcmp(TACHYON_MENU_ITEMS[index].id, id) == 0) return (UINT)(TACHYON_MENU_FIRST_COMMAND + index);
+  for (int index = 0; index < KWYCKR_MENU_ITEM_COUNT; index += 1) {
+    if (strcmp(KWYCKR_MENU_ITEMS[index].id, id) == 0) return (UINT)(KWYCKR_MENU_FIRST_COMMAND + index);
   }
   return 0;
 }
@@ -68,7 +68,7 @@ static void tachyon_fixture_pump(void) {
 int main(void) {
   HMODULE library = LoadLibraryW(L"TachyonRustCompanion.dll");
   tachyon_fixture_require(library != NULL, "the Rust companion DLL does not load");
-  tachyon_menus_bind(library);
+  kwyckr_menus_bind(library);
   g_fixture_invoke = (TachyonFixtureInvoke)(void (*)(void))GetProcAddress(library, "tac_native_invoke");
   g_fixture_free = (TachyonFixtureFree)(void (*)(void))GetProcAddress(library, "tac_native_free");
   g_fixture_count = (TachyonFixtureCount)(void (*)(void))GetProcAddress(library, "tac_fixture_menu_count");
@@ -82,11 +82,11 @@ int main(void) {
   window_class.cbSize = sizeof(window_class);
   window_class.lpfnWndProc = tachyon_fixture_proc;
   window_class.hInstance = GetModuleHandleW(NULL);
-  window_class.lpszClassName = L"TachyonMenuActionFixture";
+  window_class.lpszClassName = L"KwyckrMenuActionFixture";
   RegisterClassExW(&window_class);
-  g_window = CreateWindowExW(0, L"TachyonMenuActionFixture", L"Menus", WS_OVERLAPPEDWINDOW, 0, 0, 320, 200, NULL, NULL, window_class.hInstance, NULL);
+  g_window = CreateWindowExW(0, L"KwyckrMenuActionFixture", L"Menus", WS_OVERLAPPEDWINDOW, 0, 0, 320, 200, NULL, NULL, window_class.hInstance, NULL);
   tachyon_fixture_require(g_window != NULL, "no window");
-  tachyon_menus_install(g_window);
+  kwyckr_menus_install(g_window);
   HMENU view = GetSubMenu(GetMenu(g_window), 2);
   UINT running = tachyon_fixture_command("show-running");
   tachyon_fixture_require(view != NULL && running != 0, "the View menu has no Show Running item");
@@ -101,21 +101,21 @@ int main(void) {
                           "the page was not told to read its changed service");
   tachyon_fixture_control(TRUE);
   MSG key = {g_window, WM_KEYDOWN, '1', 0, 0, {0, 0}};
-  tachyon_fixture_require(tachyon_menus_translate(g_window, &key), "Ctrl+1 is not in the accelerator table");
+  tachyon_fixture_require(kwyckr_menus_translate(g_window, &key), "Ctrl+1 is not in the accelerator table");
   tachyon_fixture_require(g_fixture_count("forwarded") == 2, "Ctrl+1 did not run the menu action");
-  tachyon_fixture_require(tachyon_menus_key(g_window, '1'), "the WebView2 key path does not know Ctrl+1");
+  tachyon_fixture_require(kwyckr_menus_key(g_window, '1'), "the WebView2 key path does not know Ctrl+1");
   tachyon_fixture_control(FALSE);
   tachyon_fixture_pump();
   tachyon_fixture_require(g_fixture_count("forwarded") == 3, "Ctrl+1 from the web view did not run the menu action");
   tachyon_fixture_require(tachyon_fixture_answer("dispose", "", "{\"value\":null}"), "the page service did not stop");
   tachyon_fixture_require(tachyon_fixture_grayed(view, running), "the page action stayed enabled after its listener left");
-  tachyon_menus_destroy();
+  kwyckr_menus_destroy();
   DestroyWindow(g_window);
-  (void)&tachyon_tray_install;
-  (void)&tachyon_tray_remove;
-  (void)&tachyon_tray_message;
-  (void)&tachyon_tray_hides_window;
-  (void)&tachyon_tray_icon_event;
+  (void)&kwyckr_tray_install;
+  (void)&kwyckr_tray_remove;
+  (void)&kwyckr_tray_message;
+  (void)&kwyckr_tray_hides_window;
+  (void)&kwyckr_tray_icon_event;
   printf("windows menu actions passed\n");
   return 0;
 }

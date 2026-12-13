@@ -1,6 +1,6 @@
 __NATIVE_TRAY_SETTINGS__
 
-#if TACHYON_TRAY
+#if KWYCKR_TRAY
 #define KWYCKR_TRAY_ITEM_PATH "/StatusNotifierItem"
 #define KWYCKR_TRAY_MENU_PATH "/StatusNotifierItem/Menu"
 #define KWYCKR_TRAY_WATCHER "org.kde.StatusNotifierWatcher"
@@ -65,7 +65,7 @@ static gchar *kwyckr_resource_root(void);
 
 static GVariant *kwyckr_tray_pixmap(void) {
   gchar *resources = kwyckr_resource_root();
-  gchar *path = g_build_filename(resources, "WebBundle", TACHYON_TRAY_ICON, NULL);
+  gchar *path = g_build_filename(resources, "WebBundle", KWYCKR_TRAY_ICON, NULL);
   GFile *file = g_file_new_for_path(path);
   GdkTexture *texture = gdk_texture_new_from_file(file, NULL);
   GVariantBuilder pixmaps;
@@ -93,17 +93,17 @@ static GVariant *kwyckr_tray_pixmap(void) {
 
 static guint64 kwyckr_tray_enabled_items(void) {
   guint64 enabled = 0;
-  for (int index = 0, bit = 0; index < TACHYON_MENU_ITEM_COUNT && index < TACHYON_MENU_LIMIT && bit < 64; index += 1) {
-    if (TACHYON_MENU_ITEMS[index].group != TACHYON_MENU_TRAY) continue;
-    if (tachyon_menu_enabled(&TACHYON_MENU_ITEMS[index])) enabled |= G_GUINT64_CONSTANT(1) << bit;
+  for (int index = 0, bit = 0; index < KWYCKR_MENU_ITEM_COUNT && index < KWYCKR_MENU_LIMIT && bit < 64; index += 1) {
+    if (KWYCKR_MENU_ITEMS[index].group != KWYCKR_MENU_TRAY) continue;
+    if (kwyckr_menu_enabled(&KWYCKR_MENU_ITEMS[index])) enabled |= G_GUINT64_CONSTANT(1) << bit;
     bit += 1;
   }
   return enabled;
 }
 
 static gboolean kwyckr_tray_has_items(void) {
-  for (int index = 0; index < TACHYON_MENU_ITEM_COUNT && index < TACHYON_MENU_LIMIT; index += 1) {
-    if (TACHYON_MENU_ITEMS[index].group == TACHYON_MENU_TRAY) return TRUE;
+  for (int index = 0; index < KWYCKR_MENU_ITEM_COUNT && index < KWYCKR_MENU_LIMIT; index += 1) {
+    if (KWYCKR_MENU_ITEMS[index].group == KWYCKR_MENU_TRAY) return TRUE;
   }
   return FALSE;
 }
@@ -121,22 +121,22 @@ static GVariant *kwyckr_tray_entry(int id, const char *label, gboolean enabled, 
 static GVariant *kwyckr_tray_layout(void) {
   GVariantBuilder children;
   g_variant_builder_init(&children, G_VARIANT_TYPE("av"));
-  g_variant_builder_add(&children, "v", kwyckr_tray_entry(KWYCKR_TRAY_OPEN_ID, TACHYON_TRAY_OPEN_LABEL, TRUE, FALSE));
+  g_variant_builder_add(&children, "v", kwyckr_tray_entry(KWYCKR_TRAY_OPEN_ID, KWYCKR_TRAY_OPEN_LABEL, TRUE, FALSE));
   if (kwyckr_tray_has_items()) g_variant_builder_add(&children, "v", kwyckr_tray_entry(KWYCKR_TRAY_TOP_SEPARATOR_ID, NULL, TRUE, TRUE));
-  for (int index = 0; index < TACHYON_MENU_ITEM_COUNT && index < TACHYON_MENU_LIMIT; index += 1) {
-    const TachyonMenuItem *item = &TACHYON_MENU_ITEMS[index];
-    if (item->group != TACHYON_MENU_TRAY) continue;
-    g_variant_builder_add(&children, "v", kwyckr_tray_entry(KWYCKR_TRAY_FIRST_ID + index, item->label, tachyon_menu_enabled(item), FALSE));
+  for (int index = 0; index < KWYCKR_MENU_ITEM_COUNT && index < KWYCKR_MENU_LIMIT; index += 1) {
+    const KwyckrMenuItem *item = &KWYCKR_MENU_ITEMS[index];
+    if (item->group != KWYCKR_MENU_TRAY) continue;
+    g_variant_builder_add(&children, "v", kwyckr_tray_entry(KWYCKR_TRAY_FIRST_ID + index, item->label, kwyckr_menu_enabled(item), FALSE));
   }
   g_variant_builder_add(&children, "v", kwyckr_tray_entry(KWYCKR_TRAY_BOTTOM_SEPARATOR_ID, NULL, TRUE, TRUE));
-  g_variant_builder_add(&children, "v", kwyckr_tray_entry(KWYCKR_TRAY_QUIT_ID, TACHYON_TRAY_QUIT_LABEL, TRUE, FALSE));
+  g_variant_builder_add(&children, "v", kwyckr_tray_entry(KWYCKR_TRAY_QUIT_ID, KWYCKR_TRAY_QUIT_LABEL, TRUE, FALSE));
   GVariantBuilder root;
   g_variant_builder_init(&root, G_VARIANT_TYPE("a{sv}"));
   g_variant_builder_add(&root, "{sv}", "children-display", g_variant_new_string("submenu"));
   return g_variant_new("(i@a{sv}@av)", 0, g_variant_builder_end(&root), g_variant_builder_end(&children));
 }
 
-static void tachyon_tray_show_window(void) {
+static void kwyckr_tray_show_window(void) {
   if (g_native_window == NULL) {
     if (g_menu_application != NULL) g_application_activate(G_APPLICATION(g_menu_application));
     return;
@@ -146,19 +146,19 @@ static void tachyon_tray_show_window(void) {
 }
 
 static void kwyckr_tray_choose(int id) {
-  if (id == KWYCKR_TRAY_OPEN_ID) { tachyon_tray_show_window(); return; }
+  if (id == KWYCKR_TRAY_OPEN_ID) { kwyckr_tray_show_window(); return; }
   if (id == KWYCKR_TRAY_QUIT_ID) {
     g_tray_quitting = TRUE;
     if (g_menu_application != NULL) g_application_quit(G_APPLICATION(g_menu_application));
     return;
   }
   int index = id - KWYCKR_TRAY_FIRST_ID;
-  if (index < 0 || index >= TACHYON_MENU_ITEM_COUNT || TACHYON_MENU_ITEMS[index].group != TACHYON_MENU_TRAY) return;
-  const TachyonMenuItem *item = &TACHYON_MENU_ITEMS[index];
-  if (!tachyon_menu_enabled(item)) kwyckr_menu_refuse();
-  else if (item->route != NULL) { tachyon_tray_show_window(); tachyon_menu_open_route(item->route); }
+  if (index < 0 || index >= KWYCKR_MENU_ITEM_COUNT || KWYCKR_MENU_ITEMS[index].group != KWYCKR_MENU_TRAY) return;
+  const KwyckrMenuItem *item = &KWYCKR_MENU_ITEMS[index];
+  if (!kwyckr_menu_enabled(item)) kwyckr_menu_refuse();
+  else if (item->route != NULL) { kwyckr_tray_show_window(); kwyckr_menu_open_route(item->route); }
   else if (!g_menu_perform(item->id)) kwyckr_menu_refuse();
-  tachyon_menus_refresh();
+  kwyckr_menus_refresh();
 }
 
 static void kwyckr_tray_refresh(void) {
@@ -177,7 +177,7 @@ static GVariant *kwyckr_tray_property(const gchar *name) {
   if (g_strcmp0(name, "Status") == 0) return g_variant_new_string("Active");
   if (g_strcmp0(name, "IconName") == 0) return g_variant_new_string("");
   if (g_strcmp0(name, "IconPixmap") == 0) return g_variant_ref(g_tray_pixmap);
-  if (g_strcmp0(name, "ToolTip") == 0) return g_variant_new("(s@a(iiay)ss)", "", g_tray_pixmap, TACHYON_TRAY_TOOLTIP, "");
+  if (g_strcmp0(name, "ToolTip") == 0) return g_variant_new("(s@a(iiay)ss)", "", g_tray_pixmap, KWYCKR_TRAY_TOOLTIP, "");
   if (g_strcmp0(name, "ItemIsMenu") == 0) return g_variant_new_boolean(FALSE);
   if (g_strcmp0(name, "Menu") == 0) return g_variant_new_object_path(KWYCKR_TRAY_MENU_PATH);
   return NULL;
@@ -211,7 +211,7 @@ static void kwyckr_tray_item_call(GDBusConnection *connection, const gchar *send
   (void)interface;
   (void)parameters;
   (void)data;
-  if (g_strcmp0(method, "Activate") == 0) tachyon_tray_show_window();
+  if (g_strcmp0(method, "Activate") == 0) kwyckr_tray_show_window();
   g_dbus_method_invocation_return_value(invocation, NULL);
 }
 
@@ -324,7 +324,7 @@ static void kwyckr_tray_named(GDBusConnection *connection, const gchar *name, gp
                                                 kwyckr_tray_watcher_appeared, kwyckr_tray_watcher_vanished, NULL, NULL);
 }
 
-static void tachyon_tray_install(void) {
+static void kwyckr_tray_install(void) {
   if (g_menu_application == NULL) return;
   g_tray_bus = g_application_get_dbus_connection(G_APPLICATION(g_menu_application));
   if (g_tray_bus == NULL) { tachyon_record("tray.unavailable"); return; }
@@ -342,7 +342,7 @@ static void tachyon_tray_install(void) {
                                               kwyckr_tray_named, NULL, NULL, NULL);
 }
 
-static void tachyon_tray_remove(void) {
+static void kwyckr_tray_remove(void) {
   if (g_tray_watch != 0) g_bus_unwatch_name(g_tray_watch);
   if (g_tray_owner != 0) g_bus_unown_name(g_tray_owner);
   for (gsize index = 0; index < G_N_ELEMENTS(g_tray_objects); index += 1) {
@@ -358,9 +358,9 @@ static void tachyon_tray_remove(void) {
   g_clear_pointer(&g_tray_service, g_free);
 }
 
-static gboolean tachyon_tray_close_request(GtkWindow *window, gpointer data) {
+static gboolean kwyckr_tray_close_request(GtkWindow *window, gpointer data) {
   (void)data;
-#if TACHYON_TRAY_CLOSE_HIDES
+#if KWYCKR_TRAY_CLOSE_HIDES
   if (!g_tray_shown || g_tray_quitting) return FALSE;
   gtk_widget_set_visible(GTK_WIDGET(window), FALSE);
   tachyon_record("window.hidden");
@@ -371,13 +371,13 @@ static gboolean tachyon_tray_close_request(GtkWindow *window, gpointer data) {
 #endif
 }
 #else
-static void tachyon_tray_install(void) {}
+static void kwyckr_tray_install(void) {}
 
-static void tachyon_tray_remove(void) {}
+static void kwyckr_tray_remove(void) {}
 
 static void kwyckr_tray_refresh(void) {}
 
-static gboolean tachyon_tray_close_request(GtkWindow *window, gpointer data) {
+static gboolean kwyckr_tray_close_request(GtkWindow *window, gpointer data) {
   (void)window;
   (void)data;
   return FALSE;

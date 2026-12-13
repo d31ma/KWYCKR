@@ -1017,17 +1017,17 @@ __WEB_ENGINE_CHECK__
 
 __NATIVE_BROWSER_APIS__
 
-static BOOL tachyon_menu_window_open(void) {
+static BOOL kwyckr_menu_window_open(void) {
   return g_window != NULL && g_webview != NULL;
 }
 
-static BOOL tachyon_menu_page_shown(void) {
+static BOOL kwyckr_menu_page_shown(void) {
   return tachyon_current_route() != NULL;
 }
 
-static BOOL tachyon_menu_edit(const char *command);
+static BOOL kwyckr_menu_edit(const char *command);
 
-static void tachyon_menu_open_route(const char *route) {
+static void kwyckr_menu_open_route(const char *route) {
   wchar_t *wide = g_webview != NULL ? tachyon_widen(route) : NULL;
   if (wide == NULL) return;
   wchar_t document[TACHYON_PATH_LIMIT];
@@ -1128,7 +1128,7 @@ static void tachyon_companion_load(void) {
   if (rust == NULL) return;
   g_application_start = (TachyonApplicationStart)(void (*)(void))GetProcAddress(rust, "tac_native_application_start");
   g_application_shutdown = (TachyonApplicationShutdown)(void (*)(void))GetProcAddress(rust, "tac_native_application_shutdown");
-  tachyon_menus_bind(rust);
+  kwyckr_menus_bind(rust);
 }
 
 static void tachyon_application_stop(void) {
@@ -1509,7 +1509,7 @@ static HRESULT STDMETHODCALLTYPE accelerator_invoke(ICoreWebView2AcceleratorKeyP
   if (FAILED(ICoreWebView2AcceleratorKeyPressedEventArgs_get_KeyEventKind(arguments, &kind)) ||
       FAILED(ICoreWebView2AcceleratorKeyPressedEventArgs_get_VirtualKey(arguments, &key))) return S_OK;
   BOOL down = kind == COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN || kind == COREWEBVIEW2_KEY_EVENT_KIND_SYSTEM_KEY_DOWN;
-  if (down && tachyon_menus_key(g_window, key)) ICoreWebView2AcceleratorKeyPressedEventArgs_put_Handled(arguments, TRUE);
+  if (down && kwyckr_menus_key(g_window, key)) ICoreWebView2AcceleratorKeyPressedEventArgs_put_Handled(arguments, TRUE);
   return S_OK;
 }
 static ICoreWebView2AcceleratorKeyPressedEventHandlerVtbl g_accelerator_vtbl = {accelerator_query, accelerator_add_ref, accelerator_release, accelerator_invoke};
@@ -1532,7 +1532,7 @@ static void tachyon_web_view_focus(void) {
   ICoreWebView2Controller_MoveFocus(g_controller, COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
 }
 
-static BOOL tachyon_menu_edit(const char *command) {
+static BOOL kwyckr_menu_edit(const char *command) {
   if (g_webview == NULL || g_controller == NULL) return FALSE;
   wchar_t parameters[128];
   if (_snwprintf_s(parameters, 128, _TRUNCATE, L"{\"type\":\"rawKeyDown\",\"commands\":[\"%hs\"]}", command) < 0) return FALSE;
@@ -1671,7 +1671,7 @@ static TachyonEnvironmentHandler g_environment_handler = {&g_environment_vtbl};
 
 static LRESULT CALLBACK tachyon_window_proc(HWND window, UINT message, WPARAM wparam,
                                             LPARAM lparam) {
-  if (tachyon_tray_message(window, message, wparam, lparam)) return 0;
+  if (kwyckr_tray_message(window, message, wparam, lparam)) return 0;
   switch (message) {
 __WINDOW_FRAME_MESSAGES__    case WM_SIZE:
       tachyon_title_bar_layout(window);
@@ -1737,27 +1737,27 @@ __WINDOW_FRAME_MESSAGES__    case WM_SIZE:
       tachyon_capability_route_run();
       return 0;
     case WM_COMMAND:
-      if (tachyon_menus_command(window, LOWORD(wparam))) return 0;
+      if (kwyckr_menus_command(window, LOWORD(wparam))) return 0;
       break;
     case WM_SYSCOMMAND:
-      if (wparam < SC_SIZE && tachyon_menus_command(window, (UINT)wparam)) return 0;
+      if (wparam < SC_SIZE && kwyckr_menus_command(window, (UINT)wparam)) return 0;
       break;
     case WM_INITMENUPOPUP:
-      tachyon_menus_refresh((HMENU)wparam);
+      kwyckr_menus_refresh((HMENU)wparam);
       if (HIWORD(lparam)) break;
       return 0;
     case WM_ENDSESSION:
       if (wparam) { tachyon_companion_dispose(); tachyon_application_stop(); }
       return 0;
     case WM_CLOSE:
-      if (tachyon_tray_hides_window(window)) return 0;
+      if (kwyckr_tray_hides_window(window)) return 0;
       break;
     case WM_DESTROY:
       tachyon_capability_route_finish("{\"status\":\"unavailable\"}");
       tachyon_page_messages_clear();
       tachyon_companion_dispose();
       tachyon_file_picker_dispose_all();
-      tachyon_tray_remove();
+      kwyckr_tray_remove();
       InterlockedExchangePointer(&g_publish_window, NULL);
       tachyon_record("controller.destroyed");
       if (g_controller != NULL) { ICoreWebView2Controller_Close(g_controller); ICoreWebView2Controller_Release(g_controller); g_controller = NULL; }
@@ -1813,9 +1813,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR arguments, int
   if (g_window == NULL) { tachyon_application_stop(); CoUninitialize(); return 1; }
   InterlockedExchangePointer(&g_publish_window, g_window);
   tachyon_links_listen(instance);
-  tachyon_menus_install(g_window);
-  tachyon_tray_install(g_window);
-  if (tachyon_tray_icon_event() != NULL) tachyon_record(tachyon_tray_icon_event());
+  kwyckr_menus_install(g_window);
+  kwyckr_tray_install(g_window);
+  if (kwyckr_tray_icon_event() != NULL) tachyon_record(kwyckr_tray_icon_event());
   if (!tachyon_title_bar_install(g_window, instance)) { tachyon_application_stop(); CoUninitialize(); return 1; }
   ShowWindow(g_window, tachyon_window_open(g_window, show));
 
@@ -1829,12 +1829,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR arguments, int
   MSG message;
   BOOL message_result;
   while ((message_result = GetMessageW(&message, NULL, 0, 0)) > 0) {
-    if (tachyon_menus_translate(g_window, &message)) continue;
+    if (kwyckr_menus_translate(g_window, &message)) continue;
     TranslateMessage(&message);
     DispatchMessageW(&message);
   }
   tachyon_application_stop();
-  tachyon_menus_destroy();
+  kwyckr_menus_destroy();
   CoUninitialize();
   return message_result < 0 ? 1 : 0;
 }
@@ -2017,7 +2017,7 @@ mod tests {
             "window_class.hIcon = (HICON)LoadImageW(instance, MAKEINTRESOURCEW(1), IMAGE_ICON,",
             "window_class.hIconSm = (HICON)LoadImageW(instance, MAKEINTRESOURCEW(1), IMAGE_ICON,",
             "tachyon_record(window_class.hIcon != NULL ? \"icon.loaded\" : \"icon.missing\");",
-            "if (tachyon_tray_icon_event() != NULL) tachyon_record(tachyon_tray_icon_event());",
+            "if (kwyckr_tray_icon_event() != NULL) tachyon_record(kwyckr_tray_icon_event());",
         ] {
             assert!(source.contains(expected), "{expected}");
         }

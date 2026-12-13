@@ -1,37 +1,37 @@
-typedef bool (*TachyonMenuCall)(const char *);
+typedef bool (*KwyckrMenuCall)(const char *);
 
 typedef struct {
   const char *name;
   const char *label;
   const char *command;
   const char *accelerator;
-} TachyonMenuStandard;
+} KwyckrMenuStandard;
 
-static TachyonMenuCall g_menu_perform = NULL;
-static TachyonMenuCall g_menu_ready = NULL;
+static KwyckrMenuCall g_menu_perform = NULL;
+static KwyckrMenuCall g_menu_ready = NULL;
 static GtkApplication *g_menu_application = NULL;
 static void kwyckr_tray_refresh(void);
 
 __NATIVE_MENU_ITEMS__
 
-static void tachyon_menus_bind(GModule *module) {
+static void kwyckr_menus_bind(GModule *module) {
   g_module_symbol(module, "tac_native_menu_action", (gpointer *)&g_menu_perform);
   g_module_symbol(module, "tac_native_menu_ready", (gpointer *)&g_menu_ready);
 }
 
-static gboolean tachyon_menu_enabled(const TachyonMenuItem *item) {
-  if (item->route != NULL) return tachyon_menu_window_open();
+static gboolean kwyckr_menu_enabled(const KwyckrMenuItem *item) {
+  if (item->route != NULL) return kwyckr_menu_window_open();
   if (g_menu_perform == NULL) return FALSE;
   if (item->event[0] == '\0') return TRUE;
-  return g_menu_ready != NULL && tachyon_menu_page_shown() && g_menu_ready(item->event);
+  return g_menu_ready != NULL && kwyckr_menu_page_shown() && g_menu_ready(item->event);
 }
 
-static void tachyon_menus_refresh(void) {
+static void kwyckr_menus_refresh(void) {
   if (g_menu_application == NULL) return;
-  for (int index = 0; index < TACHYON_MENU_ITEM_COUNT; index += 1) {
+  for (int index = 0; index < KWYCKR_MENU_ITEM_COUNT; index += 1) {
     gchar *name = g_strdup_printf("menu-%d", index);
     GAction *action = g_action_map_lookup_action(G_ACTION_MAP(g_menu_application), name);
-    if (action != NULL) g_simple_action_set_enabled(G_SIMPLE_ACTION(action), tachyon_menu_enabled(&TACHYON_MENU_ITEMS[index]));
+    if (action != NULL) g_simple_action_set_enabled(G_SIMPLE_ACTION(action), kwyckr_menu_enabled(&KWYCKR_MENU_ITEMS[index]));
     g_free(name);
   }
   kwyckr_tray_refresh();
@@ -45,11 +45,11 @@ static void kwyckr_menu_refuse(void) {
 static void kwyckr_menu_activate(GSimpleAction *action, GVariant *parameter, gpointer data) {
   (void)action;
   (void)parameter;
-  const TachyonMenuItem *item = data;
-  if (!tachyon_menu_enabled(item)) kwyckr_menu_refuse();
-  else if (item->route != NULL) tachyon_menu_open_route(item->route);
+  const KwyckrMenuItem *item = data;
+  if (!kwyckr_menu_enabled(item)) kwyckr_menu_refuse();
+  else if (item->route != NULL) kwyckr_menu_open_route(item->route);
   else if (!g_menu_perform(item->id)) kwyckr_menu_refuse();
-  tachyon_menus_refresh();
+  kwyckr_menus_refresh();
 }
 
 static void kwyckr_menu_close_window(GSimpleAction *action, GVariant *parameter, gpointer data) {
@@ -70,7 +70,7 @@ static void kwyckr_menu_quit(GSimpleAction *action, GVariant *parameter, gpointe
 static void kwyckr_menu_edit_activate(GSimpleAction *action, GVariant *parameter, gpointer data) {
   (void)action;
   (void)parameter;
-  if (!tachyon_menu_edit(data)) kwyckr_menu_refuse();
+  if (!kwyckr_menu_edit(data)) kwyckr_menu_refuse();
 }
 
 static void kwyckr_menu_minimize(GSimpleAction *action, GVariant *parameter, gpointer data) {
@@ -103,13 +103,13 @@ static void kwyckr_menu_action(const char *name, const char *accelerator, GCallb
   g_free(detailed);
 }
 
-static void tachyon_menu_item(GMenu *menu, int index) {
-  const TachyonMenuItem *item = &TACHYON_MENU_ITEMS[index];
+static void kwyckr_menu_item(GMenu *menu, int index) {
+  const KwyckrMenuItem *item = &KWYCKR_MENU_ITEMS[index];
   gchar *name = g_strdup_printf("menu-%d", index);
   gchar *accelerator = item->key == 0 ? NULL : g_strdup_printf("%s%s%s%c",
-      (item->modifiers & TACHYON_MENU_PRIMARY) ? "<Primary>" : "",
-      (item->modifiers & TACHYON_MENU_ALT) ? "<Alt>" : "",
-      (item->modifiers & TACHYON_MENU_SHIFT) ? "<Shift>" : "", item->key);
+      (item->modifiers & KWYCKR_MENU_PRIMARY) ? "<Primary>" : "",
+      (item->modifiers & KWYCKR_MENU_ALT) ? "<Alt>" : "",
+      (item->modifiers & KWYCKR_MENU_SHIFT) ? "<Shift>" : "", item->key);
   kwyckr_menu_action(name, accelerator, G_CALLBACK(kwyckr_menu_activate), (gpointer)item);
   gchar *detailed = g_strdup_printf("app.%s", name);
   g_menu_append(menu, item->label, detailed);
@@ -118,11 +118,11 @@ static void tachyon_menu_item(GMenu *menu, int index) {
   g_free(name);
 }
 
-static void tachyon_menu_group(GMenu *bar, const char *title, GMenu *items) {
+static void kwyckr_menu_group(GMenu *bar, const char *title, GMenu *items) {
   if (g_menu_model_get_n_items(G_MENU_MODEL(items)) > 0) g_menu_append_submenu(bar, title, G_MENU_MODEL(items));
 }
 
-static void kwyckr_menu_standard(GMenu *menu, const TachyonMenuStandard *item) {
+static void kwyckr_menu_standard(GMenu *menu, const KwyckrMenuStandard *item) {
   kwyckr_menu_action(item->name, item->accelerator, G_CALLBACK(kwyckr_menu_edit_activate), (gpointer)item->command);
   gchar *detailed = g_strdup_printf("app.%s", item->name);
   g_menu_append(menu, item->label, detailed);
@@ -130,16 +130,16 @@ static void kwyckr_menu_standard(GMenu *menu, const TachyonMenuStandard *item) {
 }
 
 static GMenu *kwyckr_menus_edit(void) {
-  static const TachyonMenuStandard history[] = {
+  static const KwyckrMenuStandard history[] = {
     {"edit-undo", "_Undo", "Undo", "<Primary>z"},
     {"edit-redo", "_Redo", "Redo", "<Primary><Shift>z"},
   };
-  static const TachyonMenuStandard clipboard[] = {
+  static const KwyckrMenuStandard clipboard[] = {
     {"edit-cut", "Cu_t", "Cut", "<Primary>x"},
     {"edit-copy", "_Copy", "Copy", "<Primary>c"},
     {"edit-paste", "_Paste", "Paste", "<Primary>v"},
   };
-  static const TachyonMenuStandard selection[] = {
+  static const KwyckrMenuStandard selection[] = {
     {"edit-select-all", "Select _All", "SelectAll", "<Primary>a"},
   };
   GMenu *sections[] = {g_menu_new(), g_menu_new(), g_menu_new()};
@@ -204,11 +204,11 @@ static void kwyckr_menus_name_tree(GtkWidget *widget) {
   }
 }
 
-static void tachyon_menus_install(GtkApplication *application) {
+static void kwyckr_menus_install(GtkApplication *application) {
   g_menu_application = application;
   GMenu *groups[] = {g_menu_new(), g_menu_new(), g_menu_new()};
-  for (int index = 0; index < TACHYON_MENU_ITEM_COUNT && index < TACHYON_MENU_LIMIT; index += 1) {
-    if (TACHYON_MENU_ITEMS[index].group != TACHYON_MENU_TRAY) tachyon_menu_item(groups[TACHYON_MENU_ITEMS[index].group], index);
+  for (int index = 0; index < KWYCKR_MENU_ITEM_COUNT && index < KWYCKR_MENU_LIMIT; index += 1) {
+    if (KWYCKR_MENU_ITEMS[index].group != KWYCKR_MENU_TRAY) kwyckr_menu_item(groups[KWYCKR_MENU_ITEMS[index].group], index);
   }
   kwyckr_menu_action("close-window", "<Primary>w", G_CALLBACK(kwyckr_menu_close_window), NULL);
   kwyckr_menu_action("quit", "<Primary>q", G_CALLBACK(kwyckr_menu_quit), NULL);
@@ -216,16 +216,16 @@ static void tachyon_menus_install(GtkApplication *application) {
   g_menu_append(closing, "Close Window", "app.close-window");
   g_menu_append(closing, "Quit", "app.quit");
   GMenu *file = g_menu_new();
-  g_menu_append_section(file, NULL, G_MENU_MODEL(groups[TACHYON_MENU_FILE]));
+  g_menu_append_section(file, NULL, G_MENU_MODEL(groups[KWYCKR_MENU_FILE]));
   g_menu_append_section(file, NULL, G_MENU_MODEL(closing));
   GMenu *edit = kwyckr_menus_edit();
   GMenu *window = kwyckr_menus_window();
   GMenu *bar = g_menu_new();
   g_menu_append_submenu(bar, "_File", G_MENU_MODEL(file));
   g_menu_append_submenu(bar, "_Edit", G_MENU_MODEL(edit));
-  tachyon_menu_group(bar, "_View", groups[TACHYON_MENU_VIEW]);
+  kwyckr_menu_group(bar, "_View", groups[KWYCKR_MENU_VIEW]);
   g_menu_append_submenu(bar, "_Window", G_MENU_MODEL(window));
-  tachyon_menu_group(bar, "_Help", groups[TACHYON_MENU_HELP]);
+  kwyckr_menu_group(bar, "_Help", groups[KWYCKR_MENU_HELP]);
   gtk_application_set_menubar(application, G_MENU_MODEL(bar));
   g_object_unref(bar);
   g_object_unref(window);
@@ -233,5 +233,5 @@ static void tachyon_menus_install(GtkApplication *application) {
   g_object_unref(file);
   g_object_unref(closing);
   for (gsize group = 0; group < G_N_ELEMENTS(groups); group += 1) g_object_unref(groups[group]);
-  tachyon_menus_refresh();
+  kwyckr_menus_refresh();
 }

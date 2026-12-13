@@ -152,20 +152,20 @@ impl LinuxHostTests {
 #[test]
 fn linux_host_installs_declared_menus_with_gtk_actions_and_accelerators() {
     let source = LinuxHostTests::host(LinuxHostTests::menus());
-    assert!(source.contains("static const int TACHYON_MENU_ITEM_COUNT = 3;"));
+    assert!(source.contains("static const int KWYCKR_MENU_ITEM_COUNT = 3;"));
     assert!(source.contains(
-        "{\"show-running\", \"What's Running\", TACHYON_MENU_VIEW, NULL, \"SectionChosen\", '1', 1}"
+        "{\"show-running\", \"What's Running\", KWYCKR_MENU_VIEW, NULL, \"SectionChosen\", '1', 1}"
     ));
-    assert!(source.contains("{\"guide\", \"Guide\", TACHYON_MENU_HELP, \"/help\", NULL, 'g', 3}"));
+    assert!(source.contains("{\"guide\", \"Guide\", KWYCKR_MENU_HELP, \"/help\", NULL, 'g', 3}"));
     assert!(source.contains("gtk_application_set_menubar(application, G_MENU_MODEL(bar));"));
     assert!(source.contains("gtk_application_set_accels_for_action(g_menu_application"));
     assert!(source.contains("\"close-window\", \"<Primary>w\""));
     assert!(source.contains("g_module_symbol(module, \"tac_native_menu_action\""));
     assert!(source.contains("webkit_web_view_load_uri(g_view, uri);"));
-    let enabled = LinuxHostTests::section(&source, "static gboolean tachyon_menu_enabled(");
-    assert!(enabled.contains("tachyon_menu_page_shown() && g_menu_ready(item->event)"));
+    let enabled = LinuxHostTests::section(&source, "static gboolean kwyckr_menu_enabled(");
+    assert!(enabled.contains("kwyckr_menu_page_shown() && g_menu_ready(item->event)"));
     let host_call = LinuxHostTests::section(&source, "static gboolean tachyon_on_host_call(");
-    assert!(host_call.contains("tachyon_menus_refresh();"));
+    assert!(host_call.contains("kwyckr_menus_refresh();"));
     assert!(!source.contains("__NATIVE_MENU"));
 }
 
@@ -200,14 +200,14 @@ fn linux_host_starts_the_application_once_before_its_window_and_stops_it_at_shut
     assert!(
         source.contains("g_signal_connect(app, \"startup\", G_CALLBACK(kwyckr_startup), NULL);")
     );
-    assert!(source.contains("static const int TACHYON_MENU_ITEM_COUNT = 0;"));
+    assert!(source.contains("static const int KWYCKR_MENU_ITEM_COUNT = 0;"));
 }
 
 #[test]
 fn linux_host_always_shows_file_edit_and_window_menus_sent_to_the_web_view() {
     let source = LinuxHostTests::host(NativeMenuConfig::default());
-    let install = LinuxHostTests::section(&source, "static void tachyon_menus_install(");
-    assert!(!install.contains("TACHYON_MENU_ITEM_COUNT == 0"));
+    let install = LinuxHostTests::section(&source, "static void kwyckr_menus_install(");
+    assert!(!install.contains("KWYCKR_MENU_ITEM_COUNT == 0"));
     assert!(install.contains("g_menu_append_submenu(bar, \"_Edit\", G_MENU_MODEL(edit));"));
     assert!(install.contains("g_menu_append_submenu(bar, \"_Window\", G_MENU_MODEL(window));"));
     for row in [
@@ -218,7 +218,7 @@ fn linux_host_always_shows_file_edit_and_window_menus_sent_to_the_web_view() {
     ] {
         assert!(source.contains(row), "{row}");
     }
-    let edit = LinuxHostTests::section(&source, "static gboolean tachyon_menu_edit(");
+    let edit = LinuxHostTests::section(&source, "static gboolean kwyckr_menu_edit(");
     assert!(edit.contains("webkit_web_view_execute_editing_command(g_view, command);"));
     let maximize = LinuxHostTests::section(&source, "static void kwyckr_menu_maximize(");
     assert!(

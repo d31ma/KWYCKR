@@ -162,12 +162,12 @@ static void kwyckr_fixture_help(void) {
 
 static void kwyckr_fixture_on_help(void) {
   tachyon_fixture_require(!kwyckr_fixture_enabled("menu-1"), "page action stayed enabled without a recipient");
-  kwyckr_menu_activate(NULL, NULL, (gpointer)&TACHYON_MENU_ITEMS[1]);
+  kwyckr_menu_activate(NULL, NULL, (gpointer)&KWYCKR_MENU_ITEMS[1]);
   tachyon_fixture_require(kwyckr_fixture_count("forwarded") == 1 && kwyckr_fixture_count("refused") == 0, "a stale action called the application service");
   g_action_group_activate_action(G_ACTION_GROUP(g_menu_application), "menu-0", NULL);
   tachyon_fixture_require(kwyckr_fixture_count("refreshed") == 1, "application action did not run");
   tachyon_fixture_require(kwyckr_fixture_count("stopped") == 0, "Help navigation stopped the application service");
-  tachyon_menu_open_route("/");
+  kwyckr_menu_open_route("/");
 }
 
 static void kwyckr_fixture_on_return(void) {

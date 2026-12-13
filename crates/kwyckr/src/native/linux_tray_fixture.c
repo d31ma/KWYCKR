@@ -100,8 +100,8 @@ static void kwyckr_fixture_click(int id) {
 }
 
 static int kwyckr_fixture_item_id(const char *id) {
-  for (int index = 0; index < TACHYON_MENU_ITEM_COUNT; index += 1) {
-    if (g_strcmp0(TACHYON_MENU_ITEMS[index].id, id) == 0) return KWYCKR_TRAY_FIRST_ID + index;
+  for (int index = 0; index < KWYCKR_MENU_ITEM_COUNT; index += 1) {
+    if (g_strcmp0(KWYCKR_MENU_ITEMS[index].id, id) == 0) return KWYCKR_TRAY_FIRST_ID + index;
   }
   kwyckr_fixture_fail("tray item is missing from the table");
   return -1;

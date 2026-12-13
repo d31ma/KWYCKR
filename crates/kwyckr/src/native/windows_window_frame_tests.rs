@@ -124,8 +124,7 @@ fn the_windows_host_opens_at_the_manifest_size_instead_of_a_fixed_one() {
     assert!(!main.contains("1024, 768"));
     assert!(main.contains("ShowWindow(g_window, tachyon_window_open(g_window, show));"));
     assert!(
-        main.find("tachyon_menus_install(g_window);")
-            .expect("menus")
+        main.find("kwyckr_menus_install(g_window);").expect("menus")
             < main.find("tachyon_window_open(").expect("open")
     );
     let open = WindowsWindowFrameTests::section(&source, "static int tachyon_window_open(");

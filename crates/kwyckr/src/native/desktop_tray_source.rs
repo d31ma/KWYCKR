@@ -5,7 +5,7 @@ use yckr_core::native_tray::NativeTray;
 pub(super) struct DesktopTraySource;
 
 impl DesktopTraySource {
-    const ABSENT: &'static str = "#define TACHYON_TRAY 0\n";
+    const ABSENT: &'static str = "#define KWYCKR_TRAY 0\n";
 
     pub(super) fn c_settings(
         application: &NativeApplication,
@@ -21,7 +21,7 @@ impl DesktopTraySource {
     fn declared(tray: &NativeTray, name: &str, mnemonic: char, quit: &str) -> String {
         let label = name.replace(mnemonic, &format!("{mnemonic}{mnemonic}"));
         format!(
-            "#define TACHYON_TRAY 1\n#define TACHYON_TRAY_CLOSE_HIDES {}\n#define TACHYON_TRAY_ICON {}\n#define TACHYON_TRAY_ICON_FILE L\"{}\"\n#define TACHYON_TRAY_TOOLTIP {}\n#define TACHYON_TRAY_OPEN_LABEL {}\n#define TACHYON_TRAY_QUIT_LABEL {}\n",
+            "#define KWYCKR_TRAY 1\n#define KWYCKR_TRAY_CLOSE_HIDES {}\n#define KWYCKR_TRAY_ICON {}\n#define KWYCKR_TRAY_ICON_FILE L\"{}\"\n#define KWYCKR_TRAY_TOOLTIP {}\n#define KWYCKR_TRAY_OPEN_LABEL {}\n#define KWYCKR_TRAY_QUIT_LABEL {}\n",
             u8::from(tray.close_hides_window),
             DesktopMenuItems::quoted(tray.icon_path()),
             super::native_tray_icon::NativeTrayIcon::WINDOWS_FILE,

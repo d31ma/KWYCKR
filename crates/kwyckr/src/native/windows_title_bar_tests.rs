@@ -142,15 +142,14 @@ fn the_integrated_windows_host_wires_the_title_bar_into_the_window_and_the_web_v
         "                   suggested->bottom - suggested->top, SWP_NOZORDER | SWP_NOACTIVATE);\n      tachyon_title_bar_layout(window);\n      return 0;",
         "    case WM_SETTINGCHANGE:\n    case WM_THEMECHANGED:\n      tachyon_title_bar_layout(window);",
         "    case WM_SIZE:\n      tachyon_title_bar_layout(window);",
-        "    case WM_SYSCOMMAND:\n      if (wparam < SC_SIZE && tachyon_menus_command(window, (UINT)wparam)) return 0;",
-        "      tachyon_menus_refresh((HMENU)wparam);\n      if (HIWORD(lparam)) break;\n      return 0;",
+        "    case WM_SYSCOMMAND:\n      if (wparam < SC_SIZE && kwyckr_menus_command(window, (UINT)wparam)) return 0;",
+        "      kwyckr_menus_refresh((HMENU)wparam);\n      if (HIWORD(lparam)) break;\n      return 0;",
     ] {
         assert!(procedure.contains(case), "{case}");
     }
     let main = WindowsTitleBarTests::section(&source, "int WINAPI wWinMain(");
     assert!(
-        main.find("tachyon_menus_install(g_window);")
-            .expect("menus")
+        main.find("kwyckr_menus_install(g_window);").expect("menus")
             < main
                 .find("if (!tachyon_title_bar_install(g_window, instance))")
                 .expect("title bar")

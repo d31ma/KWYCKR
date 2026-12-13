@@ -479,22 +479,22 @@ static gboolean tachyon_decide_policy(WebKitWebView *view, WebKitPolicyDecision 
   return FALSE;
 }
 
-static gboolean tachyon_menu_window_open(void) {
+static gboolean kwyckr_menu_window_open(void) {
   return g_native_window != NULL && g_view != NULL;
 }
 
-static gboolean tachyon_menu_page_shown(void) {
+static gboolean kwyckr_menu_page_shown(void) {
   return tachyon_trusted_view(g_view);
 }
 
-static void tachyon_menu_open_route(const char *route) {
+static void kwyckr_menu_open_route(const char *route) {
   if (g_view == NULL) return;
   gchar *uri = g_strdup_printf("tachyon://app%s%s", route, g_str_has_suffix(route, "/") ? "" : "/");
   webkit_web_view_load_uri(g_view, uri);
   g_free(uri);
 }
 
-static gboolean tachyon_menu_edit(const char *command) {
+static gboolean kwyckr_menu_edit(const char *command) {
   if (g_view == NULL) return FALSE;
   webkit_web_view_execute_editing_command(g_view, command);
   return TRUE;
@@ -569,7 +569,7 @@ static void tachyon_companion_load(void) {
     }
     g_module_symbol(module, "tac_native_application_start", (gpointer *)&g_application_start);
     g_module_symbol(module, "tac_native_application_shutdown", (gpointer *)&g_application_shutdown);
-    tachyon_menus_bind(module);
+    kwyckr_menus_bind(module);
     tachyon_tasks_bind(module);
     if (g_companion_invoke != NULL && g_companion_free != NULL) {
       tachyon_record("companion.loaded");
@@ -597,7 +597,7 @@ static gchar *tachyon_companion_invoke(const gchar *request) {
 static void tachyon_companion_dispose(void) {
   gchar *answer = tachyon_companion_invoke("{\"op\":\"host-dispose\"}");
   g_free(answer);
-  tachyon_menus_refresh();
+  kwyckr_menus_refresh();
 }
 
 static void tachyon_application_stop(void) {
@@ -685,7 +685,7 @@ static gboolean tachyon_on_host_call(WebKitUserContentManager *manager, JSCValue
     const TachyonLocalRoute *route = tachyon_document_route(path);
     answer = operation && route != NULL && tachyon_payload_route_matches(payload, route->route)
       ? tachyon_companion_invoke(payload) : g_strdup("{\"error\":\"Native route mismatch.\"}");
-    tachyon_menus_refresh();
+    kwyckr_menus_refresh();
   } else if (g_strcmp0(capability, "window.dragRegions") == 0) {
     answer = kwyckr_title_bar_regions(payload);
   } else if (g_str_has_prefix(capability, "window.") || g_str_has_prefix(capability, "filePicker.")) {
@@ -729,7 +729,7 @@ static void kwyckr_on_load(WebKitWebView *view, WebKitLoadEvent event, gpointer 
   if (event == WEBKIT_LOAD_FINISHED) {
     tachyon_record("controller.mounted");
     tachyon_record("controller.active");
-    tachyon_menus_refresh();
+    kwyckr_menus_refresh();
     tachyon_application_state_post();
   }
 }
@@ -761,8 +761,8 @@ static void kwyckr_startup(GApplication *app, gpointer data) {
     tachyon_record("application.start.failed");
     return;
   }
-  tachyon_menus_install(GTK_APPLICATION(app));
-  tachyon_tray_install();
+  kwyckr_menus_install(GTK_APPLICATION(app));
+  kwyckr_tray_install();
 }
 
 static void kwyckr_icon_install(void) {
@@ -793,7 +793,7 @@ static void kwyckr_activate(GtkApplication *app, gpointer data) {
   gtk_window_set_title(GTK_WINDOW(window), TACHYON_APP_NAME);
   gtk_application_window_set_show_menubar(GTK_APPLICATION_WINDOW(window), TRUE);
   g_signal_connect(window, "map", G_CALLBACK(kwyckr_menus_mapped), NULL);
-  g_signal_connect(window, "close-request", G_CALLBACK(tachyon_tray_close_request), NULL);
+  g_signal_connect(window, "close-request", G_CALLBACK(kwyckr_tray_close_request), NULL);
   kwyckr_application_state_watch(GTK_WINDOW(window));
   tachyon_system_back_install(GTK_WINDOW(window));
 
@@ -886,7 +886,7 @@ static void kwyckr_shutdown(GApplication *app, gpointer data) {
   (void)app;
   (void)data;
   kwyckr_settle_web_storage();
-  tachyon_tray_remove();
+  kwyckr_tray_remove();
   tachyon_file_picker_dispose_all();
   tachyon_companion_dispose();
   tachyon_application_stop();

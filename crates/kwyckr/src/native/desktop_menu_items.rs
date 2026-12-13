@@ -5,14 +5,14 @@ use yckr_core::native_menu_shortcut::NativeMenuShortcut;
 pub(super) struct DesktopMenuItems;
 
 impl DesktopMenuItems {
-    const ITEM_TYPE: &'static str = "#define TACHYON_MENU_FILE 0
-#define TACHYON_MENU_VIEW 1
-#define TACHYON_MENU_HELP 2
-#define TACHYON_MENU_TRAY 3
-#define TACHYON_MENU_PRIMARY 1
-#define TACHYON_MENU_ALT 2
-#define TACHYON_MENU_SHIFT 4
-#define TACHYON_MENU_LIMIT 96
+    const ITEM_TYPE: &'static str = "#define KWYCKR_MENU_FILE 0
+#define KWYCKR_MENU_VIEW 1
+#define KWYCKR_MENU_HELP 2
+#define KWYCKR_MENU_TRAY 3
+#define KWYCKR_MENU_PRIMARY 1
+#define KWYCKR_MENU_ALT 2
+#define KWYCKR_MENU_SHIFT 4
+#define KWYCKR_MENU_LIMIT 96
 
 typedef struct {
   const char *id;
@@ -22,9 +22,9 @@ typedef struct {
   const char *event;
   char key;
   int modifiers;
-} TachyonMenuItem;
+} KwyckrMenuItem;
 ";
-    const EMPTY_ROW: &'static str = "{NULL, NULL, TACHYON_MENU_FILE, NULL, NULL, 0, 0}";
+    const EMPTY_ROW: &'static str = "{NULL, NULL, KWYCKR_MENU_FILE, NULL, NULL, 0, 0}";
     const PRIMARY: u8 = 1;
     const ALT: u8 = 2;
     const SHIFT: u8 = 4;
@@ -41,7 +41,7 @@ typedef struct {
             .filter(|listed| !listed.is_empty())
             .unwrap_or_else(|| Self::EMPTY_ROW.to_owned());
         format!(
-            "{}\nstatic const int TACHYON_MENU_ITEM_COUNT = {count};\nstatic const TachyonMenuItem TACHYON_MENU_ITEMS[] = {{\n  {listed}\n}};\n",
+            "{}\nstatic const int KWYCKR_MENU_ITEM_COUNT = {count};\nstatic const KwyckrMenuItem KWYCKR_MENU_ITEMS[] = {{\n  {listed}\n}};\n",
             Self::ITEM_TYPE
         )
     }
@@ -61,7 +61,7 @@ typedef struct {
                 (format!("'{}'", shortcut.key), Self::modifiers(shortcut))
             });
         format!(
-            "{{{}, {}, TACHYON_MENU_{}, {}, {}, {key}, {modifiers}}}",
+            "{{{}, {}, KWYCKR_MENU_{}, {}, {}, {key}, {modifiers}}}",
             Self::quoted(&entry.id),
             Self::quoted(&label),
             group.to_ascii_uppercase(),
@@ -134,17 +134,17 @@ mod tests {
     #[test]
     fn every_declared_item_becomes_one_c_row_in_its_group() {
         let table = DesktopMenuItems::c_table(&menus(), '_');
-        assert!(table.contains("static const int TACHYON_MENU_ITEM_COUNT = 4;"));
+        assert!(table.contains("static const int KWYCKR_MENU_ITEM_COUNT = 4;"));
         assert!(
             table.contains(
-                "{\"refresh\", \"Refresh & Reload\", TACHYON_MENU_FILE, NULL, \"\", 0, 0}"
+                "{\"refresh\", \"Refresh & Reload\", KWYCKR_MENU_FILE, NULL, \"\", 0, 0}"
             )
         );
         assert!(table.contains(
-            "{\"show_running\", \"What's__Running\", TACHYON_MENU_VIEW, NULL, \"SectionChosen\", '1', 5}"
+            "{\"show_running\", \"What's__Running\", KWYCKR_MENU_VIEW, NULL, \"SectionChosen\", '1', 5}"
         ));
         assert!(
-            table.contains("{\"guide\", \"Guide\", TACHYON_MENU_HELP, \"/help\", NULL, 'g', 3}")
+            table.contains("{\"guide\", \"Guide\", KWYCKR_MENU_HELP, \"/help\", NULL, 'g', 3}")
         );
     }
 
@@ -153,7 +153,7 @@ mod tests {
         let table = DesktopMenuItems::c_table(&menus(), '&');
         assert!(
             table.contains(
-                "{\"full\", \"Caf\\303\\251\", TACHYON_MENU_VIEW, \"/full\", NULL, 'k', 1}"
+                "{\"full\", \"Caf\\303\\251\", KWYCKR_MENU_VIEW, \"/full\", NULL, 'k', 1}"
             )
         );
         assert!(table.contains("\"Refresh && Reload\""));
@@ -163,7 +163,7 @@ mod tests {
     #[test]
     fn no_declared_items_keep_one_unused_row_so_the_c_array_is_valid() {
         let table = DesktopMenuItems::c_table(&NativeMenuConfig::default(), '_');
-        assert!(table.contains("static const int TACHYON_MENU_ITEM_COUNT = 0;"));
-        assert!(table.contains("{NULL, NULL, TACHYON_MENU_FILE, NULL, NULL, 0, 0}"));
+        assert!(table.contains("static const int KWYCKR_MENU_ITEM_COUNT = 0;"));
+        assert!(table.contains("{NULL, NULL, KWYCKR_MENU_FILE, NULL, NULL, 0, 0}"));
     }
 }
