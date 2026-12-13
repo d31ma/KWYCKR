@@ -51,7 +51,7 @@ impl BackendDown {
 
     fn missing_body(root: &Path) -> String {
         format!(
-            "{}Start the backend: yckr --k serve {}\n",
+            "{}The backend is not answering. Under yckr --kw --k it starts again by itself, so try again in a moment. If you started it yourself, start it again: yckr --k serve {}\n",
             Self::NO_BACKEND_LINKED,
             root.display()
         )
