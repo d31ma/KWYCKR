@@ -229,16 +229,31 @@ impl NativeCompiler {
         )))
     }
 
+    fn with_settings(
+        project: &Project,
+        options: &NativeBuildOptions,
+    ) -> Result<NativeBuildOptions, Failure> {
+        Ok(NativeBuildOptions {
+            settings: super::NativeSettings::read(project.snapshot_root(), project.root())?,
+            ..options.clone()
+        })
+    }
+
+    fn release_note(options: &NativeBuildOptions) -> Result<Option<String>, Failure> {
+        super::release_packaging::ReleasePackaging::signing_note(
+            options.target,
+            options.release,
+            &options.settings,
+        )
+    }
+
     async fn build_project_in_mode(
         project: &Project,
         options: &NativeBuildOptions,
         ui_candidate: bool,
     ) -> Result<NativeBuildResult, Failure> {
         Self::refuse_mounted_app(project)?;
-        let options = &NativeBuildOptions {
-            settings: super::NativeSettings::read(project.snapshot_root(), project.root())?,
-            ..options.clone()
-        };
+        let options = &Self::with_settings(project, options)?;
         let development_note = Self::declare_development_origin(project, options)?;
         let mut application =
             NativeApplication::discover_from_snapshot(project.snapshot_root(), project.root())?;
@@ -252,11 +267,7 @@ impl NativeCompiler {
         application.menus.validate_for(options.target, &index)?;
         super::release_packaging::ReleasePackaging::check(options.target, options.release)?;
         Self::refuse_local_named_origin(&application, options.release)?;
-        let release_note = super::release_packaging::ReleasePackaging::signing_note(
-            options.target,
-            options.release,
-            &options.settings,
-        )?;
+        let release_note = Self::release_note(options)?;
         super::ios_device_build::IosDeviceBuild::preflight(options)?;
         super::native_release_version::NativeReleaseVersion::of(&application)
             .validate_for(options.target)?;
