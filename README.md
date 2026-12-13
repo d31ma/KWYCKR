@@ -133,11 +133,14 @@ previous release this way.
 The rewrite also builds from source with stable Rust 1.97.1:
 
 ```sh
-cargo build --release --locked -p tachyon-cli --features shipped
-./target/release/ty init hello --name "Hello"
+cargo build --release --locked -p kwyckr-cli --bin kwyckr
+./target/release/kwyckr init hello --name "Hello"
 cd hello
-../target/release/ty preview
+../target/release/kwyckr preview
 ```
+
+This repository builds only the frontend, `kwyckr`. The backend is KYCKR's
+`kyckr`, and the launcher `yckr` starts both for a project with a server.
 
 `ty preview` is the development server. It builds the app, watches the
 sources and dispatches Yon. Open the address it prints: a project with a
@@ -166,7 +169,8 @@ The WebAssembly languages build in parallel: `TAC_BUILD_JOBS` sets how many
 toolchains run at once (the default is a third of the CPU cores, from 1 to 4).
 The development server builds C# services without the slow native relink;
 `ty bundle` keeps the release settings. For a preview that runs for a long
-time, use a release `ty` (`cargo build --release --bin ty`).
+time, use a release build
+(`cargo build --release --locked -p kwyckr-cli --bin kwyckr`).
 
 A watching `ty preview` or `ty serve` notices when the `ty` file on disk
 changes, for example after `cargo build`. Open pages show "Tachyon was updated
@@ -868,9 +872,10 @@ file is the `yon` namespace, so it has no root key.
 - `yon.datasource.driver` is `postgresql`, `mysql`, `mariadb`, `sqlite`,
   `sqlserver` or `fylo`. The FYLO driver takes `/absolute/root`. It
   serves repositories from a local document store instead of SQL
-  ([ADR 0032](docs/adr/0032-fylo-datasource.md)). Release builds include
-  every driver. A `ty` built from source has only `sqlite` and `fylo` unless
-  it is built with `--features shipped` or `storage-all` (or one of `storage-postgres`,
+  ([ADR 0032](docs/adr/0032-fylo-datasource.md)). The backend, KYCKR's
+  `kyckr`, owns the drivers. Its release builds include every driver. A
+  `kyckr` built from source has only `sqlite` and `fylo` unless it is built
+  with `--features shipped` or `storage-all` (or one of `storage-postgres`,
   `storage-mysql`, `storage-sqlserver`; Redis is `storage-redis`).
 - Restart the server to apply changes to private configuration.
 
@@ -1129,8 +1134,7 @@ cargo fmt --check
 cargo check --workspace --all-targets --all-features --locked
 cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo clippy --workspace --all-targets --features shipped --locked -- -D warnings
-cargo nextest run --workspace --all-targets --features shipped --locked --no-tests=fail
+cargo nextest run --workspace --all-targets --locked --no-tests=fail
 cargo nextest run --workspace --all-targets --all-features --locked --no-tests=fail
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps --locked
 cargo deny check advisories bans licenses sources

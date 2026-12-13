@@ -6,14 +6,15 @@ on GitHub CI for release pull requests. So a change that touches a file listed
 below runs the matching checks itself, in its own gates and in its merge batch
 recheck. Paths under `template/` mean `crates/kwyckr/src/template/`. Paths
 under `src/` mean the `src/` folder of the crate that holds the file:
-`crates/kyckr/src/` (server), `crates/kyckr-handler/src/` (handler) and
-`crates/kyckr-storage/src/` (storage) for the Yon side, `crates/kwyckr/src/`
-and `crates/kwyckr-migrate/src/` (migrate) for the Tac side, and
-`crates/tachyon-core/src/` for the code that joins them.
+`crates/kwyckr/src/` or `crates/kwyckr-migrate/src/` (migrate). The Yon side
+(server, handler and storage) is in KYCKR now, with the backend `kyckr`. A
+path in the table that this repository no longer has, such as
+`src/server/**` or `src/handler/**`, is a KYCKR file.
 
 Rule: if the slice changes a path in the left column, run the right column in the
 slice's own gates (and in the batch recheck when any slice of the batch changes it).
-Use a release ty built with `--features shipped` for tier 3 (`TAC_BIN=<path>`).
+Use a release `kwyckr` for tier 3
+(`cargo build --release --locked -p kwyckr-cli --bin kwyckr`, then `KWYCKR_BIN=<path>`).
 
 ## Tier 1: node only, seconds (always run when touched)
 
@@ -71,7 +72,7 @@ Use a release ty built with `--features shipped` for tier 3 (`TAC_BIN=<path>`).
 | `src/compiler/exported_elements.rs` | `test:web-components-browser` |
 | `src/topics.rs`, `src/topic_*.rs`, `src/server/topic_hub.rs`, `src/handler/topic_bus/**` | `test:topics-browser` |
 | `src/hot_update*`, `src/server/hot_update_hub.rs` | `test:hot-update-browser` |
-| `src/scaffold/**`, `src/scaffold.rs`, `crates/tachyon-cli/src/init_*.rs` | `test:scaffold-browser` |
+| `src/scaffold/**`, `src/scaffold.rs`, `crates/kwyckr-cli/src/init_*.rs` | `test:scaffold-browser` |
 | `src/tac_cpp/**`, `src/yon_cpp/**` | `test:cpp-services-browser` |
 | `src/tac_lua/**`, `src/lua_source/**` | `test:lua-null-arguments-browser` |
 | `src/tac_dart/**` | `test:first-app-dart-browser` |

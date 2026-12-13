@@ -1758,8 +1758,8 @@ this context explicitly.
 - Names that begin with `__ty_` are reserved for generated implementation
   members.
 
-Complete examples: [Java](../crates/tachyon-core/tests/fixtures/behavior/authored/java/server),
-[Kotlin](../crates/tachyon-core/tests/fixtures/behavior/authored/kt/server),
+Complete examples in KYCKR: [Java](https://github.com/d31ma/KYCKR/tree/develop/crates/kyckr/tests/fixtures/behavior/authored/java/server),
+[Kotlin](https://github.com/d31ma/KYCKR/tree/develop/crates/kyckr/tests/fixtures/behavior/authored/kt/server),
 Java adapters (YCKR `crates/yckr-source/tests/fixtures/behavior/JvmRuntime.java`), and
 Kotlin adapters (YCKR `crates/yckr-source/tests/fixtures/behavior/JvmRuntime.kt`).
 
@@ -1803,10 +1803,10 @@ class CatalogOwner {
 - Errors expose `Code` and an optional `Path`, without reflection over
   application objects.
 
-Fixtures: the [annotated fixture](../crates/tachyon-core/tests/fixtures/behavior/csharp-annotations.cs)
+Fixtures: KYCKR's [annotated fixture](https://github.com/d31ma/KYCKR/blob/develop/crates/kyckr/tests/fixtures/behavior/csharp-annotations.cs)
 and the adapter contract fixture (YCKR `crates/yckr-source/tests/fixtures/behavior/csharp-runtime.cs`).
-The [configuration](../crates/tachyon-core/tests/fixtures/behavior/csharp-configuration.cs)
-and [validation](../crates/tachyon-core/tests/fixtures/behavior/csharp-validation.cs)
+The [configuration](https://github.com/d31ma/KYCKR/blob/develop/crates/kyckr/tests/fixtures/behavior/csharp-configuration.cs)
+and [validation](https://github.com/d31ma/KYCKR/blob/develop/crates/kyckr/tests/fixtures/behavior/csharp-validation.cs)
 fixtures show native schema markers and factory calls.
 
 ### Swift
@@ -1848,10 +1848,10 @@ func useCatalog() throws {
 - `execution.signal.aborted` reports context disposal and owner abort.
 - Errors expose `code` and an optional `path`.
 
-Fixtures: the [annotated fixture](../crates/tachyon-core/tests/fixtures/behavior/swift-annotations.swift)
+Fixtures: KYCKR's [annotated fixture](https://github.com/d31ma/KYCKR/blob/develop/crates/kyckr/tests/fixtures/behavior/swift-annotations.swift)
 and the adapter contract fixture (YCKR `crates/yckr-source/tests/fixtures/behavior/swift-runtime.swift`).
-The [configuration](../crates/tachyon-core/tests/fixtures/behavior/swift-configuration.swift)
-and [validation](../crates/tachyon-core/tests/fixtures/behavior/swift-validation.swift)
+The [configuration](https://github.com/d31ma/KYCKR/blob/develop/crates/kyckr/tests/fixtures/behavior/swift-configuration.swift)
+and [validation](https://github.com/d31ma/KYCKR/blob/develop/crates/kyckr/tests/fixtures/behavior/swift-validation.swift)
 fixtures show typed native calls.
 
 ### Python, PHP and Rust
@@ -1886,9 +1886,9 @@ fixtures show typed native calls.
 - The runtime installs no async executor and no permissive native-bridge
   serializer.
 
-Complete examples: [Python](../crates/tachyon-core/tests/fixtures/behavior/authored/py/server),
-[PHP](../crates/tachyon-core/tests/fixtures/behavior/authored/php/server), and
-[Rust](../crates/tachyon-core/tests/fixtures/behavior/rust_annotations.yon.rs).
+Complete examples in KYCKR: [Python](https://github.com/d31ma/KYCKR/tree/develop/crates/kyckr/tests/fixtures/behavior/authored/py/server),
+[PHP](https://github.com/d31ma/KYCKR/tree/develop/crates/kyckr/tests/fixtures/behavior/authored/php/server), and
+[Rust](https://github.com/d31ma/KYCKR/blob/develop/crates/kyckr/tests/fixtures/behavior/rust_annotations.yon.rs).
 
 ### Go
 
@@ -1938,7 +1938,7 @@ Go markers; the command leaves other languages' attributes alone.
 - A test case is a method whose name starts with `Test` and returns `error`.
   The test type declares `behaviors *BehaviorContext`.
 
-Complete example: [Go](../crates/tachyon-core/tests/fixtures/behavior/authored/go/server).
+Complete example in KYCKR: [Go](https://github.com/d31ma/KYCKR/tree/develop/crates/kyckr/tests/fixtures/behavior/authored/go/server).
 
 ### C++
 
@@ -2003,7 +2003,7 @@ The rule table lists where each marker works in C++.
 | Test | What it covers |
 | --- | --- |
 | `scripts/behavior-runtime-test.mjs` | Tests the adapter contracts on their own. |
-| `crates/tachyon-core/tests/it/behavior_annotations.rs` | Runs the real Yon supervisor and Tac compiler. |
+| KYCKR's `crates/kyckr/tests/it/behavior_annotations.rs` | Runs the real Yon supervisor. |
 | `scripts/behavior-browser-test.mjs` | Runs emitted JS/TS pages and proves cancellation when a component is removed. |
 | Polyglot compiler fixtures | Run annotated source through real native compilers and runtimes. |
 | `scripts/behavior-jvm-test.mjs` and `scripts/behavior-native-runtime-test.mjs` | Also test native adapter contracts: strict JSON, authorization on hits and evictions, pagination, transport policy and lifecycle failures. |

@@ -216,7 +216,7 @@ run" lists what the machine must already have.
 | Playwright browsers | Chromium, Firefox, WebKit from the locked `bun.lock` | `bunx playwright install` (`--with-deps` on Linux uses `sudo apt-get`) | on Linux, passwordless `sudo` (see WSL) |
 | Android SDK | `platform-tools`, `platforms;android-35`, `build-tools;35.0.0`, `emulator`, `system-images;android-35;google_apis;x86_64` | `sdkmanager --install` | `ANDROID_HOME` with `cmdline-tools/latest`, and `gradle` on `PATH` (a Gradle version that supports Android Gradle Plugin 8.7.3) |
 | Docker | — | `docker build`, `docker run` | Docker Engine in WSL; the runner account in the `docker` group |
-| Storage fixtures | PostgreSQL 18, MySQL 8.4, MariaDB 11.8, SQL Server 2022 and Redis 8 images, each pinned by digest in `scripts/test-managed-storage.mjs` | `docker run` (`managed-storage`) | Docker; about 2.5 GB free for the SQL Server image |
+| Storage fixtures | PostgreSQL 18, MySQL 8.4, MariaDB 11.8, SQL Server 2022 and Redis 8 images, each pinned by digest in KYCKR's `scripts/test-managed-storage.mjs` | `docker run` (KYCKR's `managed-storage` job; this repository's CI no longer runs it) | Docker; about 2.5 GB free for the SQL Server image |
 | Xvfb | — | inside the `scripts/linux/Dockerfile` image | nothing on the host |
 | Xcode | the version that `macos-15` uses | preinstalled | Xcode, an iOS simulator runtime, accepted license |
 | Redis | — | `brew install redis` if missing (macOS) | install it once from the administrator account |

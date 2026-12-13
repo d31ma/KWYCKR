@@ -79,9 +79,9 @@ Tachyon no longer reads `server/routes/` or `yon.*` files, and a `yon.html`
 file is invalid.
 
 ```text
-cargo run --locked --bin ty -- init hello --name "Hello"
-cargo run --locked --bin ty -- bundle hello
-cargo run --locked --bin ty -- preview hello
+cargo run --locked -p kwyckr-cli --bin kwyckr -- init hello --name "Hello"
+cargo run --locked -p kwyckr-cli --bin kwyckr -- bundle hello
+cargo run --locked -p kwyckr-cli --bin kwyckr -- preview hello
 ```
 
 The `phase1_cli` behavior test starts this same compiled executable and a real
@@ -89,21 +89,10 @@ TCP server. The test must work the same on every platform.
 
 ## Phase 2 Handler CLI
 
-Use the compiled binary to call a JavaScript or Python Yon handler that `ty`
-has found:
-
-```text
-cargo run --locked --bin ty -- handler invoke \
-  server/controllers/ProductsController.js \
-  --project . \
-  --route /products \
-  --method GET
-```
-
-The `handler_process` corpus runs both embedded language adapters against real
-child processes. The `phase2_cli` corpus runs the real `ty` executable. It
-includes paths with spaces and Unicode. Read `docs/PHASE_2_SPEC.md` before you
-change any of these:
+The Yon handler command (`handler invoke`) and the `handler_process` corpus
+moved to KYCKR with the backend, KYCKR's `kyckr`. In this repository the
+`phase2_cli` corpus runs the real `kwyckr` executable on handler-only builds.
+Read `docs/PHASE_2_SPEC.md` before you change any of these:
 
 - source discovery;
 - wire framing;
@@ -125,11 +114,11 @@ Read `docs/PHASE_3_SPEC.md` before you change any of these:
 
 Yon supports REST only (ADR 0016). Route Manifest v1 keeps only its required
 empty context shape, so that the wire format stays compatible. The
-`phase3_cli` corpus runs the compiled `ty` binary. After you build it, run the
-real-browser contract:
+`phase3_cli` corpus runs the compiled `kwyckr` binary. After you build it, run
+the real-browser contract:
 
 ```text
-cargo build --locked --bin ty
+cargo build --locked -p kwyckr-cli --bin kwyckr
 bun run test:phase3-browser
 ```
 
@@ -140,8 +129,8 @@ state/actions, accessibility, lifecycle, WebSurface containment, manifests or
 packaging.
 
 ```text
-cargo build --locked --bin ty
-cargo run --locked --bin ty -- bundle <project> --target macos
+cargo build --locked -p kwyckr-cli --bin kwyckr
+cargo run --locked -p kwyckr-cli --bin kwyckr -- bundle <project> --target macos
 bun run test:phase4-macos
 ```
 

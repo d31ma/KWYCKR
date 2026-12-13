@@ -729,6 +729,19 @@ machine contracts have their own, independent major versions.
 
 ### Changed
 
+- **Breaking: this repository builds only the frontend, `kwyckr`** (B2). The
+  crates `tachyon-cli` (the `ty` binary), `tachyon-core`, `kyckr`,
+  `kyckr-cli`, `kyckr-handler` and `kyckr-storage` are removed. The backend
+  is KYCKR's `kyckr`, which CI installs at the pinned commit, and the
+  launcher `yckr` starts both. Build the frontend with
+  `cargo build --release --locked -p kwyckr-cli --bin kwyckr`. The `shipped`
+  feature set and the storage drivers are KYCKR's now, and so are the
+  handler, storage and relay tests and `scripts/test-managed-storage.mjs`.
+  The behavior provider fixtures moved to
+  `crates/kwyckr/tests/fixtures/behavior-providers/`, and the fuzz package
+  is `kwyckr-fuzz` with the Tac targets only. The docs, `NOTICE` (the SCOWL
+  word list is not in this repository any more) and `.config/nextest.toml` no longer name
+  the removed crates or their tests.
 - **Behavior change: the launcher link uses standard input and standard
   output** (TAC-SPLIT pipe link). `kwyckr serve` (also `dev`), `kwyckr
   preview`, `kwyckr start` and `kyckr serve` take `--control stdio`, the value

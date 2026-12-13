@@ -124,7 +124,7 @@ authored-source rules, not restrictions on compiler-generated composition
   values that are not redacted.
 - Avoid feature flags that create unsupported combinations. Every supported
   combination must compile and pass tests in CI.
-- The `fuzzing` feature of `tachyon-core` exposes crate-private parsers and
+- The `fuzzing` feature of `kwyckr` exposes crate-private parsers and
   decoders to the fuzz targets. Only the fuzz crate enables it. Never enable
   it in a released artifact.
 

@@ -99,8 +99,8 @@ revalidated as a single authored class.
 
 | Crate | Owns |
 | --- | --- |
-| `tachyon-cli` | Argument and diagnostic presentation. |
-| `tachyon-core` | Project discovery, the static route graph, bounded HTML tokenization, staged publication, scaffolding, and the development server. |
+| `kwyckr-cli` | The `kwyckr` binary: argument and diagnostic presentation. |
+| `kwyckr` | Project discovery, the static route graph, bounded HTML tokenization, staged publication, scaffolding, and the development frontend. |
 | `yckr-contracts` | Route Manifest v1 and the repository policy tests. |
 | `yckr-diagnostics` | Diagnostics v1. |
 
@@ -114,7 +114,8 @@ and then publishes them atomically.
 The server reads that generated output. It:
 
 - matches exact or dynamic route patterns;
-- dispatches Yon REST handlers and middleware through the supervisor;
+- forwards Yon REST requests to the backend, KYCKR's `kyckr`, which runs the
+  handlers and middleware through the supervisor;
 - keeps the last good build when a watched rebuild fails.
 
 In development, an event-driven watcher sorts each successful source change
@@ -129,6 +130,9 @@ not replace the running page. The server injects the hot-update client only
 while it serves. That client does not enter production artifacts. See ADR 0013.
 
 ## Handler Data Path
+
+The handler supervisor is part of the backend. Its code is in KYCKR's
+`kyckr-handler` crate, not in this repository.
 
 ```mermaid
 sequenceDiagram
@@ -148,11 +152,11 @@ sequenceDiagram
 
 | Module | Owns |
 | --- | --- |
-| `tachyon-core::handler` | Source validation, framing, runtime adapter materialization, environment policy, concurrency admission, process lifecycle, and response validation. |
+| `kyckr-handler` (KYCKR) | Source validation, framing, runtime adapter materialization, environment policy, concurrency admission, process lifecycle, and response validation. |
 | `yckr-contracts` | The typed public envelope shapes. |
 
-`tachyon-cli` turns command arguments and Ctrl-C into one invocation. It does
-not parse output that is specific to one adapter.
+KYCKR's `kyckr` turns command arguments and Ctrl-C into one invocation. It
+does not parse output that is specific to one adapter.
 
 ### Project snapshot
 
@@ -448,7 +452,7 @@ flowchart LR
     B --> P["Atomic publication"]
 ```
 
-`tachyon-core::template` owns expression parsing, control validation, component
+`kwyckr::template` owns expression parsing, control validation, component
 resolution, client-plan encoding, and source mapping. The compiler validates
 every view without running handlers. It treats earlier build state as
 untrusted and publishes only a complete staged output. At runtime, the bounded
@@ -469,7 +473,7 @@ flowchart LR
     M --> O["Atomic dist/macos publication"]
 ```
 
-`tachyon-core::native` owns:
+`kwyckr::native` owns:
 
 - strict application configuration;
 - native service language selection;

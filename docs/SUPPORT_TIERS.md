@@ -99,9 +99,9 @@ x86_64 Linux cloud container: the signing variables are checked before the
 build (`TY1605`), the certificate is chosen from `security find-identity`
 output, the codesign, hdiutil, notarytool, stapler and spctl arguments, the
 entitlements from the manifest grants, and the notarization answer. On
-2026-10-19 the macOS tests in `crates/tachyon-cli/tests/it/macos_release_cli.rs`
-passed on an Apple silicon Mac: an ad hoc release with the hardened runtime
-flag, the location entitlement and the expected `.dmg` contents. On the same
+2026-10-19 the macOS tests in `macos_release_cli.rs` (now
+`crates/kwyckr-cli/tests/it/macos_release_cli.rs`) passed on an Apple
+silicon Mac: an ad hoc release with the hardened runtime flag, the location entitlement and the expected `.dmg` contents. On the same
 day the ignored Developer ID test passed on that Mac (develop `fe191f12`),
 with team JAU9V4WH99's Developer ID Application certificate and a notarytool
 keychain profile: Apple answered `Accepted`, `xcrun stapler validate`
@@ -1064,7 +1064,9 @@ and `TAC_BIN` set, as `node scripts/android/<script>.mjs`.
   answer to a click came 2.9 to 3.7 s after `am start` in two runs.
   `dumpsys meminfo` showed 84 to 87 MiB PSS in the app process and 112 to
   117 MiB in its web view renderer.
-- Byte-identical rebuild: `cargo nextest run -p tachyon-core --lib
+- Byte-identical rebuild (the test is now in
+  `crates/kwyckr/src/native/native_reproducible_build_tests.rs`):
+  `cargo nextest run -p kwyckr --lib
   --run-ignored only -E
   'test(a_packaged_android_app_is_byte_identical_when_built_twice)'` passed
   with `ANDROID_HOME` set (31 s, and 83 s after the rebase): two fresh
@@ -1219,7 +1221,7 @@ scripts/native/macos-release-test.mjs` passed:
   under Rosetta (`NSRunningApplication.executableArchitecture` x86_64) and
   answered in 3.9 s.
 
-`cargo test -p tachyon-cli --test it macos_release -- --ignored` (the
+`cargo test -p kwyckr-cli --test it macos_release -- --ignored` (the
 notarized and stapled release of the Release Check fixture) and the two
 other `macos_release` tests passed on the same Mac. The macOS `tac.dotnet`
 cell is `honored`. Still owed: an Intel Mac.

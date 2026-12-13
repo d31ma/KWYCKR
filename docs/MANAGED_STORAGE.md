@@ -446,6 +446,11 @@ evidence below and the language runtime results in
 
 ## Qualification evidence
 
+Managed storage is part of the backend, KYCKR's `kyckr`. Its code, its tests
+and the harness `scripts/test-managed-storage.mjs` are in KYCKR now, not in
+this repository. Run the commands below from a KYCKR checkout. The results
+below are history from before the move.
+
 SQL and Redis:
 
 - On 2026-09-15, real SQLite repository injection passed across all eight Yon
@@ -509,17 +514,17 @@ Which drivers a build has:
 - SQLite and FYLO are always built in. The network drivers are cargo
   features: `storage-postgres`, `storage-mysql` (MySQL and MariaDB),
   `storage-redis` and `storage-sqlserver`. `storage-all` turns on all four.
-  Release builds use the `shipped` feature set of `tachyon-cli`, which turns
-  on `storage-all`; a default `cargo build` has none of them.
-- A `ty` built without a driver refuses a datasource or Redis setting that
+  Release builds use the `shipped` feature set of KYCKR's `kyckr-cli`, which
+  turns on `storage-all`; a default `cargo build` has none of them.
+- A `kyckr` built without a driver refuses a datasource or Redis setting that
   needs it at startup with `TY2160`, and the message names the feature.
-- Without the network drivers, `ty` links no rustls, ring, sqlx network
+- Without the network drivers, `kyckr` links no rustls, ring, sqlx network
   driver, Redis client, TDS driver or native TLS stack. Without
   `storage-sqlserver`, a Linux build needs no OpenSSL headers and does not
   load `libssl`.
-- `scripts/test-managed-storage.mjs` builds with `storage-all`. A binary
-  passed through `TAC_STORAGE_TEST_BINARY` or `TAC_BIN` must be built with
-  it too.
+- KYCKR's `scripts/test-managed-storage.mjs` builds with `storage-all`. A
+  binary passed through `TAC_STORAGE_TEST_BINARY` or `KYCKR_BIN` must be
+  built with it too.
 
 Redis client:
 
