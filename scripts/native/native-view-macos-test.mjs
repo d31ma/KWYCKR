@@ -97,7 +97,25 @@ export default class BasketService {
     console.log(`ok - ${values.join(' | ')}`)
   }
 
+  static explain() {
+    const tree = spawnSync(this.probe, [this.identifier, 'dump'], { encoding: 'utf8', timeout: this.timeout })
+    console.log(`Accessibility tree:\n${tree.stdout}${tree.stderr}`)
+    const log = spawnSync('/usr/bin/log', ['show', '--last', '5m', '--style', 'compact', '--predicate',
+      `process == "${this.application}"`], { encoding: 'utf8', timeout: this.timeout })
+    const lines = log.stdout.split('\n').filter(line => /native view|Native view|error|fault/i.test(line))
+    console.log(`App log:\n${lines.slice(-60).join('\n')}`)
+  }
+
   static drive() {
+    try {
+      this.steps()
+    } catch (error) {
+      this.explain()
+      throw error
+    }
+  }
+
+  static steps() {
     this.probeStep('wait', this.button, 'Add one')
     this.probeStep('wait', this.total, 'Total: 0')
     this.probeStep('press', this.button)

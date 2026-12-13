@@ -8,14 +8,27 @@ private struct NativeViewMacOsCheck {
     private static let waitSeconds: TimeInterval = 60
     private static let pauseSeconds: TimeInterval = 0.2
     private static let deepestLevel = 128
-    private static let usage = "Usage: NativeViewMacOsCheck <bundle id> wait <id> <text> | press <id>"
+    private static let usage = "Usage: NativeViewMacOsCheck <bundle id> wait <id> <text> | press <id> | dump"
+    private static let dumpAction = "dump"
 
     static func main() throws {
         let arguments = Array(CommandLine.arguments.dropFirst())
         guard AXIsProcessTrusted() else { throw failure("This process has no macOS Accessibility permission") }
+        guard arguments.count >= 2 else { throw failure(usage) }
+        guard arguments[1] != dumpAction else { return dump(bundle: arguments[0]) }
         guard arguments.count >= 3 else { throw failure(usage) }
         let element = try waitFor(bundle: arguments[0], identifier: arguments[2], text: arguments.dropFirst(3).first)
         try act(arguments[1], on: element)
+    }
+
+    private static func dump(bundle: String) {
+        let lines = windows(bundle: bundle).flatMap { collect($0, level: 0) }.map(describe)
+        print(lines.joined(separator: "\n"))
+    }
+
+    private static func describe(_ element: AXUIElement) -> String {
+        let names = [kAXRoleAttribute, kAXIdentifierAttribute, kAXTitleAttribute, kAXValueAttribute, kAXDescriptionAttribute]
+        return names.map { "\($0)=\(attribute(element, $0) as? String ?? "")" }.joined(separator: " ")
     }
 
     private static func act(_ action: String, on element: AXUIElement) throws {
