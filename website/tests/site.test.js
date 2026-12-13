@@ -578,6 +578,26 @@ describe('language coverage', () => {
 })
 
 describe('discovery and metadata', () => {
+  test('the shell carries the KWYCKR name and marks', async () => {
+    const manifest = JSON.parse(await read('client/manifest.json'))
+    expect(manifest.name).toBe('KWYCKR')
+    expect(manifest.tac.metadata.defaults.siteName).toBe('KWYCKR')
+    expect(manifest.tac.metadata.defaults.image).toBe('/shared/assets/social.png')
+    const icons = manifest.icons.map((icon) => icon.src)
+    expect(icons).toEqual(['/shared/assets/favicon.svg', '/shared/assets/logo.svg',
+                           '/shared/assets/logo-192.png', '/shared/assets/logo-512.png',
+                           '/shared/assets/logo-1024.png'])
+    const files = [...icons, '/shared/assets/social.png'].map((file) => new URL(`../client${file}`, import.meta.url))
+    expect(files.filter((file) => !existsSync(file))).toEqual([])
+    const header = await read('client/components/site/header/tac.html')
+    const footer = await read('client/components/site/footer/tac.html')
+    expect(header).toContain('alt="KWYCKR logo"')
+    expect(footer).toContain('alt="KWYCKR logo"')
+    expect(header).toContain('>KWYCKR<')
+    expect(footer).toContain('>KWYCKR<')
+    expect(`${header}${footer}`).not.toMatch(/tachyon|delma/i)
+  })
+
   test('every page declares canonical and social metadata', async () => {
     for (const [route, document] of [['/', 'index.html'], ['/docs', 'docs/index.html'],
                                      ['/docs/features', 'docs/features/index.html']]) {
@@ -586,7 +606,7 @@ describe('discovery and metadata', () => {
       expect(html).toContain('property="og:title"')
       expect(html).toContain('name="twitter:card"')
       expect(html).toContain('lang="en"')
-      expect(html).toContain(`href="https://tachyon.del.ma${route === '/' ? '/' : route}"`)
+      expect(html).toContain(`href="https://kw.yckr.dev${route === '/' ? '/' : route}"`)
     }
     const layout = await read('client/components/site/layout/tac.html')
     expect(layout).toContain('href="#main"')

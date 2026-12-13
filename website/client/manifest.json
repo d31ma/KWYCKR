@@ -1,6 +1,6 @@
 {
-  "name": "Tachyon",
-  "short_name": "Tachyon",
+  "name": "KWYCKR",
+  "short_name": "KWYCKR",
   "description": "A polyglot, file-system-routed full-stack framework shipped as one binary.",
   "start_url": "/",
   "scope": "/",
@@ -8,6 +8,16 @@
   "background_color": "#07090d",
   "theme_color": "#22d3ee",
   "icons": [
+    {
+      "src": "/shared/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/shared/assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
     {
       "src": "/shared/assets/logo-192.png",
       "sizes": "192x192",
@@ -22,19 +32,14 @@
       "src": "/shared/assets/logo-1024.png",
       "sizes": "1024x1024",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/shared/assets/logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "purpose": "maskable"
     }
   ],
   "tac": {
     "browserApis": [
       "preferenceStrings"
     ],
-    "origin": "https://tachyon.del.ma",
+    "origin": "https://kw.yckr.dev",
     "yon": {
       "origin": "https://api.tachyon.del.ma"
     },
@@ -71,34 +76,34 @@
     ],
     "metadata": {
       "defaults": {
-        "image": "/shared/assets/logo.svg",
-        "siteName": "Tachyon"
+        "image": "/shared/assets/social.png",
+        "siteName": "KWYCKR"
       },
       "routes": {
         "/": {
-          "title": "Tachyon — one project, web and native",
+          "title": "KWYCKR — one project, web and native",
           "description": "A full-stack framework for many languages. Folders define the pages, and annotations define the server routes. Write HTML once. Run it in the browser and on every desktop and mobile target.",
           "canonical": "/"
         },
         "/docs": {
-          "title": "Documentation — Tachyon",
+          "title": "Documentation — KWYCKR",
           "description": "Guides for Tac views, Yon endpoints, supported languages and build targets. Every feature has code that shows that it works.",
           "canonical": "/docs"
         },
         "/docs/_topic": {
-          "title": "Documentation — Tachyon",
-          "description": "Tachyon guide.",
+          "title": "Documentation — KWYCKR",
+          "description": "KWYCKR guide.",
           "canonical": "/docs",
           "noindex": true
         },
         "/docs/features": {
-          "title": "Features — Tachyon",
-          "description": "Every Tachyon feature, each on its own page with code that shows that it works. The features cover routing, views, storage, the server, native targets and the toolchain.",
+          "title": "Features — KWYCKR",
+          "description": "Every KWYCKR feature, each on its own page with code that shows that it works. The features cover routing, views, storage, the server, native targets and the toolchain.",
           "canonical": "/docs/features"
         },
         "/docs/features/_id": {
-          "title": "Features — Tachyon",
-          "description": "One Tachyon feature, with code that shows that it works.",
+          "title": "Features — KWYCKR",
+          "description": "One KWYCKR feature, with code that shows that it works.",
           "canonical": "/docs/features",
           "noindex": true
         }
