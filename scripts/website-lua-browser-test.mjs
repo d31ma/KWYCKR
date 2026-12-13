@@ -55,10 +55,10 @@ class WebsiteLuaGate {
   static async #checkEmitted(fixture) {
     const services = path.join(fixture, '.tachyon/services')
     const wrapper = await readFile(path.join(services, 'ReadingTimeService.js'), 'utf8')
-    assert.match(wrapper, /from '\.\/kwyckr-lua-services\.js'/)
-    const engine = await readFile(path.join(services, 'kwyckr-lua-services.js'), 'utf8')
-    assert.ok(engine.includes('./lua/kwyckr-lua.wasm'), 'ordinary wrapper loads the real Lua engine')
-    const wasm = await readFile(path.join(services, 'lua/kwyckr-lua.wasm'))
+    assert.match(wrapper, /from '\.\/lua-services\.js'/)
+    const engine = await readFile(path.join(services, 'lua-services.js'), 'utf8')
+    assert.ok(engine.includes('./lua/lua-runtime.wasm'), 'ordinary wrapper loads the real Lua engine')
+    const wasm = await readFile(path.join(services, 'lua/lua-runtime.wasm'))
     assert.deepEqual([...wasm.subarray(0, 4)], [0, 97, 115, 109], 'actual Wasm artifact exists')
   }
 

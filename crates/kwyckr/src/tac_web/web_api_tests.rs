@@ -13,7 +13,7 @@ impl WebApis {
     const DRIVER_DEADLINE: std::time::Duration = std::time::Duration::from_mins(2);
 
     const RUNTIME_DRIVER: &str = ";(0, eval)(await readFile('./tac-web.js', 'utf8'))\n\
-         const web = globalThis[Symbol.for('kwyckr.client.web')]\n\
+         const web = globalThis[Symbol.for('yckr.client.web')]\n\
          const ask = (api, call, args) => JSON.parse(web.host(JSON.stringify({ api, call, args })))\n\
          const report = {\n\
          \x20 before: Date.now(),\n\
@@ -435,7 +435,7 @@ globalThis.matchMedia = (query) => media[query]
     const WATCH_DRIVER: &str = "const watched = {}
 __BROWSER_STUBS__
 ;(0, eval)(`${await readFile('./tac-web.js', 'utf8')}\nglobalThis.TacWebApis = TacWebApis`)
-const web = globalThis[Symbol.for('kwyckr.client.web')]
+const web = globalThis[Symbol.for('yckr.client.web')]
 const ask = (api, call) => JSON.parse(web.host(JSON.stringify({ api, call, args: [] }))).value
 const values = { online: ask('connectivity', 'online'), visible: ask('pageVisibility', 'visible'), scheme: ask('preferences', 'scheme'), motion: ask('preferences', 'motion'), language: ask('preferences', 'language') }
 const published = []
@@ -464,7 +464,7 @@ globalThis.Notification = class { static permission = 'default'; static requestP
 
     const GRANTS_DRIVER: &str = r"__GRANT_STUBS__
 ;(0, eval)(`${await readFile('./tac-web.js', 'utf8')}\nglobalThis.TacWebApis = TacWebApis`)
-const web = globalThis[Symbol.for('kwyckr.client.web')]
+const web = globalThis[Symbol.for('yckr.client.web')]
 TacWebApis.events = { publish: (name, value) => effects.sent.push(['everyone', name, value]), send: (owner, name, value) => effects.sent.push([owner?.name ?? 'everyone', name, value]) }
 const ask = (api, call, args = []) => JSON.parse(web.host(JSON.stringify({ api, call, args })))
 const owner = { name: 'caller' }
@@ -503,7 +503,7 @@ globalThis.__tachyonNativeHostCall = async (capability, payload) => { calls.push
 globalThis.__tachyonBrowserApiBridge = Object.freeze(['clipboard', 'notifications', 'geolocation'])
 globalThis.__tachyonNotificationPermission = 'denied'
 ;(0, eval)(`${await readFile('./tac-web.js', 'utf8')}\nglobalThis.TacWebApis = TacWebApis`)
-const web = globalThis[Symbol.for('kwyckr.client.web')]
+const web = globalThis[Symbol.for('yckr.client.web')]
 TacWebApis.events = { publish: () => {}, send: (owner, name, value) => effects.sent.push([owner?.name ?? 'everyone', name, value]) }
 const ask = (api, call, args = []) => JSON.parse(web.host(JSON.stringify({ api, call, args })))
 const owner = { name: 'caller' }
@@ -528,7 +528,7 @@ console.log(JSON.stringify({ answers, effects, calls }))
 
     const WINDOW_DRIVER: &str = r#"globalThis.document = { visibilityState: 'visible', addEventListener: () => {}, querySelector: () => null }
 ;(0, eval)(`${await readFile('./tac-web.js', 'utf8')}\nglobalThis.TacWebApis = TacWebApis`)
-const web = globalThis[Symbol.for('kwyckr.client.web')]
+const web = globalThis[Symbol.for('yckr.client.web')]
 const ask = (call, args = []) => JSON.parse(web.host(JSON.stringify({ api: 'windowControls', call, args })))
 const answers = { tabGranted: ask('granted', ['minimize']), tabMinimize: ask('minimize') }
 const sent = []
@@ -2741,7 +2741,7 @@ await bus.initialize(stamp)
 const supported = stamp.available()
 stamp.subscribe()
 await new Promise((resolve) => setTimeout(resolve, 0))
-globalThis[Symbol.for('kwyckr.client.web')].pageEvent(['PushReceived', { tag: 'mail-7', path: '/mail/7', data: '{"thread":7}' }])
+globalThis[Symbol.for('yckr.client.web')].pageEvent(['PushReceived', { tag: 'mail-7', path: '/mail/7', data: '{"thread":7}' }])
 await new Promise((resolve) => setTimeout(resolve, 0))
 console.log(JSON.stringify({ supported, endpoint: stamp.endpoint, received: stamp.received, asked }))
 process.exit(0)
@@ -3380,7 +3380,7 @@ globalThis[Symbol.for('tachyon.tac.media')] = Object.freeze({
   strat: () => { reached.push(['strat']); return null },
 })
 ;(0, eval)(await readFile('./tac-web.js', 'utf8'))
-const web = globalThis[Symbol.for('kwyckr.client.web')]
+const web = globalThis[Symbol.for('yckr.client.web')]
 const ask = (api, call, args) => JSON.parse(web.host(JSON.stringify({ api, call, args })))
 const attempt = (work) => { try { work(); return 'ok' } catch (error) { return error.message } }
 const report = {}

@@ -1,4 +1,4 @@
-export class KwyckrRuby {
+export class RubyRuntime {
   static BAD_DESCRIPTOR = 8
   static SEEK_NOT_SUPPORTED = 70
   static CHARACTER_DEVICE = 2
@@ -17,7 +17,7 @@ export class KwyckrRuby {
    * @param {(request: string) => string} [onStorage]
    */
   static async start(runtime, onOutput, onEmit, onStorage) {
-    const ruby = new KwyckrRuby(onOutput, onEmit, onStorage)
+    const ruby = new RubyRuntime(onOutput, onEmit, onStorage)
     const module = runtime instanceof WebAssembly.Module ? runtime : await WebAssembly.compileStreaming(fetch(runtime))
     const instance = await WebAssembly.instantiate(module, ruby.imports())
     ruby.exports = instance.exports
@@ -44,7 +44,7 @@ export class KwyckrRuby {
         fd_fdstat_get: (descriptor, target) => this.writeDescriptorStatus(descriptor, target),
         fd_write: (descriptor, pieces, count, written) => this.writeOutput(descriptor, pieces, count, written),
         fd_close: () => 0,
-        fd_seek: () => KwyckrRuby.SEEK_NOT_SUPPORTED,
+        fd_seek: () => RubyRuntime.SEEK_NOT_SUPPORTED,
         environ_sizes_get: (count, size) => this.writeEmptyEnvironment(count, size),
         environ_get: () => 0,
       },
@@ -55,9 +55,9 @@ export class KwyckrRuby {
 
   receive(pointer, length) {
     const text = this.readText(pointer, length)
-    if (text.startsWith(KwyckrRuby.STORAGE_ASK)) {
-      this.callHost(() => this.answerStorage(pointer, length, this.askStorage(text.slice(KwyckrRuby.STORAGE_ASK.length).trim())))
-    } else if (text.startsWith(KwyckrRuby.STORAGE_TAKE)) {
+    if (text.startsWith(RubyRuntime.STORAGE_ASK)) {
+      this.callHost(() => this.answerStorage(pointer, length, this.askStorage(text.slice(RubyRuntime.STORAGE_ASK.length).trim())))
+    } else if (text.startsWith(RubyRuntime.STORAGE_TAKE)) {
       this.callHost(() => this.answerStorage(pointer, length, this.storageAnswer ?? this.encoder.encode('{"error":"No storage answer is waiting."}')))
     } else {
       this.callHost(this.onEmit, text)
@@ -65,7 +65,7 @@ export class KwyckrRuby {
   }
 
   askStorage(request) {
-    const answer = this.onStorage ? this.onStorage(request) : JSON.stringify({ error: 'KWYCKR storage is not on this page.' })
+    const answer = this.onStorage ? this.onStorage(request) : JSON.stringify({ error: 'Storage is not on this page.' })
     return this.encoder.encode(answer)
   }
 
@@ -74,7 +74,7 @@ export class KwyckrRuby {
     const fits = answer.length <= length
     const written = fits ? answer : this.encoder.encode(JSON.stringify({ more: answer.length }))
     this.storageAnswer = fits ? null : answer
-    room.fill(KwyckrRuby.SPACE)
+    room.fill(RubyRuntime.SPACE)
     room.set(written)
   }
 
@@ -146,27 +146,27 @@ export class KwyckrRuby {
   }
 
   writeTime(clock, target) {
-    const milliseconds = clock === KwyckrRuby.REALTIME_CLOCK ? Date.now() : performance.now()
+    const milliseconds = clock === RubyRuntime.REALTIME_CLOCK ? Date.now() : performance.now()
     this.view().setBigUint64(target, BigInt(Math.round(milliseconds * 1e6)), true)
     return 0
   }
 
   writeDescriptorStatus(descriptor, target) {
-    if (descriptor > 2) return KwyckrRuby.BAD_DESCRIPTOR
+    if (descriptor > 2) return RubyRuntime.BAD_DESCRIPTOR
     this.memory().fill(0, target, target + 24)
-    this.view().setUint8(target, KwyckrRuby.CHARACTER_DEVICE)
+    this.view().setUint8(target, RubyRuntime.CHARACTER_DEVICE)
     return 0
   }
 
   writeOutput(descriptor, pieces, count, written) {
-    if (descriptor !== 1 && descriptor !== 2) return KwyckrRuby.BAD_DESCRIPTOR
+    if (descriptor !== 1 && descriptor !== 2) return RubyRuntime.BAD_DESCRIPTOR
     let total = 0
     const stream = this.outputStream(descriptor)
     for (let index = 0; index < count; index += 1) {
       const pointer = this.view().getUint32(pieces + index * 8, true)
       const length = this.view().getUint32(pieces + index * 8 + 4, true)
-      for (let offset = 0; offset < length; offset += KwyckrRuby.OUTPUT_CHUNK_BYTES) {
-        const end = Math.min(length, offset + KwyckrRuby.OUTPUT_CHUNK_BYTES)
+      for (let offset = 0; offset < length; offset += RubyRuntime.OUTPUT_CHUNK_BYTES) {
+        const end = Math.min(length, offset + RubyRuntime.OUTPUT_CHUNK_BYTES)
         const bytes = this.memory().subarray(pointer + offset, pointer + end)
         this.appendOutput(stream, stream.decoder.decode(bytes, { stream: true }), descriptor)
       }
@@ -199,12 +199,12 @@ export class KwyckrRuby {
 
   appendOutputPart(stream, text, descriptor) {
     if (stream.discarding) return
-    const remaining = KwyckrRuby.OUTPUT_LINE_LIMIT - stream.pending.length
+    const remaining = RubyRuntime.OUTPUT_LINE_LIMIT - stream.pending.length
     if (text.length <= remaining) {
       stream.pending += text
       return
     }
-    this.callHost(this.onOutput, stream.pending + text.slice(0, remaining) + KwyckrRuby.OUTPUT_TRUNCATED, descriptor)
+    this.callHost(this.onOutput, stream.pending + text.slice(0, remaining) + RubyRuntime.OUTPUT_TRUNCATED, descriptor)
     stream.pending = ''
     stream.discarding = true
   }

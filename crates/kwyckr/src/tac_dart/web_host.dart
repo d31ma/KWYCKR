@@ -12,7 +12,7 @@ final class TacWebHost {
   static String _send(String request) {
     final symbol = (globalContext['Symbol'] as JSObject).callMethod<JSAny>(
       'for'.toJS,
-      'kwyckr.client.web'.toJS,
+      'yckr.client.web'.toJS,
     );
     final web = globalContext.getProperty<JSObject?>(symbol);
     if (web == null)

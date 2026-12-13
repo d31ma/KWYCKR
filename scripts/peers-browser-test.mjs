@@ -30,7 +30,7 @@ class PeersBrowserCheck {
       window.sent = []
       window.waiters = []
       TacWebApis.events = { publish: () => {}, send: (owner, name, value) => { window.sent.push([name, value]); for (const look of [...window.waiters]) look() } }
-      const web = globalThis[Symbol.for('kwyckr.client.web')]
+      const web = globalThis[Symbol.for('yckr.client.web')]
       window.ask = (call, args = []) => JSON.parse(web.calling('app', () => web.host(JSON.stringify({ api: 'peers', call, args }))))
       window.value = (call, args = []) => { const answer = window.ask(call, args); if ('error' in answer) throw new Error(answer.error); return answer.value }
       window.drop = (look) => { window.waiters = window.waiters.filter((waiter) => waiter !== look) }

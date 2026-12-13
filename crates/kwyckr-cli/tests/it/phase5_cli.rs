@@ -440,7 +440,7 @@ impl RubyNativeProject {
         "CounterService.rb",
         "#[Service]\nclass CounterService\n  # @return [Integer]\n  attr_reader :count\n\n  def initialize\n    @count = 0\n  end\n\n  def increment\n    @count += 1\n  end\nend\n",
     );
-    const RUNTIME: &'static str = ".tachyon/services/ruby/kwyckr-ruby.wasm";
+    const RUNTIME: &'static str = ".tachyon/services/ruby/ruby-runtime.wasm";
     const RUNTIME_REQUIREMENT: &'static str = "Ruby services on the web";
     const PROVIDED_BY_CI: &'static str = "CI installs Emscripten and Ruby to build the pinned mruby runtime, so the Ruby native bundles must run there";
 

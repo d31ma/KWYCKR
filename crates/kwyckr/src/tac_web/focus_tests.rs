@@ -60,7 +60,7 @@ class FakeShadowHost extends FakeElement {
 
     const CHECKS: &'static str = r"
 const equal = (expected, actual, label) => { if (expected !== actual) throw new Error(`${label}: expected ${expected}, got ${actual}`) }
-const web = globalThis[Symbol.for('kwyckr.client.web')]
+const web = globalThis[Symbol.for('yckr.client.web')]
 const sent = []
 TacWebApis.events = { send: (owner, name, value) => sent.push({ owner, name, value }) }
 const owner = { name: 'dialog service' }

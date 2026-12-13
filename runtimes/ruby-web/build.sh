@@ -76,7 +76,7 @@ link_module() {
   nice -n 10 emcc -Oz -fwasm-exceptions -sSUPPORT_LONGJMP=wasm -sSTANDALONE_WASM --no-entry \
     -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=4MB -sSTACK_SIZE=1MB \
     -sEXPORTED_FUNCTIONS=_tac_boot,_tac_invoke,_tac_alloc,_tac_free \
-    "$work_folder/build/kwyckr-ruby/lib/libmruby.a" -o "$work_folder/kwyckr-ruby.wasm"
+    "$work_folder/build/ruby-runtime/lib/libmruby.a" -o "$work_folder/ruby-runtime.wasm"
 }
 
 main() {
@@ -87,8 +87,8 @@ main() {
   unpack_sources "$work_folder"
   build_library "$work_folder" >"$work_folder/build.log" 2>&1 || fail "the mruby build failed; see $work_folder/build.log"
   link_module "$work_folder"
-  (cd "$work_folder" && shasum -a 256 kwyckr-ruby.wasm)
-  echo "built $work_folder/kwyckr-ruby.wasm"
+  (cd "$work_folder" && shasum -a 256 ruby-runtime.wasm)
+  echo "built $work_folder/ruby-runtime.wasm"
 }
 
 main "$@"

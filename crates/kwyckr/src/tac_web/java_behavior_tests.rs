@@ -152,7 +152,7 @@ globalThis.fetch = async (url) => new Response(await readFile(url))
 const { default: OrdersService } = await import('./OrdersService.js')
 const { default: SettingsService } = await import('./SettingsService.js')
 const { default: OrderService } = await import('./OrderService.js')
-const host = globalThis[Symbol.for('kwyckr.java.host')]
+const host = globalThis[Symbol.for('yckr.java.host')]
 const pauses = []
 const pause = host.pause
 host.pause = (milliseconds) => { pauses.push(milliseconds); pause(milliseconds) }

@@ -883,7 +883,7 @@ class TacStorageHost {
     try {
       return JSON.stringify({ value: TacStorageHost.run(JSON.parse(text)) ?? null })
     } catch (error) {
-      return JSON.stringify(error instanceof TacStorageError ? { error: error.message, code: error.code } : { error: 'KWYCKR storage failed.' })
+      return JSON.stringify(error instanceof TacStorageError ? { error: error.message, code: error.code } : { error: 'Storage failed.' })
     }
   }
 
@@ -892,7 +892,7 @@ class TacStorageHost {
     if (request.op === 'cache.set') return TacCacheStorage.write(request.cache, request.key, request.value, request)
     if (request.op === 'cache.delete') return TacCacheStorage.remove(request.cache, request.key)
     if (request.op === 'entity') return TacEntityMirror.execute(request.command)
-    throw new TacStorageError(`KWYCKR storage has no request named '${request.op}'.`)
+    throw new TacStorageError(`Storage has no request named '${request.op}'.`)
   }
 }
 

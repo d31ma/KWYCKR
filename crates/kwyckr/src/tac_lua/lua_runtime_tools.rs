@@ -30,7 +30,7 @@ impl LuaRuntimeTools {
     pub(crate) fn cached_rows(path: &Path) -> Vec<Toolchain> {
         let detail = format!("built in {}", path.display());
         vec![
-            Self::row("kwyckr-lua.wasm", ToolchainState::Ready(detail), ""),
+            Self::row("lua-runtime.wasm", ToolchainState::Ready(detail), ""),
             Self::lua_row(),
         ]
     }

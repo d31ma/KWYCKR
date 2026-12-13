@@ -87,7 +87,7 @@ const pythonHttpMissing = () => ({ answer: Promise.resolve('{"error":{"code":"HT
 const pythonHost = await TacPythonHost.start(__TAC_PYTHON_PROGRAM__, {
   emit: (payload) => { published.push(payload); queueMicrotask(() => deliver()) },
   done: (task, text) => { taskAnswers.done(task, text) },
-  storage: (text) => storageHost ? storageHost(text) : JSON.stringify({ error: 'KWYCKR storage is not on this page.' }),
+  storage: (text) => storageHost ? storageHost(text) : JSON.stringify({ error: 'Storage is not on this page.' }),
   http: (text) => (globalThis[Symbol.for('tachyon.tac.http')]?.start ?? pythonHttpMissing)(text),
   socket: (owner, text) => socketHost(owner, text),
   web: (text) => webHost(text),

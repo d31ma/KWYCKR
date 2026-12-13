@@ -25,7 +25,7 @@ globalThis.localStorage = {
   setItem(key, value) { calls++; if (denied) throw new Error('denied'); values.set(key, value); },
 };
 ";
-    const AFTER: &'static str = r"const ask = (call, args) => JSON.parse(globalThis[Symbol.for('kwyckr.client.web')].host(JSON.stringify({ api: 'preferenceStrings', call, args }))).value;
+    const AFTER: &'static str = r"const ask = (call, args) => JSON.parse(globalThis[Symbol.for('yckr.client.web')].host(JSON.stringify({ api: 'preferenceStrings', call, args }))).value;
 const report = {};
 report.ungrantedRead = ask('read', ['kwyckr.platform']);
 report.ungrantedWrite = ask('write', ['kwyckr.platform', 'macOS']);

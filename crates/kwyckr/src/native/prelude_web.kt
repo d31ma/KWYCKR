@@ -1,10 +1,10 @@
-@JsFun("(payload) => globalThis[Symbol.for('kwyckr.kotlin.host')].emit(payload)")
+@JsFun("(payload) => globalThis[Symbol.for('yckr.kotlin.host')].emit(payload)")
 private external fun tacHostEmit(payload: String)
 
-@JsFun("(text) => globalThis[Symbol.for('kwyckr.kotlin.host')].web(text)")
+@JsFun("(text) => globalThis[Symbol.for('yckr.kotlin.host')].web(text)")
 private external fun tacHostWeb(text: String): String
 
-@JsFun("(text) => globalThis[Symbol.for('kwyckr.kotlin.host')].storage(text)")
+@JsFun("(text) => globalThis[Symbol.for('yckr.kotlin.host')].storage(text)")
 private external fun tacHostStorage(text: String): String
 
 private const val tacPageListeners = true

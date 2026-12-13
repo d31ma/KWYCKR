@@ -20,7 +20,7 @@ class PasskeysBrowserCheck {
     <script>
       window.sent = []
       TacWebApis.events = { publish: () => {}, send: (owner, name, value) => window.sent.push([owner, name, value]) }
-      const web = globalThis[Symbol.for('kwyckr.client.web')]
+      const web = globalThis[Symbol.for('yckr.client.web')]
       window.ask = (owner, call, args = [], api = 'passkeys') => JSON.parse(web.calling(owner, () => web.host(JSON.stringify({ api, call, args }))))
       window.next = null
       window.answered = null

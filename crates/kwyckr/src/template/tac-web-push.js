@@ -1,6 +1,6 @@
 class TacWebPush {
   static key = Symbol.for('tachyon.tac.push')
-  static webKey = Symbol.for('kwyckr.client.web')
+  static webKey = Symbol.for('yckr.client.web')
   static received = 'PushReceived'
   static worker = '/.tachyon/tac-push-sw.js'
   static scope = '/.tachyon/push/'

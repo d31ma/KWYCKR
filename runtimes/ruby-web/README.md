@@ -5,7 +5,7 @@ not Ruby annotation or service integration. See
 [ADR 0049](../../docs/adr/0049-tac-ruby-uses-a-pinned-mruby-runtime.md).
 The runtime embeds mruby and the Prism source compiler.
 
-The built `kwyckr-ruby.wasm` is not in git and not inside `ty`. `ty` carries
+The built `ruby-runtime.wasm` is not in git and not inside `ty`. `ty` carries
 this source text and builds the runtime on the developer's machine the first
 time a project with a Tac Ruby service builds. The result goes into the
 per-user yckr --kw cache at `ruby-web/<SHA-256 of these sources>/`, and later
@@ -51,8 +51,8 @@ bash runtimes/ruby-web/install-emscripten.sh /path/to/empty/emsdk
 source /path/to/empty/emsdk/emsdk_env.sh
 TAC_RUBY_BUILD_JOBS=2 bash runtimes/ruby-web/build.sh /path/to/build-one
 TAC_RUBY_BUILD_JOBS=2 bash runtimes/ruby-web/build.sh /path/to/build-two
-cmp /path/to/build-one/kwyckr-ruby.wasm /path/to/build-two/kwyckr-ruby.wasm
-node scripts/ruby-runtime-test.mjs /path/to/build-one/kwyckr-ruby.wasm
+cmp /path/to/build-one/ruby-runtime.wasm /path/to/build-two/ruby-runtime.wasm
+node scripts/ruby-runtime-test.mjs /path/to/build-one/ruby-runtime.wasm
 ```
 
 The runtime test needs the repository's Playwright dependency, its Chromium

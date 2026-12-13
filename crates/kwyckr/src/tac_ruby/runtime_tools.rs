@@ -44,7 +44,7 @@ impl RubyRuntimeTools {
 
     pub(crate) fn cached_row(path: &std::path::Path) -> Toolchain {
         let detail = format!("built in {}", path.display());
-        Self::row("kwyckr-ruby.wasm", ToolchainState::Ready(detail), "")
+        Self::row("ruby-runtime.wasm", ToolchainState::Ready(detail), "")
     }
 
     fn row(command: &str, state: ToolchainState, install: &str) -> Toolchain {

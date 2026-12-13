@@ -4,7 +4,7 @@ pub(crate) struct RubyRuntimeSources;
 
 impl RubyRuntimeSources {
     pub(crate) const GLUE: &'static str =
-        include_str!("../../../../runtimes/ruby-web/kwyckr-ruby.js");
+        include_str!("../../../../runtimes/ruby-web/ruby-runtime.js");
     pub(crate) const NOTICES: &'static str =
         include_str!("../../../../runtimes/ruby-web/THIRD_PARTY_NOTICES.txt");
     pub(crate) const BUILD_CONFIG: &'static str = "build-config.rb";
@@ -24,7 +24,7 @@ impl RubyRuntimeSources {
             "build-config.rb.lock",
             include_str!("../../../../runtimes/ruby-web/build-config.rb.lock"),
         ),
-        ("kwyckr-ruby.js", Self::GLUE),
+        ("ruby-runtime.js", Self::GLUE),
         ("THIRD_PARTY_NOTICES.txt", Self::NOTICES),
         (
             "kwyckr-web/mrbgem.rake",

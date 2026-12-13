@@ -20,7 +20,7 @@ class CryptoBrowserCheck {
     <script>
       window.sent = []
       TacWebApis.events = { publish: () => {}, send: (owner, name, value) => window.sent.push([owner, name, value]) }
-      const web = globalThis[Symbol.for('kwyckr.client.web')]
+      const web = globalThis[Symbol.for('yckr.client.web')]
       window.ask = (call, args = []) => JSON.parse(web.calling('page', () => web.host(JSON.stringify({ api: 'crypto', call, args }))))
       window.answer = async (call, args = []) => {
         const asked = window.ask(call, args)

@@ -90,7 +90,7 @@ const failures = [];
 let heard = null;
 const failure = new Promise((resolve) => { heard = resolve; });
 TacWebApis.events = { send: (owner, name, value) => { failures.push(name + ' ' + value.api + '.' + value.call + ': ' + value.message); heard(); } };
-const controls = globalThis[Symbol.for('kwyckr.client.web')].windowControls;
+const controls = globalThis[Symbol.for('yckr.client.web')].windowControls;
 controls.setTitle('Page title é漢');
 controls.resize(700, 500);
 globalThis.__tachyonWindowControls = Object.freeze([...globalThis.__tachyonWindowControls, 'close']);

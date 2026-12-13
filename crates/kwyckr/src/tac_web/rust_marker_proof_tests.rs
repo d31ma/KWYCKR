@@ -115,7 +115,7 @@ impl RustMarkerProofs {
     ];
 
     const LIFECYCLE_DRIVER: &'static str = "const asked = []\n\
-         globalThis[Symbol.for('kwyckr.client.web')] = {\n\
+         globalThis[Symbol.for('yckr.client.web')] = {\n\
          \x20 host: (text) => { asked.push(JSON.parse(text)); return JSON.stringify({ value: null }) },\n\
          \x20 calling: (owner, work) => work(),\n\
          }\n\

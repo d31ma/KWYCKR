@@ -20,7 +20,7 @@ LuaWarmupService = {
   /** @param {string[]} argumentsList */
   static run(argumentsList) {
     const binary = LuaRuntimeBuild.#binary(argumentsList);
-    const project = mkdtempSync(join(tmpdir(), 'kwyckr-lua-runtime-'));
+    const project = mkdtempSync(join(tmpdir(), 'lua-runtime-'));
     LuaRuntimeBuild.#buildThenRemove(binary, project);
   }
 

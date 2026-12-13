@@ -53,8 +53,8 @@ impl WebLanguage {
             Self::Swift => "tachyon-swift.js",
             Self::Cpp => "tachyon-cpp.js",
             Self::Java => "tachyon-java.js",
-            Self::Ruby => "kwyckr-ruby-services.js",
-            Self::Lua => "kwyckr-lua-services.js",
+            Self::Ruby => "ruby-services.js",
+            Self::Lua => "lua-services.js",
             Self::Python => "tachyon-python-services.js",
         }
     }
@@ -344,8 +344,8 @@ impl WebEngine {
         r"const published = []
 const storage = globalThis[Symbol.for('tachyon.tac.storage')]
 const storageHost = storage ? (text) => storage.host(text) : undefined
-const web = globalThis[Symbol.for('kwyckr.client.web')]
-const webHost = (text) => web ? web.host(text) : JSON.stringify({ error: 'KWYCKR browser APIs are not on this page.' })
+const web = globalThis[Symbol.for('yckr.client.web')]
+const webHost = (text) => web ? web.host(text) : JSON.stringify({ error: 'Browser APIs are not on this page.' })
 const calling = (owner, work) => web ? web.calling(owner, work) : work()
 await storage?.mirror()
 "
@@ -488,7 +488,7 @@ const runtime = await dotnet.create()
 const http = new TacDotnetHttp()
 runtime.setModuleImports('tachyon', {
   emit: (payload) => { published.push(payload) },
-  storage: (text) => storageHost ? storageHost(text) : JSON.stringify({ error: 'KWYCKR storage is not on this page.' }),
+  storage: (text) => storageHost ? storageHost(text) : JSON.stringify({ error: 'Storage is not on this page.' }),
   web: (text) => webHost(text),
   httpStart: (text) => http.start(text),
   httpAnswer: (ticket) => http.answer(ticket),
@@ -565,9 +565,9 @@ if (typeof WebAssembly !== 'object' || !WebAssembly.validate(garbageCollected)) 
 }
 const taskAnswers = new TacTaskAnswers()
 const kotlinHttp = new TacTicketHttp()
-globalThis[Symbol.for('kwyckr.kotlin.host')] = {
+globalThis[Symbol.for('yckr.kotlin.host')] = {
   emit: (payload) => { published.push(payload) },
-  storage: (text) => storageHost ? storageHost(text) : JSON.stringify({ error: 'KWYCKR storage is not on this page.' }),
+  storage: (text) => storageHost ? storageHost(text) : JSON.stringify({ error: 'Storage is not on this page.' }),
   web: (text) => webHost(text),
   httpStart: (ticket, text) => { kotlinHttp.start(ticket, text, (answer) => kotlin.tacHttpSettle(ticket, answer)) },
   httpCancel: (ticket) => { kotlinHttp.cancel(ticket) },
@@ -591,9 +591,9 @@ if (typeof WebAssembly !== 'object' || !WebAssembly.validate(garbageCollected) |
 }
 const taskAnswers = new TacTaskAnswers()
 const javaHttp = new TacTicketHttp()
-globalThis[Symbol.for('kwyckr.java.host')] = {
+globalThis[Symbol.for('yckr.java.host')] = {
   emit: (payload) => { published.push(payload) },
-  storage: (text) => storageHost ? storageHost(text) : JSON.stringify({ error: 'KWYCKR storage is not on this page.' }),
+  storage: (text) => storageHost ? storageHost(text) : JSON.stringify({ error: 'Storage is not on this page.' }),
   web: (text) => webHost(text),
   pause: (milliseconds) => {
     const end = performance.now() + milliseconds
@@ -614,8 +614,8 @@ const transport = (text) => java.exports.tacInvoke(text)
     const RUBY_ENGINE: &str = concat!(
         include_str!("native/browser/tac-task-answers.js"),
         include_str!("native/browser/tac-ticket-http.js"),
-        r"const { KwyckrRuby } = await import('./ruby/kwyckr-ruby.js')
-const rubyResponse = await fetch(new URL('./ruby/kwyckr-ruby.wasm', import.meta.url))
+        r"const { RubyRuntime } = await import('./ruby/ruby-runtime.js')
+const rubyResponse = await fetch(new URL('./ruby/ruby-runtime.wasm', import.meta.url))
 const rubyModule = await WebAssembly.compile(await rubyResponse.arrayBuffer())
 const writeLine = (line, descriptor) => { if (descriptor === 2) console.error(line); else console.log(line) }
 const taskAnswers = new TacTaskAnswers()
@@ -638,9 +638,9 @@ const rubyHost = (text) => {
   const request = JSON.parse(text)
   if (request.api) return webHost(text)
   if (request.http) return rubyTasks(request)
-  return storageHost ? storageHost(text) : JSON.stringify({ error: 'KWYCKR storage is not on this page.' })
+  return storageHost ? storageHost(text) : JSON.stringify({ error: 'Storage is not on this page.' })
 }
-const ruby = await KwyckrRuby.start(rubyModule, writeLine, (payload) => { published.push(payload) }, rubyHost)
+const ruby = await RubyRuntime.start(rubyModule, writeLine, (payload) => { published.push(payload) }, rubyHost)
 const bootFailure = ruby.boot(__RUBY_PROGRAM__)
 if (bootFailure) throw new Error(`Ruby services did not start: ${JSON.parse(bootFailure).error}`)
 const transport = (text) => ruby.invoke(text)

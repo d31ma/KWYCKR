@@ -5,7 +5,7 @@ import { createServer } from 'node:http'
 import { spawnSync } from 'node:child_process'
 import { brotliCompressSync, gzipSync } from 'node:zlib'
 import { chromium } from 'playwright'
-import { KwyckrRuby } from '../runtimes/ruby-web/kwyckr-ruby.js'
+import { RubyRuntime } from '../runtimes/ruby-web/ruby-runtime.js'
 
 class RubyRuntimeTest {
   static folder = new URL('../runtimes/ruby-web/', import.meta.url)
@@ -36,7 +36,7 @@ class RubyRuntimeTest {
 
   static runtimePath() {
     const path = process.argv[2]
-    assert.ok(path, 'usage: node scripts/ruby-runtime-test.mjs <built kwyckr-ruby.wasm>')
+    assert.ok(path, 'usage: node scripts/ruby-runtime-test.mjs <built ruby-runtime.wasm>')
     return path
   }
 
@@ -63,7 +63,7 @@ class RubyRuntimeTest {
   }
 
   static allocationFailures() {
-    const runtime = new KwyckrRuby(() => {}, () => {})
+    const runtime = new RubyRuntime(() => {}, () => {})
     runtime.exports = { tac_alloc: () => 0 }
     assert.throws(() => runtime.invoke('{}'), /could not allocate/)
     let freed = false
@@ -78,7 +78,7 @@ class RubyRuntimeTest {
 
   static consoleBoundaries() {
     const lines = []
-    const runtime = new KwyckrRuby((line, descriptor) => lines.push([line, descriptor]), () => {})
+    const runtime = new RubyRuntime((line, descriptor) => lines.push([line, descriptor]), () => {})
     runtime.exports = { memory: new WebAssembly.Memory({ initial: 2 }) }
     const write = (descriptor, bytes) => {
       runtime.memory().set(bytes, 32)
@@ -91,21 +91,21 @@ class RubyRuntimeTest {
     write(2, new TextEncoder().encode('error\n'))
     write(1, Uint8Array.from([0x98, 0x80, 0x0a]))
     assert.deepEqual(lines, [['error', 2], ['😀', 1]])
-    write(1, new TextEncoder().encode('x'.repeat(KwyckrRuby.OUTPUT_LINE_LIMIT + 10)))
-    write(1, new TextEncoder().encode('y'.repeat(KwyckrRuby.OUTPUT_LINE_LIMIT)))
+    write(1, new TextEncoder().encode('x'.repeat(RubyRuntime.OUTPUT_LINE_LIMIT + 10)))
+    write(1, new TextEncoder().encode('y'.repeat(RubyRuntime.OUTPUT_LINE_LIMIT)))
     assert.equal(lines.length, 3)
-    assert.equal(lines[2][0], 'x'.repeat(KwyckrRuby.OUTPUT_LINE_LIMIT) + KwyckrRuby.OUTPUT_TRUNCATED)
+    assert.equal(lines[2][0], 'x'.repeat(RubyRuntime.OUTPUT_LINE_LIMIT) + RubyRuntime.OUTPUT_TRUNCATED)
     assert.equal(runtime.outputStream(1).pending.length, 0)
     write(1, new TextEncoder().encode('\nrecovered\n'))
     assert.deepEqual(lines[3], ['recovered', 1])
-    assert.equal(runtime.writeOutput(3, 0, 0, 8), KwyckrRuby.BAD_DESCRIPTOR)
+    assert.equal(runtime.writeOutput(3, 0, 0, 8), RubyRuntime.BAD_DESCRIPTOR)
     console.log('PASS bounded console lines, split UTF-8, separate descriptors and recovery')
   }
 
   static async protocol(module) {
     const events = []
     const output = []
-    const runtime = await KwyckrRuby.start(module, line => output.push(line), text => events.push(JSON.parse(text)))
+    const runtime = await RubyRuntime.start(module, line => output.push(line), text => events.push(JSON.parse(text)))
     assert.deepEqual(JSON.parse(runtime.invoke(this.request('1'))), { error: 'not booted' })
     assert.equal(runtime.boot(this.dispatcher), null)
     for (const [name, source] of this.cases) {
@@ -118,7 +118,7 @@ class RubyRuntimeTest {
     assert.equal(JSON.parse(runtime.invoke(this.request(`puts 'Ruby output'; 42`))), 42)
     assert.deepEqual(output, ['Ruby output'])
     assert.equal(JSON.parse(runtime.invoke(this.request(`STDOUT.write('x' * 65546); puts 'tail'; puts 'next'; 42`))), 42)
-    assert.equal(output[1], 'x'.repeat(KwyckrRuby.OUTPUT_LINE_LIMIT) + KwyckrRuby.OUTPUT_TRUNCATED)
+    assert.equal(output[1], 'x'.repeat(RubyRuntime.OUTPUT_LINE_LIMIT) + RubyRuntime.OUTPUT_TRUNCATED)
     assert.equal(output[2], 'next')
     assert.match(JSON.parse(runtime.boot('class')).error, /SyntaxError/)
     assert.match(JSON.parse(runtime.invoke(this.request(`raise 'expected failure'`))).error, /expected failure/)
@@ -133,7 +133,7 @@ class RubyRuntimeTest {
 
   static async hostFailures(module) {
     const failing = () => { throw new Error('host failed') }
-    const runtime = await KwyckrRuby.start(module, failing, failing)
+    const runtime = await RubyRuntime.start(module, failing, failing)
     assert.equal(runtime.boot(this.dispatcher), null)
     for (let round = 0; round < 300; round += 1) {
       assert.throws(() => runtime.invoke(this.request(`[1].map { TachyonWeb.host_emit('x') }; 1`)), /host failed/)
@@ -145,10 +145,10 @@ class RubyRuntimeTest {
   }
 
   static async browser(bytes) {
-    const loader = await readFile(new URL('kwyckr-ruby.js', this.folder))
-    const script = `import { KwyckrRuby } from '/runtime.js';
+    const loader = await readFile(new URL('ruby-runtime.js', this.folder))
+    const script = `import { RubyRuntime } from '/runtime.js';
       const events = [];
-      const ruby = await KwyckrRuby.start('/runtime.wasm', () => {}, text => events.push(JSON.parse(text)));
+      const ruby = await RubyRuntime.start('/runtime.wasm', () => {}, text => events.push(JSON.parse(text)));
       const boot = ruby.boot(${JSON.stringify(this.dispatcher)});
       const answer = JSON.parse(ruby.invoke(${JSON.stringify(this.request(`TachyonWeb.host_emit(JSON.generate({event:'ready', value:42})); 42`))}));
       document.body.dataset.result = JSON.stringify({boot, answer, events});`

@@ -474,7 +474,7 @@ import 'dart:js_interop_unsafe';\n\n\
 String tachyonStorageHost(String request) {\n\
 \x20 final symbol = (globalContext['Symbol'] as JSObject).callMethod<JSAny>('for'.toJS, 'tachyon.tac.storage'.toJS);\n\
 \x20 final storage = globalContext.getProperty<JSObject?>(symbol);\n\
-\x20 if (storage == null) return '{\"error\":\"KWYCKR storage is not on this page.\"}';\n\
+\x20 if (storage == null) return '{\"error\":\"Storage is not on this page.\"}';\n\
 \x20 return storage.callMethod<JSString>('host'.toJS, request.toJS).toDart;\n\
 }\n\n\
 Object? tachyonPlain(Object? value) {\n\
@@ -996,7 +996,7 @@ Future<void> Function(Object?) tachyonSocketSender(Map<String, Object> graph, St
              \x20 ? new FinalizationRegistry((handle) => {{ try {{ invoke('dispose', handle, '', []) }} catch {{}} }})\n\
              \x20 : null\n\
              const authored = (values) => (typeof Event === 'function' && values[0] instanceof Event ? values.slice(1) : values)\n\
-             const web = globalThis[Symbol.for('kwyckr.client.web')]\n\
+             const web = globalThis[Symbol.for('yckr.client.web')]\n\
              const calling = (owner, work) => web ? web.calling(owner, work) : work()\n\
              export default class {class} {{\n\
              \x20 constructor(properties = {{}}) {{\n\

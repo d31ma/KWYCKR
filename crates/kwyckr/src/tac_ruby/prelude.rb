@@ -405,7 +405,7 @@ class TacServices
   end
 
   def self.event_failure
-    STDERR.write("KWYCKR native event delivery failed.\n")
+    STDERR.write("Native event delivery failed.\n")
     nil
   end
 

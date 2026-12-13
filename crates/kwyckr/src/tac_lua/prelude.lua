@@ -472,7 +472,7 @@ function TacServices.send_event(owner, name, encoded, retain)
 end
 
 function TacServices.event_failure()
-  warn("KWYCKR native event delivery failed.")
+  warn("Native event delivery failed.")
   return nil
 end
 

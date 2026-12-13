@@ -1,5 +1,5 @@
 class TacWebApis {
-  static key = Symbol.for('kwyckr.client.web')
+  static key = Symbol.for('yckr.client.web')
   static mostRandomBytes = 65536
   static darkScheme = '(prefers-color-scheme: dark)'
   static reducedMotion = '(prefers-reduced-motion: reduce)'
@@ -347,7 +347,7 @@ class TacWebApis {
   }
 
   static message(error) {
-    return typeof error?.message === 'string' && error.message ? error.message : 'KWYCKR browser call failed.'
+    return typeof error?.message === 'string' && error.message ? error.message : 'Browser call failed.'
   }
 
   static answer(text) {

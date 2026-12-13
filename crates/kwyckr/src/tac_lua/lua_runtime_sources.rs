@@ -4,7 +4,7 @@ pub(crate) struct LuaRuntimeSources;
 
 impl LuaRuntimeSources {
     pub(crate) const GLUE: &'static str =
-        include_str!("../../../../runtimes/lua-web/kwyckr-lua.js");
+        include_str!("../../../../runtimes/lua-web/lua-runtime.js");
     pub(crate) const NOTICES: &'static str =
         include_str!("../../../../runtimes/lua-web/THIRD_PARTY_NOTICES.txt");
     pub(crate) const RUNTIME_SOURCE: &'static str = "kwyckr_lua.c";
@@ -20,7 +20,7 @@ impl LuaRuntimeSources {
                 Self::RUNTIME_SOURCE,
                 include_str!("../../../../runtimes/lua-web/kwyckr_lua.c"),
             ),
-            ("kwyckr-lua.js", Self::GLUE),
+            ("lua-runtime.js", Self::GLUE),
             ("THIRD_PARTY_NOTICES.txt", Self::NOTICES),
         ],
     );

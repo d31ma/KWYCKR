@@ -55,8 +55,8 @@ impl RubyWebServices {
     );
     const BEHAVIOR_RUNTIME: &'static str =
         yckr_source::shared_runtimes::SharedRuntimes::RUBY_BEHAVIOR;
-    pub(crate) const RUNTIME_PATH: &'static str = "ruby/kwyckr-ruby.wasm";
-    pub(crate) const GLUE_PATH: &'static str = "ruby/kwyckr-ruby.js";
+    pub(crate) const RUNTIME_PATH: &'static str = "ruby/ruby-runtime.wasm";
+    pub(crate) const GLUE_PATH: &'static str = "ruby/ruby-runtime.js";
     pub(crate) const NOTICES_PATH: &'static str = "ruby/THIRD_PARTY_NOTICES.txt";
     const FAILURE_CODE: u16 = 1605;
     const MODELS: &'static str = "client/models";
@@ -425,10 +425,10 @@ mod tests {
              console.log(JSON.stringify({ large: signal.large, echoed: signal.echoed, events }))\n\
              process.exit(0)\n";
 
-        const CONTRACT_DRIVER: &str = "const { KwyckrRuby } = await import('./ruby/kwyckr-ruby.js')\n\
-             const module = await WebAssembly.compile(await readFile('./ruby/kwyckr-ruby.wasm'))\n\
+        const CONTRACT_DRIVER: &str = "const { RubyRuntime } = await import('./ruby/ruby-runtime.js')\n\
+             const module = await WebAssembly.compile(await readFile('./ruby/ruby-runtime.wasm'))\n\
              let printed = ''\n\
-             const runtime = await KwyckrRuby.start(module, (line) => { printed += line }, () => {})\n\
+             const runtime = await RubyRuntime.start(module, (line) => { printed += line }, () => {})\n\
              const failure = runtime.boot(await readFile('./program.rb', 'utf8'))\n\
              console.log(JSON.stringify({ printed, failure }))\n\
              process.exit(0)\n";
@@ -588,7 +588,7 @@ mod tests {
             "Web service counter: The request to add is 393217 bytes. The limit is 393216 bytes. Pass less data to the service."
         );
         assert_eq!(report["atLimit"], "accepted");
-        assert!(root.path().join("ruby/kwyckr-ruby.wasm").is_file());
+        assert!(root.path().join("ruby/ruby-runtime.wasm").is_file());
     }
 
     #[tokio::test]
@@ -712,7 +712,7 @@ mod tests {
         let runtime = &files[0].1;
         assert!(runtime.starts_with(b"\0asm"));
         assert!(runtime.len() < 4 * 1024 * 1024);
-        assert_eq!(files[1].0, "ruby/kwyckr-ruby.js");
+        assert_eq!(files[1].0, "ruby/ruby-runtime.js");
     }
 
     #[tokio::test]
@@ -747,7 +747,7 @@ mod tests {
         let runtime = published
             .files
             .iter()
-            .find(|(name, _)| name == "ruby/kwyckr-ruby.wasm")
+            .find(|(name, _)| name == "ruby/ruby-runtime.wasm")
             .expect("published runtime");
         assert_eq!(runtime.1, std::fs::read(&cached).expect("cached"));
         let mut project_files = Vec::new();

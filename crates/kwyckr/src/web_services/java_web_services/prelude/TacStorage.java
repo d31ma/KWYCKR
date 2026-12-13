@@ -1,5 +1,5 @@
 final class TacStorage {
-    private static final String NO_ANSWER = "KWYCKR storage did not answer.";
+    private static final String NO_ANSWER = "Storage did not answer.";
 
     private TacStorage() {
     }

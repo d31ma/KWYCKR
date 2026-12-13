@@ -101,12 +101,12 @@ const tachyonBodies=new Map([
 ["year,month,day,hour\nreturn new Date(year, month, day, hour);",function(year,month,day,hour){return new Date(year, month, day, hour);}],
 ["year,month,day\nreturn new Date(year, month, day);",function(year,month,day){return new Date(year, month, day);}],
 ["year,month\nreturn new Date(year, month);",function(year,month){return new Date(year, month);}],
-["payload\nreturn globalThis[Symbol.for('kwyckr.java.host')].emit(payload);",function(payload){return globalThis[Symbol.for('kwyckr.java.host')].emit(payload);}],
-["text\nreturn globalThis[Symbol.for('kwyckr.java.host')].storage(text);",function(text){return globalThis[Symbol.for('kwyckr.java.host')].storage(text);}],
-["text\nreturn globalThis[Symbol.for('kwyckr.java.host')].web(text);",function(text){return globalThis[Symbol.for('kwyckr.java.host')].web(text);}],
-["milliseconds\nreturn globalThis[Symbol.for('kwyckr.java.host')].pause(milliseconds);",function(milliseconds){return globalThis[Symbol.for('kwyckr.java.host')].pause(milliseconds);}],
-["ticket,text\nreturn globalThis[Symbol.for('kwyckr.java.host')].httpStart(ticket, text);",function(ticket,text){return globalThis[Symbol.for('kwyckr.java.host')].httpStart(ticket, text);}],
-["ticket\nreturn globalThis[Symbol.for('kwyckr.java.host')].httpCancel(ticket);",function(ticket){return globalThis[Symbol.for('kwyckr.java.host')].httpCancel(ticket);}],
-["ticket,owner,text\nreturn globalThis[Symbol.for('kwyckr.java.host')].socket(ticket, owner, text);",function(ticket,owner,text){return globalThis[Symbol.for('kwyckr.java.host')].socket(ticket, owner, text);}],
-["task,text\nreturn globalThis[Symbol.for('kwyckr.java.host')].taskDone(task, text);",function(task,text){return globalThis[Symbol.for('kwyckr.java.host')].taskDone(task, text);}]
+["payload\nreturn globalThis[Symbol.for('yckr.java.host')].emit(payload);",function(payload){return globalThis[Symbol.for('yckr.java.host')].emit(payload);}],
+["text\nreturn globalThis[Symbol.for('yckr.java.host')].storage(text);",function(text){return globalThis[Symbol.for('yckr.java.host')].storage(text);}],
+["text\nreturn globalThis[Symbol.for('yckr.java.host')].web(text);",function(text){return globalThis[Symbol.for('yckr.java.host')].web(text);}],
+["milliseconds\nreturn globalThis[Symbol.for('yckr.java.host')].pause(milliseconds);",function(milliseconds){return globalThis[Symbol.for('yckr.java.host')].pause(milliseconds);}],
+["ticket,text\nreturn globalThis[Symbol.for('yckr.java.host')].httpStart(ticket, text);",function(ticket,text){return globalThis[Symbol.for('yckr.java.host')].httpStart(ticket, text);}],
+["ticket\nreturn globalThis[Symbol.for('yckr.java.host')].httpCancel(ticket);",function(ticket){return globalThis[Symbol.for('yckr.java.host')].httpCancel(ticket);}],
+["ticket,owner,text\nreturn globalThis[Symbol.for('yckr.java.host')].socket(ticket, owner, text);",function(ticket,owner,text){return globalThis[Symbol.for('yckr.java.host')].socket(ticket, owner, text);}],
+["task,text\nreturn globalThis[Symbol.for('yckr.java.host')].taskDone(task, text);",function(task,text){return globalThis[Symbol.for('yckr.java.host')].taskDone(task, text);}]
 ]);

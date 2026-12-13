@@ -38,7 +38,7 @@ const database = new FakeDatabase()
 const opened = []
 globalThis.indexedDB = { open: (name, version) => { opened.push([name, version]); const request = { result: database }; setTimeout(() => { if (database.created.length === 0) request.onupgradeneeded(); request.onsuccess() }, 0); return request } }
 ;(0, eval)(`${await readFile('./tac-web.js', 'utf8')}\nglobalThis.TacWebApis = TacWebApis`)
-const web = globalThis[Symbol.for('kwyckr.client.web')]
+const web = globalThis[Symbol.for('yckr.client.web')]
 const sent = []
 TacWebApis.events = { publish: () => {}, send: (owner, name, value) => sent.push([owner, name, value]) }
 const ask = (owner, call, args = []) => JSON.parse(web.calling(owner, () => web.host(JSON.stringify({ api: 'crypto', call, args }))))

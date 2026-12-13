@@ -34,7 +34,7 @@ class FakeLocks {
 const locks = new FakeLocks()
 Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { onLine: true, language: 'en', locks } })
 ;(0, eval)(`${await readFile('./tac-web.js', 'utf8')}\nglobalThis.TacWebApis = TacWebApis`)
-const web = globalThis[Symbol.for('kwyckr.client.web')]
+const web = globalThis[Symbol.for('yckr.client.web')]
 const sent = []
 TacWebApis.events = { publish: () => {}, send: (owner, name, value) => sent.push([owner, name, value]) }
 const ask = (owner, call, args) => JSON.parse(web.calling(owner, () => web.host(JSON.stringify({ api: 'locks', call, args }))))

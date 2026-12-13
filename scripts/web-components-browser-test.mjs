@@ -18,7 +18,7 @@ class WebComponentsGate {
   static compiledServices = [
     { language: 'Rust', tag: 'shop-tally', count: '#tally', add: '#tally-add', event: 'heardTally', runtime: 'tachyon-rust.js' },
     { language: 'Go', tag: 'shop-steps', count: '#steps', add: '#steps-add', event: 'heardSteps', runtime: 'tachyon-go.js' },
-    { language: 'Ruby', tag: 'shop-bell', count: '#rings', add: '#bell-ring', event: null, runtime: 'kwyckr-ruby-services.js' },
+    { language: 'Ruby', tag: 'shop-bell', count: '#rings', add: '#bell-ring', event: null, runtime: 'ruby-services.js' },
   ]
   static typedConsumer = `import type { ShopCounterElement } from './dist/.tachyon/elements/shop-counter.js'
 const counter: ShopCounterElement | null = document.querySelector('shop-counter')

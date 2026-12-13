@@ -4,9 +4,9 @@ MRuby::Build.new do |conf|
   conf.gem core: 'mruby-bin-mrbc'
 end
 
-MRuby::CrossBuild.new('kwyckr-ruby') do |conf|
+MRuby::CrossBuild.new('ruby-runtime') do |conf|
   conf.toolchain :emscripten
-  conf.build_dir = File.join(ENV.fetch('TAC_RUBY_BUILD_DIR'), 'kwyckr-ruby')
+  conf.build_dir = File.join(ENV.fetch('TAC_RUBY_BUILD_DIR'), 'ruby-runtime')
   conf.cc.defines += %w[MRB_INT64 MRB_NO_BOXING MRB_UTF8_STRING MRB_CALL_LEVEL_MAX=10000 MRB_STR_LENGTH_MAX=0 MRB_ARY_LENGTH_MAX=0]
   conf.cc.flags << '-Oz'
   conf.gembox 'stdlib'
