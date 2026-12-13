@@ -1,8 +1,8 @@
 yckr --kw init my-app --name "My App"
 yckr --kw init my-app --realm both --tac ts --yon py --target web,ios --features sockets --yes
-yckr --kw add language server go
-yckr --kw add target android
-yckr --kw add feature topics
+ty add language server go
+ty add target android
+ty add feature topics
 # Terminal 1: start the backend
 yckr --k serve
 # Terminal 2: start the frontend
