@@ -91,8 +91,7 @@ fn windows_answers_a_request_that_grows_past_the_limit_when_narrowed_instead_of_
         "strlen(payload) > KWYCKR_MESSAGE_LIMIT ? _strdup(TACHYON_REQUEST_TOO_LARGE) : tachyon_handle(message, payload)"
     ));
     assert!(
-        !message
-            .contains("strlen(payload + 1) > KWYCKR_MESSAGE_LIMIT) { free(message); return; }")
+        !message.contains("strlen(payload + 1) > KWYCKR_MESSAGE_LIMIT) { free(message); return; }")
     );
 }
 

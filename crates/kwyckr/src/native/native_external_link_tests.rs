@@ -294,8 +294,7 @@ fn the_linux_host_opens_external_links_through_the_gtk_uri_launcher() {
     assert!(source.contains(
         "gtk_uri_launcher_launch(launcher, g_native_window, NULL, kwyckr_external_launched, NULL);"
     ));
-    let policy =
-        NativeExternalLinkTests::section(&source, "static gboolean kwyckr_decide_policy(");
+    let policy = NativeExternalLinkTests::section(&source, "static gboolean kwyckr_decide_policy(");
     assert_eq!(
         policy
             .matches("kwyckr_open_external(action); webkit_policy_decision_ignore(decision); return TRUE;")
@@ -306,8 +305,7 @@ fn the_linux_host_opens_external_links_through_the_gtk_uri_launcher() {
         source
             .contains("g_signal_connect(view, \"create\", G_CALLBACK(kwyckr_create_view), NULL);")
     );
-    let create =
-        NativeExternalLinkTests::section(&source, "static GtkWidget *kwyckr_create_view(");
+    let create = NativeExternalLinkTests::section(&source, "static GtkWidget *kwyckr_create_view(");
     assert!(create.contains("return NULL;"));
     assert!(!source.contains("__EXTERNAL_LINK_HELPER__"));
 }

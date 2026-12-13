@@ -1260,9 +1260,14 @@ fn completed_phase_acceptance_is_enforced_by_ci_and_documentation()
 #[test]
 fn native_host_code_holds_no_retired_shared_name() -> Result<(), Box<dyn std::error::Error>> {
     let root = repository_root();
-    let names = fs::read_to_string(root.join("tools/cohesion-scan/tests/retired_native_names.txt"))?;
+    let names =
+        fs::read_to_string(root.join("tools/cohesion-scan/tests/retired_native_names.txt"))?;
     let mut found = Vec::new();
-    for folder in ["crates/kwyckr/src/native", "scripts/linux", "scripts/windows"] {
+    for folder in [
+        "crates/kwyckr/src/native",
+        "scripts/linux",
+        "scripts/windows",
+    ] {
         for path in all_files(&root.join(folder))? {
             let Ok(contents) = fs::read_to_string(&path) else {
                 continue;
@@ -1274,7 +1279,10 @@ fn native_host_code_holds_no_retired_shared_name() -> Result<(), Box<dyn std::er
             }
         }
     }
-    assert!(found.is_empty(), "retired native names came back: {found:?}");
+    assert!(
+        found.is_empty(),
+        "retired native names came back: {found:?}"
+    );
     Ok(())
 }
 

@@ -292,9 +292,7 @@ async fn windows_menu_code_compiles_and_links_against_the_win32_headers() {
 fn windows_host_sends_the_application_state_on_activation_and_minimize() {
     let source = WindowsHostTests::host(NativeMenuConfig::default());
     let window = WindowsHostTests::section(&source, "static LRESULT CALLBACK tachyon_window_proc(");
-    assert!(
-        window.contains("case WM_ACTIVATEAPP:\n      kwyckr_application_state_send(!wparam);")
-    );
+    assert!(window.contains("case WM_ACTIVATEAPP:\n      kwyckr_application_state_send(!wparam);"));
     assert!(window.contains("tachyon_application_state_resized(window, wparam);"));
     let resized =
         WindowsHostTests::section(&source, "static void tachyon_application_state_resized(");
