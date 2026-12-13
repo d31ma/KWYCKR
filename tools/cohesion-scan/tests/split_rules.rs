@@ -1,26 +1,22 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::error::Error;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
-struct SplitRules {
-    names: BTreeMap<String, String>,
-    edges: BTreeMap<String, Vec<String>>,
-}
+struct SplitRules;
 
 impl SplitRules {
-    const KWYCKR: &'static str = "kwyckr";
-    const KYCKR: &'static str = "kyckr";
     const KWYCKR_CLI: &'static str = "kwyckr-cli";
-    const KYCKR_CLI: &'static str = "kyckr-cli";
-    const KYCKR_STORAGE: &'static str = "kyckr-storage";
-    const KYCKR_HANDLER: &'static str = "kyckr-handler";
-    const KWYCKR_MIGRATE: &'static str = "kwyckr-migrate";
-    const TACHYON_CORE: &'static str = "tachyon-core";
-    const TACHYON_CLI: &'static str = "tachyon-cli";
-    const TRANSITION: [&'static str; 2] = [Self::TACHYON_CLI, Self::TACHYON_CORE];
+    const BACKEND_CRATES: [&'static str; 6] = [
+        "kyckr",
+        "kyckr-cli",
+        "kyckr-handler",
+        "kyckr-storage",
+        "tachyon-core",
+        "tachyon-cli",
+    ];
     const PROCESS_START: &'static str = "Command::new(";
     const KILL_START: &'static str = "Command::new(Self::KILL)";
     const TASKLIST_START: &'static str = "Command::new(Self::tasklist())";
@@ -33,39 +29,20 @@ impl SplitRules {
         "--offline",
     ];
     const STDERR_SHOWN: usize = 2000;
-    const KWYCKR_CLI_BANNED: [&'static str; 10] = [
+    const KWYCKR_CLI_BANNED: [&'static str; 9] = [
         "kyckr::",
         "kyckr_cli",
         "tachyon_core",
         "tachyon_cli",
         "serve --backend",
         "BackendLaunch",
-        "BackendProcess::start",
         "BackendSupervisor",
         "SplitServer",
         "\"kyckr\"",
     ];
-    const KYCKR_CLI_BANNED: [&'static str; 6] = [
-        "kwyckr::",
-        "kwyckr_cli",
-        "tachyon_core",
-        "tachyon_cli",
-        "FrontendServer",
-        "\"kwyckr\"",
-    ];
 
     fn root() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-    }
-
-    fn load() -> Result<Self, Box<dyn Error>> {
-        let metadata = Self::metadata(&Self::METADATA_ARGUMENTS)?;
-        let folders = Self::package_folders(&metadata);
-        Self::require_inside(&Self::outside_dependencies(&metadata, &folders))?;
-        Ok(Self {
-            names: Self::package_names(&metadata),
-            edges: Self::dependency_edges(&metadata, &folders),
-        })
     }
 
     fn metadata(arguments: &[&str]) -> Result<serde_json::Value, Box<dyn Error>> {
@@ -96,12 +73,6 @@ impl SplitRules {
         metadata["packages"].as_array().into_iter().flatten()
     }
 
-    fn package_names(metadata: &serde_json::Value) -> BTreeMap<String, String> {
-        Self::packages(metadata)
-            .map(|package| (Self::text(&package["id"]), Self::text(&package["name"])))
-            .collect()
-    }
-
     fn package_folders(metadata: &serde_json::Value) -> BTreeMap<PathBuf, String> {
         Self::packages(metadata)
             .map(|package| (Self::folder_of(package), Self::text(&package["id"])))
@@ -112,29 +83,6 @@ impl SplitRules {
         Path::new(package["manifest_path"].as_str().unwrap_or_default())
             .parent()
             .map_or_else(PathBuf::new, Path::to_path_buf)
-    }
-
-    fn dependency_edges(
-        metadata: &serde_json::Value,
-        folders: &BTreeMap<PathBuf, String>,
-    ) -> BTreeMap<String, Vec<String>> {
-        Self::packages(metadata)
-            .map(|package| {
-                (
-                    Self::text(&package["id"]),
-                    Self::path_dependencies(package, folders),
-                )
-            })
-            .collect()
-    }
-
-    fn path_dependencies(
-        package: &serde_json::Value,
-        folders: &BTreeMap<PathBuf, String>,
-    ) -> Vec<String> {
-        Self::path_entries(package)
-            .filter_map(|(_name, path)| folders.get(Path::new(path)).cloned())
-            .collect()
     }
 
     fn path_entries(package: &serde_json::Value) -> impl Iterator<Item = (String, &str)> {
@@ -178,57 +126,30 @@ impl SplitRules {
         .into())
     }
 
+    fn backend_dependencies(metadata: &serde_json::Value) -> Vec<String> {
+        Self::packages(metadata)
+            .flat_map(Self::backend_dependencies_of)
+            .collect()
+    }
+
+    fn backend_dependencies_of(package: &serde_json::Value) -> Vec<String> {
+        let owner = Self::text(&package["name"]);
+        Self::dependency_names(package)
+            .filter(|name| Self::BACKEND_CRATES.contains(&name.as_str()))
+            .map(|name| format!("{owner} -> {name}"))
+            .collect()
+    }
+
+    fn dependency_names(package: &serde_json::Value) -> impl Iterator<Item = String> {
+        package["dependencies"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|dependency| Self::text(&dependency["name"]))
+    }
+
     fn text(value: &serde_json::Value) -> String {
         value.as_str().unwrap_or_default().to_owned()
-    }
-
-    fn reached(&self, start: &str) -> BTreeSet<String> {
-        let mut seen = BTreeSet::new();
-        let mut pending: Vec<String> = self.ids_named(start);
-        while let Some(current) = pending.pop() {
-            for next in self.edges.get(&current).into_iter().flatten() {
-                if seen.insert(next.clone()) {
-                    pending.push(next.clone());
-                }
-            }
-        }
-        seen.iter().map(|id| self.name_of(id)).collect()
-    }
-
-    fn ids_named(&self, name: &str) -> Vec<String> {
-        self.names
-            .iter()
-            .filter(|(_id, known)| known.as_str() == name)
-            .map(|(id, _known)| id.clone())
-            .collect()
-    }
-
-    fn name_of(&self, id: &str) -> String {
-        self.names.get(id).cloned().unwrap_or_default()
-    }
-
-    fn reaches_any(&self, start: &str, banned: &[&str]) -> Vec<String> {
-        let reached = self.reached(start);
-        banned
-            .iter()
-            .filter(|name| reached.contains(**name))
-            .map(|name| (*name).to_owned())
-            .collect()
-    }
-
-    fn reaching_both_products(&self) -> Vec<String> {
-        let mut found: BTreeSet<String> = BTreeSet::new();
-        for name in self.names.values() {
-            let reached = self.reached(name);
-            if [
-                reached.contains(Self::KWYCKR),
-                reached.contains(Self::KYCKR),
-            ] == [true, true]
-            {
-                found.insert(name.clone());
-            }
-        }
-        found.into_iter().collect()
     }
 
     fn source_text(crate_folder: &str) -> Result<Vec<(PathBuf, String)>, Box<dyn Error>> {
@@ -305,100 +226,10 @@ fn an_outside_path_dependency_names_the_package_the_dependency_and_the_path() ->
 }
 
 #[test]
-fn kwyckr_cli_reaches_neither_kyckr_nor_kyckr_cli() -> TestResult {
-    let rules = SplitRules::load()?;
-    let found = rules.reaches_any(
-        SplitRules::KWYCKR_CLI,
-        &[SplitRules::KYCKR, SplitRules::KYCKR_CLI],
-    );
-    assert!(found.is_empty(), "kwyckr-cli reaches {found:?}");
-    Ok(())
-}
-
-#[test]
-fn kyckr_cli_reaches_neither_kwyckr_nor_kwyckr_cli() -> TestResult {
-    let rules = SplitRules::load()?;
-    let found = rules.reaches_any(
-        SplitRules::KYCKR_CLI,
-        &[SplitRules::KWYCKR, SplitRules::KWYCKR_CLI],
-    );
-    assert!(found.is_empty(), "kyckr-cli reaches {found:?}");
-    Ok(())
-}
-
-#[test]
-fn kyckr_storage_reaches_no_frontend_or_backend_crate_above_it() -> TestResult {
-    let rules = SplitRules::load()?;
-    let found = rules.reaches_any(
-        SplitRules::KYCKR_STORAGE,
-        &[
-            SplitRules::KWYCKR,
-            SplitRules::KWYCKR_CLI,
-            SplitRules::KYCKR,
-            SplitRules::KYCKR_CLI,
-            SplitRules::TACHYON_CORE,
-            SplitRules::TACHYON_CLI,
-        ],
-    );
-    assert!(found.is_empty(), "kyckr-storage reaches {found:?}");
-    Ok(())
-}
-
-#[test]
-fn kyckr_handler_reaches_no_frontend_or_backend_crate_above_it() -> TestResult {
-    let rules = SplitRules::load()?;
-    let found = rules.reaches_any(
-        SplitRules::KYCKR_HANDLER,
-        &[
-            SplitRules::KWYCKR,
-            SplitRules::KWYCKR_CLI,
-            SplitRules::KYCKR,
-            SplitRules::KYCKR_CLI,
-            SplitRules::TACHYON_CORE,
-            SplitRules::TACHYON_CLI,
-        ],
-    );
-    assert!(found.is_empty(), "kyckr-handler reaches {found:?}");
-    Ok(())
-}
-
-#[test]
-fn kwyckr_migrate_reaches_no_backend_crate() -> TestResult {
-    let rules = SplitRules::load()?;
-    let found = rules.reaches_any(
-        SplitRules::KWYCKR_MIGRATE,
-        &[
-            SplitRules::KYCKR,
-            SplitRules::KYCKR_CLI,
-            SplitRules::KYCKR_HANDLER,
-            SplitRules::KYCKR_STORAGE,
-            SplitRules::TACHYON_CORE,
-            SplitRules::TACHYON_CLI,
-        ],
-    );
-    assert!(found.is_empty(), "kwyckr-migrate reaches {found:?}");
-    Ok(())
-}
-
-#[test]
-fn the_kwyckr_and_kyckr_libraries_never_reach_each_other() -> TestResult {
-    let rules = SplitRules::load()?;
-    let from_frontend = rules.reaches_any(SplitRules::KWYCKR, &[SplitRules::KYCKR]);
-    let from_backend = rules.reaches_any(SplitRules::KYCKR, &[SplitRules::KWYCKR]);
-    assert!(from_frontend.is_empty(), "kwyckr reaches {from_frontend:?}");
-    assert!(from_backend.is_empty(), "kyckr reaches {from_backend:?}");
-    Ok(())
-}
-
-#[test]
-fn only_the_transition_crates_reach_both_products() -> TestResult {
-    let rules = SplitRules::load()?;
-    let found = rules.reaching_both_products();
-    assert_eq!(
-        found,
-        SplitRules::TRANSITION.map(str::to_owned).to_vec(),
-        "only the transition crates (removed at S7) may reach both kwyckr and kyckr"
-    );
+fn no_workspace_package_depends_on_a_backend_crate() -> TestResult {
+    let metadata = SplitRules::metadata(&SplitRules::METADATA_ARGUMENTS)?;
+    let found = SplitRules::backend_dependencies(&metadata);
+    assert!(found.is_empty(), "{found:?}");
     Ok(())
 }
 
@@ -422,16 +253,6 @@ fn kwyckr_cli_source_starts_no_process_but_kill_or_tasklist() -> TestResult {
 fn kwyckr_cli_source_names_no_backend_crate_or_launcher() -> TestResult {
     let files = SplitRules::source_text(SplitRules::KWYCKR_CLI)?;
     let found = SplitRules::banned_lines(&files, &SplitRules::KWYCKR_CLI_BANNED);
-    assert!(found.is_empty(), "{found:?}");
-    Ok(())
-}
-
-#[test]
-fn kyckr_cli_source_starts_no_process_and_names_no_frontend() -> TestResult {
-    let files = SplitRules::source_text(SplitRules::KYCKR_CLI)?;
-    let starts = SplitRules::lines_with(&files, SplitRules::PROCESS_START);
-    let found = SplitRules::banned_lines(&files, &SplitRules::KYCKR_CLI_BANNED);
-    assert!(starts.is_empty(), "{starts:?}");
     assert!(found.is_empty(), "{found:?}");
     Ok(())
 }

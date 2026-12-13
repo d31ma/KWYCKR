@@ -7,15 +7,7 @@ type TestResult = Result<(), Box<dyn Error>>;
 struct StdioRules;
 
 impl StdioRules {
-    const CRATES: [&'static str; 7] = [
-        "kwyckr-cli",
-        "kyckr-cli",
-        "kwyckr",
-        "kyckr",
-        "kyckr-handler",
-        "kyckr-storage",
-        "kwyckr-migrate",
-    ];
+    const CRATES: [&'static str; 3] = ["kwyckr-cli", "kwyckr", "kwyckr-migrate"];
     const SKIPPED_FOLDERS: [&'static str; 3] = ["tests", "test_support", "preludes"];
     const TEST_FILE_ENDINGS: [&'static str; 2] = ["_tests.rs", "_test.rs"];
     const TEST_FILE_NAMES: [&'static str; 2] = ["tests.rs", "test_support.rs"];
@@ -47,7 +39,7 @@ impl StdioRules {
     const MODULE_STARTS: [&'static str; 3] = ["mod ", "pub mod ", "pub(crate) mod "];
     const NEGATION: &'static str = "not(";
     const FUNCTION: &'static str = "fn ";
-    const STDOUT_FILES: [(&'static str, &'static str); 18] = [
+    const STDOUT_FILES: [(&'static str, &'static str); 14] = [
         (
             "crates/kwyckr-cli/src/add_command.rs",
             "add command, run without a link",
@@ -97,10 +89,6 @@ impl StdioRules {
             "default progress output: stdout without a link",
         ),
         (
-            "crates/kwyckr/src/page_server/backend_process.rs",
-            "ty's backend process output, used by tachyon-cli only",
-        ),
-        (
             "crates/kwyckr/src/tac_web/document_title_browser_fixture.rs",
             "browser test fixture",
         ),
@@ -108,20 +96,8 @@ impl StdioRules {
             "crates/kwyckr/src/tac_web/ordinary_browser_fixture.rs",
             "browser test fixture",
         ),
-        (
-            "crates/kyckr-cli/src/handler_command.rs",
-            "kyckr handler prints its answer, run without a link",
-        ),
-        (
-            "crates/kyckr-cli/src/kyckr_command_line.rs",
-            "version and help, run without a link",
-        ),
-        (
-            "crates/kyckr-cli/src/server_test_command.rs",
-            "test command, run without a link",
-        ),
     ];
-    const CHILD_STARTS: [(&'static str, &'static str); 6] = [
+    const CHILD_STARTS: [(&'static str, &'static str); 3] = [
         (
             "crates/kwyckr/src/tac_web/cpp_client_unit.rs::compiled_and_run",
             "std output: stdin null by default",
@@ -133,18 +109,6 @@ impl StdioRules {
         (
             "crates/kwyckr/src/tool_setup/system_runner.rs::run",
             "tool installers may ask the user; run without a link",
-        ),
-        (
-            "crates/kyckr-handler/src/handler/cache.rs::process_is_live",
-            "std output: stdin null by default",
-        ),
-        (
-            "crates/kyckr-handler/src/handler/gateway.rs::start_command",
-            "pipe_all_streams pipes stdin, stdout and stderr",
-        ),
-        (
-            "crates/kyckr-handler/src/handler/process/runtime_identity.rs::spawn",
-            "starts handler processes; its callers pipe all three streams",
         ),
     ];
 

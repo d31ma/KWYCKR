@@ -16,7 +16,7 @@ function Write-TachyonStep {
 
 function Write-TachyonBanner {
     Write-Host 'TACHYON installer'
-    Write-Host 'Bringing the ty binary online...'
+    Write-Host 'Bringing the kwyckr binary online...'
     Write-Host ''
 }
 
@@ -57,7 +57,7 @@ function Get-TachyonArchitecture {
 
 function Get-TachyonAsset {
     param([string]$Architecture)
-    return "ty-windows-$Architecture.exe"
+    return "kwyckr-windows-$Architecture.exe"
 }
 
 function Get-TachyonChecksums {
@@ -114,9 +114,9 @@ function Invoke-TachyonInstall {
 
     $dest = Get-TachyonInstallDirectory
     New-Item -ItemType Directory -Force -Path $dest | Out-Null
-    $exe = Join-Path $dest 'ty.exe'
-    $download = Join-Path $dest ("ty-{0}.download" -f [Guid]::NewGuid().ToString('N'))
-    $backup = Join-Path $dest ("ty-{0}.backup" -f [Guid]::NewGuid().ToString('N'))
+    $exe = Join-Path $dest 'kwyckr.exe'
+    $download = Join-Path $dest ("kwyckr-{0}.download" -f [Guid]::NewGuid().ToString('N'))
+    $backup = Join-Path $dest ("kwyckr-{0}.backup" -f [Guid]::NewGuid().ToString('N'))
     Write-TachyonStep "Selected install directory: $dest"
 
     try {
@@ -126,7 +126,7 @@ function Invoke-TachyonInstall {
         Write-TachyonStep 'Verifying release checksum'
         Assert-TachyonChecksum $base $asset $download
 
-        Write-TachyonStep 'Installing ty'
+        Write-TachyonStep 'Installing kwyckr'
         Install-TachyonBinary $download $exe $backup
     } finally {
         Remove-Item $download -Force -ErrorAction SilentlyContinue
@@ -134,10 +134,10 @@ function Invoke-TachyonInstall {
     }
 
     Add-TachyonToUserPath $dest
-    Write-Host "Installed ty to $exe"
+    Write-Host "Installed kwyckr to $exe"
 
     Write-Progress -Activity 'Tachyon install' -Completed
-    Write-Host "Run 'ty --help' to get started."
+    Write-Host "Run 'kwyckr --help' to get started."
 }
 
 Invoke-TachyonInstall

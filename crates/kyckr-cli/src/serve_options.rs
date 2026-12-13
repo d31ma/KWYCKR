@@ -1,9 +1,0 @@
-use std::path::PathBuf;
-use yckr_cli::control::ControlTransport;
-
-pub struct ServeOptions {
-    pub production: bool,
-    pub port: Option<u16>,
-    pub key_file: Option<PathBuf>,
-    pub control: Option<ControlTransport>,
-}

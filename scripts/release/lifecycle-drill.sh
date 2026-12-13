@@ -11,15 +11,17 @@ Usage: scripts/release/lifecycle-drill.sh [--from VERSION] [--candidate ARCHIVE]
 Installs the published release VERSION from its release archive, runs a sample
 app, upgrades to the candidate build and migrates the app, checks the app's data
 and config survive, rolls back to VERSION from its archive with the source
-reverted, and uninstalls.
+reverted, and uninstalls. The archives hold kwyckr. The sample app runs as the
+whole app: the yckr launcher pinned in Cargo.lock starts the installed kwyckr
+with the kyckr backend that node scripts/ci/install-kyckr.mjs installs.
 
   --from VERSION       Published release to start from and roll back to.
                        Defaults to TAC_DRILL_FROM, else the latest published release.
-  --candidate ARCHIVE  Candidate release archive (tachyon-<version>-<arch>-<os>.tar.gz).
+  --candidate ARCHIVE  Candidate release archive (kwyckr-<version>-<arch>-<os>.tar.gz).
                        Without it, scripts/release/build-artifact.sh builds the
                        candidate twice from this checkout and checks it is reproducible.
   --log-dir DIR        Where the drill log and server logs go.
-                       Defaults to \$LOG_ROOT/TACHYON/lifecycle-drill-<UTC time>.
+                       Defaults to \$LOG_ROOT/KWYCKR/lifecycle-drill-<UTC time>.
 
 TAC_DRILL_RELEASE_URL overrides the download folder of the --from release.
 EOF
@@ -114,7 +116,7 @@ fetch_previous() {
   local work=$2
   local base="${TAC_DRILL_RELEASE_URL:-${RELEASES_URL}/download/v${version}}"
   local name
-  name="tachyon-${version}-$(platform_arch)-$(platform_os)"
+  name="kwyckr-${version}-$(platform_arch)-$(platform_os)"
   echo "    fetching ${base}/${name}.tar.gz"
   mkdir -p "${work}/download" "${work}/previous"
   curl -fsSL --retry 12 --retry-delay 15 --retry-all-errors --connect-timeout 15 "${base}/${name}.tar.gz" -o "${work}/download/${name}.tar.gz"
@@ -137,9 +139,9 @@ build_candidate() {
   "${REPO_ROOT}/scripts/release/build-artifact.sh" "${work}/build-a"
   "${REPO_ROOT}/scripts/release/build-artifact.sh" "${work}/build-b"
   local first
-  first="$(find "${work}/build-a" -maxdepth 1 -type f -name 'tachyon-*.tar.gz' | head -1)"
+  first="$(find "${work}/build-a" -maxdepth 1 -type f -name 'kwyckr-*.tar.gz' | head -1)"
   local second
-  second="$(find "${work}/build-b" -maxdepth 1 -type f -name 'tachyon-*.tar.gz' | head -1)"
+  second="$(find "${work}/build-b" -maxdepth 1 -type f -name 'kwyckr-*.tar.gz' | head -1)"
   [ -n "${first}" ] && [ -n "${second}" ] || fail "the candidate archive was not produced"
   [ "$(checksum "${first}")" = "$(checksum "${second}")" ] \
     || fail "two builds of one commit produced different release archives"
@@ -154,20 +156,20 @@ unpack_candidate() {
   mkdir -p "${work}/candidate"
   tar -xzf "${archive}" -C "${work}/candidate"
   local unpacked
-  unpacked="$(find "${work}/candidate" -mindepth 1 -maxdepth 1 -type d -name 'tachyon-*' | head -1)"
-  [ -n "${unpacked}" ] || fail "the candidate archive holds no tachyon-* folder"
+  unpacked="$(find "${work}/candidate" -mindepth 1 -maxdepth 1 -type d -name 'kwyckr-*' | head -1)"
+  [ -n "${unpacked}" ] || fail "the candidate archive holds no kwyckr-* folder"
   ln -s "$(basename "${unpacked}")" "${work}/candidate/artifact"
   verify_checksums "${work}/candidate/artifact" || fail "the candidate archive contents do not match its SHA256SUMS"
   echo "    ok   every file in the candidate archive matches its SHA256SUMS"
   cp -R "${unpacked}" "${work}/tampered"
-  printf '\0' >> "${work}/tampered/bin/ty"
+  printf '\0' >> "${work}/tampered/bin/kwyckr"
   if verify_checksums "${work}/tampered" > /dev/null 2>&1; then
     fail "a modified candidate binary passed checksum verification"
   fi
   echo "    ok   a modified candidate fails verification"
   local previous_sum
-  previous_sum="$(checksum "${work}/previous/artifact/bin/ty")"
-  [ "$(checksum "${work}/candidate/artifact/bin/ty")" != "${previous_sum}" ] \
+  previous_sum="$(checksum "${work}/previous/artifact/bin/kwyckr")"
+  [ "$(checksum "${work}/candidate/artifact/bin/kwyckr")" != "${previous_sum}" ] \
     || fail "the candidate binary is the previous release's binary"
   echo "    ok   the candidate binary differs from the previous release"
   local previous_version
@@ -186,10 +188,10 @@ install_binary() {
   local prefix=$2
   mkdir -p "${prefix}/bin"
   local staged
-  staged="$(mktemp "${prefix}/bin/.ty.download.XXXXXX")"
+  staged="$(mktemp "${prefix}/bin/.kwyckr.download.XXXXXX")"
   cp "${source}" "${staged}"
   chmod 0755 "${staged}"
-  mv "${staged}" "${prefix}/bin/ty"
+  mv "${staged}" "${prefix}/bin/kwyckr"
 }
 
 check_installed() {
@@ -198,18 +200,18 @@ check_installed() {
   local expected_version
   expected_version="$(node -p 'require(process.argv[1]).release_version' "${artifact}/manifest.json")"
   local installed
-  installed="$("${prefix}/bin/ty" --version)" || fail "the installed binary does not run"
+  installed="$("${prefix}/bin/kwyckr" --version)" || fail "the installed binary does not run"
   [ "${installed}" = "${expected_version}" ] \
     || fail "installed version '${installed}' does not match the archive manifest '${expected_version}'"
-  [ "$(checksum "${prefix}/bin/ty")" = "$(checksum "${artifact}/bin/ty")" ] \
+  [ "$(checksum "${prefix}/bin/kwyckr")" = "$(checksum "${artifact}/bin/kwyckr")" ] \
     || fail "the installed binary is not the archive's binary"
-  echo "    ok   installed ${installed} ($(checksum "${prefix}/bin/ty" | cut -c1-12))"
+  echo "    ok   installed ${installed} ($(checksum "${prefix}/bin/kwyckr" | cut -c1-12))"
 }
 
 write_sample_app() {
   local prefix=$1
   local project=$2
-  "${prefix}/bin/ty" init "${project}" --name "Lifecycle Drill"
+  "${prefix}/bin/kwyckr" init "${project}" --name "Lifecycle Drill"
   printf '{"notes":["written before the upgrade"],"schema":1}\n' > "${project}/server/data/notes.json"
   printf 'YON_DRILL_SECRET=kept\n' > "${project}/.env"
   cat > "${project}/server/routes/yon.js" <<'EOF'
@@ -234,14 +236,14 @@ commit_sample_app() {
 migrate_sample_app() {
   local prefix=$1
   local project=$2
-  "${prefix}/bin/ty" migrate check "${project}" || fail "the candidate's ty migrate check failed"
-  "${prefix}/bin/ty" migrate fix "${project}" --write || fail "the candidate's ty migrate fix --write failed"
-  [ ! -e "${project}/server/routes" ] || fail "ty migrate fix --write left server/routes behind"
-  [ -f "${project}/server/controllers/HomeController.js" ] || fail "ty migrate fix --write did not make the route a controller"
+  "${prefix}/bin/kwyckr" migrate check "${project}" || fail "the candidate's kwyckr migrate check failed"
+  "${prefix}/bin/kwyckr" migrate fix "${project}" --write || fail "the candidate's kwyckr migrate fix --write failed"
+  [ ! -e "${project}/server/routes" ] || fail "kwyckr migrate fix --write left server/routes behind"
+  [ -f "${project}/server/controllers/HomeController.js" ] || fail "kwyckr migrate fix --write did not make the route a controller"
   for companion in tac.css tac.js; do
-    [ ! -e "${project}/client/pages/${companion}" ] || fail "ty migrate fix --write left client/pages/${companion} beside the page"
+    [ ! -e "${project}/client/pages/${companion}" ] || fail "kwyckr migrate fix --write left client/pages/${companion} beside the page"
   done
-  echo "    ok   ty migrate fix --write moved the route and the page companions with no manual edits"
+  echo "    ok   kwyckr migrate fix --write moved the route and the page companions with no manual edits"
   git -C "${project}" status --short | sed 's/^/      /'
 }
 
@@ -263,6 +265,18 @@ stop_server() {
   return 1
 }
 
+whole_app_command() {
+  local frontend=$1
+  local project=$2
+  local port=$3
+  KWYCKR_BIN="${frontend}" node --input-type=module -e '
+    const { ProductBinaries } = await import(process.argv[1])
+    const app = ProductBinaries.wholeApp("release")
+    const start = ProductBinaries.wholeAppArguments("start", process.argv[2], ["--port", process.argv[3]])
+    console.log([app.environment.YCKR_CACHE_DIR, app.binary, ...start].join("\n"))
+  ' "${REPO_ROOT}/scripts/product-binaries.mjs" "${project}" "${port}"
+}
+
 show_server_log() {
   echo "    last lines of $1:" >&2
   tail -20 "$1" | sed 's/^/      /' >&2
@@ -273,7 +287,7 @@ serve_and_check() {
   local project=$2
   local logs=$3
   local label=$4
-  "${prefix}/bin/ty" bundle "${project}" || fail "${label} cannot bundle the sample app"
+  "${prefix}/bin/kwyckr" bundle "${project}" || fail "${label} cannot bundle the sample app"
   local page
   page="$(find "${project}/dist" -name index.html -type f | head -1)"
   [ -n "${page}" ] || fail "${label} published no index.html"
@@ -283,9 +297,16 @@ serve_and_check() {
   local body
   local tries
   local attempt=1
+  local line
+  local whole_app
   while :; do
     port="$(free_port)"
-    "${prefix}/bin/ty" start "${project}" --port "${port}" > "${logs}/start-${label}.log" 2>&1 &
+    whole_app=()
+    while IFS= read -r line; do
+      whole_app+=("${line}")
+    done < <(whole_app_command "${prefix}/bin/kwyckr" "${project}" "${port}")
+    [ "${#whole_app[@]}" -gt 2 ] || fail "${label} could not prepare the whole app"
+    YCKR_CACHE_DIR="${whole_app[0]}" "${whole_app[@]:1}" > "${logs}/start-${label}.log" 2>&1 &
     server=$!
     trap 'stop_server '"${server}"' || true' EXIT
     body=""
@@ -294,18 +315,18 @@ serve_and_check() {
       if ! kill -0 "${server}" 2> /dev/null; then
         if [ "${attempt}" = 1 ] && [ -z "${YON_EGRESS_ENFORCEMENT:-}" ] && grep -q KY2113 "${logs}/start-${label}.log"; then
           show_server_log "${logs}/start-${label}.log"
-          echo "    note ${label}: this host cannot confine handler egress (KY2113), so ty start runs again with YON_EGRESS_ENFORCEMENT=proxy"
+          echo "    note ${label}: this host cannot confine handler egress (KY2113), so the whole app starts again with YON_EGRESS_ENFORCEMENT=proxy"
           export YON_EGRESS_ENFORCEMENT=proxy
           attempt=2
           continue 2
         fi
         show_server_log "${logs}/start-${label}.log"
-        fail "${label} ty start exited early"
+        fail "${label} whole app exited early"
       fi
       tries=$((tries + 1))
       if [ "${tries}" -ge 120 ]; then
         show_server_log "${logs}/start-${label}.log"
-        fail "${label} ty start did not answer within 60 s"
+        fail "${label} whole app did not answer within 60 s"
       fi
       sleep 0.5
     done
@@ -316,7 +337,7 @@ serve_and_check() {
     "${body}" "${project}/server/data/notes.json" || fail "${label} served '${body}', not the stored data"
   echo "    ok   ${label} served the stored data: ${body}"
   trap - EXIT
-  stop_server "${server}" || fail "${label} ty start did not stop within 15 s of SIGTERM, so it was killed"
+  stop_server "${server}" || fail "${label} whole app did not stop within 15 s of SIGTERM, so it was killed"
   wait "${server}" 2> /dev/null || true
   echo "    ok   ${label} stopped on SIGTERM"
 }
@@ -336,7 +357,7 @@ check_project_unchanged() {
 
 step_install_previous() {
   local work=$1
-  install_binary "${work}/previous/artifact/bin/ty" "${work}/prefix"
+  install_binary "${work}/previous/artifact/bin/kwyckr" "${work}/prefix"
   check_installed "${work}/previous/artifact" "${work}/prefix"
 }
 
@@ -368,7 +389,7 @@ check_kept_unchanged() {
 step_upgrade() {
   local work=$1
   local logs=$2
-  install_binary "${work}/candidate/artifact/bin/ty" "${work}/prefix"
+  install_binary "${work}/candidate/artifact/bin/kwyckr" "${work}/prefix"
   check_installed "${work}/candidate/artifact" "${work}/prefix"
   check_project_unchanged "${work}/project" "${work}/project.sums" "the upgrade"
   migrate_sample_app "${work}/prefix" "${work}/project"
@@ -383,7 +404,7 @@ step_rollback() {
   local version=$3
   rm -rf "${work}/previous"
   fetch_previous "${version}" "${work}"
-  install_binary "${work}/previous/artifact/bin/ty" "${work}/prefix"
+  install_binary "${work}/previous/artifact/bin/kwyckr" "${work}/prefix"
   check_installed "${work}/previous/artifact" "${work}/prefix"
   revert_sample_app "${work}/project"
   check_project_unchanged "${work}/project" "${work}/project.sums" "the rollback"
@@ -393,8 +414,8 @@ step_rollback() {
 
 step_uninstall() {
   local work=$1
-  rm -f "${work}/prefix/bin/ty"
-  [ ! -e "${work}/prefix/bin/ty" ] || fail "the binary survived uninstall"
+  rm -f "${work}/prefix/bin/kwyckr"
+  [ ! -e "${work}/prefix/bin/kwyckr" ] || fail "the binary survived uninstall"
   local remaining
   remaining="$(find "${work}/prefix" -type f | wc -l | tr -d ' ')"
   [ "${remaining}" = "0" ] || fail "uninstall left ${remaining} file(s) behind"
@@ -409,7 +430,7 @@ drill() {
   command -v git > /dev/null 2>&1 || fail "the drill reverts the sample app's migration with git"
 
   local work
-  work="$(mktemp -d "${TMPDIR:-/tmp}/ty-lifecycle-XXXXXX")"
+  work="$(mktemp -d "${TMPDIR:-/tmp}/kwyckr-lifecycle-XXXXXX")"
   trap 'rm -rf "'"${work}"'"' EXIT
   if [ -z "${from}" ]; then
     from="$(latest_release)"
@@ -447,7 +468,7 @@ main() {
       *) usage >&2; fail "unknown argument $1" ;;
     esac
   done
-  [ -n "${logs}" ] || logs="${LOG_ROOT:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}}/TACHYON/lifecycle-drill-$(date -u +%Y%m%d-%H%M%S)"
+  [ -n "${logs}" ] || logs="${LOG_ROOT:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}}/KWYCKR/lifecycle-drill-$(date -u +%Y%m%d-%H%M%S)"
   mkdir -p "${logs}"
   logs="$(cd "${logs}" && pwd)"
   drill "${from}" "${candidate}" "${logs}" 2>&1 | tee -a "${logs}/lifecycle-drill.log"

@@ -1,4 +1,3 @@
-use super::BackendLink;
 use super::backend_absence::BackendAbsence;
 use super::backend_forwarder::BackendForwarder;
 use super::backend_target::BackendTarget;
@@ -21,6 +20,7 @@ impl Servers {
     const GUARD_REFUSAL: &'static str =
         "This server answers only the yckr development server that started it.\n";
     const OWNERS_ONLY: &'static str = "Only owners may see this.\n";
+    const HINT: &'static str = "Start the backend: kyckr serve /work/shop";
 
     async fn backend() -> SocketAddr {
         let app = Router::new()
@@ -53,9 +53,19 @@ impl Servers {
         let secret = BackendSecret::from_text(String::from(Self::SECRET));
         let forwarder = BackendForwarder::with(
             Some(BackendTarget::new(backend.port(), secret)),
-            BackendAbsence::Restarting,
+            Self::absence(),
         );
         Self::frontend_of(forwarder).await
+    }
+
+    fn absence() -> BackendAbsence {
+        BackendAbsence::Missing {
+            hint: String::from(Self::HINT),
+        }
+    }
+
+    fn missing_text() -> String {
+        format!("{}\n{}\n", BackendAbsence::MISSING, Self::HINT)
     }
 
     async fn frontend_of(forwarder: BackendForwarder) -> SocketAddr {
@@ -298,13 +308,13 @@ async fn a_websocket_upgrade_is_forwarded_both_ways() {
 }
 
 #[tokio::test]
-async fn a_backend_that_does_not_answer_gives_the_same_502_every_time() {
+async fn a_backend_that_does_not_answer_gives_the_same_503_with_the_hint_every_time() {
     let frontend = Servers::frontend(Servers::closed_address().await).await;
     let request = "GET /anything HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
     let first = Client::exchange(frontend, request).await;
     let second = Client::exchange(frontend, request).await;
-    assert!(first.starts_with("HTTP/1.1 502"), "{first}");
-    assert!(first.ends_with(BackendAbsence::RESTARTING), "{first}");
+    assert!(first.starts_with("HTTP/1.1 503"), "{first}");
+    assert!(first.ends_with(&Servers::missing_text()), "{first}");
     assert_eq!(
         first.split("\r\n\r\n").nth(1),
         second.split("\r\n\r\n").nth(1)
@@ -312,39 +322,33 @@ async fn a_backend_that_does_not_answer_gives_the_same_502_every_time() {
 }
 
 #[tokio::test]
-async fn the_switch_moves_the_port_and_the_secret_together_and_a_down_backend_answers_502_at_once()
-{
+async fn the_switch_moves_address_and_secret_together_and_a_stopped_backend_gives_503_at_once() {
     let first = Servers::backend().await;
     let second = Servers::backend().await;
+    let stopped = Servers::closed_address().await;
     let secret = BackendSecret::from_text(String::from(Servers::SECRET));
     let forwarder = BackendForwarder::with(
         Some(BackendTarget::new(first.port(), secret)),
-        BackendAbsence::Restarting,
+        Servers::absence(),
     );
     let switch = forwarder.switch();
     let frontend = Servers::frontend_of(forwarder).await;
     let seen = "GET /seen HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
     let before = Client::exchange(frontend, seen).await;
-    switch.go_down();
+    switch.point_to_address(stopped, String::from(Servers::SECRET));
     let started = std::time::Instant::now();
     let down = Client::exchange(frontend, seen).await;
     let down_took = started.elapsed();
-    switch.point_to(BackendLink {
-        port: second.port(),
-        secret: String::from("a-different-secret"),
-    });
+    switch.point_to_address(second, String::from("a-different-secret"));
     let moved = Client::exchange(frontend, seen).await;
-    switch.point_to(BackendLink {
-        port: second.port(),
-        secret: String::from(Servers::SECRET),
-    });
+    switch.point_to_address(second, String::from(Servers::SECRET));
     let back = Client::exchange(frontend, seen).await;
     assert!(
         before.ends_with("signed=true client=none internal=[]"),
         "{before}"
     );
-    assert!(down.starts_with("HTTP/1.1 502"), "{down}");
-    assert!(down.ends_with(BackendAbsence::RESTARTING), "{down}");
+    assert!(down.starts_with("HTTP/1.1 503"), "{down}");
+    assert!(down.ends_with(&Servers::missing_text()), "{down}");
     assert!(down_took < Duration::from_secs(1), "{down_took:?}");
     assert!(
         moved.ends_with("signed=false client=none internal=[]"),
@@ -354,15 +358,13 @@ async fn the_switch_moves_the_port_and_the_secret_together_and_a_down_backend_an
         back.ends_with("signed=true client=none internal=[]"),
         "{back}"
     );
-    assert_eq!(switch.port(), Some(second.port()));
 }
 
 #[tokio::test]
 async fn a_frontend_without_a_backend_answers_503_with_the_hint_until_it_is_pointed_to_an_address()
 {
     let backend = Servers::backend().await;
-    let hint = String::from("Start the backend: kyckr serve /work/shop");
-    let forwarder = BackendForwarder::with(None, BackendAbsence::Missing { hint: hint.clone() });
+    let forwarder = BackendForwarder::with(None, Servers::absence());
     let switch = forwarder.switch();
     let frontend = Servers::frontend_of(forwarder).await;
     let seen = "GET /seen HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
@@ -370,11 +372,7 @@ async fn a_frontend_without_a_backend_answers_503_with_the_hint_until_it_is_poin
     switch.point_to_address(backend, String::from(Servers::SECRET));
     let linked = Client::exchange(frontend, seen).await;
     assert!(missing.starts_with("HTTP/1.1 503"), "{missing}");
-    assert!(
-        missing.ends_with(&format!("No backend is linked to this frontend.\n{hint}\n")),
-        "{missing}"
-    );
-    assert_eq!(switch.address(), Some(backend));
+    assert!(missing.ends_with(&Servers::missing_text()), "{missing}");
     assert!(
         linked.ends_with("signed=true client=none internal=[]"),
         "{linked}"

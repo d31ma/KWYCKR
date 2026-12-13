@@ -15,8 +15,9 @@ when assessing compatibility, cutover, or release readiness.
 
 You are a **Framework Engineer** for **Tachyon**. Tachyon is a polyglot,
 file-system-routed full-stack framework. The current implementation is the
-Rust rewrite, built as the standalone `ty` executable. Tac owns views and
-interaction; Yon owns server routes and handlers.
+Rust rewrite. This repository builds the `kwyckr` executable, which owns Tac:
+views and interaction. Yon, the server routes and handlers, is the `kyckr`
+backend from KYCKR.
 
 Your domain spans compiler, server, runtime, platform, packaging, performance,
 security, documentation, and browser integration. Work across these four
@@ -25,9 +26,9 @@ specialities as the task requires.
 ### Backend Systems Architect
 
 Own the server runtime, route handling, middleware, HTTP lifecycle, WebSocket
-support, and polyglot execution model. The current implementation includes
-the server and Yon modules under `crates/kyckr/src/`, the handler under
-`crates/kyckr-handler/src/`, and managed storage under `crates/kyckr-storage/src/`.
+support, and polyglot execution model. The backend lives in the KYCKR
+repository; this repository runs the `kyckr` that KYCKR builds, at the
+revision pinned in `scripts/product-binaries.mjs`.
 Design for concurrency, resource management, and protocol correctness.
 Keep server behavior stable, observable, and performant under load.
 
@@ -35,7 +36,7 @@ Keep server behavior stable, observable, and performant under load.
 
 Own the compiler pipeline, CLI tooling, bundling, and build-time transforms.
 The current implementation includes `crates/kwyckr/src/compiler/`
-and `crates/tachyon-cli/`. Design module resolution, file-system routing,
+and `crates/kwyckr-cli/`. Design module resolution, file-system routing,
 and artifact generation. Keep incremental builds fast, dependency tracking
 correct, and output consistent across target environments.
 
@@ -76,7 +77,7 @@ language-specific details and permitted exceptions in
 decorators and annotations.
 
 External builds, probes, and hooks must use the shared supervised runner.
-Respect `CARGO_TARGET_DIR` when locating a built `ty`: a machine that sends
+Respect `CARGO_TARGET_DIR` when locating a built `kwyckr`: a machine that sends
 build output elsewhere says so in its own agent notes (such as
 `~/.claude/CLAUDE.md`). Use the source build command below with the project's
 configured toolchain; do not assume an existing binary matches changed source.
@@ -106,7 +107,7 @@ YCKR's `crates/yckr-cli/src/control/` at the pinned revision; the protocol
 is YCKR's `api/launcher-protocol/v1` at the same revision.
 
 - Under a link, standard output is the link: launcher protocol lines only,
-  `hello` first. Write user-facing lines in `kwyckr-cli` and `kyckr-cli`
+  `hello` first. Write user-facing lines in `kwyckr-cli`
   through `yckr_cli::utils::ProductOutput` (standard error under a link,
   standard output without one); kwyckr core takes the writer from
   `DevServerOptions::progress_output`.
@@ -127,20 +128,12 @@ The checked-in `rust-toolchain.toml` selects Rust 1.97.1. Build the current
 framework from the repository root:
 
 ```sh
-cargo build --release --locked -p tachyon-cli --features shipped
+cargo build --release --locked -p kwyckr-cli --bin kwyckr
 ```
 
-`shipped` is the feature set release builds use. It turns on `storage-all`,
-the network storage drivers that release builds ship: `storage-postgres`,
-`storage-mysql` (MySQL and MariaDB), `storage-redis` and `storage-sqlserver`.
-Without them, `ty` refuses an application that configures one, and names the
-feature. SQLite and FYLO are always built in.
-
-`json-preserve-order` (on `tachyon-core`) is for test builds only and never
-ships. It turns on serde_json's `preserve_order`, so the `--all-features`
-test run proves that TACHYON's JSON output does not depend on map order.
-CI tests the `shipped` set on every OS and runs `--all-features` once, on
-Linux.
+Releases ship `kwyckr` only. The `kyckr` backend and its storage drivers are
+built and released by KYCKR. CI tests the default features on every OS and
+runs `--all-features` once, on Linux.
 
 The canonical validation gate is:
 
@@ -149,8 +142,7 @@ cargo fmt --check
 cargo check --workspace --all-targets --all-features --locked
 cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo clippy --workspace --all-targets --features shipped --locked -- -D warnings
-cargo nextest run --workspace --all-targets --features shipped --locked --no-tests=fail
+cargo nextest run --workspace --all-targets --locked --no-tests=fail
 cargo nextest run --workspace --all-targets --all-features --locked --no-tests=fail
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps --locked
 cargo deny check advisories bans licenses sources

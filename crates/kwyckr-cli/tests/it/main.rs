@@ -1,6 +1,8 @@
 mod api_cli;
 #[cfg(unix)]
 mod application_config_cli;
+#[cfg(unix)]
+mod backend_down;
 mod client_coverage_cli;
 #[cfg(unix)]
 mod client_coverage_preview;

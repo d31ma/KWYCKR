@@ -1,6 +1,5 @@
 #![allow(clippy::expect_used)]
 
-use super::BackendLink;
 use super::backend_absence::BackendAbsence;
 use super::backend_forwarder::BackendForwarder;
 use super::backend_pool::BackendPool;
@@ -169,6 +168,7 @@ struct Front;
 
 impl Front {
     const SECRET: &'static str = "pool-secret";
+    const HINT: &'static str = "Start the backend: kyckr serve /work/pool";
 
     fn forwarder(backend: SocketAddr) -> BackendForwarder {
         BackendForwarder::with(
@@ -176,7 +176,9 @@ impl Front {
                 backend.port(),
                 BackendSecret::from_text(String::from(Self::SECRET)),
             )),
-            BackendAbsence::Restarting,
+            BackendAbsence::Missing {
+                hint: String::from(Self::HINT),
+            },
         )
     }
 
@@ -258,10 +260,9 @@ async fn a_restart_empties_the_pool_and_the_next_request_goes_to_the_new_backend
     let old_pool = Front::pool(&forwarder);
     Front::wait_for_idle(&old_pool, 1).await;
     let new = CountedBackend::start().await;
-    forwarder.switch().point_to(BackendLink {
-        port: new.address.port(),
-        secret: String::from(Front::SECRET),
-    });
+    forwarder
+        .switch()
+        .point_to_address(new.address, String::from(Front::SECRET));
     assert_eq!(
         old_pool.idle_count(),
         0,
@@ -348,7 +349,11 @@ async fn a_post_that_gets_no_answer_is_not_retried() {
     let front = Front::serve(&forwarder).await;
     let post = "POST /echo HTTP/1.1\r\nHost: localhost\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello";
     let answer = Front::ask(front, post).await;
-    assert!(answer.starts_with("HTTP/1.1 502"), "{answer}");
+    assert!(answer.starts_with("HTTP/1.1 503"), "{answer}");
+    assert!(
+        answer.ends_with(&format!("{}\n{}\n", BackendAbsence::MISSING, Front::HINT)),
+        "{answer}"
+    );
     assert_eq!(accepted.load(Ordering::SeqCst), 1, "no second attempt");
 }
 

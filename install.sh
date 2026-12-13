@@ -34,7 +34,7 @@ tachyon_progress() {
 
 print_banner() {
     printf "TACHYON installer\n"
-    printf "Bringing the ty binary online...\n\n"
+    printf "Bringing the kwyckr binary online...\n\n"
 }
 
 detect_os_tag() {
@@ -92,8 +92,8 @@ verify_checksum() {
 
 install_binary() {
     chmod 0755 "$tmp"
-    mv "$tmp" "$dest/ty"
-    echo "Installed ty to ${dest}/ty"
+    mv "$tmp" "$dest/kwyckr"
+    echo "Installed kwyckr to ${dest}/kwyckr"
 }
 
 print_path_hint() {
@@ -109,12 +109,12 @@ main() {
     detect_os_tag
     detect_arch_tag
     tachyon_progress "Detected ${os_tag}/${arch_tag}"
-    asset="ty-${os_tag}-${arch_tag}"
+    asset="kwyckr-${os_tag}-${arch_tag}"
 
     choose_install_dir
     tachyon_progress "Selected install directory: ${dest}"
 
-    tmp=$(mktemp "${dest}/.ty.download.XXXXXX")
+    tmp=$(mktemp "${dest}/.kwyckr.download.XXXXXX")
     checksums=$(mktemp)
     trap 'rm -f "$tmp" "$checksums"' EXIT
 
@@ -124,10 +124,10 @@ main() {
     tachyon_progress "Verifying release checksum"
     verify_checksum
 
-    tachyon_progress "Installing ty"
+    tachyon_progress "Installing kwyckr"
     install_binary
     print_path_hint
-    echo "Run 'ty --help' to get started."
+    echo "Run 'kwyckr --help' to get started."
 }
 
 main "$@"

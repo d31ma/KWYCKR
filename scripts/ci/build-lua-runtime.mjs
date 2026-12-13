@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
 class LuaRuntimeBuild {
-  static usage = 'Usage: node scripts/ci/build-lua-runtime.mjs <ty>';
+  static usage = 'Usage: node scripts/ci/build-lua-runtime.mjs <kwyckr>';
   static files = {
     'client/pages/tac.html': '<lua-count />\n',
     'client/components/lua/count/tac.html': '<p id="lua-count">{luaWarmup.count}</p>\n',
@@ -20,7 +20,7 @@ LuaWarmupService = {
   /** @param {string[]} argumentsList */
   static run(argumentsList) {
     const binary = LuaRuntimeBuild.#binary(argumentsList);
-    const project = mkdtempSync(join(tmpdir(), 'ty-lua-runtime-'));
+    const project = mkdtempSync(join(tmpdir(), 'kwyckr-lua-runtime-'));
     LuaRuntimeBuild.#buildThenRemove(binary, project);
   }
 

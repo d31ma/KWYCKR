@@ -170,24 +170,23 @@ fn required_foundation_documents_are_present_and_substantive()
 }
 
 #[test]
-fn a_local_gate_builds_the_release_binary_with_the_shipped_features()
--> Result<(), Box<dyn std::error::Error>> {
+fn a_local_gate_builds_the_release_binary() -> Result<(), Box<dyn std::error::Error>> {
     let root = repository_root();
-    let shipped = "build --release --locked -p tachyon-cli --bin ty --features shipped";
+    let release = "build --release --locked -p kwyckr-cli --bin kwyckr";
     let artifact = fs::read_to_string(root.join("scripts/release/build-artifact.sh"))?;
     let package = fs::read_to_string(root.join("package.json"))?;
     let workflow = fs::read_to_string(root.join(".github/workflows/rust-ci.yml"))?;
     assert!(
-        artifact.contains(&format!("({shipped})")),
+        artifact.contains(&format!("({release})")),
         "build-artifact.sh changed what it ships"
     );
     assert!(
-        package.contains(&format!("\"test:release-build\": \"cargo {shipped}\"")),
-        "package.json has no test:release-build gate for the shipped build"
+        package.contains(&format!("\"test:release-build\": \"cargo {release}\"")),
+        "package.json has no test:release-build gate for the release build"
     );
     assert!(
-        workflow.contains(&format!("cargo auditable {shipped}")),
-        "rust-ci.yml builds something else than the shipped binary"
+        workflow.contains(&format!("cargo auditable {release}")),
+        "rust-ci.yml builds something else than the release binary"
     );
     Ok(())
 }
@@ -197,6 +196,7 @@ fn ci_takes_kyckr_from_kyckr_at_one_full_pinned_commit() -> Result<(), Box<dyn s
     let root = repository_root();
     let binaries = fs::read_to_string(root.join("scripts/product-binaries.mjs"))?;
     let workflow = fs::read_to_string(root.join(".github/workflows/rust-ci.yml"))?;
+    let publish = fs::read_to_string(root.join(".github/workflows/publish.yml"))?;
     let pin = pinned_kyckr_revision(&binaries)
         .ok_or("scripts/product-binaries.mjs has no backendRevision")?;
     assert!(
@@ -210,6 +210,10 @@ fn ci_takes_kyckr_from_kyckr_at_one_full_pinned_commit() -> Result<(), Box<dyn s
     assert!(
         !workflow.contains("-p kyckr-cli"),
         "rust-ci.yml must not build kyckr from this repository"
+    );
+    assert!(
+        !publish.contains("-p kyckr-cli"),
+        "publish.yml must not build or release kyckr from this repository"
     );
     assert!(
         !workflow.contains("d31ma/KYCKR"),
@@ -251,14 +255,7 @@ fn every_phase7_fuzz_boundary_has_a_target_seed_and_ci_campaign()
 
     assert!(manifest.contains("libfuzzer-sys = \"=0.4.10\""));
     assert!(lockfile.contains("name = \"libfuzzer-sys\""));
-    for target in [
-        "template_frontend",
-        "handler_frame",
-        "native_planner",
-        "yon_annotations",
-        "application_config",
-        "managed_resource_headers",
-    ] {
+    for target in ["template_frontend", "native_planner", "tac_annotations"] {
         assert!(manifest.contains(&format!("name = \"{target}\"")));
         assert!(
             root.join(format!("fuzz/fuzz_targets/{target}.rs"))
@@ -268,12 +265,10 @@ fn every_phase7_fuzz_boundary_has_a_target_seed_and_ci_campaign()
             .collect::<Result<Vec<_>, _>>()?;
         assert!(!seeds.is_empty(), "{target} has no hand-written seed");
     }
-    assert!(workflow.contains(
-        "for target in template_frontend handler_frame native_planner yon_annotations application_config managed_resource_headers"
-    ));
+    assert!(workflow.contains("for target in template_frontend native_planner tac_annotations"));
     assert!(workflow.contains("-max_total_time=${FUZZ_SECONDS}"));
     assert!(scheduled.contains("name: Fuzz ${{ matrix.target }}"));
-    assert!(scheduled.contains("target: [template_frontend, handler_frame, native_planner, yon_annotations, application_config, managed_resource_headers]"));
+    assert!(scheduled.contains("target: [template_frontend, native_planner, tac_annotations]"));
     assert!(scheduled.contains("path: fuzz/corpus/${{ matrix.target }}"));
     assert!(scheduled.contains("actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25"));
     assert!(scheduled.contains("actions/cache/save@caa296126883cff596d87d8935842f9db880ef25"));
@@ -451,14 +446,13 @@ fn the_only_token_minting_job_refuses_pull_requests_from_forks()
 }
 
 #[test]
-fn every_job_testing_tachyon_core_installs_typescript_first()
--> Result<(), Box<dyn std::error::Error>> {
+fn every_job_testing_kwyckr_installs_typescript_first() -> Result<(), Box<dyn std::error::Error>> {
     let workflow = parsed_workflow("rust-ci.yml")?;
     let jobs = workflow["jobs"].as_hash().ok_or("rust-ci.yml has jobs")?;
     let mut checked = 0;
     for (name, job) in jobs {
         let runs = step_commands(job);
-        let Some(first_test) = runs.iter().position(|run| tests_tachyon_core(run)) else {
+        let Some(first_test) = runs.iter().position(|run| tests_kwyckr(run)) else {
             continue;
         };
         checked += 1;
@@ -466,12 +460,12 @@ fn every_job_testing_tachyon_core_installs_typescript_first()
             runs[..first_test]
                 .iter()
                 .any(|run| installs_typescript(run)),
-            "job {name:?} tests tachyon-core before it installs the pinned TypeScript compiler"
+            "job {name:?} tests kwyckr before it installs the pinned TypeScript compiler"
         );
     }
     assert!(
         checked >= 4,
-        "the native, macos-native, sanitizers and coverage jobs test tachyon-core"
+        "the native, macos-native, sanitizers and coverage jobs test kwyckr"
     );
     Ok(())
 }
@@ -488,12 +482,17 @@ fn step_commands(job: &Yaml) -> Vec<&str> {
         .unwrap_or_default()
 }
 
-fn tests_tachyon_core(run: &str) -> bool {
+fn tests_kwyckr(run: &str) -> bool {
     let tests = [" test ", "nextest", "llvm-cov"]
         .iter()
         .any(|command| run.contains(command));
-    let covers_core = run.contains("-p tachyon-core") || run.contains("--workspace");
-    run.contains("cargo") && tests && covers_core
+    let covers_kwyckr = names_the_kwyckr_package(run) || run.contains("--workspace");
+    run.contains("cargo") && tests && covers_kwyckr
+}
+
+fn names_the_kwyckr_package(run: &str) -> bool {
+    let words: Vec<&str> = run.split_whitespace().collect();
+    words.windows(2).any(|pair| pair == ["-p", "kwyckr"])
 }
 
 fn installs_typescript(run: &str) -> bool {
@@ -686,23 +685,11 @@ fn the_clients_folder_is_named_only_where_it_stays_an_alias()
 -> Result<(), Box<dyn std::error::Error>> {
     let root = repository_root();
     let allowed = [
-        "crates/tachyon-core/src/annotation_layout.rs",
-        "crates/tachyon-core/src/migrate.rs",
-        "crates/tachyon-core/src/migrate/fix/rename_tests.rs",
-        "crates/tachyon-core/src/migrate/fix/route_tests.rs",
-        "crates/tachyon-core/src/project.rs",
-        "crates/tachyon-core/src/project/captured_sources.rs",
-        "crates/tachyon-core/src/template/service.rs",
+        "crates/kwyckr-migrate/src/migrate.rs",
+        "crates/kwyckr-migrate/src/migrate/fix/route_tests.rs",
+        "crates/kwyckr/src/template/service.rs",
     ];
-    let mut files = Vec::new();
-    for folder in [
-        "crates/tachyon-core/src",
-        "crates/tachyon-core/tests/it",
-        "crates/tachyon-cli/src",
-        "crates/tachyon-cli/tests",
-    ] {
-        files.extend(collect_files(&root.join(folder), "rs")?);
-    }
+    let mut files = collect_files(&root.join("crates"), "rs")?;
     files.extend(collect_files(&root.join("scripts"), "mjs")?);
     let mut stale = Vec::new();
     for file in files {
@@ -760,9 +747,9 @@ fn stable_release_is_tag_gated_and_fail_closed() -> Result<(), Box<dyn std::erro
     assert!(workflow.contains("needs.verify-release.result == 'success'"));
 
     assert!(unix_installer.contains("No checksum published for ${asset}. Aborting."));
-    assert!(unix_installer.contains("mktemp \"${dest}/.ty.download.XXXXXX\""));
+    assert!(unix_installer.contains("mktemp \"${dest}/.kwyckr.download.XXXXXX\""));
     assert!(unix_installer.contains("chmod 0755 \"$tmp\""));
-    assert!(unix_installer.contains("mv \"$tmp\" \"$dest/ty\""));
+    assert!(unix_installer.contains("mv \"$tmp\" \"$dest/kwyckr\""));
     assert!(!unix_installer.contains("mktemp -d"));
     assert!(windows_installer.contains("No checksum published for $asset. Aborting."));
     assert!(windows_installer.contains("[Text.Encoding]::UTF8.GetString($sumsContent)"));
@@ -808,7 +795,7 @@ fn every_lifecycle_drill_installs_node_and_bun_before_it_runs()
                     "oven-sh/setup-bun@",
                     "bun-version"
                 )),
-                "{name}: job {job_name:?} runs the lifecycle drill before it installs a pinned Bun, which the sample app's ty start requires"
+                "{name}: job {job_name:?} runs the lifecycle drill before it installs a pinned Bun, which the sample app's start requires"
             );
         }
     }
@@ -944,32 +931,34 @@ fn release_signatures_and_downloads_use_the_current_repository_name()
 }
 
 #[test]
-fn the_snippet_job_builds_ty_with_the_shipped_feature_set() -> Result<(), Box<dyn std::error::Error>>
-{
+fn the_snippet_job_runs_the_release_build_of_kwyckr() -> Result<(), Box<dyn std::error::Error>> {
     let root = repository_root();
     let workflow = fs::read_to_string(root.join(".github/workflows/rust-ci.yml"))?;
     let release_build = fs::read_to_string(root.join("scripts/release/build-artifact.sh"))?;
+    let build = "build --release --locked -p kwyckr-cli --bin kwyckr";
 
-    assert!(workflow.contains("run: cargo build --locked --bin ty --features shipped"));
+    assert!(workflow.contains(&format!(
+        "cargo {build}\n          node scripts/ci/install-kyckr.mjs"
+    )));
     assert!(workflow.contains("run: node website/scripts/verify-snippets.mjs"));
-    assert!(workflow.contains("TAC_BIN: ${{ github.workspace }}/target/debug/ty"));
-    assert!(release_build.contains("--bin ty --features shipped"));
+    assert!(workflow.contains("KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr\n"));
+    assert!(release_build.contains(build));
     Ok(())
 }
 
 #[test]
-fn the_shipped_feature_set_is_what_ci_tests() -> Result<(), Box<dyn std::error::Error>> {
+fn ci_tests_the_default_feature_set_that_releases_build() -> Result<(), Box<dyn std::error::Error>>
+{
     let root = repository_root();
     let workflow = fs::read_to_string(root.join(".github/workflows/rust-ci.yml"))?;
-    let cli_manifest = fs::read_to_string(root.join("crates/tachyon-cli/Cargo.toml"))?;
 
-    assert!(cli_manifest.contains("shipped = [\"storage-all\"]"));
-    assert!(workflow.contains(
-        "run: cargo nextest run --workspace --all-targets --features shipped --locked --no-tests=fail"
-    ));
-    assert!(workflow.contains(
-        "run: cargo clippy --workspace --all-targets --features shipped --locked -- -D warnings"
-    ));
+    assert!(
+        workflow
+            .contains("run: cargo nextest run --workspace --all-targets --locked --no-tests=fail")
+    );
+    assert!(
+        workflow.contains("run: cargo clippy --workspace --all-targets --locked -- -D warnings")
+    );
     assert!(workflow.contains(
         "if: runner.os == 'Linux'\n        run: cargo nextest run --workspace --all-targets --all-features --locked --no-tests=fail"
     ));
@@ -1151,107 +1140,6 @@ fn function_bodies(source: &str) -> Vec<(String, String)> {
 }
 
 #[test]
-fn every_dispatch_path_reaches_the_route_guard_or_is_declared_public()
--> Result<(), Box<dyn std::error::Error>> {
-    let server = repository_root().join("crates/kyckr/src/server");
-    let dispatch = fs::read_to_string(server.join("dispatch.rs"))?;
-    let topics = fs::read_to_string(server.join("topic_stream.rs"))?;
-    let guard = fs::read_to_string(server.join("route_guard.rs"))?;
-    let route_guard = "RouteGuard::refusal(";
-    let route_admission = "RouteGuard::admission(";
-    let guarded = [
-        (
-            "dispatch.rs",
-            &dispatch,
-            route_guard,
-            "SocketSession::open(",
-        ),
-        (
-            "dispatch.rs",
-            &dispatch,
-            route_admission,
-            "self.serve_allowed_route(",
-        ),
-        (
-            "dispatch.rs",
-            &dispatch,
-            route_guard,
-            "Self::options_or_refusal(",
-        ),
-        (
-            "topic_stream.rs",
-            &topics,
-            "Self::refusal(",
-            "Self::subscribe(",
-        ),
-        (
-            "route_guard.rs",
-            &guard,
-            "AccessVerdict::of(access, &answer)",
-            "RouteAdmission::new(",
-        ),
-    ];
-    for (file, source, guard, sink) in guarded {
-        let callers: Vec<(String, String)> = function_bodies(source)
-            .into_iter()
-            .filter(|(_, body)| body.contains(sink))
-            .collect();
-        assert!(!callers.is_empty(), "{file} no longer calls `{sink}`");
-        for (name, body) in callers {
-            let first_guard = body.find(guard);
-            let call = body.find(sink);
-            assert!(
-                first_guard.zip(call).is_some_and(|(at, call)| at <= call),
-                "{file}: `{name}` calls `{sink}` without `{guard}` first"
-            );
-        }
-    }
-    let only_from = [
-        (&dispatch, "RouteSchema::for_path(", "options_for"),
-        (&dispatch, "Self::options_for(", "options_or_refusal"),
-        (
-            &dispatch,
-            "self.clone().serve_public_static(",
-            "serve_found",
-        ),
-        (&dispatch, "TopicStream::open(", "serve_path"),
-        (&topics, "Self::open_declared(", "open"),
-        (&topics, "RouteGuard::refusal(state, access", "refusal"),
-    ];
-    for (source, call, owner) in only_from {
-        let callers: Vec<String> = function_bodies(source)
-            .into_iter()
-            .filter(|(name, body)| name != owner && body.contains(call))
-            .map(|(name, _)| name)
-            .collect();
-        assert!(
-            callers.is_empty(),
-            "`{call}` is reached from {callers:?}, not only from `{owner}`"
-        );
-    }
-    let declared_public = [
-        "HotUpdateHub::LIVE_ENDPOINT",
-        "HotUpdateHub::HOT_ENDPOINT",
-        "HotUpdateHub::DIAGNOSTICS_ENDPOINT",
-        "HotUpdateHub::LIVE_SCRIPT_ENDPOINT",
-    ];
-    let guarded_prefixes = ["TopicPaths::ENDPOINT"];
-    for line in dispatch.lines() {
-        let compared = line
-            .split_once("path == ")
-            .or_else(|| line.split_once(".strip_prefix("))
-            .map(|(_, rest)| rest.split([' ', ')', '&']).next().unwrap_or(""));
-        if let Some(endpoint) = compared {
-            assert!(
-                declared_public.contains(&endpoint) || guarded_prefixes.contains(&endpoint),
-                "dispatch.rs serves `{endpoint}`, which is neither guarded nor declared public"
-            );
-        }
-    }
-    Ok(())
-}
-
-#[test]
 fn the_published_api_reference_shows_only_what_the_route_guard_allows_anonymously()
 -> Result<(), Box<dyn std::error::Error>> {
     let compiler = repository_root().join("crates/kwyckr/src/compiler");
@@ -1276,18 +1164,6 @@ fn the_published_api_reference_shows_only_what_the_route_guard_allows_anonymousl
         rule,
         ["*access == RouteAccess::Public", "}"],
         "`shown_without_sign_in` must allow exactly the public routes"
-    );
-    let guard =
-        fs::read_to_string(repository_root().join("crates/kyckr/src/server/route_guard.rs"))?;
-    let same_rule = function_bodies(&guard)
-        .into_iter()
-        .find(|(name, _)| name == "only_a_public_route_lets_a_caller_in_without_signing_in")
-        .map(|(_, body)| body)
-        .ok_or("route_guard.rs no longer tests that only a public route lets a caller in without signing in")?;
-    assert!(
-        same_rule.contains("RouteGuard::allows_anonymous(&access)")
-            && same_rule.contains("access == RouteAccess::Public"),
-        "kyckr's route guard must still be tested to allow exactly the public routes anonymously"
     );
     let contract_callers: Vec<String> = function_bodies(&site_build)
         .into_iter()
@@ -1359,7 +1235,9 @@ fn completed_phase_acceptance_is_enforced_by_ci_and_documentation()
     assert!(workflow.contains("python-version: 3.14.6"));
     assert!(workflow.contains("ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8"));
     assert!(workflow.contains("ruby-version: \"4.0.6\""));
-    assert!(workflow.contains("cargo run --release --locked --bin ty -- --version"));
+    assert!(
+        workflow.contains("cargo run --release --locked -p kwyckr-cli --bin kwyckr -- --version")
+    );
     assert!(workflow.contains("--fail-under-lines 80"));
     assert!(workflow.contains("--fail-under-functions 80"));
     assert!(workflow.contains("--fail-under-regions 80"));

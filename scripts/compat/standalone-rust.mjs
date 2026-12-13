@@ -14,7 +14,7 @@ import { withServer } from '../release/server-probe.mjs';
 
 class StandaloneTest {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-  static binary = ProductBinaries.chosenKwyckr() ?? CargoArtifacts.path('debug', process.platform === 'win32' ? 'ty.exe' : 'ty');
+  static binary = ProductBinaries.chosenKwyckr() ?? CargoArtifacts.path('debug', process.platform === 'win32' ? 'kwyckr.exe' : 'kwyckr');
   static workspace = null;
   static cache = null;
   static environment = null;
@@ -165,7 +165,7 @@ async function checkNativeBundle(project, page) {
 
 function checkNativeAbi() {
   const nativeAbi = spawnSync(process.execPath, [path.join(StandaloneTest.repo, 'scripts/native/companion-test.mjs')], {
-    cwd: StandaloneTest.repo, env: { ...StandaloneTest.environment, KWYCKR_BIN: StandaloneTest.binary, TAC_BIN: StandaloneTest.binary }, encoding: 'utf8',
+    cwd: StandaloneTest.repo, env: { ...StandaloneTest.environment, KWYCKR_BIN: StandaloneTest.binary }, encoding: 'utf8',
     timeout: 300_000, maxBuffer: 2 * 1024 * 1024,
   });
   assert.equal(nativeAbi.status, 0, `Native companion ABI failed: ${nativeAbi.error || nativeAbi.stderr || nativeAbi.stdout}`);

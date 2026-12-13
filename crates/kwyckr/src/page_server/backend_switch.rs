@@ -1,4 +1,3 @@
-use super::BackendLink;
 use super::backend_target::BackendTarget;
 use crate::backend_secret::BackendSecret;
 use std::net::SocketAddr;
@@ -16,28 +15,9 @@ impl BackendSwitch {
         }
     }
 
-    pub fn point_to(&self, link: BackendLink) {
-        let target = BackendTarget::new(link.port, BackendSecret::from_text(link.secret));
-        self.set(Some(Arc::new(target)));
-    }
-
     pub fn point_to_address(&self, address: SocketAddr, secret: String) {
         let target = BackendTarget::at(address, BackendSecret::from_text(secret));
         self.set(Some(Arc::new(target)));
-    }
-
-    pub fn go_down(&self) {
-        self.set(None);
-    }
-
-    #[must_use]
-    pub fn port(&self) -> Option<u16> {
-        self.current().map(|target| target.address.port())
-    }
-
-    #[must_use]
-    pub fn address(&self) -> Option<SocketAddr> {
-        self.current().map(|target| target.address)
     }
 
     pub(crate) fn current(&self) -> Option<Arc<BackendTarget>> {

@@ -25,6 +25,7 @@ impl ApiProject {
     const WRITE_FIX: &'static str = "migrate fix --write";
     const RUNTIME: &'static str = "runtime";
     const KEPT_FILE: &'static str = "kept/file";
+    const CLEARED: &'static str = "Cleared yckr runtime and build caches under";
 
     const BOTH_ROUTES: &'static str = r"@RequestRoute('/items')
 @Public
@@ -86,6 +87,10 @@ export class ItemsController {
         std::fs::create_dir_all(path.parent().ok_or("the file has no folder")?)?;
         std::fs::write(path, contents)?;
         Ok(())
+    }
+
+    fn cleared_line(cache: &Path) -> String {
+        format!("{} {}\n", Self::CLEARED, cache.display())
     }
 
     fn stdout(output: &Output) -> String {
@@ -167,7 +172,10 @@ fn cache_status_and_clean_work_on_the_cache_dir_of_the_machine_settings() -> Tes
     let cleaned =
         ApiProject::run_with_cache(&[ApiProject::CACHE, "clean"], home.path(), cache.path())?;
     assert!(cleaned.status.success(), "{}", ApiProject::stderr(&cleaned));
-    assert!(ApiProject::stdout(&cleaned).contains("runtime and build caches under"));
+    assert_eq!(
+        ApiProject::stdout(&cleaned),
+        ApiProject::cleared_line(cache.path())
+    );
     assert!(!cache.path().join(ApiProject::RUNTIME).exists());
     assert!(!cache.path().join("go-wasm").exists());
     assert!(cache.path().join(ApiProject::KEPT_FILE).is_file());

@@ -1,5 +1,5 @@
 [package]
-name = "tachyon-fuzz"
+name = "kwyckr-fuzz"
 version = "0.0.0"
 publish = false
 edition = "2024"
@@ -10,18 +10,11 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "=0.4.10"
 yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "548a99bcadf3314b99ed4455bc8a1ef1edf1669a" }
-tachyon-core = { path = "../crates/tachyon-core", features = ["fuzzing"] }
+kwyckr = { path = "../crates/kwyckr", features = ["fuzzing"] }
 
 [[bin]]
 name = "template_frontend"
 path = "fuzz_targets/template_frontend.rs"
-test = false
-doc = false
-bench = false
-
-[[bin]]
-name = "handler_frame"
-path = "fuzz_targets/handler_frame.rs"
 test = false
 doc = false
 bench = false
@@ -37,22 +30,8 @@ bench = false
 members = ["."]
 
 [[bin]]
-name = "yon_annotations"
-path = "fuzz_targets/yon_annotations.rs"
-test = false
-doc = false
-bench = false
-
-[[bin]]
-name = "application_config"
-path = "fuzz_targets/application_config.rs"
-test = false
-doc = false
-bench = false
-
-[[bin]]
-name = "managed_resource_headers"
-path = "fuzz_targets/managed_resource_headers.rs"
+name = "tac_annotations"
+path = "fuzz_targets/tac_annotations.rs"
 test = false
 doc = false
 bench = false

@@ -116,40 +116,28 @@ jobs:
         include:
           - runner: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
-            asset: ty-linux-x64
-            binary: ty
-            kwyckr_asset: kwyckr-linux-x64
-            kyckr_asset: kyckr-linux-x64
+            asset: kwyckr-linux-x64
+            binary: kwyckr
           - runner: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
-            asset: ty-linux-arm64
-            binary: ty
-            kwyckr_asset: kwyckr-linux-arm64
-            kyckr_asset: kyckr-linux-arm64
+            asset: kwyckr-linux-arm64
+            binary: kwyckr
           - runner: macos-15-intel
             target: x86_64-apple-darwin
-            asset: ty-macos-x64
-            binary: ty
-            kwyckr_asset: kwyckr-macos-x64
-            kyckr_asset: kyckr-macos-x64
+            asset: kwyckr-macos-x64
+            binary: kwyckr
           - runner: macos-15
             target: aarch64-apple-darwin
-            asset: ty-macos-arm64
-            binary: ty
-            kwyckr_asset: kwyckr-macos-arm64
-            kyckr_asset: kyckr-macos-arm64
+            asset: kwyckr-macos-arm64
+            binary: kwyckr
           - runner: windows-2025
             target: x86_64-pc-windows-msvc
-            asset: ty-windows-x64.exe
-            binary: ty.exe
-            kwyckr_asset: kwyckr-windows-x64.exe
-            kyckr_asset: kyckr-windows-x64.exe
+            asset: kwyckr-windows-x64.exe
+            binary: kwyckr.exe
           - runner: windows-11-arm
             target: aarch64-pc-windows-msvc
-            asset: ty-windows-arm64.exe
-            binary: ty.exe
-            kwyckr_asset: kwyckr-windows-arm64.exe
-            kyckr_asset: kyckr-windows-arm64.exe
+            asset: kwyckr-windows-arm64.exe
+            binary: kwyckr.exe
 
     steps:
       - name: Check out the tagged commit
@@ -204,37 +192,15 @@ jobs:
           test -n "${archive}"
           cp "${archive}" release/
 
-      - name: Build the kwyckr and kyckr executables and put them in release/ beside ty
-        shell: bash
-        env:
-          TARGET: ${{ matrix.target }}
-          ASSET: ${{ matrix.asset }}
-          KWYCKR_ASSET: ${{ matrix.kwyckr_asset }}
-          KYCKR_ASSET: ${{ matrix.kyckr_asset }}
-        run: |
-          set -euo pipefail
-          extension=""
-          if [[ "${ASSET}" == *.exe ]]; then
-            extension=.exe
-          fi
-          cargo auditable build --release --locked -p kwyckr-cli --bin kwyckr --target "${TARGET}"
-          cargo auditable build --release --locked -p kyckr-cli --bin kyckr --features shipped --target "${TARGET}"
-          cp "target/${TARGET}/release/kwyckr${extension}" "release/${KWYCKR_ASSET}"
-          cp "target/${TARGET}/release/kyckr${extension}" "release/${KYCKR_ASSET}"
-
       - name: Check the native executable reports the release version
         shell: bash
         env:
           ASSET: ${{ matrix.asset }}
-          KWYCKR_ASSET: ${{ matrix.kwyckr_asset }}
-          KYCKR_ASSET: ${{ matrix.kyckr_asset }}
           RELEASE_VERSION: ${{ needs.validate.outputs.version }}
         run: |
           set -euo pipefail
-          for name in "${ASSET}" "${KWYCKR_ASSET}" "${KYCKR_ASSET}"; do
-            chmod 0755 "release/${name}"
-            "release/${name}" --version | grep -Fx "${RELEASE_VERSION}"
-          done
+          chmod 0755 "release/${ASSET}"
+          "release/${ASSET}" --version | grep -Fx "${RELEASE_VERSION}"
 
       - name: Install Node.js for the lifecycle drill's sample app
         if: runner.os != 'Windows'
@@ -242,18 +208,28 @@ jobs:
         with:
           node-version: 24.22.2
 
-      - name: Install Bun, the JavaScript runtime the sample app's ty start requires
+      - name: Install Bun, the JavaScript runtime the sample app's whole-app start requires
         if: runner.os != 'Windows'
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.3
+
+      - name: Install the kyckr engine from KYCKR at the commit pinned in scripts/product-binaries.mjs
+        if: runner.os != 'Windows'
+        run: node scripts/ci/install-kyckr.mjs
+
+      - name: Install the yckr launcher pinned in Cargo.lock
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
 
       - name: Drill install, upgrade from the previous release, and rollback
         if: runner.os != 'Windows'
         shell: bash
         run: |
           set -euo pipefail
-          archive="$(find release -maxdepth 1 -type f -name 'tachyon-*.tar.gz' -print -quit)"
+          archive="$(find release -maxdepth 1 -type f -name 'kwyckr-*.tar.gz' -print -quit)"
           test -n "${archive}"
           ./scripts/release/lifecycle-drill.sh --candidate "${archive}" --log-dir "${RUNNER_TEMP}/lifecycle-drill"
 
@@ -311,7 +287,7 @@ jobs:
           mkdir release
           find . -type f -name '*.cdx.json' -print0 \
             | LC_ALL=C sort -z \
-            | tar --null --files-from=- -czf "release/tachyon-${{ needs.validate.outputs.version }}-sbom.cdx.tar.gz"
+            | tar --null --files-from=- -czf "release/kwyckr-${{ needs.validate.outputs.version }}-sbom.cdx.tar.gz"
 
       - name: Attest the SBOM bundle
         uses: actions/attest-build-provenance@0f67c3f4856b2e3261c31976d6725780e5e4c373 # v4.1.1
@@ -422,39 +398,27 @@ jobs:
         include:
           - os: linux-x64
             runner: ubuntu-24.04
-            asset: ty-linux-x64
-            kwyckr_asset: kwyckr-linux-x64
-            kyckr_asset: kyckr-linux-x64
+            asset: kwyckr-linux-x64
             installer: install.sh
           - os: linux-arm64
             runner: ubuntu-24.04-arm
-            asset: ty-linux-arm64
-            kwyckr_asset: kwyckr-linux-arm64
-            kyckr_asset: kyckr-linux-arm64
+            asset: kwyckr-linux-arm64
             installer: install.sh
           - os: macos-x64
             runner: macos-15-intel
-            asset: ty-macos-x64
-            kwyckr_asset: kwyckr-macos-x64
-            kyckr_asset: kyckr-macos-x64
+            asset: kwyckr-macos-x64
             installer: install.sh
           - os: macos-arm64
             runner: macos-15
-            asset: ty-macos-arm64
-            kwyckr_asset: kwyckr-macos-arm64
-            kyckr_asset: kyckr-macos-arm64
+            asset: kwyckr-macos-arm64
             installer: install.sh
           - os: windows-x64
             runner: windows-2025
-            asset: ty-windows-x64.exe
-            kwyckr_asset: kwyckr-windows-x64.exe
-            kyckr_asset: kyckr-windows-x64.exe
+            asset: kwyckr-windows-x64.exe
             installer: install.ps1
           - os: windows-arm64
             runner: windows-11-arm
-            asset: ty-windows-arm64.exe
-            kwyckr_asset: kwyckr-windows-arm64.exe
-            kyckr_asset: kyckr-windows-arm64.exe
+            asset: kwyckr-windows-arm64.exe
             installer: install.ps1
     steps:
       - name: Check out immutable acceptance gates
@@ -564,51 +528,50 @@ jobs:
               "${file}"
           done
 
-      - name: Name a byte-identical copy of the downloaded executable ty, as the installers do
+      - name: Name a byte-identical copy of the downloaded executable kwyckr, as the installers do
         shell: bash
         env:
           ASSET: ${{ matrix.asset }}
         run: |
           set -euo pipefail
-          name=ty
+          name=kwyckr
           if [[ "${ASSET}" == *.exe ]]; then
-            name=ty.exe
+            name=kwyckr.exe
           fi
-          mkdir -p "${RUNNER_TEMP}/ty-bin"
-          cp "release/${ASSET}" "${RUNNER_TEMP}/ty-bin/${name}"
-          chmod 0755 "${RUNNER_TEMP}/ty-bin/${name}"
-          cmp "release/${ASSET}" "${RUNNER_TEMP}/ty-bin/${name}"
-          echo "TAC_BIN=${RUNNER_TEMP}/ty-bin/${name}" >> "${GITHUB_ENV}"
+          mkdir -p "${RUNNER_TEMP}/kwyckr-bin"
+          cp "release/${ASSET}" "${RUNNER_TEMP}/kwyckr-bin/${name}"
+          chmod 0755 "${RUNNER_TEMP}/kwyckr-bin/${name}"
+          cmp "release/${ASSET}" "${RUNNER_TEMP}/kwyckr-bin/${name}"
+          echo "KWYCKR_BIN=${RUNNER_TEMP}/kwyckr-bin/${name}" >> "${GITHUB_ENV}"
 
-      - name: Name byte-identical copies of the downloaded kwyckr and kyckr executables for the feature smoke
-        id: product-binaries
-        shell: bash
-        env:
-          ASSET: ${{ matrix.asset }}
-          KWYCKR_ASSET: ${{ matrix.kwyckr_asset }}
-          KYCKR_ASSET: ${{ matrix.kyckr_asset }}
+      - name: Install OpenSSL build dependencies for the kyckr engine
+        if: runner.os == 'Linux'
         run: |
-          set -euo pipefail
-          extension=""
-          if [[ "${ASSET}" == *.exe ]]; then
-            extension=.exe
-          fi
-          kwyckr_path="${RUNNER_TEMP}/kwyckr-bin/kwyckr${extension}"
-          kyckr_path="${RUNNER_TEMP}/kyckr-bin/kyckr${extension}"
-          mkdir -p "${RUNNER_TEMP}/kwyckr-bin" "${RUNNER_TEMP}/kyckr-bin"
-          cp "release/${KWYCKR_ASSET}" "${kwyckr_path}"
-          cp "release/${KYCKR_ASSET}" "${kyckr_path}"
-          chmod 0755 "${kwyckr_path}" "${kyckr_path}"
-          cmp "release/${KWYCKR_ASSET}" "${kwyckr_path}"
-          cmp "release/${KYCKR_ASSET}" "${kyckr_path}"
-          echo "kwyckr=${kwyckr_path}" >> "${GITHUB_OUTPUT}"
-          echo "kyckr=${kyckr_path}" >> "${GITHUB_OUTPUT}"
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libssl-dev
+
+      - name: Put the Visual Studio clang on PATH for the kyckr engine on Windows ARM64
+        if: matrix.os == 'windows-arm64'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command clang -ErrorAction SilentlyContinue)) {
+            $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+            $studio = & $vswhere -latest -products * -property installationPath
+            $llvm = Join-Path $studio 'VC\Tools\Llvm\ARM64\bin'
+            if (-not (Test-Path (Join-Path $llvm 'clang.exe'))) { throw "No clang for aarch64-pc-windows-msvc at $llvm" }
+            Add-Content -Path $env:GITHUB_PATH -Value $llvm
+          }
+
+      - name: Install the kyckr engine from KYCKR at the commit pinned in scripts/product-binaries.mjs
+        run: node scripts/ci/install-kyckr.mjs
+
+      - name: Install the yckr launcher pinned in Cargo.lock
+        shell: bash
+        run: |
+          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
 
       - name: Verify features in the downloaded executable
         shell: bash
-        env:
-          KWYCKR_BIN: ${{ steps.product-binaries.outputs.kwyckr }}
-          KYCKR_BIN: ${{ steps.product-binaries.outputs.kyckr }}
         run: |
           set -euo pipefail
           if [ "${RUNNER_OS}" = Windows ]; then
@@ -728,7 +691,7 @@ jobs:
       - name: Build the Tac Lua runtime once with the downloaded executable, outside the browser gates' build limits
         if: matrix.os == 'linux-x64'
         shell: bash
-        run: node scripts/ci/build-lua-runtime.mjs "${TAC_BIN}"
+        run: node scripts/ci/build-lua-runtime.mjs "${KWYCKR_BIN}"
 
       - name: Check the website data generated from website/content
         if: matrix.os == 'linux-x64'
@@ -746,7 +709,7 @@ jobs:
           bunx playwright install --with-deps chromium firefox webkit
           bun run test:storage-browser
           bun run test:runtime-browser
-          "${TAC_BIN}" build website --out-dir "${RUNNER_TEMP}/tachyon-website"
+          "${KWYCKR_BIN}" build website --out-dir "${RUNNER_TEMP}/tachyon-website"
           TAC_WEBSITE_OUTPUT="${RUNNER_TEMP}/tachyon-website" bun run test:website-browser
 
       - name: Bundle and package the website for Amplify
@@ -759,7 +722,7 @@ jobs:
         run: |
           set -euo pipefail
           bun install --cwd website --frozen-lockfile
-          (cd website && TAC_BIN="${TAC_BIN}" bun run bundle)
+          (cd website && bun run bundle)
           zip_name="${SITE_ASSET_PREFIX}-${VERSION}.zip"
           mkdir -p "${RUNNER_TEMP}/site"
           sha256=$(bun scripts/site-deploy.mjs package website/dist/web "${VERSION}" "$(git rev-parse HEAD)" "${RUNNER_TEMP}/site/${zip_name}")
@@ -807,7 +770,7 @@ jobs:
           done
 
           sh release/install.sh
-          installed="${TAC_INSTALL_DIR}/ty"
+          installed="${TAC_INSTALL_DIR}/kwyckr"
           installed_mode=$(stat -c '%a' "${installed}" 2>/dev/null || stat -f '%Lp' "${installed}")
           if [ "${installed_mode}" != "755" ]; then
             echo "installer produced mode ${installed_mode}; expected 755" >&2
@@ -872,7 +835,7 @@ jobs:
             }
             $env:TAC_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'tachyon-bin'
             New-Item -ItemType Directory -Force -Path $env:TAC_INSTALL_DIR | Out-Null
-            $installed = Join-Path $env:TAC_INSTALL_DIR 'ty.exe'
+            $installed = Join-Path $env:TAC_INSTALL_DIR 'kwyckr.exe'
             [IO.File]::WriteAllText($installed, 'known-good')
             $knownGood = (Get-FileHash -Algorithm SHA256 $installed).Hash
             $env:TAC_BASE_URL = 'http://127.0.0.1:38191/release-bad'
@@ -887,7 +850,7 @@ jobs:
             if ((Get-FileHash -Algorithm SHA256 $installed).Hash -ne $knownGood) { throw 'failed upgrade replaced the installed executable' }
             $env:TAC_BASE_URL = 'http://127.0.0.1:38191/release'
             & ./release/install.ps1
-            if ((& "$env:TAC_INSTALL_DIR/ty.exe" --version) -ne $env:VERSION) { throw 'installed executable version mismatch' }
+            if ((& "$env:TAC_INSTALL_DIR/kwyckr.exe" --version) -ne $env:VERSION) { throw 'installed executable version mismatch' }
           } finally {
             Stop-Process -Id $server.Id -Force
           }

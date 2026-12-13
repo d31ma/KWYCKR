@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: Comma-separated job ids to run, such as native,managed-storage. Leave empty to run every job.
+        description: Comma-separated job ids to run, such as native,browser. Leave empty to run every job.
         required: false
         default: ''
         type: string
@@ -195,130 +195,31 @@ jobs:
       - name: Run Clippy
         run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 
-      - name: Run Clippy without the optional storage drivers
+      - name: Run Clippy with the default features
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
-      - name: Run Clippy on the shipped feature set
-        run: cargo clippy --workspace --all-targets --features shipped --locked -- -D warnings
-
       - name: Build the Tac Ruby runtime once, outside nextest's per-test time limit
-        run: cargo test --workspace --features shipped --locked --lib -- --exact tac_ruby::tests::the_runtime_is_built_once_into_the_user_cache_and_never_into_the_project
+        run: cargo test --workspace --locked --lib -- --exact tac_ruby::tests::the_runtime_is_built_once_into_the_user_cache_and_never_into_the_project
 
       - name: Run unit and Phase 4 real-process acceptance tests in the nextest groups
-        run: cargo nextest run --workspace --all-targets --features shipped --locked --no-tests=fail
+        run: cargo nextest run --workspace --all-targets --locked --no-tests=fail
 
-      - name: Execute target-native companion behavior through the built CLI
+      - name: Execute target-native companion behavior through the built kwyckr
         run: node scripts/native/companion-test.mjs
         env:
-          TAC_BIN: ${{ github.workspace }}/target/debug/ty${{ runner.os == 'Windows' && '.exe' || '' }}
+          KWYCKR_BIN: ${{ github.workspace }}/target/debug/kwyckr${{ runner.os == 'Windows' && '.exe' || '' }}
 
       - name: Run every test with all features, including serde_json's preserve_order
         if: runner.os == 'Linux'
         run: cargo nextest run --workspace --all-targets --all-features --locked --no-tests=fail
 
       - name: Smoke-test the release binary
-        run: cargo run --release --locked --bin ty -- --version
+        run: cargo run --release --locked -p kwyckr-cli --bin kwyckr -- --version
 
       - name: Build documentation
         run: cargo doc --workspace --all-features --no-deps --locked
         env:
           RUSTDOCFLAGS: -D warnings
-
-  managed-storage:
-    if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',managed-storage,'))
-    name: Real managed SQL, document and Redis contracts
-    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
-    timeout-minutes: 40
-    steps:
-      - name: Check out source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install exact Rust toolchain
-        run: |
-          rustup toolchain install 1.97.1 --profile minimal
-          rustup default 1.97.1
-
-      - name: Install OpenSSL build and fixture dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y pkg-config libssl-dev openssl
-
-      - name: Install Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 24.22.2
-
-      - name: Install checksum-pinned FYLO
-        run: node scripts/ci/install-fylo.mjs "${{ runner.temp }}/tachyon-fylo"
-
-      - name: Build the debug kwyckr frontend the whole app stages
-        run: cargo build --locked -p kwyckr-cli --bin kwyckr
-
-      - name: Install the yckr launcher pinned in Cargo.lock
-        shell: bash
-        run: |
-          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
-
-      - name: Verify SQLite, FYLO, PostgreSQL, MySQL, MariaDB, SQL Server and Redis
-        run: node scripts/test-managed-storage.mjs
-
-  managed-storage-desktop:
-    if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',managed-storage-desktop,'))
-    name: Real managed document and Redis contracts (${{ matrix.os }})
-    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON(matrix.self_hosted_labels) || matrix.os }}
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - macos-15
-          - windows-2025
-        include:
-          - os: macos-15
-            self_hosted_labels: '["self-hosted","tachyon","macos"]'
-          - os: windows-2025
-            self_hosted_labels: '["self-hosted","tachyon","windows"]'
-    steps:
-      - name: Check out source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install exact Rust toolchain
-        run: rustup toolchain install 1.97.1 --profile minimal && rustup default 1.97.1
-
-      - name: Install Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 24.22.2
-
-      - name: Install checksum-pinned FYLO
-        run: node scripts/ci/install-fylo.mjs "${{ runner.temp }}/tachyon-fylo"
-
-      - name: Install Redis on macOS
-        if: runner.os == 'macOS'
-        run: brew list redis >/dev/null 2>&1 || brew install redis
-
-      - name: Install .NET for Garnet on Windows
-        if: runner.os == 'Windows'
-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
-        with:
-          dotnet-version: 10.0.302
-
-      - name: Install Garnet on Windows (Redis ships no Windows build)
-        if: runner.os == 'Windows'
-        run: |
-          dotnet tool install --tool-path "${{ runner.temp }}/garnet" garnet-server --version 2.2.4
-          Add-Content -Path $env:GITHUB_PATH -Value "${{ runner.temp }}/garnet"
-
-      - name: Build the debug kwyckr frontend the whole app stages
-        run: cargo build --locked -p kwyckr-cli --bin kwyckr
-
-      - name: Install the yckr launcher pinned in Cargo.lock
-        shell: bash
-        run: |
-          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
-
-      - name: Verify SQLite, FYLO and Redis without Docker
-        run: node scripts/test-managed-storage.mjs --without-docker
 
   supply-chain:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',supply-chain,'))
@@ -467,18 +368,15 @@ jobs:
       - name: Check that every website snippet language gap has an example or a stated reason
         run: node website/scripts/language-coverage.mjs --strict
 
-      - name: Build the Phase 3 CLI
-        run: cargo build --locked --bin ty
-
       - name: Build the debug kwyckr frontend the Tac client gates stage
         run: cargo build --locked -p kwyckr-cli --bin kwyckr
 
       - name: Build the Tac Lua runtime once, outside the browser gates' 120 s build limit
-        run: node scripts/ci/build-lua-runtime.mjs target/debug/ty
+        run: node scripts/ci/build-lua-runtime.mjs target/debug/kwyckr
 
       - name: Type-check the migrated website and browser harnesses
         run: |
-          ./target/debug/ty types website
+          ./target/debug/kwyckr types website
           bun run typecheck
 
       - name: Run the real-browser Tac component contract
@@ -502,8 +400,8 @@ jobs:
       - name: Run the semantic hot-update contract
         run: bun run test:hot-update-browser
 
-      - name: Build the release CLI for the event gate
-        run: cargo build --release --locked --bin ty
+      - name: Build the release kwyckr for the event gate
+        run: cargo build --release --locked -p kwyckr-cli --bin kwyckr
 
       - name: Run the real-browser Tac event contract
         run: bun run test:events-browser
@@ -540,7 +438,7 @@ jobs:
       - name: Run the real-browser offline cache contract
         run: bun run test:service-worker-browser
 
-      - name: Run the ty preview offline contract in Chromium, Firefox and WebKit
+      - name: Run the kwyckr preview offline contract in Chromium, Firefox and WebKit
         run: bun run test:preview-offline-browser
 
       - name: Run the installable web app contract in Chromium
@@ -706,8 +604,8 @@ jobs:
         run: |
           set -euo pipefail
           site="${RUNNER_TEMP}/tachyon-responsive-site"
-          ./target/release/ty build website --out-dir "${site}"
-          ./target/release/ty preview website --static --out-dir "${site}" --port 4700 \
+          ./target/release/kwyckr build website --out-dir "${site}"
+          ./target/release/kwyckr preview website --static --out-dir "${site}" --port 4700 \
             > "${RUNNER_TEMP}/responsive-preview.log" 2>&1 &
           preview=$!
           trap 'kill "${preview}"' EXIT
@@ -722,10 +620,10 @@ jobs:
       - name: Hold the website to its script budget and migration acceptance
         run: |
           set -euo pipefail
-          ./target/release/ty build website --out-dir "${TAC_WEBSITE_OUTPUT}"
+          ./target/release/kwyckr build website --out-dir "${TAC_WEBSITE_OUTPUT}"
           node website/scripts/check-migration.mjs
         env:
-          TAC_BIN: ${{ github.workspace }}/target/release/ty
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
           TAC_WEBSITE_OUTPUT: ${{ runner.temp }}/tachyon-migration-site
           TAC_WEBSITE_ACCEPTANCE_RECEIPT: ${{ runner.temp }}/website-acceptance-receipt.json
           TAC_WEBSITE_SOURCE_COMMIT: ${{ github.sha }}
@@ -871,14 +769,11 @@ jobs:
           kotlinc-js -version && dart --version && javac -version
           "${TAC_SWIFT_WASM_COMPILER}" --version
 
-      - name: Build the release CLI
-        run: cargo build --release --locked --bin ty
-
-      - name: Build the Tac Lua runtime once, outside the browser gates' build limits
-        run: node scripts/ci/build-lua-runtime.mjs target/release/ty
-
       - name: Build the release kwyckr frontend the gates stage
         run: cargo build --release --locked -p kwyckr-cli --bin kwyckr
+
+      - name: Build the Tac Lua runtime once, outside the browser gates' build limits
+        run: node scripts/ci/build-lua-runtime.mjs target/release/kwyckr
 
       - name: Install the kyckr engine from KYCKR at the commit pinned in scripts/product-binaries.mjs
         if: matrix.gate == 'held-clients-browser'
@@ -1083,13 +978,11 @@ jobs:
           JARS
           echo "TAC_TEAVM_HOME=${teavm}" >> "${GITHUB_ENV}"
 
-      # The published snippets include the Redis configuration example, so this job's `ty` needs the
-      # shipped feature set that the released binary has (scripts/release/build-artifact.sh).
-      - name: Build the Phase 4 CLI with the shipped feature set
-        run: cargo build --locked --bin ty --features shipped
+      - name: Build the debug kwyckr
+        run: cargo build --locked -p kwyckr-cli --bin kwyckr
 
       - name: Verify every website compiler is ready
-        run: ./target/debug/ty doctor website
+        run: ./target/debug/kwyckr doctor website
 
       - name: Require every behavior annotation runtime
         run: |
@@ -1106,25 +999,11 @@ jobs:
         run: |
           bun run test:behavior-jvm
           bun run test:behavior-native-runtime
-          python3 crates/tachyon-core/tests/fixtures/behavior/python_runtime_contract.py
-          php crates/tachyon-core/tests/fixtures/behavior/php_runtime_contract.php
-          ruby crates/tachyon-core/tests/fixtures/behavior/ruby_runtime_contract.rb
-
-      - name: Execute emitted behavior annotations in every supported language
-        if: matrix.part == 'gates'
-        run: |
-          cargo test --locked -p tachyon-core --lib behavior::polyglot -- --test-threads=1
-          cargo test --locked -p tachyon-core --test it -- \
-            behavior_annotations:: behavior_dynamic:: \
-            behavior_jvm:: behavior_csharp:: behavior_rust:: behavior_go:: \
-            test_units::every_typed_language_clears_its_fakes_before_each_case --test-threads=1
-        env:
-          TAC_TEST_UNITS_REQUIRE_TOOLCHAINS: "1"
 
       - name: Execute Swift web services, Swift test units and Apple async companions
         if: matrix.part == 'gates'
         run: |
-          cargo test --locked -p kwyckr -p tachyon-core --lib -- \
+          cargo test --locked -p kwyckr --lib -- \
             tac_web::swift_tests:: a_swift_web_service_ web_fake_tests::a_swift \
             a_swift_native_companion tac_web::swift_helper_tests:: tac_web::swift_named_tests:: \
             --test-threads=1
@@ -1134,7 +1013,7 @@ jobs:
         run: |
           export PATH="${JAVA_HOME_21_arm64}/bin:${PATH}"
           javac -version
-          cargo test --locked -p kwyckr -p tachyon-core --lib -- \
+          cargo test --locked -p kwyckr --lib -- \
             tac_web::java_tests:: tac_web::java_behavior_tests:: a_java_web_service_ \
             --test-threads=1
 
@@ -1160,21 +1039,6 @@ jobs:
           node scripts/ignored-browser-gates.mjs --groups=dotnet,kotlin,java
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/debug/kwyckr
-
-      - name: Verify managed repository resources in every Yon language
-        if: matrix.part == 'gates'
-        run: |
-          cargo test --locked -p tachyon-core --test it -- managed_resources:: --test-threads=1
-          node crates/tachyon-core/tests/managed-resource-transports.mjs
-        env:
-          TAC_STORAGE_REQUIRE_TOOLCHAINS: "1"
-
-      - name: Verify local events and lifecycle in every Yon language
-        if: matrix.part == 'gates'
-        run: |
-          cargo test --locked -p tachyon-core --test it -- local_events:: --test-threads=1
-        env:
-          TAC_EVENTS_REQUIRE_TOOLCHAINS: "1"
 
       - name: Verify activation-owned native events in all four companion languages
         if: matrix.part == 'gates'
@@ -1220,7 +1084,6 @@ jobs:
         if: matrix.part == 'snippets'
         run: node website/scripts/verify-snippets.mjs --shard=${{ matrix.shard }}
         env:
-          TAC_BIN: ${{ github.workspace }}/target/debug/ty
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
           TAC_SNIPPETS_SCRATCH: ${{ runner.temp }}/tachyon-snippets
           TAC_SNIPPETS_REQUIRE_TOOLCHAINS: '1'
@@ -1261,7 +1124,7 @@ jobs:
           --cap-add SYS_ADMIN --cap-add NET_ADMIN
           --security-opt seccomp=unconfined --security-opt apparmor=unconfined
           -v "$PWD":/workspace -w /workspace
-          -e CARGO_TARGET_DIR=/tmp/ty-target
+          -e CARGO_TARGET_DIR=/tmp/kwyckr-target
           tachyon-linux-gate:${{ env.RUST_TOOLCHAIN }}
           bash -c "node --input-type=module -e 'const { ProductBinaries } = await import(\"./scripts/product-binaries.mjs\"); console.log(ProductBinaries.installLauncher())' && node scripts/ci/install-kyckr.mjs && ./scripts/linux/native-test.sh"
 
@@ -1271,7 +1134,7 @@ jobs:
           --cap-add SYS_ADMIN --cap-add NET_ADMIN
           --security-opt seccomp=unconfined --security-opt apparmor=unconfined
           -v "$PWD":/workspace -w /workspace
-          -e CARGO_TARGET_DIR=/tmp/ty-target
+          -e CARGO_TARGET_DIR=/tmp/kwyckr-target
           tachyon-linux-gate:${{ env.RUST_TOOLCHAIN }}
           ./scripts/linux/application-state-test.sh
 
@@ -1281,7 +1144,7 @@ jobs:
           --cap-add SYS_ADMIN --cap-add NET_ADMIN
           --security-opt seccomp=unconfined --security-opt apparmor=unconfined
           -v "$PWD":/workspace -w /workspace
-          -e CARGO_TARGET_DIR=/tmp/ty-target
+          -e CARGO_TARGET_DIR=/tmp/kwyckr-target
           tachyon-linux-gate:${{ env.RUST_TOOLCHAIN }}
           bash -c "cargo build --locked -p kwyckr-cli --bin kwyckr && node scripts/native/icon-test.mjs --targets=linux --release --screen"
 
@@ -1459,15 +1322,15 @@ jobs:
           bun install --frozen-lockfile
           bunx playwright install --with-deps chromium
 
-      - name: Build the Phase 6 CLI
-        run: cargo build --locked --bin ty
+      - name: Build the debug kwyckr
+        run: cargo build --locked -p kwyckr-cli --bin kwyckr
 
       - name: Run the released standalone workflow against Rust
         run: bun run test:standalone-rust
 
       - name: Classify the archived migration fixture
         run: >-
-          ./target/debug/ty migrate check
+          ./target/debug/kwyckr migrate check
           scripts/fixtures/migration-fullstack
           --allow-unsupported
 
@@ -1490,7 +1353,7 @@ jobs:
       - name: Fuzz every trust boundary under AddressSanitizer
         run: |
           set -euo pipefail
-          for target in template_frontend handler_frame native_planner yon_annotations application_config managed_resource_headers; do
+          for target in template_frontend native_planner tac_annotations; do
             echo "==> ${target}"
             cargo +nightly-2026-07-20 fuzz run "${target}" -- \
               "-max_total_time=${FUZZ_SECONDS}" -rss_limit_mb=2048 -timeout=10
@@ -1614,21 +1477,21 @@ jobs:
 
       - name: Run the library suite under AddressSanitizer
         run: >-
-          cargo +nightly-2026-07-20 test -p kwyckr -p tachyon-core --lib
+          cargo +nightly-2026-07-20 test -p kwyckr --lib
           -Zbuild-std
           --target x86_64-unknown-linux-gnu
           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-Zsanitizer=address"]'
 
       - name: Run the library suite under LeakSanitizer
         run: >-
-          cargo +nightly-2026-07-20 test -p kwyckr -p tachyon-core --lib
+          cargo +nightly-2026-07-20 test -p kwyckr --lib
           -Zbuild-std
           --target x86_64-unknown-linux-gnu
           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-Zsanitizer=leak"]'
 
       - name: Run the library suite under ThreadSanitizer
         run: >-
-          cargo +nightly-2026-07-20 test -p kwyckr -p tachyon-core --lib
+          cargo +nightly-2026-07-20 test -p kwyckr --lib
           -Zbuild-std
           --target x86_64-unknown-linux-gnu
           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-Zsanitizer=thread"]'
@@ -1650,7 +1513,7 @@ jobs:
 
       - name: Run interruption, corruption, contention, and load drills
         run: |
-          cargo test --locked -p tachyon-cli --test it -- phase7_cli:: --test-threads=1
+          cargo test --locked -p kwyckr-cli --test it -- phase7_cli:: --test-threads=1
         env:
           TAC_SOAK_ITERATIONS: "200"
 
@@ -1678,7 +1541,7 @@ jobs:
         run: cargo cyclonedx --all --format json
 
       - name: Build a release binary with an embedded dependency list
-        run: cargo auditable build --release --locked -p tachyon-cli --bin ty --features shipped
+        run: cargo auditable build --release --locked -p kwyckr-cli --bin kwyckr
 
       - name: Publish the bill of materials
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -1726,6 +1589,14 @@ jobs:
         with:
           bun-version: 1.4.3
 
+      - name: Install the kyckr engine from KYCKR at the commit pinned in scripts/product-binaries.mjs
+        run: node scripts/ci/install-kyckr.mjs
+
+      - name: Install the yckr launcher pinned in Cargo.lock
+        shell: bash
+        run: |
+          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
+
       - name: Verify, install, upgrade, roll back, and uninstall a real artifact
         run: ./scripts/release/lifecycle-drill.sh
 
@@ -1740,7 +1611,7 @@ jobs:
       - name: Publish the verified artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: tachyon-${{ matrix.os }}
+          name: kwyckr-${{ matrix.os }}
           path: target/release-artifact/*.tar.gz
 
   coverage:

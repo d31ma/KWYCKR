@@ -39,7 +39,7 @@ detect_arch() {
 }
 
 build_binary() {
-  local build_args=(build --release --locked -p tachyon-cli --bin ty --features shipped)
+  local build_args=(build --release --locked -p kwyckr-cli --bin kwyckr)
   if [[ -n "${TARGET}" ]]; then
     build_args+=(--target "${TARGET}")
   fi
@@ -68,7 +68,7 @@ write_install_notes() {
   local version=$2
   local binary=$3
   cat > "${stage}/INSTALL.md" <<EOF
-# Tachyon ${version}
+# KWYCKR ${version}
 
 Install by copying \`bin/${binary}\` onto your PATH.
 
@@ -160,14 +160,14 @@ main() {
   os="$(detect_os)"
   local arch
   arch="$(detect_arch)"
-  local name="tachyon-${version}-${arch}-${os}"
+  local name="kwyckr-${version}-${arch}-${os}"
   local stage="${out}/${name}"
-  local binary=ty
+  local binary=kwyckr
   if [[ "${os}" == windows ]]; then
-    binary=ty.exe
+    binary=kwyckr.exe
   fi
 
-  echo "==> building ty ${version} for ${arch}-${os}"
+  echo "==> building kwyckr ${version} for ${arch}-${os}"
   cd "${REPO_ROOT}"
   build_binary
 

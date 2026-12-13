@@ -42,7 +42,7 @@ function write(project, name, contents) {
 }
 
 function writeBehaviorProviders(project, extension) {
-  const directory = path.join(BehaviorGate.repo, 'crates/tachyon-core/tests/fixtures/behavior/authored/js/server');
+  const directory = path.join(BehaviorGate.repo, 'crates/kwyckr/tests/fixtures/behavior-providers');
   for (const file of BehaviorGate.fixtureFiles) {
     const authored = readFileSync(path.join(directory, file.source), 'utf8')
       .replaceAll('TAC_', BehaviorGate.frameworkPrefix);
