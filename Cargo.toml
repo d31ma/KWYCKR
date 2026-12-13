@@ -3,7 +3,7 @@ resolver = "3"
 exclude = ["fuzz"]
 members = [
   "crates/kwyckr-cli",
-  "crates/tachyon-compression",
+  "crates/kwyckr-compression",
   "crates/kwyckr",
   "crates/kwyckr-migrate",
   "tools/cohesion-scan",
@@ -30,7 +30,7 @@ notify = "8.2.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 sha2 = "0.11.0"
-tachyon-compression = { path = "crates/tachyon-compression", version = "=0.0.0-phase4" }
+kwyckr-compression = { path = "crates/kwyckr-compression", version = "=0.0.0-phase4" }
 yckr-duplication = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "548a99bcadf3314b99ed4455bc8a1ef1edf1669a" }
 tempfile = "3.27.0"
 tokio = "1.53.1"
@@ -65,7 +65,7 @@ debug = false
 [profile.dev.package.brotli]
 opt-level = 3
 
-[profile.dev.package.tachyon-compression]
+[profile.dev.package.kwyckr-compression]
 opt-level = 3
 
 [profile.dev.package.brotli-decompressor]

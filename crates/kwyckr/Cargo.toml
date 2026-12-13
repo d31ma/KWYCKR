@@ -35,7 +35,7 @@ serde.workspace = true
 serde_json.workspace = true
 sha1 = "0.11.0"
 sha2.workspace = true
-tachyon-compression.workspace = true
+kwyckr-compression.workspace = true
 yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "548a99bcadf3314b99ed4455bc8a1ef1edf1669a" }
 yckr-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "548a99bcadf3314b99ed4455bc8a1ef1edf1669a" }
 tempfile.workspace = true

@@ -702,12 +702,12 @@ dependencies = [
  "hyper",
  "hyper-util",
  "idna_adapter",
+ "kwyckr-compression",
  "notify",
  "serde",
  "serde_json",
  "sha1 0.11.0",
  "sha2 0.11.0",
- "tachyon-compression",
  "tempfile",
  "tokio",
  "tokio-util",
@@ -719,6 +719,13 @@ dependencies = [
  "yckr-diagnostics",
  "yckr-serve",
  "yckr-source",
+]
+
+[[package]]
+name = "kwyckr-compression"
+version = "0.0.0-phase4"
+dependencies = [
+ "brotli",
 ]
 
 [[package]]
@@ -1128,13 +1135,6 @@ name = "sync_wrapper"
 version = "1.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0bf256ce5efdfa370213c1dabab5935a12e49f2c58d15e9eac2870d3b4f27263"
-
-[[package]]
-name = "tachyon-compression"
-version = "0.0.0-phase4"
-dependencies = [
- "brotli",
-]
 
 [[package]]
 name = "tempfile"

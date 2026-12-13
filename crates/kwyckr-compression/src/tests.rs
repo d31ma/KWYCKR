@@ -4,7 +4,7 @@ use std::io::Read;
 struct Sample;
 
 impl Sample {
-    const TEXT: &'static str = "Tachyon compresses every bundle file with Brotli. ";
+    const TEXT: &'static str = "Kwyckr compresses every bundle file with Brotli. ";
 
     fn bytes() -> Vec<u8> {
         Self::TEXT.repeat(200).into_bytes()
