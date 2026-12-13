@@ -756,6 +756,14 @@ describe('house style', () => {
     expect(application.server.origins).toBeUndefined()
   })
 
+  test('the built site names no host under del.ma', async () => {
+    const files = await readdir(new URL('../dist/web', import.meta.url), { recursive: true, withFileTypes: true })
+    const paths = files.filter(entry => entry.isFile()).map(entry => `${entry.parentPath}/${entry.name}`)
+    const texts = await Promise.all(paths.map(file => readFile(file, 'latin1')))
+    expect(paths.filter((_, index) => texts[index].includes('del.ma'))).toEqual([])
+    expect(await read('client/shared/assets/duvay/VERSION')).not.toContain('del.ma')
+  })
+
   test('a guide page starts loading the guide text before its services start', async () => {
     const source = await read('client/shared/scripts/DocsDataPreload.js')
     const preload = new Function('location', `${source}\nreturn DocsDataPreload`)({ pathname: '/' })
