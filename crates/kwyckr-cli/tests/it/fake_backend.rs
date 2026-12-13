@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::io::{BufRead as _, BufReader, Read as _, Write as _};
 use std::net::{TcpListener, TcpStream};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
 use yckr_contracts::{ProductIdentity, ProductName, ProductState};
 use yckr_serve::backend_record::BackendRecord;
@@ -21,7 +21,8 @@ impl FakeBackend {
     pub(crate) const KEY_FILE_FLAG: &'static str = "--key-file";
     pub(crate) const REFUSE_FLAG: &'static str = "--refuse";
     const ENTRY: &'static str = "fake_backend::serve_as_the_fake_backend";
-    const ENTRY_FLAGS: [&'static str; 4] = ["--exact", "--ignored", "--nocapture", "--test-threads=1"];
+    const ENTRY_FLAGS: [&'static str; 4] =
+        ["--exact", "--ignored", "--nocapture", "--test-threads=1"];
     const LOOPBACK: &'static str = "127.0.0.1:0";
     const ITEMS_PATH: &'static str = "/items";
     const ITEMS_BODY: &'static str = "[\"ok\"]";
@@ -63,14 +64,14 @@ impl FakeBackend {
         Ok(())
     }
 
-    fn serve(root: PathBuf) -> Result<(), Box<dyn Error>> {
+    fn serve(root: &Path) -> Result<(), Box<dyn Error>> {
         let secret = Self::secret()?;
         let refuse = std::env::var_os(Self::REFUSE_VARIABLE).is_some();
         let listener = TcpListener::bind(Self::LOOPBACK)?;
         let address = listener.local_addr()?;
         let identity = Self::identity();
         let record = BackendRecord::new(&identity, address.to_string(), &secret);
-        record.write(&RendezvousFolder::for_project(&root)?)?;
+        record.write(&RendezvousFolder::for_project(root)?)?;
         let mut stdout = std::io::stdout();
         writeln!(
             stdout,
@@ -81,7 +82,7 @@ impl FakeBackend {
         let expected = secret.text().to_owned();
         std::thread::spawn(move || Self::accept(&listener, &expected, refuse));
         Self::wait_for_stop()?;
-        BackendRecord::remove(&RendezvousFolder::for_project(&root)?)?;
+        BackendRecord::remove(&RendezvousFolder::for_project(root)?)?;
         std::process::exit(0)
     }
 
@@ -158,13 +159,19 @@ impl FakeBackend {
             if line.is_empty() {
                 return Ok((secret, length));
             }
-            let lower = line.to_ascii_lowercase();
-            if lower.starts_with(Self::SECRET_HEADER_START) {
-                secret = Some(line[Self::SECRET_HEADER_START.len()..].trim().to_owned());
-            } else if lower.starts_with(Self::CONTENT_LENGTH_START) {
-                length = lower[Self::CONTENT_LENGTH_START.len()..].trim().parse()?;
+            if let Some(value) = Self::value_after(line, Self::SECRET_HEADER_START) {
+                secret = Some(value.trim().to_owned());
+            } else if let Some(value) = Self::value_after(line, Self::CONTENT_LENGTH_START) {
+                length = value.trim().parse()?;
             }
         }
+    }
+
+    fn value_after<'line>(line: &'line str, start: &str) -> Option<&'line str> {
+        let head = line.get(..start.len())?;
+        head.eq_ignore_ascii_case(start)
+            .then(|| line.get(start.len()..))
+            .flatten()
     }
 
     fn reply(
@@ -203,7 +210,7 @@ impl FakeBackend {
 #[ignore = "the entry of the fake backend: the link tests start it as a child process"]
 fn serve_as_the_fake_backend() -> Result<(), Box<dyn Error>> {
     match std::env::var_os(FakeBackend::ROOT_VARIABLE) {
-        Some(root) => FakeBackend::serve(PathBuf::from(root)),
+        Some(root) => FakeBackend::serve(Path::new(&root)),
         None => Ok(()),
     }
 }

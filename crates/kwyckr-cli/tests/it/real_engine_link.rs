@@ -53,14 +53,17 @@ fn a_real_kyckr_found_by_its_record_answers_a_backend_route_through_kwyckr() -> 
     let items = RealEngineLink::items(&address)?;
     let status = frontend.stop()?;
     assert_eq!(items.status, 200, "{}", items.body);
-    assert!(items.body.contains(RealEngineLink::ITEMS_BODY), "{}", items.body);
+    assert!(
+        items.body.contains(RealEngineLink::ITEMS_BODY),
+        "{}",
+        items.body
+    );
     assert!(status.success(), "{status}");
     Ok(())
 }
 
 #[test]
-fn kwyckr_answers_503_while_a_real_kyckr_is_down_and_recovers_when_it_starts_again() -> TestResult
-{
+fn kwyckr_answers_503_while_a_real_kyckr_is_down_and_recovers_when_it_starts_again() -> TestResult {
     let Some(engine) = FrontendProject::real_engine(
         "kwyckr_answers_503_while_a_real_kyckr_is_down_and_recovers_when_it_starts_again",
     )?
