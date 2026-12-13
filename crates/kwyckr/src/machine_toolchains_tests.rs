@@ -1,0 +1,69 @@
+use crate::MachineToolchains;
+use std::path::{Path, PathBuf};
+
+fn write(folder: &Path, text: &str) {
+    std::fs::write(folder.join(MachineToolchains::FILE), text).expect("write settings");
+}
+
+#[test]
+fn without_a_file_every_toolchain_is_unset() {
+    let folder = tempfile::tempdir().expect("folder");
+    let toolchains = MachineToolchains::read(folder.path()).expect("read");
+    assert_eq!(toolchains, MachineToolchains::default());
+    assert_eq!(toolchains.teavm_home(), None);
+}
+
+#[test]
+fn the_nearest_file_above_the_start_folder_is_used() {
+    let machine = tempfile::tempdir().expect("machine");
+    write(
+        machine.path(),
+        r#"{"toolchains": {"kotlinWasmStdlib": "lib/stdlib.klib", "teavmHome": "/opt/teavm"}}"#,
+    );
+    let project = machine.path().join("apps/shop");
+    std::fs::create_dir_all(&project).expect("project");
+    let toolchains = MachineToolchains::read(&project).expect("read");
+    assert_eq!(
+        toolchains.kotlin_wasm_stdlib(),
+        Some(machine.path().join("lib/stdlib.klib"))
+    );
+    assert_eq!(toolchains.teavm_home(), Some(PathBuf::from("/opt/teavm")));
+}
+
+#[test]
+fn every_web_language_path_is_read() {
+    let machine = tempfile::tempdir().expect("machine");
+    write(
+        machine.path(),
+        r#"{"toolchains": {"swiftWasmSdk": "/sdk", "swiftWasmCompiler": "/bin/swiftc", "cppWasmCompiler": "/bin/em++"}}"#,
+    );
+    let toolchains = MachineToolchains::read(machine.path()).expect("read");
+    assert_eq!(toolchains.swift_wasm_sdk(), Some(PathBuf::from("/sdk")));
+    assert_eq!(
+        toolchains.swift_wasm_compiler(),
+        Some(PathBuf::from("/bin/swiftc"))
+    );
+    assert_eq!(
+        toolchains.cpp_wasm_compiler(),
+        Some(PathBuf::from("/bin/em++"))
+    );
+}
+
+#[test]
+fn an_unknown_toolchain_name_is_refused() {
+    let machine = tempfile::tempdir().expect("machine");
+    write(
+        machine.path(),
+        r#"{"toolchains": {"TAC_TEAVM_HOME": "/opt/teavm"}}"#,
+    );
+    let problem = MachineToolchains::read(machine.path()).expect_err("refused");
+    assert!(problem.contains("toolchains"), "{problem}");
+}
+
+#[test]
+fn a_file_that_is_not_json_is_refused() {
+    let machine = tempfile::tempdir().expect("machine");
+    write(machine.path(), "not json");
+    let problem = MachineToolchains::read(machine.path()).expect_err("refused");
+    assert!(problem.contains(MachineToolchains::FILE), "{problem}");
+}

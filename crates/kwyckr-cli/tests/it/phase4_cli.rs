@@ -296,17 +296,20 @@ fn a_swift_only_service_is_compiled_to_webassembly_for_the_web() {
         "@Service\nfinal class PhaseFourService {\n  let runtime = \"Swift\"\n}\n",
     );
 
+    let old_setting = tempfile::tempdir().expect("old setting");
+    std::fs::create_dir_all(old_setting.path().join("WASI.sdk")).expect("old sdk");
     let output = run(ty()
         .arg("bundle")
         .arg(project.path())
-        .env_remove("TAC_SWIFT_WASM_SDK"));
+        .current_dir(project.path())
+        .env("TAC_SWIFT_WASM_SDK", old_setting.path()));
     assert!(!output.status.success());
     let message = stderr(&output);
     assert!(
         message.contains("Cannot build the Swift web services"),
         "{message}"
     );
-    assert!(message.contains("TAC_SWIFT_WASM_SDK"), "{message}");
+    assert!(message.contains("toolchains.swiftWasmSdk"), "{message}");
 
     write(
         &project.path().join("client/services/PhaseFourService.js"),

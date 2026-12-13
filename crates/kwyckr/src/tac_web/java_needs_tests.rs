@@ -144,7 +144,7 @@ impl JavaNeedsFixtures {
 #[tokio::test]
 async fn a_java_web_service_shares_the_java_service_it_needs_with_the_page() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");
@@ -202,7 +202,7 @@ const JAVA_NEEDED_FILES: [(&str, &str); 2] = [
 #[tokio::test]
 async fn a_java_service_that_another_java_service_needs_keeps_its_saved_fields() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let proof = super::needed_state_proof::NeededStateProof {

@@ -142,7 +142,9 @@ impl KnownToolchains {
     }
 
     pub(super) fn kotlin_web() -> Toolchain {
-        let library = std::env::var_os("TAC_KOTLIN_WASM_STDLIB").map(std::path::PathBuf::from);
+        let library = crate::MachineToolchains::current()
+            .ok()
+            .and_then(crate::MachineToolchains::kotlin_wasm_stdlib);
         let has_library = library.is_some_and(|path| path.is_file());
         let state = match (
             has_library,
@@ -156,10 +158,10 @@ impl KnownToolchains {
         };
         Toolchain {
             requirement: String::from("Kotlin services on the web"),
-            command: String::from("kotlinc-js + TAC_KOTLIN_WASM_STDLIB"),
+            command: String::from("kotlinc-js + toolchains.kotlinWasmStdlib"),
             state,
             install: String::from(
-                "Install the Kotlin compiler 2.1.10, download kotlin-stdlib-wasm-js 2.1.10 (.klib) from Maven Central and set TAC_KOTLIN_WASM_STDLIB to that file.",
+                "Install the Kotlin compiler 2.1.10, download kotlin-stdlib-wasm-js 2.1.10 (.klib) from Maven Central and set toolchains.kotlinWasmStdlib in application.local.json to that file.",
             ),
             required: true,
         }
@@ -183,7 +185,7 @@ impl KnownToolchains {
             command: String::from("teavm"),
             state: Self::tea_vm_state(home),
             install: format!(
-                "Run `yckr --kw doctor --install`. yckr --kw downloads the five TeaVM 0.15.0 jars from Maven Central, checks each one against the SHA-256 that it pins, and keeps them in {}. Or put the jars into a folder of your own and set TAC_TEAVM_HOME to it.",
+                "Run `yckr --kw doctor --install`. yckr --kw downloads the five TeaVM 0.15.0 jars from Maven Central, checks each one against the SHA-256 that it pins, and keeps them in {}. Or put the jars into a folder of your own and set toolchains.teavmHome in application.local.json to it.",
                 Self::shown_folder(folder)
             ),
             required: true,
@@ -222,10 +224,10 @@ impl KnownToolchains {
         };
         Toolchain {
             requirement: String::from("Swift services on the web"),
-            command: String::from("swiftc + TAC_SWIFT_WASM_SDK"),
+            command: String::from("swiftc + toolchains.swiftWasmSdk"),
             state,
             install: String::from(
-                "Install Swift 6.3.3 from swift.org, add the matching Swift SDK for WebAssembly with `swift sdk install`, and set TAC_SWIFT_WASM_SDK to its wasm32-unknown-wasip1 folder. If another swiftc comes first on PATH, set TAC_SWIFT_WASM_COMPILER to the swift.org swiftc.",
+                "Install Swift 6.3.3 from swift.org, add the matching Swift SDK for WebAssembly with `swift sdk install`, and set toolchains.swiftWasmSdk in application.local.json to its wasm32-unknown-wasip1 folder. If another swiftc comes first on PATH, set toolchains.swiftWasmCompiler to the swift.org swiftc.",
             ),
             required: true,
         }

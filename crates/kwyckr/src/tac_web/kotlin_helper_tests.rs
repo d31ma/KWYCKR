@@ -39,7 +39,7 @@ impl KotlinHelpers {
 #[tokio::test]
 async fn a_kotlin_service_needs_a_helper_that_needs_another_helper() {
     if !kotlin_web_ready() {
-        eprintln!("skipping: kotlinc-js, TAC_KOTLIN_WASM_STDLIB or node is unavailable");
+        eprintln!("skipping: kotlinc-js, toolchains.kotlinWasmStdlib or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");

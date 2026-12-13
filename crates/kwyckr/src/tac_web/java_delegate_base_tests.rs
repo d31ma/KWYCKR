@@ -126,7 +126,7 @@ impl JavaDelegateBaseFixtures {
 #[tokio::test]
 async fn a_java_delegate_takes_on_the_service_that_the_page_shares() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");
@@ -140,7 +140,7 @@ async fn a_java_delegate_takes_on_the_service_that_the_page_shares() {
 #[tokio::test]
 async fn a_java_delegate_overloads_a_base_method_by_signature() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");

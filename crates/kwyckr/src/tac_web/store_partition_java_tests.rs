@@ -128,7 +128,7 @@ class ChatService {
 #[tokio::test]
 async fn a_java_service_loads_one_partition_and_reads_it_from_memory() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let report = JavaStorePartitionProject::report(StorePartitionProject::DRIVER).await;
@@ -138,7 +138,7 @@ async fn a_java_service_loads_one_partition_and_reads_it_from_memory() {
 #[tokio::test]
 async fn a_java_service_hears_a_store_change_from_another_tab() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let report = JavaStorePartitionProject::report(StorePartitionProject::TAB_DRIVER).await;

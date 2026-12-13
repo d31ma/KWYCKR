@@ -57,7 +57,7 @@ impl TeaVmRecipe {
             String::from(
                 "Tachyon checks each jar against the SHA-256 that it pins, and moves the folder into place only when all five match.",
             ),
-            String::from("Tachyon uses this folder when TAC_TEAVM_HOME is not set."),
+            String::from("Tachyon uses this folder when toolchains.teavmHome is not set."),
         ];
         InstallPlan::automatic(NeededTool::TeaVm, steps, lines)
     }

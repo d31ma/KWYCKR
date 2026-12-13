@@ -198,7 +198,7 @@ async fn build_counter(root: &Path, profile: crate::BuildProfile) -> Vec<String>
 #[tokio::test]
 async fn a_java_service_runs_in_the_page_as_webassembly() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");
@@ -334,7 +334,7 @@ pub(super) async fn publish(root: &Path, instance: &str, class: &str) {
 #[tokio::test]
 async fn a_java_service_exchanges_models_and_events_with_the_page() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");
@@ -378,7 +378,7 @@ async fn a_java_service_exchanges_models_and_events_with_the_page() {
 #[tokio::test]
 async fn a_java_service_reads_the_builtin_cache_and_store_synchronously() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");
@@ -410,7 +410,7 @@ async fn a_java_service_reads_the_builtin_cache_and_store_synchronously() {
 #[tokio::test]
 async fn a_java_request_in_on_start_explains_why_it_cannot_wait() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");

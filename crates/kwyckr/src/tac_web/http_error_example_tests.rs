@@ -85,7 +85,7 @@ async fn the_swift_error_body_example_reads_the_problem_into_its_model_in_the_br
 #[tokio::test]
 async fn the_kotlin_error_body_example_reads_the_problem_into_its_model_in_the_browser() {
     if !kotlin_web_ready() {
-        eprintln!("skipping: kotlinc-js, TAC_KOTLIN_WASM_STDLIB or node is unavailable");
+        eprintln!("skipping: kotlinc-js, toolchains.kotlinWasmStdlib or node is unavailable");
         return;
     }
     let report = HttpErrorExample::report(WebLanguage::Kotlin, "kt", "").await;

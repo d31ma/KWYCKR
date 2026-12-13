@@ -101,7 +101,7 @@ impl KotlinRetry {
 #[tokio::test]
 async fn a_kotlin_retry_method_runs_a_failed_call_again_on_the_page() {
     if !kotlin_web_ready() {
-        eprintln!("skipping: kotlinc-js, TAC_KOTLIN_WASM_STDLIB or node is unavailable");
+        eprintln!("skipping: kotlinc-js, toolchains.kotlinWasmStdlib or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");

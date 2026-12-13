@@ -202,7 +202,7 @@ process.exit(0)
 #[tokio::test]
 async fn a_java_web_service_caches_by_key_queries_its_store_and_maps_with_a_converter() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");
@@ -251,7 +251,7 @@ async fn a_java_web_service_keeps_local_and_session_fields_across_a_reload() {
     let stored = ShelfProject::stored_fields();
     assert_eq!(stored, json!({"draft": "session", "visits": "local"}));
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");

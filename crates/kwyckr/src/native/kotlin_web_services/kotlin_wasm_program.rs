@@ -13,7 +13,6 @@ pub(super) struct KotlinWasmProgram {
 }
 
 impl KotlinWasmProgram {
-    const STANDARD_LIBRARY: &'static str = "TAC_KOTLIN_WASM_STDLIB";
     const COMPILER: &'static str = "kotlinc-js";
     const TARGET: [&'static str; 2] = ["-Xwasm", "-Xwasm-target=wasm-js"];
     const LIBRARY_FOLDER: &'static str = "library";
@@ -117,10 +116,11 @@ impl KotlinWasmProgram {
     }
 
     fn standard_library() -> Result<PathBuf, Failure> {
-        let configured = std::env::var_os(Self::STANDARD_LIBRARY).map(PathBuf::from);
-        configured.filter(|path| path.is_file()).ok_or_else(|| {
+        let toolchains =
+            crate::MachineToolchains::current().map_err(|error| Self::BUILD.failure(&error))?;
+        toolchains.kotlin_wasm_stdlib().filter(|path| path.is_file()).ok_or_else(|| {
             Self::BUILD.failure(
-                "Kotlin web services need the Kotlin/Wasm standard library (kotlin-stdlib-wasm-js, the same version as kotlinc). Download it from Maven Central and point TAC_KOTLIN_WASM_STDLIB at the .klib file. Run yckr --kw doctor",
+                "Kotlin web services need the Kotlin/Wasm standard library (kotlin-stdlib-wasm-js, the same version as kotlinc). Download it from Maven Central and set toolchains.kotlinWasmStdlib in application.local.json to the .klib file. Run yckr --kw doctor",
             )
         })
     }

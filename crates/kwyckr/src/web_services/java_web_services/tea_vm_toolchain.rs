@@ -8,7 +8,7 @@ pub(super) struct TeaVmToolchain {
 }
 
 impl TeaVmToolchain {
-    const HOME: &'static str = "TAC_TEAVM_HOME";
+    const SETTINGS_FAILURE: u16 = 1605;
     const MANAGED_FOLDER: &'static str = "teavm-0.15.0";
     const COMPILER_SUFFIX: &'static str = "-all.jar";
     const LIBRARY_EXTENSION: &'static str = "jar";
@@ -22,14 +22,23 @@ impl TeaVmToolchain {
     }
 
     pub(super) fn home() -> Result<PathBuf, Failure> {
-        Self::home_from(std::env::var_os(Self::HOME))
+        let toolchains =
+            crate::MachineToolchains::current().map_err(|error| Self::unreadable(&error))?;
+        Self::home_from(toolchains.teavm_home())
     }
 
-    fn home_from(variable: Option<OsString>) -> Result<PathBuf, Failure> {
-        match variable.filter(|home| !home.is_empty()) {
-            Some(home) => Ok(PathBuf::from(home)),
+    fn home_from(configured: Option<PathBuf>) -> Result<PathBuf, Failure> {
+        match configured {
+            Some(home) => Ok(home),
             None => Self::managed_folder(),
         }
+    }
+
+    fn unreadable(error: &str) -> Failure {
+        yckr_core::native_tool_failure::native_tool_failure(
+            crate::KwyckrCode::from_number(Self::SETTINGS_FAILURE),
+            error,
+        )
     }
 
     pub(super) fn managed_folder() -> Result<PathBuf, Failure> {
@@ -76,11 +85,10 @@ impl TeaVmToolchain {
 #[cfg(test)]
 mod tests {
     use super::TeaVmToolchain;
-    use std::ffi::OsString;
     use std::path::PathBuf;
 
     #[test]
-    fn without_tac_teavm_home_the_jars_come_from_the_tachyon_cache() {
+    fn without_a_teavm_home_the_jars_come_from_the_cache() {
         let managed = yckr_core::cache::root()
             .unwrap_or_else(|failure| panic!("cache root: {failure}"))
             .join("teavm-0.15.0");
@@ -88,13 +96,12 @@ mod tests {
             TeaVmToolchain::home_from(None).unwrap_or_else(|failure| panic!("home: {failure}")),
             managed
         );
+    }
+
+    #[test]
+    fn a_configured_teavm_home_wins() {
         assert_eq!(
-            TeaVmToolchain::home_from(Some(OsString::new()))
-                .unwrap_or_else(|failure| panic!("home: {failure}")),
-            managed
-        );
-        assert_eq!(
-            TeaVmToolchain::home_from(Some(OsString::from("/opt/teavm")))
+            TeaVmToolchain::home_from(Some(PathBuf::from("/opt/teavm")))
                 .unwrap_or_else(|failure| panic!("home: {failure}")),
             PathBuf::from("/opt/teavm")
         );

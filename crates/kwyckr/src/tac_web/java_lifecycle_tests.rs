@@ -131,7 +131,7 @@ class JournalService {
 #[tokio::test]
 async fn a_java_web_service_runs_lifecycle_hooks_and_ordered_listeners() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");

@@ -2620,7 +2620,7 @@ async fn a_swift_web_service_hears_the_answers_to_its_own_browser_calls() {
 
 async fn publish_java(root: &Path, source: &str) -> bool {
     if !super::java_tests::java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return false;
     }
     let source = ("java", source);

@@ -35,10 +35,10 @@ impl DoctorProject {
     const GO_REQUIREMENT: &'static str = "Go services on the web";
     const JAVA_REQUIREMENT: &'static str = "Java services on the web";
     const KOTLIN_WEB_REQUIREMENT: &'static str = "Kotlin services on the web";
-    const KOTLIN_WEB_COMMAND: &'static str = "kotlinc-js + TAC_KOTLIN_WASM_STDLIB";
-    const KOTLIN_LIBRARY: &'static str = "TAC_KOTLIN_WASM_STDLIB";
+    const KOTLIN_WEB_COMMAND: &'static str = "kotlinc-js + toolchains.kotlinWasmStdlib";
+    const KOTLIN_LIBRARY: &'static str = "toolchains.kotlinWasmStdlib";
     const KOTLIN_WEB_REQUIRED: &'static str = "TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS";
-    const SWIFT_SDK: &'static str = "TAC_SWIFT_WASM_SDK";
+    const SWIFT_SDK: &'static str = "toolchains.swiftWasmSdk";
     const EMSCRIPTEN: &'static str = "emcc";
     const BUILT_LUA_RUNTIME: &'static str = "tachyon-lua.wasm";
     const BUILT_RUBY_RUNTIME: &'static str = "tachyon-ruby.wasm";
@@ -289,7 +289,9 @@ impl DoctorProject {
     }
 
     fn kotlin_web_library_missing() -> bool {
-        let library = std::env::var_os(Self::KOTLIN_LIBRARY).map(PathBuf::from);
+        let library = crate::MachineToolchains::current()
+            .ok()
+            .and_then(crate::MachineToolchains::kotlin_wasm_stdlib);
         let installed = library.is_some_and(|path| path.is_file()) && WasmOptimizer::is_installed();
         assert!(
             installed || std::env::var_os(Self::KOTLIN_WEB_REQUIRED).is_none(),
@@ -381,7 +383,10 @@ fn a_swift_web_service_reports_the_swift_wasm_sdk_and_wasm_opt() {
         [
             ("Swift services for macos, ios", "swiftc"),
             ("smaller release WebAssembly", "wasm-opt"),
-            ("Swift services on the web", "swiftc + TAC_SWIFT_WASM_SDK"),
+            (
+                "Swift services on the web",
+                "swiftc + toolchains.swiftWasmSdk"
+            ),
         ],
         "{rows:?}"
     );

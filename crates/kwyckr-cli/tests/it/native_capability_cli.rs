@@ -1,7 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 struct PickerProject {
@@ -59,12 +59,18 @@ impl PickerProject {
         );
     }
 
-    fn has_environment(name: &str) -> bool {
-        let ready = std::env::var_os(name).is_some_and(|value| Path::new(&value).exists());
+    fn has_toolchain(name: &str, path: Option<PathBuf>) -> bool {
+        let ready = path.is_some_and(|value| value.exists());
         if !ready {
-            eprintln!("skipping: {name} is not set");
+            eprintln!("skipping: toolchains.{name} is not set in application.local.json");
         }
         ready
+    }
+
+    fn toolchains() -> kwyckr::MachineToolchains {
+        kwyckr::MachineToolchains::current()
+            .cloned()
+            .unwrap_or_else(|error| panic!("{error}"))
     }
 
     fn has_dotnet_web_workload() -> bool {
@@ -86,7 +92,10 @@ fn a_kotlin_needs_all_file_picker_bundles_for_android() {
 
 #[test]
 fn a_kotlin_needs_all_file_picker_runs_in_the_page_as_unsupported() {
-    if !PickerProject::has_environment("TAC_KOTLIN_WASM_STDLIB") {
+    if !PickerProject::has_toolchain(
+        "kotlinWasmStdlib",
+        PickerProject::toolchains().kotlin_wasm_stdlib(),
+    ) {
         return;
     }
     let project = PickerProject::new("kt", PickerProject::KOTLIN);
@@ -95,7 +104,7 @@ fn a_kotlin_needs_all_file_picker_runs_in_the_page_as_unsupported() {
 
 #[test]
 fn a_swift_needs_all_file_picker_runs_in_the_page_as_unsupported() {
-    if !PickerProject::has_environment("TAC_SWIFT_WASM_SDK") {
+    if !PickerProject::has_toolchain("swiftWasmSdk", PickerProject::toolchains().swift_wasm_sdk()) {
         return;
     }
     let project = PickerProject::new("swift", PickerProject::SWIFT);

@@ -18,7 +18,6 @@ impl CppWasmProgram {
             unoptimized: "C++: WebAssembly development build — Emscripten -O1",
         },
     };
-    const COMPILER_SETTING: &'static str = "TAC_CPP_WASM_COMPILER";
     const DEFAULT_COMPILER: &'static str = "em++";
     const FLAGS: [&'static str; 8] = [
         "-std=c++20",
@@ -36,7 +35,7 @@ impl CppWasmProgram {
     const BINARY: &'static str = "services.wasm";
     const PUBLISHED_BINARY: &'static str = "cpp/services.wasm";
     const CACHE_FOLDER: &'static str = "cpp-wasm";
-    const MISSING_COMPILER: &'static str = "Install Emscripten (emsdk) and put em++ on PATH, or set TAC_CPP_WASM_COMPILER to its em++. Run yckr --kw doctor";
+    const MISSING_COMPILER: &'static str = "Install Emscripten (emsdk) and put em++ on PATH, or set toolchains.cppWasmCompiler in application.local.json to its em++. Run yckr --kw doctor";
 
     pub(super) async fn compile(
         program: &str,
@@ -73,8 +72,10 @@ impl CppWasmProgram {
     }
 
     fn compiler() -> OsString {
-        std::env::var_os(Self::COMPILER_SETTING)
-            .unwrap_or_else(|| OsString::from(Self::DEFAULT_COMPILER))
+        crate::MachineToolchains::current()
+            .ok()
+            .and_then(crate::MachineToolchains::cpp_wasm_compiler)
+            .map_or_else(|| OsString::from(Self::DEFAULT_COMPILER), OsString::from)
     }
 
     fn level(profile: crate::BuildProfile) -> &'static str {

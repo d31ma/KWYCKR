@@ -95,7 +95,7 @@ impl JavaLifetimeFixtures {
 #[tokio::test]
 async fn a_java_lifetime_and_needs_all_service_gives_each_component_its_own_object() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");

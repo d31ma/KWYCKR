@@ -57,7 +57,7 @@ impl TacLanguage {
             "java",
             "Java",
             "javaGreeting",
-            "Java services reach every target as WebAssembly through TeaVM 0.15.0. Tachyon can install TeaVM into its cache, or you point TAC_TEAVM_HOME at the TeaVM jars.",
+            "Java services reach every target as WebAssembly through TeaVM 0.15.0. Tachyon can install TeaVM into its cache, or you set toolchains.teavmHome in application.local.json to the TeaVM jars.",
         ),
         (
             "py,python",

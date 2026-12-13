@@ -174,14 +174,16 @@ impl KotlinFixtures {
 }
 
 pub(super) fn kotlin_web_ready() -> bool {
-    let library = std::env::var_os("TAC_KOTLIN_WASM_STDLIB").map(PathBuf::from);
+    let library = crate::MachineToolchains::current()
+        .ok()
+        .and_then(crate::MachineToolchains::kotlin_wasm_stdlib);
     let has_library = library.is_some_and(|path| path.is_file());
     let ready = has_library
         && crate::program_probe::ProgramProbe::answers("kotlinc-js", "-version")
         && NodeDriver::available();
     assert!(
         ready || std::env::var_os("TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS").is_none(),
-        "kotlinc-js, TAC_KOTLIN_WASM_STDLIB and node are required on this runner"
+        "kotlinc-js, toolchains.kotlinWasmStdlib and node are required on this runner"
     );
     ready
 }
@@ -264,7 +266,7 @@ async fn build_kotlin_services(root: &Path) {
 #[tokio::test]
 async fn kotlin_services_run_as_one_webassembly_program() {
     if !kotlin_web_ready() {
-        eprintln!("skipping: kotlinc-js, TAC_KOTLIN_WASM_STDLIB or node is unavailable");
+        eprintln!("skipping: kotlinc-js, toolchains.kotlinWasmStdlib or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");
@@ -333,7 +335,7 @@ async fn kotlin_services_run_as_one_webassembly_program() {
 #[tokio::test]
 async fn a_kotlin_service_uses_the_behavior_runtime_as_webassembly() {
     if !kotlin_web_ready() {
-        eprintln!("skipping: kotlinc-js, TAC_KOTLIN_WASM_STDLIB or node is unavailable");
+        eprintln!("skipping: kotlinc-js, toolchains.kotlinWasmStdlib or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");
@@ -358,7 +360,7 @@ async fn a_kotlin_service_uses_the_behavior_runtime_as_webassembly() {
 #[tokio::test]
 async fn a_kotlin_service_reads_the_builtin_cache_and_store_synchronously() {
     if !kotlin_web_ready() {
-        eprintln!("skipping: kotlinc-js, TAC_KOTLIN_WASM_STDLIB or node is unavailable");
+        eprintln!("skipping: kotlinc-js, toolchains.kotlinWasmStdlib or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");

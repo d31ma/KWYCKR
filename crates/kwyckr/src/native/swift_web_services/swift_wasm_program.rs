@@ -20,8 +20,6 @@ impl SwiftWasmProgram {
             unoptimized: "Swift: shipped without Binaryen optimization; install Binaryen or run `yckr --kw doctor`",
         },
     };
-    const SDK: &'static str = "TAC_SWIFT_WASM_SDK";
-    const COMPILER_SETTING: &'static str = "TAC_SWIFT_WASM_COMPILER";
     const DEFAULT_COMPILER: &'static str = "swiftc";
     const TARGET: &'static str = "wasm32-unknown-wasip1";
     const SYSTEM_ROOT: &'static str = "WASI.sdk";
@@ -45,9 +43,8 @@ impl SwiftWasmProgram {
     const PUBLISHED_BINARY: &'static str = "swift/services.wasm";
     const CACHE_FOLDER: &'static str = "swift-wasm";
     const RELEASE_FLAGS: [&'static str; 3] = ["-Oz", "--strip-debug", "--strip-producers"];
-    const MISSING_SDK: &'static str = "Swift web services need the Swift SDK for WebAssembly. Install it with `swift sdk install` (the same version as your Swift compiler) and point TAC_SWIFT_WASM_SDK at its wasm32-unknown-wasip1 folder. Run yckr --kw doctor";
-    const MISSING_COMPILER: &'static str =
-        "Install Swift from swift.org, or set TAC_SWIFT_WASM_COMPILER to its swiftc";
+    const MISSING_SDK: &'static str = "Swift web services need the Swift SDK for WebAssembly. Install it with `swift sdk install` (the same version as your Swift compiler) and set toolchains.swiftWasmSdk in application.local.json to its wasm32-unknown-wasip1 folder. Run yckr --kw doctor";
+    const MISSING_COMPILER: &'static str = "Install Swift from swift.org, or set toolchains.swiftWasmCompiler in application.local.json to its swiftc";
 
     pub(super) async fn compile(
         program: &str,
@@ -74,15 +71,19 @@ impl SwiftWasmProgram {
     }
 
     pub(super) fn sdk() -> Result<PathBuf, Failure> {
-        let configured = std::env::var_os(Self::SDK).map(PathBuf::from);
-        configured
+        let toolchains =
+            crate::MachineToolchains::current().map_err(|error| Self::BUILD.failure(&error))?;
+        toolchains
+            .swift_wasm_sdk()
             .filter(|path| path.join(Self::SYSTEM_ROOT).is_dir())
             .ok_or_else(|| Self::BUILD.failure(Self::MISSING_SDK))
     }
 
     pub(super) fn compiler() -> OsString {
-        std::env::var_os(Self::COMPILER_SETTING)
-            .unwrap_or_else(|| OsString::from(Self::DEFAULT_COMPILER))
+        crate::MachineToolchains::current()
+            .ok()
+            .and_then(crate::MachineToolchains::swift_wasm_compiler)
+            .map_or_else(|| OsString::from(Self::DEFAULT_COMPILER), OsString::from)
     }
 
     async fn cached_or_built(

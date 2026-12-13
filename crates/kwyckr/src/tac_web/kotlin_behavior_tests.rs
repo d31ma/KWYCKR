@@ -312,7 +312,7 @@ impl KotlinBehaviors {
 #[tokio::test]
 async fn kotlin_behavior_markers_take_effect_on_the_page() {
     if !kotlin_web_ready() {
-        eprintln!("skipping: kotlinc-js, TAC_KOTLIN_WASM_STDLIB or node is unavailable");
+        eprintln!("skipping: kotlinc-js, toolchains.kotlinWasmStdlib or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");

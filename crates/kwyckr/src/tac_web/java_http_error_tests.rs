@@ -86,7 +86,7 @@ impl JavaHttpErrors {
 #[tokio::test]
 async fn a_java_web_service_reads_an_http_error_body_into_a_model() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");
@@ -116,7 +116,7 @@ async fn a_java_web_service_reads_an_http_error_body_into_a_model() {
 #[tokio::test]
 async fn the_java_error_body_example_reads_the_problem_into_its_model() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");

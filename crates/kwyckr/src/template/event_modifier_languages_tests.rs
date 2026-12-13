@@ -79,7 +79,7 @@ impl MenuLanguage {
         let found = crate::native::SwiftWebServices::sdk_installed();
         if !found {
             eprintln!(
-                "skipping .swift: TAC_SWIFT_WASM_SDK does not name a Swift SDK for WebAssembly"
+                "skipping .swift: toolchains.swiftWasmSdk does not name a Swift SDK for WebAssembly"
             );
         }
         found

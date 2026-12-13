@@ -191,7 +191,7 @@ impl KotlinMarkerProofs {
 #[tokio::test]
 async fn a_kotlin_in_background_listener_runs_after_the_publishing_call_returns() {
     if !kotlin_web_ready() {
-        eprintln!("skipping: kotlinc-js, TAC_KOTLIN_WASM_STDLIB or node is unavailable");
+        eprintln!("skipping: kotlinc-js, toolchains.kotlinWasmStdlib or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");
@@ -224,7 +224,7 @@ async fn a_kotlin_in_background_listener_runs_after_the_publishing_call_returns(
 #[tokio::test]
 async fn a_kotlin_service_runs_its_stop_hook_in_the_page_when_its_owner_is_disposed() {
     if !kotlin_web_ready() {
-        eprintln!("skipping: kotlinc-js, TAC_KOTLIN_WASM_STDLIB or node is unavailable");
+        eprintln!("skipping: kotlinc-js, toolchains.kotlinWasmStdlib or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");
@@ -254,7 +254,7 @@ async fn a_kotlin_service_keeps_local_and_session_fields_across_a_reload() {
     let stored = KotlinMarkerProofs::stored_fields();
     assert_eq!(stored, json!({"draft": "session", "visits": "local"}));
     if !kotlin_web_ready() {
-        eprintln!("skipping: kotlinc-js, TAC_KOTLIN_WASM_STDLIB or node is unavailable");
+        eprintln!("skipping: kotlinc-js, toolchains.kotlinWasmStdlib or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");

@@ -425,7 +425,7 @@ async fn a_swift_web_service_calls_a_nested_shared_utility_without_an_import() {
 #[tokio::test]
 async fn a_kotlin_web_service_calls_a_nested_shared_utility_without_an_import() {
     if !super::kotlin_tests::kotlin_web_ready() {
-        eprintln!("skipping: kotlinc-js, TAC_KOTLIN_WASM_STDLIB or node is unavailable");
+        eprintln!("skipping: kotlinc-js, toolchains.kotlinWasmStdlib or node is unavailable");
         return;
     }
     let sources = (Reach::KOTLIN_SHOUT, Reach::KOTLIN_UTILITY, "kt");
@@ -437,7 +437,7 @@ async fn a_kotlin_web_service_calls_a_nested_shared_utility_without_an_import() 
 #[tokio::test]
 async fn a_java_web_service_calls_a_nested_shared_utility_without_an_import() {
     if !super::java_tests::java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let sources = (Reach::JAVA_SHOUT, Reach::JAVA_UTILITY, "java");

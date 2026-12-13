@@ -43,6 +43,9 @@ pub mod kotlin_header;
 pub mod kotlin_members;
 mod kwyckr_code;
 pub mod linkage;
+pub mod machine_toolchains;
+#[cfg(test)]
+mod machine_toolchains_tests;
 mod native;
 pub mod native_view;
 #[cfg(test)]
@@ -98,6 +101,7 @@ pub use compiler::{
 pub use compiler::{PageUpgrade, SplitStyles};
 pub use composed_types::ComposedTypes;
 pub use kwyckr_code::KwyckrCode;
+pub use machine_toolchains::MachineToolchains;
 pub use native::{
     AndroidArchitecture, DevelopmentOrigin, MacOsArchitecture, NativeAppLaunch, NativeAppSources,
     NativeBuildOptions, NativeBuildResult, NativeCompiler, NativeUiChange, NativeUiContract,

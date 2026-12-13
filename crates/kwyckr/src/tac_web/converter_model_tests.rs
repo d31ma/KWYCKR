@@ -292,7 +292,7 @@ async fn a_swift_tac_converter_executes_with_overrides_nested_values_and_lists()
 #[tokio::test]
 async fn a_java_web_service_converter_returns_records_with_overrides_nested_values_and_lists() {
     if !ConverterProject::ready(WebLanguage::Java) {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     ConverterProject::check(

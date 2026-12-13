@@ -207,7 +207,7 @@ async fn publish(root: &Path) {
 #[tokio::test]
 async fn a_java_service_retries_after_a_host_clock_wait_and_binds_and_checks_values() {
     if !java_web_ready() {
-        eprintln!("skipping: TeaVM (TAC_TEAVM_HOME), javac or node is unavailable");
+        eprintln!("skipping: TeaVM (toolchains.teavmHome), javac or node is unavailable");
         return;
     }
     let root = tempfile::tempdir().expect("project");
