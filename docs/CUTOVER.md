@@ -315,7 +315,12 @@ Both runs finished with `success`. In each run, these jobs passed in order:
 
 **Attested and independently verifiable: met.** On 2026-10-18 the assets of
 both public releases were downloaded from GitHub into a clean Linux container
-that had no part in the build, and checked there:
+that had no part in the build, and checked there.
+
+History: the commands below are the record of that 2026-10-18 check. They
+name `d31ma/Tachyon`, the repository that held those two releases then.
+Releases are now published from `d31ma/KWYCKR`; to check a current release,
+use `repos/d31ma/KWYCKR/releases/tags/<tag>` and `--repo d31ma/KWYCKR`.
 
 ```bash
 gh api repos/d31ma/Tachyon/releases/tags/<tag>   # download every asset
