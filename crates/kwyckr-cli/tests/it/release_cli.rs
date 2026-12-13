@@ -36,12 +36,14 @@ printf 'aab' > app/build/outputs/bundle/release/app-release.aab
         project
     }
 
+    #[cfg(not(windows))]
     fn password_file(secrets: &Path) -> String {
         let file = secrets.join("password.txt");
         Self::write(&file, "made-up-password\n");
         file.display().to_string()
     }
 
+    #[cfg(unix)]
     fn android_signing_with_password(secrets: &Path) -> String {
         serde_json::json!({"signing": {"android": {
             "keystore": "keys/upload.jks",
