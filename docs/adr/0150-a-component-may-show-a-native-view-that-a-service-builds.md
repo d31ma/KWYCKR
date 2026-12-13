@@ -63,6 +63,11 @@ A component opts in with one new element in its `tac.html`:
   view, in the place of the `<native-view>` element. The view moves with
   that place when the page scrolls or resizes, and goes away when the
   component leaves the page.
+- The native view is a sibling of the web view, not a child of it, because a
+  web view reports only its web content to accessibility. On macOS an app
+  with native views holds its web view in a plain container view, and the
+  SwiftUI views sit above the web view in that container. An app without
+  native views keeps the web view as its window's content.
 
 ### One view tree for every language and every toolkit
 
