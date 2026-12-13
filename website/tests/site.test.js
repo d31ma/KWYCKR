@@ -715,7 +715,7 @@ describe('house style', () => {
     expect(manifest.tac.blockingScripts).toEqual(['/shared/scripts/ThemeDefault.js'])
     expect(manifest.tac.scripts).not.toContain('/shared/scripts/ThemeDefault.js')
     const css = await read('client/shared/styles/site.css')
-    expect(css).toContain('--page-background: var(--tachyon-night);')
+    expect(css).toContain('--page-background: var(--site-night);')
     expect(css).toContain('background: var(--page-background);')
     expect(css).toContain(':root[w-theme="dark"],\n:root[w-theme="light"],\n:root[w-theme="auto"] {\n--page-background: var(--w-surface);')
   })
@@ -770,9 +770,9 @@ describe('house style', () => {
     const css = await read('client/shared/styles/site.css')
     const block = (/** @type {string} */ selector) => css.split(`${selector} {\n`)[1].split('\n}')[0]
     const dark = block(':root[w-theme="dark"]')
-    expect(dark).toContain('--w-surface: var(--tachyon-night);')
+    expect(dark).toContain('--w-surface: var(--site-night);')
     expect(css).toContain(`@media (prefers-color-scheme: dark) {\n:root[w-theme="auto"] {\n${dark}\n}\n}`)
-    expect(css).toContain(':root[w-theme="light"],\n:root[w-theme="auto"] {\n--tachyon-from: #0891b2;')
+    expect(css).toContain(':root[w-theme="light"],\n:root[w-theme="auto"] {\n--site-from: #0891b2;')
     expect(css).toContain('--w-text-very-subtle: #5f6b70;')
     for (const theme of ['light', 'dark', 'auto']) {
       expect(css).toContain(`:root[w-theme="${theme}"] {\n--theme-icon: `)
