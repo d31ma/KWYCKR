@@ -1,6 +1,6 @@
 // @ts-check
-import { Fylo } from '../../../../../src/vendor/fylo/fylo-node.mjs';
-import { fyloOptions } from '../../../../../src/server/fylo-options.js';
+import { Byckr } from '../../../../../src/vendor/byckr/byckr-node.mjs';
+import { byckrOptions } from '../../../../../src/server/byckr-options.js';
 import YonRealtime from '../../../../../src/server/realtime/realtime.js';
 import TopicLog from '../../../../../src/server/realtime/topic-log.js';
 
@@ -12,7 +12,7 @@ export default class RealtimeRepository {
     /** @param {{ root?: string }} [options] */
     constructor(options = {}) {
         this.root = options.root || YonRealtime.root();
-        this.fylo = new Fylo(this.root, fyloOptions(this.root));
+        this.byckr = new Byckr(this.root, byckrOptions(this.root));
         this.queue = new TopicLog(this.root);
     }
 
@@ -21,7 +21,7 @@ export default class RealtimeRepository {
      * @returns {{ create(): Promise<void>, put(data: object): Promise<string>, find(query: object): Promise<Record<string, unknown>> }}
      */
     collection(name) {
-        return /** @type {Record<string, any>} */ (/** @type {unknown} */ (this.fylo))[name];
+        return /** @type {Record<string, any>} */ (/** @type {unknown} */ (this.byckr))[name];
     }
 
     /**
@@ -110,7 +110,7 @@ export default class RealtimeRepository {
      */
     assertClientId(value, field) {
         if (!RealtimeRepository.clientIdPattern.test(value)) {
-            throw new Error(`${field} must be an 11-character FYLO TTID`);
+            throw new Error(`${field} must be an 11-character BYCKR TTID`);
         }
     }
 

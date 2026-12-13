@@ -3,7 +3,7 @@
 @Service
 export default class ShellService {
   /** @type {string} */
-  headline = 'Tachyon full-stack fixture'
+  headline = 'Full-stack fixture'
 
   @OnStart
   initialize() {

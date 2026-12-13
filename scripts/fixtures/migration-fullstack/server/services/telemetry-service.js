@@ -1,6 +1,6 @@
 // @ts-check
 
-import FyloTelemetryRepository from '../repositories/fylo-telemetry-repository.js';
+import ByckrTelemetryRepository from '../repositories/byckr-telemetry-repository.js';
 
 class OtlpValueDecoder {
     /**
@@ -36,15 +36,15 @@ export default class TelemetryService {
     }
 
     /**
-     * @param {{ repository?: FyloTelemetryRepository, collection?: string, root?: string }} [options]
+     * @param {{ repository?: ByckrTelemetryRepository, collection?: string, root?: string }} [options]
      */
     constructor(options = {}) {
         const root = TelemetryService.environmentPath(options.root)
-            ?? TelemetryService.environmentPath(process.env.YON_OTEL_ROOT)
-            ?? TelemetryService.environmentPath(process.env.FYLO_ROOT)
+            ?? TelemetryService.environmentPath(process.env.OTEL_ROOT)
+            ?? TelemetryService.environmentPath(process.env.BYCKR_ROOT)
             ?? `${process.cwd()}/db`;
         const collection = options.collection ?? 'otel-spans';
-        this.repository = options.repository ?? new FyloTelemetryRepository({ root, collection });
+        this.repository = options.repository ?? new ByckrTelemetryRepository({ root, collection });
         this.collection = collection;
     }
 
@@ -67,8 +67,8 @@ export default class TelemetryService {
             const rightStart = Number(right.startTimeUnixNano ?? 0);
             return rightStart - leftStart;
         });
-        const telemetryEnabled = process.env.YON_OTEL_ENABLED === 'true';
-        const dataBrowserEnabled = process.env.YON_DATA_BROWSER_ENABLED === 'true';
+        const telemetryEnabled = process.env.OTEL_ENABLED === 'true';
+        const dataBrowserEnabled = process.env.DATA_BROWSER_ENABLED === 'true';
         return {
             summary: {
                 enabled: telemetryEnabled || dataBrowserEnabled,
@@ -179,7 +179,7 @@ export default class TelemetryService {
             parentSpanId: span.parentSpanId ?? '',
             kind: TelemetryService.kindLabel(Number(span.kind)),
             name: span.name ?? '',
-            requestId: this.attribute(span, 'tachyon.request.id') ?? null,
+            requestId: this.attribute(span, 'app.request.id') ?? null,
             route: this.attribute(span, 'http.route') ?? null,
             method: this.attribute(span, 'http.request.method') ?? null,
             statusCode: this.attribute(span, 'http.response.status_code') ?? null,

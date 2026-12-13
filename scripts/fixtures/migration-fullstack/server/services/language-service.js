@@ -1,15 +1,15 @@
 // @ts-check
 
 import LanguageRepository from '../repositories/language-repository.js';
-import FyloMachineRepository from '../repositories/fylo-machine-repository.js';
+import ByckrMachineRepository from '../repositories/byckr-machine-repository.js';
 
 export default class LanguageService {
     /**
-     * @param {{ repository?: LanguageRepository, fyloRepository?: FyloMachineRepository }} [options]
+     * @param {{ repository?: LanguageRepository, byckrRepository?: ByckrMachineRepository }} [options]
      */
     constructor(options = {}) {
         this.repository = options.repository ?? new LanguageRepository();
-        this.fyloRepository = options.fyloRepository ?? new FyloMachineRepository();
+        this.byckrRepository = options.byckrRepository ?? new ByckrMachineRepository();
     }
 
     /**
@@ -30,9 +30,9 @@ export default class LanguageService {
      * @param {Record<string, any>} request
      * @returns {Promise<Record<string, unknown>>}
      */
-    async fyloDemo(request) {
+    async byckrDemo(request) {
         const requestId = String(request.context?.requestId ?? 'unknown');
-        return await this.fyloRepository.demonstrateAll(requestId);
+        return await this.byckrRepository.demonstrateAll(requestId);
     }
 
     /**

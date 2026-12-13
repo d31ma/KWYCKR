@@ -20,7 +20,6 @@
     }
   },
   "include": [
-    "tachyon-env.d.ts",
     "client/**/*.js",
     "client/**/*.ts",
     "server/**/*.js",

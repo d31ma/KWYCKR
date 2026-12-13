@@ -2,11 +2,11 @@
 
 export default class {
   /** @type {string} */
-  headline = 'Tachyon full-stack fixture'
+  headline = 'Full-stack fixture'
 
   constructor() {
     if (typeof document !== 'undefined') {
-      document.title = 'Tachyon full-stack fixture'
+      document.title = 'Full-stack fixture'
     }
   }
 }

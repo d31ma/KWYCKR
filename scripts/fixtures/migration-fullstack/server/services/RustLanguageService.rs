@@ -16,7 +16,7 @@ impl RustLanguageService {
             ("language", "rust".into()),
             ("message", "Hello from Rust!".into()),
             ("requestId", request_id.into()),
-            ("fylo", RustFyloRepository::new().disposable_sample()),
+            ("byckr", RustByckrRepository::new().disposable_sample()),
         ])
     }
 }

@@ -22,8 +22,8 @@ export class Handler {
         { path: '/language/items', purpose: 'RESTful CRUD in TypeScript' },
         { path: '/language/items/:id', purpose: 'single-item CRUD in TypeScript' },
         { path: '/language/versions/:version', purpose: 'dynamic path parameter in Python' },
-        { path: '/language/fylo', purpose: 'FYLO machine-interface showcase' },
-        { path: '/language/telemetry', purpose: 'OTLP trace summary from FYLO' },
+        { path: '/language/byckr', purpose: 'BYCKR machine-interface showcase' },
+        { path: '/language/telemetry', purpose: 'OTLP trace summary from BYCKR' },
       ],
     }
   }

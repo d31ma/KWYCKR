@@ -4,13 +4,13 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../repositories")))
 
 from python_language_repository import PythonLanguageRepository
-from python_fylo_repository import PythonFyloRepository
+from python_byckr_repository import PythonByckrRepository
 
 
 class PythonLanguageService:
-    def __init__(self, repository=None, fylo_repository=None):
+    def __init__(self, repository=None, byckr_repository=None):
         self.repository = repository or PythonLanguageRepository()
-        self.fylo_repository = fylo_repository or PythonFyloRepository()
+        self.byckr_repository = byckr_repository or PythonByckrRepository()
 
     def describe(self, request):
         request_id = self.repository.request_id(request)
@@ -18,7 +18,7 @@ class PythonLanguageService:
             "language": "python",
             "message": "Hello from Python!",
             "requestId": request_id,
-            "fylo": self.fylo_repository.write_sample("python", request_id),
+            "byckr": self.byckr_repository.write_sample("python", request_id),
         }
 
     def version_details(self, request):

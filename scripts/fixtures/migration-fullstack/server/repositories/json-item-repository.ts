@@ -16,7 +16,7 @@ export default class JsonItemRepository {
     seedItems: ItemRecord[];
 
     constructor(options: { dataPath?: string; seedItems?: ItemRecord[] } = {}) {
-        this.dataPath = options.dataPath ?? process.env.YON_ITEMS_DATA_PATH ?? `${process.cwd()}/server/data/items.json`;
+        this.dataPath = options.dataPath ?? process.env.ITEMS_DATA_PATH ?? `${process.cwd()}/server/data/items.json`;
         this.seedItems = options.seedItems ?? JsonItemRepository.defaultSeedItems;
     }
 

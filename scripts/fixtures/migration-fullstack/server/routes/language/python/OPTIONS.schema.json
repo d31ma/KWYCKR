@@ -4,12 +4,12 @@
             "language": "^python$",
             "message": "^Hello from Python!$",
             "requestId": "^.{1,200}$",
-            "fylo?": {
+            "byckr?": {
                 "collection": "^[\\s\\S]+$",
                 "id?": "^[0-9A-Z]+$",
                 "document?": {
                     "language": "^python$",
-                    "source": "^fylo\\.exec$",
+                    "source": "^byckr\\.exec$",
                     "requestId": "^.{1,200}$"
                 },
                 "matched?": "^[0-9]+$",
