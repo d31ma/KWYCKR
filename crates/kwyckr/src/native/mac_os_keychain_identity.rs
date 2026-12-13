@@ -49,7 +49,7 @@ impl MacOsKeychainIdentity {
             String::new(),
             format!(
                 "The keychain holds several Developer ID Application certificates for team {team}: \
-                 {}. Set TAC_MACOS_SIGNING_IDENTITY to the one to sign with.",
+                 {}. Set signing.macos.identity to the one to sign with.",
                 names.join(", ")
             ),
         ];
@@ -107,6 +107,6 @@ mod tests {
             text.contains("4444444444444444444444444444444444444444"),
             "{text}"
         );
-        assert!(text.contains("TAC_MACOS_SIGNING_IDENTITY"), "{text}");
+        assert!(text.contains("signing.macos.identity"), "{text}");
     }
 }

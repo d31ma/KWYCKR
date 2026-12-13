@@ -15,7 +15,6 @@ pub struct NativeAppLaunch {
 }
 
 impl NativeAppLaunch {
-    const SIMULATOR_VARIABLE: &'static str = "TAC_IOS_SIMULATOR";
     const BOOTED_SIMULATOR: &'static str = "booted";
     const SDK_VARIABLES: [&'static str; 2] = ["ANDROID_HOME", "ANDROID_SDK_ROOT"];
     const ANDROID_ACTIVITY: &'static str = ".MainActivity";
@@ -24,9 +23,10 @@ impl NativeAppLaunch {
     pub async fn start(
         build: &NativeBuildResult,
         development: &DevelopmentOrigin,
+        simulator: Option<&str>,
     ) -> Result<Self, Failure> {
         let port = development.port().to_string();
-        let running = Self::running(build, development.target(), &port).await?;
+        let running = Self::running(build, development.target(), (&port, simulator)).await?;
         Ok(Self { running, port })
     }
 
@@ -67,7 +67,7 @@ impl NativeAppLaunch {
     async fn running(
         build: &NativeBuildResult,
         target: NativeTarget,
-        port: &str,
+        (port, simulator): (&str, Option<&str>),
     ) -> Result<NativeRunningApp, Failure> {
         let bundle = build.application_bundle();
         let name = build.executable_name();
@@ -75,7 +75,7 @@ impl NativeAppLaunch {
             NativeTarget::Macos => Self::desktop(&bundle.join("Contents/MacOS").join(name)),
             NativeTarget::Windows => Self::desktop(&bundle.join("bin").join(format!("{name}.exe"))),
             NativeTarget::Linux => Self::desktop(&bundle.join("bin").join(name)),
-            NativeTarget::Ios => Self::simulator(build).await,
+            NativeTarget::Ios => Self::simulator(build, simulator).await,
             NativeTarget::Android => Self::emulator(build, port).await,
         }
     }
@@ -95,11 +95,15 @@ impl NativeAppLaunch {
             })
     }
 
-    async fn simulator(build: &NativeBuildResult) -> Result<NativeRunningApp, Failure> {
-        let device = std::env::var(Self::SIMULATOR_VARIABLE)
-            .ok()
-            .filter(|device| !device.trim().is_empty())
-            .unwrap_or_else(|| String::from(Self::BOOTED_SIMULATOR));
+    async fn simulator(
+        build: &NativeBuildResult,
+        simulator: Option<&str>,
+    ) -> Result<NativeRunningApp, Failure> {
+        let device = simulator
+            .map(str::trim)
+            .filter(|device| !device.is_empty())
+            .unwrap_or(Self::BOOTED_SIMULATOR)
+            .to_owned();
         let bundle = build.application_bundle().to_string_lossy().into_owned();
         let identifier = String::from(build.launch_identifier());
         run_tool("xcrun", &["simctl", "install", &device, &bundle]).await?;

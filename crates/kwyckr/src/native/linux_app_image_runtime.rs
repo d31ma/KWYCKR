@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 pub(super) struct LinuxAppImageRuntime;
 
 impl LinuxAppImageRuntime {
-    pub(super) const OVERRIDE: &'static str = "TAC_APPIMAGE_RUNTIME";
+    pub(super) const OVERRIDE: &'static str = super::NativeSettings::APP_IMAGE_RUNTIME;
     const RELEASE: &'static str = "20251108";
     const DOWNLOAD: &'static str =
         "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-";
@@ -24,8 +24,11 @@ impl LinuxAppImageRuntime {
         ),
     ];
 
-    pub(super) async fn bytes(machine: &str) -> Result<Vec<u8>, Failure> {
-        let chosen = Self::chosen(std::env::var_os(Self::OVERRIDE), machine).await?;
+    pub(super) async fn bytes(
+        machine: &str,
+        settings: &super::NativeSettings,
+    ) -> Result<Vec<u8>, Failure> {
+        let chosen = Self::chosen(settings.value(Self::OVERRIDE), machine).await?;
         native_io(std::fs::read(&chosen), &chosen)
     }
 
@@ -143,7 +146,10 @@ mod tests {
             .expect_err("missing")
             .to_string();
         assert!(text.contains("KW1605"), "{text}");
-        assert!(text.contains("TAC_APPIMAGE_RUNTIME names"), "{text}");
+        assert!(
+            text.contains("signing.linux.appImageRuntime names"),
+            "{text}"
+        );
     }
 
     #[test]
@@ -160,7 +166,10 @@ mod tests {
         let unknown = LinuxAppImageRuntime::pinned("riscv64")
             .expect_err("unknown")
             .to_string();
-        assert!(unknown.contains("Set TAC_APPIMAGE_RUNTIME"), "{unknown}");
+        assert!(
+            unknown.contains("Set signing.linux.appImageRuntime"),
+            "{unknown}"
+        );
     }
 
     #[test]

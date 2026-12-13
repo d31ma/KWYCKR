@@ -4,17 +4,14 @@ use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
 
+use super::native_settings_files::NativeSettingsFiles;
+
 struct MacOsReleaseCli;
 
 impl MacOsReleaseCli {
     const MANIFEST: &'static str = r#"{"name":"Release Check","start_url":"/","tac":{"application":{"id":"dev.tachyon.release-check","version":"1.2.0","build":3,"permissions":{"geolocation":"Shows stores near you"}},"browserApis":["geolocation"],"visibility":{"check":false}}}"#;
     const PAGE: &'static str = "<release-panel />\n";
     const COMPONENT: &'static str = "<main aria-label=\"Home\"><h1>Home</h1></main>\n";
-    const SIGNING: [&'static str; 3] = [
-        "TAC_APPLE_TEAM_ID",
-        "TAC_APPLE_NOTARY_PROFILE",
-        "TAC_MACOS_SIGNING_IDENTITY",
-    ];
 
     fn project() -> tempfile::TempDir {
         let project = tempfile::tempdir().expect("project");
@@ -34,23 +31,18 @@ impl MacOsReleaseCli {
         fs::write(path, contents).expect("fixture");
     }
 
-    fn bundle(project: &Path, environment: &[(&str, &str)]) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_kwyckr"));
-        command
+    fn bundle(project: &Path, settings: &[(&str, &str)]) -> Output {
+        NativeSettingsFiles::write(project, settings);
+        Command::new(env!("CARGO_BIN_EXE_kwyckr"))
             .arg("bundle")
             .arg(project)
-            .args(["--target", "macos", "--release"]);
-        for name in Self::SIGNING {
-            command.env_remove(name);
-        }
-        command
-            .envs(environment.iter().copied())
+            .args(["--target", "macos", "--release"])
             .output()
-            .expect("ty starts")
+            .expect("kwyckr starts")
     }
 
-    fn refusal(project: &Path, environment: &[(&str, &str)]) -> String {
-        let output = Self::bundle(project, environment);
+    fn refusal(project: &Path, settings: &[(&str, &str)]) -> String {
+        let output = Self::bundle(project, settings);
         assert!(!output.status.success());
         String::from_utf8_lossy(&output.stderr).into_owned()
     }
@@ -72,8 +64,8 @@ impl MacOsReleaseCli {
     }
 
     #[cfg(target_os = "macos")]
-    fn built(project: &Path, environment: &[(&str, &str)]) -> String {
-        let output = Self::bundle(project, environment);
+    fn built(project: &Path, settings: &[(&str, &str)]) -> String {
+        let output = Self::bundle(project, settings);
         assert!(
             output.status.success(),
             "{}",
@@ -121,20 +113,20 @@ impl MacOsReleaseCli {
 }
 
 #[test]
-fn a_macos_release_names_the_missing_apple_variables_before_it_builds() {
+fn a_macos_release_names_the_missing_apple_settings_before_it_builds() {
     let project = MacOsReleaseCli::project();
     let message = MacOsReleaseCli::refusal(project.path(), &[]);
     assert!(message.contains("KW1605"), "{message}");
     assert!(
-        message.contains("missing: TAC_APPLE_TEAM_ID, TAC_APPLE_NOTARY_PROFILE."),
+        message.contains("missing: native.apple.teamId, signing.apple.notaryProfile."),
         "{message}"
     );
     assert!(!project.path().join("dist").exists());
     let malformed = MacOsReleaseCli::refusal(
         project.path(),
         &[
-            ("TAC_APPLE_TEAM_ID", "my-team"),
-            ("TAC_APPLE_NOTARY_PROFILE", "tachyon-notary"),
+            ("native.apple.teamId", "my-team"),
+            ("signing.apple.notaryProfile", "release-notary"),
         ],
     );
     assert!(malformed.contains("'my-team'"), "{malformed}");
@@ -145,7 +137,7 @@ fn a_macos_release_names_the_missing_apple_variables_before_it_builds() {
 #[test]
 fn a_macos_release_off_a_mac_stops_before_it_signs() {
     let project = MacOsReleaseCli::project();
-    let message = MacOsReleaseCli::refusal(project.path(), &[("TAC_MACOS_SIGNING_IDENTITY", "-")]);
+    let message = MacOsReleaseCli::refusal(project.path(), &[("signing.macos.identity", "-")]);
     assert!(
         message.contains("The macOS host requires an Apple macOS build machine."),
         "{message}"
@@ -157,7 +149,7 @@ fn a_macos_release_off_a_mac_stops_before_it_signs() {
 #[test]
 fn an_ad_hoc_macos_release_is_a_hardened_dmg_with_the_granted_entitlements() {
     let project = MacOsReleaseCli::project();
-    let printed = MacOsReleaseCli::built(project.path(), &[("TAC_MACOS_SIGNING_IDENTITY", "-")]);
+    let printed = MacOsReleaseCli::built(project.path(), &[("signing.macos.identity", "-")]);
     let output = project.path().join("dist/macos");
     let dmg = output.join("ReleaseCheck.dmg");
     assert!(printed.contains("ReleaseCheck.dmg"), "{printed}");
@@ -184,16 +176,16 @@ fn an_ad_hoc_macos_release_is_a_hardened_dmg_with_the_granted_entitlements() {
 
 #[cfg(target_os = "macos")]
 #[test]
-#[ignore = "needs a Developer ID Application certificate, TAC_APPLE_TEAM_ID and a notarytool profile on the Mac"]
+#[ignore = "needs a Developer ID Application certificate, a team and a notarytool profile on the Mac: run it with KWYCKR_TEST_APPLE_TEAM and KWYCKR_TEST_NOTARY_PROFILE"]
 fn a_developer_id_macos_release_is_notarized_and_stapled() {
-    let team = std::env::var("TAC_APPLE_TEAM_ID").expect("TAC_APPLE_TEAM_ID");
-    let profile = std::env::var("TAC_APPLE_NOTARY_PROFILE").expect("TAC_APPLE_NOTARY_PROFILE");
+    let team = std::env::var("KWYCKR_TEST_APPLE_TEAM").expect("KWYCKR_TEST_APPLE_TEAM");
+    let profile = std::env::var("KWYCKR_TEST_NOTARY_PROFILE").expect("KWYCKR_TEST_NOTARY_PROFILE");
     let project = MacOsReleaseCli::project();
     let printed = MacOsReleaseCli::built(
         project.path(),
         &[
-            ("TAC_APPLE_TEAM_ID", team.as_str()),
-            ("TAC_APPLE_NOTARY_PROFILE", profile.as_str()),
+            ("native.apple.teamId", team.as_str()),
+            ("signing.apple.notaryProfile", profile.as_str()),
         ],
     );
     assert!(!printed.contains("signed ad hoc"), "{printed}");

@@ -255,8 +255,14 @@ impl WindowsHostGenerator {
                 &format!("Cannot read the working directory: {error}"),
             )
         })?;
-        let release =
-            WindowsRelease::from_environment(|name| std::env::var_os(name), &working_directory)?;
+        let release = WindowsRelease::from_environment(
+            |name| {
+                options
+                    .settings
+                    .value_or_secret(name, &WindowsRelease::SECRETS)
+            },
+            &working_directory,
+        )?;
         release.stage_layout(
             application,
             web_bundle,

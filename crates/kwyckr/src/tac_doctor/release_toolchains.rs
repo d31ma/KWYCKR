@@ -10,13 +10,13 @@ impl ReleaseToolchains {
             target: AppTarget::Macos,
             command: "xcrun notarytool",
             probe: TargetProbe::Version("xcrun", &["notarytool", "--version"]),
-            install: "notarytool comes with Xcode 13 or newer. Store a notary profile with `xcrun notarytool store-credentials` and set TAC_APPLE_NOTARY_PROFILE to its name.",
+            install: "notarytool comes with Xcode 13 or newer. Store a notary profile with `xcrun notarytool store-credentials` and set signing.apple.notaryProfile to its name.",
         },
         TargetToolchain {
             target: AppTarget::Macos,
             command: "Developer ID Application",
             probe: TargetProbe::Identity(&["Developer ID Application"]),
-            install: "Create a Developer ID Application certificate for your team (Xcode > Settings > Accounts > Manage Certificates) and keep it with its private key in the keychain. Set TAC_APPLE_TEAM_ID to the team.",
+            install: "Create a Developer ID Application certificate for your team (Xcode > Settings > Accounts > Manage Certificates) and keep it with its private key in the keychain. Set native.apple.teamId to the team.",
         },
         TargetToolchain {
             target: AppTarget::Ios,
@@ -28,7 +28,7 @@ impl ReleaseToolchains {
             target: AppTarget::Ios,
             command: "Apple Distribution",
             probe: TargetProbe::Identity(&["Apple Distribution", "iPhone Distribution"]),
-            install: "Create an Apple Distribution certificate for your team (Xcode > Settings > Accounts > Manage Certificates) and keep it with its private key in the keychain. Set TAC_IOS_PROVISIONING_PROFILE to an App Store profile that names it. A --device build uses an Apple Development certificate instead.",
+            install: "Create an Apple Distribution certificate for your team (Xcode > Settings > Accounts > Manage Certificates) and keep it with its private key in the keychain. Set signing.ios.provisioningProfile to an App Store profile that names it. A --device build uses an Apple Development certificate instead.",
         },
         TargetToolchain {
             target: AppTarget::Android,

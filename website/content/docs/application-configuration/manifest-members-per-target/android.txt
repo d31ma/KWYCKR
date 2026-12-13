@@ -43,7 +43,7 @@ tac.application.minimumSystem
   adapted: On Android, tac.application.minimumSystem.android is the minSdk API level (26 to 35). Dart web services need Android System WebView 119 (WebAssembly garbage collection and the JavaScript exception tag), Java web services need WebView 137 (exception references, ADR 0083), and component styles need WebView 118 for CSS @scope; Google Play updates the web view apart from Android, so neither need raises the API level (ADR 0108). The host bridge needs a System WebView with WEB_MESSAGE_LISTENER; the app checks for it at startup and shows a refusal page naming the installed WebView instead of loading a page without native calls. scripts/android/web-view-refusal-test.mjs saw the refusal on an Android 8.0 (API 26) emulator with WebView 58.0.3029.125, and the app opened normally on an API 35 emulator with WebView 124 (GP2). A Java page service and a Java page program ran on an Android 17 (API 37) emulator with WebView 145 (MA9).
 
 tac.application.links
-  adapted: tac.application.links: the Android app claims the listed schemes, and https links to the listed hosts with autoVerify, and opens them at their route, or at start_url when the route is unknown. Android verifies the hosts only when each one serves /.well-known/assetlinks.json with the app's signing certificate (TAC_ANDROID_CERT_SHA256); until then it asks which app opens their links. On the emulator, a verified hosted domain opened its links in the app without asking (LINKS); a physical device has not been checked.
+  adapted: tac.application.links: the Android app claims the listed schemes, and https links to the listed hosts with autoVerify, and opens them at their route, or at start_url when the route is unknown. Android verifies the hosts only when each one serves /.well-known/assetlinks.json with the app's signing certificate (native.android.certificateSha256); until then it asks which app opens their links. On the emulator, a verified hosted domain opened its links in the app without asking (LINKS); a physical device has not been checked.
 
 tac.application.window.width, height
   not applicable: tac.application.window width and height have no meaning on Android: the system sizes the app.
@@ -301,7 +301,7 @@ development code signing
   honored: a debug APK is signed with the build machine's Android debug keystore
 
 release packaging
-  honored: yckr --kw bundle --release builds an APK and an AAB signed with the keystore that TAC_ANDROID_KEYSTORE names, shrunk by R8 with keep rules for the host, bridge and service classes; other builds are a debug APK
+  honored: yckr --kw bundle --release builds an APK and an AAB signed with the keystore that signing.android.keystore names, shrunk by R8 with keep rules for the host, bridge and service classes; other builds are a debug APK
 
 incremental route reuse
   honored: routes are reused from the previous app's web folder; --no-incremental turns this off

@@ -17,6 +17,7 @@ pub struct NativePreview<B: BackendSource> {
     pub target: NativeTarget,
     pub advice: AdviceReport,
     pub allow_untested: bool,
+    pub simulator: Option<String>,
     pub source: B,
 }
 
@@ -33,7 +34,7 @@ impl<B: BackendSource + 'static> NativePreview<B> {
             self.request.project.clone(),
             development.clone(),
             stopped,
-            B::TOOL,
+            (B::TOOL, self.simulator.clone()),
         ));
         let served = Box::pin(self.serve(development)).await;
         stop.send_replace(true);

@@ -6,7 +6,7 @@ use yckr_core::xml_escape::xml_escape;
 pub(super) struct LinuxPackageFiles;
 
 impl LinuxPackageFiles {
-    pub(super) const MAINTAINER: &'static str = "TAC_LINUX_MAINTAINER";
+    pub(super) const MAINTAINER: &'static str = super::NativeSettings::LINUX_MAINTAINER;
     const SUMMARY_END: &'static [char] = &['.', ' '];
     const SECONDS_PER_DAY: u64 = 86_400;
     const DAYS_FROM_MARCH_OF_YEAR_ZERO_TO_1970: u64 = 719_468;

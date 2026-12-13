@@ -29,6 +29,14 @@ display                                       browser, native
 background_color, ...                                 browser
   Standard members for a browser's install, published as written.
 
+native                                          build, native
+  The public IDs of the signed apps, all text: { "apple":
+  { "teamId": "A1B2C3D4E5" }, "android": { "certificateSha256":
+  "AB:CD:..." }, "windows": { "publisher": "CN=Contoso Ltd" },
+  "linux": { "maintainer": "Ada <ada@example.com>" } }. Release
+  builds and the .well-known files read them. Keystores, profiles
+  and certificates go in application.local.json under signing.
+
 tac                                              Tac services
   Tac's public configuration (ADR 0034): any nested object, bound
   with TAC_ names and tac. paths, so tac.api.url is TAC_API_URL.
@@ -110,9 +118,9 @@ tac.application.links                            build, native
   open the app at the route of their path, or at start_url when the
   route is unknown. Schemes are lowercase and not http, https, mailto
   or file; hosts are verified web links. With hosts, the web build
-  writes the .well-known association files from TAC_APPLE_TEAM_ID,
-  TAC_ANDROID_CERT_SHA256 and TAC_WINDOWS_CERTIFICATE_PUBLISHER
-  (never the manifest), or prints a note.
+  writes the .well-known association files from native.apple.teamId,
+  native.android.certificateSha256 and native.windows.publisher,
+  or prints a note.
 
 tac.nativeCapabilities                                 native
   ["filePicker"]: native capabilities a native service may use.

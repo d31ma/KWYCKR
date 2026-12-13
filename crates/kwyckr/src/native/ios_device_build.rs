@@ -45,39 +45,47 @@ impl IosDeviceBuild {
 "#;
 
     pub(super) fn preflight(options: &NativeBuildOptions) -> Result<(), Failure> {
-        Self::check_environment(options.target, IosDestination::of(options))
+        Self::check_settings(options, IosDestination::of(options))
     }
 
-    fn check_environment(target: NativeTarget, destination: IosDestination) -> Result<(), Failure> {
-        if target != NativeTarget::Ios || !destination.signed {
+    fn check_settings(
+        options: &NativeBuildOptions,
+        destination: IosDestination,
+    ) -> Result<(), Failure> {
+        if options.target != NativeTarget::Ios || !destination.signed {
             return Ok(());
         }
-        IosSigning::from_process_environment().map(|_| ())
+        IosSigning::from_settings(&options.settings).map(|_| ())
     }
 
     pub(super) async fn prepare(
         application: &NativeApplication,
         destination: IosDestination,
+        settings: &super::NativeSettings,
     ) -> Result<Option<Self>, Failure> {
-        Self::prepare_when_signed(application, destination).await
+        Self::prepare_when_signed(application, destination, settings).await
     }
 
     async fn prepare_when_signed(
         application: &NativeApplication,
         destination: IosDestination,
+        settings: &super::NativeSettings,
     ) -> Result<Option<Self>, Failure> {
         if !destination.signed {
             return Ok(None);
         }
-        Self::prepared(application, destination).await.map(Some)
+        Self::prepared(application, destination, settings)
+            .await
+            .map(Some)
     }
 
     pub(super) async fn prepared(
         application: &NativeApplication,
         destination: IosDestination,
+        settings: &super::NativeSettings,
     ) -> Result<Self, Failure> {
         Self::require_apple_machine()?;
-        let signing = IosSigning::from_process_environment()?;
+        let signing = IosSigning::from_settings(settings)?;
         let scratch = native_io(tempfile::tempdir(), Path::new("."))?;
         let decoded = scratch.path().join(Self::DECODED_PROFILE);
         run_tool(

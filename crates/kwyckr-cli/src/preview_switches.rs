@@ -26,4 +26,10 @@ pub struct PreviewSwitches {
         long
     )]
     pub no_self_restart: bool,
+    #[arg(
+        help = "The iOS simulator that preview --target ios installs and starts the app in: a device name or UDID. Defaults to the booted simulator",
+        long,
+        value_name = "NAME_OR_UDID"
+    )]
+    pub simulator: Option<String>,
 }

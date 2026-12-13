@@ -82,7 +82,7 @@ impl IosProvisioningProfile {
         Self::require(
             team == signing.team,
             &format!(
-                "The provisioning profile '{name}' belongs to team '{team}', but TAC_APPLE_TEAM_ID is '{}'.",
+                "The provisioning profile '{name}' belongs to team '{team}', but native.apple.teamId is '{}'.",
                 signing.team
             ),
         )?;

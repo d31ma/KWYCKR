@@ -39,7 +39,8 @@ impl MacOsHostGenerator {
         stage: &Path,
         options: &super::compiler::NativeBuildOptions,
     ) -> Result<GeneratedHost, Failure> {
-        let signing = super::mac_os_signing::MacOsSigning::for_release(options.release)?;
+        let signing =
+            super::mac_os_signing::MacOsSigning::for_release(options.release, &options.settings)?;
         let bundle = stage.join(format!("{}.app", application.executable_name));
         let contents = bundle.join("Contents");
         let resources = contents.join("Resources");

@@ -106,7 +106,7 @@ impl AndroidHostGenerator {
         .await
         .transpose()?;
         let (gradle_version, apk) = if options.release {
-            AndroidGradleBuild::release(&project, &bundle, application).await?
+            AndroidGradleBuild::release(&project, &bundle, application, &options.settings).await?
         } else {
             AndroidGradleBuild::debug(&project, &bundle, application).await?
         };

@@ -13,9 +13,9 @@ impl SiteAssociation {
     const APPLE_PATH: &'static str = ".well-known/apple-app-site-association";
     const ANDROID_PATH: &'static str = ".well-known/assetlinks.json";
     const WINDOWS_PATH: &'static str = ".well-known/windows-app-web-link";
-    const APPLE_NOTE: &'static str = "Note: tac.application.links lists hosts, but TAC_APPLE_TEAM_ID is not set, so the build writes no /.well-known/apple-app-site-association. Until it is set, iOS opens the app only from its custom schemes.";
-    const ANDROID_NOTE: &'static str = "Note: tac.application.links lists hosts, but the build writes /.well-known/assetlinks.json only when tac.origin and TAC_ANDROID_CERT_SHA256 are both set. Until then, Android does not verify the hosts and asks which app opens their links.";
-    const WINDOWS_NOTE: &'static str = "Note: tac.application.links lists hosts, but TAC_WINDOWS_CERTIFICATE_PUBLISHER is not set, so the build writes no /.well-known/windows-app-web-link. Until it is set, Windows opens links to the hosts in the browser.";
+    const APPLE_NOTE: &'static str = "Note: tac.application.links lists hosts, but native.apple.teamId is not set, so the build writes no /.well-known/apple-app-site-association. Until it is set, iOS opens the app only from its custom schemes.";
+    const ANDROID_NOTE: &'static str = "Note: tac.application.links lists hosts, but the build writes /.well-known/assetlinks.json only when tac.origin and native.android.certificateSha256 are both set. Until then, Android does not verify the hosts and asks which app opens their links.";
+    const WINDOWS_NOTE: &'static str = "Note: tac.application.links lists hosts, but native.windows.publisher is not set, so the build writes no /.well-known/windows-app-web-link. Until it is set, Windows opens links to the hosts in the browser.";
 
     pub(crate) fn files(
         snapshot_root: &Path,
@@ -24,11 +24,12 @@ impl SiteAssociation {
         notes: &mut Vec<String>,
     ) -> Result<Vec<(PathBuf, Vec<u8>)>, Failure> {
         let application = NativeApplication::discover_from_snapshot(snapshot_root, authored_root)?;
-        let team = AppleTeam::from_environment()?;
-        let certificate = AndroidSigningCertificate::from_environment()?;
+        let settings = super::NativeSettings::read(snapshot_root, authored_root)?;
+        let team = AppleTeam::from_settings(&settings)?;
+        let certificate = AndroidSigningCertificate::from_settings(&settings)?;
         let apple = Self::apple(&application, team.as_ref());
         let android = Self::android(&application, origin, &certificate);
-        let family = WindowsPackageFamily::from_environment(&application.application_id)?;
+        let family = WindowsPackageFamily::from_settings(&application.application_id, &settings)?;
         let windows = Self::windows(&application, family.as_ref());
         notes.extend(
             [apple.1, android.1, windows.1]
@@ -193,15 +194,13 @@ mod tests {
         let application = application(&["example.com"]);
         let (apple, apple_note) = SiteAssociation::apple(&application, None);
         assert!(apple.is_none());
-        assert!(apple_note.is_some_and(|note| note.contains("TAC_APPLE_TEAM_ID")));
+        assert!(apple_note.is_some_and(|note| note.contains("native.apple.teamId")));
         let (android, android_note) = SiteAssociation::android(&application, None, &certificate());
         assert!(android.is_none());
-        assert!(android_note.is_some_and(|note| note.contains("TAC_ANDROID_CERT_SHA256")));
+        assert!(android_note.is_some_and(|note| note.contains("native.android.certificateSha256")));
         let (windows, windows_note) = SiteAssociation::windows(&application, None);
         assert!(windows.is_none());
-        assert!(
-            windows_note.is_some_and(|note| note.contains("TAC_WINDOWS_CERTIFICATE_PUBLISHER"))
-        );
+        assert!(windows_note.is_some_and(|note| note.contains("native.windows.publisher")));
     }
 
     #[test]

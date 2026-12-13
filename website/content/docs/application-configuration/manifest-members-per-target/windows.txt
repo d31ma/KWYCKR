@@ -43,7 +43,7 @@ tac.application.minimumSystem
   adapted: On Windows, tac.application.minimumSystem.windows is the WebView2 Runtime version (118.0 unless set, the first with CSS @scope for component styles; 119.0 with a Dart or Kotlin web service, which WebView2 119 runs with the JavaScript exception tag Dart imports; 137.0 with a Java web service, whose TeaVM WebAssembly also needs exception references; ADR 0108, ADR 0083). The app checks it when it starts and explains a missing or older runtime instead of opening a blank window.
 
 tac.application.links
-  adapted: tac.application.links: the Windows app registers the listed schemes for the current user when it starts (a --release MSIX package declares them as windows.protocol extensions instead), and opens their links at their route, or at start_url when the route is unknown. A link that arrives while the app runs goes to the open window. A --release MSIX package also declares the listed hosts as app URI handlers, and the web build writes /.well-known/windows-app-web-link when TAC_WINDOWS_CERTIFICATE_PUBLISHER is set; Windows then opens links to the hosts that the shell launches in the app, while links clicked in Edge or another browser stay in it. The unpackaged app, and a package registered from a folder in Developer Mode, leave links to the hosts in the browser. An installed signed package opened a shell-launched link from a hosted domain at its route (LINKS).
+  adapted: tac.application.links: the Windows app registers the listed schemes for the current user when it starts (a --release MSIX package declares them as windows.protocol extensions instead), and opens their links at their route, or at start_url when the route is unknown. A link that arrives while the app runs goes to the open window. A --release MSIX package also declares the listed hosts as app URI handlers, and the web build writes /.well-known/windows-app-web-link when native.windows.publisher is set; Windows then opens links to the hosts that the shell launches in the app, while links clicked in Edge or another browser stay in it. The unpackaged app, and a package registered from a folder in Developer Mode, leave links to the hosts in the browser. An installed signed package opened a shell-launched link from a hosted domain at its route (LINKS).
 
 tac.application.window.width, height
   honored: the client area, in device-independent pixels
@@ -298,10 +298,10 @@ build architecture (--arch)
   honored: --arch x64 or arm64
 
 development code signing
-  adapted: a Windows build without --release is a folder with an unsigned .exe. It runs on this machine, but SmartScreen may warn when it is copied to another one. Build with --release for an MSIX package signed with the certificate that TAC_WINDOWS_CERTIFICATE or TAC_WINDOWS_CERTIFICATE_THUMBPRINT names.
+  adapted: a Windows build without --release is a folder with an unsigned .exe. It runs on this machine, but SmartScreen may warn when it is copied to another one. Build with --release for an MSIX package signed with the certificate that signing.windows.certificate or signing.windows.thumbprint names.
 
 release packaging
-  honored: yckr --kw bundle --target windows --release builds an MSIX package, <Name>.msix, with makeappx and signs it with signtool and the certificate that TAC_WINDOWS_CERTIFICATE (a .pfx file) or TAC_WINDOWS_CERTIFICATE_THUMBPRINT (a certificate in the store) names; TAC_WINDOWS_CERTIFICATE_PUBLISHER is the package publisher. Other builds are a folder with the .exe
+  honored: yckr --kw bundle --target windows --release builds an MSIX package, <Name>.msix, with makeappx and signs it with signtool and the certificate that signing.windows.certificate (a .pfx file) or signing.windows.thumbprint (a certificate in the store) names; native.windows.publisher is the package publisher. Other builds are a folder with the .exe
 
 incremental route reuse
   honored: routes are reused from the previous app's web folder; --no-incremental turns this off

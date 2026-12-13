@@ -53,7 +53,7 @@
       "arguments": "bundle --target macos --arch universal",
       "coverage": "none",
       "steps": [],
-      "note": "signed: macos-release runs it with --release only when TAC_APPLE_TEAM_ID and TAC_APPLE_NOTARY_PROFILE are set"
+      "note": "signed: macos-release runs it with --release only when it gets --apple-team-id and --notary-profile"
     },
     {
       "arguments": "bundle --target windows",
@@ -83,13 +83,13 @@
       "arguments": "bundle --target ios --device",
       "coverage": "none",
       "steps": [],
-      "note": "signed: the ios step skips it without TAC_APPLE_TEAM_ID and TAC_IOS_PROVISIONING_PROFILE"
+      "note": "signed: the ios step skips it without --apple-team-id and --provisioning-profile"
     },
     {
       "arguments": "bundle --target ios --release",
       "coverage": "none",
       "steps": [],
-      "note": "signed: the ios step skips it without TAC_APPLE_TEAM_ID and TAC_IOS_GATE_APP_STORE_PROFILE"
+      "note": "signed: the ios step skips it without --apple-team-id and --app-store-profile"
     },
     {
       "arguments": "bundle --target macos,ios",

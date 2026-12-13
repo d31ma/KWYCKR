@@ -7,4 +7,5 @@ pub(super) struct LinuxPackageSources<'build> {
     pub(super) names: &'build LinuxPackageNames,
     pub(super) bundle: &'build Path,
     pub(super) web_bundle: &'build Path,
+    pub(super) settings: &'build super::NativeSettings,
 }

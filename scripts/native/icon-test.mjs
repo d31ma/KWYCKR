@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { deflateSync, inflateSync } from 'node:zlib'
 import { ProductBinaries } from '../product-binaries.mjs'
 import { SupervisedCommand } from '../supervised-command.mjs'
+import { NativeSettings } from './native-settings.mjs'
 
 /** @typedef {{ width: number, height: number, pixel: (x: number, y: number) => number[] }} IconPicture */
 /** @typedef {{ project: string, bundle: string, stdout: string }} IconBuild */
@@ -216,11 +217,12 @@ class IconGate {
     return Buffer.concat(chunks)
   }
 
-  /** @param {string} target @param {string[]} [extra] @param {NodeJS.ProcessEnv} [env] @returns {Promise<IconBuild>} */
-  static async bundle(target, extra = [], env = process.env) {
+  /** @param {string} target @param {string[]} [extra] @param {(project: string) => void} [configure] @returns {Promise<IconBuild>} */
+  static async bundle(target, extra = [], configure = () => {}) {
     const project = path.join(this.root, target)
     IconFixture.stage(project, target)
-    const stdout = await this.run(this.binary, ['bundle', project, '--target', target, '--no-incremental', ...extra], { timeoutMilliseconds: 3600000, env })
+    configure(project)
+    const stdout = await this.run(this.binary, ['bundle', project, '--target', target, '--no-incremental', ...extra], { timeoutMilliseconds: 3600000 })
     const bundle = stdout.match(this.built)?.[1]
     assert.ok(bundle, `ty bundle printed no app path:\n${stdout}`)
     assert.ok(!stdout.includes(`the ${target} app has no icon`), `the ${target} build says the app has no icon:\n${stdout}`)
@@ -494,7 +496,19 @@ class WindowsCertificate {
   static made
 
   static given() {
-    return Boolean(process.env.TAC_WINDOWS_CERTIFICATE || process.env.TAC_WINDOWS_CERTIFICATE_THUMBPRINT)
+    return Boolean(IconGate.option('windows-certificate', '') || IconGate.option('windows-thumbprint', ''))
+  }
+
+  /** @returns {Record<string, string|null>} */
+  static givenSigning() {
+    const certificate = IconGate.option('windows-certificate', '')
+    return { certificate: certificate ? path.resolve(certificate) : null, thumbprint: IconGate.option('windows-thumbprint', '') || null }
+  }
+
+  /** @param {string} project @param {Record<string, string|null>} signing @param {string|null} publisher */
+  static configure(project, signing, publisher) {
+    NativeSettings.setSigning(project, 'windows', signing)
+    NativeSettings.setPublic(project, 'windows', { publisher })
   }
 
   static async make() {
@@ -565,14 +579,14 @@ class WindowsIcons {
 
   static async build() {
     if (!IconGate.release) return IconGate.bundle('windows')
-    if (WindowsCertificate.given()) return IconGate.bundle('windows', ['--release'])
+    if (WindowsCertificate.given()) {
+      const publisher = IconGate.option('windows-publisher', '') || null
+      return IconGate.bundle('windows', ['--release'], (project) => WindowsCertificate.configure(project, WindowsCertificate.givenSigning(), publisher))
+    }
     try {
       const certificate = await WindowsCertificate.make()
-      return await IconGate.bundle('windows', ['--release'], {
-        ...process.env,
-        TAC_WINDOWS_CERTIFICATE_THUMBPRINT: certificate.thumbprint,
-        TAC_WINDOWS_CERTIFICATE_PUBLISHER: WindowsCertificate.subject,
-      })
+      const signing = { thumbprint: certificate.thumbprint }
+      return await IconGate.bundle('windows', ['--release'], (project) => WindowsCertificate.configure(project, signing, WindowsCertificate.subject))
     } finally {
       await WindowsCertificate.forget()
     }

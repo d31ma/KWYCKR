@@ -6,7 +6,9 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { crc32, deflateSync } from 'node:zlib';
+import { NativeSettings } from '../native/native-settings.mjs';
 import { RelaunchStorageProbe } from '../native/relaunch-storage-probe.mjs';
 import { SharedSimulator } from './shared-simulator.mjs';
 
@@ -18,6 +20,7 @@ class IosGate {
   static deviceSet = SharedSimulator.deviceSet(path.join(IosGate.project, 'simulator-devices'));
   static installMilliseconds = 900000;
   static appId = 'dev.tachyon.ios-gate';
+  static signing = parseArgs({ options: { 'apple-team-id': { type: 'string' }, 'provisioning-profile': { type: 'string' }, 'app-store-profile': { type: 'string' } } }).values;
   static evidence = path.join(IosGate.repo, 'target/phase5-ios-evidence');
   static storageProof = 'root-initial.json';
   static device;
@@ -291,10 +294,14 @@ function checkSignedApp(output, platform) {
 
 function buildSignedApps(binary) {
   const output = path.join(IosGate.project, 'dist/ios');
-  if (!process.env.TAC_APPLE_TEAM_ID || !process.env.TAC_IOS_PROVISIONING_PROFILE) {
-    console.log('SKIP: device build; set TAC_APPLE_TEAM_ID and TAC_IOS_PROVISIONING_PROFILE (a development or ad hoc profile for ' + IosGate.appId + ')');
+  const team = IosGate.signing['apple-team-id'];
+  const deviceProfile = IosGate.signing['provisioning-profile'];
+  if (team) NativeSettings.setPublic(IosGate.project, 'apple', { teamId: team });
+  if (!team || !deviceProfile) {
+    console.log('SKIP: device build; pass --apple-team-id <id> and --provisioning-profile <file> (a development or ad hoc profile for ' + IosGate.appId + ')');
   } else {
     console.log('Building and signing the iOS app for a device...');
+    NativeSettings.setSigning(IosGate.project, 'ios', { provisioningProfile: path.resolve(deviceProfile) });
     run(binary, ['bundle', IosGate.project, '--target', 'ios', '--device'], 300000);
     const bundle = checkSignedApp(output, 'iPhoneOS');
     if (process.env.TAC_IOS_DEVICE) {
@@ -304,11 +311,12 @@ function buildSignedApps(binary) {
       console.log('SKIP: device install; set TAC_IOS_DEVICE to a paired device identifier');
     }
   }
-  const storeProfile = process.env.TAC_IOS_GATE_APP_STORE_PROFILE;
-  if (!process.env.TAC_APPLE_TEAM_ID || !storeProfile) {
-    console.log('SKIP: App Store build; set TAC_APPLE_TEAM_ID and TAC_IOS_GATE_APP_STORE_PROFILE (an App Store profile for ' + IosGate.appId + ')');
+  const storeProfile = IosGate.signing['app-store-profile'];
+  if (!team || !storeProfile) {
+    console.log('SKIP: App Store build; pass --apple-team-id <id> and --app-store-profile <file> (an App Store profile for ' + IosGate.appId + ')');
     return;
   }
+  NativeSettings.setSigning(IosGate.project, 'ios', { provisioningProfile: path.resolve(storeProfile) });
   console.log('Building the App Store .ipa...');
   write('client/shared/ios-gate-icon.png', opaqueIcon(64));
   const manifestPath = path.join(IosGate.project, 'client/manifest.json');
@@ -317,7 +325,6 @@ function buildSignedApps(binary) {
   writeFileSync(manifestPath, JSON.stringify(manifest));
   const result = spawnSync(binary, ['bundle', IosGate.project, '--target', 'ios', '--release'], {
     cwd: IosGate.repo, encoding: 'utf8', timeout: 300000, maxBuffer: 2 * 1024 * 1024,
-    env: { ...process.env, TAC_IOS_PROVISIONING_PROFILE: storeProfile },
   });
   assert.equal(result.status, 0, 'ty bundle --release: ' + (result.error || result.stderr || result.stdout));
   checkSignedApp(output, 'iPhoneOS');

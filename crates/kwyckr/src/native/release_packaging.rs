@@ -24,9 +24,13 @@ impl ReleasePackaging {
             .ok_or_else(|| Self::refusal(target))
     }
 
-    pub fn signing_note(target: NativeTarget, release: bool) -> Result<Option<String>, Failure> {
+    pub fn signing_note(
+        target: NativeTarget,
+        release: bool,
+        settings: &super::NativeSettings,
+    ) -> Result<Option<String>, Failure> {
         let signs_on_a_mac = [release, target == NativeTarget::Macos] == [true, true];
-        let signing = super::mac_os_signing::MacOsSigning::for_release(signs_on_a_mac)?;
+        let signing = super::mac_os_signing::MacOsSigning::for_release(signs_on_a_mac, settings)?;
         let unsigned = [release, target == NativeTarget::Windows] == [false, true];
         let unsigned_note = Self::unsigned_note(unsigned)?;
         Ok(signing.and_then(|signing| signing.note()).or(unsigned_note))
@@ -63,6 +67,7 @@ mod tests {
     #![allow(clippy::expect_used)]
 
     use super::ReleasePackaging;
+    use crate::native::NativeSettings;
     use yckr_contracts::NativeTarget;
 
     #[test]
@@ -86,7 +91,8 @@ mod tests {
             (NativeTarget::Linux, true),
         ] {
             assert_eq!(
-                ReleasePackaging::signing_note(target, release).expect("no signing check"),
+                ReleasePackaging::signing_note(target, release, &NativeSettings::default())
+                    .expect("no signing check"),
                 None
             );
         }
@@ -94,15 +100,19 @@ mod tests {
 
     #[test]
     fn only_a_windows_build_without_release_says_it_is_unsigned() {
-        let note = ReleasePackaging::signing_note(NativeTarget::Windows, false)
-            .expect("no signing check")
-            .expect("an unsigned note");
+        let note = ReleasePackaging::signing_note(
+            NativeTarget::Windows,
+            false,
+            &NativeSettings::default(),
+        )
+        .expect("no signing check")
+        .expect("an unsigned note");
         assert!(
             note.starts_with(
                 "Note: a Windows build without --release is a folder with an unsigned .exe."
             ),
             "{note}"
         );
-        assert!(note.contains("TAC_WINDOWS_CERTIFICATE"), "{note}");
+        assert!(note.contains("signing.windows.certificate"), "{note}");
     }
 }

@@ -227,6 +227,9 @@ mod native_rust_project;
 #[cfg(test)]
 mod native_rust_task_tests;
 mod native_service_roots;
+pub mod native_settings;
+#[cfg(test)]
+mod native_settings_tests;
 #[cfg(test)]
 mod native_swift_page_lifetime_tests;
 #[cfg(test)]
@@ -370,6 +373,7 @@ pub(crate) use kotlin_web_services::KotlinWebServices;
 pub use mac_os_architecture::MacOsArchitecture;
 pub use native_app_launch::NativeAppLaunch;
 pub use native_app_sources::NativeAppSources;
+pub use native_settings::NativeSettings;
 pub use native_ui_change::NativeUiChange;
 pub use native_ui_contract::NativeUiContract;
 pub use native_ui_generation::NativeUiGeneration;

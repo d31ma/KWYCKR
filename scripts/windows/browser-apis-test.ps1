@@ -9,6 +9,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+. (Join-Path $PSScriptRoot 'native-settings.ps1')
 
 $script:failures = [System.Collections.Generic.List[string]]::new()
 $script:process = $null
@@ -795,15 +796,14 @@ function Test-RefusedApp([string] $kwyckr, [string] $fixture) {
     finally { Stop-AppProcesses }
 }
 
-function New-PackageCertificate([string] $subject, [string] $pfx) {
+function New-PackageCertificate([string] $subject, [string] $pfx, [string] $fixture) {
     $certificate = New-SelfSignedCertificate -Type CodeSigningCert -Subject $subject `
         -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddDays(2)
     $password = [guid]::NewGuid().ToString('N')
     $secret = ConvertTo-SecureString $password -AsPlainText -Force
     Export-PfxCertificate -Cert $certificate -FilePath $pfx -Password $secret | Out-Null
-    $env:TAC_WINDOWS_CERTIFICATE = $pfx
     $env:TAC_WINDOWS_CERTIFICATE_PASSWORD = $password
-    $env:TAC_WINDOWS_CERTIFICATE_PUBLISHER = $subject
+    Set-WindowsSigning $fixture $pfx $subject
     return $certificate
 }
 
@@ -812,9 +812,7 @@ function Remove-PackageCertificate($certificate, [string] $pfx) {
         Remove-Item -LiteralPath "Cert:\CurrentUser\My\$($certificate.Thumbprint)" -ErrorAction SilentlyContinue
     }
     if (Test-Path -LiteralPath $pfx) { Remove-Item -LiteralPath $pfx }
-    foreach ($name in @('TAC_WINDOWS_CERTIFICATE', 'TAC_WINDOWS_CERTIFICATE_PASSWORD', 'TAC_WINDOWS_CERTIFICATE_PUBLISHER')) {
-        [Environment]::SetEnvironmentVariable($name, $null, 'Process')
-    }
+    [Environment]::SetEnvironmentVariable('TAC_WINDOWS_CERTIFICATE_PASSWORD', $null, 'Process')
 }
 
 function Assert-PackageSignature([string] $package, $certificate) {
@@ -1144,7 +1142,7 @@ function Test-PackagedApp([string] $kwyckr, [string] $fixture, [string] $scheme,
     $pfx = Join-Path $env:TEMP ('tachyon-browser-gate-' + [guid]::NewGuid().ToString('N') + '.pfx')
     $certificate = $null
     try {
-        $certificate = New-PackageCertificate 'CN=Tachyon Browser Gate' $pfx
+        $certificate = New-PackageCertificate 'CN=Tachyon Browser Gate' $pfx $fixture
         Invoke-Tool 'ty bundle --release' "`"$kwyckr`" bundle `"$fixture`" --target windows --release"
         $layout = Join-Path $fixture 'dist\windows\BrowserGate'
         $package = Join-Path $layout 'BrowserGate.msix'

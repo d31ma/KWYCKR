@@ -299,7 +299,7 @@ fn a_release_build_names_what_is_missing_from_the_signing_environment() {
     values.remove(WindowsRelease::CERTIFICATE_PUBLISHER);
     let text = WindowsPackageTests::refusal(&values, root.path());
     assert!(text.contains("KW1605"));
-    assert!(text.contains("TAC_WINDOWS_CERTIFICATE_PUBLISHER is missing or has no CN= part"));
+    assert!(text.contains("native.windows.publisher is missing or has no CN= part"));
     assert!(!text.contains("secret-value"));
 
     values.insert(
@@ -312,7 +312,7 @@ fn a_release_build_names_what_is_missing_from_the_signing_environment() {
     values.remove(WindowsRelease::CERTIFICATE);
     assert!(
         WindowsPackageTests::refusal(&values, root.path())
-            .contains("neither TAC_WINDOWS_CERTIFICATE nor TAC_WINDOWS_CERTIFICATE_THUMBPRINT")
+            .contains("neither signing.windows.certificate nor signing.windows.thumbprint")
     );
 
     let mut values = WindowsPackageTests::signed_with_file(root.path());

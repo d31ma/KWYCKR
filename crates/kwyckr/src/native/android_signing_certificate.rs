@@ -8,15 +8,16 @@ pub(super) struct AndroidSigningCertificate {
 }
 
 impl AndroidSigningCertificate {
-    pub(super) const VARIABLE: &'static str = "TAC_ANDROID_CERT_SHA256";
+    pub(super) const VARIABLE: &'static str = super::NativeSettings::ANDROID_CERTIFICATE_SHA256;
     const SEPARATOR: char = ',';
     const PAIR_SEPARATOR: char = ':';
     const PAIRS: usize = 32;
-    const PROBLEM: &'static str = "TAC_ANDROID_CERT_SHA256 must list the SHA-256 fingerprints of your Android signing certificates, separated by commas: 32 hexadecimal pairs joined by ':', such as 14:6D:E9:...:5F. `keytool -list -v -keystore <keystore>` prints them.";
-    const HELP: &'static str = "Correct TAC_ANDROID_CERT_SHA256 in the environment that runs ty, or unset it. It never goes in client/manifest.json.";
+    const PROBLEM: &'static str = "native.android.certificateSha256 must list the SHA-256 fingerprints of your Android signing certificates, separated by commas: 32 hexadecimal pairs joined by ':', such as 14:6D:E9:...:5F. `keytool -list -v -keystore <keystore>` prints them.";
+    const HELP: &'static str =
+        "Correct native.android.certificateSha256 in client/manifest.json, or remove it.";
 
-    pub(super) fn from_environment() -> Result<Self, Failure> {
-        Self::parse(std::env::var(Self::VARIABLE).ok().as_deref())
+    pub(super) fn from_settings(settings: &super::NativeSettings) -> Result<Self, Failure> {
+        Self::parse(settings.text(Self::VARIABLE).as_deref())
     }
 
     pub(super) fn parse(value: Option<&str>) -> Result<Self, Failure> {

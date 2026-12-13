@@ -69,7 +69,7 @@ impl IosSigningIdentity {
             .map(|identity| format!("{} ({})", identity.name, identity.fingerprint))
             .collect();
         IosSigning::failure(&format!(
-            "The provisioning profile '{}' names more than one certificate in the keychain: {}. Set TAC_IOS_SIGNING_IDENTITY to the SHA-1 of the one to use.",
+            "The provisioning profile '{}' names more than one certificate in the keychain: {}. Set signing.ios.identity to the SHA-1 of the one to use.",
             profile.name(),
             names.join(", ")
         ))
@@ -157,6 +157,6 @@ mod tests {
             text.contains(&format!("Ada Lovelace (QWERTY1234) ({FIRST})")),
             "{text}"
         );
-        assert!(text.contains("TAC_IOS_SIGNING_IDENTITY"), "{text}");
+        assert!(text.contains("signing.ios.identity"), "{text}");
     }
 }

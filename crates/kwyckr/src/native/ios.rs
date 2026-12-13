@@ -67,8 +67,11 @@ impl IosHostGenerator {
         )?;
         let icons = stage_icons(application, web_bundle, &bundle, destination.signed).await?;
         let platform = destination.plist_keys("");
-        let entitlements =
-            super::ios_entitlements::IosEntitlements::write(application, &stage.join("project"))?;
+        let entitlements = super::ios_entitlements::IosEntitlements::write(
+            application,
+            &stage.join("project"),
+            &options.settings,
+        )?;
         write(
             &bundle.join("Info.plist"),
             info_plist(application, &icons, &platform).as_bytes(),
@@ -79,7 +82,7 @@ impl IosHostGenerator {
             )));
         }
 
-        let device = IosDeviceBuild::prepare(application, destination).await?;
+        let device = IosDeviceBuild::prepare(application, destination, &options.settings).await?;
         let executable = bundle.join(&application.executable_name);
         let deployment = application.minimum_system.floor(NativeTarget::Ios);
         let project = stage.join("project");

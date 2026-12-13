@@ -39,6 +39,7 @@ pub struct NativeBuildOptions {
     pub android_architecture: AndroidArchitecture,
     pub incremental: bool,
     pub development_origin: Option<super::DevelopmentOrigin>,
+    pub settings: super::NativeSettings,
 }
 
 impl Default for NativeBuildOptions {
@@ -54,6 +55,7 @@ impl Default for NativeBuildOptions {
             android_architecture: AndroidArchitecture::default(),
             incremental: true,
             development_origin: None,
+            settings: super::NativeSettings::default(),
         }
     }
 }
@@ -233,6 +235,10 @@ impl NativeCompiler {
         ui_candidate: bool,
     ) -> Result<NativeBuildResult, Failure> {
         Self::refuse_mounted_app(project)?;
+        let options = &NativeBuildOptions {
+            settings: super::NativeSettings::read(project.snapshot_root(), project.root())?,
+            ..options.clone()
+        };
         let development_note = Self::declare_development_origin(project, options)?;
         let mut application =
             NativeApplication::discover_from_snapshot(project.snapshot_root(), project.root())?;
@@ -249,6 +255,7 @@ impl NativeCompiler {
         let release_note = super::release_packaging::ReleasePackaging::signing_note(
             options.target,
             options.release,
+            &options.settings,
         )?;
         super::ios_device_build::IosDeviceBuild::preflight(options)?;
         super::native_release_version::NativeReleaseVersion::of(&application)

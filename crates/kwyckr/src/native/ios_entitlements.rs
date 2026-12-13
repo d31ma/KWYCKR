@@ -20,8 +20,9 @@ impl IosEntitlements {
     pub(super) fn write(
         application: &NativeApplication,
         project: &Path,
+        settings: &super::NativeSettings,
     ) -> Result<Option<PathBuf>, Failure> {
-        let team = AppleTeam::from_environment()?;
+        let team = AppleTeam::from_settings(settings)?;
         Self::document(application, team.as_ref())
             .map(|document| {
                 let path = project.join(Self::FILE);

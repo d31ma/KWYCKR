@@ -4,17 +4,14 @@ use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
 
+use super::native_settings_files::NativeSettingsFiles;
+
 struct IosDeviceCli;
 
 impl IosDeviceCli {
     const MANIFEST: &'static str = r#"{"name":"Device Check","start_url":"/","tac":{"application":{"id":"dev.tachyon.device-check","version":"1.2.0","build":3},"visibility":{"check":false}}}"#;
     const PAGE: &'static str = "<device-panel />\n";
     const COMPONENT: &'static str = "<main aria-label=\"Home\"><h1>Home</h1></main>\n";
-    const SIGNING: [&'static str; 3] = [
-        "TAC_APPLE_TEAM_ID",
-        "TAC_IOS_PROVISIONING_PROFILE",
-        "TAC_IOS_SIGNING_IDENTITY",
-    ];
 
     fn project() -> tempfile::TempDir {
         let project = tempfile::tempdir().expect("project");
@@ -37,9 +34,6 @@ impl IosDeviceCli {
     fn command(project: &Path, arguments: &[&str]) -> Command {
         let mut command = Command::new(env!("CARGO_BIN_EXE_kwyckr"));
         command.arg("bundle").arg(project).args(arguments);
-        for name in Self::SIGNING {
-            command.env_remove(name);
-        }
         command
     }
 
@@ -68,7 +62,7 @@ fn device_is_refused_without_an_ios_app_or_when_only_staging() {
 }
 
 #[test]
-fn a_signed_ios_build_names_the_missing_variables_before_building() {
+fn a_signed_ios_build_names_the_missing_settings_before_building() {
     let project = IosDeviceCli::project();
     for flag in ["--device", "--release"] {
         let text = IosDeviceCli::refusal(&mut IosDeviceCli::command(
@@ -77,7 +71,7 @@ fn a_signed_ios_build_names_the_missing_variables_before_building() {
         ));
         assert!(text.contains("KW1605"), "{flag}: {text}");
         assert!(
-            text.contains("missing: TAC_APPLE_TEAM_ID, TAC_IOS_PROVISIONING_PROFILE."),
+            text.contains("missing: native.apple.teamId, signing.ios.provisioningProfile."),
             "{flag}: {text}"
         );
         assert!(!project.path().join("dist/ios").exists(), "{flag}");
@@ -92,14 +86,17 @@ fn a_signed_ios_build_off_a_mac_stops_before_signing() {
         &project.path().join("profiles/app.mobileprovision"),
         "profile",
     );
+    NativeSettingsFiles::write(
+        project.path(),
+        &[
+            ("native.apple.teamId", "A1B2C3D4E5"),
+            (
+                "signing.ios.provisioningProfile",
+                "profiles/app.mobileprovision",
+            ),
+        ],
+    );
     let mut command = IosDeviceCli::command(project.path(), &["--target", "ios", "--device"]);
-    command
-        .current_dir(project.path())
-        .env("TAC_APPLE_TEAM_ID", "A1B2C3D4E5")
-        .env(
-            "TAC_IOS_PROVISIONING_PROFILE",
-            "profiles/app.mobileprovision",
-        );
     let text = IosDeviceCli::refusal(&mut command);
     assert!(text.contains("KW1605"), "{text}");
     assert!(

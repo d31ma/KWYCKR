@@ -104,8 +104,8 @@ pub use kwyckr_code::KwyckrCode;
 pub use machine_toolchains::MachineToolchains;
 pub use native::{
     AndroidArchitecture, DevelopmentOrigin, MacOsArchitecture, NativeAppLaunch, NativeAppSources,
-    NativeBuildOptions, NativeBuildResult, NativeCompiler, NativeUiChange, NativeUiContract,
-    NativeUiGeneration, ReleasePackaging, TargetSupport, WindowsArchitecture,
+    NativeBuildOptions, NativeBuildResult, NativeCompiler, NativeSettings, NativeUiChange,
+    NativeUiContract, NativeUiGeneration, ReleasePackaging, TargetSupport, WindowsArchitecture,
 };
 pub use page_server::{
     BackendAbsence, BackendLink, BackendSwitch, BindRefusal, DevServerOptions, ErrorPageServer,

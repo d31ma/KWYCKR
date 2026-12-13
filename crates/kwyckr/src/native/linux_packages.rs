@@ -42,26 +42,28 @@ impl LinuxPackages {
         release: bool,
         web_bundle: &Path,
         stage: &Path,
+        settings: &super::NativeSettings,
     ) -> Result<PathBuf, Failure> {
-        Self::published_when(application, release, web_bundle, stage).await
+        Self::published_when(application, release, web_bundle, (stage, settings)).await
     }
 
     async fn published_when(
         application: &NativeApplication,
         release: bool,
         web_bundle: &Path,
-        stage: &Path,
+        (stage, settings): (&Path, &super::NativeSettings),
     ) -> Result<PathBuf, Failure> {
         if !release {
             return Ok(PathBuf::from(&application.executable_name));
         }
-        Self::build(application, web_bundle, stage).await
+        Self::build(application, web_bundle, stage, settings).await
     }
 
     async fn build(
         application: &NativeApplication,
         web_bundle: &Path,
         stage: &Path,
+        settings: &super::NativeSettings,
     ) -> Result<PathBuf, Failure> {
         let names = LinuxPackageNames::of(application, std::env::consts::ARCH)?;
         let work = native_io(tempfile::tempdir_in(stage), stage)?;
@@ -71,6 +73,7 @@ impl LinuxPackages {
             names: &names,
             bundle: &bundle,
             web_bundle,
+            settings,
         };
         let deb_root = work.path().join(Self::DEB_ROOT);
         Self::install(&sources, &deb_root).await?;
@@ -81,7 +84,7 @@ impl LinuxPackages {
         let image = work.path().join(Self::SQUASHFS_IMAGE);
         Self::squash(&app_dir, &image).await?;
         let app_image = names.app_image_file(application);
-        Self::join_runtime(&names, &image, &stage.join(&app_image)).await?;
+        Self::join_runtime((&names, settings), &image, &stage.join(&app_image)).await?;
         Ok(PathBuf::from(app_image))
     }
 
@@ -132,7 +135,7 @@ impl LinuxPackages {
         root: &Path,
         deb: &Path,
     ) -> Result<(), Failure> {
-        let maintainer = std::env::var(LinuxPackageFiles::MAINTAINER).ok();
+        let maintainer = sources.settings.text(LinuxPackageFiles::MAINTAINER);
         let control =
             LinuxPackageFiles::control(sources.application, sources.names, maintainer.as_deref());
         write(&root.join("DEBIAN/control"), control.as_bytes())?;
@@ -170,11 +173,11 @@ impl LinuxPackages {
     }
 
     async fn join_runtime(
-        names: &LinuxPackageNames,
+        (names, settings): (&LinuxPackageNames, &super::NativeSettings),
         image: &Path,
         app_image: &Path,
     ) -> Result<(), Failure> {
-        let mut bytes = LinuxAppImageRuntime::bytes(names.machine).await?;
+        let mut bytes = LinuxAppImageRuntime::bytes(names.machine, settings).await?;
         bytes.extend(native_io(std::fs::read(image), image)?);
         write(app_image, &bytes)?;
         NativeReproducibility::run_tool("chmod", &["755", &Self::text(app_image)]).await?;

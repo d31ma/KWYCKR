@@ -10,22 +10,18 @@ impl ReleaseCli {
     const MANIFEST: &'static str = r#"{"name":"Release Check","start_url":"/","tac":{"application":{"id":"dev.tachyon.release-check","version":"1.2.0","build":3},"visibility":{"check":false}}}"#;
     const PAGE: &'static str = "<release-panel />\n";
     const COMPONENT: &'static str = "<main aria-label=\"Home\"><h1>Home</h1></main>\n";
-    const SIGNING: [&'static str; 9] = [
-        "TAC_ANDROID_KEYSTORE",
+    const SECRETS: [&'static str; 3] = [
         "TAC_ANDROID_KEYSTORE_PASSWORD",
-        "TAC_ANDROID_KEYSTORE_ALIAS",
         "TAC_ANDROID_KEYSTORE_KEY_PASSWORD",
-        "TAC_WINDOWS_CERTIFICATE",
         "TAC_WINDOWS_CERTIFICATE_PASSWORD",
-        "TAC_WINDOWS_CERTIFICATE_THUMBPRINT",
-        "TAC_WINDOWS_CERTIFICATE_PUBLISHER",
-        "TAC_WINDOWS_CERTIFICATE_TIMESTAMP_URL",
     ];
+    const ANDROID_SIGNING: &'static str =
+        r#"{"signing":{"android":{"keystore":"keys/upload.jks","keyAlias":"upload"}}}"#;
     #[cfg(unix)]
     const FAKE_GRADLE: &'static str = r#"#!/bin/sh
 if [ "$1" = "--version" ]; then echo "Gradle 8.11.1"; exit 0; fi
 printf '%s\n' "$*" > "$GRADLE_RECORD/arguments.txt"
-printf '%s\n' "$TAC_ANDROID_KEYSTORE" > "$GRADLE_RECORD/keystore.txt"
+printenv signing.android.keystore > "$GRADLE_RECORD/keystore.txt"
 mkdir -p app/build/outputs/apk/release app/build/outputs/bundle/release
 printf 'apk' > app/build/outputs/apk/release/app-release.apk
 printf 'aab' > app/build/outputs/bundle/release/app-release.aab
@@ -44,6 +40,10 @@ printf 'aab' > app/build/outputs/bundle/release/app-release.aab
         project
     }
 
+    fn local_settings(project: &Path, contents: &str) {
+        Self::write(&project.join("application.local.json"), contents);
+    }
+
     fn write(path: &Path, contents: &str) {
         fs::create_dir_all(path.parent().expect("parent")).expect("directory");
         fs::write(path, contents).expect("fixture");
@@ -52,7 +52,7 @@ printf 'aab' > app/build/outputs/bundle/release/app-release.aab
     fn command(project: &Path, arguments: &[&str]) -> Command {
         let mut command = Command::new(env!("CARGO_BIN_EXE_kwyckr"));
         command.arg("bundle").arg(project).args(arguments);
-        for name in Self::SIGNING {
+        for name in Self::SECRETS {
             command.env_remove(name);
         }
         command
@@ -122,7 +122,7 @@ fn release_is_refused_without_a_native_target_or_when_only_staging() {
 }
 
 #[test]
-fn the_staged_android_project_signs_release_builds_from_the_environment() {
+fn the_staged_android_project_signs_release_builds_from_the_settings() {
     let project = ReleaseCli::project();
     let output = ReleaseCli::bundle(project.path(), &["--target", "android", "--native"]);
     assert!(
@@ -136,7 +136,7 @@ fn the_staged_android_project_signs_release_builds_from_the_environment() {
             .join("dist/android/ReleaseCheck/project/app/build.gradle.kts"),
     )
     .expect("gradle file");
-    assert!(gradle.contains("System.getenv(\"TAC_ANDROID_KEYSTORE\")"));
+    assert!(gradle.contains("System.getenv(\"signing.android.keystore\")"));
     assert!(gradle.contains("signingConfig = signingConfigs.getByName(\"release\")"));
     assert!(gradle.contains("versionCode = 3\n"));
 }
@@ -146,14 +146,19 @@ fn the_staged_android_project_signs_release_builds_from_the_environment() {
 fn a_release_without_a_keystore_stops_before_gradle_builds() {
     let project = ReleaseCli::project();
     let tools = tempfile::tempdir().expect("tools");
+    ReleaseCli::write(&project.path().join("keys/upload.jks"), "keystore");
     let mut command = ReleaseCli::command(project.path(), &["--target", "android", "--release"]);
     ReleaseCli::with_fake_gradle(&mut command, tools.path());
-    let output = command.output().expect("ty starts");
+    command
+        .current_dir(project.path())
+        .env("TAC_ANDROID_KEYSTORE", "keys/upload.jks")
+        .env("TAC_ANDROID_KEYSTORE_ALIAS", "upload");
+    let output = command.output().expect("kwyckr starts");
     assert!(!output.status.success());
     let message = String::from_utf8_lossy(&output.stderr);
     assert!(message.contains("KW1605"), "{message}");
     assert!(
-        message.contains("missing: TAC_ANDROID_KEYSTORE, TAC_ANDROID_KEYSTORE_PASSWORD, TAC_ANDROID_KEYSTORE_ALIAS."),
+        message.contains("missing: signing.android.keystore, TAC_ANDROID_KEYSTORE_PASSWORD, signing.android.keyAlias."),
         "{message}"
     );
     assert!(!tools.path().join("arguments.txt").exists());
@@ -167,11 +172,8 @@ fn a_release_publishes_the_signed_apk_and_app_bundle() {
     ReleaseCli::write(&project.path().join("keys/upload.jks"), "keystore");
     let mut command = ReleaseCli::command(project.path(), &["--target", "android", "--release"]);
     ReleaseCli::with_fake_gradle(&mut command, tools.path());
-    command
-        .current_dir(project.path())
-        .env("TAC_ANDROID_KEYSTORE", "keys/upload.jks")
-        .env("TAC_ANDROID_KEYSTORE_PASSWORD", "store-secret")
-        .env("TAC_ANDROID_KEYSTORE_ALIAS", "upload");
+    ReleaseCli::local_settings(project.path(), ReleaseCli::ANDROID_SIGNING);
+    command.env("TAC_ANDROID_KEYSTORE_PASSWORD", "store-secret");
     let output = command.output().expect("ty starts");
     assert!(
         output.status.success(),
@@ -212,7 +214,7 @@ fn a_windows_release_without_a_certificate_stops_before_the_host_is_compiled() {
     let message = ReleaseCli::refusal(project.path(), &["--target", "windows", "--release"]);
     assert!(message.contains("KW1605"), "{message}");
     assert!(
-        message.contains("TAC_WINDOWS_CERTIFICATE_PUBLISHER is missing or has no CN= part"),
+        message.contains("native.windows.publisher is missing or has no CN= part"),
         "{message}"
     );
     assert!(!message.contains("MSVC"), "{message}");
@@ -224,17 +226,29 @@ fn a_windows_release_without_a_certificate_stops_before_the_host_is_compiled() {
 fn a_signed_windows_release_passes_the_signing_check_and_reaches_the_windows_tools() {
     let project = ReleaseCli::project();
     ReleaseCli::write(&project.path().join("signing.pfx"), "certificate");
+    ReleaseCli::local_settings(
+        project.path(),
+        r#"{"signing":{"windows":{"certificate":"signing.pfx"}}}"#,
+    );
+    ReleaseCli::write(
+        &project.path().join("client/manifest.json"),
+        &ReleaseCli::MANIFEST.replacen(
+            '{',
+            r#"{"native":{"windows":{"publisher":"CN=Release Check"}},"#,
+            1,
+        ),
+    );
     let output = ReleaseCli::command(project.path(), &["--target", "windows", "--release"])
-        .current_dir(project.path())
-        .env("TAC_WINDOWS_CERTIFICATE", "signing.pfx")
         .env("TAC_WINDOWS_CERTIFICATE_PASSWORD", "secret-value")
-        .env("TAC_WINDOWS_CERTIFICATE_PUBLISHER", "CN=Release Check")
         .output()
-        .expect("ty starts");
+        .expect("kwyckr starts");
     assert!(!output.status.success());
     let message = String::from_utf8_lossy(&output.stderr);
     assert!(message.contains("KW1605"), "{message}");
-    assert!(!message.contains("TAC_WINDOWS_CERTIFICATE"), "{message}");
+    assert!(
+        !message.contains("signing.windows.certificate"),
+        "{message}"
+    );
     assert!(!message.contains("secret-value"), "{message}");
 }
 
@@ -247,11 +261,8 @@ fn a_release_runs_gradle_offline_when_its_cache_holds_the_pinned_modules() {
     ReleaseCli::fill_gradle_cache(tools.path());
     let mut command = ReleaseCli::command(project.path(), &["--target", "android", "--release"]);
     ReleaseCli::with_fake_gradle(&mut command, tools.path());
-    command
-        .current_dir(project.path())
-        .env("TAC_ANDROID_KEYSTORE", "keys/upload.jks")
-        .env("TAC_ANDROID_KEYSTORE_PASSWORD", "store-secret")
-        .env("TAC_ANDROID_KEYSTORE_ALIAS", "upload");
+    ReleaseCli::local_settings(project.path(), ReleaseCli::ANDROID_SIGNING);
+    command.env("TAC_ANDROID_KEYSTORE_PASSWORD", "store-secret");
     let output = command.output().expect("ty starts");
     assert!(
         output.status.success(),

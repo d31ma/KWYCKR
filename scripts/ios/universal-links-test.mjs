@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { SharedSimulator } from './shared-simulator.mjs';
 
 assert.equal(process.platform, 'darwin', 'the iOS universal links check needs macOS and Xcode');
@@ -15,7 +16,7 @@ class IosUniversalLinksGate {
   static project = mkdtempSync(path.join(tmpdir(), 'tachyon-ios-universal-links-'));
   static deviceSet = SharedSimulator.deviceSet(path.join(IosUniversalLinksGate.project, 'simulator-devices'));
   static host = process.env.TAC_LINKS_HOST ?? 'd31ma.github.io';
-  static team = process.env.TAC_APPLE_TEAM_ID;
+  static team = parseArgs({ options: { 'apple-team-id': { type: 'string' } } }).values['apple-team-id'];
   static appId = 'dev.tachyon.link-gate';
   static devices = [];
 
@@ -46,7 +47,8 @@ class IosUniversalLinksGate {
     const { write, appId, host } = IosUniversalLinksGate;
     const checks = { names: { check: false }, constants: { check: false }, visibility: { check: false }, duplication: { check: false }, cohesion: { check: false } };
     const application = { id: appId, version: '0.0.1', build: 1, links: { schemes: ['linkgate'], hosts: [host] } };
-    write('client/manifest.json', JSON.stringify({ name: 'LinkGate', start_url: '/', tac: { origin: `https://${host}`, application, ...checks } }));
+    const native = { apple: { teamId: IosUniversalLinksGate.team } };
+    write('client/manifest.json', JSON.stringify({ name: 'LinkGate', start_url: '/', tac: { origin: `https://${host}`, application, ...checks }, native }));
     for (const [prefix, page] of [['', 'home'], ['orders/', 'orders']]) {
       write('client/pages/' + prefix + 'tac.html', `<link-${page} />`);
       write('client/components/link/' + page + '/tac.html', `<main><h1>${page}</h1><p id="path">{linkProbe.path}</p></main>`);
@@ -189,7 +191,7 @@ final class LinkProbeService {
   }
 
   static async main() {
-    assert.match(IosUniversalLinksGate.team ?? '', /^[A-Z0-9]{10}$/, 'TAC_APPLE_TEAM_ID is required');
+    assert.match(IosUniversalLinksGate.team ?? '', /^[A-Z0-9]{10}$/, 'usage: node scripts/ios/universal-links-test.mjs --apple-team-id <10-character team ID>');
     try {
       mkdirSync(IosUniversalLinksGate.deviceSet, { recursive: true });
       IosUniversalLinksGate.writeFixture();

@@ -86,6 +86,7 @@ impl TargetBuild<'_> {
                 android_architecture: plan.architectures.android,
                 incremental: !self.no_incremental,
                 development_origin: None,
+                settings: kwyckr::NativeSettings::default(),
             },
         )
         .await?;

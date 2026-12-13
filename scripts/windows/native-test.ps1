@@ -2,11 +2,13 @@ param([switch] $Msix)
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+. (Join-Path $PSScriptRoot 'native-settings.ps1')
 
 $script:process = $null
 $script:window = $null
 $script:desktop = $null
 $script:deadline = $null
+$script:msixSigning = $null
 
 function Enable-Msvc {
     if (Get-Command cl.exe -ErrorAction SilentlyContinue) { return }
@@ -145,6 +147,9 @@ function Remove-NativeFixture([string] $fixture) {
 function Build-NativeApp([string] $fixture) {
     python scripts/native/desktop-fixture.py $fixture windows
     if ($LASTEXITCODE -ne 0) { throw 'fixture generation failed' }
+    if ($null -ne $script:msixSigning) {
+        Set-WindowsSigning $fixture $script:msixSigning.Certificate $script:msixSigning.Publisher
+    }
     $kwyckr = $env:KWYCKR_BIN
     if (-not $kwyckr) {
         cargo build --locked -p kwyckr-cli --bin kwyckr
@@ -408,9 +413,8 @@ function New-MsixSigningCertificate([string] $subject, [string] $pfx, [string] $
         -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddDays(2)
     $secret = ConvertTo-SecureString $password -AsPlainText -Force
     Export-PfxCertificate -Cert $certificate -FilePath $pfx -Password $secret | Out-Null
-    $env:TAC_WINDOWS_CERTIFICATE = $pfx
     $env:TAC_WINDOWS_CERTIFICATE_PASSWORD = $password
-    $env:TAC_WINDOWS_CERTIFICATE_PUBLISHER = $subject
+    $script:msixSigning = @{ Certificate = $pfx; Publisher = $subject }
     return $certificate
 }
 
@@ -476,10 +480,8 @@ function Remove-MsixGate($certificate, [string] $pfx) {
     }
     if ($null -ne $certificate) { Remove-Item -LiteralPath "Cert:\CurrentUser\My\$($certificate.Thumbprint)" }
     if (Test-Path $pfx) { Remove-Item $pfx }
-    foreach ($name in @('TAC_WINDOWS_CERTIFICATE', 'TAC_WINDOWS_CERTIFICATE_PASSWORD',
-        'TAC_WINDOWS_CERTIFICATE_PUBLISHER')) {
-        [Environment]::SetEnvironmentVariable($name, $null, 'Process')
-    }
+    [Environment]::SetEnvironmentVariable('TAC_WINDOWS_CERTIFICATE_PASSWORD', $null, 'Process')
+    $script:msixSigning = $null
 }
 
 function Invoke-MsixGate {

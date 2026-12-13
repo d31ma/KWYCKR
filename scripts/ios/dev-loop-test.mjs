@@ -5,6 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
 import { ProductBinaries } from '../product-binaries.mjs'
 import { SupervisedCommand } from '../supervised-command.mjs'
 import { DevLoopFixture } from '../native/dev-loop-fixture.mjs'
@@ -14,6 +15,7 @@ class IosDevLoopTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   /** @type {'debug'|'release'} */
   static profile = 'debug'
+  static chosenSimulator = parseArgs({ options: { simulator: { type: 'string' } } }).values.simulator
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'ios-dev-loop-'))
   static reader = path.join(IosDevLoopTest.fixture, 'screenshot-text')
   static tapper = path.join(IosDevLoopTest.fixture, 'simulator-tap')
@@ -52,7 +54,7 @@ class IosDevLoopTest {
 
   static bootSimulator() {
     if (this.usesSharedDevice()) return this.useShared()
-    this.device = process.env.TAC_IOS_SIMULATOR ?? ''
+    this.device = this.chosenSimulator ?? ''
     if (this.device === '') {
       const runtimes = JSON.parse(this.simctl('list', 'runtimes', '--json')).runtimes
       const runtime = runtimes.filter((item) => item.isAvailable && item.identifier.includes('.iOS-'))
@@ -69,7 +71,7 @@ class IosDevLoopTest {
   }
 
   static usesSharedDevice() {
-    return process.env.TAC_IOS_SIMULATOR === undefined && SharedSimulator.udid('iPhone') !== ''
+    return this.chosenSimulator === undefined && SharedSimulator.udid('iPhone') !== ''
   }
 
   static useShared() {
@@ -182,8 +184,8 @@ class IosDevLoopTest {
       writeFileSync(this.log, this.output)
     }
     const app = ProductBinaries.wholeApp(this.profile)
-    this.preview = await SupervisedCommand.start(app.binary, ProductBinaries.wholeAppArguments('preview', this.fixture, ['--target', 'ios', '--port', String(port), '--allow-untested']), {
-      cwd: this.repository, env: { ...app.environment, TAC_IOS_SIMULATOR: this.device }, timeoutMilliseconds: 1_800_000, onStdout: record, onStderr: record,
+    this.preview = await SupervisedCommand.start(app.binary, ProductBinaries.wholeAppArguments('preview', this.fixture, ['--target', 'ios', '--simulator', this.device, '--port', String(port), '--allow-untested']), {
+      cwd: this.repository, env: app.environment, timeoutMilliseconds: 1_800_000, onStdout: record, onStderr: record,
     })
     try {
       await this.drive()

@@ -43,7 +43,7 @@ tac.application.minimumSystem
   honored: LSMinimumSystemVersion and the swiftc target (13.0 unless set; 15.2 with a Kotlin web service; 15.4 with a Java web service, whose TeaVM WebAssembly also needs exception references, ADR 0083, or a Dart web service, whose loader imports the JavaScript exception tag WebAssembly.JSTag, ADR 0033); a value below that floor stops the build (YC1601). Component styles need Safari 17.4 or newer for CSS @scope, and the build notes it (ADR 0108). Dart and Java page services built at 15.4 and a Kotlin one at 15.2 answered a click in the macOS app on macOS 27.2, and a component style stayed inside its component there (MA7)
 
 tac.application.links
-  adapted: tac.application.links: the macOS app claims the listed schemes in Info.plist and opens their links at their route, or at start_url when the route is unknown. A signed --release build whose TAC_MACOS_PROVISIONING_PROFILE has the Associated Domains capability embeds the profile and claims the listed hosts with applinks: entries, and the app opens their universal links at their route; other builds leave links to the hosts in the browser. No signed build has opened a link from a hosted domain yet.
+  adapted: tac.application.links: the macOS app claims the listed schemes in Info.plist and opens their links at their route, or at start_url when the route is unknown. A signed --release build whose signing.macos.provisioningProfile has the Associated Domains capability embeds the profile and claims the listed hosts with applinks: entries, and the app opens their universal links at their route; other builds leave links to the hosts in the browser. No signed build has opened a link from a hosted domain yet.
 
 tac.application.window.width, height
   honored: the first size of the window
@@ -301,7 +301,7 @@ development code signing
   honored: a build without --release signs the app and its helper programs ad hoc (codesign --sign -)
 
 release packaging
-  honored: yckr --kw bundle --release builds a .dmg whose app is signed with the team's Developer ID certificate and the hardened runtime, then notarizes and staples it; the team and notary profile come from TAC_APPLE_TEAM_ID and TAC_APPLE_NOTARY_PROFILE. Other builds are an ad hoc signed .app
+  honored: yckr --kw bundle --release builds a .dmg whose app is signed with the team's Developer ID certificate and the hardened runtime, then notarizes and staples it; the team and notary profile come from native.apple.teamId and signing.apple.notaryProfile. Other builds are an ad hoc signed .app
 
 incremental route reuse
   honored: routes are reused from the previous app's web folder; --no-incremental turns this off

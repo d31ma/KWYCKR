@@ -66,6 +66,7 @@ impl<B: BackendSource + 'static> DevPreview<B> {
             target,
             advice,
             allow_untested: self.allow_untested,
+            simulator: self.switches.simulator,
             source: self.source,
         }
         .run()

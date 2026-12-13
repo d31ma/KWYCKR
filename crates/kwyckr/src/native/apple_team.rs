@@ -8,13 +8,13 @@ pub(crate) struct AppleTeam {
 }
 
 impl AppleTeam {
-    pub(crate) const VARIABLE: &'static str = "TAC_APPLE_TEAM_ID";
+    pub(crate) const VARIABLE: &'static str = super::NativeSettings::APPLE_TEAM_ID;
     const LENGTH: usize = 10;
-    const HELP: &'static str = "Correct TAC_APPLE_TEAM_ID in the environment that runs ty, or unset it. It never goes in client/manifest.json.";
-    const PROBLEM: &'static str = "TAC_APPLE_TEAM_ID must be your Apple Developer team ID: 10 uppercase letters and digits, such as A1B2C3D4E5. Find it under Membership details in your Apple Developer account.";
+    const HELP: &'static str = "Correct native.apple.teamId in client/manifest.json, or remove it.";
+    const PROBLEM: &'static str = "native.apple.teamId must be your Apple Developer team ID: 10 uppercase letters and digits, such as A1B2C3D4E5. Find it under Membership details in your Apple Developer account.";
 
-    pub(crate) fn from_environment() -> Result<Option<Self>, Failure> {
-        Self::parse(std::env::var(Self::VARIABLE).ok().as_deref())
+    pub(crate) fn from_settings(settings: &super::NativeSettings) -> Result<Option<Self>, Failure> {
+        Self::parse(settings.text(Self::VARIABLE).as_deref())
     }
 
     pub(crate) fn parse(value: Option<&str>) -> Result<Option<Self>, Failure> {

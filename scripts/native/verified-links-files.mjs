@@ -13,21 +13,25 @@ class VerifiedLinksFiles {
   static windowsGateId = 'dev.tachyon.browser-gate-package';
   static windowsGatePublisher = 'CN=Tachyon Browser Gate';
   static names = ['apple-app-site-association', 'assetlinks.json', 'windows-app-web-link'];
-  static usage = `Usage: node scripts/native/verified-links-files.mjs [--host <host>] [--out <folder>] [--compare]
+  static usage = `Usage: node scripts/native/verified-links-files.mjs --apple-team-id <id> --android-cert-sha256 <list>
+         [--host <host>] [--out <folder>] [--compare]
 
 Builds the link fixtures for <host> (default ${VerifiedLinksFiles.defaultHost}) and writes the three
 verification files the host must serve under /.well-known/, plus .nojekyll, into <folder>.
-  TAC_APPLE_TEAM_ID        the team in the apple-app-site-association app ID
-  TAC_ANDROID_CERT_SHA256  the fingerprints of the APK signing certificates
+  --apple-team-id <id>          the team in the apple-app-site-association app ID
+  --android-cert-sha256 <list>  the fingerprints of the APK signing certificates, separated by commas
+The fixtures carry both in client/manifest.json (native.apple.teamId and native.android.certificateSha256).
 With --compare, it fetches https://<host>/.well-known/<file> and fails when a served file differs.`;
 
   static options(argv) {
-    const options = { host: VerifiedLinksFiles.defaultHost, out: null, compare: false };
+    const options = { host: VerifiedLinksFiles.defaultHost, out: null, compare: false, team: '', certificates: '' };
     for (let index = 0; index < argv.length; index++) {
       const argument = argv[index];
       if (argument === '--host') options.host = argv[++index];
       else if (argument === '--out') options.out = path.resolve(argv[++index]);
       else if (argument === '--compare') options.compare = true;
+      else if (argument === '--apple-team-id') options.team = argv[++index] ?? '';
+      else if (argument === '--android-cert-sha256') options.certificates = argv[++index] ?? '';
       else {
         console.error(VerifiedLinksFiles.usage);
         process.exit(argument === '--help' ? 0 : 2);
@@ -37,11 +41,9 @@ With --compare, it fetches https://<host>/.well-known/<file> and fails when a se
     return options;
   }
 
-  static run(program, args, environment = {}) {
-    const env = { ...process.env, ...environment };
-    for (const [name, value] of Object.entries(environment)) if (value === null) delete env[name];
+  static run(program, args) {
     const result = spawnSync(program, args, {
-      cwd: VerifiedLinksFiles.repo, encoding: 'utf8', timeout: 600000, maxBuffer: 8 * 1024 * 1024, env,
+      cwd: VerifiedLinksFiles.repo, encoding: 'utf8', timeout: 600000, maxBuffer: 8 * 1024 * 1024,
     });
     assert.equal(result.status, 0, `${program} ${args.join(' ')}: ${result.error || result.stderr || result.stdout}`);
     return result.stdout + result.stderr;
@@ -60,10 +62,10 @@ With --compare, it fetches https://<host>/.well-known/<file> and fails when a se
     writeFileSync(file, source);
   }
 
-  static stage(project, id, host) {
+  static stage(project, id, host, native) {
     const { write } = VerifiedLinksFiles;
     const application = { id, version: '0.0.1', build: 1, links: { schemes: ['linkgate'], hosts: [host] } };
-    write(project, 'client/manifest.json', JSON.stringify({ name: 'LinkGate', start_url: '/', tac: { origin: `https://${host}`, application } }));
+    write(project, 'client/manifest.json', JSON.stringify({ name: 'LinkGate', start_url: '/', tac: { origin: `https://${host}`, application }, native }));
     write(project, 'client/pages/tac.html', '<link-home />');
     write(project, 'client/components/link/home/tac.html', '<main><h1>Link home</h1></main>');
   }
@@ -72,23 +74,24 @@ With --compare, it fetches https://<host>/.well-known/<file> and fails when a se
     return path.join(project, 'dist/.well-known');
   }
 
-  static build(project, environment) {
-    const output = VerifiedLinksFiles.run(VerifiedLinksFiles.binary(), ['build', project], environment);
+  static build(project) {
+    const output = VerifiedLinksFiles.run(VerifiedLinksFiles.binary(), ['build', project]);
     return { output, folder: VerifiedLinksFiles.wellKnown(project) };
   }
 
-  static generate(host, out) {
+  static generate(options, out) {
     const { stage, build, linkGateId, windowsGateId, windowsGatePublisher, names } = VerifiedLinksFiles;
-    assert.ok(process.env.TAC_APPLE_TEAM_ID, 'TAC_APPLE_TEAM_ID is required');
-    assert.ok(process.env.TAC_ANDROID_CERT_SHA256, 'TAC_ANDROID_CERT_SHA256 is required');
+    const { host, team, certificates } = options;
+    assert.ok(team, '--apple-team-id is required');
+    assert.ok(certificates, '--android-cert-sha256 is required');
     const scratch = mkdtempSync(path.join(tmpdir(), 'tachyon-verified-links-'));
     try {
       const mobile = path.join(scratch, 'mobile');
-      stage(mobile, linkGateId, host);
-      const apple = build(mobile, { TAC_WINDOWS_CERTIFICATE_PUBLISHER: null });
+      stage(mobile, linkGateId, host, { apple: { teamId: team }, android: { certificateSha256: certificates } });
+      const apple = build(mobile);
       const windows = path.join(scratch, 'windows');
-      stage(windows, windowsGateId, host);
-      const packaged = build(windows, { TAC_APPLE_TEAM_ID: null, TAC_ANDROID_CERT_SHA256: null, TAC_WINDOWS_CERTIFICATE_PUBLISHER: windowsGatePublisher });
+      stage(windows, windowsGateId, host, { windows: { publisher: windowsGatePublisher } });
+      const packaged = build(windows);
       const target = path.join(out, '.well-known');
       mkdirSync(target, { recursive: true });
       for (const [name, folder] of [[names[0], apple.folder], [names[1], apple.folder], [names[2], packaged.folder]]) {
@@ -99,14 +102,14 @@ With --compare, it fetches https://<host>/.well-known/<file> and fails when a se
     } finally {
       rmSync(scratch, { recursive: true, force: true });
     }
-    VerifiedLinksFiles.check(out);
+    VerifiedLinksFiles.check(out, team);
   }
 
-  static check(out) {
+  static check(out, team) {
     const { linkGateId, windowsGateId, names } = VerifiedLinksFiles;
     const read = name => JSON.parse(readFileSync(path.join(out, '.well-known', name), 'utf8'));
     const apple = read(names[0]);
-    assert.deepEqual(apple.applinks.details[0].appIDs, [`${process.env.TAC_APPLE_TEAM_ID}.${linkGateId}`]);
+    assert.deepEqual(apple.applinks.details[0].appIDs, [`${team}.${linkGateId}`]);
     const android = read(names[1]);
     assert.equal(android[0].target.package_name, linkGateId.replaceAll('-', '_'));
     assert.ok(android[0].target.sha256_cert_fingerprints.length > 0);
@@ -132,7 +135,7 @@ With --compare, it fetches https://<host>/.well-known/<file> and fails when a se
   static async main() {
     const options = VerifiedLinksFiles.options(process.argv.slice(2));
     const out = options.out ?? mkdtempSync(path.join(tmpdir(), 'tachyon-verified-links-site-'));
-    VerifiedLinksFiles.generate(options.host, out);
+    VerifiedLinksFiles.generate(options, out);
     console.log(`Wrote the files for https://${options.host} to ${out}`);
     if (options.compare) await VerifiedLinksFiles.compare(options.host, out);
   }

@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { NativeSettings } from '../native/native-settings.mjs';
 
 class AndroidRustGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -315,11 +316,13 @@ class KotlinTallyService {
     const keys = mkdtempSync(path.join(tmpdir(), 'tachyon-android-rust-keys-'));
     const keystore = path.join(keys, 'upload.p12');
     run('keytool', ['-genkeypair', '-keystore', keystore, '-storetype', 'PKCS12', '-storepass', release.password, '-keypass', release.password, '-alias', release.alias, '-keyalg', 'RSA', '-keysize', '2048', '-validity', '2', '-dname', release.signer]);
-    const env = { ...process.env, TAC_ANDROID_KEYSTORE: keystore, TAC_ANDROID_KEYSTORE_PASSWORD: release.password, TAC_ANDROID_KEYSTORE_ALIAS: release.alias };
+    const env = { ...process.env, TAC_ANDROID_KEYSTORE_PASSWORD: release.password };
+    NativeSettings.setSigning(project, 'android', { keystore, keyAlias: release.alias });
     try {
       const built = run(binary, ['bundle', project, '--target', 'android', '--release', '--out-dir', 'dist-release'], { env });
       assert.ok(!built.includes(release.password), 'A release build never prints the keystore password');
     } finally {
+      NativeSettings.setSigning(project, 'android', { keystore: null, keyAlias: null });
       rmSync(keys, { recursive: true, force: true });
     }
     const apk = path.join(project, release.bundle, 'RustProbe.apk');

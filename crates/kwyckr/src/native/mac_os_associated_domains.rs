@@ -61,7 +61,7 @@ impl MacOsAssociatedDomains {
         Self::require(
             profile.team() == team,
             &format!(
-                "The provisioning profile '{name}' belongs to team '{}', but TAC_APPLE_TEAM_ID is '{team}'.",
+                "The provisioning profile '{name}' belongs to team '{}', but native.apple.teamId is '{team}'.",
                 profile.team()
             ),
         )?;
@@ -139,7 +139,7 @@ impl MacOsAssociatedDomains {
         Self::require(
             profile.is_file(),
             &format!(
-                "TAC_MACOS_PROVISIONING_PROFILE names '{}', which is not a provisioning profile file.",
+                "signing.macos.provisioningProfile names '{}', which is not a provisioning profile file.",
                 profile.display()
             ),
         )?;

@@ -76,7 +76,7 @@ class AndroidVerifiedLinksGate {
     assert.equal(response.status, 200, `${address} answered ${response.status}; publish the files from scripts/native/verified-links-files.mjs first`);
     const statements = JSON.parse(await response.text());
     const listed = statements.some(({ target }) => target?.package_name === packageName && target.sha256_cert_fingerprints?.includes(fingerprint));
-    assert.ok(listed, `${address} does not list ${packageName} with ${fingerprint}. Rebuild the files with TAC_ANDROID_CERT_SHA256=${fingerprint} and publish them.`);
+    assert.ok(listed, `${address} does not list ${packageName} with ${fingerprint}. Rebuild the files with scripts/native/verified-links-files.mjs --android-cert-sha256 ${fingerprint} and publish them.`);
     console.log(`OK: ${address} lists ${packageName} with the APK's certificate ${fingerprint}`);
   }
 

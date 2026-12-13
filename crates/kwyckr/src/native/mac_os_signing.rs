@@ -12,19 +12,20 @@ pub(super) struct MacOsSigning {
 }
 
 impl MacOsSigning {
-    pub(super) const TEAM_ID: &'static str = "TAC_APPLE_TEAM_ID";
-    pub(super) const NOTARY_PROFILE: &'static str = "TAC_APPLE_NOTARY_PROFILE";
-    pub(super) const SIGNING_IDENTITY: &'static str = "TAC_MACOS_SIGNING_IDENTITY";
-    pub(super) const PROVISIONING_PROFILE: &'static str = "TAC_MACOS_PROVISIONING_PROFILE";
+    pub(super) const TEAM_ID: &'static str = super::NativeSettings::APPLE_TEAM_ID;
+    pub(super) const NOTARY_PROFILE: &'static str = super::NativeSettings::APPLE_NOTARY_PROFILE;
+    pub(super) const SIGNING_IDENTITY: &'static str = super::NativeSettings::MACOS_IDENTITY;
+    pub(super) const PROVISIONING_PROFILE: &'static str =
+        super::NativeSettings::MACOS_PROVISIONING_PROFILE;
     pub(super) const AD_HOC: &'static str = "-";
     const TEAM_ID_LENGTH: usize = 10;
     const TEAM_ID_BYTES: &'static [u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     const REQUIRED: [&'static [&'static str]; 2] = [&[Self::TEAM_ID, Self::NOTARY_PROFILE], &[]];
-    const HELP: &'static str = "Set TAC_APPLE_TEAM_ID to your Apple Developer team ID and \
-         TAC_APPLE_NOTARY_PROFILE to a notarytool keychain profile \
+    const HELP: &'static str = "Set native.apple.teamId to your Apple Developer team ID and \
+         signing.apple.notaryProfile to a notarytool keychain profile \
          (xcrun notarytool store-credentials). Keep the Developer ID Application certificate in \
-         the keychain, or name it in TAC_MACOS_SIGNING_IDENTITY. To test on this Mac without a \
-         certificate, set TAC_MACOS_SIGNING_IDENTITY=- for an ad hoc signature. To build the app \
+         the keychain, or name it in signing.macos.identity. To test on this Mac without a \
+         certificate, set signing.macos.identity to - for an ad hoc signature. To build the app \
          without a package, remove --release.";
 
     pub(super) fn from_environment(
@@ -42,9 +43,12 @@ impl MacOsSigning {
         Ok(signing)
     }
 
-    pub(super) fn for_release(release: bool) -> Result<Option<Self>, Failure> {
+    pub(super) fn for_release(
+        release: bool,
+        settings: &super::NativeSettings,
+    ) -> Result<Option<Self>, Failure> {
         release
-            .then(|| Self::from_environment(|name| std::env::var_os(name)))
+            .then(|| Self::from_environment(|name| settings.value(name)))
             .transpose()
     }
 
@@ -71,9 +75,9 @@ impl MacOsSigning {
     pub(super) fn note(&self) -> Option<String> {
         self.is_ad_hoc().then(|| {
             String::from(
-                "Note: the macOS release is signed ad hoc (TAC_MACOS_SIGNING_IDENTITY=-) and not \
-                 notarized, so its .dmg opens only on this Mac. Set TAC_APPLE_TEAM_ID and \
-                 TAC_APPLE_NOTARY_PROFILE, and leave TAC_MACOS_SIGNING_IDENTITY unset, to build \
+                "Note: the macOS release is signed ad hoc (signing.macos.identity set to -) and not \
+                 notarized, so its .dmg opens only on this Mac. Set native.apple.teamId and \
+                 signing.apple.notaryProfile, and leave signing.macos.identity unset, to build \
                  a package for other Macs.",
             )
         })
@@ -108,7 +112,7 @@ impl MacOsSigning {
         missing.is_empty().then_some(()).ok_or_else(|| {
             Self::failure(&format!(
                 "A release macOS build is signed with a Developer ID certificate and notarized, \
-                 but these variables are missing: {}.",
+                 but these settings are missing: {}.",
                 missing.join(", ")
             ))
         })
@@ -118,8 +122,8 @@ impl MacOsSigning {
         let refused = [self.is_ad_hoc(), self.provisioning_profile().is_some()] == [true, true];
         (!refused).then_some(()).ok_or_else(|| {
             Self::failure(
-                "TAC_MACOS_PROVISIONING_PROFILE gives the app associated domains, which only a \
-                 Developer ID signature can carry, but TAC_MACOS_SIGNING_IDENTITY=- signs it ad \
+                "signing.macos.provisioningProfile gives the app associated domains, which only a \
+                 Developer ID signature can carry, but signing.macos.identity set to - signs it ad \
                  hoc.",
             )
         })
@@ -137,7 +141,7 @@ impl MacOsSigning {
             .then_some(())
             .ok_or_else(|| {
                 Self::failure(&format!(
-                    "TAC_APPLE_TEAM_ID is '{}', but an Apple Developer team ID is 10 capital \
+                    "native.apple.teamId is '{}', but an Apple Developer team ID is 10 capital \
                      letters and digits, such as A1B2C3D4E5.",
                     self.team
                 ))
@@ -168,10 +172,10 @@ mod tests {
             .to_string();
         assert!(text.contains("KW1605"), "{text}");
         assert!(
-            text.contains("missing: TAC_APPLE_TEAM_ID, TAC_APPLE_NOTARY_PROFILE."),
+            text.contains("missing: native.apple.teamId, signing.apple.notaryProfile."),
             "{text}"
         );
-        assert!(text.contains("TAC_MACOS_SIGNING_IDENTITY=-"), "{text}");
+        assert!(text.contains("signing.macos.identity to -"), "{text}");
     }
 
     #[test]

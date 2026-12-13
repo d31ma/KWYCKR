@@ -71,8 +71,14 @@ impl LinuxHostGenerator {
             super::linux_crypto::LinuxCrypto::pkg_config_modules(&application.permissions);
         let compiler_version = compile_c(&source_path, &executable, modules).await?;
         compile_rust_companion(application, rust_companion.as_deref(), &bundle).await?;
-        let application_bundle =
-            LinuxPackages::published(application, options.release, web_bundle, stage).await?;
+        let application_bundle = LinuxPackages::published(
+            application,
+            options.release,
+            web_bundle,
+            stage,
+            &options.settings,
+        )
+        .await?;
         Ok(GeneratedHost {
             application_bundle,
             toolchain_name: String::from("cc"),

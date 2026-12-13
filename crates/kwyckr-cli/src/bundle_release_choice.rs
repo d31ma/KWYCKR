@@ -10,12 +10,12 @@ pub struct BundleReleaseChoice {
     )]
     pub arch: Option<ArchitectureChoice>,
     #[arg(
-        help = "Build release packages. Android builds an APK and an AAB signed with the keystore in TAC_ANDROID_KEYSTORE; macOS builds a Developer ID-signed, notarized .dmg for the team in TAC_APPLE_TEAM_ID; Linux builds an AppImage and a .deb; Windows builds an MSIX package signed with the certificate in TAC_WINDOWS_CERTIFICATE or TAC_WINDOWS_CERTIFICATE_THUMBPRINT; iOS builds an .ipa for App Store Connect signed with the App Store profile in TAC_IOS_PROVISIONING_PROFILE",
+        help = "Build release packages. Android builds an APK and an AAB signed with the keystore in signing.android.keystore; macOS builds a Developer ID-signed, notarized .dmg for the team in native.apple.teamId; Linux builds an AppImage and a .deb; Windows builds an MSIX package signed with the certificate in signing.windows.certificate or signing.windows.thumbprint; iOS builds an .ipa for App Store Connect signed with the App Store profile in signing.ios.provisioningProfile",
         long
     )]
     pub release: bool,
     #[arg(
-        help = "Build the iOS app for a physical iPhone or iPad instead of the simulator, signed with the development or ad hoc profile in TAC_IOS_PROVISIONING_PROFILE",
+        help = "Build the iOS app for a physical iPhone or iPad instead of the simulator, signed with the development or ad hoc profile in signing.ios.provisioningProfile",
         long
     )]
     pub device: bool,

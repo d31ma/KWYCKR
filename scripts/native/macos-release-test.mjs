@@ -6,16 +6,19 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync,
 import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { promisify } from 'node:util'
+import { parseArgs, promisify } from 'node:util'
 import { ProductBinaries } from '../product-binaries.mjs'
+import { NativeSettings } from './native-settings.mjs'
 
 assert.equal(process.platform, 'darwin', 'The macOS release check needs macOS.')
 
 class MacOsReleaseTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   static binary = ProductBinaries.kwyckr('debug')
-  static team = process.env.TAC_APPLE_TEAM_ID ?? ''
-  static profile = process.env.TAC_APPLE_NOTARY_PROFILE ?? ''
+  static usage = 'usage: node scripts/native/macos-release-test.mjs --apple-team-id <id> --notary-profile <name>'
+  static options = parseArgs({ options: { 'apple-team-id': { type: 'string' }, 'notary-profile': { type: 'string' } } }).values
+  static team = MacOsReleaseTest.options['apple-team-id'] ?? ''
+  static profile = MacOsReleaseTest.options['notary-profile'] ?? ''
   static scratch = process.env.TAC_PROBE_DIR ?? path.join(MacOsReleaseTest.repository, 'target')
   static root = MacOsReleaseTest.folder(MacOsReleaseTest.scratch)
   static evidence = process.env.TAC_MACOS_RELEASE_EVIDENCE ?? path.join(MacOsReleaseTest.repository, 'target/macos-release-evidence')
@@ -93,10 +96,10 @@ class MacOsReleaseTest {
   static releaseBuild() {
     const project = path.join(this.root, 'release')
     this.stage(project, true)
-    const environment = { ...process.env, TAC_APPLE_TEAM_ID: this.team, TAC_APPLE_NOTARY_PROFILE: this.profile }
-    delete environment.TAC_MACOS_SIGNING_IDENTITY
+    NativeSettings.setPublic(project, 'apple', { teamId: this.team })
+    NativeSettings.setSigning(project, 'apple', { notaryProfile: this.profile })
     const started = Date.now()
-    const output = this.run(this.binary, ['bundle', project, '--target', 'macos', '--arch', 'universal', '--release'], { timeout: this.releaseTimeout, env: environment })
+    const output = this.run(this.binary, ['bundle', project, '--target', 'macos', '--arch', 'universal', '--release'], { timeout: this.releaseTimeout })
     const seconds = Math.round((Date.now() - started) / 1000)
     assert.ok(!output.includes('signed ad hoc'), `the release was signed ad hoc:\n${output}`)
     const folder = path.join(project, 'dist/macos')
@@ -202,8 +205,8 @@ class MacOsReleaseTest {
   }
 
   static async main() {
-    assert.match(this.team, /^[A-Z0-9]{10}$/, 'TAC_APPLE_TEAM_ID names the Developer ID team')
-    assert.ok(this.profile, 'TAC_APPLE_NOTARY_PROFILE names a notarytool keychain profile')
+    assert.match(this.team, /^[A-Z0-9]{10}$/, `--apple-team-id names the Developer ID team\n${this.usage}`)
+    assert.ok(this.profile, `--notary-profile names a notarytool keychain profile\n${this.usage}`)
     mkdirSync(this.evidence, { recursive: true })
     const report = { team: this.team, profile: this.profile, sw_vers: this.run('/usr/bin/sw_vers', []), xcode: this.run('/usr/bin/xcrun', ['xcodebuild', '-version']) }
     try {

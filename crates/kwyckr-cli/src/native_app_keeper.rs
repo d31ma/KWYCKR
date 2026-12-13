@@ -13,6 +13,7 @@ use yckr_cli::utils::TerminalLine;
 pub struct NativeAppKeeper {
     project: PathBuf,
     tool: &'static str,
+    simulator: Option<String>,
     development: DevelopmentOrigin,
     stopped: watch::Receiver<bool>,
     running: Option<NativeAppLaunch>,
@@ -29,11 +30,12 @@ impl NativeAppKeeper {
         project: PathBuf,
         development: DevelopmentOrigin,
         stopped: watch::Receiver<bool>,
-        tool: &'static str,
+        (tool, simulator): (&'static str, Option<String>),
     ) {
         let mut keeper = Self {
             project,
             tool,
+            simulator,
             development,
             stopped,
             running: None,
@@ -146,7 +148,7 @@ impl NativeAppKeeper {
             .map_err(|failure| self.build_failed(&failure))
             .ok()?;
         NativeBuildReport::print(self.development.target(), &build);
-        NativeAppLaunch::start(&build, &self.development)
+        NativeAppLaunch::start(&build, &self.development, self.simulator.as_deref())
             .await
             .map(|app| self.opened(app))
             .map_err(|failure| TerminalText::error_block(&failure.to_string()))

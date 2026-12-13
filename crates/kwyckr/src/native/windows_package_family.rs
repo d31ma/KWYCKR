@@ -14,11 +14,15 @@ impl WindowsPackageFamily {
     const ALPHABET: &'static [u8; 32] = b"0123456789abcdefghjkmnpqrstvwxyz";
     const PUBLISHER_ID_CHARACTERS: u32 = 13;
     const BITS_PER_CHARACTER: u32 = 5;
-    const PROBLEM: &'static str = "TAC_WINDOWS_CERTIFICATE_PUBLISHER must be the subject of the certificate that signs the MSIX package, with a CN= part, such as CN=Contoso Ltd, O=Contoso Ltd, C=US.";
-    const HELP: &'static str = "Correct TAC_WINDOWS_CERTIFICATE_PUBLISHER in the environment that runs ty, or unset it. It never goes in client/manifest.json.";
+    const PROBLEM: &'static str = "native.windows.publisher must be the subject of the certificate that signs the MSIX package, with a CN= part, such as CN=Contoso Ltd, O=Contoso Ltd, C=US.";
+    const HELP: &'static str =
+        "Correct native.windows.publisher in client/manifest.json, or remove it.";
 
-    pub(crate) fn from_environment(application_id: &str) -> Result<Option<Self>, Failure> {
-        let publisher = std::env::var(WindowsRelease::CERTIFICATE_PUBLISHER).ok();
+    pub(crate) fn from_settings(
+        application_id: &str,
+        settings: &super::NativeSettings,
+    ) -> Result<Option<Self>, Failure> {
+        let publisher = settings.text(WindowsRelease::CERTIFICATE_PUBLISHER);
         Self::parse(application_id, publisher.as_deref())
     }
 

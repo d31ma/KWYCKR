@@ -3,7 +3,7 @@ final class AppleKeyStore {
     static let service = "dev.tachyon.crypto.keys"
     static let installedMark = "dev.tachyon.crypto.installed"
     static let probeName = "#store-probe"
-    static let noEntitlement = "Crypto: this build has no Keychain entitlement (an ad hoc or unsigned build), so Crypto.check reports keyStore none and keep true answers unsupported. Sign a release with TAC_MACOS_PROVISIONING_PROFILE to keep keys.\n"
+    static let noEntitlement = "Crypto: this build has no Keychain entitlement (an ad hoc or unsigned build), so Crypto.check reports keyStore none and keep true answers unsupported. Sign a release with signing.macos.provisioningProfile to keep keys.\n"
     private var memory: [String: AppleCryptoKey] = [:]
     private var cleaned = false
     private var warned = false

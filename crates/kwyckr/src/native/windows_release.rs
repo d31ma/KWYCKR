@@ -18,19 +18,21 @@ pub(super) struct WindowsRelease {
 }
 
 impl WindowsRelease {
-    pub(super) const CERTIFICATE: &'static str = "TAC_WINDOWS_CERTIFICATE";
+    pub(super) const CERTIFICATE: &'static str = super::NativeSettings::WINDOWS_CERTIFICATE;
     pub(super) const CERTIFICATE_PASSWORD: &'static str = "TAC_WINDOWS_CERTIFICATE_PASSWORD";
-    pub(super) const CERTIFICATE_THUMBPRINT: &'static str = "TAC_WINDOWS_CERTIFICATE_THUMBPRINT";
-    pub(super) const CERTIFICATE_PUBLISHER: &'static str = "TAC_WINDOWS_CERTIFICATE_PUBLISHER";
+    pub(super) const CERTIFICATE_THUMBPRINT: &'static str =
+        super::NativeSettings::WINDOWS_THUMBPRINT;
+    pub(super) const SECRETS: [&'static str; 1] = [Self::CERTIFICATE_PASSWORD];
+    pub(super) const CERTIFICATE_PUBLISHER: &'static str = super::NativeSettings::WINDOWS_PUBLISHER;
     pub(super) const CERTIFICATE_TIMESTAMP_URL: &'static str =
-        "TAC_WINDOWS_CERTIFICATE_TIMESTAMP_URL";
+        super::NativeSettings::WINDOWS_TIMESTAMP_URL;
     pub(super) const PACKER: &'static str = "makeappx.exe";
     pub(super) const SIGNER: &'static str = "signtool.exe";
     const THUMBPRINT_LENGTH: usize = 40;
-    const HELP: &'static str = "Set TAC_WINDOWS_CERTIFICATE to a .pfx file (with \
-         TAC_WINDOWS_CERTIFICATE_PASSWORD when it has one), or TAC_WINDOWS_CERTIFICATE_THUMBPRINT to \
+    const HELP: &'static str = "Set signing.windows.certificate to a .pfx file (with \
+         TAC_WINDOWS_CERTIFICATE_PASSWORD when it has one), or signing.windows.thumbprint to \
          the SHA-1 thumbprint of a certificate in your certificate store. Set \
-         TAC_WINDOWS_CERTIFICATE_PUBLISHER to the certificate's subject, such as \
+         native.windows.publisher to the certificate's subject, such as \
          CN=Contoso Ltd, O=Contoso Ltd, C=US. To build the app folder without a package, remove \
          --release.";
 
@@ -81,7 +83,7 @@ impl WindowsRelease {
                 Self::CERTIFICATE_THUMBPRINT
             ))),
             (None, None) => Err(Self::failure(&format!(
-                "A release Windows build is signed with a certificate from the environment, but \
+                "A release Windows build is signed with a certificate, but \
                  neither {} nor {} is set.",
                 Self::CERTIFICATE,
                 Self::CERTIFICATE_THUMBPRINT

@@ -88,6 +88,7 @@ impl AndroidGradleBuild {
         project: &Path,
         bundle: &Path,
         application: &NativeApplication,
+        settings: &super::NativeSettings,
     ) -> Result<(String, String), Failure> {
         let working_directory = std::env::current_dir().map_err(|error| {
             native_tool_failure(
@@ -95,8 +96,10 @@ impl AndroidGradleBuild {
                 &format!("Cannot read the working directory: {error}"),
             )
         })?;
-        let signing =
-            AndroidRelease::from_environment(|name| std::env::var_os(name), &working_directory)?;
+        let signing = AndroidRelease::from_environment(
+            |name| settings.value_or_secret(name, &AndroidRelease::SECRETS),
+            &working_directory,
+        )?;
         let version = Self::prepared_gradle(project).await?;
         let environment = signing.gradle_environment();
         let environment: Vec<(&str, &str)> = environment
