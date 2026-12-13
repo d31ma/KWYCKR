@@ -46,9 +46,14 @@ display: inline-flex;
   line-height: 1.5;
 }
 
-.docs-nav__list {
+.docs-nav__list .w-list {
   padding: 0;
+  border: 0;
   background: none;
+}
+
+.docs-nav__section .w-list-group-activator .w-list-item-prepend:empty {
+  display: none;
 }
 
 .docs-nav__link[active] {
@@ -103,6 +108,10 @@ display: inline-flex;
   letter-spacing: .06em;
   text-transform: uppercase;
   opacity: .7;
+}
+
+.docs-nav__heading:first-of-type {
+  margin-top: 0;
 }
 
 .docs-nav__heading:empty {
