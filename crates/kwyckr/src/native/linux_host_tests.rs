@@ -164,7 +164,7 @@ fn linux_host_installs_declared_menus_with_gtk_actions_and_accelerators() {
     assert!(source.contains("webkit_web_view_load_uri(g_view, uri);"));
     let enabled = LinuxHostTests::section(&source, "static gboolean kwyckr_menu_enabled(");
     assert!(enabled.contains("kwyckr_menu_page_shown() && g_menu_ready(item->event)"));
-    let host_call = LinuxHostTests::section(&source, "static gboolean tachyon_on_host_call(");
+    let host_call = LinuxHostTests::section(&source, "static gboolean kwyckr_on_host_call(");
     assert!(host_call.contains("kwyckr_menus_refresh();"));
     assert!(!source.contains("__NATIVE_MENU"));
 }
@@ -174,27 +174,27 @@ fn linux_host_starts_the_application_once_before_its_window_and_stops_it_at_shut
     let source = LinuxHostTests::host(NativeMenuConfig::default());
     let startup = LinuxHostTests::section(&source, "static void kwyckr_startup(");
     assert!(
-        startup.find("tachyon_companion_load();").expect("load")
+        startup.find("kwyckr_companion_load();").expect("load")
             < startup.find("g_application_start()").expect("start")
     );
-    assert!(startup.contains("tachyon_record(\"application.start.failed\");"));
+    assert!(startup.contains("kwyckr_record(\"application.start.failed\");"));
     let activate = LinuxHostTests::section(&source, "static void kwyckr_activate(");
     assert!(
         activate.contains(
             "if (g_application_failed) { g_application_quit(G_APPLICATION(app)); return; }"
         )
     );
-    assert!(!activate.contains("tachyon_companion_load"));
+    assert!(!activate.contains("kwyckr_companion_load"));
     let load = LinuxHostTests::section(&source, "static void kwyckr_on_load(");
-    assert!(!load.contains("tachyon_application_stop"));
+    assert!(!load.contains("kwyckr_application_stop"));
     let shutdown = LinuxHostTests::section(&source, "static void kwyckr_shutdown(");
     assert!(
         shutdown
-            .find("tachyon_companion_dispose();")
+            .find("kwyckr_companion_dispose();")
             .expect("dispose")
-            < shutdown.find("tachyon_application_stop();").expect("stop")
+            < shutdown.find("kwyckr_application_stop();").expect("stop")
     );
-    let stop = LinuxHostTests::section(&source, "static void tachyon_application_stop(");
+    let stop = LinuxHostTests::section(&source, "static void kwyckr_application_stop(");
     assert!(stop.contains("if (g_application_stopped) return;"));
     assert!(source.contains("g_unix_signal_add(SIGTERM, kwyckr_terminate, app);"));
     assert!(
@@ -253,8 +253,8 @@ fn linux_host_sends_the_application_state_when_no_window_is_active_or_it_is_susp
     assert!(check.contains("gtk_window_list_toplevels()"));
     assert!(check.contains("gtk_window_is_active(window) && !gtk_window_is_suspended(window)"));
     let load = LinuxHostTests::section(&source, "static void kwyckr_on_load(");
-    assert!(load.contains("tachyon_application_state_post();"));
-    let host_call = LinuxHostTests::section(&source, "static gboolean tachyon_on_host_call(");
-    assert!(host_call.contains("tachyon_payload_string_matches(payload, \"op\", \"event\")"));
+    assert!(load.contains("kwyckr_application_state_post();"));
+    let host_call = LinuxHostTests::section(&source, "static gboolean kwyckr_on_host_call(");
+    assert!(host_call.contains("kwyckr_payload_string_matches(payload, \"op\", \"event\")"));
     assert!(!source.contains("__APPLICATION_STATE__"));
 }

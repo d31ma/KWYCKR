@@ -68,7 +68,7 @@ impl NativeWindowControls {
             .controls
             .iter()
             .map(|control| {
-                format!("tachyon_payload_string_matches(payload, \"control\", {control:?})")
+                format!("kwyckr_payload_string_matches(payload, \"control\", {control:?})")
             })
             .collect::<Vec<_>>()
             .join(" || ");

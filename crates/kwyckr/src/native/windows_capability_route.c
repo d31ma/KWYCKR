@@ -1,5 +1,5 @@
 #define TACHYON_WM_CAPABILITY (WM_APP + 4)
-#define TACHYON_CAPABILITY_ROUTE "https://tachyon.local/__tachyon/capability/"
+#define KWYCKR_CAPABILITY_ROUTE "https://tachyon.local/__tachyon/capability/"
 #define TACHYON_CAPABILITY_BODY_LIMIT 65536
 
 typedef struct {
@@ -11,7 +11,7 @@ typedef struct {
 
 static TachyonCapabilityRequest g_capability_call = {NULL, NULL, NULL, NULL};
 
-static void tachyon_capability_route_answer(ICoreWebView2WebResourceRequestedEventArgs *arguments, const char *answer) {
+static void kwyckr_capability_route_answer(ICoreWebView2WebResourceRequestedEventArgs *arguments, const char *answer) {
   IStream *stream = answer == NULL ? NULL : SHCreateMemStream((const BYTE *)answer, (UINT)strlen(answer));
   ICoreWebView2WebResourceResponse *response = NULL;
   if (SUCCEEDED(ICoreWebView2Environment_CreateWebResourceResponse(g_environment, stream, stream == NULL ? 403 : 200,
@@ -26,7 +26,7 @@ static void tachyon_capability_route_answer(ICoreWebView2WebResourceRequestedEve
 
 static void tachyon_capability_route_finish(const char *answer) {
   if (g_capability_call.deferral == NULL) return;
-  tachyon_capability_route_answer(g_capability_call.arguments, answer);
+  kwyckr_capability_route_answer(g_capability_call.arguments, answer);
   ICoreWebView2Deferral_Complete(g_capability_call.deferral);
   ICoreWebView2Deferral_Release(g_capability_call.deferral);
   ICoreWebView2WebResourceRequestedEventArgs_Release(g_capability_call.arguments);
@@ -35,7 +35,7 @@ static void tachyon_capability_route_finish(const char *answer) {
   memset(&g_capability_call, 0, sizeof(g_capability_call));
 }
 
-static void tachyon_capability_route_run(void) {
+static void kwyckr_capability_route_run(void) {
   if (g_capability_call.deferral == NULL) return;
   if (tachyon_page_busy()) { tachyon_capability_route_finish("{\"status\":\"unavailable\"}"); return; }
   size_t length = 0;
@@ -61,7 +61,7 @@ static BOOL tachyon_capability_route_header(ICoreWebView2WebResourceRequest *req
   return matches;
 }
 
-static BOOL tachyon_capability_route_allowed(ICoreWebView2WebResourceRequest *request, const char *capability) {
+static BOOL kwyckr_capability_route_allowed(ICoreWebView2WebResourceRequest *request, const char *capability) {
   LPWSTR method = NULL;
   BOOL posted = SUCCEEDED(ICoreWebView2WebResourceRequest_get_Method(request, &method)) && method != NULL && wcscmp(method, L"POST") == 0;
   CoTaskMemFree(method);
@@ -69,7 +69,7 @@ static BOOL tachyon_capability_route_allowed(ICoreWebView2WebResourceRequest *re
          tachyon_current_route() != NULL && tachyon_capability_route_header(request, capability);
 }
 
-static char *tachyon_capability_route_body(ICoreWebView2WebResourceRequest *request) {
+static char *kwyckr_capability_route_body(ICoreWebView2WebResourceRequest *request) {
   IStream *content = NULL;
   if (FAILED(ICoreWebView2WebResourceRequest_get_Content(request, &content)) || content == NULL) return NULL;
   char *buffer = calloc(TACHYON_CAPABILITY_BODY_LIMIT + 2, 1);
@@ -84,17 +84,17 @@ static char *tachyon_capability_route_body(ICoreWebView2WebResourceRequest *requ
   return NULL;
 }
 
-static BOOL tachyon_capability_route(ICoreWebView2WebResourceRequest *request, ICoreWebView2WebResourceRequestedEventArgs *arguments, const char *uri) {
-  size_t prefix = strlen(TACHYON_CAPABILITY_ROUTE);
-  if (uri == NULL || strncmp(uri, TACHYON_CAPABILITY_ROUTE, prefix) != 0) return FALSE;
+static BOOL kwyckr_capability_route(ICoreWebView2WebResourceRequest *request, ICoreWebView2WebResourceRequestedEventArgs *arguments, const char *uri) {
+  size_t prefix = strlen(KWYCKR_CAPABILITY_ROUTE);
+  if (uri == NULL || strncmp(uri, KWYCKR_CAPABILITY_ROUTE, prefix) != 0) return FALSE;
   const char *capability = uri + prefix;
-  char *payload = g_capability_call.deferral == NULL && g_window != NULL && tachyon_capability_route_allowed(request, capability)
-      ? tachyon_capability_route_body(request) : NULL;
+  char *payload = g_capability_call.deferral == NULL && g_window != NULL && kwyckr_capability_route_allowed(request, capability)
+      ? kwyckr_capability_route_body(request) : NULL;
   ICoreWebView2Deferral *deferral = NULL;
   char *name = payload == NULL ? NULL : _strdup(capability);
   if (name == NULL || FAILED(ICoreWebView2WebResourceRequestedEventArgs_GetDeferral(arguments, &deferral)) || deferral == NULL) {
     free(payload); free(name);
-    tachyon_capability_route_answer(arguments, NULL);
+    kwyckr_capability_route_answer(arguments, NULL);
     return TRUE;
   }
   ICoreWebView2WebResourceRequestedEventArgs_AddRef(arguments);

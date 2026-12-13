@@ -36,7 +36,7 @@ class LinuxPageChecksTest {
   }
 
   static checkBuild(yonOrigin, undeclaredOrigin) {
-    const hostSource = path.join(this.fixture, 'dist/linux/project/tachyon_host.c')
+    const hostSource = path.join(this.fixture, 'dist/linux/project/kwyckr_host.c')
     const bundle = path.join(this.fixture, 'dist/linux', this.application, 'resources/WebBundle')
     PageChecksFixture.checkBuild(hostSource, bundle, yonOrigin, undeclaredOrigin)
   }

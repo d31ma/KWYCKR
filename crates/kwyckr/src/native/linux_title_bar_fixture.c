@@ -322,7 +322,7 @@ static void kwyckr_bar_check_title(void) {
   size_t length = 0;
   unsigned char *answer = kwyckr_capability_call("window.title", "{\"title\":\"\"}", &length);
   kwyckr_capability_free(answer, length);
-  kwyckr_bar_require(g_strcmp0(gtk_window_get_title(g_native_window), TACHYON_APP_NAME) == 0, "an empty page title removed the window name");
+  kwyckr_bar_require(g_strcmp0(gtk_window_get_title(g_native_window), KWYCKR_APP_NAME) == 0, "an empty page title removed the window name");
 }
 
 static gboolean kwyckr_bar_step(void) {

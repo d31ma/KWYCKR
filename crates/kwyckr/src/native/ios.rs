@@ -673,7 +673,7 @@ __IOS_WINDOW_CONTROLS__
     }
 }
 
-private let TACHYON_NATIVE_SHIM = #"""
+private let KWYCKR_NATIVE_SHIM = #"""
 __NATIVE_SHIM__
 """#
 
@@ -723,7 +723,7 @@ private final class RootViewController: UIViewController, WKNavigationDelegate, 
         AppleMediaCapture.prepare(configuration, AppleBrowserApis.shared.granted)
         configuration.userContentController.addUserScript(
             WKUserScript(
-                source: TACHYON_NATIVE_SHIM + "\nglobalThis.__tachyonNativeFilePicker = true; globalThis.__tachyonNativeFilePickerRoute = true; globalThis.__tachyonNativeGrants = __NATIVE_GRANTS__; __MEDIA_BACKGROUND__",
+                source: KWYCKR_NATIVE_SHIM + "\nglobalThis.__tachyonNativeFilePicker = true; globalThis.__tachyonNativeFilePickerRoute = true; globalThis.__tachyonNativeGrants = __NATIVE_GRANTS__; __MEDIA_BACKGROUND__",
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true
             )

@@ -1,6 +1,6 @@
 typedef void (*TachyonNotificationSend)(const char *id, const char *title, const char *body);
 
-static gboolean tachyon_browser_api_granted(const char *api) {
+static gboolean kwyckr_browser_api_granted(const char *api) {
   (void)api;
   __GRANTED_BROWSER_APIS__
   return FALSE;
@@ -14,7 +14,7 @@ static const char *kwyckr_permission_api(WebKitPermissionRequest *request) {
 }
 
 static gboolean kwyckr_media_granted(void) {
-  return tachyon_browser_api_granted("camera") || tachyon_browser_api_granted("microphone") || tachyon_browser_api_granted("screen");
+  return kwyckr_browser_api_granted("camera") || kwyckr_browser_api_granted("microphone") || kwyckr_browser_api_granted("screen");
 }
 
 static const gint KWYCKR_PORTAL_TIMEOUT_MS = 2000;
@@ -39,7 +39,7 @@ static gboolean kwyckr_screen_cast_ready(void) {
 }
 
 static const gchar *kwyckr_screen_share_page(void) {
-  return tachyon_browser_api_granted("screen") && kwyckr_screen_cast_ready() ? "" : KWYCKR_SCREEN_SHARE_HIDDEN;
+  return kwyckr_browser_api_granted("screen") && kwyckr_screen_cast_ready() ? "" : KWYCKR_SCREEN_SHARE_HIDDEN;
 }
 
 typedef gpointer (*TachyonFeatureList)(void);
@@ -92,7 +92,7 @@ static void kwyckr_speaker_choice(WebKitSettings *settings) {
 }
 
 static gboolean kwyckr_media_kind_allowed(gboolean asked, const char *api) {
-  return !asked || tachyon_browser_api_granted(api);
+  return !asked || kwyckr_browser_api_granted(api);
 }
 
 static gboolean kwyckr_user_media_granted(WebKitUserMediaPermissionRequest *request) {
@@ -105,12 +105,12 @@ static gboolean kwyckr_permission_granted(WebKitPermissionRequest *request) {
   if (WEBKIT_IS_USER_MEDIA_PERMISSION_REQUEST(request)) return kwyckr_user_media_granted(WEBKIT_USER_MEDIA_PERMISSION_REQUEST(request));
   if (WEBKIT_IS_DEVICE_INFO_PERMISSION_REQUEST(request)) return kwyckr_media_granted();
   const char *api = kwyckr_permission_api(request);
-  return api != NULL && tachyon_browser_api_granted(api);
+  return api != NULL && kwyckr_browser_api_granted(api);
 }
 
 static gboolean kwyckr_permission_request(WebKitWebView *view, WebKitPermissionRequest *request, gpointer data) {
   (void)data;
-  if (tachyon_trusted_view(view) && kwyckr_permission_granted(request)) webkit_permission_request_allow(request);
+  if (kwyckr_trusted_view(view) && kwyckr_permission_granted(request)) webkit_permission_request_allow(request);
   else webkit_permission_request_deny(request);
   return TRUE;
 }
@@ -123,8 +123,8 @@ static gchar *kwyckr_payload_text(JSCValue *values, const char *name) {
   return text;
 }
 
-static gchar *tachyon_share_open(const char *payload) {
-  if (!tachyon_browser_api_granted("share")) return g_strdup("{\"error\":\"tac.browserApis does not grant share.\"}");
+static gchar *kwyckr_share_open(const char *payload) {
+  if (!kwyckr_browser_api_granted("share")) return g_strdup("{\"error\":\"tac.browserApis does not grant share.\"}");
   JSCContext *context = jsc_context_new();
   JSCValue *values = jsc_value_new_from_json(context, payload);
   gchar *shared = NULL;
@@ -140,7 +140,7 @@ static gchar *tachyon_share_open(const char *payload) {
   return g_strdup("{\"value\":\"clipboard\"}");
 }
 
-static gchar *tachyon_storage_estimate(void) {
+static gchar *kwyckr_storage_estimate(void) {
   GFile *folder = g_file_new_for_path(g_get_user_data_dir());
   GFileInfo *info = g_file_query_filesystem_info(folder, G_FILE_ATTRIBUTE_FILESYSTEM_FREE, NULL, NULL);
   guint64 quota = info != NULL ? g_file_info_get_attribute_uint64(info, G_FILE_ATTRIBUTE_FILESYSTEM_FREE) : 0;
@@ -149,8 +149,8 @@ static gchar *tachyon_storage_estimate(void) {
   return g_strdup_printf("{\"value\":{\"quota\":%" G_GUINT64_FORMAT ",\"persisted\":true}}", quota);
 }
 
-static gchar *tachyon_storage_persist(void) {
-  return g_strdup(tachyon_browser_api_granted("persistentStorage") ? "{\"value\":true}" : "{\"error\":\"tac.browserApis does not grant persistentStorage.\"}");
+static gchar *kwyckr_storage_persist(void) {
+  return g_strdup(kwyckr_browser_api_granted("persistentStorage") ? "{\"value\":true}" : "{\"error\":\"tac.browserApis does not grant persistentStorage.\"}");
 }
 
 static void kwyckr_send_notification(const char *id, const char *title, const char *body) {
@@ -163,12 +163,12 @@ static void kwyckr_send_notification(const char *id, const char *title, const ch
 static TachyonNotificationSend g_notification_send = kwyckr_send_notification;
 static guint64 g_notification_count = 0;
 
-static gchar *tachyon_notification_permission(void) {
-  return g_strdup(tachyon_browser_api_granted("notifications") ? "{\"value\":\"granted\"}" : "{\"value\":\"denied\"}");
+static gchar *kwyckr_notification_permission(void) {
+  return g_strdup(kwyckr_browser_api_granted("notifications") ? "{\"value\":\"granted\"}" : "{\"value\":\"denied\"}");
 }
 
-static gchar *tachyon_notification_show(const char *payload) {
-  if (!tachyon_browser_api_granted("notifications")) return g_strdup("{\"error\":\"tac.browserApis does not grant notifications.\"}");
+static gchar *kwyckr_notification_show(const char *payload) {
+  if (!kwyckr_browser_api_granted("notifications")) return g_strdup("{\"error\":\"tac.browserApis does not grant notifications.\"}");
   JSCContext *context = jsc_context_new();
   JSCValue *values = jsc_value_new_from_json(context, payload);
   gchar *title = values != NULL && jsc_value_is_object(values) ? kwyckr_payload_text(values, "title") : NULL;

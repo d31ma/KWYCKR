@@ -1,9 +1,9 @@
-#define TACHYON_DEVELOPMENT_ORIGIN "__DEVELOPMENT_ORIGIN__"
-#define TACHYON_DEVELOPMENT_LIMIT (16 * 1024 * 1024)
+#define KWYCKR_DEVELOPMENT_ORIGIN "__DEVELOPMENT_ORIGIN__"
+#define KWYCKR_DEVELOPMENT_LIMIT (16 * 1024 * 1024)
 
 static SoupSession *g_development_session = NULL;
 
-static void tachyon_development_failed(WebKitURISchemeRequest *request, const char *reason) {
+static void kwyckr_development_failed(WebKitURISchemeRequest *request, const char *reason) {
   GError *error = g_error_new(G_IO_ERROR, G_IO_ERROR_FAILED, "The development server did not answer: %s", reason);
   webkit_uri_scheme_request_finish_error(request, error);
   g_error_free(error);
@@ -15,8 +15,8 @@ static void kwyckr_development_answered(GObject *source, GAsyncResult *result, g
   GError *error = NULL;
   GBytes *body = soup_session_send_and_read_finish(SOUP_SESSION(source), result, &error);
   guint status = message != NULL ? soup_message_get_status(message) : 0;
-  if (body == NULL || message == NULL || g_bytes_get_size(body) > TACHYON_DEVELOPMENT_LIMIT || (status >= 300 && status < 400)) {
-    tachyon_development_failed(request, error != NULL ? error->message : "the answer is a redirect or larger than 16 MiB");
+  if (body == NULL || message == NULL || g_bytes_get_size(body) > KWYCKR_DEVELOPMENT_LIMIT || (status >= 300 && status < 400)) {
+    kwyckr_development_failed(request, error != NULL ? error->message : "the answer is a redirect or larger than 16 MiB");
     g_clear_error(&error);
     if (body != NULL) g_bytes_unref(body);
     g_object_unref(request);
@@ -41,10 +41,10 @@ static void kwyckr_development_answered(GObject *source, GAsyncResult *result, g
   g_object_unref(request);
 }
 
-static gboolean tachyon_development_request(WebKitURISchemeRequest *request, const char *relative) {
+static gboolean kwyckr_development_request(WebKitURISchemeRequest *request, const char *relative) {
   const char *query = strchr(webkit_uri_scheme_request_get_uri(request), '?');
   gchar *escaped = g_uri_escape_string(relative, "/", FALSE);
-  gchar *target = g_strconcat(TACHYON_DEVELOPMENT_ORIGIN, "/", escaped, query != NULL ? query : "", NULL);
+  gchar *target = g_strconcat(KWYCKR_DEVELOPMENT_ORIGIN, "/", escaped, query != NULL ? query : "", NULL);
   g_free(escaped);
   SoupMessage *message = soup_message_new(SOUP_METHOD_GET, target);
   g_free(target);

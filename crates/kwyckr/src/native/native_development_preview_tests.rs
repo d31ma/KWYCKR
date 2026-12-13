@@ -12,7 +12,7 @@ impl DevelopmentPreviewProject {
     const MANIFEST: &'static str =
         r#"{"name":"Preview Check","tac":{"yon":{"origin":"https://api.example.com"}}}"#;
     const HOST_SOURCES: [&'static str; 3] =
-        ["TachyonHost.swift", "tachyon_host.c", "MainActivity.java"];
+        ["TachyonHost.swift", "kwyckr_host.c", "MainActivity.java"];
     const TARGETS: [NativeTarget; 5] = [
         NativeTarget::Macos,
         NativeTarget::Ios,

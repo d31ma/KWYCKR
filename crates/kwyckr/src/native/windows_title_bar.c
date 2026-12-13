@@ -1,5 +1,5 @@
-static const BOOL TACHYON_TITLE_BAR_INTEGRATED = __TITLE_BAR_INTEGRATED__;
-static const char *TACHYON_TITLE_BAR_PAGE_SCRIPT = "__TITLE_BAR_PAGE_SCRIPT__";
+static const BOOL KWYCKR_TITLE_BAR_INTEGRATED = __TITLE_BAR_INTEGRATED__;
+static const char *KWYCKR_TITLE_BAR_PAGE_SCRIPT = "__TITLE_BAR_PAGE_SCRIPT__";
 static const wchar_t *TACHYON_TITLE_BAR_HOST_CLASS = L"TachyonTitleBarWebHost";
 
 static HWND g_title_bar_host = NULL;
@@ -7,7 +7,7 @@ static RECT g_title_bar_shape = {-1, -1, -1, -1};
 static char g_title_bar_insets[96] = "{\"height\":0,\"leading\":0,\"trailing\":0}";
 
 static BOOL tachyon_title_bar_captioned(HWND window) {
-  return TACHYON_TITLE_BAR_INTEGRATED && (GetWindowLongPtrW(window, GWL_STYLE) & WS_CAPTION) == WS_CAPTION;
+  return KWYCKR_TITLE_BAR_INTEGRATED && (GetWindowLongPtrW(window, GWL_STYLE) & WS_CAPTION) == WS_CAPTION;
 }
 
 static UINT tachyon_title_bar_dpi(HWND window) {
@@ -25,7 +25,7 @@ static int tachyon_title_bar_height(HWND window) {
 }
 
 static void tachyon_title_bar_extend(HWND window) {
-  if (!TACHYON_TITLE_BAR_INTEGRATED) return;
+  if (!KWYCKR_TITLE_BAR_INTEGRATED) return;
   MARGINS margins = {0, 0, tachyon_title_bar_captioned(window) ? tachyon_title_bar_height(window) : 0, 0};
   DwmExtendFrameIntoClientArea(window, &margins);
 }
@@ -72,9 +72,9 @@ static int tachyon_title_bar_points(HWND window, LONG pixels) {
   return pixels <= 0 ? 0 : MulDiv((int)pixels, USER_DEFAULT_SCREEN_DPI, (int)tachyon_title_bar_dpi(window));
 }
 
-static void tachyon_title_bar_publish(HWND window) {
+static void kwyckr_title_bar_publish(HWND window) {
   RECT client, buttons;
-  if (!TACHYON_TITLE_BAR_INTEGRATED || IsIconic(window) || !GetClientRect(window, &client)) return;
+  if (!KWYCKR_TITLE_BAR_INTEGRATED || IsIconic(window) || !GetClientRect(window, &client)) return;
   int height = 0, trailing = 0;
   if (tachyon_title_bar_buttons(window, &buttons)) {
     height = tachyon_title_bar_points(window, buttons.bottom);
@@ -90,7 +90,7 @@ static void tachyon_title_bar_publish(HWND window) {
 }
 
 static char *tachyon_title_bar_insets(void) {
-  if (!TACHYON_TITLE_BAR_INTEGRATED) return _strdup("{\"error\":\"Native title bar unavailable.\"}");
+  if (!KWYCKR_TITLE_BAR_INTEGRATED) return _strdup("{\"error\":\"Native title bar unavailable.\"}");
   return _strdup(g_title_bar_insets);
 }
 
@@ -108,11 +108,11 @@ static void tachyon_title_bar_layout(HWND window) {
     if (hole != NULL) DeleteObject(hole);
     if (region != NULL && !SetWindowRgn(g_title_bar_host, region, TRUE)) DeleteObject(region);
   }
-  tachyon_title_bar_publish(window);
+  kwyckr_title_bar_publish(window);
 }
 
 static BOOL tachyon_title_bar_paint(HWND window) {
-  if (!TACHYON_TITLE_BAR_INTEGRATED) return FALSE;
+  if (!KWYCKR_TITLE_BAR_INTEGRATED) return FALSE;
   PAINTSTRUCT paint;
   HDC context = BeginPaint(window, &paint);
   if (context != NULL) FillRect(context, &paint.rcPaint, (HBRUSH)GetStockObject(BLACK_BRUSH));
@@ -135,7 +135,7 @@ static void tachyon_title_bar_menus(HWND window) {
 }
 
 static BOOL tachyon_title_bar_install(HWND window, HINSTANCE instance) {
-  if (!TACHYON_TITLE_BAR_INTEGRATED) return TRUE;
+  if (!KWYCKR_TITLE_BAR_INTEGRATED) return TRUE;
   tachyon_title_bar_menus(window);
   WNDCLASSEXW host_class = {0};
   host_class.cbSize = sizeof(host_class);
@@ -160,12 +160,12 @@ static HWND tachyon_title_bar_web_parent(HWND window) {
 static void tachyon_title_bar_settings(ICoreWebView2 *view) {
   ICoreWebView2Settings *settings = NULL;
   ICoreWebView2Settings9 *regions = NULL;
-  if (!TACHYON_TITLE_BAR_INTEGRATED || FAILED(ICoreWebView2_get_Settings(view, &settings)) || settings == NULL) return;
+  if (!KWYCKR_TITLE_BAR_INTEGRATED || FAILED(ICoreWebView2_get_Settings(view, &settings)) || settings == NULL) return;
   if (SUCCEEDED(ICoreWebView2Settings_QueryInterface(settings, &IID_ICoreWebView2Settings9, (void **)&regions)) && regions != NULL) {
     ICoreWebView2Settings9_put_IsNonClientRegionSupportEnabled(regions, TRUE);
     ICoreWebView2Settings9_Release(regions);
   } else {
-    tachyon_record("window.dragRegions.unavailable");
+    kwyckr_record("window.dragRegions.unavailable");
   }
   ICoreWebView2Settings_Release(settings);
 }

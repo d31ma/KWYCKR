@@ -50,7 +50,7 @@ static void kwyckr_recorder_dispose_all(void) {
 }
 
 static gboolean kwyckr_recorder_granted(void) {
-  return tachyon_browser_api_granted("files") && kwyckr_media_granted();
+  return kwyckr_browser_api_granted("files") && kwyckr_media_granted();
 }
 
 static gchar *kwyckr_recorder_text(JSCValue *request, const char *name) {

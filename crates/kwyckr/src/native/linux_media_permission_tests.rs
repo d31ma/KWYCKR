@@ -107,7 +107,7 @@ fn the_linux_host_turns_on_media_capture_only_for_a_media_grant() {
         "webkit_settings_set_media_playback_requires_user_gesture(settings, !kwyckr_media_granted());"
     ));
     assert!(source.contains("if (strcmp(api, \"microphone\") == 0) return TRUE;"));
-    assert!(source.contains("return tachyon_browser_api_granted(\"camera\") || tachyon_browser_api_granted(\"microphone\") || tachyon_browser_api_granted(\"screen\");"));
+    assert!(source.contains("return kwyckr_browser_api_granted(\"camera\") || kwyckr_browser_api_granted(\"microphone\") || kwyckr_browser_api_granted(\"screen\");"));
     let nothing = LinuxMediaPermissionTests::host(&[]);
     assert!(!nothing.contains("if (strcmp(api, \"microphone\") == 0) return TRUE;"));
     let camera = LinuxMediaPermissionTests::host(&["camera"]);
@@ -137,7 +137,7 @@ fn the_linux_host_allows_each_capture_kind_only_with_its_grant() {
     assert!(source.contains(
         "if (WEBKIT_IS_DEVICE_INFO_PERMISSION_REQUEST(request)) return kwyckr_media_granted();"
     ));
-    assert!(source.contains("if (tachyon_trusted_view(view) && kwyckr_permission_granted(request)) webkit_permission_request_allow(request);"));
+    assert!(source.contains("if (kwyckr_trusted_view(view) && kwyckr_permission_granted(request)) webkit_permission_request_allow(request);"));
 }
 
 #[test]
@@ -159,14 +159,14 @@ fn the_linux_host_hides_screen_sharing_without_the_grant_or_a_screen_cast_portal
     let source = LinuxMediaPermissionTests::host(&["screen"]);
     assert!(
         source
-            .contains("TACHYON_NATIVE_SHIM, KWYCKR_FILE_PICKER_PAGE, kwyckr_screen_share_page());")
+            .contains("KWYCKR_NATIVE_SHIM, KWYCKR_FILE_PICKER_PAGE, kwyckr_screen_share_page());")
     );
     assert!(
         source.contains(
             "g_variant_new(\"(ss)\", \"org.freedesktop.portal.ScreenCast\", \"version\")"
         )
     );
-    assert!(source.contains("return tachyon_browser_api_granted(\"screen\") && kwyckr_screen_cast_ready() ? \"\" : KWYCKR_SCREEN_SHARE_HIDDEN;"));
+    assert!(source.contains("return kwyckr_browser_api_granted(\"screen\") && kwyckr_screen_cast_ready() ? \"\" : KWYCKR_SCREEN_SHARE_HIDDEN;"));
     assert!(source.contains("delete MediaDevices.prototype.getDisplayMedia;"));
 }
 

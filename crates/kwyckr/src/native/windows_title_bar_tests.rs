@@ -131,7 +131,7 @@ impl WindowsTitleBarTests {
 #[test]
 fn the_integrated_windows_host_wires_the_title_bar_into_the_window_and_the_web_view() {
     let source = WindowsTitleBarTests::host(NativeTitleBar::Integrated);
-    assert!(source.contains("TACHYON_TITLE_BAR_INTEGRATED = TRUE;"));
+    assert!(source.contains("KWYCKR_TITLE_BAR_INTEGRATED = TRUE;"));
     let procedure =
         WindowsTitleBarTests::section(&source, "static LRESULT CALLBACK tachyon_window_proc(");
     for case in [
@@ -163,7 +163,7 @@ fn the_integrated_windows_host_wires_the_title_bar_into_the_window_and_the_web_v
     assert!(source.contains("environment, tachyon_title_bar_web_parent(g_window),"));
     let controller = WindowsTitleBarTests::section(&source, "controller_invoke(");
     assert!(controller.contains("tachyon_title_bar_settings(g_webview);"));
-    assert!(controller.contains("TACHYON_NATIVE_SHIM, TACHYON_TITLE_BAR_PAGE_SCRIPT);"));
+    assert!(controller.contains("KWYCKR_NATIVE_SHIM, KWYCKR_TITLE_BAR_PAGE_SCRIPT);"));
     let handle = WindowsTitleBarTests::section(&source, "static char *tachyon_handle(");
     assert!(handle.starts_with(
         "const char *capability, const char *payload) {\n  if (strcmp(capability, \"window.titleBarInsets\") == 0) return tachyon_title_bar_insets();"
@@ -172,7 +172,7 @@ fn the_integrated_windows_host_wires_the_title_bar_into_the_window_and_the_web_v
     assert!(open.contains("outer.cy = bounds.bottom - 0;"));
     assert!(source.contains("bounds.right - bounds.left, bounds.bottom, SWP_NOMOVE"));
     assert!(
-        source.contains("if (title[0] == 0) { wchar_t *name = tachyon_widen(TACHYON_APP_NAME);")
+        source.contains("if (title[0] == 0) { wchar_t *name = tachyon_widen(KWYCKR_APP_NAME);")
     );
     assert!(!source.contains("__TITLE_BAR_"));
     assert!(!source.contains("__WINDOW_"));
@@ -181,8 +181,8 @@ fn the_integrated_windows_host_wires_the_title_bar_into_the_window_and_the_web_v
 #[test]
 fn the_standard_windows_host_keeps_its_frame_menu_bar_and_window_size() {
     let source = WindowsTitleBarTests::host(NativeTitleBar::Standard);
-    assert!(source.contains("TACHYON_TITLE_BAR_INTEGRATED = FALSE;"));
-    assert!(source.contains("TACHYON_TITLE_BAR_PAGE_SCRIPT = \"\";"));
+    assert!(source.contains("KWYCKR_TITLE_BAR_INTEGRATED = FALSE;"));
+    assert!(source.contains("KWYCKR_TITLE_BAR_PAGE_SCRIPT = \"\";"));
     let open = WindowsTitleBarTests::section(&source, "static SIZE tachyon_window_outer(");
     assert!(open.contains("outer.cy = bounds.bottom - bounds.top;"));
     assert!(source.contains("bounds.right - bounds.left, bounds.bottom - bounds.top, SWP_NOMOVE"));

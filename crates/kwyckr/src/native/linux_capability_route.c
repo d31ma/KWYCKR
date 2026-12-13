@@ -1,4 +1,4 @@
-#define TACHYON_CAPABILITY_ROUTE "/__tachyon/capability/"
+#define KWYCKR_CAPABILITY_ROUTE "/__tachyon/capability/"
 
 typedef struct {
   WebKitURISchemeRequest *request;
@@ -6,7 +6,7 @@ typedef struct {
   gchar *payload;
 } TachyonCapabilityRequest;
 
-static void tachyon_capability_route_answer(WebKitURISchemeRequest *request, gchar *answer) {
+static void kwyckr_capability_route_answer(WebKitURISchemeRequest *request, gchar *answer) {
   gsize length = strlen(answer);
   GInputStream *stream = g_memory_input_stream_new_from_data(answer, (gssize)length, g_free);
   WebKitURISchemeResponse *response = webkit_uri_scheme_response_new(stream, (gint64)length);
@@ -21,9 +21,9 @@ static void tachyon_capability_route_answer(WebKitURISchemeRequest *request, gch
   g_object_unref(stream);
 }
 
-static gboolean tachyon_capability_route_run(gpointer data) {
+static gboolean kwyckr_capability_route_run(gpointer data) {
   TachyonCapabilityRequest *call = data;
-  tachyon_capability_route_answer(call->request, kwyckr_capability_page_call(call->capability, call->payload));
+  kwyckr_capability_route_answer(call->request, kwyckr_capability_page_call(call->capability, call->payload));
   g_object_unref(call->request);
   g_free(call->capability);
   g_free(call->payload);
@@ -31,31 +31,31 @@ static gboolean tachyon_capability_route_run(gpointer data) {
   return G_SOURCE_REMOVE;
 }
 
-static gchar *tachyon_capability_route_body(WebKitURISchemeRequest *request) {
+static gchar *kwyckr_capability_route_body(WebKitURISchemeRequest *request) {
   GInputStream *body = webkit_uri_scheme_request_get_http_body(request);
   if (body == NULL) return NULL;
-  gchar *buffer = g_malloc0(TACHYON_MESSAGE_LIMIT + 2);
+  gchar *buffer = g_malloc0(KWYCKR_MESSAGE_LIMIT + 2);
   gsize count = 0;
-  gboolean read = g_input_stream_read_all(body, buffer, TACHYON_MESSAGE_LIMIT + 1, &count, NULL, NULL);
+  gboolean read = g_input_stream_read_all(body, buffer, KWYCKR_MESSAGE_LIMIT + 1, &count, NULL, NULL);
   g_object_unref(body);
-  if (read && count <= TACHYON_MESSAGE_LIMIT && g_utf8_validate_len(buffer, count, NULL)) return buffer;
+  if (read && count <= KWYCKR_MESSAGE_LIMIT && g_utf8_validate_len(buffer, count, NULL)) return buffer;
   g_free(buffer);
   return NULL;
 }
 
-static gboolean tachyon_capability_route_allowed(WebKitURISchemeRequest *request, const gchar *capability) {
+static gboolean kwyckr_capability_route_allowed(WebKitURISchemeRequest *request, const gchar *capability) {
   SoupMessageHeaders *headers = webkit_uri_scheme_request_get_http_headers(request);
   const char *named = headers != NULL ? soup_message_headers_get_one(headers, "X-Tachyon-Capability") : NULL;
   return g_strcmp0(webkit_uri_scheme_request_get_http_method(request), "POST") == 0 &&
          g_str_has_prefix(capability, "filePicker.") && strlen(capability) <= 64 && g_strcmp0(named, capability) == 0 &&
-         webkit_uri_scheme_request_get_web_view(request) == g_view && tachyon_trusted_view(g_view);
+         webkit_uri_scheme_request_get_web_view(request) == g_view && kwyckr_trusted_view(g_view);
 }
 
-static gboolean tachyon_capability_route(WebKitURISchemeRequest *request) {
+static gboolean kwyckr_capability_route(WebKitURISchemeRequest *request) {
   const gchar *path = webkit_uri_scheme_request_get_path(request);
-  if (path == NULL || !g_str_has_prefix(path, TACHYON_CAPABILITY_ROUTE)) return FALSE;
-  const gchar *capability = path + strlen(TACHYON_CAPABILITY_ROUTE);
-  gchar *payload = tachyon_capability_route_allowed(request, capability) ? tachyon_capability_route_body(request) : NULL;
+  if (path == NULL || !g_str_has_prefix(path, KWYCKR_CAPABILITY_ROUTE)) return FALSE;
+  const gchar *capability = path + strlen(KWYCKR_CAPABILITY_ROUTE);
+  gchar *payload = kwyckr_capability_route_allowed(request, capability) ? kwyckr_capability_route_body(request) : NULL;
   if (payload == NULL) {
     GError *error = g_error_new_literal(G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, "Native capability calls come from the application page.");
     webkit_uri_scheme_request_finish_error(request, error);
@@ -66,6 +66,6 @@ static gboolean tachyon_capability_route(WebKitURISchemeRequest *request) {
   call->request = g_object_ref(request);
   call->capability = g_strdup(capability);
   call->payload = payload;
-  g_idle_add(tachyon_capability_route_run, call);
+  g_idle_add(kwyckr_capability_route_run, call);
   return TRUE;
 }

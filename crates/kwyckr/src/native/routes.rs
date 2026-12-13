@@ -124,22 +124,22 @@ mod tests {
         r#"
 int main(void) {
   char path[4096], output[4096];
-  assert(tachyon_local_path("https://tachyon.local/items/7/?q=1",path,sizeof(path)));
+  assert(kwyckr_local_path("https://tachyon.local/items/7/?q=1",path,sizeof(path)));
   assert(strcmp(path,"/items/7/")==0);
-  assert(strcmp(tachyon_document_route(path)->route,"/items/_id")==0);
-  assert(tachyon_bundle_path(path,output,sizeof(output)) && strcmp(output,"items/_id/index.html")==0);
-  assert(tachyon_bundle_path("/items/7/client.js",output,sizeof(output)) && strcmp(output,"items/_id/client.js")==0);
-  assert(strcmp(tachyon_document_route("/items/special/")->route,"/items/special")==0);
-  assert(tachyon_bundle_path("/shared/site.css",output,sizeof(output)) && strcmp(output,"shared/site.css")==0);
+  assert(strcmp(kwyckr_document_route(path)->route,"/items/_id")==0);
+  assert(kwyckr_bundle_path(path,output,sizeof(output)) && strcmp(output,"items/_id/index.html")==0);
+  assert(kwyckr_bundle_path("/items/7/client.js",output,sizeof(output)) && strcmp(output,"items/_id/client.js")==0);
+  assert(strcmp(kwyckr_document_route("/items/special/")->route,"/items/special")==0);
+  assert(kwyckr_bundle_path("/shared/site.css",output,sizeof(output)) && strcmp(output,"shared/site.css")==0);
   const char *hostile[]={"https://tachyon.local.evil/","https://tachyon.local@evil/","http://tachyon.local/","file:///etc/passwd","https://tachyon.local/%2e%2e/secrets","https://tachyon.local/a%2fb","https://tachyon.local/%00","https://tachyon.local/%","https://tachyon.local/a\\b","https://tachyon.local/a//b"};
-  for(size_t i=0;i<sizeof(hostile)/sizeof(hostile[0]);i++) assert(!tachyon_local_path(hostile[i],path,sizeof(path)));
-  assert(tachyon_payload_route_matches("{\"op\":\"get\",\"route\":\"/items/_id\"}","/items/_id"));
-  assert(!tachyon_payload_route_matches("{\"nested\":{\"route\":\"/items/_id\"}}","/items/_id"));
-  assert(!tachyon_payload_route_matches("{\"route\":\"/other\"}","/items/_id"));
-  assert(!tachyon_payload_route_matches("{\"route\":\"/items/_id\",\"route\":\"/other\"}","/items/_id"));
-  assert(!tachyon_payload_route_matches("{\"route\":\"/items/_id\",\"\\u0072oute\":\"/other\"}","/items/_id"));
-  assert(!tachyon_payload_route_matches("{\"route\":\"/items/_id", "/items/_id"));
-  assert(tachyon_payload_string_matches("{\"op\":\"init\",\"route\":\"/\"}","op","init"));
+  for(size_t i=0;i<sizeof(hostile)/sizeof(hostile[0]);i++) assert(!kwyckr_local_path(hostile[i],path,sizeof(path)));
+  assert(kwyckr_payload_route_matches("{\"op\":\"get\",\"route\":\"/items/_id\"}","/items/_id"));
+  assert(!kwyckr_payload_route_matches("{\"nested\":{\"route\":\"/items/_id\"}}","/items/_id"));
+  assert(!kwyckr_payload_route_matches("{\"route\":\"/other\"}","/items/_id"));
+  assert(!kwyckr_payload_route_matches("{\"route\":\"/items/_id\",\"route\":\"/other\"}","/items/_id"));
+  assert(!kwyckr_payload_route_matches("{\"route\":\"/items/_id\",\"\\u0072oute\":\"/other\"}","/items/_id"));
+  assert(!kwyckr_payload_route_matches("{\"route\":\"/items/_id", "/items/_id"));
+  assert(kwyckr_payload_string_matches("{\"op\":\"init\",\"route\":\"/\"}","op","init"));
   return 0;
 }
 "#
@@ -165,9 +165,9 @@ int main(void) {
     fn service_companion_harness() -> &'static str {
         r#"
 int main(void) {
-  (void)tachyon_local_path;
-  (void)tachyon_bundle_path;
-  (void)tachyon_payload_route_matches;
+  (void)kwyckr_local_path;
+  (void)kwyckr_bundle_path;
+  (void)kwyckr_payload_route_matches;
   assert(tachyon_service_companion("{\"op\":\"get\",\"route\":\"/\",\"service\":\"gateRoot\"}")==1);
   assert(tachyon_service_companion("{\"op\":\"call\",\"service\":\"gateSecond\",\"name\":\"doubled\"}")==2);
   assert(tachyon_service_companion("{\"op\":\"init\",\"service\":\"gateMissing\"}")==0);

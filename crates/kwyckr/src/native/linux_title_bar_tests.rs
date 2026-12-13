@@ -79,7 +79,7 @@ fn the_linux_host_wraps_an_integrated_page_and_routes_its_drag_regions() {
     assert!(
         source.contains("gtk_window_set_title(g_native_window, kwyckr_title_bar_title(title));")
     );
-    assert!(source.contains("TACHYON_TITLE_BAR_INTEGRATED = TRUE;"));
+    assert!(source.contains("KWYCKR_TITLE_BAR_INTEGRATED = TRUE;"));
     assert!(!source.contains("__NATIVE_TITLE_BAR__"));
     let fixture = include_str!("linux_title_bar_fixture.c");
     assert!(fixture.contains("XTestFakeButtonEvent"));

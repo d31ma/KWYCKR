@@ -11,7 +11,7 @@ static void kwyckr_link_fail(const char *message) {
   exit(1);
 }
 
-static void tachyon_link_record(const char *uri) {
+static void kwyckr_link_record(const char *uri) {
   if (g_link_opened->len > 0) g_string_append_c(g_link_opened, ' ');
   g_string_append(g_link_opened, uri);
 }
@@ -34,7 +34,7 @@ static gboolean kwyckr_link_tick(gpointer data) {
     if (g_strcmp0(uri, "tachyon://app/") != 0 || webkit_web_view_is_loading(g_view)) return G_SOURCE_CONTINUE;
     g_link_started = TRUE;
     g_link_waiting = TRUE;
-    g_external_launch = tachyon_link_record;
+    g_external_launch = kwyckr_link_record;
     webkit_settings_set_javascript_can_open_windows_automatically(webkit_web_view_get_settings(g_view), TRUE);
     webkit_web_view_call_async_javascript_function(g_view, "__LINK_SCRIPT__", -1, NULL, NULL, NULL, NULL, kwyckr_link_replied, NULL);
     return G_SOURCE_CONTINUE;

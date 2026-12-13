@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
-#define TACHYON_MESSAGE_LIMIT 65536
+#define KWYCKR_MESSAGE_LIMIT 65536
 static HWND g_window = NULL;
 __LOCAL_JSON__
 __WINDOW_HOST__

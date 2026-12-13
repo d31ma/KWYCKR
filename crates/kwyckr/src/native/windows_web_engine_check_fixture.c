@@ -10,7 +10,7 @@
 STDAPI GetAvailableCoreWebView2BrowserVersionString(PCWSTR browserExecutableFolder, LPWSTR* versionInfo);
 STDAPI CompareBrowserVersions(PCWSTR version1, PCWSTR version2, int* result);
 
-#define TACHYON_APP_NAME "Windows Host Check"
+#define KWYCKR_APP_NAME "Windows Host Check"
 
 static wchar_t *tachyon_widen(const char *value) {
   int length = MultiByteToWideChar(CP_UTF8, 0, value, -1, NULL, 0);

@@ -980,7 +980,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         configuration.websiteDataStore = .default()
         AppleMediaCapture.prepare(configuration, AppleBrowserApis.shared.granted)
         let shim = WKUserScript(
-            source: TACHYON_NATIVE_SHIM + "\nglobalThis.__tachyonNativeFilePicker = true; globalThis.__tachyonNativeFilePickerRoute = true; globalThis.__tachyonNativeGrants = __NATIVE_GRANTS__; globalThis.__nativeViewsEnabled = __NATIVE_VIEWS_ENABLED__;",
+            source: KWYCKR_NATIVE_SHIM + "\nglobalThis.__tachyonNativeFilePicker = true; globalThis.__tachyonNativeFilePickerRoute = true; globalThis.__tachyonNativeGrants = __NATIVE_GRANTS__; globalThis.__nativeViewsEnabled = __NATIVE_VIEWS_ENABLED__;",
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         )
@@ -1147,7 +1147,7 @@ private func kwyckrDisposeCompanions() {
     _ = __TACHYON_COMPANION_CALL__
 }
 
-private let TACHYON_NATIVE_SHIM = #"""
+private let KWYCKR_NATIVE_SHIM = #"""
 __NATIVE_SHIM__
 """#
 

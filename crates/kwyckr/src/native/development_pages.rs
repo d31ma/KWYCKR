@@ -8,7 +8,7 @@ pub(super) struct DevelopmentPages<'origin> {
 impl<'origin> DevelopmentPages<'origin> {
     const PLACEHOLDER: &'static str = "__DEVELOPMENT_ORIGIN__";
     const LINUX: &'static str = include_str!("linux_development_pages.c");
-    const LINUX_NONE: &'static str = "static gboolean tachyon_development_request(WebKitURISchemeRequest *request, const char *relative) { (void)request; (void)relative; return FALSE; }\n";
+    const LINUX_NONE: &'static str = "static gboolean kwyckr_development_request(WebKitURISchemeRequest *request, const char *relative) { (void)request; (void)relative; return FALSE; }\n";
     const SWIFT: &'static str = include_str!("TacDevelopmentPages.swift");
     const SWIFT_NONE: &'static str = "private enum TacDevelopmentPages {\n    static func start(_ task: WKURLSchemeTask, _ path: String, _ policy: String) -> Bool { false }\n    static func stop(_ task: WKURLSchemeTask) {}\n}\n";
 

@@ -11,10 +11,10 @@
 #include <string.h>
 #include <wchar.h>
 #include <WebView2.h>
-#define TACHYON_APP_NAME "Title Bar Check"
+#define KWYCKR_APP_NAME "Title Bar Check"
 static ICoreWebView2 *g_webview = NULL;
 static const char *tachyon_current_route(void) { return NULL; }
-static void tachyon_record(const char *event) { (void)event; }
+static void kwyckr_record(const char *event) { (void)event; }
 __WINDOW_FRAME__
 __WINDOW_TITLE_BAR__
 static int failures;
@@ -65,7 +65,7 @@ static BOOL in_system_menu(HWND window, const wchar_t *title) {
   return FALSE;
 }
 int main(void) {
-  (void)TACHYON_TITLE_BAR_PAGE_SCRIPT;
+  (void)KWYCKR_TITLE_BAR_PAGE_SCRIPT;
   (void)tachyon_title_bar_settings;
   SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
   WNDCLASSW type = {0};

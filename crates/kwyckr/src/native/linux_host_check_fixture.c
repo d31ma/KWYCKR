@@ -41,7 +41,7 @@ static void kwyckr_fixture_watch(void) {
   g_signal_connect(g_view, "load-failed", G_CALLBACK(kwyckr_fixture_load_failed), NULL);
 }
 
-static void tachyon_fixture_require(gboolean valid, const char *message) {
+static void kwyckr_fixture_require(gboolean valid, const char *message) {
   if (!valid) kwyckr_fixture_fail(message);
 }
 
@@ -61,12 +61,12 @@ static gchar *kwyckr_fixture_request(const char *operation, const char *name) {
   gchar *payload = g_strdup_printf(
       "{\"route\":\"/\",\"service\":\"section\",\"owner\":\"%s\",\"op\":\"%s\",\"name\":\"%s\",\"args\":[]}",
       g_fixture_owner, operation, name);
-  gchar *answer = tachyon_companion_invoke(payload);
+  gchar *answer = kwyckr_companion_invoke(payload);
   g_free(payload);
   return answer;
 }
 
-static gboolean tachyon_fixture_answer(const char *operation, const char *name, const char *expected) {
+static gboolean kwyckr_fixture_answer(const char *operation, const char *name, const char *expected) {
   gchar *answer = kwyckr_fixture_request(operation, name);
   gboolean matches = g_strcmp0(answer, expected) == 0;
   if (!matches) fprintf(stderr, "answer for %s %s: %s\n", operation, name, answer);
@@ -112,21 +112,21 @@ static void kwyckr_fixture_script(const char *body) {
 }
 
 static void kwyckr_fixture_home(void) {
-  tachyon_fixture_require(kwyckr_fixture_count("created") == 1, "the application service did not start once at launch");
+  kwyckr_fixture_require(kwyckr_fixture_count("created") == 1, "the application service did not start once at launch");
   GMenuModel *bar = gtk_application_get_menubar(g_menu_application);
-  tachyon_fixture_require(bar != NULL && g_menu_model_get_n_items(bar) == 5, "menubar does not have File, Edit, View, Window and Help");
-  tachyon_fixture_require(g_native_window != NULL && gtk_application_window_get_show_menubar(GTK_APPLICATION_WINDOW(g_native_window)),
+  kwyckr_fixture_require(bar != NULL && g_menu_model_get_n_items(bar) == 5, "menubar does not have File, Edit, View, Window and Help");
+  kwyckr_fixture_require(g_native_window != NULL && gtk_application_window_get_show_menubar(GTK_APPLICATION_WINDOW(g_native_window)),
                           "the window does not show its menubar");
-  tachyon_fixture_require(kwyckr_fixture_accelerator("app.menu-1", "<Primary>1"), "Command-1 is not Ctrl+1");
-  tachyon_fixture_require(kwyckr_fixture_accelerator("app.menu-2", "<Primary><Alt>g"), "Command-Option-G is not Ctrl+Alt+G");
-  tachyon_fixture_require(kwyckr_fixture_accelerator("app.close-window", "<Primary>w"), "Close Window is not Ctrl+W");
-  tachyon_fixture_require(kwyckr_fixture_accelerator("app.quit", "<Primary>q"), "Quit is not Ctrl+Q");
-  tachyon_fixture_require(kwyckr_fixture_accelerator("app.edit-copy", "<Primary>c"), "Copy is not Ctrl+C");
-  tachyon_fixture_require(kwyckr_fixture_accelerator("app.edit-redo", "<Primary><Shift>z"), "Redo is not Ctrl+Shift+Z");
-  tachyon_fixture_require(kwyckr_fixture_enabled("edit-select-all") && kwyckr_fixture_enabled("minimize") && kwyckr_fixture_enabled("maximize"),
+  kwyckr_fixture_require(kwyckr_fixture_accelerator("app.menu-1", "<Primary>1"), "Command-1 is not Ctrl+1");
+  kwyckr_fixture_require(kwyckr_fixture_accelerator("app.menu-2", "<Primary><Alt>g"), "Command-Option-G is not Ctrl+Alt+G");
+  kwyckr_fixture_require(kwyckr_fixture_accelerator("app.close-window", "<Primary>w"), "Close Window is not Ctrl+W");
+  kwyckr_fixture_require(kwyckr_fixture_accelerator("app.quit", "<Primary>q"), "Quit is not Ctrl+Q");
+  kwyckr_fixture_require(kwyckr_fixture_accelerator("app.edit-copy", "<Primary>c"), "Copy is not Ctrl+C");
+  kwyckr_fixture_require(kwyckr_fixture_accelerator("app.edit-redo", "<Primary><Shift>z"), "Redo is not Ctrl+Shift+Z");
+  kwyckr_fixture_require(kwyckr_fixture_enabled("edit-select-all") && kwyckr_fixture_enabled("minimize") && kwyckr_fixture_enabled("maximize"),
                           "Edit and Window items are disabled");
-  tachyon_fixture_require(!kwyckr_fixture_enabled("menu-1"), "page action is enabled without a recipient");
-  tachyon_fixture_require(kwyckr_fixture_enabled("menu-0"), "application action is disabled");
+  kwyckr_fixture_require(!kwyckr_fixture_enabled("menu-1"), "page action is enabled without a recipient");
+  kwyckr_fixture_require(kwyckr_fixture_enabled("menu-0"), "application action is disabled");
   gchar *script = g_strdup_printf(
       "globalThis.__menuMarker = 41; return await window.webkit.messageHandlers.tachyon.postMessage({capability: 'companion.invoke', "
       "payload: JSON.stringify({route: '/', service: 'section', owner: '%s', op: 'init', name: '', args: []})})",
@@ -136,43 +136,43 @@ static void kwyckr_fixture_home(void) {
 }
 
 static void kwyckr_fixture_action(void) {
-  tachyon_fixture_require(g_fixture_reply != NULL && strstr(g_fixture_reply, "error") == NULL, "page service init failed through the page bridge");
-  tachyon_fixture_require(kwyckr_fixture_enabled("menu-1"), "page action stayed disabled after the page bound its listener");
+  kwyckr_fixture_require(g_fixture_reply != NULL && strstr(g_fixture_reply, "error") == NULL, "page service init failed through the page bridge");
+  kwyckr_fixture_require(kwyckr_fixture_enabled("menu-1"), "page action stayed disabled after the page bound its listener");
   g_free(kwyckr_fixture_request("call", "visit"));
   gchar *uri = g_strdup(webkit_web_view_get_uri(g_view));
   g_action_group_activate_action(G_ACTION_GROUP(g_menu_application), "menu-1", NULL);
-  tachyon_fixture_require(kwyckr_fixture_count("forwarded") == 1 && kwyckr_fixture_count("chosen") == 1, "menu action did not reach the page service");
-  tachyon_fixture_require(tachyon_fixture_answer("get", "section", "{\"value\":\"running\"}"), "page service did not receive the section");
-  tachyon_fixture_require(tachyon_fixture_answer("get", "visits", "{\"value\":1}"), "menu action reset page state");
-  tachyon_fixture_require(g_strcmp0(uri, webkit_web_view_get_uri(g_view)) == 0 && !webkit_web_view_is_loading(g_view), "menu action navigated");
+  kwyckr_fixture_require(kwyckr_fixture_count("forwarded") == 1 && kwyckr_fixture_count("chosen") == 1, "menu action did not reach the page service");
+  kwyckr_fixture_require(kwyckr_fixture_answer("get", "section", "{\"value\":\"running\"}"), "page service did not receive the section");
+  kwyckr_fixture_require(kwyckr_fixture_answer("get", "visits", "{\"value\":1}"), "menu action reset page state");
+  kwyckr_fixture_require(g_strcmp0(uri, webkit_web_view_get_uri(g_view)) == 0 && !webkit_web_view_is_loading(g_view), "menu action navigated");
   g_free(uri);
   kwyckr_fixture_script("return String(globalThis.__menuMarker);");
 }
 
 static void kwyckr_fixture_select(void) {
-  tachyon_fixture_require(g_strcmp0(g_fixture_reply, "41") == 0, "menu action reloaded the document");
+  kwyckr_fixture_require(g_strcmp0(g_fixture_reply, "41") == 0, "menu action reloaded the document");
   g_action_group_activate_action(G_ACTION_GROUP(g_menu_application), "edit-select-all", NULL);
   kwyckr_fixture_script("return String(getSelection()).trim();");
 }
 
 static void kwyckr_fixture_help(void) {
-  tachyon_fixture_require(g_strcmp0(g_fixture_reply, "Home") == 0, "Edit > Select All did not reach the web view");
+  kwyckr_fixture_require(g_strcmp0(g_fixture_reply, "Home") == 0, "Edit > Select All did not reach the web view");
   g_action_group_activate_action(G_ACTION_GROUP(g_menu_application), "menu-2", NULL);
 }
 
 static void kwyckr_fixture_on_help(void) {
-  tachyon_fixture_require(!kwyckr_fixture_enabled("menu-1"), "page action stayed enabled without a recipient");
+  kwyckr_fixture_require(!kwyckr_fixture_enabled("menu-1"), "page action stayed enabled without a recipient");
   kwyckr_menu_activate(NULL, NULL, (gpointer)&KWYCKR_MENU_ITEMS[1]);
-  tachyon_fixture_require(kwyckr_fixture_count("forwarded") == 1 && kwyckr_fixture_count("refused") == 0, "a stale action called the application service");
+  kwyckr_fixture_require(kwyckr_fixture_count("forwarded") == 1 && kwyckr_fixture_count("refused") == 0, "a stale action called the application service");
   g_action_group_activate_action(G_ACTION_GROUP(g_menu_application), "menu-0", NULL);
-  tachyon_fixture_require(kwyckr_fixture_count("refreshed") == 1, "application action did not run");
-  tachyon_fixture_require(kwyckr_fixture_count("stopped") == 0, "Help navigation stopped the application service");
+  kwyckr_fixture_require(kwyckr_fixture_count("refreshed") == 1, "application action did not run");
+  kwyckr_fixture_require(kwyckr_fixture_count("stopped") == 0, "Help navigation stopped the application service");
   kwyckr_menu_open_route("/");
 }
 
 static void kwyckr_fixture_on_return(void) {
-  tachyon_fixture_require(kwyckr_fixture_count("created") == 1, "returning Home created another application service");
-  tachyon_fixture_require(kwyckr_fixture_count("stopped") == 0, "returning Home stopped the application service");
+  kwyckr_fixture_require(kwyckr_fixture_count("created") == 1, "returning Home created another application service");
+  kwyckr_fixture_require(kwyckr_fixture_count("stopped") == 0, "returning Home stopped the application service");
   g_action_group_activate_action(G_ACTION_GROUP(g_menu_application), "close-window", NULL);
 }
 
@@ -205,10 +205,10 @@ int main(int argc, char **argv) {
   g_fixture_started = g_get_monotonic_time();
   g_timeout_add_seconds(100, kwyckr_fixture_deadline, NULL);
   int status = kwyckr_host_main(argc, argv);
-  tachyon_fixture_require(status == 0 && g_fixture_step == 6, "the host did not finish its run");
-  tachyon_fixture_require(kwyckr_fixture_count("stopped") == 1, "Close Window did not stop the application service once");
-  tachyon_application_stop();
-  tachyon_fixture_require(kwyckr_fixture_count("stopped") == 1, "a second stop ran the cleanup again");
+  kwyckr_fixture_require(status == 0 && g_fixture_step == 6, "the host did not finish its run");
+  kwyckr_fixture_require(kwyckr_fixture_count("stopped") == 1, "Close Window did not stop the application service once");
+  kwyckr_application_stop();
+  kwyckr_fixture_require(kwyckr_fixture_count("stopped") == 1, "a second stop ran the cleanup again");
   printf("linux host: launch, menu action, Edit > Select All, disabled recipient, Help and Home, Close Window and one stop passed\n");
   return 0;
 }

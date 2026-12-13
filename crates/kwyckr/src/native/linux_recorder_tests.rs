@@ -89,7 +89,7 @@ fn the_linux_host_answers_the_recorder_calls_in_its_main_loop() {
     let source = LinuxRecorderTests::host(&LinuxRecorderTests::GRANTS);
     assert!(source.contains("if (g_str_has_prefix(capability, \"browserApi.recorder.\")) {\n    kwyckr_recorder_start(capability, payload, value, reply);"));
     assert!(
-        source.contains("tachyon_file_picker_dispose_all();\n    kwyckr_recorder_dispose_all();")
+        source.contains("kwyckr_file_picker_dispose_all();\n    kwyckr_recorder_dispose_all();")
     );
     assert!(source.contains("if (strcmp(api, \"files\") == 0) return TRUE;"));
     assert!(source.contains("static gboolean kwyckr_recorder_granted(void) {"));

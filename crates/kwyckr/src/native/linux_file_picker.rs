@@ -44,7 +44,7 @@ mod tests {
             "#define KWYCKR_FILE_PICKER_BYTE_LIMIT 65536",
             "#define KWYCKR_FILE_PICKER_HANDLE_LIMIT 128",
             "#define KWYCKR_FILE_PICKER_OWNER_LIMIT 8",
-            "#define TACHYON_FILE_PICKER_LIFETIME (300 * G_USEC_PER_SEC)",
+            "#define KWYCKR_FILE_PICKER_LIFETIME (300 * G_USEC_PER_SEC)",
             "#define KWYCKR_FILE_PICKER_DIALOG_SECONDS 30",
         ] {
             assert!(source.contains(limit), "{limit}");

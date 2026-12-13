@@ -26,7 +26,7 @@ static const char *check_invoke(const char *request) {
     const HARNESS_MAIN: &str = r#"
 static LRESULT CALLBACK check_window(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
   if (message == TACHYON_WM_RESUME) {
-    tachyon_task_resume();
+    kwyckr_task_resume();
     return 0;
   }
   return DefWindowProcW(window, message, wparam, lparam);
@@ -34,8 +34,8 @@ static LRESULT CALLBACK check_window(HWND window, UINT message, WPARAM wparam, L
 
 static DWORD WINAPI check_waker(LPVOID unused) {
   (void)unused;
-  tachyon_task_dispatch();
-  tachyon_task_dispatch();
+  kwyckr_task_dispatch();
+  kwyckr_task_dispatch();
   return 0;
 }
 
@@ -58,7 +58,7 @@ int main(void) {
     if (message.message == TACHYON_WM_RESUME) posted++;
     DispatchMessageW(&message);
   }
-  tachyon_task_dispatch();
+  kwyckr_task_dispatch();
   while (PeekMessageW(&message, NULL, 0, 0, PM_REMOVE)) {
     if (message.message == TACHYON_WM_RESUME) posted++;
     DispatchMessageW(&message);
@@ -120,7 +120,7 @@ fn windows_host_resumes_companion_tasks_on_its_window_thread() {
     assert!(source.contains("  tachyon_task_bind(library, language);\n"));
     assert!(
         source.contains(
-            "    case TACHYON_WM_RESUME:\n      if (!tachyon_page_resume_waits()) tachyon_task_resume();\n      return 0;\n"
+            "    case TACHYON_WM_RESUME:\n      if (!tachyon_page_resume_waits()) kwyckr_task_resume();\n      return 0;\n"
         )
     );
     assert!(source.contains("g_companion_invoke[language](\"{\\\"op\\\":\\\"host-resume\\\"}\")"));

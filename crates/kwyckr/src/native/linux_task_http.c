@@ -26,7 +26,7 @@ static gint g_resume_posted = 0;
 static TachyonHttpAnswer g_http_answer = NULL;
 static SoupSession *g_http_session = NULL;
 
-static gboolean tachyon_task_resume(gpointer unused) {
+static gboolean kwyckr_task_resume(gpointer unused) {
   (void)unused;
   g_atomic_int_set(&g_resume_posted, 0);
   if (g_companion_invoke == NULL) return G_SOURCE_REMOVE;
@@ -35,11 +35,11 @@ static gboolean tachyon_task_resume(gpointer unused) {
   return G_SOURCE_REMOVE;
 }
 
-static void tachyon_task_dispatch(void) {
-  if (g_atomic_int_compare_and_exchange(&g_resume_posted, 0, 1)) g_idle_add(tachyon_task_resume, NULL);
+static void kwyckr_task_dispatch(void) {
+  if (g_atomic_int_compare_and_exchange(&g_resume_posted, 0, 1)) g_idle_add(kwyckr_task_resume, NULL);
 }
 
-static void tachyon_http_finish(TachyonHttpCall *call, guint32 status, const char *error) {
+static void kwyckr_http_finish(TachyonHttpCall *call, guint32 status, const char *error) {
   if (call->timer != 0) g_source_remove(call->timer);
   const guint8 *body = call->received != NULL ? call->received->data : NULL;
   gsize length = call->received != NULL ? call->received->len : 0;
@@ -72,11 +72,11 @@ static void kwyckr_http_read(GObject *source, GAsyncResult *result, gpointer dat
   TachyonHttpCall *call = data;
   GError *error = NULL;
   GBytes *chunk = g_input_stream_read_bytes_finish(G_INPUT_STREAM(source), result, &error);
-  if (chunk == NULL) { tachyon_http_finish(call, 0, kwyckr_http_failure(call, error)); return; }
+  if (chunk == NULL) { kwyckr_http_finish(call, 0, kwyckr_http_failure(call, error)); return; }
   gsize size = 0;
   const guint8 *bytes = g_bytes_get_data(chunk, &size);
-  if (size == 0) { g_bytes_unref(chunk); tachyon_http_finish(call, soup_message_get_status(call->message), NULL); return; }
-  if (call->received->len + size > call->limit) { g_bytes_unref(chunk); tachyon_http_finish(call, 0, "HTTP_LIMIT"); return; }
+  if (size == 0) { g_bytes_unref(chunk); kwyckr_http_finish(call, soup_message_get_status(call->message), NULL); return; }
+  if (call->received->len + size > call->limit) { g_bytes_unref(chunk); kwyckr_http_finish(call, 0, "HTTP_LIMIT"); return; }
   g_byte_array_append(call->received, bytes, size);
   g_bytes_unref(chunk);
   g_input_stream_read_bytes_async(call->stream, KWYCKR_HTTP_CHUNK, G_PRIORITY_DEFAULT, call->cancel, kwyckr_http_read, call);
@@ -86,9 +86,9 @@ static void kwyckr_http_sent(GObject *source, GAsyncResult *result, gpointer dat
   TachyonHttpCall *call = data;
   GError *error = NULL;
   call->stream = soup_session_send_finish(SOUP_SESSION(source), result, &error);
-  if (call->stream == NULL) { tachyon_http_finish(call, 0, kwyckr_http_failure(call, error)); return; }
+  if (call->stream == NULL) { kwyckr_http_finish(call, 0, kwyckr_http_failure(call, error)); return; }
   guint status = soup_message_get_status(call->message);
-  if (status < 200 || status >= 300) { tachyon_http_finish(call, status, NULL); return; }
+  if (status < 200 || status >= 300) { kwyckr_http_finish(call, status, NULL); return; }
   g_input_stream_read_bytes_async(call->stream, KWYCKR_HTTP_CHUNK, G_PRIORITY_DEFAULT, call->cancel, kwyckr_http_read, call);
 }
 
@@ -101,11 +101,11 @@ static void kwyckr_http_headers(SoupMessage *message, const gchar *lines) {
   g_strfreev(parts);
 }
 
-static gboolean tachyon_http_begin(gpointer data) {
+static gboolean kwyckr_http_begin(gpointer data) {
   TachyonHttpCall *call = data;
   if (g_http_session == NULL) g_http_session = soup_session_new();
   call->message = soup_message_new(call->method, call->url);
-  if (call->message == NULL) { tachyon_http_finish(call, 0, "HTTP_REQUEST"); return G_SOURCE_REMOVE; }
+  if (call->message == NULL) { kwyckr_http_finish(call, 0, "HTTP_REQUEST"); return G_SOURCE_REMOVE; }
   soup_message_add_flags(call->message, SOUP_MESSAGE_NO_REDIRECT);
   kwyckr_http_headers(call->message, call->headers);
   if (call->body != NULL) soup_message_set_request_body_from_bytes(call->message, NULL, call->body);
@@ -126,13 +126,13 @@ static void kwyckr_http_send(guint64 ticket, const char *method, const char *url
   call->body = body != NULL ? g_bytes_new(body, body_length) : NULL;
   call->timeout = timeout;
   call->limit = limit;
-  g_idle_add(tachyon_http_begin, call);
+  g_idle_add(kwyckr_http_begin, call);
 }
 
-static void tachyon_tasks_bind(GModule *module) {
+static void kwyckr_tasks_bind(GModule *module) {
   TachyonCompanionSetDispatch set_dispatch = NULL;
   g_module_symbol(module, "tac_native_set_dispatch", (gpointer *)&set_dispatch);
-  if (set_dispatch != NULL) set_dispatch(tachyon_task_dispatch);
+  if (set_dispatch != NULL) set_dispatch(kwyckr_task_dispatch);
   TachyonCompanionSetHttpSender set_sender = NULL;
   g_module_symbol(module, "tac_native_set_http_sender", (gpointer *)&set_sender);
   g_module_symbol(module, "tac_native_http_answer", (gpointer *)&g_http_answer);

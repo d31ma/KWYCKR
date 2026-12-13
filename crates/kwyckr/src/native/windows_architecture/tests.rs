@@ -7,7 +7,7 @@ struct WindowsArchitectureTests;
 
 impl WindowsArchitectureTests {
     const SDK: &'static str = r"C:\deps\webview2";
-    const SOURCE: &'static str = r"C:\stage\project\tachyon_host.c";
+    const SOURCE: &'static str = r"C:\stage\project\kwyckr_host.c";
     const EXECUTABLE: &'static str = r"C:\stage\Monitor\bin\Monitor.exe";
 
     fn arguments(architecture: WindowsArchitecture) -> Vec<String> {

@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#define TACHYON_MESSAGE_LIMIT 65536
+#define KWYCKR_MESSAGE_LIMIT 65536
 #define TACHYON_WM_RESUME (WM_APP + 2)
 static HWND g_window = NULL;
 __LOCAL_JSON__
@@ -186,13 +186,13 @@ static void contract(const wchar_t *folder) {
   int before = g_chooser_calls;
   expect(answers("open", "00000000-0000-4000-8000-000000000099", ",\"types\":[]", "{\"status\":\"unavailable\"}"), "the handle after the limit is refused");
   expect(g_chooser_calls == before && tachyon_file_picker_count(NULL) == TACHYON_FILE_PICKER_HANDLES, "a refused open shows no picker and adds no handle");
-  tachyon_file_picker_dispose_all();
+  kwyckr_file_picker_dispose_all();
   for (int index = 0; index < TACHYON_FILE_PICKER_OWNER_HANDLES; index++) opened(OWNER, handle);
   expect(answers("open", OWNER, ",\"types\":[]", "{\"status\":\"unavailable\"}"), "one owner cannot pass its own limit");
-  tachyon_file_picker_dispose_all();
+  kwyckr_file_picker_dispose_all();
 
   expect(opened(OWNER, handle), "a file opens for the clock check");
-  g_now += TACHYON_FILE_PICKER_LIFETIME - 1;
+  g_now += KWYCKR_FILE_PICKER_LIFETIME - 1;
   expect(answers("readText", OWNER, handle_field(handle), "{\"status\":\"read\",\"text\":\"say \\\"hi\\\"\\\\\\n\\tcaf\xc3\xa9\\u0001\"}"), "a handle works until its lifetime ends");
   g_now += 1;
   expect(answers("readText", OWNER, handle_field(handle), "{\"status\":\"invalid\"}"), "an expired handle is invalid");

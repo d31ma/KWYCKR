@@ -17,7 +17,7 @@ static int tachyon_link_on_local_origin(const char *uri) {
   return next == '\0' || next == '/' || next == '?' || next == '#' || next == ':';
 }
 
-static int tachyon_external_link(const char *uri) {
+static int kwyckr_external_link(const char *uri) {
   if (uri == NULL) return 0;
   size_t length = strnlen(uri, TACHYON_EXTERNAL_LINK_LIMIT + 1);
   if (length == 0 || length > TACHYON_EXTERNAL_LINK_LIMIT) return 0;

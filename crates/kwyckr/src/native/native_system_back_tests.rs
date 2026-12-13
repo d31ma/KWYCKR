@@ -12,7 +12,7 @@ fn linux_host() -> String {
 #[test]
 fn linux_host_goes_back_and_forward_on_alt_arrows_the_back_keys_and_the_mouse_buttons() {
     let source = linux_host();
-    assert!(source.contains("tachyon_system_back_install(GTK_WINDOW(window));"));
+    assert!(source.contains("kwyckr_system_back_install(GTK_WINDOW(window));"));
     for shortcut in [
         "GDK_KEY_Left, GDK_ALT_MASK, FALSE",
         "GDK_KEY_Right, GDK_ALT_MASK, TRUE",
@@ -25,7 +25,7 @@ fn linux_host_goes_back_and_forward_on_alt_arrows_the_back_keys_and_the_mouse_bu
     assert!(
         source.contains("gtk_event_controller_set_propagation_phase(keys, GTK_PHASE_CAPTURE);")
     );
-    assert!(source.contains("if (!tachyon_trusted_view(g_view)) return;"));
+    assert!(source.contains("if (!kwyckr_trusted_view(g_view)) return;"));
     assert!(!source.contains("__NATIVE_SYSTEM_BACK__"));
 }
 

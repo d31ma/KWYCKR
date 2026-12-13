@@ -19,7 +19,7 @@ static gboolean kwyckr_fixture_at(const char *uri, const char *route) {
 static void kwyckr_fixture_input(const char *input) {
   gchar *command = g_strdup_printf(
       "xdotool search --sync --name '%s' windowactivate --sync mousemove --window %%1 200 200 && xdotool %s",
-      TACHYON_APP_NAME, input);
+      KWYCKR_APP_NAME, input);
   if (system(command) != 0) kwyckr_fixture_fail("xdotool could not reach the window");
   g_free(command);
 }

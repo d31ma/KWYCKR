@@ -228,32 +228,32 @@ fn windows_host_starts_the_application_before_its_window_and_stops_it_once_after
     let source = WindowsHostTests::host(NativeMenuConfig::default());
     let main = WindowsHostTests::section(&source, "int WINAPI wWinMain(");
     let start = main.find("!g_application_start()").expect("start");
-    assert!(main.find("tachyon_companion_load();").expect("load") < start);
+    assert!(main.find("kwyckr_companion_load();").expect("load") < start);
     assert!(start < main.find("CreateWindowExW").expect("window"));
     assert!(
         start
             < main
-                .find("tachyon_record(\"controller.created\");")
+                .find("kwyckr_record(\"controller.created\");")
                 .expect("created")
     );
     assert!(
         main.find("GetMessageW").expect("loop")
             < main
-                .find("tachyon_application_stop();\n  kwyckr_menus_destroy();")
+                .find("kwyckr_application_stop();\n  kwyckr_menus_destroy();")
                 .expect("stop")
     );
     let window = WindowsHostTests::section(&source, "static LRESULT CALLBACK tachyon_window_proc(");
     assert!(
-        window.contains("if (wparam) { tachyon_companion_dispose(); tachyon_application_stop(); }")
+        window.contains("if (wparam) { kwyckr_companion_dispose(); kwyckr_application_stop(); }")
     );
     let navigation = WindowsHostTests::section(
         &source,
         "static HRESULT STDMETHODCALLTYPE navigation_invoke(",
     );
-    assert!(!navigation.contains("tachyon_application_stop"));
-    let load = WindowsHostTests::section(&source, "static void tachyon_companion_load(void) {");
+    assert!(!navigation.contains("kwyckr_application_stop"));
+    let load = WindowsHostTests::section(&source, "static void kwyckr_companion_load(void) {");
     assert!(load.contains("GetProcAddress(rust, \"tac_native_application_start\")"));
-    let stop = WindowsHostTests::section(&source, "static void tachyon_application_stop(void) {");
+    let stop = WindowsHostTests::section(&source, "static void kwyckr_application_stop(void) {");
     assert!(stop.contains("if (g_application_stopped) return;"));
 }
 
@@ -293,12 +293,12 @@ fn windows_host_sends_the_application_state_on_activation_and_minimize() {
     let source = WindowsHostTests::host(NativeMenuConfig::default());
     let window = WindowsHostTests::section(&source, "static LRESULT CALLBACK tachyon_window_proc(");
     assert!(
-        window.contains("case WM_ACTIVATEAPP:\n      tachyon_application_state_send(!wparam);")
+        window.contains("case WM_ACTIVATEAPP:\n      kwyckr_application_state_send(!wparam);")
     );
     assert!(window.contains("tachyon_application_state_resized(window, wparam);"));
     let resized =
         WindowsHostTests::section(&source, "static void tachyon_application_state_resized(");
-    assert!(resized.contains("if (kind == SIZE_MINIMIZED) tachyon_application_state_send(TRUE);"));
+    assert!(resized.contains("if (kind == SIZE_MINIMIZED) kwyckr_application_state_send(TRUE);"));
     assert!(source.contains("L\"{\\\"applicationState\\\":\\\"background\\\"}\""));
     assert!(source.contains(
         "if(typeof e.data?.applicationState==='string')globalThis.__tachyonApplicationState(e.data.applicationState)"
@@ -328,7 +328,7 @@ fn windows_host_moves_keyboard_focus_into_the_web_view_when_its_window_gets_focu
 async fn windows_application_state_code_compiles_against_the_win32_headers() {
     let root = tempfile::tempdir().expect("fixture");
     let harness = format!(
-        "#define UNICODE\n#include <windows.h>\n#include <wchar.h>\ntypedef struct ICoreWebView2 ICoreWebView2;\nstatic ICoreWebView2 *g_webview = NULL;\nstatic int g_posted = 0;\nstatic void ICoreWebView2_PostWebMessageAsJson(ICoreWebView2 *view, const wchar_t *message) {{ (void)view; g_posted += message[0] == L'{{'; }}\nstatic const char *tachyon_current_route(void) {{ return \"/\"; }}\nstatic void tachyon_record(const char *event) {{ (void)event; }}\n{}\nint main(void) {{ tachyon_application_state_resized(NULL, SIZE_MINIMIZED); tachyon_application_state_send(FALSE); return g_posted; }}\n",
+        "#define UNICODE\n#include <windows.h>\n#include <wchar.h>\ntypedef struct ICoreWebView2 ICoreWebView2;\nstatic ICoreWebView2 *g_webview = NULL;\nstatic int g_posted = 0;\nstatic void ICoreWebView2_PostWebMessageAsJson(ICoreWebView2 *view, const wchar_t *message) {{ (void)view; g_posted += message[0] == L'{{'; }}\nstatic const char *tachyon_current_route(void) {{ return \"/\"; }}\nstatic void kwyckr_record(const char *event) {{ (void)event; }}\n{}\nint main(void) {{ tachyon_application_state_resized(NULL, SIZE_MINIMIZED); kwyckr_application_state_send(FALSE); return g_posted; }}\n",
         include_str!("windows_application_state.c")
     );
     let source = root.path().join("state.c");

@@ -42,7 +42,7 @@ typedef enum {
   COREWEBVIEW2_PERMISSION_STATE_DENY = 2
 } COREWEBVIEW2_PERMISSION_STATE;
 
-#define TACHYON_APP_NAME "Notes"
+#define KWYCKR_APP_NAME "Notes"
 static HWND g_window = NULL;
 
 static char *tachyon_narrow(const wchar_t *value) {
@@ -159,7 +159,7 @@ fn the_windows_host_decides_web_view_permissions_and_answers_bridged_calls() {
     ));
     assert!(source.contains("L\"{15e1c6a3-c72a-4df3-91d7-d097fbec6bfd}\""));
     assert!(source.contains(
-        "BOOL own_page = text != NULL && tachyon_local_path(text, path, sizeof(path)) && tachyon_current_route() != NULL;"
+        "BOOL own_page = text != NULL && kwyckr_local_path(text, path, sizeof(path)) && tachyon_current_route() != NULL;"
     ));
     assert!(source.contains(
         "ICoreWebView2PermissionRequestedEventArgs_put_State(arguments, tachyon_permission_state(kind, own_page));"

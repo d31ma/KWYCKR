@@ -200,18 +200,18 @@ async fn linked_rust_http_clients_reach_yon_through_the_gtk_host_sender() {
 #[test]
 fn the_linux_host_resumes_tasks_on_its_main_loop_and_sends_yon_calls_through_libsoup() {
     let source = super::linux::host_source();
-    assert!(source.contains("__NATIVE_TASKS__\n\nstatic void tachyon_companion_load(void) {"));
-    assert!(source.contains("    tachyon_tasks_bind(module);\n"));
+    assert!(source.contains("__NATIVE_TASKS__\n\nstatic void kwyckr_companion_load(void) {"));
+    assert!(source.contains("    kwyckr_tasks_bind(module);\n"));
     let tasks = include_str!("linux_task_http.c");
     for expected in [
         "g_module_symbol(module, \"tac_native_set_dispatch\", (gpointer *)&set_dispatch);",
-        "if (g_atomic_int_compare_and_exchange(&g_resume_posted, 0, 1)) g_idle_add(tachyon_task_resume, NULL);",
+        "if (g_atomic_int_compare_and_exchange(&g_resume_posted, 0, 1)) g_idle_add(kwyckr_task_resume, NULL);",
         "g_companion_invoke(\"{\\\"op\\\":\\\"host-resume\\\"}\");",
         "g_module_symbol(module, \"tac_native_http_answer\", (gpointer *)&g_http_answer);",
         "soup_message_add_flags(call->message, SOUP_MESSAGE_NO_REDIRECT);",
-        "if (call->received->len + size > call->limit) { g_bytes_unref(chunk); tachyon_http_finish(call, 0, \"HTTP_LIMIT\"); return; }",
+        "if (call->received->len + size > call->limit) { g_bytes_unref(chunk); kwyckr_http_finish(call, 0, \"HTTP_LIMIT\"); return; }",
         "return call->expired ? \"DEADLINE\" : \"HTTP_NETWORK\";",
-        "g_idle_add(tachyon_http_begin, call);",
+        "g_idle_add(kwyckr_http_begin, call);",
     ] {
         assert!(tasks.contains(expected), "{expected}");
     }

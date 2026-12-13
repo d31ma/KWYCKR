@@ -4,7 +4,7 @@
 #include <wchar.h>
 #include <stdint.h>
 #define _strdup strdup
-#define TACHYON_MESSAGE_LIMIT 65536
+#define KWYCKR_MESSAGE_LIMIT 65536
 #define FALSE 0
 #define TRUE 1
 #define SW_MINIMIZE 1

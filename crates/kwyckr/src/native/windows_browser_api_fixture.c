@@ -174,9 +174,9 @@ static LRESULT CALLBACK check_window(HWND window, UINT message, WPARAM wparam, L
 }
 
 int main(void) {
-  (void)tachyon_local_path;
-  (void)tachyon_bundle_path;
-  (void)tachyon_payload_route_matches;
+  (void)kwyckr_local_path;
+  (void)kwyckr_bundle_path;
+  (void)kwyckr_payload_route_matches;
   (void)tachyon_window_size;
   if (FAILED(CoInitializeEx(NULL, COINIT_APARTMENTTHREADED))) return 2;
   WNDCLASSW kind = {0};

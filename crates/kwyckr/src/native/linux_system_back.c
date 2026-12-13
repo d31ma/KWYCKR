@@ -1,7 +1,7 @@
 static void kwyckr_system_back_go(gboolean forward) {
-  if (!tachyon_trusted_view(g_view)) return;
+  if (!kwyckr_trusted_view(g_view)) return;
   if (forward ? !webkit_web_view_can_go_forward(g_view) : !webkit_web_view_can_go_back(g_view)) return;
-  tachyon_record(forward ? "navigation.forward" : "navigation.back");
+  kwyckr_record(forward ? "navigation.forward" : "navigation.back");
   if (forward) webkit_web_view_go_forward(g_view);
   else webkit_web_view_go_back(g_view);
 }
@@ -30,7 +30,7 @@ static void kwyckr_system_back_shortcut(GtkShortcutController *keys, guint key, 
       gtk_callback_action_new(kwyckr_system_back_key, GINT_TO_POINTER(forward), NULL)));
 }
 
-static void tachyon_system_back_install(GtkWindow *window) {
+static void kwyckr_system_back_install(GtkWindow *window) {
   GtkEventController *keys = gtk_shortcut_controller_new();
   gtk_event_controller_set_propagation_phase(keys, GTK_PHASE_CAPTURE);
   kwyckr_system_back_shortcut(GTK_SHORTCUT_CONTROLLER(keys), GDK_KEY_Left, GDK_ALT_MASK, FALSE);

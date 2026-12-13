@@ -1,7 +1,7 @@
-#define TACHYON_PATH_LIMIT 4096
-#define TACHYON_MESSAGE_LIMIT 65536
-#define TACHYON_EMPTY_REPLY "{\"error\":\"The native companion returned nothing.\"}"
-#define TACHYON_REPLY_TOO_LARGE "{\"error\":\"The native reply is larger than 65536 bytes. Return less data, or send it in pages of at most 24 KiB.\"}"
+#define KWYCKR_PATH_LIMIT 4096
+#define KWYCKR_MESSAGE_LIMIT 65536
+#define KWYCKR_EMPTY_REPLY "{\"error\":\"The native companion returned nothing.\"}"
+#define KWYCKR_REPLY_TOO_LARGE "{\"error\":\"The native reply is larger than 65536 bytes. Return less data, or send it in pages of at most 24 KiB.\"}"
 #define TACHYON_REQUEST_TOO_LARGE "{\"error\":\"Native message exceeds its bounds.\"}"
 #define TACHYON_LOCAL_ORIGIN "__LOCAL_ORIGIN__"
 typedef struct { const char *route; const char *document; int language; } TachyonLocalRoute;
@@ -17,7 +17,7 @@ static int tachyon_hex(char ch) {
   return -1;
 }
 
-static int tachyon_local_path(const char *uri, char *path, size_t capacity) {
+static int kwyckr_local_path(const char *uri, char *path, size_t capacity) {
   size_t origin = strlen(TACHYON_LOCAL_ORIGIN), written = 0;
   if (uri == NULL || strncmp(uri, TACHYON_LOCAL_ORIGIN, origin) != 0 || uri[origin] != '/') return 0;
   for (size_t index = origin; uri[index] != '\0' && uri[index] != '?' && uri[index] != '#'; index++) {
@@ -62,7 +62,7 @@ static const char *tachyon_route_suffix(const char *pattern, const char *path) {
   return right;
 }
 
-static const TachyonLocalRoute *tachyon_document_route(const char *path) {
+static const TachyonLocalRoute *kwyckr_document_route(const char *path) {
   for (size_t index = 0; TACHYON_LOCAL_ROUTES[index].route != NULL; index++) {
     const TachyonLocalRoute *route = &TACHYON_LOCAL_ROUTES[index];
     const char *suffix = tachyon_route_suffix(route->route, path);
@@ -71,8 +71,8 @@ static const TachyonLocalRoute *tachyon_document_route(const char *path) {
   return NULL;
 }
 
-static int tachyon_bundle_path(const char *path, char *relative, size_t capacity) {
-  const TachyonLocalRoute *document = tachyon_document_route(path);
+static int kwyckr_bundle_path(const char *path, char *relative, size_t capacity) {
+  const TachyonLocalRoute *document = kwyckr_document_route(path);
   if (document != NULL) {
     return snprintf(relative, capacity, "%s", document->document) >= 0 && strlen(document->document) < capacity;
   }
@@ -97,9 +97,9 @@ static size_t tachyon_skip_space(const char *json, size_t index) {
   return index;
 }
 
-static int tachyon_payload_string_matches(const char *json, const char *key, const char *expected) {
+static int kwyckr_payload_string_matches(const char *json, const char *key, const char *expected) {
   int depth = 0, found = 0;
-  for (size_t index = 0; json[index] != '\0' && index <= TACHYON_MESSAGE_LIMIT; index++) {
+  for (size_t index = 0; json[index] != '\0' && index <= KWYCKR_MESSAGE_LIMIT; index++) {
     char ch = json[index];
     if (ch == '{' || ch == '[') { if (++depth > 64) return 0; }
     else if (ch == '}' || ch == ']') { if (--depth < 0) return 0; }
@@ -126,6 +126,6 @@ static int tachyon_payload_string_matches(const char *json, const char *key, con
   return depth == 0 && found == 1;
 }
 
-static int tachyon_payload_route_matches(const char *json, const char *route) {
-  return tachyon_payload_string_matches(json, "route", route);
+static int kwyckr_payload_route_matches(const char *json, const char *route) {
+  return kwyckr_payload_string_matches(json, "route", route);
 }

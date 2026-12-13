@@ -1,16 +1,16 @@
 #define TACHYON_LINK_COPY 0x544C4E4BUL
 #define TACHYON_LINK_RECEIVER L"TachyonLinkReceiver"
 static wchar_t g_launch_link[TACHYON_DEEP_LINK_LIMIT + 1];
-static wchar_t g_launch_target[TACHYON_PATH_LIMIT];
+static wchar_t g_launch_target[KWYCKR_PATH_LIMIT];
 static HANDLE g_link_instance = NULL;
 
 static BOOL tachyon_link_target(const wchar_t *link, wchar_t *target) {
   char *narrow = link != NULL ? tachyon_narrow(link) : NULL;
-  char local[TACHYON_PATH_LIMIT];
-  int opens = narrow != NULL && tachyon_deep_link_target(narrow, local, sizeof(local));
+  char local[KWYCKR_PATH_LIMIT];
+  int opens = narrow != NULL && kwyckr_deep_link_target(narrow, local, sizeof(local));
   free(narrow);
   wchar_t *wide = opens ? tachyon_widen(local) : NULL;
-  BOOL copied = wide != NULL && wcscpy_s(target, TACHYON_PATH_LIMIT, wide) == 0;
+  BOOL copied = wide != NULL && wcscpy_s(target, KWYCKR_PATH_LIMIT, wide) == 0;
   free(wide);
   return copied;
 }
@@ -24,7 +24,7 @@ static void tachyon_read_launch_link(void) {
   }
   LocalFree(arguments);
   if (g_launch_link[0] != L'\0' && tachyon_link_target(g_launch_link, g_launch_target)) {
-    tachyon_record("link.opened");
+    kwyckr_record("link.opened");
   }
 }
 
@@ -40,7 +40,7 @@ static void tachyon_register_link_scheme(const char *name, const wchar_t *comman
   LSTATUS marked = RegSetKeyValueW(HKEY_CURRENT_USER, key, L"URL Protocol", REG_SZ, L"", sizeof(wchar_t));
   LSTATUS opened = RegSetKeyValueW(HKEY_CURRENT_USER, open, NULL, REG_SZ, command,
                                    (DWORD)((wcslen(command) + 1) * sizeof(wchar_t)));
-  tachyon_record(named == ERROR_SUCCESS && marked == ERROR_SUCCESS && opened == ERROR_SUCCESS
+  kwyckr_record(named == ERROR_SUCCESS && marked == ERROR_SUCCESS && opened == ERROR_SUCCESS
                      ? "link.registered" : "link.register.failed");
 }
 
@@ -52,7 +52,7 @@ static void tachyon_register_link_schemes(void) {
   }
   wchar_t executable[MAX_PATH], command[MAX_PATH + 16], label[160];
   DWORD length = GetModuleFileNameW(NULL, executable, MAX_PATH);
-  wchar_t *name = tachyon_widen(TACHYON_APP_NAME);
+  wchar_t *name = tachyon_widen(KWYCKR_APP_NAME);
   if (length == 0 || length >= MAX_PATH || name == NULL) { free(name); return; }
   _snwprintf_s(command, MAX_PATH + 16, _TRUNCATE, L"\"%s\" \"%%1\"", executable);
   _snwprintf_s(label, 160, _TRUNCATE, L"URL:%s", name);
@@ -64,7 +64,7 @@ static void tachyon_register_link_schemes(void) {
 
 static BOOL tachyon_forward_link(void) {
   BOOL linked = TACHYON_LINK_SCHEMES[0] != NULL || TACHYON_LINK_HOSTS[0] != NULL;
-  wchar_t *bundle = linked ? tachyon_widen(TACHYON_BUNDLE_ID) : NULL;
+  wchar_t *bundle = linked ? tachyon_widen(KWYCKR_BUNDLE_ID) : NULL;
   if (bundle == NULL) return FALSE;
   wchar_t name[320];
   _snwprintf_s(name, 320, _TRUNCATE, L"Local\\Tachyon.%s", bundle);
@@ -90,11 +90,11 @@ static BOOL tachyon_forward_link(void) {
 }
 
 static void tachyon_open_link(const wchar_t *link) {
-  wchar_t target[TACHYON_PATH_LIMIT];
+  wchar_t target[KWYCKR_PATH_LIMIT];
   if (link[0] != L'\0' && tachyon_link_target(link, target)) {
-    tachyon_record("link.opened");
+    kwyckr_record("link.opened");
     if (g_webview != NULL) ICoreWebView2_Navigate(g_webview, target);
-    else wcscpy_s(g_launch_target, TACHYON_PATH_LIMIT, target);
+    else wcscpy_s(g_launch_target, KWYCKR_PATH_LIMIT, target);
   }
   if (g_window == NULL) return;
   if (IsIconic(g_window)) ShowWindow(g_window, SW_RESTORE);
@@ -114,7 +114,7 @@ static LRESULT CALLBACK tachyon_link_receiver_proc(HWND window, UINT message, WP
 }
 
 static void tachyon_links_listen(HINSTANCE instance) {
-  wchar_t *bundle = g_link_instance != NULL ? tachyon_widen(TACHYON_BUNDLE_ID) : NULL;
+  wchar_t *bundle = g_link_instance != NULL ? tachyon_widen(KWYCKR_BUNDLE_ID) : NULL;
   if (bundle == NULL) return;
   WNDCLASSEXW receiver_class = {0};
   receiver_class.cbSize = sizeof(receiver_class);

@@ -1,11 +1,11 @@
 #include <math.h>
 
-static const gboolean TACHYON_TITLE_BAR_INTEGRATED = __TITLE_BAR_INTEGRATED__;
+static const gboolean KWYCKR_TITLE_BAR_INTEGRATED = __TITLE_BAR_INTEGRATED__;
 static const int KWYCKR_TITLE_BAR_TOP = __TITLE_BAR_TOP__;
 static const int KWYCKR_TITLE_BAR_SIDE = __TITLE_BAR_SIDE__;
 static const guint KWYCKR_TITLE_BAR_REGION_LIMIT = 256;
 static const double KWYCKR_TITLE_BAR_LARGEST_EDGE = 100000;
-static const gchar *TACHYON_TITLE_BAR_PAGE_SCRIPT = "__TITLE_BAR_PAGE_SCRIPT__";
+static const gchar *KWYCKR_TITLE_BAR_PAGE_SCRIPT = "__TITLE_BAR_PAGE_SCRIPT__";
 
 static GArray *g_title_bar_drag = NULL;
 static GArray *g_title_bar_exclude = NULL;
@@ -22,7 +22,7 @@ static int kwyckr_title_bar_round_up(double value) {
 }
 
 static const char *kwyckr_title_bar_title(const char *requested) {
-  return TACHYON_TITLE_BAR_INTEGRATED && requested[0] == '\0' ? TACHYON_APP_NAME : requested;
+  return KWYCKR_TITLE_BAR_INTEGRATED && requested[0] == '\0' ? KWYCKR_APP_NAME : requested;
 }
 
 static gboolean kwyckr_title_bar_rectangle(JSCValue *item, graphene_rect_t *rectangle) {
@@ -61,7 +61,7 @@ static GArray *kwyckr_title_bar_rectangles(JSCValue *request, const char *name) 
 }
 
 static gchar *kwyckr_title_bar_regions(const gchar *payload) {
-  if (!TACHYON_TITLE_BAR_INTEGRATED) return g_strdup("{\"error\":\"Native title bar unavailable.\"}");
+  if (!KWYCKR_TITLE_BAR_INTEGRATED) return g_strdup("{\"error\":\"Native title bar unavailable.\"}");
   JSCContext *context = jsc_context_new();
   JSCValue *request = jsc_value_new_from_json(context, payload);
   gboolean object = request != NULL && jsc_value_is_object(request) && !jsc_value_is_array(request);
@@ -141,7 +141,7 @@ static void kwyckr_title_bar_dragged(GtkGestureDrag *gesture, double offset_x, d
   gtk_native_get_surface_transform(native, &surface_x, &surface_y);
   gdk_toplevel_begin_move(toplevel, gtk_gesture_get_device(base), (int)gtk_gesture_single_get_current_button(GTK_GESTURE_SINGLE(gesture)),
                           point.x + surface_x, point.y + surface_y, gtk_event_controller_get_current_event_time(GTK_EVENT_CONTROLLER(gesture)));
-  tachyon_record("window.move.started");
+  kwyckr_record("window.move.started");
   gtk_event_controller_reset(GTK_EVENT_CONTROLLER(gesture));
 }
 
@@ -156,7 +156,7 @@ static int kwyckr_title_bar_extent(GtkWidget *group, GtkWidget *content, gboolea
 
 static void kwyckr_title_bar_page_script(const gchar *call) {
   gchar *source = g_strdup_printf("if (location.protocol === 'tachyon:' && location.host === 'app' && window === window.top) {\n%s\n%s\n}\n",
-                                  TACHYON_TITLE_BAR_PAGE_SCRIPT, call);
+                                  KWYCKR_TITLE_BAR_PAGE_SCRIPT, call);
   WebKitUserScript *script = webkit_user_script_new(source, WEBKIT_USER_CONTENT_INJECT_TOP_FRAME, WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_START, NULL, NULL);
   if (g_title_bar_script != NULL) {
     webkit_user_content_manager_remove_script(g_title_bar_manager, g_title_bar_script);
@@ -167,7 +167,7 @@ static void kwyckr_title_bar_page_script(const gchar *call) {
   g_free(source);
 }
 
-static void tachyon_title_bar_publish(GtkWidget *content) {
+static void kwyckr_title_bar_publish(GtkWidget *content) {
   gboolean full = g_native_window == NULL || gtk_window_is_fullscreen(g_native_window);
   int height = 0;
   int leading = full ? 0 : kwyckr_title_bar_extent(g_title_bar_start, content, TRUE, &height);
@@ -177,7 +177,7 @@ static void tachyon_title_bar_publish(GtkWidget *content) {
   g_free(g_title_bar_published);
   g_title_bar_published = call;
   kwyckr_title_bar_page_script(call);
-  if (tachyon_trusted_view(g_view)) webkit_web_view_evaluate_javascript(g_view, call, -1, NULL, NULL, NULL, NULL, NULL);
+  if (kwyckr_trusted_view(g_view)) webkit_web_view_evaluate_javascript(g_view, call, -1, NULL, NULL, NULL, NULL, NULL);
 }
 
 static gboolean kwyckr_title_bar_laid_out(GtkWidget *content, GdkFrameClock *clock, gpointer data) {
@@ -185,7 +185,7 @@ static gboolean kwyckr_title_bar_laid_out(GtkWidget *content, GdkFrameClock *clo
   (void)data;
   g_title_bar_frames -= 1;
   if (g_title_bar_frames > 0) return G_SOURCE_CONTINUE;
-  tachyon_title_bar_publish(content);
+  kwyckr_title_bar_publish(content);
   return G_SOURCE_REMOVE;
 }
 
@@ -242,7 +242,7 @@ static void kwyckr_title_bar_gestures(GtkWidget *view) {
 }
 
 static GtkWidget *kwyckr_title_bar_content(GtkWindow *window, WebKitWebView *view, WebKitUserContentManager *manager) {
-  if (!TACHYON_TITLE_BAR_INTEGRATED) return GTK_WIDGET(view);
+  if (!KWYCKR_TITLE_BAR_INTEGRATED) return GTK_WIDGET(view);
   GtkWidget *nothing = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
   gtk_widget_set_visible(nothing, FALSE);
   gtk_window_set_titlebar(window, nothing);

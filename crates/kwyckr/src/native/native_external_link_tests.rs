@@ -44,21 +44,21 @@ __LOCAL_ORIGIN_CASES__
 };
 
 int main(void) {
-  (void)tachyon_local_path;
-  (void)tachyon_bundle_path;
-  (void)tachyon_payload_route_matches;
+  (void)kwyckr_local_path;
+  (void)kwyckr_bundle_path;
+  (void)kwyckr_payload_route_matches;
   int failures = 0;
   for (size_t index = 0; index < sizeof(TACHYON_LINK_CASES) / sizeof(TACHYON_LINK_CASES[0]); index++) {
     const KwyckrLinkCase *test = &TACHYON_LINK_CASES[index];
-    if (tachyon_external_link(test->uri) != test->opens) { fprintf(stderr, "wrong answer for %s\n", test->uri); failures++; }
+    if (kwyckr_external_link(test->uri) != test->opens) { fprintf(stderr, "wrong answer for %s\n", test->uri); failures++; }
   }
-  if (tachyon_external_link(NULL)) { fprintf(stderr, "a missing link opened\n"); failures++; }
+  if (kwyckr_external_link(NULL)) { fprintf(stderr, "a missing link opened\n"); failures++; }
   static char longest[TACHYON_EXTERNAL_LINK_LIMIT + 2];
   memcpy(longest, "https://example.com/", strlen("https://example.com/"));
   memset(longest + strlen("https://example.com/"), 'a', TACHYON_EXTERNAL_LINK_LIMIT - strlen("https://example.com/"));
-  if (!tachyon_external_link(longest)) { fprintf(stderr, "a link at the limit stayed closed\n"); failures++; }
+  if (!kwyckr_external_link(longest)) { fprintf(stderr, "a link at the limit stayed closed\n"); failures++; }
   longest[TACHYON_EXTERNAL_LINK_LIMIT] = 'a';
-  if (tachyon_external_link(longest)) { fprintf(stderr, "a link over the limit opened\n"); failures++; }
+  if (kwyckr_external_link(longest)) { fprintf(stderr, "a link over the limit opened\n"); failures++; }
   return failures == 0 ? 0 : 1;
 }
 "#;
@@ -87,7 +87,7 @@ int main(void) {
     #[cfg(unix)]
     const WINDOWS_HARNESS_STUBS: &'static str = r#"
 static int g_failed_launches = 0;
-static void tachyon_record(const char *event) { if (strcmp(event, "link.external.failed") == 0) g_failed_launches++; }
+static void kwyckr_record(const char *event) { if (strcmp(event, "link.external.failed") == 0) g_failed_launches++; }
 static char *tachyon_narrow(const wchar_t *value) {
   int length = WideCharToMultiByte(CP_UTF8, 0, value, -1, NULL, 0, NULL, NULL);
   char *narrow = length > 0 ? (char *)calloc((size_t)length, sizeof(char)) : NULL;
@@ -104,13 +104,13 @@ static void tachyon_fake_open(const wchar_t *uri) {
 }
 
 int main(void) {
-  (void)tachyon_local_path;
-  (void)tachyon_bundle_path;
-  (void)tachyon_payload_route_matches;
+  (void)kwyckr_local_path;
+  (void)kwyckr_bundle_path;
+  (void)kwyckr_payload_route_matches;
   g_external_launch = tachyon_fake_open;
   const wchar_t *targets[] = {L"https://example.com/a?b=1", L"https://tachyon.local/help/", L"mailto:someone@example.com",
                               L"file:///C:/Windows/win.ini", L"ms-settings:display", L"https://example.com/caf\u00e9", L"http://example.org/"};
-  for (size_t index = 0; index < sizeof(targets) / sizeof(targets[0]); index++) tachyon_open_external(targets[index]);
+  for (size_t index = 0; index < sizeof(targets) / sizeof(targets[0]); index++) kwyckr_open_external(targets[index]);
   int matches = wcscmp(g_opened, L"https://example.com/a?b=1 mailto:someone@example.com http://example.org/") == 0;
   if (!matches) fwprintf(stderr, L"opened: %ls\n", g_opened);
   return matches && g_failed_launches == 0 ? 0 : 1;
@@ -258,18 +258,18 @@ fn only_http_https_and_mailto_links_off_the_linux_origin_open_outside_the_app() 
 fn the_windows_host_opens_external_links_in_the_default_browser() {
     let source = NativeExternalLinkTests::windows_host();
     assert!(source.contains("ShellExecuteW(NULL, L\"open\", uri, NULL, NULL, SW_SHOWNORMAL)"));
-    assert!(source.contains("static int tachyon_external_link(const char *uri) {"));
+    assert!(source.contains("static int kwyckr_external_link(const char *uri) {"));
     let opener = NativeExternalLinkTests::section(
         &source,
-        "static void tachyon_open_external(const wchar_t *uri) {",
+        "static void kwyckr_open_external(const wchar_t *uri) {",
     );
-    assert!(opener.contains("if (tachyon_external_link(text)) g_external_launch(uri);"));
+    assert!(opener.contains("if (kwyckr_external_link(text)) g_external_launch(uri);"));
     let navigation = NativeExternalLinkTests::section(
         &source,
         "static HRESULT STDMETHODCALLTYPE navigation_invoke(",
     );
     assert!(navigation.contains(
-        "ICoreWebView2NavigationStartingEventArgs_put_Cancel(arguments, TRUE);\n    if (((TachyonNavigationHandler *)self)->top_level) tachyon_open_external(uri);"
+        "ICoreWebView2NavigationStartingEventArgs_put_Cancel(arguments, TRUE);\n    if (((TachyonNavigationHandler *)self)->top_level) kwyckr_open_external(uri);"
     ));
     let new_window = NativeExternalLinkTests::section(
         &source,
@@ -279,7 +279,7 @@ fn the_windows_host_opens_external_links_in_the_default_browser() {
         new_window.contains("ICoreWebView2NewWindowRequestedEventArgs_get_Uri(arguments, &uri)")
     );
     assert!(
-        new_window.find("tachyon_open_external(uri)").expect("open")
+        new_window.find("kwyckr_open_external(uri)").expect("open")
             < new_window
                 .find("put_Handled(arguments, TRUE)")
                 .expect("handled")
@@ -290,24 +290,24 @@ fn the_windows_host_opens_external_links_in_the_default_browser() {
 #[test]
 fn the_linux_host_opens_external_links_through_the_gtk_uri_launcher() {
     let source = NativeExternalLinkTests::linux_host();
-    assert!(source.contains("static int tachyon_external_link(const char *uri) {"));
+    assert!(source.contains("static int kwyckr_external_link(const char *uri) {"));
     assert!(source.contains(
-        "gtk_uri_launcher_launch(launcher, g_native_window, NULL, tachyon_external_launched, NULL);"
+        "gtk_uri_launcher_launch(launcher, g_native_window, NULL, kwyckr_external_launched, NULL);"
     ));
     let policy =
-        NativeExternalLinkTests::section(&source, "static gboolean tachyon_decide_policy(");
+        NativeExternalLinkTests::section(&source, "static gboolean kwyckr_decide_policy(");
     assert_eq!(
         policy
-            .matches("tachyon_open_external(action); webkit_policy_decision_ignore(decision); return TRUE;")
+            .matches("kwyckr_open_external(action); webkit_policy_decision_ignore(decision); return TRUE;")
             .count(),
         2
     );
     assert!(
         source
-            .contains("g_signal_connect(view, \"create\", G_CALLBACK(tachyon_create_view), NULL);")
+            .contains("g_signal_connect(view, \"create\", G_CALLBACK(kwyckr_create_view), NULL);")
     );
     let create =
-        NativeExternalLinkTests::section(&source, "static GtkWidget *tachyon_create_view(");
+        NativeExternalLinkTests::section(&source, "static GtkWidget *kwyckr_create_view(");
     assert!(create.contains("return NULL;"));
     assert!(!source.contains("__EXTERNAL_LINK_HELPER__"));
 }
@@ -315,7 +315,7 @@ fn the_linux_host_opens_external_links_through_the_gtk_uri_launcher() {
 #[test]
 fn the_linux_link_fixture_drives_a_real_page_script() {
     let fixture = NativeExternalLinkTests::linux_fixture();
-    assert!(fixture.contains("g_external_launch = tachyon_link_record;"));
+    assert!(fixture.contains("g_external_launch = kwyckr_link_record;"));
     assert!(!fixture.contains("__LINK_"));
 }
 

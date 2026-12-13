@@ -24,7 +24,7 @@ static void kwyckr_fixture_fail(const char *message) {
   exit(1);
 }
 
-static void tachyon_fixture_require(gboolean valid, const char *message) {
+static void kwyckr_fixture_require(gboolean valid, const char *message) {
   if (!valid) kwyckr_fixture_fail(message);
 }
 
@@ -116,12 +116,12 @@ static GVariant *kwyckr_fixture_value(void) {
 
 static void kwyckr_fixture_check_pixmap(void) {
   GVariant *pixmaps = kwyckr_fixture_value();
-  tachyon_fixture_require(g_variant_n_children(pixmaps) == 1, "the icon has no pixmap");
+  kwyckr_fixture_require(g_variant_n_children(pixmaps) == 1, "the icon has no pixmap");
   gint32 width = 0, height = 0;
   GVariant *pixels = NULL;
   g_variant_get_child(pixmaps, 0, "(ii@ay)", &width, &height, &pixels);
-  tachyon_fixture_require(width == 192 && height == 192, "the pixmap does not have the PNG's size");
-  tachyon_fixture_require(g_variant_n_children(pixels) == 192u * 192u * 4u, "the pixmap is not ARGB32");
+  kwyckr_fixture_require(width == 192 && height == 192, "the pixmap does not have the PNG's size");
+  kwyckr_fixture_require(g_variant_n_children(pixels) == 192u * 192u * 4u, "the pixmap is not ARGB32");
   g_variant_unref(pixels);
   g_variant_unref(pixmaps);
 }
@@ -130,7 +130,7 @@ static void kwyckr_fixture_check_tooltip(void) {
   GVariant *tooltip = kwyckr_fixture_value();
   const gchar *title = NULL;
   g_variant_get(tooltip, "(&s@a(iiay)&s&s)", NULL, NULL, &title, NULL);
-  tachyon_fixture_require(g_strcmp0(title, "Tray tooltip é") == 0, "the tooltip is not the declared one");
+  kwyckr_fixture_require(g_strcmp0(title, "Tray tooltip é") == 0, "the tooltip is not the declared one");
   g_variant_unref(tooltip);
 }
 
@@ -158,7 +158,7 @@ static void kwyckr_fixture_check_layout(void) {
   g_string_free(labels, TRUE);
   g_variant_unref(children);
   g_variant_unref(layout);
-  tachyon_fixture_require(expected, "the tray menu does not hold Open, the declared items and Quit");
+  kwyckr_fixture_require(expected, "the tray menu does not hold Open, the declared items and Quit");
 }
 
 static gboolean kwyckr_fixture_window_visible(void) {
@@ -172,7 +172,7 @@ static gboolean kwyckr_fixture_tick(gpointer data) {
     case 0: {
       const char *uri = g_view != NULL ? webkit_web_view_get_uri(g_view) : NULL;
       if (g_strcmp0(uri, "tachyon://app/") != 0 || webkit_web_view_is_loading(g_view) || !g_tray_shown) return G_SOURCE_CONTINUE;
-      tachyon_fixture_require(g_str_has_prefix(g_fixture_item, "org.kde.StatusNotifierItem-"), "the item registered an unexpected name");
+      kwyckr_fixture_require(g_str_has_prefix(g_fixture_item, "org.kde.StatusNotifierItem-"), "the item registered an unexpected name");
       kwyckr_fixture_property("IconPixmap");
       break;
     }
@@ -189,11 +189,11 @@ static gboolean kwyckr_fixture_tick(gpointer data) {
       break;
     }
     case 5:
-      tachyon_fixture_require(kwyckr_fixture_count("refreshed") == 1, "the tray action did not call the application service");
+      kwyckr_fixture_require(kwyckr_fixture_count("refreshed") == 1, "the tray action did not call the application service");
       gtk_window_close(g_native_window);
       break;
     case 6:
-      tachyon_fixture_require(g_native_window != NULL && !kwyckr_fixture_window_visible(), "closing the window did not hide it");
+      kwyckr_fixture_require(g_native_window != NULL && !kwyckr_fixture_window_visible(), "closing the window did not hide it");
       kwyckr_fixture_call(KWYCKR_TRAY_ITEM_PATH, "org.kde.StatusNotifierItem", "Activate", g_variant_new("(ii)", 0, 0));
       break;
     case 7:
@@ -219,8 +219,8 @@ int main(int argc, char **argv) {
   g_timeout_add(20, kwyckr_fixture_tick, NULL);
   g_timeout_add_seconds(110, kwyckr_fixture_deadline, NULL);
   int status = kwyckr_host_main(argc, argv);
-  tachyon_fixture_require(status == 0 && g_fixture_step == 8, "the host did not finish its run");
-  tachyon_fixture_require(kwyckr_fixture_count("stopped") == 1, "Quit did not stop the application service once");
+  kwyckr_fixture_require(status == 0 && g_fixture_step == 8, "the host did not finish its run");
+  kwyckr_fixture_require(kwyckr_fixture_count("stopped") == 1, "Quit did not stop the application service once");
   printf("linux tray passed: the StatusNotifierItem registered with the watcher, sent a 192x192 ARGB32 icon and the tooltip, its menu held Open, the declared items and Quit, a route item opened /help, an action item called the application service, closing hid the window, Activate showed it again and Quit stopped the app once\n");
   return 0;
 }

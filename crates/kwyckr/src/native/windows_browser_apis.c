@@ -142,7 +142,7 @@ static TachyonRuntime g_runtime = {NULL, NULL, NULL, NULL, NULL};
 static TachyonShareValues g_share = {NULL, NULL, NULL};
 static TachyonShareManager *g_share_manager = NULL;
 
-static BOOL tachyon_browser_api_granted(const char *api) {
+static BOOL kwyckr_browser_api_granted(const char *api) {
   (void)api;
   __GRANTED_BROWSER_APIS__
   return FALSE;
@@ -153,7 +153,7 @@ static COREWEBVIEW2_PERMISSION_STATE tachyon_permission_state(COREWEBVIEW2_PERMI
     : kind == COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ ? "clipboard"
     : kind == COREWEBVIEW2_PERMISSION_KIND_CAMERA ? "camera"
     : kind == COREWEBVIEW2_PERMISSION_KIND_MICROPHONE ? "microphone" : NULL;
-  return api != NULL && own_page && tachyon_browser_api_granted(api) ? COREWEBVIEW2_PERMISSION_STATE_ALLOW : COREWEBVIEW2_PERMISSION_STATE_DENY;
+  return api != NULL && own_page && kwyckr_browser_api_granted(api) ? COREWEBVIEW2_PERMISSION_STATE_ALLOW : COREWEBVIEW2_PERMISSION_STATE_DENY;
 }
 
 static BOOL tachyon_runtime_ready(void) {
@@ -228,7 +228,7 @@ static BOOL tachyon_clipboard_open(void) {
 }
 
 static char *tachyon_clipboard_write(const char *payload) {
-  if (!tachyon_browser_api_granted("clipboard")) return _strdup("{\"error\":\"tac.browserApis does not grant clipboard.\"}");
+  if (!kwyckr_browser_api_granted("clipboard")) return _strdup("{\"error\":\"tac.browserApis does not grant clipboard.\"}");
   wchar_t *text = tachyon_payload_wide(payload, "text");
   if (text == NULL) return _strdup("{\"error\":\"Clipboard text must be a string.\"}");
   size_t bytes = (wcslen(text) + 1) * sizeof(wchar_t);
@@ -249,7 +249,7 @@ static char *tachyon_json_text_answer(const wchar_t *text) {
   char *narrow = tachyon_narrow(text);
   if (narrow == NULL) return NULL;
   size_t length = strlen(narrow);
-  char *answer = length <= TACHYON_MESSAGE_LIMIT ? (char *)calloc(length * 6 + 16, 1) : NULL;
+  char *answer = length <= KWYCKR_MESSAGE_LIMIT ? (char *)calloc(length * 6 + 16, 1) : NULL;
   if (answer == NULL) { free(narrow); return NULL; }
   size_t used = (size_t)snprintf(answer, 16, "{\"value\":\"");
   for (size_t index = 0; index < length; index++) {
@@ -264,7 +264,7 @@ static char *tachyon_json_text_answer(const wchar_t *text) {
 }
 
 static char *tachyon_clipboard_read(void) {
-  if (!tachyon_browser_api_granted("clipboard")) return _strdup("{\"error\":\"tac.browserApis does not grant clipboard.\"}");
+  if (!kwyckr_browser_api_granted("clipboard")) return _strdup("{\"error\":\"tac.browserApis does not grant clipboard.\"}");
   if (!tachyon_clipboard_open()) return _strdup("{\"error\":\"The clipboard is in use by another app.\"}");
   HANDLE data = IsClipboardFormatAvailable(CF_UNICODETEXT) ? GetClipboardData(CF_UNICODETEXT) : NULL;
   const wchar_t *text = data != NULL ? (const wchar_t *)GlobalLock(data) : NULL;
@@ -350,13 +350,13 @@ static BOOL tachyon_share_sheet(HWND window) {
 
 static TachyonShareShow g_share_show = tachyon_share_sheet;
 
-static char *tachyon_share_open(const char *payload) {
-  if (!tachyon_browser_api_granted("share")) return _strdup("{\"error\":\"tac.browserApis does not grant share.\"}");
+static char *kwyckr_share_open(const char *payload) {
+  if (!kwyckr_browser_api_granted("share")) return _strdup("{\"error\":\"tac.browserApis does not grant share.\"}");
   wchar_t *title = tachyon_payload_given(payload, "title");
   wchar_t *text = tachyon_payload_given(payload, "text");
   wchar_t *url = tachyon_payload_given(payload, "url");
   if (title == NULL && text == NULL && url == NULL) return _strdup("{\"error\":\"Share needs a title, text or url.\"}");
-  if (title == NULL) title = tachyon_widen(TACHYON_APP_NAME);
+  if (title == NULL) title = tachyon_widen(KWYCKR_APP_NAME);
   free(g_share.title); free(g_share.text); free(g_share.url);
   g_share.title = title; g_share.text = text; g_share.url = url;
   return _strdup(g_share_show(g_window) ? "{\"value\":null}" : "{\"error\":\"The Windows share sheet could not open.\"}");
@@ -453,12 +453,12 @@ static wchar_t *tachyon_toast_xml(const wchar_t *title, const wchar_t *body) {
   return xml;
 }
 
-static char *tachyon_notification_permission(void) {
-  return _strdup(tachyon_browser_api_granted("notifications") && g_toast_ready() ? "{\"value\":\"granted\"}" : "{\"value\":\"denied\"}");
+static char *kwyckr_notification_permission(void) {
+  return _strdup(kwyckr_browser_api_granted("notifications") && g_toast_ready() ? "{\"value\":\"granted\"}" : "{\"value\":\"denied\"}");
 }
 
-static char *tachyon_notification_show(const char *payload) {
-  if (!tachyon_browser_api_granted("notifications")) return _strdup("{\"error\":\"tac.browserApis does not grant notifications.\"}");
+static char *kwyckr_notification_show(const char *payload) {
+  if (!kwyckr_browser_api_granted("notifications")) return _strdup("{\"error\":\"tac.browserApis does not grant notifications.\"}");
   wchar_t *title = tachyon_payload_given(payload, "title");
   wchar_t *body = tachyon_payload_wide(payload, "body");
   wchar_t *xml = title != NULL ? tachyon_toast_xml(title, body != NULL ? body : L"") : NULL;
@@ -471,7 +471,7 @@ static char *tachyon_notification_show(const char *payload) {
   return _strdup(answer);
 }
 
-static char *tachyon_storage_estimate(void) {
+static char *kwyckr_storage_estimate(void) {
   char folder[MAX_PATH];
   ULARGE_INTEGER available = {0};
   BOOL known = GetEnvironmentVariableA("LOCALAPPDATA", folder, MAX_PATH) != 0 && GetDiskFreeSpaceExA(folder, &available, NULL, NULL);
@@ -480,17 +480,17 @@ static char *tachyon_storage_estimate(void) {
   return _strdup(answer);
 }
 
-static char *tachyon_storage_persist(void) {
-  return _strdup(tachyon_browser_api_granted("persistentStorage") ? "{\"value\":true}" : "{\"error\":\"tac.browserApis does not grant persistentStorage.\"}");
+static char *kwyckr_storage_persist(void) {
+  return _strdup(kwyckr_browser_api_granted("persistentStorage") ? "{\"value\":true}" : "{\"error\":\"tac.browserApis does not grant persistentStorage.\"}");
 }
 
 static char *tachyon_browser_api(const char *capability, const char *payload) {
   if (strcmp(capability, "browserApi.clipboard.writeText") == 0) return tachyon_clipboard_write(payload);
   if (strcmp(capability, "browserApi.clipboard.readText") == 0) return tachyon_clipboard_read();
-  if (strcmp(capability, "browserApi.share.open") == 0) return tachyon_share_open(payload);
-  if (strcmp(capability, "browserApi.notifications.requestPermission") == 0) return tachyon_notification_permission();
-  if (strcmp(capability, "browserApi.notifications.show") == 0) return tachyon_notification_show(payload);
-  if (strcmp(capability, "browserApi.storageSpace.estimate") == 0) return tachyon_storage_estimate();
-  if (strcmp(capability, "browserApi.storageSpace.persist") == 0) return tachyon_storage_persist();
+  if (strcmp(capability, "browserApi.share.open") == 0) return kwyckr_share_open(payload);
+  if (strcmp(capability, "browserApi.notifications.requestPermission") == 0) return kwyckr_notification_permission();
+  if (strcmp(capability, "browserApi.notifications.show") == 0) return kwyckr_notification_show(payload);
+  if (strcmp(capability, "browserApi.storageSpace.estimate") == 0) return kwyckr_storage_estimate();
+  if (strcmp(capability, "browserApi.storageSpace.persist") == 0) return kwyckr_storage_persist();
   return _strdup("{\"error\":\"The Windows app has no bridge for this browser API.\"}");
 }

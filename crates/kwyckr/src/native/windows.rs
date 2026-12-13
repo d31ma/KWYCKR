@@ -54,7 +54,7 @@ impl WindowsHostGenerator {
             web_bundle,
             &resources,
         )?;
-        let source_path = stage.join("project").join("tachyon_host.c");
+        let source_path = stage.join("project").join("kwyckr_host.c");
         write_host_source(
             &source_path,
             &c_source_serving(
@@ -69,7 +69,7 @@ impl WindowsHostGenerator {
         )?;
         if !options.package {
             return Ok(GeneratedHost::not_packaged(PathBuf::from(
-                "project/tachyon_host.c",
+                "project/kwyckr_host.c",
             )));
         }
 
@@ -942,22 +942,22 @@ __EXTERNAL_LINK_HELPER__
 
 __SERVICE_COMPANIONS__
 
-#define TACHYON_APP_NAME "__APP_NAME__"
-#define TACHYON_BUNDLE_ID "__BUNDLE_ID__"
-#define TACHYON_ENTRY_ROUTE "__ENTRY_ROUTE__"
+#define KWYCKR_APP_NAME "__APP_NAME__"
+#define KWYCKR_BUNDLE_ID "__BUNDLE_ID__"
+#define KWYCKR_ENTRY_ROUTE "__ENTRY_ROUTE__"
 #define TACHYON_SEPARATOR L'\x1f'
 #define TACHYON_WM_PUBLISH (WM_APP + 1)
 
 __DEEP_LINK_HELPER__
 
-static const char *TACHYON_NATIVE_SHIM = "__NATIVE_SHIM__";
+static const char *KWYCKR_NATIVE_SHIM = "__NATIVE_SHIM__";
 
 static ICoreWebView2 *g_webview = NULL;
 static ICoreWebView2Controller *g_controller = NULL;
 static ICoreWebView2Environment *g_environment = NULL;
 static HWND g_window = NULL;
 static PVOID volatile g_publish_window = NULL;
-static const char *g_route = TACHYON_ENTRY_ROUTE;
+static const char *g_route = KWYCKR_ENTRY_ROUTE;
 static wchar_t g_resource_root[MAX_PATH];
 static LONG g_pending_publishes = 0;
 static BOOL g_application_stopped = FALSE;
@@ -1005,8 +1005,8 @@ static const TachyonLocalRoute *tachyon_current_route(void) {
   LPWSTR source = NULL;
   if (g_webview == NULL || FAILED(ICoreWebView2_get_Source(g_webview, &source)) || source == NULL) return NULL;
   char *uri = tachyon_narrow(source);
-  char path[TACHYON_PATH_LIMIT];
-  const TachyonLocalRoute *route = uri != NULL && tachyon_local_path(uri, path, sizeof(path)) ? tachyon_document_route(path) : NULL;
+  char path[KWYCKR_PATH_LIMIT];
+  const TachyonLocalRoute *route = uri != NULL && kwyckr_local_path(uri, path, sizeof(path)) ? kwyckr_document_route(path) : NULL;
   free(uri); CoTaskMemFree(source);
   return route;
 }
@@ -1030,15 +1030,15 @@ static BOOL kwyckr_menu_edit(const char *command);
 static void kwyckr_menu_open_route(const char *route) {
   wchar_t *wide = g_webview != NULL ? tachyon_widen(route) : NULL;
   if (wide == NULL) return;
-  wchar_t document[TACHYON_PATH_LIMIT];
-  if (_snwprintf_s(document, TACHYON_PATH_LIMIT, _TRUNCATE, L"https://tachyon.local%s%s", wide,
+  wchar_t document[KWYCKR_PATH_LIMIT];
+  if (_snwprintf_s(document, KWYCKR_PATH_LIMIT, _TRUNCATE, L"https://tachyon.local%s%s", wide,
                    wide[wcslen(wide) - 1] != L'/' ? L"/" : L"") >= 0) ICoreWebView2_Navigate(g_webview, document);
   free(wide);
 }
 
 __NATIVE_MENUS__
 
-static void tachyon_record(const char *event) {
+static void kwyckr_record(const char *event) {
   char directory[MAX_PATH];
   if (GetEnvironmentVariableA("LOCALAPPDATA", directory, MAX_PATH) == 0) {
     return;
@@ -1047,7 +1047,7 @@ static void tachyon_record(const char *event) {
   snprintf(folder, sizeof(folder), "%s\\Tachyon", directory);
   CreateDirectoryA(folder, NULL);
   char path[MAX_PATH + 128];
-  snprintf(path, sizeof(path), "%s\\%s.jsonl", folder, TACHYON_BUNDLE_ID);
+  snprintf(path, sizeof(path), "%s\\%s.jsonl", folder, KWYCKR_BUNDLE_ID);
   FILE *handle = NULL;
   if (fopen_s(&handle, path, "a") != 0 || handle == NULL) {
     return;
@@ -1067,9 +1067,9 @@ static void tachyon_dev_tools(ICoreWebView2 *view) {
   ICoreWebView2Settings_Release(settings);
 }
 
-static void tachyon_companion_emit(const char *payload) {
+static void kwyckr_companion_emit(const char *payload) {
   HWND window = (HWND)InterlockedCompareExchangePointer(&g_publish_window, NULL, NULL);
-  if (payload == NULL || window == NULL || strnlen(payload, TACHYON_MESSAGE_LIMIT + 1) > TACHYON_MESSAGE_LIMIT) {
+  if (payload == NULL || window == NULL || strnlen(payload, KWYCKR_MESSAGE_LIMIT + 1) > KWYCKR_MESSAGE_LIMIT) {
     return;
   }
   if (InterlockedIncrement(&g_pending_publishes) > 128) { InterlockedDecrement(&g_pending_publishes); return; }
@@ -1110,19 +1110,19 @@ static HMODULE tachyon_companion_load_one(const wchar_t *filename, int language)
   TachyonCompanionSetEmit set_emit =
       (TachyonCompanionSetEmit)GetProcAddress(library, "tac_native_set_emit");
   if (set_emit != NULL) {
-    set_emit(tachyon_companion_emit);
+    set_emit(kwyckr_companion_emit);
   }
   TachyonCompanionSetCapabilityAdapter set_adapter =
       (TachyonCompanionSetCapabilityAdapter)GetProcAddress(library, "tac_native_set_capability_adapter");
   if (set_adapter != NULL) set_adapter(tachyon_native_capability, tachyon_native_capability_free);
   tachyon_task_bind(library, language);
   if (g_companion_invoke[language] != NULL) {
-    tachyon_record("companion.loaded");
+    kwyckr_record("companion.loaded");
   }
   return library;
 }
 
-static void tachyon_companion_load(void) {
+static void kwyckr_companion_load(void) {
   HMODULE rust = tachyon_companion_load_one(L"TachyonRustCompanion.dll", 1);
   tachyon_companion_load_one(L"TachyonCompanion.dll", 2);
   if (rust == NULL) return;
@@ -1131,13 +1131,13 @@ static void tachyon_companion_load(void) {
   kwyckr_menus_bind(rust);
 }
 
-static void tachyon_application_stop(void) {
+static void kwyckr_application_stop(void) {
   if (g_application_stopped) return;
   g_application_stopped = TRUE;
   if (g_application_shutdown != NULL) g_application_shutdown();
 }
 
-static void tachyon_companion_dispose(void) {
+static void kwyckr_companion_dispose(void) {
   for (int language = 1; language < 3; language += 1) {
     if (g_companion_invoke[language] == NULL) continue;
     const char *answer = g_companion_invoke[language]("{\"op\":\"host-dispose\"}");
@@ -1145,7 +1145,7 @@ static void tachyon_companion_dispose(void) {
   }
 }
 
-static void tachyon_safe_name(const char *value, char *out, size_t size) {
+static void kwyckr_safe_name(const char *value, char *out, size_t size) {
   size_t written = 0;
   for (size_t index = 0; value[index] != '\0' && written + 1 < size && index < 64; index += 1) {
     char character = value[index];
@@ -1195,27 +1195,27 @@ static char *tachyon_handle(const char *capability, const char *payload) {
   if (strncmp(capability, "filePicker.", 11) == 0) return tachyon_file_picker(capability + 11, payload);
   if (strncmp(capability, "browserApi.", 11) == 0) return tachyon_browser_api(capability, payload);
   if (strcmp(capability, "companion.invoke") == 0) {
-    int operation = tachyon_payload_string_matches(payload, "op", "init")
-      || tachyon_payload_string_matches(payload, "op", "get")
-      || tachyon_payload_string_matches(payload, "op", "set")
-      || tachyon_payload_string_matches(payload, "op", "call")
-      || tachyon_payload_string_matches(payload, "op", "event")
-      || tachyon_payload_string_matches(payload, "op", "dispose");
+    int operation = kwyckr_payload_string_matches(payload, "op", "init")
+      || kwyckr_payload_string_matches(payload, "op", "get")
+      || kwyckr_payload_string_matches(payload, "op", "set")
+      || kwyckr_payload_string_matches(payload, "op", "call")
+      || kwyckr_payload_string_matches(payload, "op", "event")
+      || kwyckr_payload_string_matches(payload, "op", "dispose");
     const TachyonLocalRoute *route = tachyon_current_route();
-    if (!operation || route == NULL || !tachyon_payload_route_matches(payload, route->route)) return _strdup("{\"error\":\"Native route mismatch.\"}");
-    if (route->language == 0) return _strdup(tachyon_payload_string_matches(payload, "op", "init")
+    if (!operation || route == NULL || !kwyckr_payload_route_matches(payload, route->route)) return _strdup("{\"error\":\"Native route mismatch.\"}");
+    if (route->language == 0) return _strdup(kwyckr_payload_string_matches(payload, "op", "init")
       ? "{\"value\":{\"fields\":[],\"methods\":[]}}" : "{\"error\":\"No native companion for this route.\"}");
     int language = tachyon_service_companion(payload);
     if (language == 0) return _strdup("{\"error\":\"Unknown native service.\",\"code\":\"TY_NATIVE_SERVICE\"}");
     if (g_companion_invoke[language] == NULL) return _strdup("{\"error\":\"This application has no native companion.\"}");
     const char *answer = g_companion_invoke[language](payload);
-    char *copy = _strdup(answer == NULL ? TACHYON_EMPTY_REPLY
-      : strnlen(answer, TACHYON_MESSAGE_LIMIT + 1) <= TACHYON_MESSAGE_LIMIT ? answer : TACHYON_REPLY_TOO_LARGE);
+    char *copy = _strdup(answer == NULL ? KWYCKR_EMPTY_REPLY
+      : strnlen(answer, KWYCKR_MESSAGE_LIMIT + 1) <= KWYCKR_MESSAGE_LIMIT ? answer : KWYCKR_REPLY_TOO_LARGE);
     if (g_companion_free[language] != NULL && answer != NULL) g_companion_free[language](answer);
     return copy;
   }
   char safe[80];
-  tachyon_safe_name(capability, safe, sizeof(safe));
+  kwyckr_safe_name(capability, safe, sizeof(safe));
   char *answer = (char *)calloc(256, sizeof(char));
   if (answer == NULL) {
     return _strdup("{\"ok\":false}");
@@ -1226,7 +1226,7 @@ static char *tachyon_handle(const char *capability, const char *payload) {
 }
 
 static void tachyon_on_message(const wchar_t *raw) {
-  if (wcsnlen(raw, TACHYON_MESSAGE_LIMIT + 129) > TACHYON_MESSAGE_LIMIT + 128) return;
+  if (wcsnlen(raw, KWYCKR_MESSAGE_LIMIT + 129) > KWYCKR_MESSAGE_LIMIT + 128) return;
   char *message = tachyon_narrow(raw);
   if (message == NULL) {
     return;
@@ -1243,7 +1243,7 @@ static void tachyon_on_message(const wchar_t *raw) {
   for (const char *cursor = request_id; *cursor != '\0'; cursor++) {
     if (!((*cursor >= '0' && *cursor <= '9') || (*cursor >= 'a' && *cursor <= 'f') || *cursor == '-' || *cursor == '.')) { free(message); return; }
   }
-  char *answer = strlen(payload) > TACHYON_MESSAGE_LIMIT ? _strdup(TACHYON_REQUEST_TOO_LARGE) : tachyon_handle(message, payload);
+  char *answer = strlen(payload) > KWYCKR_MESSAGE_LIMIT ? _strdup(TACHYON_REQUEST_TOO_LARGE) : tachyon_handle(message, payload);
   size_t framed_size = strlen(request_id) + strlen(answer != NULL ? answer : "{}") + 2;
   char *framed = calloc(framed_size, 1);
   if (framed == NULL) { free(answer); free(message); return; }
@@ -1317,14 +1317,14 @@ static TachyonMessageHandler g_message_handler = {&g_message_vtbl};
 typedef void (*TachyonExternalLaunch)(const wchar_t *);
 
 static void tachyon_shell_open(const wchar_t *uri) {
-  if ((INT_PTR)ShellExecuteW(NULL, L"open", uri, NULL, NULL, SW_SHOWNORMAL) <= 32) tachyon_record("link.external.failed");
+  if ((INT_PTR)ShellExecuteW(NULL, L"open", uri, NULL, NULL, SW_SHOWNORMAL) <= 32) kwyckr_record("link.external.failed");
 }
 
 static TachyonExternalLaunch g_external_launch = tachyon_shell_open;
 
-static void tachyon_open_external(const wchar_t *uri) {
+static void kwyckr_open_external(const wchar_t *uri) {
   char *text = tachyon_narrow(uri);
-  if (tachyon_external_link(text)) g_external_launch(uri);
+  if (kwyckr_external_link(text)) g_external_launch(uri);
   free(text);
 }
 
@@ -1335,11 +1335,11 @@ static ULONG STDMETHODCALLTYPE navigation_release(ICoreWebView2NavigationStartin
 static HRESULT STDMETHODCALLTYPE navigation_invoke(ICoreWebView2NavigationStartingEventHandler *self, ICoreWebView2 *sender, ICoreWebView2NavigationStartingEventArgs *arguments) {
   LPWSTR uri = NULL;
   if (FAILED(ICoreWebView2NavigationStartingEventArgs_get_Uri(arguments, &uri)) || uri == NULL) return E_FAIL;
-  char *text = tachyon_narrow(uri), path[TACHYON_PATH_LIMIT];
-  const TachyonLocalRoute *route = text != NULL && tachyon_local_path(text, path, sizeof(path)) ? tachyon_document_route(path) : NULL;
+  char *text = tachyon_narrow(uri), path[KWYCKR_PATH_LIMIT];
+  const TachyonLocalRoute *route = text != NULL && kwyckr_local_path(text, path, sizeof(path)) ? kwyckr_document_route(path) : NULL;
   if (route == NULL) {
     ICoreWebView2NavigationStartingEventArgs_put_Cancel(arguments, TRUE);
-    if (((TachyonNavigationHandler *)self)->top_level) tachyon_open_external(uri);
+    if (((TachyonNavigationHandler *)self)->top_level) kwyckr_open_external(uri);
   } else if (((TachyonNavigationHandler *)self)->top_level) {
     g_route = route->route;
     if (path[strlen(path) - 1] != '/' && strcmp(path + 1, route->document) != 0) {
@@ -1351,7 +1351,7 @@ static HRESULT STDMETHODCALLTYPE navigation_invoke(ICoreWebView2NavigationStarti
         ICoreWebView2NavigationStartingEventArgs_put_Cancel(arguments, TRUE);
         ICoreWebView2_Navigate(sender, normalized); free(normalized);
       }
-    } else { tachyon_page_messages_clear(); tachyon_companion_dispose(); tachyon_file_picker_dispose_all(); }
+    } else { tachyon_page_messages_clear(); kwyckr_companion_dispose(); kwyckr_file_picker_dispose_all(); }
   }
   free(text); CoTaskMemFree(uri); return S_OK;
 }
@@ -1369,8 +1369,8 @@ static HRESULT STDMETHODCALLTYPE permission_invoke(ICoreWebView2PermissionReques
   COREWEBVIEW2_PERMISSION_KIND kind = COREWEBVIEW2_PERMISSION_KIND_UNKNOWN_PERMISSION;
   ICoreWebView2PermissionRequestedEventArgs_get_PermissionKind(arguments, &kind);
   ICoreWebView2PermissionRequestedEventArgs_get_Uri(arguments, &uri);
-  char *text = uri != NULL ? tachyon_narrow(uri) : NULL, path[TACHYON_PATH_LIMIT];
-  BOOL own_page = text != NULL && tachyon_local_path(text, path, sizeof(path)) && tachyon_current_route() != NULL;
+  char *text = uri != NULL ? tachyon_narrow(uri) : NULL, path[KWYCKR_PATH_LIMIT];
+  BOOL own_page = text != NULL && kwyckr_local_path(text, path, sizeof(path)) && tachyon_current_route() != NULL;
   ICoreWebView2PermissionRequestedEventArgs_put_State(arguments, tachyon_permission_state(kind, own_page));
   free(text); CoTaskMemFree(uri); return S_OK;
 }
@@ -1384,7 +1384,7 @@ static ULONG STDMETHODCALLTYPE new_window_release(ICoreWebView2NewWindowRequeste
 static HRESULT STDMETHODCALLTYPE new_window_invoke(ICoreWebView2NewWindowRequestedEventHandler *self, ICoreWebView2 *sender, ICoreWebView2NewWindowRequestedEventArgs *arguments) {
   (void)self; (void)sender;
   LPWSTR uri = NULL;
-  if (SUCCEEDED(ICoreWebView2NewWindowRequestedEventArgs_get_Uri(arguments, &uri)) && uri != NULL) tachyon_open_external(uri);
+  if (SUCCEEDED(ICoreWebView2NewWindowRequestedEventArgs_get_Uri(arguments, &uri)) && uri != NULL) kwyckr_open_external(uri);
   CoTaskMemFree(uri);
   ICoreWebView2NewWindowRequestedEventArgs_put_Handled(arguments, TRUE); return S_OK;
 }
@@ -1394,8 +1394,8 @@ static TachyonNewWindowHandler g_new_window_handler = {&g_new_window_vtbl};
 static IStream *tachyon_resource_stream(const char *relative) {
   wchar_t *wide = tachyon_widen(relative);
   if (wide == NULL) return NULL;
-  wchar_t filename[TACHYON_PATH_LIMIT];
-  int written = _snwprintf_s(filename, TACHYON_PATH_LIMIT, _TRUNCATE, L"%s\\%s", g_resource_root, wide);
+  wchar_t filename[KWYCKR_PATH_LIMIT];
+  int written = _snwprintf_s(filename, KWYCKR_PATH_LIMIT, _TRUNCATE, L"%s\\%s", g_resource_root, wide);
   free(wide);
   if (written < 0) return NULL;
   for (wchar_t *cursor = filename + wcslen(g_resource_root) + 1; *cursor != L'\0'; cursor++) {
@@ -1413,7 +1413,7 @@ static IStream *tachyon_resource_stream(const char *relative) {
   return stream;
 }
 
-static const wchar_t *tachyon_content_type(const char *path) {
+static const wchar_t *kwyckr_content_type(const char *path) {
   const char *extension = strrchr(path, '.');
   if (extension == NULL) return L"application/octet-stream";
   if (strcmp(extension, ".html") == 0) return L"text/html; charset=utf-8";
@@ -1442,15 +1442,15 @@ static HRESULT STDMETHODCALLTYPE resource_invoke(ICoreWebView2WebResourceRequest
   LPWSTR uri = NULL;
   if (FAILED(ICoreWebView2WebResourceRequestedEventArgs_get_Request(arguments, &request)) || request == NULL) return E_FAIL;
   ICoreWebView2WebResourceRequest_get_Uri(request, &uri);
-  char *text = uri == NULL ? NULL : tachyon_narrow(uri), path[TACHYON_PATH_LIMIT], relative[TACHYON_PATH_LIMIT];
-  BOOL routed = tachyon_capability_route(request, arguments, text);
+  char *text = uri == NULL ? NULL : tachyon_narrow(uri), path[KWYCKR_PATH_LIMIT], relative[KWYCKR_PATH_LIMIT];
+  BOOL routed = kwyckr_capability_route(request, arguments, text);
   ICoreWebView2WebResourceRequest_Release(request);
   if (routed) { free(text); CoTaskMemFree(uri); return S_OK; }
   IStream *stream = NULL;
-  if (text != NULL && tachyon_local_path(text, path, sizeof(path))) {
+  if (text != NULL && kwyckr_local_path(text, path, sizeof(path))) {
     strcpy_s(relative, sizeof(relative), path + 1);
     stream = tachyon_resource_stream(relative);
-    if (stream == NULL && tachyon_bundle_path(path, relative, sizeof(relative))) stream = tachyon_resource_stream(relative);
+    if (stream == NULL && kwyckr_bundle_path(path, relative, sizeof(relative))) stream = tachyon_resource_stream(relative);
     if (tachyon_development_response(arguments, text, stream != NULL ? relative : path + 1)) {
       if (stream != NULL) IStream_Release(stream);
       free(text); CoTaskMemFree(uri); return S_OK;
@@ -1459,7 +1459,7 @@ static HRESULT STDMETHODCALLTYPE resource_invoke(ICoreWebView2WebResourceRequest
   wchar_t headers[__RESPONSE_HEADER_CAPACITY__];
   _snwprintf_s(headers, sizeof(headers) / sizeof(headers[0]), _TRUNCATE,
     L"Content-Type: %s\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: __CONTENT_SECURITY_POLICY__\r\n",
-    stream == NULL ? L"text/plain" : tachyon_content_type(relative));
+    stream == NULL ? L"text/plain" : kwyckr_content_type(relative));
   ICoreWebView2WebResourceResponse *response = NULL;
   if (SUCCEEDED(ICoreWebView2Environment_CreateWebResourceResponse(g_environment, stream, stream == NULL ? 404 : 200, stream == NULL ? L"Not Found" : L"OK", headers, &response)) && response != NULL) {
     ICoreWebView2WebResourceRequestedEventArgs_put_Response(arguments, response); ICoreWebView2WebResourceResponse_Release(response);
@@ -1478,21 +1478,21 @@ static ULONG STDMETHODCALLTYPE script_add_ref(ICoreWebView2AddScriptToExecuteOnD
 static ULONG STDMETHODCALLTYPE script_release(ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler *self) { (void)self; return 1; }
 static HRESULT STDMETHODCALLTYPE script_invoke(ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler *self, HRESULT result, LPCWSTR identifier) {
   (void)self; (void)identifier;
-  if (FAILED(result) || g_webview == NULL) { tachyon_record("bridge.unavailable"); return S_OK; }
-  wchar_t *entry = tachyon_widen(TACHYON_ENTRY_ROUTE);
+  if (FAILED(result) || g_webview == NULL) { kwyckr_record("bridge.unavailable"); return S_OK; }
+  wchar_t *entry = tachyon_widen(KWYCKR_ENTRY_ROUTE);
   if (entry == NULL) return E_OUTOFMEMORY;
-  wchar_t document[TACHYON_PATH_LIMIT];
+  wchar_t document[KWYCKR_PATH_LIMIT];
   int written = g_launch_target[0] != L'\0'
-      ? _snwprintf_s(document, TACHYON_PATH_LIMIT, _TRUNCATE, L"%s", g_launch_target)
-      : _snwprintf_s(document, TACHYON_PATH_LIMIT, _TRUNCATE, L"https://tachyon.local%s%s",
+      ? _snwprintf_s(document, KWYCKR_PATH_LIMIT, _TRUNCATE, L"%s", g_launch_target)
+      : _snwprintf_s(document, KWYCKR_PATH_LIMIT, _TRUNCATE, L"https://tachyon.local%s%s",
                      entry, entry[wcslen(entry)-1] != L'/' ? L"/" : L"");
   free(entry);
   if (written < 0) return E_INVALIDARG;
   HRESULT navigation = ICoreWebView2_Navigate(g_webview, document);
   if (FAILED(navigation)) return navigation;
-  tachyon_record("bridge.ready");
-  tachyon_record("controller.mounted");
-  tachyon_record("controller.active");
+  kwyckr_record("bridge.ready");
+  kwyckr_record("controller.mounted");
+  kwyckr_record("controller.active");
   return S_OK;
 }
 static ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandlerVtbl g_script_vtbl = {script_query, script_add_ref, script_release, script_invoke};
@@ -1564,7 +1564,7 @@ static HRESULT STDMETHODCALLTYPE controller_invoke(
     ICoreWebView2Controller *controller) {
   (void)self;
   if (FAILED(result) || controller == NULL) {
-    tachyon_record("bridge.unavailable");
+    kwyckr_record("bridge.unavailable");
     return S_OK;
   }
   g_controller = controller;
@@ -1601,7 +1601,7 @@ static HRESULT STDMETHODCALLTYPE controller_invoke(
   if (separator == NULL) return E_FAIL;
   *separator = L'\0';
   if (wcscat_s(g_resource_root, MAX_PATH, L"\\resources\\WebBundle") != 0) return E_FAIL;
-  size_t script_size = strlen(TACHYON_NATIVE_SHIM) + strlen(TACHYON_TITLE_BAR_PAGE_SCRIPT) + 2048;
+  size_t script_size = strlen(KWYCKR_NATIVE_SHIM) + strlen(KWYCKR_TITLE_BAR_PAGE_SCRIPT) + 2048;
   char *script = calloc(script_size, 1);
   if (script == NULL) return E_OUTOFMEMORY;
   snprintf(script, script_size,
@@ -1617,7 +1617,7 @@ static HRESULT STDMETHODCALLTYPE controller_invoke(
            " window.chrome.webview.addEventListener('message',once);window.chrome.webview.postMessage(capability+'\\u001f'+id+'\\u001f'+payload);});\n"
            " const result=chain.then(call,call).finally(()=>pending--);chain=result.catch(()=>{});return result;};\n"
            "globalThis.__tachyonNativeHostCall=globalThis.__tachyonHostPost;\n%s\n}\n",
-           TACHYON_NATIVE_SHIM, TACHYON_TITLE_BAR_PAGE_SCRIPT);
+           KWYCKR_NATIVE_SHIM, KWYCKR_TITLE_BAR_PAGE_SCRIPT);
   wchar_t *wide_script = tachyon_widen(script);
   free(script);
   if (wide_script == NULL) return E_OUTOFMEMORY;
@@ -1654,7 +1654,7 @@ static HRESULT STDMETHODCALLTYPE environment_invoke(
     ICoreWebView2Environment *environment) {
   (void)self;
   if (FAILED(result) || environment == NULL) {
-    tachyon_record("bridge.unavailable");
+    kwyckr_record("bridge.unavailable");
     return S_OK;
   }
   g_environment = environment;
@@ -1712,7 +1712,7 @@ __WINDOW_FRAME_MESSAGES__    case WM_SIZE:
       tachyon_title_bar_layout(window);
       break;
     case WM_ACTIVATEAPP:
-      tachyon_application_state_send(!wparam);
+      kwyckr_application_state_send(!wparam);
       return 0;
     case TACHYON_WM_PUBLISH: {
       char *payload = (char *)lparam;
@@ -1728,13 +1728,13 @@ __WINDOW_FRAME_MESSAGES__    case WM_SIZE:
       return 0;
     }
     case TACHYON_WM_RESUME:
-      if (!tachyon_page_resume_waits()) tachyon_task_resume();
+      if (!tachyon_page_resume_waits()) kwyckr_task_resume();
       return 0;
     case TACHYON_WM_PAGE_MESSAGE:
       tachyon_page_messages_run();
       return 0;
     case TACHYON_WM_CAPABILITY:
-      tachyon_capability_route_run();
+      kwyckr_capability_route_run();
       return 0;
     case WM_COMMAND:
       if (kwyckr_menus_command(window, LOWORD(wparam))) return 0;
@@ -1747,7 +1747,7 @@ __WINDOW_FRAME_MESSAGES__    case WM_SIZE:
       if (HIWORD(lparam)) break;
       return 0;
     case WM_ENDSESSION:
-      if (wparam) { tachyon_companion_dispose(); tachyon_application_stop(); }
+      if (wparam) { kwyckr_companion_dispose(); kwyckr_application_stop(); }
       return 0;
     case WM_CLOSE:
       if (kwyckr_tray_hides_window(window)) return 0;
@@ -1755,11 +1755,11 @@ __WINDOW_FRAME_MESSAGES__    case WM_SIZE:
     case WM_DESTROY:
       tachyon_capability_route_finish("{\"status\":\"unavailable\"}");
       tachyon_page_messages_clear();
-      tachyon_companion_dispose();
-      tachyon_file_picker_dispose_all();
+      kwyckr_companion_dispose();
+      kwyckr_file_picker_dispose_all();
       kwyckr_tray_remove();
       InterlockedExchangePointer(&g_publish_window, NULL);
-      tachyon_record("controller.destroyed");
+      kwyckr_record("controller.destroyed");
       if (g_controller != NULL) { ICoreWebView2Controller_Close(g_controller); ICoreWebView2Controller_Release(g_controller); g_controller = NULL; }
       if (g_webview != NULL) { ICoreWebView2_Release(g_webview); g_webview = NULL; }
       if (g_environment != NULL) { ICoreWebView2Environment_Release(g_environment); g_environment = NULL; }
@@ -1779,19 +1779,19 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR arguments, int
   if (tachyon_forward_link()) return 0;
   tachyon_register_link_schemes();
   if (FAILED(CoInitializeEx(NULL, COINIT_APARTMENTTHREADED))) return 1;
-  if (!tachyon_web_engine_ready()) {
-    tachyon_record("engine.unavailable");
-    tachyon_show_web_engine_message();
+  if (!kwyckr_web_engine_ready()) {
+    kwyckr_record("engine.unavailable");
+    kwyckr_show_web_engine_message();
     CoUninitialize();
     return 1;
   }
-  tachyon_companion_load();
+  kwyckr_companion_load();
   if (g_application_start != NULL && !g_application_start()) {
-    tachyon_record("application.start.failed");
+    kwyckr_record("application.start.failed");
     CoUninitialize();
     return 1;
   }
-  tachyon_record("controller.created");
+  kwyckr_record("controller.created");
 
   WNDCLASSEXW window_class = {0};
   window_class.cbSize = sizeof(window_class);
@@ -1802,21 +1802,21 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR arguments, int
   window_class.hbrBackground = tachyon_window_background_brush();
   window_class.hIcon = (HICON)LoadImageW(instance, MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), 0);
   window_class.hIconSm = (HICON)LoadImageW(instance, MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), 0);
-  tachyon_record(window_class.hIcon != NULL ? "icon.loaded" : "icon.missing");
+  kwyckr_record(window_class.hIcon != NULL ? "icon.loaded" : "icon.missing");
   RegisterClassExW(&window_class);
 
-  wchar_t *title = tachyon_widen(TACHYON_APP_NAME);
+  wchar_t *title = tachyon_widen(KWYCKR_APP_NAME);
   g_window = CreateWindowExW(0, L"TachyonNativeHost", title != NULL ? title : L"Tachyon",
                              WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
                              CW_USEDEFAULT, NULL, NULL, instance, NULL);
   free(title);
-  if (g_window == NULL) { tachyon_application_stop(); CoUninitialize(); return 1; }
+  if (g_window == NULL) { kwyckr_application_stop(); CoUninitialize(); return 1; }
   InterlockedExchangePointer(&g_publish_window, g_window);
   tachyon_links_listen(instance);
   kwyckr_menus_install(g_window);
   kwyckr_tray_install(g_window);
-  if (kwyckr_tray_icon_event() != NULL) tachyon_record(kwyckr_tray_icon_event());
-  if (!tachyon_title_bar_install(g_window, instance)) { tachyon_application_stop(); CoUninitialize(); return 1; }
+  if (kwyckr_tray_icon_event() != NULL) kwyckr_record(kwyckr_tray_icon_event());
+  if (!tachyon_title_bar_install(g_window, instance)) { kwyckr_application_stop(); CoUninitialize(); return 1; }
   ShowWindow(g_window, tachyon_window_open(g_window, show));
 
   tachyon_window_background_environment();
@@ -1833,7 +1833,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR arguments, int
     TranslateMessage(&message);
     DispatchMessageW(&message);
   }
-  tachyon_application_stop();
+  kwyckr_application_stop();
   kwyckr_menus_destroy();
   CoUninitialize();
   return message_result < 0 ? 1 : 0;
@@ -2016,8 +2016,8 @@ mod tests {
         for expected in [
             "window_class.hIcon = (HICON)LoadImageW(instance, MAKEINTRESOURCEW(1), IMAGE_ICON,",
             "window_class.hIconSm = (HICON)LoadImageW(instance, MAKEINTRESOURCEW(1), IMAGE_ICON,",
-            "tachyon_record(window_class.hIcon != NULL ? \"icon.loaded\" : \"icon.missing\");",
-            "if (kwyckr_tray_icon_event() != NULL) tachyon_record(kwyckr_tray_icon_event());",
+            "kwyckr_record(window_class.hIcon != NULL ? \"icon.loaded\" : \"icon.missing\");",
+            "if (kwyckr_tray_icon_event() != NULL) kwyckr_record(kwyckr_tray_icon_event());",
         ] {
             assert!(source.contains(expected), "{expected}");
         }
@@ -2028,7 +2028,7 @@ mod tests {
         let mut named = application();
         named.name = String::from("__BUNDLE_ID__ __NATIVE_SHIM__");
         let source = c_source(&named, &index(), &[]);
-        assert!(source.contains(r#"#define TACHYON_APP_NAME "__BUNDLE_ID__ __NATIVE_SHIM__""#));
+        assert!(source.contains(r#"#define KWYCKR_APP_NAME "__BUNDLE_ID__ __NATIVE_SHIM__""#));
     }
 
     fn catalog_host_source() -> String {
@@ -2085,10 +2085,10 @@ mod tests {
         assert!(!source.contains("TACHYON_ITEMS"));
         assert!(!source.contains("tachyon_create_controls"));
         assert!(source.contains("ICoreWebView2WebMessageReceivedEventArgs_get_Source"));
-        assert!(source.contains("tachyon_payload_route_matches"));
+        assert!(source.contains("kwyckr_payload_route_matches"));
         assert!(source.contains("g_frame_navigation_handler = {&g_navigation_vtbl, 0}"));
         assert!(source.contains(
-            "else { tachyon_page_messages_clear(); tachyon_companion_dispose(); tachyon_file_picker_dispose_all(); }"
+            "else { tachyon_page_messages_clear(); kwyckr_companion_dispose(); kwyckr_file_picker_dispose_all(); }"
         ));
         assert!(source.contains("if (!operation || route == NULL"));
         assert!(source.contains("int language = tachyon_service_companion(payload);"));
@@ -2105,7 +2105,7 @@ mod tests {
         assert!(!source.contains("SetVirtualHostNameToFolderMapping"));
         assert!(source.contains("ICoreWebView2_AddWebResourceRequestedFilter"));
         assert!(source.contains("ICoreWebView2_add_WebResourceRequested"));
-        assert!(source.contains("tachyon_bundle_path(path, relative, sizeof(relative))"));
+        assert!(source.contains("kwyckr_bundle_path(path, relative, sizeof(relative))"));
         assert!(source.contains("ICoreWebView2WebResourceRequestedEventArgs_put_Response"));
         assert!(source.contains("Content-Security-Policy: default-src 'self'"));
     }

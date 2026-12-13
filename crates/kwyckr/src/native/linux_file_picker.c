@@ -1,7 +1,7 @@
 #define KWYCKR_FILE_PICKER_BYTE_LIMIT 65536
 #define KWYCKR_FILE_PICKER_HANDLE_LIMIT 128
 #define KWYCKR_FILE_PICKER_OWNER_LIMIT 8
-#define TACHYON_FILE_PICKER_LIFETIME (300 * G_USEC_PER_SEC)
+#define KWYCKR_FILE_PICKER_LIFETIME (300 * G_USEC_PER_SEC)
 #define KWYCKR_FILE_PICKER_DIALOG_SECONDS 30
 
 typedef struct {
@@ -77,7 +77,7 @@ static gboolean kwyckr_picked_file_owned(gpointer handle, gpointer data, gpointe
   return g_strcmp0(picked->owner, owner) == 0;
 }
 
-static void tachyon_file_picker_prune(void) {
+static void kwyckr_file_picker_prune(void) {
   gint64 now = g_file_picker_clock();
   g_hash_table_foreach_remove(kwyckr_picked_files(), kwyckr_picked_file_expired, &now);
 }
@@ -94,24 +94,24 @@ static guint kwyckr_file_picker_owner_count(const gchar *owner) {
   return count;
 }
 
-static void tachyon_file_picker_dispose(const gchar *owner) {
+static void kwyckr_file_picker_dispose(const gchar *owner) {
   if (g_file_picker_dialog != NULL && g_strcmp0(g_file_picker_dialog_owner, owner) == 0) {
     g_cancellable_cancel(g_file_picker_dialog);
   }
   g_hash_table_foreach_remove(kwyckr_picked_files(), kwyckr_picked_file_owned, (gpointer)owner);
 }
 
-static void tachyon_file_picker_dispose_all(void) {
+static void kwyckr_file_picker_dispose_all(void) {
   if (g_file_picker_dialog != NULL) g_cancellable_cancel(g_file_picker_dialog);
   g_hash_table_remove_all(kwyckr_picked_files());
 }
 
-static gchar *tachyon_file_picker_keep(JSCContext *context, const gchar *owner, GFile *file) {
+static gchar *kwyckr_file_picker_keep(JSCContext *context, const gchar *owner, GFile *file) {
   gchar *handle = g_uuid_string_random();
   TachyonPickedFile *picked = g_new0(TachyonPickedFile, 1);
   picked->owner = g_strdup(owner);
   picked->file = g_object_ref(file);
-  picked->expiry = g_file_picker_clock() + TACHYON_FILE_PICKER_LIFETIME;
+  picked->expiry = g_file_picker_clock() + KWYCKR_FILE_PICKER_LIFETIME;
   g_hash_table_insert(kwyckr_picked_files(), g_strdup(handle), picked);
   JSCValue *result = jsc_value_new_object(context, NULL, NULL);
   gchar *name = g_file_get_basename(file);
@@ -129,7 +129,7 @@ static gboolean kwyckr_file_picker_allowed_type(const gchar *type) {
   return g_strcmp0(type, "text/plain") == 0 || g_strcmp0(type, "application/json") == 0;
 }
 
-static gboolean tachyon_file_picker_types(JSCValue *request, GtkFileFilter **filter) {
+static gboolean kwyckr_file_picker_types(JSCValue *request, GtkFileFilter **filter) {
   *filter = NULL;
   JSCValue *types = jsc_value_object_get_property(request, "types");
   gboolean valid = jsc_value_is_array(types);
@@ -198,14 +198,14 @@ static GFile *kwyckr_file_picker_run(GtkFileDialog *dialog, const gchar *owner) 
   return choice.file;
 }
 
-static gchar *tachyon_file_picker_open(JSCValue *request, const gchar *owner) {
+static gchar *kwyckr_file_picker_open(JSCValue *request, const gchar *owner) {
   if (g_file_picker_dialog != NULL ||
       g_hash_table_size(kwyckr_picked_files()) >= KWYCKR_FILE_PICKER_HANDLE_LIMIT ||
       kwyckr_file_picker_owner_count(owner) >= KWYCKR_FILE_PICKER_OWNER_LIMIT) {
     return kwyckr_file_picker_status("unavailable");
   }
   GtkFileFilter *filter = NULL;
-  if (!tachyon_file_picker_types(request, &filter)) return kwyckr_file_picker_status("invalid");
+  if (!kwyckr_file_picker_types(request, &filter)) return kwyckr_file_picker_status("invalid");
   GtkFileDialog *dialog = gtk_file_dialog_new();
   gtk_file_dialog_set_modal(dialog, TRUE);
   if (filter != NULL) {
@@ -215,7 +215,7 @@ static gchar *tachyon_file_picker_open(JSCValue *request, const gchar *owner) {
   GFile *file = kwyckr_file_picker_run(dialog, owner);
   g_object_unref(dialog);
   if (file == NULL) return kwyckr_file_picker_status("cancelled");
-  gchar *answer = tachyon_file_picker_keep(jsc_value_get_context(request), owner, file);
+  gchar *answer = kwyckr_file_picker_keep(jsc_value_get_context(request), owner, file);
   g_object_unref(file);
   return answer;
 }
@@ -227,7 +227,7 @@ static TachyonPickedFile *kwyckr_file_picker_owned(JSCValue *request, const gcha
   return picked != NULL && g_strcmp0(picked->owner, owner) == 0 ? picked : NULL;
 }
 
-static gchar *tachyon_file_picker_read(JSCValue *request, const gchar *owner) {
+static gchar *kwyckr_file_picker_read(JSCValue *request, const gchar *owner) {
   TachyonPickedFile *picked = kwyckr_file_picker_owned(request, owner);
   if (picked == NULL) return kwyckr_file_picker_status("invalid");
   GFileInputStream *stream = g_file_read(picked->file, NULL, NULL);
@@ -249,7 +249,7 @@ static gchar *tachyon_file_picker_read(JSCValue *request, const gchar *owner) {
   return answer;
 }
 
-static gchar *tachyon_file_picker_release(JSCValue *request, const gchar *owner) {
+static gchar *kwyckr_file_picker_release(JSCValue *request, const gchar *owner) {
   if (kwyckr_file_picker_owned(request, owner) == NULL) return kwyckr_file_picker_status("invalid");
   gchar *handle = kwyckr_file_picker_text(request, "handle");
   g_hash_table_remove(kwyckr_picked_files(), handle);
@@ -257,27 +257,27 @@ static gchar *tachyon_file_picker_release(JSCValue *request, const gchar *owner)
   return kwyckr_file_picker_status("released");
 }
 
-static gchar *tachyon_file_picker_answer(const char *operation, JSCValue *request, const gchar *owner) {
-  tachyon_file_picker_prune();
+static gchar *kwyckr_file_picker_answer(const char *operation, JSCValue *request, const gchar *owner) {
+  kwyckr_file_picker_prune();
   if (strcmp(operation, "dispose") == 0) {
-    tachyon_file_picker_dispose(owner);
+    kwyckr_file_picker_dispose(owner);
     return kwyckr_file_picker_status("disposed");
   }
   if (!g_file_picker_granted) {
-    tachyon_file_picker_dispose(owner);
+    kwyckr_file_picker_dispose(owner);
     return kwyckr_file_picker_status("denied");
   }
   if (strcmp(operation, "available") == 0) return kwyckr_file_picker_status("available");
-  if (strcmp(operation, "open") == 0) return tachyon_file_picker_open(request, owner);
-  if (strcmp(operation, "readText") == 0) return tachyon_file_picker_read(request, owner);
-  if (strcmp(operation, "release") == 0) return tachyon_file_picker_release(request, owner);
+  if (strcmp(operation, "open") == 0) return kwyckr_file_picker_open(request, owner);
+  if (strcmp(operation, "readText") == 0) return kwyckr_file_picker_read(request, owner);
+  if (strcmp(operation, "release") == 0) return kwyckr_file_picker_release(request, owner);
   return kwyckr_file_picker_status("invalid");
 }
 
 static gchar *kwyckr_file_picker_call(const char *operation, JSCValue *request) {
   gchar *owner = kwyckr_file_picker_text(request, "owner");
   gchar *answer = owner != NULL && g_uuid_string_is_valid(owner)
-      ? tachyon_file_picker_answer(operation, request, owner)
+      ? kwyckr_file_picker_answer(operation, request, owner)
       : kwyckr_file_picker_status("invalid");
   g_free(owner);
   return answer;

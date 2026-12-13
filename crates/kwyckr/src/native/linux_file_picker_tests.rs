@@ -148,7 +148,7 @@ fn the_file_picker_fixture_stages_a_granted_service_and_the_page_provider() {
     );
     assert!(host.contains("static gboolean g_file_picker_granted = TRUE;"));
     assert!(
-        host.contains("TACHYON_NATIVE_SHIM, KWYCKR_FILE_PICKER_PAGE, kwyckr_screen_share_page());")
+        host.contains("KWYCKR_NATIVE_SHIM, KWYCKR_FILE_PICKER_PAGE, kwyckr_screen_share_page());")
     );
     assert!(host.contains("answer = kwyckr_capability_page_call(capability, payload);"));
     assert!(host.contains(
@@ -172,15 +172,15 @@ fn the_linux_host_answers_webassembly_pickers_through_the_page_route() {
         .nth(1)
         .expect("scheme handler");
     assert!(scheme.starts_with(
-        "WebKitURISchemeRequest *request, gpointer data) {\n  (void)data;\n  if (tachyon_capability_route(request)) return;"
+        "WebKitURISchemeRequest *request, gpointer data) {\n  (void)data;\n  if (kwyckr_capability_route(request)) return;"
     ));
     for check in [
-        "#define TACHYON_CAPABILITY_ROUTE \"/__tachyon/capability/\"",
+        "#define KWYCKR_CAPABILITY_ROUTE \"/__tachyon/capability/\"",
         "g_strcmp0(webkit_uri_scheme_request_get_http_method(request), \"POST\") == 0",
         "g_str_has_prefix(capability, \"filePicker.\")",
         "soup_message_headers_get_one(headers, \"X-Tachyon-Capability\")",
-        "webkit_uri_scheme_request_get_web_view(request) == g_view && tachyon_trusted_view(g_view)",
-        "g_idle_add(tachyon_capability_route_run, call);",
+        "webkit_uri_scheme_request_get_web_view(request) == g_view && kwyckr_trusted_view(g_view)",
+        "g_idle_add(kwyckr_capability_route_run, call);",
         "kwyckr_capability_page_call(call->capability, call->payload)",
         "globalThis.__tachyonNativeFilePickerRoute = true;",
     ] {

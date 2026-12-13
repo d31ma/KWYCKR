@@ -30,20 +30,20 @@ static const char *tachyon_deep_link_rest(const char *link) {
   return authority[host] == '/' ? authority + host + 1 : authority + host;
 }
 
-static int tachyon_deep_link_target(const char *link, char *target, size_t capacity) {
+static int kwyckr_deep_link_target(const char *link, char *target, size_t capacity) {
   const char *rest = link != NULL ? tachyon_deep_link_rest(link) : NULL;
   if (rest == NULL) return 0;
   size_t path = strcspn(rest, "?#");
   const char *suffix = rest + path;
   while (path > 0 && rest[path - 1] == '/') path--;
-  char candidate[TACHYON_PATH_LIMIT], decoded[TACHYON_PATH_LIMIT];
+  char candidate[KWYCKR_PATH_LIMIT], decoded[KWYCKR_PATH_LIMIT];
   int written = snprintf(candidate, sizeof(candidate), "%s/%.*s%s", TACHYON_LOCAL_ORIGIN, (int)path, rest,
                          path > 0 ? "/" : "");
   int known = written > 0 && (size_t)written < sizeof(candidate) &&
-              tachyon_local_path(candidate, decoded, sizeof(decoded)) && tachyon_document_route(decoded) != NULL;
-  size_t entry = strlen(TACHYON_ENTRY_ROUTE);
+              kwyckr_local_path(candidate, decoded, sizeof(decoded)) && kwyckr_document_route(decoded) != NULL;
+  size_t entry = strlen(KWYCKR_ENTRY_ROUTE);
   written = known ? snprintf(target, capacity, "%s%s", candidate, suffix)
-                  : snprintf(target, capacity, "%s%s%s", TACHYON_LOCAL_ORIGIN, TACHYON_ENTRY_ROUTE,
-                             entry > 0 && TACHYON_ENTRY_ROUTE[entry - 1] == '/' ? "" : "/");
+                  : snprintf(target, capacity, "%s%s%s", TACHYON_LOCAL_ORIGIN, KWYCKR_ENTRY_ROUTE,
+                             entry > 0 && KWYCKR_ENTRY_ROUTE[entry - 1] == '/' ? "" : "/");
   return written > 0 && (size_t)written < capacity;
 }

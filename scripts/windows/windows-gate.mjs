@@ -60,7 +60,7 @@ export class WindowsGate {
 
   /** @param {string} project */
   static hostSource(project) {
-    return path.join(project, 'dist', 'windows', 'project', 'tachyon_host.c')
+    return path.join(project, 'dist', 'windows', 'project', 'kwyckr_host.c')
   }
 
   /** @param {string} project @param {string} application */

@@ -49,20 +49,20 @@ impl NativeDeepLinkTests {
     const C_ORIGIN: &'static str = "tachyon://app";
     const C_MAIN: &'static str = r#"
 int main(void) {
-  (void)tachyon_bundle_path;
-  (void)tachyon_payload_route_matches;
-  (void)tachyon_external_link;
+  (void)kwyckr_bundle_path;
+  (void)kwyckr_payload_route_matches;
+  (void)kwyckr_external_link;
   int failures = 0;
-  char target[TACHYON_PATH_LIMIT];
+  char target[KWYCKR_PATH_LIMIT];
   for (size_t index = 0; index < sizeof(TACHYON_DEEP_LINK_CASES) / sizeof(TACHYON_DEEP_LINK_CASES[0]); index++) {
     const char *link = TACHYON_DEEP_LINK_CASES[index][0], *expected = TACHYON_DEEP_LINK_CASES[index][1];
-    int opens = tachyon_deep_link_target(link, target, sizeof(target));
+    int opens = kwyckr_deep_link_target(link, target, sizeof(target));
     if (opens != (expected != NULL) || (opens && strcmp(target, expected) != 0)) {
       fprintf(stderr, "%s opened %s, expected %s\n", link, opens ? target : "nothing", expected != NULL ? expected : "nothing");
       failures++;
     }
   }
-  if (tachyon_deep_link_target(NULL, target, sizeof(target))) { fprintf(stderr, "a missing link opened\n"); failures++; }
+  if (kwyckr_deep_link_target(NULL, target, sizeof(target))) { fprintf(stderr, "a missing link opened\n"); failures++; }
   return failures == 0 ? 0 : 1;
 }
 "#;
@@ -160,7 +160,7 @@ exit(failures == 0 ? 0 : 1)
             .collect::<Vec<_>>()
             .concat();
         format!(
-            "#include <stdio.h>\n#include <string.h>\n{}\n{}\n#define TACHYON_ENTRY_ROUTE \"/\"\n{}\nstatic const char *const TACHYON_DEEP_LINK_CASES[][2] = {{\n{cases}}};\n{}",
+            "#include <stdio.h>\n#include <string.h>\n{}\n{}\n#define KWYCKR_ENTRY_ROUTE \"/\"\n{}\nstatic const char *const TACHYON_DEEP_LINK_CASES[][2] = {{\n{cases}}};\n{}",
             super::routes::c_local_bundle(&Self::index(), &[], Self::C_ORIGIN),
             super::native_external_link::NativeExternalLink::C_HELPER,
             super::native_deep_link::NativeDeepLink::c_helper(&Self::links()),
@@ -375,7 +375,7 @@ fn desktop_hosts_register_the_schemes_and_forward_links_to_the_running_app() {
         "gtk_application_new(\"org.kwyckr.linux_host_check\", G_APPLICATION_HANDLES_OPEN)"
     ));
     assert!(
-        linux.contains("g_signal_connect(app, \"open\", G_CALLBACK(tachyon_open_links), NULL);")
+        linux.contains("g_signal_connect(app, \"open\", G_CALLBACK(kwyckr_open_links), NULL);")
     );
     assert!(!linux.contains("__DEEP_LINK_HELPER__"));
     let windows = super::windows::c_source(&application, &index, &[]);
@@ -406,7 +406,7 @@ async fn a_second_windows_instance_forwards_its_link_to_the_first() {
     let root = tempfile::tempdir().expect("fixture");
     let source = root.path().join("links.c");
     let harness = format!(
-        "#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <shellapi.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n{}\n{}\n#define TACHYON_APP_NAME \"Links\"\n#define TACHYON_BUNDLE_ID \"org.kwyckr.links\"\n#define TACHYON_ENTRY_ROUTE \"/\"\n{}\n{}\n{}\n{}\n{}",
+        "#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <shellapi.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n{}\n{}\n#define KWYCKR_APP_NAME \"Links\"\n#define KWYCKR_BUNDLE_ID \"org.kwyckr.links\"\n#define KWYCKR_ENTRY_ROUTE \"/\"\n{}\n{}\n{}\n{}\n{}",
         super::routes::c_local_bundle(&NativeDeepLinkTests::index(), &[], "https://tachyon.local"),
         super::native_external_link::NativeExternalLink::C_HELPER,
         super::native_deep_link::NativeDeepLink::c_helper(&NativeDeepLinkTests::links()),
@@ -415,7 +415,7 @@ static ICoreWebView2 *g_webview = NULL;
 static HWND g_window = NULL;
 static wchar_t g_navigated[4096];
 #define ICoreWebView2_Navigate(view, uri) ((void)(view), wcscpy_s(g_navigated, 4096, (uri)))
-static void tachyon_record(const char *event) { (void)event; }
+static void kwyckr_record(const char *event) { (void)event; }
 static wchar_t *tachyon_widen(const char *value) {
   int length = MultiByteToWideChar(CP_UTF8, 0, value, -1, NULL, 0);
   wchar_t *wide = length > 0 ? (wchar_t *)calloc((size_t)length, sizeof(wchar_t)) : NULL;
@@ -433,12 +433,12 @@ static char *tachyon_narrow(const wchar_t *value) {
         r#"
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR arguments, int show) {
   (void)previous; (void)arguments; (void)show;
-  (void)tachyon_bundle_path; (void)tachyon_payload_route_matches; (void)tachyon_external_link;
+  (void)kwyckr_bundle_path; (void)kwyckr_payload_route_matches; (void)kwyckr_external_link;
   tachyon_read_launch_link();
   if (tachyon_forward_link()) return 0;
   tachyon_register_link_schemes();
   tachyon_links_listen(instance);
-  wchar_t target[TACHYON_PATH_LIMIT];
+  wchar_t target[KWYCKR_PATH_LIMIT];
   if (!tachyon_link_target(L"myapp://settings?tab=1", target) || wcscmp(target, L"https://tachyon.local/settings/?tab=1") != 0) return 2;
   if (tachyon_link_target(L"https://example.org/settings", target)) return 3;
   wchar_t command[1024];

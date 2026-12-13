@@ -432,7 +432,7 @@ export default class ProductInput {
   }
 
   static checkPolicy(yonOrigin) {
-    const source = readFileSync(path.join(this.fixture, 'dist/linux/project/tachyon_host.c'), 'utf8')
+    const source = readFileSync(path.join(this.fixture, 'dist/linux/project/kwyckr_host.c'), 'utf8')
     const socketOrigin = yonOrigin.replace(/^http/, 'ws')
     assert.match(source, new RegExp(`connect-src [^;]*${yonOrigin.replaceAll('.', '\\.')} ${socketOrigin.replaceAll('.', '\\.')}`))
   }

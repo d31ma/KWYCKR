@@ -1,7 +1,7 @@
 #include <winhttp.h>
 #pragma comment(lib, "winhttp.lib")
-#define TACHYON_DEVELOPMENT_ORIGIN "__DEVELOPMENT_ORIGIN__"
-#define TACHYON_DEVELOPMENT_LIMIT (16 * 1024 * 1024)
+#define KWYCKR_DEVELOPMENT_ORIGIN "__DEVELOPMENT_ORIGIN__"
+#define KWYCKR_DEVELOPMENT_LIMIT (16 * 1024 * 1024)
 
 static HINTERNET g_development_session = NULL;
 
@@ -17,26 +17,26 @@ static BOOL tachyon_development_answer(ICoreWebView2WebResourceRequestedEventArg
   return TRUE;
 }
 
-static BOOL tachyon_development_failed(ICoreWebView2WebResourceRequestedEventArgs *arguments, const char *reason) {
+static BOOL kwyckr_development_failed(ICoreWebView2WebResourceRequestedEventArgs *arguments, const char *reason) {
   return tachyon_development_answer(arguments, SHCreateMemStream((const BYTE *)reason, (UINT)strlen(reason)), 502, L"text/plain; charset=utf-8");
 }
 
 static BOOL tachyon_development_response(ICoreWebView2WebResourceRequestedEventArgs *arguments, const char *uri, const char *relative) {
   const char *query = strchr(uri, '?');
-  size_t length = strlen(TACHYON_DEVELOPMENT_ORIGIN) + strlen(relative) + (query != NULL ? strlen(query) : 0) + 2;
+  size_t length = strlen(KWYCKR_DEVELOPMENT_ORIGIN) + strlen(relative) + (query != NULL ? strlen(query) : 0) + 2;
   char *target = malloc(length);
   if (target == NULL) return FALSE;
-  snprintf(target, length, "%s/%s%s", TACHYON_DEVELOPMENT_ORIGIN, relative, query != NULL ? query : "");
+  snprintf(target, length, "%s/%s%s", KWYCKR_DEVELOPMENT_ORIGIN, relative, query != NULL ? query : "");
   wchar_t *address = tachyon_widen(target);
   free(target);
   if (address == NULL) return FALSE;
   URL_COMPONENTS parts; ZeroMemory(&parts, sizeof(parts)); parts.dwStructSize = sizeof(parts);
-  wchar_t host[256], path[TACHYON_PATH_LIMIT * 2];
+  wchar_t host[256], path[KWYCKR_PATH_LIMIT * 2];
   parts.lpszHostName = host; parts.dwHostNameLength = sizeof(host) / sizeof(host[0]);
   parts.lpszUrlPath = path; parts.dwUrlPathLength = sizeof(path) / sizeof(path[0]);
   BOOL cracked = WinHttpCrackUrl(address, 0, ICU_ESCAPE, &parts);
   free(address);
-  if (!cracked) return tachyon_development_failed(arguments, "The development address is invalid.");
+  if (!cracked) return kwyckr_development_failed(arguments, "The development address is invalid.");
   if (g_development_session == NULL) {
     g_development_session = WinHttpOpen(L"Tachyon", WINHTTP_ACCESS_TYPE_NO_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (g_development_session != NULL) WinHttpSetTimeouts(g_development_session, 30000, 30000, 30000, 30000);
@@ -54,7 +54,7 @@ static BOOL tachyon_development_response(ICoreWebView2WebResourceRequestedEventA
   BYTE *body = NULL; DWORD total = 0, available = 0;
   BOOL complete = sent && (status < 300 || status >= 400);
   while (sent && complete && WinHttpQueryDataAvailable(request, &available) && available > 0) {
-    if (total + available > TACHYON_DEVELOPMENT_LIMIT) { complete = FALSE; break; }
+    if (total + available > KWYCKR_DEVELOPMENT_LIMIT) { complete = FALSE; break; }
     BYTE *grown = realloc(body, total + available);
     if (grown == NULL) { complete = FALSE; break; }
     body = grown;
@@ -66,7 +66,7 @@ static BOOL tachyon_development_response(ICoreWebView2WebResourceRequestedEventA
   if (connection != NULL) WinHttpCloseHandle(connection);
   if (!sent || !complete) {
     free(body);
-    return tachyon_development_failed(arguments, sent ? "The development server redirected or sent more than 16 MiB." : "The development server did not answer.");
+    return kwyckr_development_failed(arguments, sent ? "The development server redirected or sent more than 16 MiB." : "The development server did not answer.");
   }
   IStream *stream = SHCreateMemStream(body, total);
   free(body);

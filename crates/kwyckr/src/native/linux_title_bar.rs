@@ -41,9 +41,9 @@ mod tests {
     #[test]
     fn a_standard_window_keeps_the_window_manager_title_bar_and_refuses_drag_regions() {
         let source = LinuxTitleBar::source(&WindowConfiguration::default());
-        assert!(source.contains("TACHYON_TITLE_BAR_INTEGRATED = FALSE;"));
-        assert!(source.contains("TACHYON_TITLE_BAR_PAGE_SCRIPT = \"\";"));
-        assert!(source.contains("if (!TACHYON_TITLE_BAR_INTEGRATED) return GTK_WIDGET(view);"));
+        assert!(source.contains("KWYCKR_TITLE_BAR_INTEGRATED = FALSE;"));
+        assert!(source.contains("KWYCKR_TITLE_BAR_PAGE_SCRIPT = \"\";"));
+        assert!(source.contains("if (!KWYCKR_TITLE_BAR_INTEGRATED) return GTK_WIDGET(view);"));
         assert!(source.contains("Native title bar unavailable."));
         assert!(!source.contains("__TITLE_BAR_"));
     }
@@ -55,7 +55,7 @@ mod tests {
             ..WindowConfiguration::default()
         };
         let source = LinuxTitleBar::source(&window);
-        assert!(source.contains("TACHYON_TITLE_BAR_INTEGRATED = TRUE;"));
+        assert!(source.contains("KWYCKR_TITLE_BAR_INTEGRATED = TRUE;"));
         assert!(source.contains("KWYCKR_TITLE_BAR_TOP = 6;"));
         assert!(source.contains("KWYCKR_TITLE_BAR_SIDE = 6;"));
         assert!(

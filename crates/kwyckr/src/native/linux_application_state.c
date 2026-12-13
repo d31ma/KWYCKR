@@ -1,18 +1,18 @@
 static const gchar *g_application_state = "foreground";
 static guint g_application_state_check = 0;
 
-static void tachyon_application_state_post(void) {
-  if (!tachyon_trusted_view(g_view)) return;
+static void kwyckr_application_state_post(void) {
+  if (!kwyckr_trusted_view(g_view)) return;
   gchar *script = g_strdup_printf("globalThis.__tachyonApplicationState?.('%s')", g_application_state);
   webkit_web_view_evaluate_javascript(g_view, script, -1, NULL, NULL, NULL, NULL, NULL);
   g_free(script);
 }
 
-static void tachyon_application_state_send(const gchar *state) {
+static void kwyckr_application_state_send(const gchar *state) {
   if (g_strcmp0(state, g_application_state) == 0) return;
   g_application_state = state;
-  tachyon_record(g_strcmp0(state, "background") == 0 ? "application.background" : "application.foreground");
-  tachyon_application_state_post();
+  kwyckr_record(g_strcmp0(state, "background") == 0 ? "application.background" : "application.foreground");
+  kwyckr_application_state_post();
 }
 
 static gboolean kwyckr_application_state_check(gpointer data) {
@@ -25,7 +25,7 @@ static gboolean kwyckr_application_state_check(gpointer data) {
     foreground = foreground || (gtk_window_is_active(window) && !gtk_window_is_suspended(window));
   }
   g_list_free(windows);
-  tachyon_application_state_send(foreground ? "foreground" : "background");
+  kwyckr_application_state_send(foreground ? "foreground" : "background");
   return G_SOURCE_REMOVE;
 }
 

@@ -1,6 +1,6 @@
 #define TACHYON_WEBVIEW2_FLOOR L"__WEBVIEW2_FLOOR__"
 
-static bool tachyon_web_engine_ready(void) {
+static bool kwyckr_web_engine_ready(void) {
   LPWSTR installed = NULL;
   int order = -1;
   bool ready = SUCCEEDED(GetAvailableCoreWebView2BrowserVersionString(NULL, &installed)) &&
@@ -11,8 +11,8 @@ static bool tachyon_web_engine_ready(void) {
   return ready;
 }
 
-static void tachyon_show_web_engine_message(void) {
-  wchar_t *name = tachyon_widen(TACHYON_APP_NAME);
+static void kwyckr_show_web_engine_message(void) {
+  wchar_t *name = tachyon_widen(KWYCKR_APP_NAME);
   const wchar_t *shown = name != NULL ? name : L"This app";
   wchar_t message[768];
   _snwprintf_s(message, 768, _TRUNCATE,

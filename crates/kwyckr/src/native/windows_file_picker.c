@@ -1,7 +1,7 @@
 #define TACHYON_FILE_PICKER_BYTES 65536
 #define TACHYON_FILE_PICKER_HANDLES 128
 #define TACHYON_FILE_PICKER_OWNER_HANDLES 8
-#define TACHYON_FILE_PICKER_LIFETIME 300000ULL
+#define KWYCKR_FILE_PICKER_LIFETIME 300000ULL
 #define TACHYON_FILE_PICKER_PATIENCE 30000
 #define TACHYON_FILE_PICKER_TEXT 1
 #define TACHYON_FILE_PICKER_JSON 2
@@ -33,7 +33,7 @@ static UINT g_file_picker_patience = TACHYON_FILE_PICKER_PATIENCE;
 
 static BOOL tachyon_file_picker_busy(void) { return g_file_picker_open; }
 
-static char *tachyon_file_picker_answer(const char *status) {
+static char *kwyckr_file_picker_answer(const char *status) {
   char *answer = (char *)malloc(64);
   if (answer != NULL) snprintf(answer, 64, "{\"status\":\"%s\"}", status);
   return answer;
@@ -55,7 +55,7 @@ static int tachyon_file_picker_id(const char *json, const char *key, char *outpu
   return json[index] == ',' || json[index] == '}';
 }
 
-static int tachyon_file_picker_types(const char *json) {
+static int kwyckr_file_picker_types(const char *json) {
   size_t index = tachyon_window_field(json, "types");
   int types = 0, count = 0;
   if (!index || json[index] != '[') return -1;
@@ -78,7 +78,7 @@ static void tachyon_file_picker_remove(int slot) {
   memset(&g_picked_files[slot], 0, sizeof(g_picked_files[slot]));
 }
 
-static void tachyon_file_picker_prune(void) {
+static void kwyckr_file_picker_prune(void) {
   ULONGLONG now = g_file_picker_clock();
   for (int slot = 0; slot < TACHYON_FILE_PICKER_HANDLES; slot++) {
     if (g_picked_files[slot].path != NULL && g_picked_files[slot].expiry <= now) tachyon_file_picker_remove(slot);
@@ -108,14 +108,14 @@ static void tachyon_file_picker_cancel(void) {
   if (g_file_dialog != NULL) IFileDialog_Close(g_file_dialog, HRESULT_FROM_WIN32(ERROR_CANCELLED));
 }
 
-static void tachyon_file_picker_dispose(const char *owner) {
+static void kwyckr_file_picker_dispose(const char *owner) {
   if (g_file_picker_open && strcmp(g_file_picker_owner, owner) == 0) tachyon_file_picker_cancel();
   for (int slot = 0; slot < TACHYON_FILE_PICKER_HANDLES; slot++) {
     if (g_picked_files[slot].path != NULL && strcmp(g_picked_files[slot].owner, owner) == 0) tachyon_file_picker_remove(slot);
   }
 }
 
-static void tachyon_file_picker_dispose_all(void) {
+static void kwyckr_file_picker_dispose_all(void) {
   if (g_file_picker_open) tachyon_file_picker_cancel();
   for (int slot = 0; slot < TACHYON_FILE_PICKER_HANDLES; slot++) {
     if (g_picked_files[slot].path != NULL) tachyon_file_picker_remove(slot);
@@ -139,7 +139,7 @@ static char *tachyon_file_picker_json_text(const char *text, size_t length) {
   return escaped;
 }
 
-static char *tachyon_file_picker_keep(const char *owner, wchar_t *path) {
+static char *kwyckr_file_picker_keep(const char *owner, wchar_t *path) {
   int slot = 0;
   while (slot < TACHYON_FILE_PICKER_HANDLES && g_picked_files[slot].path != NULL) slot++;
   GUID identifier = {0};
@@ -148,7 +148,7 @@ static char *tachyon_file_picker_keep(const char *owner, wchar_t *path) {
   char *answer = escaped != NULL ? (char *)malloc(strlen(escaped) + 128) : NULL;
   if (slot == TACHYON_FILE_PICKER_HANDLES || answer == NULL || FAILED(CoCreateGuid(&identifier))) {
     CoTaskMemFree(path); free(name); free(escaped); free(answer);
-    return tachyon_file_picker_answer("unavailable");
+    return kwyckr_file_picker_answer("unavailable");
   }
   TachyonPickedFile *file = &g_picked_files[slot];
   snprintf(file->handle, sizeof(file->handle), "%08lX-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X",
@@ -156,17 +156,17 @@ static char *tachyon_file_picker_keep(const char *owner, wchar_t *path) {
            identifier.Data4[2], identifier.Data4[3], identifier.Data4[4], identifier.Data4[5], identifier.Data4[6], identifier.Data4[7]);
   memcpy(file->owner, owner, sizeof(file->owner));
   file->path = path;
-  file->expiry = g_file_picker_clock() + TACHYON_FILE_PICKER_LIFETIME;
+  file->expiry = g_file_picker_clock() + KWYCKR_FILE_PICKER_LIFETIME;
   snprintf(answer, strlen(escaped) + 128, "{\"status\":\"selected\",\"handle\":\"%s\",\"name\":\"%s\"}", file->handle, escaped);
   free(name); free(escaped);
   return answer;
 }
 
-static char *tachyon_file_picker_open(const char *owner, const char *json) {
+static char *kwyckr_file_picker_open(const char *owner, const char *json) {
   if (g_file_picker_open || tachyon_file_picker_count(NULL) >= TACHYON_FILE_PICKER_HANDLES ||
-      tachyon_file_picker_count(owner) >= TACHYON_FILE_PICKER_OWNER_HANDLES) return tachyon_file_picker_answer("unavailable");
-  int types = tachyon_file_picker_types(json);
-  if (types < 0) return tachyon_file_picker_answer("invalid");
+      tachyon_file_picker_count(owner) >= TACHYON_FILE_PICKER_OWNER_HANDLES) return kwyckr_file_picker_answer("unavailable");
+  int types = kwyckr_file_picker_types(json);
+  if (types < 0) return kwyckr_file_picker_answer("invalid");
   wchar_t *path = NULL;
   g_file_picker_open = TRUE;
   g_file_picker_cancelled = FALSE;
@@ -178,15 +178,15 @@ static char *tachyon_file_picker_open(const char *owner, const char *json) {
   tachyon_page_messages_resume();
   if (cancelled || FAILED(chosen) || path == NULL) {
     CoTaskMemFree(path);
-    return tachyon_file_picker_answer(cancelled ? "cancelled" : "unavailable");
+    return kwyckr_file_picker_answer(cancelled ? "cancelled" : "unavailable");
   }
-  if (!g_file_picker_granted) { CoTaskMemFree(path); return tachyon_file_picker_answer("denied"); }
-  return tachyon_file_picker_keep(owner, path);
+  if (!g_file_picker_granted) { CoTaskMemFree(path); return kwyckr_file_picker_answer("denied"); }
+  return kwyckr_file_picker_keep(owner, path);
 }
 
-static char *tachyon_file_picker_read(const char *owner, const char *json) {
+static char *kwyckr_file_picker_read(const char *owner, const char *json) {
   int slot = tachyon_file_picker_find(owner, json);
-  if (slot < 0) return tachyon_file_picker_answer("invalid");
+  if (slot < 0) return kwyckr_file_picker_answer("invalid");
   HANDLE stream = CreateFileW(g_picked_files[slot].path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
                               NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
   char *data = stream != INVALID_HANDLE_VALUE ? (char *)malloc(TACHYON_FILE_PICKER_BYTES + 1) : NULL;
@@ -197,39 +197,39 @@ static char *tachyon_file_picker_read(const char *owner, const char *json) {
     total += readable ? count : 0;
   }
   if (stream != INVALID_HANDLE_VALUE) CloseHandle(stream);
-  if (!readable) { free(data); return tachyon_file_picker_answer("unavailable"); }
-  if (total > TACHYON_FILE_PICKER_BYTES) { free(data); return tachyon_file_picker_answer("tooLarge"); }
+  if (!readable) { free(data); return kwyckr_file_picker_answer("unavailable"); }
+  if (total > TACHYON_FILE_PICKER_BYTES) { free(data); return kwyckr_file_picker_answer("tooLarge"); }
   if (total > 0 && MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, data, (int)total, NULL, 0) == 0) {
     free(data);
-    return tachyon_file_picker_answer("invalid");
+    return kwyckr_file_picker_answer("invalid");
   }
   char *escaped = tachyon_file_picker_json_text(data, total);
   free(data);
   char *answer = escaped != NULL ? (char *)malloc(strlen(escaped) + 32) : NULL;
   if (answer != NULL) snprintf(answer, strlen(escaped) + 32, "{\"status\":\"read\",\"text\":\"%s\"}", escaped);
   free(escaped);
-  return answer != NULL ? answer : tachyon_file_picker_answer("unavailable");
+  return answer != NULL ? answer : kwyckr_file_picker_answer("unavailable");
 }
 
-static char *tachyon_file_picker_release(const char *owner, const char *json) {
+static char *kwyckr_file_picker_release(const char *owner, const char *json) {
   int slot = tachyon_file_picker_find(owner, json);
-  if (slot < 0) return tachyon_file_picker_answer("invalid");
+  if (slot < 0) return kwyckr_file_picker_answer("invalid");
   tachyon_file_picker_remove(slot);
-  return tachyon_file_picker_answer("released");
+  return kwyckr_file_picker_answer("released");
 }
 
 static char *tachyon_file_picker(const char *operation, const char *payload) {
   char owner[37];
-  if (!tachyon_file_picker_id(payload, "owner", owner)) return tachyon_file_picker_answer("invalid");
-  if (g_window == NULL || GetWindowThreadProcessId(g_window, NULL) != GetCurrentThreadId()) return tachyon_file_picker_answer("unavailable");
-  tachyon_file_picker_prune();
-  if (strcmp(operation, "dispose") == 0) { tachyon_file_picker_dispose(owner); return tachyon_file_picker_answer("disposed"); }
-  if (!g_file_picker_granted) { tachyon_file_picker_dispose(owner); return tachyon_file_picker_answer("denied"); }
-  if (strcmp(operation, "available") == 0) return tachyon_file_picker_answer("available");
-  if (strcmp(operation, "open") == 0) return tachyon_file_picker_open(owner, payload);
-  if (strcmp(operation, "readText") == 0) return tachyon_file_picker_read(owner, payload);
-  if (strcmp(operation, "release") == 0) return tachyon_file_picker_release(owner, payload);
-  return tachyon_file_picker_answer("invalid");
+  if (!tachyon_file_picker_id(payload, "owner", owner)) return kwyckr_file_picker_answer("invalid");
+  if (g_window == NULL || GetWindowThreadProcessId(g_window, NULL) != GetCurrentThreadId()) return kwyckr_file_picker_answer("unavailable");
+  kwyckr_file_picker_prune();
+  if (strcmp(operation, "dispose") == 0) { kwyckr_file_picker_dispose(owner); return kwyckr_file_picker_answer("disposed"); }
+  if (!g_file_picker_granted) { kwyckr_file_picker_dispose(owner); return kwyckr_file_picker_answer("denied"); }
+  if (strcmp(operation, "available") == 0) return kwyckr_file_picker_answer("available");
+  if (strcmp(operation, "open") == 0) return kwyckr_file_picker_open(owner, payload);
+  if (strcmp(operation, "readText") == 0) return kwyckr_file_picker_read(owner, payload);
+  if (strcmp(operation, "release") == 0) return kwyckr_file_picker_release(owner, payload);
+  return kwyckr_file_picker_answer("invalid");
 }
 
 static void CALLBACK tachyon_file_picker_timeout(HWND window, UINT message, UINT_PTR timer, DWORD time) {

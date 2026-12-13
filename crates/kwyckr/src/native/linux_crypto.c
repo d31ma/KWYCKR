@@ -163,7 +163,7 @@ static SecretCollection *kwyckr_crypto_collection(SecretService *service) {
 }
 
 static void kwyckr_crypto_store_problem(const char *what, GError *error) {
-  g_printerr("%s crypto: %s%s%s\n", TACHYON_APP_NAME, what, error != NULL ? ": " : "", error != NULL ? error->message : "");
+  g_printerr("%s crypto: %s%s%s\n", KWYCKR_APP_NAME, what, error != NULL ? ": " : "", error != NULL ? error->message : "");
   g_clear_error(&error);
 }
 
@@ -199,7 +199,7 @@ static gchar *kwyckr_crypto_open_collection(gboolean *reachable, gboolean unlock
   if (service == NULL) { kwyckr_crypto_store_problem("no Secret Service", error); return NULL; }
   SecretCollection *collection = kwyckr_crypto_collection(service);
   gboolean open = collection != NULL && kwyckr_crypto_unlocked(service, collection, unlock);
-  if (!open && collection != NULL) g_printerr("%s crypto: the keyring %s is locked\n", TACHYON_APP_NAME, g_dbus_proxy_get_object_path(G_DBUS_PROXY(collection)));
+  if (!open && collection != NULL) g_printerr("%s crypto: the keyring %s is locked\n", KWYCKR_APP_NAME, g_dbus_proxy_get_object_path(G_DBUS_PROXY(collection)));
   if (collection == NULL) kwyckr_crypto_store_problem("no keyring collection", NULL);
   gchar *path = open ? g_strdup(g_dbus_proxy_get_object_path(G_DBUS_PROXY(collection))) : NULL;
   g_clear_object(&collection);
@@ -261,7 +261,7 @@ static TachyonKeyLookup kwyckr_crypto_stored(const gchar *name, TachyonCryptoKey
   if (state == KWYCKR_STORE_NONE) return KWYCKR_KEY_MISSING;
   if (state == KWYCKR_STORE_LOCKED) return KWYCKR_KEY_LOCKED;
   GError *error = NULL;
-  gchar *text = secret_password_lookup_sync(kwyckr_crypto_schema(), NULL, &error, "application", TACHYON_BUNDLE_ID, "key", name, NULL);
+  gchar *text = secret_password_lookup_sync(kwyckr_crypto_schema(), NULL, &error, "application", KWYCKR_BUNDLE_ID, "key", name, NULL);
   if (error != NULL) { kwyckr_crypto_store_problem("the keyring refused a lookup", error); return KWYCKR_KEY_LOCKED; }
   if (text == NULL) return KWYCKR_KEY_MISSING;
   TachyonCryptoKey *key = g_new0(TachyonCryptoKey, 1);
@@ -293,13 +293,13 @@ static gboolean kwyckr_crypto_taken(const gchar *name, gboolean kept) {
 static const char *kwyckr_crypto_save(const gchar *name, TachyonCryptoKey *key, gboolean keep) {
   if (keep) {
     gchar *text = kwyckr_crypto_store_text(key);
-    gchar *label = g_strdup_printf("%s key %s", TACHYON_APP_NAME, name);
+    gchar *label = g_strdup_printf("%s key %s", KWYCKR_APP_NAME, name);
     GError *error = NULL;
     gboolean reachable = FALSE;
     gchar *collection = kwyckr_crypto_open_collection(&reachable, TRUE);
     gboolean stored = collection != NULL &&
                       secret_password_store_sync(kwyckr_crypto_schema(), collection, label, text, NULL, &error,
-                                                 "application", TACHYON_BUNDLE_ID, "key", name, NULL);
+                                                 "application", KWYCKR_BUNDLE_ID, "key", name, NULL);
     g_free(collection);
     OPENSSL_cleanse(text, strlen(text));
     g_free(text);
@@ -647,7 +647,7 @@ static gchar *kwyckr_crypto_forget(const TachyonCryptoValues *values) {
   if (!kwyckr_crypto_name(values->values[0])) return kwyckr_crypto_reason("invalid");
   g_hash_table_remove(kwyckr_crypto_keys(), values->values[0]);
   if (kwyckr_crypto_store_open()) {
-    secret_password_clear_sync(kwyckr_crypto_schema(), NULL, NULL, "application", TACHYON_BUNDLE_ID, "key", values->values[0], NULL);
+    secret_password_clear_sync(kwyckr_crypto_schema(), NULL, NULL, "application", KWYCKR_BUNDLE_ID, "key", values->values[0], NULL);
   }
   return kwyckr_crypto_value("");
 }
@@ -661,7 +661,7 @@ static gchar *kwyckr_crypto_forget_all(const TachyonCryptoValues *values) {
   (void)values;
   g_hash_table_remove_all(kwyckr_crypto_keys());
   if (kwyckr_crypto_store_open()) {
-    secret_password_clear_sync(kwyckr_crypto_schema(), NULL, NULL, "application", TACHYON_BUNDLE_ID, NULL);
+    secret_password_clear_sync(kwyckr_crypto_schema(), NULL, NULL, "application", KWYCKR_BUNDLE_ID, NULL);
   }
   return kwyckr_crypto_value("");
 }
@@ -754,7 +754,7 @@ static void kwyckr_crypto_answer_now(JSCValue *value, WebKitScriptMessageReply *
 }
 
 static void kwyckr_crypto_start(const gchar *capability, const gchar *payload, JSCValue *value, WebKitScriptMessageReply *reply) {
-  const TachyonCryptoCall *call = tachyon_browser_api_granted("crypto") ? kwyckr_crypto_call(capability) : NULL;
+  const TachyonCryptoCall *call = kwyckr_browser_api_granted("crypto") ? kwyckr_crypto_call(capability) : NULL;
   if (call == NULL) { kwyckr_crypto_answer_now(value, reply, "{\"error\":\"tac.browserApis does not grant crypto.\"}"); return; }
   TachyonCryptoJob *job = g_new0(TachyonCryptoJob, 1);
   if (!kwyckr_crypto_values(payload, call->arguments, &job->values)) {

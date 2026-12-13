@@ -73,7 +73,7 @@ static gchar *kwyckr_picker_keep(int index, const char *name) {
   gchar *owner = kwyckr_picker_owner(index);
   gchar *path = g_build_filename(KWYCKR_PICKER_FOLDER, name, NULL);
   GFile *file = g_file_new_for_path(path);
-  gchar *answer = tachyon_file_picker_keep(context, owner, file);
+  gchar *answer = kwyckr_file_picker_keep(context, owner, file);
   JSCValue *result = jsc_value_new_from_json(context, answer);
   JSCValue *handle = jsc_value_object_get_property(result, "handle");
   gchar *text = jsc_value_to_string(handle);
@@ -108,17 +108,17 @@ static void kwyckr_picker_check_handle_limits(void) {
   kwyckr_picker_require(g_hash_table_size(g_picked_files) == KWYCKR_FILE_PICKER_HANDLE_LIMIT, "the fixture must fill every handle");
   kwyckr_picker_require(kwyckr_picker_handle_answers("open", 16, "", "unavailable"), "the handle after the limit must be refused");
   kwyckr_picker_require(g_hash_table_size(g_picked_files) == KWYCKR_FILE_PICKER_HANDLE_LIMIT, "a refused open must not add a handle");
-  tachyon_file_picker_dispose_all();
+  kwyckr_file_picker_dispose_all();
   for (int index = 0; index < KWYCKR_FILE_PICKER_OWNER_LIMIT; index += 1) g_free(kwyckr_picker_keep(0, "notes.txt"));
   kwyckr_picker_require(kwyckr_picker_handle_answers("open", 0, "", "unavailable"), "one owner must not pass its own limit");
-  tachyon_file_picker_dispose_all();
+  kwyckr_file_picker_dispose_all();
 }
 
 static void kwyckr_picker_check_lifetime(void) {
   g_picker_now = (gint64)1000000 * G_USEC_PER_SEC;
   g_file_picker_clock = kwyckr_picker_clock;
   gchar *handle = kwyckr_picker_keep(0, "notes.txt");
-  g_picker_now += TACHYON_FILE_PICKER_LIFETIME - 1;
+  g_picker_now += KWYCKR_FILE_PICKER_LIFETIME - 1;
   kwyckr_picker_require(kwyckr_picker_handle_answers("readText", 0, handle, "read"), "a handle must work until its lifetime ends");
   g_picker_now += 1;
   kwyckr_picker_require(kwyckr_picker_handle_answers("readText", 0, handle, "invalid"), "an expired handle must answer invalid");

@@ -1256,3 +1256,52 @@ fn completed_phase_acceptance_is_enforced_by_ci_and_documentation()
     assert_eq!(version.trim(), yckr_contracts::PRODUCT_VERSION);
     Ok(())
 }
+
+#[test]
+fn native_host_code_holds_no_retired_shared_name() -> Result<(), Box<dyn std::error::Error>> {
+    let root = repository_root();
+    let names = fs::read_to_string(root.join("tools/cohesion-scan/tests/retired_native_names.txt"))?;
+    let mut found = Vec::new();
+    for folder in ["crates/kwyckr/src/native", "scripts/linux", "scripts/windows"] {
+        for path in all_files(&root.join(folder))? {
+            let Ok(contents) = fs::read_to_string(&path) else {
+                continue;
+            };
+            for name in names.lines().filter(|name| !name.is_empty()) {
+                if holds_whole_word(&contents, name) {
+                    found.push(format!("{}: {name}", path.display()));
+                }
+            }
+        }
+    }
+    assert!(found.is_empty(), "retired native names came back: {found:?}");
+    Ok(())
+}
+
+fn all_files(root: &Path) -> Result<Vec<PathBuf>, std::io::Error> {
+    let mut pending = vec![root.to_path_buf()];
+    let mut files = Vec::new();
+    while let Some(directory) = pending.pop() {
+        for entry in fs::read_dir(directory)? {
+            let path = entry?.path();
+            if path.is_dir() {
+                pending.push(path);
+            } else {
+                files.push(path);
+            }
+        }
+    }
+    Ok(files)
+}
+
+fn holds_whole_word(contents: &str, word: &str) -> bool {
+    contents.match_indices(word).any(|(start, _)| {
+        let before = contents[..start].chars().next_back();
+        let after = contents[start + word.len()..].chars().next();
+        !before.is_some_and(is_name_character) && !after.is_some_and(is_name_character)
+    })
+}
+
+fn is_name_character(character: char) -> bool {
+    character.is_ascii_alphanumeric() || character == '_'
+}

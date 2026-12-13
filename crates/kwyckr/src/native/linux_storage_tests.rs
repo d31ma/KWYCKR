@@ -51,12 +51,12 @@ fn the_linux_web_view_keeps_its_data_in_the_user_data_and_cache_folders() {
     assert!(!source.contains("webkit_network_session_new_ephemeral"));
     assert!(
         source.contains(
-            "g_build_filename(g_get_user_data_dir(), TACHYON_BUNDLE_ID, \"webkit\", NULL)"
+            "g_build_filename(g_get_user_data_dir(), KWYCKR_BUNDLE_ID, \"webkit\", NULL)"
         )
     );
     assert!(
         source.contains(
-            "g_build_filename(g_get_user_cache_dir(), TACHYON_BUNDLE_ID, \"webkit\", NULL)"
+            "g_build_filename(g_get_user_cache_dir(), KWYCKR_BUNDLE_ID, \"webkit\", NULL)"
         )
     );
     assert!(source.contains("WebKitNetworkSession *session = kwyckr_network_session();"));
@@ -69,7 +69,7 @@ fn the_linux_web_view_keeps_its_data_in_the_user_data_and_cache_folders() {
             .find("kwyckr_settle_web_storage();")
             .expect("settle")
             < shutdown
-                .find("tachyon_companion_dispose();")
+                .find("kwyckr_companion_dispose();")
                 .expect("dispose")
     );
     assert!(!LinuxStorageTests::fixture().contains("__STORAGE_SCRIPT__"));

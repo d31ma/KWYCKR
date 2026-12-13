@@ -3,22 +3,22 @@
 
 static gboolean g_web_engine_too_old = FALSE;
 
-static gboolean tachyon_web_engine_ready(void) {
+static gboolean kwyckr_web_engine_ready(void) {
   guint installed = webkit_get_major_version() * 10000u + webkit_get_minor_version();
   return installed >= KWYCKR_WEBKITGTK_MAJOR * 10000u + KWYCKR_WEBKITGTK_MINOR;
 }
 
-static void tachyon_show_web_engine_message(GtkApplication *app) {
+static void kwyckr_show_web_engine_message(GtkApplication *app) {
   GtkWindow *shown = gtk_application_get_active_window(app);
   if (shown != NULL) { gtk_window_present(shown); return; }
   gchar *message = g_strdup_printf(
       "%s needs WebKitGTK %u.%u or newer, and this system has %u.%u.\n"
       "Update the webkitgtk-6.0 package, then open %s again.",
-      TACHYON_APP_NAME, KWYCKR_WEBKITGTK_MAJOR, KWYCKR_WEBKITGTK_MINOR,
-      webkit_get_major_version(), webkit_get_minor_version(), TACHYON_APP_NAME);
+      KWYCKR_APP_NAME, KWYCKR_WEBKITGTK_MAJOR, KWYCKR_WEBKITGTK_MINOR,
+      webkit_get_major_version(), webkit_get_minor_version(), KWYCKR_APP_NAME);
   g_printerr("%s\n", message);
   GtkWidget *window = gtk_application_window_new(app);
-  gtk_window_set_title(GTK_WINDOW(window), TACHYON_APP_NAME);
+  gtk_window_set_title(GTK_WINDOW(window), KWYCKR_APP_NAME);
   gtk_window_set_default_size(GTK_WINDOW(window), 480, 160);
   GtkWidget *label = gtk_label_new(message);
   gtk_label_set_wrap(GTK_LABEL(label), TRUE);

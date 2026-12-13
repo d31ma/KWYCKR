@@ -11,7 +11,7 @@ impl WindowsTitleBar {
     const RESIZE_HEIGHT: &'static str = "bounds.bottom - bounds.top";
     const TITLE: &'static str = "SetWindowTextW(g_window, (const wchar_t *)title);";
     const ACTIONS: [fn(&str) -> String; 2] = [str::to_owned, Self::integrated_action];
-    const INTEGRATED_TITLE: &'static str = "if (title[0] == 0) { wchar_t *name = tachyon_widen(TACHYON_APP_NAME); SetWindowTextW(g_window, name != NULL ? name : L\"\"); free(name); } else SetWindowTextW(g_window, (const wchar_t *)title);";
+    const INTEGRATED_TITLE: &'static str = "if (title[0] == 0) { wchar_t *name = tachyon_widen(KWYCKR_APP_NAME); SetWindowTextW(g_window, name != NULL ? name : L\"\"); free(name); } else SetWindowTextW(g_window, (const wchar_t *)title);";
 
     pub(super) fn source(window: &WindowConfiguration) -> String {
         let integrated = window.title_bar.is_integrated();
@@ -62,9 +62,9 @@ mod tests {
     fn a_standard_window_keeps_the_system_title_bar_and_answers_no_insets() {
         let window = WindowConfiguration::default();
         let source = WindowsTitleBar::source(&window);
-        assert!(source.contains("TACHYON_TITLE_BAR_INTEGRATED = FALSE;"));
-        assert!(source.contains("TACHYON_TITLE_BAR_PAGE_SCRIPT = \"\";"));
-        assert!(source.contains("if (!TACHYON_TITLE_BAR_INTEGRATED) return TRUE;"));
+        assert!(source.contains("KWYCKR_TITLE_BAR_INTEGRATED = FALSE;"));
+        assert!(source.contains("KWYCKR_TITLE_BAR_PAGE_SCRIPT = \"\";"));
+        assert!(source.contains("if (!KWYCKR_TITLE_BAR_INTEGRATED) return TRUE;"));
         assert!(source.contains("Native title bar unavailable."));
         assert!(!source.contains("__TITLE_BAR_"));
         assert_eq!(WindowsTitleBar::window_top(&window), "bounds.top");
@@ -75,7 +75,7 @@ mod tests {
     #[test]
     fn an_integrated_window_extends_the_frame_and_gives_drag_regions_to_web_view2() {
         let source = WindowsTitleBar::source(&integrated());
-        assert!(source.contains("TACHYON_TITLE_BAR_INTEGRATED = TRUE;"));
+        assert!(source.contains("KWYCKR_TITLE_BAR_INTEGRATED = TRUE;"));
         assert!(source.contains("DwmExtendFrameIntoClientArea(window, &margins);"));
         assert!(source.contains("DwmDefWindowProc(window, WM_NCHITTEST, wparam, lparam, &hit)"));
         assert!(source.contains("DWMWA_CAPTION_BUTTON_BOUNDS"));
@@ -107,7 +107,7 @@ mod tests {
             WindowsTitleBar::action(&window, "SetWindowTextW(g_window, (const wchar_t *)title);");
         assert!(
             title.starts_with(
-                "if (title[0] == 0) { wchar_t *name = tachyon_widen(TACHYON_APP_NAME);"
+                "if (title[0] == 0) { wchar_t *name = tachyon_widen(KWYCKR_APP_NAME);"
             )
         );
     }

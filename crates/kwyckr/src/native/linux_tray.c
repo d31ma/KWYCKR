@@ -172,8 +172,8 @@ static void kwyckr_tray_refresh(void) {
 
 static GVariant *kwyckr_tray_property(const gchar *name) {
   if (g_strcmp0(name, "Category") == 0) return g_variant_new_string("ApplicationStatus");
-  if (g_strcmp0(name, "Id") == 0) return g_variant_new_string(TACHYON_BUNDLE_ID);
-  if (g_strcmp0(name, "Title") == 0) return g_variant_new_string(TACHYON_APP_NAME);
+  if (g_strcmp0(name, "Id") == 0) return g_variant_new_string(KWYCKR_BUNDLE_ID);
+  if (g_strcmp0(name, "Title") == 0) return g_variant_new_string(KWYCKR_APP_NAME);
   if (g_strcmp0(name, "Status") == 0) return g_variant_new_string("Active");
   if (g_strcmp0(name, "IconName") == 0) return g_variant_new_string("");
   if (g_strcmp0(name, "IconPixmap") == 0) return g_variant_ref(g_tray_pixmap);
@@ -295,8 +295,8 @@ static void kwyckr_tray_registered(GObject *source, GAsyncResult *result, gpoint
   GError *error = NULL;
   GVariant *answer = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), result, &error);
   g_tray_shown = answer != NULL;
-  if (answer != NULL) { g_variant_unref(answer); tachyon_record("tray.shown"); }
-  else tachyon_record("tray.refused");
+  if (answer != NULL) { g_variant_unref(answer); kwyckr_record("tray.shown"); }
+  else kwyckr_record("tray.refused");
   g_clear_error(&error);
 }
 
@@ -327,11 +327,11 @@ static void kwyckr_tray_named(GDBusConnection *connection, const gchar *name, gp
 static void kwyckr_tray_install(void) {
   if (g_menu_application == NULL) return;
   g_tray_bus = g_application_get_dbus_connection(G_APPLICATION(g_menu_application));
-  if (g_tray_bus == NULL) { tachyon_record("tray.unavailable"); return; }
+  if (g_tray_bus == NULL) { kwyckr_record("tray.unavailable"); return; }
   g_tray_node = g_dbus_node_info_new_for_xml(KWYCKR_TRAY_INTERFACES, NULL);
   if (g_tray_node == NULL) { g_tray_bus = NULL; return; }
   g_tray_pixmap = kwyckr_tray_pixmap();
-  tachyon_record(g_variant_n_children(g_tray_pixmap) == 1 ? "tray.icon.loaded" : "tray.icon.missing");
+  kwyckr_record(g_variant_n_children(g_tray_pixmap) == 1 ? "tray.icon.loaded" : "tray.icon.missing");
   g_tray_enabled = kwyckr_tray_enabled_items();
   g_tray_objects[0] = g_dbus_connection_register_object(g_tray_bus, KWYCKR_TRAY_ITEM_PATH, g_tray_node->interfaces[0],
                                                         &KWYCKR_TRAY_ITEM_CALLS, NULL, NULL, NULL);
@@ -363,7 +363,7 @@ static gboolean kwyckr_tray_close_request(GtkWindow *window, gpointer data) {
 #if KWYCKR_TRAY_CLOSE_HIDES
   if (!g_tray_shown || g_tray_quitting) return FALSE;
   gtk_widget_set_visible(GTK_WIDGET(window), FALSE);
-  tachyon_record("window.hidden");
+  kwyckr_record("window.hidden");
   return TRUE;
 #else
   (void)window;
