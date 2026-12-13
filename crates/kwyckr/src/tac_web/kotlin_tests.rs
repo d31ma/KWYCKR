@@ -52,7 +52,7 @@ impl KotlinFixtures {
         ),
         (
             "client/setups/CatalogSetup.kt",
-            "@Setup\n@Settings({\"prefix\":\"TAC_CATALOG_\"})\n@WhenProfile(\"public\")\n@WhenSetting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nclass CatalogSetup {\n    @Min(1)\n    @Max(100)\n    var pageSize: Int = 20\n    var cacheEnabled: Boolean = false\n    var title: String = \"Catalog\"\n    companion object {\n        fun configure(execution: Behaviors.Execution): Behaviors.Configuration = Behaviors.Configuration()\n    }\n}\n",
+            "@Setup\n@Settings({\"path\":\"catalog\"})\n@WhenProfile(\"public\")\n@WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nclass CatalogSetup {\n    @Min(1)\n    @Max(100)\n    var pageSize: Int = 20\n    var cacheEnabled: Boolean = false\n    var title: String = \"Catalog\"\n    companion object {\n        fun configure(execution: Behaviors.Execution): Behaviors.Configuration = Behaviors.Configuration()\n    }\n}\n",
         ),
         (
             "client/setups/PublicValuesSetup.kt",

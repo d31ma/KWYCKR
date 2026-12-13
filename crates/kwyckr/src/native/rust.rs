@@ -199,7 +199,7 @@ impl RustCompanion {
             &application.rust,
             source,
             &application.application_id,
-        );
+        )?;
         Self::compile_chosen(&build, linkage, target_triple, library, helpers).await
     }
 
@@ -213,7 +213,7 @@ impl RustCompanion {
             &application.rust,
             source,
             &application.application_id,
-        );
+        )?;
         build.linker = Some(linker.to_path_buf());
         let helpers = library.parent().unwrap_or_else(|| Path::new("."));
         Self::compile_chosen(&build, Linkage::Shared, Some(triple), library, helpers).await
@@ -261,7 +261,7 @@ impl RustCompanion {
             &application.rust,
             source,
             &application.application_id,
-        )
+        )?
         .stage(linkage)
         .map(|_| ())
     }
@@ -467,7 +467,7 @@ pub(crate) async fn web_assembly(
     let version = run_tool("rustc", &["-vV"]).await? + &release.identity() + &settings;
     let source_bytes = super::host::native_io(std::fs::read(&source), &source)?;
     let key = cache_key(&version, &source_bytes);
-    let cache = RustWasmCache::new(&yckr_core::cache::root(), &key);
+    let cache = RustWasmCache::new(&yckr_core::cache::root()?, &key);
     if let Some(bytes) = cache.read() {
         return Ok(RustWebModule::built(bytes, &release, release.will_shrink()));
     }

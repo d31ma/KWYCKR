@@ -500,7 +500,10 @@ impl PythonNativeProject {
     const PROVIDED_BY_CI: &'static str = "CI installs the pinned Pyodide with scripts/ci/install-toolchains.mjs, so the Python native bundles must run there";
 
     fn has_pyodide() -> bool {
-        let cached = yckr_core::cache::root().join(Self::PYODIDE).is_file();
+        let cached = yckr_core::cache::root()
+            .unwrap_or_else(|failure| panic!("cache root: {failure}"))
+            .join(Self::PYODIDE)
+            .is_file();
         let in_ci = std::env::var_os(NativeServiceProject::CONTINUOUS_INTEGRATION).is_some();
         assert!(cached || !in_ci, "{}", Self::PROVIDED_BY_CI);
         Self::report_skip(cached);

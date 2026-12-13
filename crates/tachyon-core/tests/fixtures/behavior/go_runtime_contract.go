@@ -504,12 +504,12 @@ type Settings struct{}
 
 func (Settings) behaviorProperties() BehaviorPropertiesPolicy {
 	return BehaviorPropertiesPolicy{
-		Prefix: "YON_APP_",
+		Path: "app",
 		Fields: []BehaviorPropertyField{
-			{Field: "title", Name: "TITLE", Kind: "string", Default: "catalog"},
-			{Field: "enabled", Name: "ENABLED", Kind: "boolean", Default: false},
-			{Field: "limit", Name: "LIMIT", Kind: "integer", Default: float64(20), Min: 1, HasMin: true, Max: 100, HasMax: true},
-			{Field: "ratio", Name: "RATIO", Kind: "number", Default: 0.5, Min: 0, HasMin: true, Max: 1, HasMax: true},
+			{Field: "title", Name: "title", Kind: "string", Default: "catalog"},
+			{Field: "enabled", Name: "enabled", Kind: "boolean", Default: false},
+			{Field: "limit", Name: "limit", Kind: "integer", Default: float64(20), Min: 1, HasMin: true, Max: 100, HasMax: true},
+			{Field: "ratio", Name: "ratio", Kind: "number", Default: 0.5, Min: 0, HasMin: true, Max: 1, HasMax: true},
 		},
 	}
 }
@@ -521,7 +521,7 @@ var conditionalConfigureCalls atomic.Int64
 func (ConditionalConfig) behaviorConditions() BehaviorConfigurationConditions {
 	return BehaviorConfigurationConditions{
 		Profiles: []string{"development", "test"},
-		Property: &BehaviorPropertyCondition{Name: "YON_FEATURE_ENABLED", HavingValue: "true", MatchIfMissing: false},
+		Property: &BehaviorPropertyCondition{Name: "feature.enabled", HavingValue: "true", MatchIfMissing: false},
 	}
 }
 
@@ -532,10 +532,10 @@ func (ConditionalConfig) behaviorConfigure(execution *BehaviorExecution) (*Behav
 
 func propertyValues() map[string]string {
 	return map[string]string{
-		"YON_APP_TITLE":   "カタログ",
-		"YON_APP_ENABLED": "true",
-		"YON_APP_LIMIT":   "42",
-		"YON_APP_RATIO":   "1e-1",
+		"app.title":   "カタログ",
+		"app.enabled": "true",
+		"app.limit":   "42",
+		"app.ratio":   "1e-1",
 	}
 }
 
@@ -551,11 +551,11 @@ func checkPropertyBinding(values map[string]string) {
 
 func checkRejectedPropertyValues(values map[string]string) {
 	rejected := [][2]string{
-		{"YON_APP_LIMIT", "1.0"}, {"YON_APP_LIMIT", "1e1"}, {"YON_APP_LIMIT", "+1"}, {"YON_APP_LIMIT", " 1"},
-		{"YON_APP_LIMIT", "01"}, {"YON_APP_LIMIT", "-0"}, {"YON_APP_LIMIT", "101"}, {"YON_APP_LIMIT", "9007199254740992"},
-		{"YON_APP_RATIO", "NaN"}, {"YON_APP_RATIO", ".1"}, {"YON_APP_RATIO", "1."}, {"YON_APP_RATIO", "+0.1"},
-		{"YON_APP_RATIO", "Infinity"}, {"YON_APP_RATIO", "1e999"}, {"YON_APP_ENABLED", "TRUE"}, {"YON_APP_ENABLED", "1"},
-		{"YON_APP_UNKNOWN", "redacted-secret"}, {"TAC_APP_TITLE", "redacted-secret"}, {"YON_bad", "redacted-secret"},
+		{"app.limit", "1.0"}, {"app.limit", "1e1"}, {"app.limit", "+1"}, {"app.limit", " 1"},
+		{"app.limit", "01"}, {"app.limit", "-0"}, {"app.limit", "101"}, {"app.limit", "9007199254740992"},
+		{"app.ratio", "NaN"}, {"app.ratio", ".1"}, {"app.ratio", "1."}, {"app.ratio", "+0.1"},
+		{"app.ratio", "Infinity"}, {"app.ratio", "1e999"}, {"app.enabled", "TRUE"}, {"app.enabled", "1"},
+		{"app.unknown", "redacted-secret"}, {"App.title", "redacted-secret"}, {"LEGACY_bad", "redacted-secret"},
 	}
 	for _, entry := range rejected {
 		data := map[string]string{}
@@ -570,14 +570,14 @@ func checkRejectedPropertyValues(values map[string]string) {
 }
 
 func checkPropertySizeLimits() {
-	longTitle := map[string]string{"YON_APP_TITLE": strings.Repeat("é", 2049)}
+	longTitle := map[string]string{"app.title": strings.Repeat("é", 2049)}
 	tooManyKeys := map[string]string{}
 	for index := 0; index < 257; index++ {
-		tooManyKeys[fmt.Sprintf("YON_VALUE_%d", index)] = ""
+		tooManyKeys[fmt.Sprintf("value.item%d", index)] = ""
 	}
 	tooManyBytes := map[string]string{}
 	for index := 0; index < 20; index++ {
-		tooManyBytes[fmt.Sprintf("YON_VALUE_%d", index)] = strings.Repeat("x", 4096)
+		tooManyBytes[fmt.Sprintf("value.item%d", index)] = strings.Repeat("x", 4096)
 	}
 	for _, data := range []map[string]string{longTitle, tooManyKeys, tooManyBytes} {
 		_, err := BehaviorsProperties[Settings](data)
@@ -600,16 +600,16 @@ func checkInvalidPropertyPolicies() {
 	_, err = behaviorBindProperties(invalid, noValues)
 	expect(err != nil, "a NaN bound fails")
 	invalid = Settings{}.behaviorProperties()
-	invalid.Prefix = "TAC_APP_"
+	invalid.Path = "LEGACY_APP"
 	_, err = behaviorBindProperties(invalid, noValues)
-	expect(err != nil, "another realm prefix fails")
+	expect(err != nil, "an environment prefix as path fails")
 }
 
 func createConditional(profiles []string, enabled string) (*BehaviorContext, error) {
 	options := NewBehaviorOptions("explicit-config", NewBehaviorSignal())
 	options.Profiles = profiles
 	if enabled != "" {
-		options.Properties["YON_FEATURE_ENABLED"] = enabled
+		options.Properties["feature.enabled"] = enabled
 	}
 	return BehaviorsCreate[ConditionalConfig](options)
 }

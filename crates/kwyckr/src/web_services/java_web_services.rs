@@ -200,11 +200,11 @@ impl JavaWebServices {
         JavaWasmProgram::is_installed()
     }
 
-    pub(crate) fn teavm_home() -> PathBuf {
+    pub(crate) fn teavm_home() -> Result<PathBuf, Failure> {
         TeaVmToolchain::home()
     }
 
-    pub(crate) fn managed_teavm_folder() -> PathBuf {
+    pub(crate) fn managed_teavm_folder() -> Result<PathBuf, Failure> {
         TeaVmToolchain::managed_folder()
     }
 

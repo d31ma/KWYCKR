@@ -81,7 +81,7 @@ fn configuration_at_the_project_root_names_where_it_moved() {
         ("application.json", "server/application.json"),
         (
             "application-production.json",
-            "server/application-<profile>.json",
+            "server/application.<profile>.json",
         ),
     ] {
         let root = project();

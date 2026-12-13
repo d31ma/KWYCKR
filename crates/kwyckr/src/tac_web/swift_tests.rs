@@ -203,9 +203,9 @@ final class OrdersService {
         (
             "client/setups/CatalogSetup.swift",
             r#"@Setup
-@Settings({"prefix":"TAC_CATALOG_"})
+@Settings({"path":"catalog"})
 @WhenProfile("public")
-@WhenSetting({"name":"TAC_CATALOG_CACHE_ENABLED","havingValue":"true","matchIfMissing":false})
+@WhenSetting({"name":"catalog.cache.enabled","havingValue":"true","matchIfMissing":false})
 final class CatalogSetup {
     @Min(1)
     @Max(100)

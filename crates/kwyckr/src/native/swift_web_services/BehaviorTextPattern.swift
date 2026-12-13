@@ -1,18 +1,22 @@
 enum BehaviorTextPattern {
     static let shortName = "[A-Za-z_$][A-Za-z0-9_$]{0,63}"
     static let longName = "[A-Za-z_$][A-Za-z0-9_$]{0,127}"
-    static let settingName = "[A-Z][A-Z0-9_]*"
+    static let propertyPath = "[a-z][a-z0-9]{0,127}(\\.[a-z][a-z0-9]{0,127}){0,15}"
+    static let propertyKey = propertyPath + "\\.?"
     static let settingKey = "[a-z][a-z0-9]*"
     static let integer = "-?(0|[1-9][0-9]*)"
     static let number = "-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?"
     private static let shortNameLength = 64
     private static let longNameLength = 128
+    private static let propertySegmentLength = 128
+    private static let propertySegmentCount = 16
 
     static func matches(_ value: String, _ pattern: String) -> Bool {
         switch pattern {
         case shortName: return word(value, shortNameLength, isNameStart, isNamePart)
         case longName: return word(value, longNameLength, isNameStart, isNamePart)
-        case settingName: return word(value, Int.max, isUpper, isSettingPart)
+        case propertyPath: return dotted(value)
+        case propertyKey: return dotted(withoutLastDot(value))
         case settingKey: return word(value, Int.max, isLower, isKeyPart)
         case integer: return BehaviorNumberText(value).isInteger
         case number: return BehaviorNumberText(value).isNumber
@@ -28,16 +32,27 @@ enum BehaviorTextPattern {
         return bytes.dropFirst().allSatisfy(rest)
     }
 
+    private static func dotted(_ value: String) -> Bool {
+        let segments = value.split(separator: ".", omittingEmptySubsequences: false)
+        guard segments.count <= propertySegmentCount else { return false }
+        return segments.allSatisfy(propertySegment)
+    }
+
+    private static func propertySegment(_ segment: Substring) -> Bool {
+        word(String(segment), propertySegmentLength, isLower, isKeyPart)
+    }
+
+    private static func withoutLastDot(_ value: String) -> String {
+        guard value.hasSuffix(".") else { return value }
+        return String(value.dropLast())
+    }
+
     private static func isNameStart(_ byte: UInt8) -> Bool {
         isUpper(byte) || isLower(byte) || byte == UInt8(ascii: "_") || byte == UInt8(ascii: "$")
     }
 
     private static func isNamePart(_ byte: UInt8) -> Bool {
         isNameStart(byte) || isDigit(byte)
-    }
-
-    private static func isSettingPart(_ byte: UInt8) -> Bool {
-        isUpper(byte) || isDigit(byte) || byte == UInt8(ascii: "_")
     }
 
     private static func isKeyPart(_ byte: UInt8) -> Bool {

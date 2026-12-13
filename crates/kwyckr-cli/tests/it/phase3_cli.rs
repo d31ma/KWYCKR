@@ -57,6 +57,7 @@ impl PhaseThreeProject {
     const PATH_CODE: &'static str = "YC1310";
     const BROKEN_PAGE: &'static str = "<test-view6 />";
     const BROKEN_VIEW: &'static str = "client/components/test/view6/tac.html";
+    #[cfg(unix)]
     const OUTSIDE: &'static str = "outside.html";
 
     fn command() -> Command {

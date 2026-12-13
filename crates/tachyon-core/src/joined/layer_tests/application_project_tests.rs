@@ -41,7 +41,11 @@ fn retained_capability_reads_original_configuration_and_secrets() {
     let root = temporary.path().join("project");
     create_directory(&root.join("client/pages"));
     write(&root, "client/pages/tac.html", "<main>Public</main>");
-    write(&root, "server/application.json", r#"{"name":"original"}"#);
+    write(
+        &root,
+        "server/application.json",
+        r#"{"name":"original","custom":"${YON_CUSTOM}"}"#,
+    );
     write(&root, ".env", "YON_CUSTOM=private-original");
     let project =
         crate::ProjectDiscovery::discover(&root).unwrap_or_else(|error| panic!("{error}"));
@@ -50,14 +54,13 @@ fn retained_capability_reads_original_configuration_and_secrets() {
     write(
         &root,
         "server/application.json",
-        r#"{"name":"replacement"}"#,
+        r#"{"name":"replacement","custom":"${YON_CUSTOM}"}"#,
     );
     write(&root, ".env", "YON_CUSTOM=private-replacement");
     let config = loaded(ApplicationConfig::load_opened(
         &project.capability(),
         &|_| Ok(None),
-        None,
-        None,
+        &yckr_source::application::ServerOverrides::default(),
     ));
     assert_eq!(json(&config)["yon"]["name"], "original");
     assert_eq!(json(&config)["yon"]["custom"], "private-original");

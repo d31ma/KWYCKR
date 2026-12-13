@@ -93,7 +93,11 @@ impl SplitDev {
         project: &Project,
         options: &DevServerOptions,
     ) -> Result<ApplicationConfig, Failure> {
-        project.load_application_for_server(Some(options.host.into()), Some(options.port))
+        project.load_application_for_server(&yckr_source::application::ServerOverrides {
+            host: Some(options.host.into()),
+            port: Some(options.port),
+            ..yckr_source::application::ServerOverrides::default()
+        })
     }
 
     #[must_use]

@@ -1,5 +1,4 @@
 use crate::native_build_report::NativeBuildReport;
-use dyckr_cli::utils::ProductOutput;
 use kwyckr::{
     DevelopmentOrigin, Failure, NativeAppLaunch, NativeAppSources, NativeBuildOptions,
     NativeBuildResult, NativeCompiler,
@@ -7,6 +6,7 @@ use kwyckr::{
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use tokio::sync::watch;
+use yckr_cli::utils::ProductOutput;
 
 pub struct NativeAppKeeper {
     project: PathBuf,

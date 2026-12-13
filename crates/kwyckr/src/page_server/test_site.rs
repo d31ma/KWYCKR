@@ -10,6 +10,7 @@ use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::sync::oneshot;
+use yckr_source::application::ServerOverrides;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct TestSite;
@@ -52,8 +53,12 @@ impl TestSite {
     ) -> Result<FrontendServer, Failure> {
         FrontendServer::check_exposure(options)?;
         let project = ProjectDiscovery::discover(root)?;
-        let application =
-            project.load_application_for_server(Some(options.host.into()), Some(options.port))?;
+        let overrides = ServerOverrides {
+            host: Some(options.host.into()),
+            port: Some(options.port),
+            ..ServerOverrides::default()
+        };
+        let application = project.load_application_for_server(&overrides)?;
         FrontendServer::bind(&project, options, &application, Self::links(backend)).await
     }
 

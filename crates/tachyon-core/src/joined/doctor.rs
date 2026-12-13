@@ -524,7 +524,8 @@ mod tests {
         )]);
         let report = check(root.path()).expect("report");
         let commands = command_names(&report);
-        let built = kwyckr::test_support::tac_lua::LuaRuntimeBuild::cached_path().is_file();
+        let built = kwyckr::test_support::tac_lua::LuaRuntimeBuild::cached_path()
+            .is_ok_and(|cached| cached.is_file());
         let first = ["emcc", "tachyon-lua.wasm"][usize::from(built)];
         assert!(commands[0].starts_with(first), "{commands:?}");
         assert!(commands.contains(&"lua"), "{commands:?}");
@@ -542,7 +543,9 @@ mod tests {
         )]);
         let report = check(root.path()).expect("report");
         let commands = command_names(&report);
-        if kwyckr::test_support::tac_ruby::RubyRuntimeBuild::cached_path().is_file() {
+        if kwyckr::test_support::tac_ruby::RubyRuntimeBuild::cached_path()
+            .is_ok_and(|cached| cached.is_file())
+        {
             assert_eq!(commands, ["tachyon-ruby.wasm"], "{:?}", report.toolchains);
         } else {
             assert!(

@@ -18,8 +18,10 @@ impl CompressionCache {
     const MAX_ENTRY_BYTES: usize = Self::MAX_ENCODED_BYTES + Self::KEY_BYTES;
     const VERSION: &'static [u8] = b"brotli9-q11-w22:flate2-1.1.10-best:v1";
 
-    pub(super) fn global() -> Self {
-        Self::at(yckr_core::cache::root().join("runtime/precompression-v1"))
+    pub(super) fn global() -> io::Result<Self> {
+        yckr_core::cache::root()
+            .map(|root| Self::at(root.join("runtime/precompression-v1")))
+            .map_err(|failure| io::Error::other(failure.to_string()))
     }
 
     pub(super) fn at(root: PathBuf) -> Self {

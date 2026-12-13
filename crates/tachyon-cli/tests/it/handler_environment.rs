@@ -176,11 +176,15 @@ fn without_configuration_handlers_get_no_application_variables() {
 fn refused_patterns_stop_the_invocation_and_name_the_entry_but_no_value() {
     for (allowlist, entry, reason) in [
         (r#"["*"]"#, "\"*\"", "every variable"),
-        (r#"["HD_*", "TAC_*"]"#, "\"TAC_*\"", "ty's own variables"),
+        (
+            r#"["HD_*", "YON_*"]"#,
+            "\"YON_*\"",
+            "own variables of yckr --k",
+        ),
         (
             r#"["HTTPS_PROXY"]"#,
             "\"HTTPS_PROXY\"",
-            "ty's own variables",
+            "own variables of yckr --k",
         ),
     ] {
         let project = HandlerEnvironment::project(Some(allowlist));

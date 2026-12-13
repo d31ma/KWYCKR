@@ -38,6 +38,7 @@ fn scaffold_serializes_the_app_name_and_is_complete() {
     assert!(target.join("server/tests/HomeTestSetup.js").is_file());
     let application = crate::ApplicationConfig::load_with_environment(
         &target,
+        &yckr_source::application::ServerOverrides::default(),
         &std::collections::BTreeMap::new(),
     )
     .expect("generated application configuration");

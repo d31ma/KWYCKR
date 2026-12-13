@@ -17,10 +17,16 @@ impl RuntimeDoctor {
     }
 
     fn profile_row(profile: Option<super::RuntimeProfile>) -> Toolchain {
-        let root = RuntimeAssets::cached_root();
+        match RuntimeAssets::cached_root() {
+            Ok(root) => Self::profile_row_at(&root, profile),
+            Err(failure) => Self::row(Path::new(RuntimeAssets::UNKNOWN_ROOT), Err(failure)),
+        }
+    }
+
+    fn profile_row_at(root: &Path, profile: Option<super::RuntimeProfile>) -> Toolchain {
         match profile {
-            Some(_) => Self::inspect(&root),
-            None => Self::row(&root, Err(super::RuntimeInventory::profile_missing())),
+            Some(_) => Self::inspect(root),
+            None => Self::row(root, Err(super::RuntimeInventory::profile_missing())),
         }
     }
 

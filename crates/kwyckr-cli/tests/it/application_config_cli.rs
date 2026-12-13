@@ -8,9 +8,9 @@ struct ConfiguredStart;
 
 impl ConfiguredStart {
     const APPLICATION: &'static str = "server/application.json";
-    const TEST_PROFILE: &'static str = "server/application-test.json";
+    const TEST_PROFILE: &'static str = "server/application.test.json";
     const ENV_FILE: &'static str = ".env";
-    const PROFILE_VARIABLE: &'static str = "YON_PROFILE";
+    const PROFILE_OPTION: &'static str = "--profile";
     const HOST_VARIABLE: &'static str = "YON_HOST";
     const PORT_VARIABLE: &'static str = "YON_PORT";
     const PROFILE: &'static str = "test";
@@ -38,6 +38,7 @@ impl ConfiguredStart {
     const LOCALHOST_PROFILE: &'static str = r#"{"server":{"host":"localhost","port":0}}"#;
     const INVALID_VALUE: &'static str = "invalid-lower-priority";
     const CANARY: &'static str = "secret-canary";
+    const MISSHAPED_SECRET: &'static str = "token=secret-canary";
     const CONFIGURATION_CODE: &'static str = "YC2010";
     const UNREACHABLE_BACKEND: &'static str = "http://127.0.0.1:9";
     const KEY_MODE: u32 = 0o600;
@@ -105,15 +106,17 @@ fn the_file_host_and_port_choose_where_kwyckr_start_binds() -> TestResult {
 }
 
 #[test]
-fn the_profile_named_by_yon_profile_wins_over_the_base_file() -> TestResult {
+fn the_profile_named_by_the_profile_option_wins_over_the_base_file() -> TestResult {
     let project = ConfiguredStart::bundled()?;
     project.write(ConfiguredStart::APPLICATION, ConfiguredStart::INVALID_FILE)?;
     project.write(
         ConfiguredStart::TEST_PROFILE,
         ConfiguredStart::LOCALHOST_PROFILE,
     )?;
-    let mut command = ConfiguredStart::command(&project, &[])?;
-    command.env(ConfiguredStart::PROFILE_VARIABLE, ConfiguredStart::PROFILE);
+    let command = ConfiguredStart::command(
+        &project,
+        &[ConfiguredStart::PROFILE_OPTION, ConfiguredStart::PROFILE],
+    )?;
     let line = ConfiguredStart::ready_line(command)?;
     assert!(line.contains(ConfiguredStart::LOOPBACK_URL), "{line}");
     Ok(())
@@ -187,10 +190,10 @@ fn invalid_configuration_is_refused_without_showing_its_values() -> TestResult {
 }
 
 #[test]
-fn a_client_secret_in_the_env_file_is_refused_without_showing_it() -> TestResult {
+fn a_misshaped_secret_name_in_the_env_file_is_refused_without_showing_it() -> TestResult {
     let project = ConfiguredStart::bundled()?;
     project.write(ConfiguredStart::APPLICATION, "{}")?;
-    project.write(ConfiguredStart::ENV_FILE, "TAC_TOKEN=secret-canary")?;
+    project.write(ConfiguredStart::ENV_FILE, ConfiguredStart::MISSHAPED_SECRET)?;
     let shown = ConfiguredStart::refused(&mut ConfiguredStart::command(&project, &[])?)?;
     assert!(
         shown.contains(ConfiguredStart::CONFIGURATION_CODE),
@@ -224,8 +227,10 @@ fn a_profile_name_under_localhost_is_printed_in_lower_case() -> TestResult {
         ConfiguredStart::TEST_PROFILE,
         r#"{"server":{"host":"Admin.Localhost","port":0}}"#,
     )?;
-    let mut command = ConfiguredStart::command(&project, &[])?;
-    command.env(ConfiguredStart::PROFILE_VARIABLE, ConfiguredStart::PROFILE);
+    let command = ConfiguredStart::command(
+        &project,
+        &[ConfiguredStart::PROFILE_OPTION, ConfiguredStart::PROFILE],
+    )?;
     let line = ConfiguredStart::ready_line(command)?;
     assert!(line.contains("ready at http://admin.localhost:"), "{line}");
     Ok(())

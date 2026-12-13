@@ -30,7 +30,7 @@ impl GoWebBuild {
     ) -> Result<Self, Failure> {
         let identity = Self::identity(choice, release).await;
         let key = super::go::program_key(&identity, files);
-        let cached = yckr_core::cache::root().join(Self::CACHE_FOLDER).join(key);
+        let cached = yckr_core::cache::root()?.join(Self::CACHE_FOLDER).join(key);
         Self::cached_or_fresh((files, choice, release), &cached).await
     }
 

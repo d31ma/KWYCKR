@@ -81,7 +81,9 @@ fn doctor_lists_emscripten_and_the_test_compiler_for_cpp_services() {
         commands,
         [
             kwyckr::test_support::web_runtime::EmscriptenTool::EMCC,
-            crate::tac_cpp::CppCompilers::test_compiler().as_str()
+            crate::tac_cpp::CppCompilers::test_compiler()
+                .to_string_lossy()
+                .as_ref()
         ]
     );
     assert!(rows[0].required && !rows[1].required);

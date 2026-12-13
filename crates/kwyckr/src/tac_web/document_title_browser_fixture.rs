@@ -36,7 +36,7 @@ impl DocumentTitleBrowserFixture {
             "compiler source commit must be explicit"
         );
         assert_eq!(
-            yckr_core::cache::root(),
+            yckr_core::cache::root().unwrap_or_else(|failure| panic!("cache root: {failure}")),
             fixture.root.join("cache"),
             "fixture cache must be isolated"
         );

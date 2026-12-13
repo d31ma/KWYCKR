@@ -86,7 +86,10 @@ impl MenuLanguage {
     }
 
     fn pyodide_found() -> bool {
-        let found = crate::cache::root().join(Self::PYODIDE_WASM).is_file();
+        let found = crate::cache::root()
+            .expect("cache root")
+            .join(Self::PYODIDE_WASM)
+            .is_file();
         assert!(
             found || std::env::var_os("CI").is_none(),
             "CI installs the pinned Pyodide, so the Python menu must build there"

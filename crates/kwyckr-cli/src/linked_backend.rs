@@ -6,14 +6,14 @@ use crate::link_plan::LinkPlan;
 use crate::linked_server::LinkedServer;
 use crate::serve_request::ServeRequest;
 use crate::stop_request::StopRequest;
-use dyckr_cli::coverage_gate::CoverageGate;
-use dyckr_cli::{CliFailure, CommandWords};
 use kwyckr::KwyckrCode;
 use kwyckr::method_coverage::RecordedCalls;
 use kwyckr::{ApplicationConfig, DevServerOptions, Failure, Project, ProjectDiscovery};
 use std::future::Future;
 use std::path::Path;
 use tokio::sync::watch;
+use yckr_cli::coverage_gate::CoverageGate;
+use yckr_cli::{CliFailure, CommandWords};
 
 pub struct LinkedBackend {
     plan: LinkPlan,
@@ -51,7 +51,12 @@ impl BackendSource for LinkedBackend {
     fn application(&self, request: &ServeRequest) -> Result<(Project, ApplicationConfig), Failure> {
         let host = HostChoice::checked(request.host.as_deref(), request.allow_non_loopback)?;
         let project = ProjectDiscovery::discover(&request.project)?;
-        let application = project.load_application_for_server(host, request.port)?;
+        let overrides = yckr_source::application::ServerOverrides {
+            host,
+            port: request.port,
+            profiles: request.profiles.clone(),
+        };
+        let application = project.load_application_for_server(&overrides)?;
         Ok((project, application))
     }
 

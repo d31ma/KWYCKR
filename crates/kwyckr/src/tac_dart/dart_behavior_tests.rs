@@ -51,7 +51,7 @@ impl DartBehaviors {
         ),
         (
             "client/setups/CatalogSetup.dart",
-            "@Setup\n@Settings({\"prefix\":\"TAC_CATALOG_\"})\n@WhenProfile(\"public\")\n@WhenSetting({\"name\":\"TAC_CATALOG_CACHE_ENABLED\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nclass CatalogSetup {\n  \
+            "@Setup\n@Settings({\"path\":\"catalog\"})\n@WhenProfile(\"public\")\n@WhenSetting({\"name\":\"catalog.cache.enabled\",\"havingValue\":\"true\",\"matchIfMissing\":false})\nclass CatalogSetup {\n  \
              @Min(1)\n  @Max(100)\n  int pageSize = 20;\n  bool cacheEnabled = false;\n  String title = 'Catalog';\n  \
              static BehaviorAdapters configure(BehaviorExecution execution) {\n    return BehaviorAdapters();\n  }\n}\n",
         ),

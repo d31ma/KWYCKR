@@ -56,7 +56,7 @@ static async _validationFailurePathAsync(action) {
 }
 
 static _checkUnknownPropertyIsRejected(supplied) {
-  const withTypo = { ...supplied, TAC_TEST_TYPO: 'invalid' };
+  const withTypo = { ...supplied, 'test.typo': 'invalid' };
   const propertyError = BehaviorChecks._thrownErrorCode(() => Behaviors.properties(ApplicationSettings, withTypo));
   if (propertyError !== BehaviorChecks._CONFIGURATION_PROPERTIES) throw new Error('unknown configuration property accepted');
   return propertyError;
@@ -82,7 +82,7 @@ static async _checkInactiveConfiguration(signal, configuredBefore) {
 static async _checkUnselectedConfigurations(signal, supplied, configuredBefore) {
   const selections = [
     { profiles: ['production'], properties: supplied },
-    { profiles: ['development'], properties: { ...supplied, TAC_TEST_ENABLED: 'false' } },
+    { profiles: ['development'], properties: { ...supplied, 'test.enabled': 'false' } },
   ];
   const selectionErrors = [];
   for (const options of selections) {
@@ -159,9 +159,9 @@ static async _checkQueries(context) {
 }
 
 static async exerciseBehaviors(signal) {
-  const supplied = { TAC_TEST_LABEL: 'Products', TAC_TEST_ENABLED: 'true', TAC_TEST_LIMIT: BehaviorChecks._LIMIT_TEXT };
+  const supplied = { 'test.label': 'Products', 'test.enabled': 'true', 'test.limit': BehaviorChecks._LIMIT_TEXT };
   const settings = Behaviors.properties(ApplicationSettings, supplied);
-  supplied.TAC_TEST_LABEL = 'Changed after binding';
+  supplied['test.label'] = 'Changed after binding';
   const propertyError = BehaviorChecks._checkUnknownPropertyIsRejected(supplied);
   BehaviorChecks._checkApplicationValues();
   const configuredBefore = ApplicationAdaptersSetup.configured;

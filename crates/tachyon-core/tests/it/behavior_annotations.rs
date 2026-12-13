@@ -189,7 +189,7 @@ fn an_import_from_tachyon_behaviors_is_refused_in_tac_and_yon() {
         .to_string();
     assert!(failure.contains("YC1308"), "{failure}");
     assert!(
-        failure.contains("client/services/PageViewService.js:1: Tachyon annotations and types are global; delete this import"),
+        failure.contains("client/services/PageViewService.js:1: yckr annotations and types are global; delete this import"),
         "{failure}"
     );
     let root = tempfile::tempdir().expect("project");
@@ -205,7 +205,7 @@ fn an_import_from_tachyon_behaviors_is_refused_in_tac_and_yon() {
         .to_string();
     assert!(failure.contains("YC1308"), "{failure}");
     assert!(
-        failure.contains("server/controllers/ProductsController.js:1: Tachyon annotations"),
+        failure.contains("server/controllers/ProductsController.js:1: yckr annotations"),
         "{failure}"
     );
 }

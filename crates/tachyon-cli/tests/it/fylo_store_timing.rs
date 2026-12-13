@@ -65,15 +65,11 @@ class WritesController:
     fn like_mesail_lambda() -> Self {
         let project = Self::empty();
         project.write("server/application.json", "{}");
-        project.write(
-            "server/application-lambda.json",
-            r#"{ "server": { "host": "127.0.0.1" } }"#,
-        );
-        let environment = format!(
-            "YON_DATASOURCE_DRIVER=byckr\nYON_DATASOURCE_URL={}\n",
-            project.root_url()
-        );
-        project.write(".env", &environment);
+        let lambda = serde_json::json!({
+            "server": { "host": "127.0.0.1" },
+            "datasource": { "driver": "byckr", "url": project.root_url() }
+        });
+        project.write("server/application.lambda.json", &lambda.to_string());
         project
     }
 
@@ -171,11 +167,10 @@ class WritesController:
             .arg("start")
             .arg(self.project())
             .args(["--host", "127.0.0.1", "--port", "0"])
-            .env_remove("YON_PROFILE")
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         if let Some(profile) = profile {
-            command.env("YON_PROFILE", profile);
+            command.arg("--profile").arg(profile);
         }
         WindowsEgress::proxied_where_unconfinable(&mut command);
         let mut server = RunningChild(command.spawn().expect("ty start"));

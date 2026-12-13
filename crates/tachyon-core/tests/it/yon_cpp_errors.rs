@@ -354,7 +354,7 @@ fn cpp_error_handlers_and_error_types_are_checked() {
             "server/errors/NotFound.hpp",
             "class NotFound :",
             "class [[Service]] NotFound :",
-            "without Tachyon markers",
+            "without yckr markers",
         ),
         (
             "server/controllers/OrdersErrorHandler.hpp",
@@ -387,7 +387,7 @@ fn a_cpp_error_type_cannot_take_a_built_in_name() {
         .expect_err("the built-in name is refused")
         .to_string();
     assert!(
-        failure.contains("name of a Tachyon built-in error type"),
+        failure.contains("name of a yckr built-in error type"),
         "{failure}"
     );
 }

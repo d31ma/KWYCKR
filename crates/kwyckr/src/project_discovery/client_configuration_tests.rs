@@ -130,7 +130,7 @@ fn an_application_file_at_the_project_root_names_where_it_moved() {
 fn a_profile_file_at_the_project_root_names_where_it_moved() {
     let error = ConfigurationProject::root_file_refusal("application-production.json");
     assert!(
-        ConfigurationProject::names(&error, "server/application-<profile>.json"),
+        ConfigurationProject::names(&error, "server/application.<profile>.json"),
         "{error:?}"
     );
 }

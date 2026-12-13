@@ -1,4 +1,4 @@
-@Settings({"prefix":"TAC_TEST_"})
+@Settings({"path":"test"})
 class ApplicationSettings {
     /** @type {string} */
     label;

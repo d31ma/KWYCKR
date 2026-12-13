@@ -30,7 +30,7 @@ impl PrivateConfiguration {
             "YON_BUILD_MUST_NOT_RESOLVE=private-configuration-canary",
         ),
         (
-            "server/application-production.json",
+            "server/application.production.json",
             r#"{"redis":{"password":"private-configuration-canary"}}"#,
         ),
     ];

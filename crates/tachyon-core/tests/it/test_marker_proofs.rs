@@ -52,7 +52,7 @@ impl ProofLanguage {
 "#,
             setup: r#"@TestSetup
 @WhenProfile("test")
-@WhenSetting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+@WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 class ProofTestSetup {
   static configure() { return {}; }
 }
@@ -94,7 +94,7 @@ export default class ProofServiceTest {
 "#,
             setup: r#"@TestSetup
 @WhenProfile("test")
-@WhenSetting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+@WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 class ProofTestSetup {
   static configure() { return {}; }
 }
@@ -136,7 +136,7 @@ export default class ProofServiceTest {
 "#,
             setup: r#"@TestSetup
 @when_profile("test")
-@when_setting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+@when_setting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 class ProofTestSetup:
     @staticmethod
     def configure(execution):
@@ -176,7 +176,7 @@ class ProofServiceTest:
             setup: r#"<?php
 #[TestSetup]
 #[WhenProfile("test")]
-#[WhenSetting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})]
+#[WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})]
 class ProofTestSetup {
     public static function configure($execution) { return []; }
 }
@@ -219,7 +219,7 @@ class ProofServiceTest {
 "#,
             setup: r#"@TestSetup
 @WhenProfile("test")
-@WhenSetting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+@WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 class ProofTestSetup {
     static Behaviors.Configuration configure(Behaviors.Execution execution) {
         return new Behaviors.Configuration(java.util.Map.of(), java.util.Map.of(), java.util.Map.of(), null, null);
@@ -263,7 +263,7 @@ class ProofServiceTest {
 "#,
             setup: r#"@TestSetup
 @WhenProfile("test")
-@WhenSetting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+@WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 class ProofTestSetup {
     static Behaviors.Configuration configure(Behaviors.Execution execution) {
         return new Behaviors.Configuration([:], [:], [:], null, null)
@@ -307,7 +307,7 @@ class ProofServiceTest {
 "#,
             setup: r#"@TestSetup
 @WhenProfile("test")
-@WhenSetting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+@WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 class ProofTestSetup {
     companion object {
         fun configure(execution: Behaviors.Execution): Behaviors.Configuration = Behaviors.Configuration()
@@ -353,7 +353,7 @@ class ProofServiceTest {
 "#,
             setup: r#"[TestSetup]
 [WhenProfile("test")]
-[WhenSetting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})]
+[WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})]
 public sealed class ProofTestSetup {
     public static BehaviorAdapters configure(BehaviorExecution execution) { return new BehaviorAdapters(); }
 }
@@ -395,7 +395,7 @@ sealed class ProofServiceTest {
 "#,
             setup: r#"[<TestSetup>]
 [<WhenProfile("test")>]
-[<WhenSetting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})>]
+[<WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})>]
 type ProofTestSetup() =
     static member configure(execution: BehaviorExecution) : BehaviorAdapters =
         BehaviorAdapters()
@@ -433,7 +433,7 @@ type ProofServiceTest() =
 "#,
             setup: r#"@TestSetup
 @WhenProfile("test")
-@WhenSetting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+@WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 class ProofTestSetup {
   static BehaviorAdapters configure(BehaviorExecution execution) {
     return BehaviorAdapters();
@@ -477,7 +477,7 @@ class ProofServiceTest {
 "#,
             setup: r#"#[TestSetup]
 #[WhenProfile("test")]
-#[WhenSetting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})]
+#[WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})]
 struct ProofTestSetup {}
 impl ProofTestSetup {
     fn configure(_execution: &BehaviorExecution) -> BehaviorResult<BehaviorConfiguration> { Ok(BehaviorConfiguration::default()) }
@@ -525,7 +525,7 @@ impl ProofServiceTest {
 "#,
             setup: r#"// @TestSetup
 // @WhenProfile("test")
-// @WhenSetting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+// @WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 type ProofTestSetup struct{}
 
 func (ProofTestSetup) Configure(execution *BehaviorExecution) (*BehaviorConfiguration, error) {
@@ -575,7 +575,7 @@ func (test *ProofServiceTest) TestTakesEachInput(value int) {
 "#,
             setup: r#"#[TestSetup]
 #[WhenProfile("test")]
-#[WhenSetting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})]
+#[WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})]
 class ProofTestSetup
   def self.configure(execution)
     {}
@@ -619,7 +619,7 @@ end
 "#,
             setup: r#"-- @TestSetup
 -- @WhenProfile("test")
--- @WhenSetting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+-- @WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 ProofTestSetup = {}
 
 function ProofTestSetup.configure(execution)
@@ -668,7 +668,7 @@ end
 "#,
             setup: r#"@TestSetup
 @WhenProfile("test")
-@WhenSetting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})
+@WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})
 final class ProofTestSetup {
     static func configure(_ execution: BehaviorExecution) -> BehaviorAdapters {
         BehaviorAdapters()
@@ -714,7 +714,7 @@ final class ProofServiceTest {
             settings: r#", TestSettings({"yon.proof.mode":"on"})"#,
             setup: r#"#pragma once
 
-class [[TestSetup, WhenProfile("test"), WhenSetting({"name":"YON_PROOF_MODE","havingValue":"on","matchIfMissing":false})]] ProofTestSetup {
+class [[TestSetup, WhenProfile("test"), WhenSetting({"name":"proof.mode","havingValue":"on","matchIfMissing":false})]] ProofTestSetup {
 public:
     static BehaviorAdapters configure(const BehaviorExecution&) {
         return BehaviorAdapters();
@@ -796,9 +796,7 @@ public:
         if realm == "yon" {
             return source.to_owned();
         }
-        source
-            .replace("YON_PROOF_MODE", "TAC_PROOF_MODE")
-            .replace("\"yon.proof.mode\"", "\"tac.proof.mode\"")
+        source.replace("\"yon.proof.mode\"", "\"tac.proof.mode\"")
     }
 
     fn write(root: &std::path::Path, relative: &str, source: &str) {

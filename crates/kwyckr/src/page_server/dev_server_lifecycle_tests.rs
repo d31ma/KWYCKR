@@ -1,12 +1,8 @@
 #![allow(clippy::expect_used)]
 
 use super::test_site::TestSite;
-use super::{
-    BackendAbsence, DevServerOptions, FrontendLinks, FrontendServer, HotUpdateHub, StaticFiles,
-};
-use crate::ProjectDiscovery;
+use super::{DevServerOptions, FrontendServer, HotUpdateHub, StaticFiles};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
@@ -34,7 +30,9 @@ impl DevServerLifecycle {
     const ROOT: &'static str = "/";
     const FIRST: &'static str = "<main aria-label=\"W\"><h1>First</h1></main>";
     const SECOND: &'static str = "Second";
+    #[cfg(unix)]
     const PLANTED: &'static str = "PLANTED";
+    #[cfg(unix)]
     const MISSING_BACKEND: &'static str = "Start the backend first.";
 
     fn project(view: &str) -> tempfile::TempDir {
@@ -57,11 +55,12 @@ impl DevServerLifecycle {
             .expect("bind")
     }
 
-    fn links() -> FrontendLinks {
-        FrontendLinks {
+    #[cfg(unix)]
+    fn links() -> super::FrontendLinks {
+        super::FrontendLinks {
             backend: None,
-            discovery: Arc::new(TestSite),
-            absence: BackendAbsence::Missing {
+            discovery: std::sync::Arc::new(TestSite),
+            absence: super::BackendAbsence::Missing {
                 hint: String::from(Self::MISSING_BACKEND),
             },
         }
@@ -348,6 +347,7 @@ async fn the_development_server_marks_every_document_and_a_bundle_never_does() {
     assert!(!bundled_about.contains(&name), "{bundled_about}");
 }
 
+#[cfg(unix)]
 #[tokio::test(flavor = "multi_thread")]
 async fn startup_serves_the_project_snapshot_it_was_bound_with() {
     let workspace = tempfile::tempdir().expect("workspace");
@@ -358,7 +358,7 @@ async fn startup_serves_the_project_snapshot_it_was_bound_with() {
         "client/components/test/owned/tac.html",
         "<main><h1>Owned startup page</h1></main>",
     );
-    let project = ProjectDiscovery::discover(&authored).expect("owned snapshot");
+    let project = crate::ProjectDiscovery::discover(&authored).expect("owned snapshot");
     std::fs::rename(&authored, workspace.path().join("original")).expect("move authored root");
     TestSite::write(&authored, DevServerLifecycle::PAGE, "<test-planted />");
     TestSite::write(
@@ -368,7 +368,11 @@ async fn startup_serves_the_project_snapshot_it_was_bound_with() {
     );
     let options = DevServerLifecycle::options(workspace.path(), false);
     let application = project
-        .load_application_for_server(Some(options.host.into()), Some(options.port))
+        .load_application_for_server(&yckr_source::application::ServerOverrides {
+            host: Some(options.host.into()),
+            port: Some(options.port),
+            ..yckr_source::application::ServerOverrides::default()
+        })
         .expect("application");
     let server = FrontendServer::bind(
         &project,

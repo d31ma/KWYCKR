@@ -54,7 +54,11 @@ fn check_reports_plain_page_markup_that_bundle_refuses() {
 fn check_reports_env_names_that_start_refuses_and_what_to_rename_them_to() {
     let project = tempfile::tempdir().expect("project");
     let root = project.path();
-    write(root, ".env", "DATABASE_URL=very-secret\nYON_API_KEY=fine\n");
+    write(
+        root,
+        ".env",
+        "database_url=very-secret\nYON_API_KEY=fine\nDATABASE_USER=fine\n",
+    );
     write(
         root,
         ".env.example",
@@ -70,7 +74,7 @@ fn check_reports_env_names_that_start_refuses_and_what_to_rename_them_to() {
     assert!(
         found[2]
             .detail
-            .starts_with("ty start refuses the name 'DATABASE_URL' (YC2010)")
+            .starts_with("ty start refuses the name 'database_url' (YC2010)")
     );
     assert_eq!(
         found[2].action.as_deref(),

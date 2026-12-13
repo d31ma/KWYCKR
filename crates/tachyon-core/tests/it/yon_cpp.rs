@@ -573,7 +573,7 @@ impl CppContext {
         ),
         (
             "server/models/CatalogSettings.hpp",
-            "#pragma once\n\nstruct [[Settings({\"prefix\":\"YON_CATALOG_\"})]] CatalogSettings {\n    int pageSize = 20;\n    bool cacheEnabled = false;\n};\n",
+            "#pragma once\n\nstruct [[Settings({\"path\":\"catalog\"})]] CatalogSettings {\n    int pageSize = 20;\n    bool cacheEnabled = false;\n};\n",
         ),
         (
             "server/models/Endpoint.hpp",
@@ -587,7 +587,7 @@ impl CppContext {
             "server/setups/CatalogSetup.hpp",
             r#"#pragma once
 
-class [[Setup, WhenProfile("production"), WhenSetting({"name":"YON_CATALOG_CACHE_ENABLED","havingValue":"true","matchIfMissing":false})]] CatalogSetup {
+class [[Setup, WhenProfile("production"), WhenSetting({"name":"catalog.cache.enabled","havingValue":"true","matchIfMissing":false})]] CatalogSetup {
 public:
     static BehaviorAdapters configure(const BehaviorExecution& execution) {
         BehaviorAdapters adapters;
@@ -696,16 +696,22 @@ async fn a_cpp_controller_binds_settings_and_opens_a_setup_context() {
 fn a_cpp_setup_names_yon_settings() {
     let failure = CppContext::refusal(
         "server/setups/CatalogSetup.hpp",
-        "YON_CATALOG_CACHE_ENABLED",
+        "catalog.cache.enabled",
         "TAC_CATALOG_CACHE_ENABLED",
     );
-    assert!(failure.contains("must use YON_"), "{failure}");
+    assert!(
+        failure.contains("WhenSetting requires a dotted lowercase property path"),
+        "{failure}"
+    );
     let failure = CppContext::refusal(
         "server/models/CatalogSettings.hpp",
-        "YON_CATALOG_",
-        "TAC_CATALOG_",
+        "{\"path\":\"catalog\"}",
+        "{\"path\":\"TAC_CATALOG\"}",
     );
-    assert!(failure.contains("must use YON_"), "{failure}");
+    assert!(
+        failure.contains("Settings.path must be a dotted lowercase property path"),
+        "{failure}"
+    );
     let failure = CppContext::refusal(
         "server/models/Endpoint.hpp",
         "${yon.active.profile",

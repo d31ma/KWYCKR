@@ -42,6 +42,7 @@ fn implicit_members_opt_in_loads_as_framework_configuration() {
     assert!(public.pointer("/tac/implicitmembers").is_none());
     crate::ApplicationConfig::load_with_environment(
         root.path(),
+        &yckr_source::application::ServerOverrides::default(),
         &std::collections::BTreeMap::new(),
     )
     .expect("receiver acceptance fixture");

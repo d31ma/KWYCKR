@@ -28,8 +28,8 @@ impl JavaBrowserRuntime {
             "TacText.pathSegment(text)",
         ),
         (
-            r#"key.matches("[A-Z][A-Z0-9_]*")"#,
-            "TacText.settingName(key)",
+            r#"key.matches("[a-z][a-z0-9]{0,127}(\\.[a-z][a-z0-9]{0,127}){0,15}\\.?")"#,
+            "TacText.propertyKey(key)",
         ),
         (
             r#"item.getKey().matches("[a-z][a-z0-9]*")"#,

@@ -84,7 +84,7 @@ impl WasmProgram {
             })?;
         let identity = [version.stdout, version.stderr, level.as_bytes().to_vec()].concat();
         let key = Self::cache_key(&identity, libraries);
-        Ok(Self::cache().join(key))
+        Ok(Self::cache()?.join(key))
     }
 
     async fn compile_fresh(
@@ -98,8 +98,8 @@ impl WasmProgram {
         Ok(program)
     }
 
-    fn cache() -> std::path::PathBuf {
-        yckr_core::cache::root().join(Self::CACHE_FOLDER)
+    fn cache() -> Result<std::path::PathBuf, Failure> {
+        Ok(yckr_core::cache::root()?.join(Self::CACHE_FOLDER))
     }
 
     pub(super) fn published(self) -> Vec<(String, Vec<u8>)> {
@@ -188,7 +188,7 @@ impl WasmProgram {
     }
 
     fn save(staged: &Path, cached: &Path) -> std::io::Result<()> {
-        let cache = Self::cache();
+        let cache = Self::cache().map_err(|failure| std::io::Error::other(failure.to_string()))?;
         std::fs::create_dir_all(&cache)?;
         let copy = tempfile::Builder::new()
             .prefix(".saving-")

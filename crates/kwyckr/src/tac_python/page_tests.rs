@@ -55,7 +55,9 @@ impl PythonPage {
         if !node {
             return Some(String::from("node is unavailable"));
         }
-        let missing = RuntimeAssets::read(&RuntimeAssets::cached_root()).is_err();
+        let missing = RuntimeAssets::cached_root()
+            .and_then(|root| RuntimeAssets::read(&root))
+            .is_err();
         assert!(
             [missing, std::env::var_os("CI").is_some()] != [true, true],
             "CI installs the pinned Pyodide with scripts/ci/install-toolchains.mjs, so the Python Tac tests must run there"

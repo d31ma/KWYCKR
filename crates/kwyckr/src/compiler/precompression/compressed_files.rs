@@ -64,8 +64,10 @@ impl CompressedFiles {
     }
 
     fn trim_cache(jobs: &[EncodingJob<'_>]) {
-        if !jobs.is_empty() {
-            CompressionCache::global().trim();
+        if !jobs.is_empty()
+            && let Ok(cache) = CompressionCache::global()
+        {
+            cache.trim();
         }
     }
 

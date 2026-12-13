@@ -20,27 +20,26 @@ impl RubyRuntimeBuild {
     const COMPILE_LIMIT: Duration = Duration::from_mins(40);
     const LINK_LIMIT: Duration = Duration::from_mins(10);
 
-    #[must_use]
-    pub fn cached_path() -> PathBuf {
-        yckr_core::cache::root()
+    pub fn cached_path() -> Result<PathBuf, Failure> {
+        Ok(yckr_core::cache::root()?
             .join(Self::CACHE_FOLDER)
             .join(RubyRuntimeSources::SOURCES.fingerprint())
-            .join(Self::FILE_NAME)
+            .join(Self::FILE_NAME))
     }
 
     pub(crate) async fn runtime() -> Result<Vec<u8>, Failure> {
         let _turn = Self::build_turn().lock().await;
-        Self::read_or_build(&Self::cached_path()).await
+        Self::read_or_build(&Self::cached_path()?).await
     }
 
     pub(crate) fn toolchains() -> Vec<Toolchain> {
-        Self::toolchains_for(&Self::cached_path())
+        Self::toolchains_for(Self::cached_path().ok().as_deref())
     }
 
     #[cfg(any(test, feature = "test-support"))]
     #[must_use]
     pub fn unavailable_reason() -> Option<String> {
-        if Self::cached_path().is_file() {
+        if Self::cached_path().is_ok_and(|cached| cached.is_file()) {
             return None;
         }
         RubyRuntimeTools::readiness()
@@ -48,8 +47,10 @@ impl RubyRuntimeBuild {
             .map(|failure| format!("the Ruby runtime is not cached and cannot be built: {failure}"))
     }
 
-    fn toolchains_for(cached: &Path) -> Vec<Toolchain> {
-        if cached.is_file() {
+    fn toolchains_for(cached: Option<&Path>) -> Vec<Toolchain> {
+        if let Some(cached) = cached
+            && cached.is_file()
+        {
             return vec![RubyRuntimeTools::cached_row(cached)];
         }
         RubyRuntimeTools::toolchains()
@@ -72,7 +73,7 @@ impl RubyRuntimeBuild {
         RubyRuntimeTools::readiness()?;
         let folder = RubyRuntimeSources::SOURCES
             .step
-            .work_folder(&yckr_core::cache::root().join(Self::CACHE_FOLDER))?;
+            .work_folder(&yckr_core::cache::root()?.join(Self::CACHE_FOLDER))?;
         let work = folder.path();
         RubyRuntimeSources::SOURCES.write_into(&work.join("runtime"))?;
         RubyRuntimeSources::SOURCES

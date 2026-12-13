@@ -13,7 +13,10 @@ impl EncodingJob<'_> {
         let encoded = previous
             .reusable_variant(self.file, self.bytes, self.encoding)
             .map_or_else(
-                || CompressionCache::global().encode(self.bytes, self.encoding),
+                || {
+                    CompressionCache::global()
+                        .and_then(|cache| cache.encode(self.bytes, self.encoding))
+                },
                 Ok,
             )?;
         let smaller = encoded.len() < self.bytes.len();

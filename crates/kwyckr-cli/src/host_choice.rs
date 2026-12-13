@@ -1,7 +1,7 @@
-use dyckr_cli::CliFailure;
 use kwyckr::KwyckrCode;
 use kwyckr::{Failure, ServerHost};
 use std::net::{IpAddr, Ipv4Addr};
+use yckr_cli::CliFailure;
 
 pub struct HostChoice;
 

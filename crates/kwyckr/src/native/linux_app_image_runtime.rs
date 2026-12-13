@@ -48,7 +48,7 @@ impl LinuxAppImageRuntime {
 
     async fn cached(machine: &str) -> Result<PathBuf, Failure> {
         let sha256 = Self::pinned(machine)?;
-        let file = Self::cache_folder().join(format!("runtime-{machine}"));
+        let file = Self::cache_folder()?.join(format!("runtime-{machine}"));
         Self::download_unless_present(&file, machine).await?;
         Self::check_pinned(&file, sha256)?;
         Ok(file)
@@ -112,10 +112,10 @@ impl LinuxAppImageRuntime {
             })
     }
 
-    pub(super) fn cache_folder() -> PathBuf {
-        yckr_core::cache::root()
+    pub(super) fn cache_folder() -> Result<PathBuf, Failure> {
+        Ok(yckr_core::cache::root()?
             .join(yckr_core::cache::CacheStatus::RUNTIME_FOLDER)
-            .join(format!("appimage-runtime-{}", Self::RELEASE))
+            .join(format!("appimage-runtime-{}", Self::RELEASE)))
     }
 }
 
@@ -165,7 +165,7 @@ mod tests {
 
     #[test]
     fn the_runtime_is_kept_in_the_runtime_cache() {
-        let folder = LinuxAppImageRuntime::cache_folder();
+        let folder = LinuxAppImageRuntime::cache_folder().expect("cache folder");
         assert!(folder.ends_with("runtime/appimage-runtime-20251108"));
     }
 }

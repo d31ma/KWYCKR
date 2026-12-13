@@ -5,7 +5,7 @@ use std::path::Path;
 struct Example;
 
 impl Example {
-    const TEXT: &'static str = "YON_PORT=8000\nYON_HOST=127.0.0.1\n# kept comment\nDATABASE_URL=\"postgres://example\"\nYON_DATABASE_PASSWORD=replace-me\n";
+    const TEXT: &'static str = "YON_PORT=8000\nYON_HOST=127.0.0.1\n# kept comment\ndatabase_url=\"postgres://example\"\nYON_DATABASE_PASSWORD=replace-me\nDATABASE_USER=kept\n";
 }
 
 fn plan(root: &Path) -> MigrationFixPlan {
@@ -22,7 +22,7 @@ fn env_example_names_are_renamed_or_commented_out_with_values_unchanged() {
     let written = fs::read_to_string(root.join(".env.example")).expect("example");
     assert_eq!(
         written,
-        "# ty start refuses YON_PORT in .env; set server.port in server/application.json, or pass --port to ty start.\n# YON_PORT=8000\n# ty start refuses YON_HOST in .env; set server.host in server/application.json.\n# YON_HOST=127.0.0.1\n# kept comment\nYON_DATABASE_URL=\"postgres://example\"\nYON_DATABASE_PASSWORD=replace-me\n"
+        "# ty start refuses YON_PORT in .env; set server.port in server/application.json, or pass --port to ty start.\n# YON_PORT=8000\n# ty start refuses YON_HOST in .env; set server.host in server/application.json.\n# YON_HOST=127.0.0.1\n# kept comment\nYON_DATABASE_URL=\"postgres://example\"\nYON_DATABASE_PASSWORD=replace-me\nDATABASE_USER=kept\n"
     );
     assert_eq!(
         plan(root).change_count(),
@@ -65,10 +65,10 @@ fn env_is_never_written_and_each_refused_name_is_a_manual_step() {
 fn a_name_that_becomes_a_reserved_name_is_commented_out_not_renamed() {
     let project = tempfile::tempdir().expect("project");
     let root = project.path();
-    fs::write(root.join(".env.example"), "PORT=3000\nTAC_API_KEY=abc\n").expect("example");
+    fs::write(root.join(".env.example"), "port=3000\ntac_api_key=abc\n").expect("example");
     plan(root).write(root).expect("write");
     assert_eq!(
         fs::read_to_string(root.join(".env.example")).expect("example"),
-        "# ty start refuses PORT in .env; set server.port in server/application.json, or pass --port to ty start.\n# PORT=3000\nYON_API_KEY=abc\n"
+        "# ty start refuses port in .env; set server.port in server/application.json, or pass --port to ty start.\n# port=3000\nYON_API_KEY=abc\n"
     );
 }

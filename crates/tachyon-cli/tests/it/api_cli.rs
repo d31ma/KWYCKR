@@ -44,6 +44,14 @@ fn ty() -> Command {
     Command::new(env!("CARGO_BIN_EXE_ty"))
 }
 
+fn ty_with_cache(home: &Path, cache: &Path) -> Command {
+    let settings = serde_json::json!({"format": 1, "cache": {"dir": cache}});
+    write(&home.join(".yckr/config.json"), &settings.to_string());
+    let mut command = ty();
+    command.env("HOME", home).env("USERPROFILE", home);
+    command
+}
+
 fn run(command: &mut Command) -> Output {
     command.output().expect("the ty process should start")
 }
@@ -100,13 +108,14 @@ fn api_freeze_saves_the_baseline_that_later_bundles_enforce() {
 }
 
 #[test]
-fn cache_status_and_clean_work_on_the_tac_cache_dir() {
+fn cache_status_and_clean_work_on_the_cache_dir_of_the_machine_settings() {
+    let home = tempfile::tempdir().expect("home");
     let cache = tempfile::tempdir().expect("cache");
     write(&cache.path().join("runtime/native-v1/entry"), "runtime");
     write(&cache.path().join("go-wasm/build/output"), "build");
     write(&cache.path().join("kept/file"), "not ours");
 
-    let status = run(ty().arg("cache").env("TAC_CACHE_DIR", cache.path()));
+    let status = run(ty_with_cache(home.path(), cache.path()).arg("cache"));
     assert!(status.status.success(), "{}", stderr(&status));
     let report = stdout(&status);
     assert!(report.contains("Runtime entries: 1"), "{report}");
@@ -115,11 +124,10 @@ fn cache_status_and_clean_work_on_the_tac_cache_dir() {
         "{report}"
     );
 
-    let cleaned = run(ty()
-        .args(["cache", "clean"])
-        .env("TAC_CACHE_DIR", cache.path()));
+    let mut clean = ty_with_cache(home.path(), cache.path());
+    let cleaned = run(clean.args(["cache", "clean"]));
     assert!(cleaned.status.success(), "{}", stderr(&cleaned));
-    assert!(stdout(&cleaned).contains("Cleared Tachyon runtime and build caches"));
+    assert!(stdout(&cleaned).contains("Cleared yckr runtime and build caches"));
     assert!(!cache.path().join("runtime").exists());
     assert!(!cache.path().join("go-wasm").exists());
     assert!(cache.path().join("kept/file").is_file());
@@ -228,14 +236,14 @@ fn doctor_migrate_and_api_help_describe_what_they_do() {
 }
 
 #[test]
-fn handler_invoke_refuses_to_pass_ty_variables() {
+fn handler_invoke_refuses_to_pass_the_own_variables_of_yckr() {
     let workspace = tempfile::tempdir().expect("workspace");
     write(
         &workspace.path().join(ItemsFixture::CONTROLLER),
         ItemsFixture::ONE_ROUTE,
     );
 
-    for name in ["TAC_TOKEN", "YON_SECRET", "HTTPS_PROXY", "tachyon_home"] {
+    for name in ["YON_SECRET", "yon_secret", "HTTPS_PROXY", "no_proxy"] {
         let refused = run(ty()
             .args(["handler", "invoke", ItemsFixture::CONTROLLER])
             .arg("--project")

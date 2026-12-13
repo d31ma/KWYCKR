@@ -10,6 +10,13 @@ pub struct AddressArgs {
     pub port: Option<u16>,
     #[arg(help = "Explicitly permit exposure beyond the local machine", long)]
     pub allow_non_loopback: bool,
+    #[arg(
+        help = "Application profiles to apply, in order; later ones win (server/application.<profile>.json)",
+        long,
+        value_delimiter = ',',
+        value_name = "NAME"
+    )]
+    pub profile: Vec<String>,
 }
 
 impl AddressArgs {
@@ -20,6 +27,7 @@ impl AddressArgs {
             host: self.host.clone(),
             port: self.port,
             allow_non_loopback: self.allow_non_loopback,
+            profiles: self.profile.clone(),
         }
     }
 }
