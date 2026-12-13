@@ -7,6 +7,10 @@ fn write(folder: &Path, text: &str) {
     std::fs::write(folder.join(MachineToolchains::FILE), text).expect("write settings");
 }
 
+fn resolved(folder: &Path, path: &str) -> PathBuf {
+    folder.join(path)
+}
+
 #[test]
 fn without_a_file_every_toolchain_is_unset() {
     let folder = tempfile::tempdir().expect("folder");
@@ -29,7 +33,10 @@ fn the_nearest_file_above_the_start_folder_is_used() {
         toolchains.kotlin_wasm_stdlib(),
         Some(machine.path().join("lib/stdlib.klib"))
     );
-    assert_eq!(toolchains.teavm_home(), Some(PathBuf::from("/opt/teavm")));
+    assert_eq!(
+        toolchains.teavm_home(),
+        Some(resolved(machine.path(), "/opt/teavm"))
+    );
 }
 
 #[test]
@@ -40,14 +47,17 @@ fn every_web_language_path_is_read() {
         r#"{"toolchains": {"swiftWasmSdk": "/sdk", "swiftWasmCompiler": "/bin/swiftc", "cppWasmCompiler": "/bin/em++"}}"#,
     );
     let toolchains = MachineToolchains::read_within(machine.path(), machine.path()).expect("read");
-    assert_eq!(toolchains.swift_wasm_sdk(), Some(PathBuf::from("/sdk")));
+    assert_eq!(
+        toolchains.swift_wasm_sdk(),
+        Some(resolved(machine.path(), "/sdk"))
+    );
     assert_eq!(
         toolchains.swift_wasm_compiler(),
-        Some(PathBuf::from("/bin/swiftc"))
+        Some(resolved(machine.path(), "/bin/swiftc"))
     );
     assert_eq!(
         toolchains.cpp_wasm_compiler(),
-        Some(PathBuf::from("/bin/em++"))
+        Some(resolved(machine.path(), "/bin/em++"))
     );
 }
 
@@ -63,7 +73,10 @@ fn the_windows_package_paths_are_read() {
         toolchains.webview2_sdk(),
         Some(machine.path().join("webview2"))
     );
-    assert_eq!(toolchains.makemsix(), Some(PathBuf::from("/bin/makemsix")));
+    assert_eq!(
+        toolchains.makemsix(),
+        Some(resolved(machine.path(), "/bin/makemsix"))
+    );
 }
 
 #[test]
@@ -92,7 +105,7 @@ fn without_a_root_folder_a_file_above_is_read() {
     let toolchains = MachineToolchains::read(&project).expect("read");
     assert_eq!(
         toolchains.teavm_home(),
-        Some(PathBuf::from("/outside/teavm"))
+        Some(resolved(outside.path(), "/outside/teavm"))
     );
 }
 
