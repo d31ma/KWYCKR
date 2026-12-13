@@ -153,7 +153,7 @@ impl SourceChanges {
     }
 
     fn is_root_configuration(name: &str) -> bool {
-        name == ".tachyonrc" || name.starts_with("middleware.")
+        name == ".yckrrc" || name.starts_with("middleware.")
     }
 
     fn normal_name(component: Component<'_>) -> Option<&OsStr> {
@@ -346,7 +346,7 @@ mod tests {
 
     #[test]
     fn every_supported_root_configuration_invalidates_the_dev_build() {
-        for name in [".tachyonrc", "client/manifest.json"] {
+        for name in [".yckrrc", "client/manifest.json"] {
             let changed = changes(&[name]);
             assert_eq!(changed.paths(), vec![String::from(name)]);
             assert_eq!(changed.action(), SourceAction::Reload);

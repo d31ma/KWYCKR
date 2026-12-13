@@ -529,12 +529,16 @@ fn classify_file(
     let Some(mut finding) = classify_name(relative, name) else {
         return Ok(());
     };
-    if name == ".tachyonrc" && declares_interpreters(root, relative) {
+    if is_settings_file(name) && declares_interpreters(root, relative) {
         mark_interpreters_removed(&mut finding);
     }
     check_supervised_handler(root, relative, &mut finding)?;
     findings.push(finding);
     observe_file_contents(root, relative, name, signals, findings)
+}
+
+fn is_settings_file(name: &str) -> bool {
+    matches!(name, ".yckrrc" | ".tachyonrc")
 }
 
 fn declares_interpreters(root: &Path, relative: &str) -> bool {
@@ -967,6 +971,13 @@ fn classify_server_or_configuration(relative: &str, name: &str) -> Option<Migrat
         )),
         ".tachyonrc" => Some(MigrationFinding::new(
             relative,
+            "config.settings-file",
+            MigrationStatus::Changed,
+            "yckr reads worker intervals from .yckrrc; a .tachyonrc file is no longer read.",
+            Some("Rename .tachyonrc to .yckrrc."),
+        )),
+        ".yckrrc" => Some(MigrationFinding::new(
+            relative,
             "config.workers",
             MigrationStatus::Supported,
             "Declares bounded worker intervals. The removed interpreters field is classified \
@@ -1017,7 +1028,7 @@ fn classify_by_location(relative: &str, name: &str) -> Option<MigrationFinding> 
             "server.worker",
             MigrationStatus::Supported,
             "A worker is a supervised Yon handler invoked on a schedule. Declare its interval \
-             under \"workers\" in .tachyonrc; arbitrary interpreter registration is removed.",
+             under \"workers\" in .yckrrc; arbitrary interpreter registration is removed.",
             None,
         ));
     }
@@ -1554,7 +1565,7 @@ mod tests {
         write(root.path(), "server/workers/job.js", "export default {}");
         write(
             root.path(),
-            ".tachyonrc",
+            ".yckrrc",
             r#"{"workers":{"server/workers/job.js":{"every_seconds":30}}}"#,
         );
         let report = check(root.path());
@@ -1624,16 +1635,30 @@ mod tests {
     }
 
     #[test]
+    fn an_old_settings_file_is_reported_with_the_new_name() {
+        let root = project();
+        write(root.path(), "client/pages/tac.html", "<main>x</main>");
+        write(root.path(), ".tachyonrc", "{}");
+        let report = check(root.path());
+        let finding = with_feature(&report, "config.settings-file");
+        assert_eq!(finding.source, ".tachyonrc");
+        assert_eq!(
+            finding.action.as_deref(),
+            Some("Rename .tachyonrc to .yckrrc.")
+        );
+    }
+
+    #[test]
     fn removed_interpreter_registration_keeps_workers_and_requires_relay() {
         let root = project();
         write(root.path(), "client/pages/tac.html", "<main>x</main>");
         write(
             root.path(),
-            ".tachyonrc",
+            ".yckrrc",
             r#"{"interpreters":{"rb":["ruby"]},"workers":{"server/workers/beat.js":{"every_seconds":30}}}"#,
         );
         let report = check(root.path());
-        let finding = with_source(&report, ".tachyonrc");
+        let finding = with_source(&report, ".yckrrc");
         assert_eq!(finding.status, MigrationStatus::Changed);
         assert_eq!(finding.feature, "config.workers");
         assert!(finding.detail.contains("interpreters"), "{finding:?}");
@@ -1799,7 +1824,7 @@ mod tests {
         write(root, "server/routes/yon.rs", "fn main() {}");
         write(root, "middleware.js", "export default {}");
         write(root, "server/workers/job.js", "export {}");
-        write(root, ".tachyonrc", "{}");
+        write(root, ".yckrrc", "{}");
     }
 
     #[test]

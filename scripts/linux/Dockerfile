@@ -228,10 +228,10 @@ ARG PYODIDE_SHA256=2abdcc2e35208af406e07724cffa85bc582ced97e9028383ecf5462541393
 RUN curl --proto '=https' --tlsv1.2 -fsSL -o /tmp/pyodide.tar.bz2 \
       "https://github.com/pyodide/pyodide/releases/download/${PYODIDE_VERSION}/pyodide-core-${PYODIDE_VERSION}.tar.bz2" \
  && echo "${PYODIDE_SHA256}  /tmp/pyodide.tar.bz2" | sha256sum -c - \
- && mkdir -p /tmp/pyodide "/root/.cache/tachyon/python-web/${PYODIDE_VERSION}" \
+ && mkdir -p /tmp/pyodide "/root/.cache/yckr/python-web/${PYODIDE_VERSION}" \
  && tar -xjf /tmp/pyodide.tar.bz2 -C /tmp/pyodide \
  && for name in pyodide.mjs pyodide.asm.mjs pyodide.asm.wasm python_stdlib.zip pyodide-lock.json; do \
-      cp "/tmp/pyodide/pyodide/${name}" "/root/.cache/tachyon/python-web/${PYODIDE_VERSION}/${name}" || exit 1; \
+      cp "/tmp/pyodide/pyodide/${name}" "/root/.cache/yckr/python-web/${PYODIDE_VERSION}/${name}" || exit 1; \
     done \
  && rm -rf /tmp/pyodide /tmp/pyodide.tar.bz2
 
