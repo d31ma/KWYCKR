@@ -5,6 +5,7 @@ use crate::status_call::StatusCall;
 use kwyckr::BackendSwitch;
 use std::sync::Arc;
 use std::time::Duration;
+use yckr_cli::utils::TerminalLine;
 use yckr_serve::status_route::StatusRoute;
 
 pub struct StatusWatch {
@@ -69,7 +70,7 @@ impl StatusWatch {
 
     fn print_when(print: bool, line: &str) {
         if print {
-            eprintln!("{line}");
+            TerminalLine::error(line);
         }
     }
 }

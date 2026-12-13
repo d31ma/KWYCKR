@@ -4,6 +4,7 @@ use crate::record_reader::RecordReader;
 use crate::status_call::StatusCall;
 use std::path::PathBuf;
 use std::sync::Arc;
+use yckr_cli::utils::TerminalLine;
 use yckr_serve::backend_status::BackendStatus;
 
 pub struct RecordFollow {
@@ -57,10 +58,10 @@ impl RecordFollow {
         };
         self.refused = None;
         let words = Self::LINK_WORDS[usize::from(switching)];
-        eprintln!(
+        TerminalLine::error(&format!(
             "yckr: {words} kyckr {} at {}",
             status.version, candidate.address
-        );
+        ));
         self.life.linked(&status.version, candidate.address, words);
         Some(candidate)
     }
@@ -80,7 +81,7 @@ impl RecordFollow {
 
     fn print_when(print: bool, line: &str) {
         if print {
-            eprintln!("{line}");
+            TerminalLine::error(line);
         }
     }
 }

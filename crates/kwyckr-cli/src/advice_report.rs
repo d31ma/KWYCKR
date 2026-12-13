@@ -1,4 +1,5 @@
 use kwyckr::SimplerForms;
+use kwyckr::TerminalText;
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -14,7 +15,7 @@ impl AdviceReport {
     pub fn simpler_forms(project: &Path) -> Self {
         let project = project.to_path_buf();
         Self::new(Box::new(move || {
-            eprint!("{}", SimplerForms::report(&project));
+            TerminalText::error_block(&SimplerForms::report(&project));
         }))
     }
 

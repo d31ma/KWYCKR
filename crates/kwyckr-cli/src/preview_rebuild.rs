@@ -3,6 +3,7 @@ use crate::command_host::CommandHost;
 use crate::source_fingerprint::SourceFingerprint;
 use crate::target_build::TargetBuild;
 use kwyckr::Failure;
+use kwyckr::TerminalText;
 use std::future::Future;
 use std::path::PathBuf;
 use std::pin::Pin;
@@ -87,7 +88,7 @@ impl PreviewRebuild {
     }
 
     fn reported(result: Result<(), Failure>) -> bool {
-        let _shown = result.map_err(|failure| eprint!("{failure}"));
+        let _shown = result.map_err(|failure| TerminalText::error_block(&failure.to_string()));
         true
     }
 

@@ -2,6 +2,7 @@ use super::SiteBuilder;
 use super::rebuild_discovery::RebuildDiscovery;
 use super::{DevServerOptions, HotUpdateHub, WatchPlan, WatchWait};
 use crate::hot_update::{SourceAction, SourceChanges, SourceWatcher};
+use crate::terminal_text::TerminalText;
 use crate::tool_restart::{ToolRestart, ToolUpdate};
 use crate::{BuildResult, Failure, Project};
 use futures_util::future::OptionFuture;
@@ -176,7 +177,7 @@ impl WatchTask {
         match event {
             Ok(event) => changes.record_event(project_root, event),
             Err(error) => {
-                eprintln!("Source watcher reported an error: {error}");
+                TerminalText::error_line(&format!("Source watcher reported an error: {error}"));
                 changes.force_reload();
             }
         }
@@ -209,10 +210,10 @@ impl WatchTask {
         project_root: &Path,
         cancellation: &CancellationToken,
     ) -> Option<SourceChanges> {
-        eprintln!(
+        TerminalText::error_line(&format!(
             "Project root '{}' no longer exists; stopping the development server.",
             project_root.display()
-        );
+        ));
         cancellation.cancel();
         None
     }
@@ -326,7 +327,7 @@ impl WatchTask {
         match project {
             Err(failure) => {
                 self.hot_updates.publish_diagnostics(paths, &failure);
-                eprint!("{failure}");
+                TerminalText::error_block(&failure.to_string());
                 true
             }
             Ok(project) => {
@@ -374,7 +375,7 @@ impl WatchTask {
             }
             Some(Err(failure)) => {
                 self.hot_updates.publish_diagnostics(paths, &failure);
-                eprint!("{failure}");
+                TerminalText::error_block(&failure.to_string());
                 true
             }
         }
@@ -384,14 +385,13 @@ impl WatchTask {
         progress_output: fn() -> Box<dyn std::io::Write + Send>,
         result: &BuildResult,
     ) {
-        use std::io::Write as _;
-        let mut stdout = progress_output();
-        let _ = writeln!(
-            stdout,
-            "Rebuilt {} route(s) ({})",
+        let mut output = progress_output();
+        let text = format!(
+            "Rebuilt {} route(s) ({})\n{}",
             result.route_count(),
-            result.sha256()
+            result.sha256(),
+            result.timings_line()
         );
-        let _ = writeln!(stdout, "{}", result.timings_line());
+        let _written = TerminalText::write_line(&mut output, &text);
     }
 }

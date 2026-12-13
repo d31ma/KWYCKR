@@ -1,4 +1,5 @@
 use crate::native_build_report::NativeBuildReport;
+use kwyckr::TerminalText;
 use kwyckr::{
     DevelopmentOrigin, Failure, NativeAppLaunch, NativeAppSources, NativeBuildOptions,
     NativeBuildResult, NativeCompiler,
@@ -7,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 use tokio::sync::watch;
 use yckr_cli::utils::ProductOutput;
+use yckr_cli::utils::TerminalLine;
 
 pub struct NativeAppKeeper {
     project: PathBuf,
@@ -122,10 +124,10 @@ impl NativeAppKeeper {
             .is_ok();
         let late = tokio::time::Instant::now() >= deadline;
         late.then(|| {
-            eprintln!(
+            TerminalLine::error(&format!(
                 "The development server did not start, so {} preview did not open the app.",
                 self.tool
-            );
+            ));
         });
         if [*reached, late].contains(&true) {
             return false;
@@ -147,16 +149,15 @@ impl NativeAppKeeper {
         NativeAppLaunch::start(&build, &self.development)
             .await
             .map(|app| self.opened(app))
-            .map_err(|failure| eprint!("{failure}"))
+            .map_err(|failure| TerminalText::error_block(&failure.to_string()))
             .ok()
     }
 
     fn build_failed(&self, failure: &Failure) {
-        eprint!("{failure}");
-        eprintln!(
-            "Fix the problem and save; {} preview builds the app again.",
+        TerminalText::error_block(&format!(
+            "{failure}Fix the problem and save; {} preview builds the app again.\n",
             self.tool
-        );
+        ));
     }
 
     fn opened(&self, app: NativeAppLaunch) -> NativeAppLaunch {

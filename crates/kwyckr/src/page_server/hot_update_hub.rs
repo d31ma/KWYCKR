@@ -1,5 +1,6 @@
 use super::{DiagnosticEntry, EventStream, ProducerTasks, ServerResponse};
 use crate::hot_update::SourceAction;
+use crate::terminal_text::TerminalText;
 use crate::tool_restart::ToolUpdate;
 use crate::{BuildResult, Failure};
 use axum::body::Body;
@@ -223,7 +224,7 @@ impl HotUpdateHub {
 
     fn announce(&self, notice: &Failure) {
         self.publish_diagnostics(Vec::new(), notice);
-        eprint!("{notice}");
+        TerminalText::error_block(&notice.to_string());
     }
 
     fn remember_build_id(&self, build_id: Option<&String>) {

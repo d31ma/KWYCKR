@@ -15,6 +15,7 @@ use std::future::Future;
 use std::path::Path;
 use std::sync::Arc;
 use yckr_cli::CommandWords;
+use yckr_cli::utils::TerminalLine;
 use yckr_contracts::PRODUCT_VERSION;
 
 pub struct LinkedServer {
@@ -80,12 +81,12 @@ impl LinkedServer {
     ) -> Option<PeerLink> {
         let Some(peer) = peer else {
             life.no_backend();
-            eprintln!(
+            TerminalLine::error(&format!(
                 "yckr: kwyckr {PRODUCT_VERSION} ready at {}, no backend: start it with {} serve {}",
                 frontend.url(),
                 CommandWords::YCKR.backend,
                 root.display()
-            );
+            ));
             return None;
         };
         Some(Self::linked(frontend, peer, life))
@@ -95,12 +96,12 @@ impl LinkedServer {
         frontend
             .backend_switch()
             .point_to_address(peer.address, peer.secret.text().to_owned());
-        eprintln!(
+        TerminalLine::error(&format!(
             "yckr: kwyckr {PRODUCT_VERSION} ready at {}, linked to kyckr {} at {}",
             frontend.url(),
             peer.status.version,
             peer.address
-        );
+        ));
         life.linked(&peer.status.version, peer.address, FrontendLife::LINKED_TO);
         PeerLink {
             address: peer.address,

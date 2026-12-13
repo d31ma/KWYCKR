@@ -7,6 +7,7 @@ use crate::serve_request::ServeRequest;
 use crate::serving_policy::ServingPolicy;
 use crate::start_step::StartStep;
 use crate::start_stopped::StartStopped;
+use kwyckr::TerminalText;
 use kwyckr::{
     ApplicationConfig, BindRefusal, DevServerOptions, DevelopmentOrigin, ErrorPageServer,
     ErrorPageWait, Failure,
@@ -119,7 +120,7 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
         failure: &Failure,
         stopped: watch::Receiver<bool>,
     ) -> Result<StartStep<B::Server>, Failure> {
-        eprint!("{failure}");
+        TerminalText::error_block(&failure.to_string());
         let mut page = self.error_page(error_page, failure).await?;
         let waited = Self::waited(&mut page, stopped).await;
         Self::after_wait(waited, page).await
@@ -202,7 +203,7 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
 
     fn show_untested(server: &B::Server, untested: Option<Failure>) {
         if let Some(failure) = untested {
-            eprint!("{failure}");
+            TerminalText::error_block(&failure.to_string());
             B::show_start_diagnostics(server, &failure);
         }
     }

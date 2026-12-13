@@ -8,6 +8,7 @@ use crate::serving_policy::ServingPolicy;
 use clap::Args;
 use kwyckr::Failure;
 use std::path::{Path, PathBuf};
+use yckr_cli::utils::TerminalLine;
 
 #[derive(Args, Clone, Debug)]
 pub struct StartArgs {
@@ -63,7 +64,7 @@ impl StartArgs {
     }
 
     fn refuse_without_backend() -> ! {
-        eprintln!("{}", Self::MISSING_BACKEND);
+        TerminalLine::error(Self::MISSING_BACKEND);
         std::process::exit(Self::MISSING_BACKEND_EXIT)
     }
 }

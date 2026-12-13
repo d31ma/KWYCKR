@@ -38,14 +38,9 @@ impl ServeLoop {
     }
 
     fn print_build(build: Option<&BuildResult>, building: bool) {
-        let mut stdout = ProductOutput::writer();
         match (build, building) {
-            (Some(build), _) => {
-                let _ = writeln!(stdout, "{}", build.timings_line());
-            }
-            (None, true) => {
-                let _ = writeln!(stdout, "{}", Self::LAST_BUILD);
-            }
+            (Some(build), _) => ProductOutput::line(&build.timings_line()),
+            (None, true) => ProductOutput::line(Self::LAST_BUILD),
             (None, false) => {}
         }
     }

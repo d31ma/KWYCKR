@@ -1,4 +1,5 @@
 use crate::client_test_runner::ClientTestRunner;
+use kwyckr::TerminalText;
 use kwyckr::method_coverage::RecordedCalls;
 use kwyckr::{ComposedTypes, Failure, SimplerForms};
 use std::path::{Path, PathBuf};
@@ -15,7 +16,7 @@ impl ClientTestCommand {
     pub fn execute(project: &Path, coverage: bool) -> Result<(), Failure> {
         let resolved = ProjectRoot::resolve(project)?;
         let project = resolved.as_path();
-        eprint!("{}", SimplerForms::report(project));
+        TerminalText::error_block(&SimplerForms::report(project));
         ComposedTypes::write(project)?;
         RecordedCalls::invalidate(project)?;
         let units = kwyckr::client_tests::units(project, Self::REALM);

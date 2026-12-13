@@ -1,4 +1,5 @@
 use super::HeaderNames;
+use crate::terminal_text::TerminalText;
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, Response};
@@ -56,10 +57,8 @@ impl AccessLog {
         let method = request.method().to_string();
         let path = request.uri().path().to_owned();
         let response = next.run(request).await;
-        eprintln!(
-            "{}",
-            Self::event(&method, &path, &response, started.elapsed())
-        );
+        let event = Self::event(&method, &path, &response, started.elapsed());
+        TerminalText::error_line(&event);
         response
     }
 }
