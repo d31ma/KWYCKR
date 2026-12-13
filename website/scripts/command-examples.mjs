@@ -11,7 +11,6 @@ import { NativeCoverage } from './native-coverage.mjs'
 export class CommandExamples {
   static suffix = '.sh'
   static labelPrefix = 'commands'
-  static products = new Set(['ty', 'yckr'])
   static launcher = 'yckr'
   static engineFlags = new Map([['--kw', 'kw'], ['--k', 'k'], ['--b', 'b']])
   static versionFlags = new Set(['--kw-version', '--k-version', '--b-version'])
@@ -38,7 +37,7 @@ export class CommandExamples {
   static pinFormat = 'format = "1"'
   static otherKind = 'other program'
   static reasons = {
-    otherProgram: 'not a ty or yckr command',
+    otherProgram: 'not a yckr command',
     placeholder: 'the line has a placeholder such as <command>',
     pipeline: 'the line pipes into another program',
     native: 'native target',
@@ -90,7 +89,7 @@ export class CommandExamples {
    * @returns {string}
    */
   static #kindName(program, engines) {
-    if (!CommandExamples.products.has(program)) return CommandExamples.otherKind
+    if (program !== CommandExamples.launcher) return CommandExamples.otherKind
     return [program, ...engines.map(engine => `--${engine}`)].join(' ')
   }
 
@@ -261,7 +260,7 @@ export class CommandExamples {
    */
   static #skipReason(command, call) {
     const rules = [
-      { reason: CommandExamples.reasons.otherProgram, applies: !CommandExamples.products.has(command.program) },
+      { reason: CommandExamples.reasons.otherProgram, applies: command.program !== CommandExamples.launcher },
       { reason: CommandExamples.reasons.placeholder, applies: CommandExamples.placeholder.test(command.text) },
       { reason: CommandExamples.reasons.pipeline, applies: command.arguments.includes(CommandExamples.pipe) },
       { reason: CommandExamples.reasons.storageEngine, applies: call.engines.includes(CommandExamples.storageEngine) },

@@ -17,7 +17,7 @@ const launcher = require('node:path').basename(process.argv[1]) === 'yckr'
 const frontend = process.argv.includes('--kw')
 const say = launcher ? text => console.error(text) : text => console.log(text)
 if (launcher && !fs.existsSync('yckr.lock') && !fs.existsSync('../yckr.lock')) { console.error('no yckr.lock'); process.exit(2) }
-if (launcher && !process.env.YCKR_CACHE_DIR) { console.error('no YCKR_CACHE_DIR'); process.exit(2) }
+if (launcher && !process.env.XDG_CACHE_HOME) { console.error('no XDG_CACHE_HOME'); process.exit(2) }
 if (command === 'init') { fs.mkdirSync(rest[0] ?? '.', { recursive: true }); process.exit(rest.includes('--skip-tools') ? 0 : 4) }
 if (command === 'fails') process.exit(3)
 if (command === 'quits') { say('ready at http://127.0.0.1:1/'); process.exit(0) }
@@ -61,11 +61,11 @@ if (command === 'serve' && !frontend) {
 
   /** @param {{launcher?: string}} [choice] */
   static run(choice = {}) {
-    const ty = FakeProducts.write('ty')
+    const frontend = FakeProducts.write('kwyckr')
     const engine = FakeProducts.resolved(FakeProducts.write('engine'))
     const launcher = choice.launcher ?? FakeProducts.write('yckr')
     const products = { frontend: engine, backend: engine, launcher: { name: 'yckr', path: launcher, sha256: choice.launcher ? 'missing' : 'test' } }
-    return new CommandExampleRun(ty, products, mkdtempSync(path.join(FakeProducts.folder, 'scratch-')))
+    return new CommandExampleRun(frontend, products, mkdtempSync(path.join(FakeProducts.folder, 'scratch-')))
   }
 
   /** @param {string} line */
@@ -77,29 +77,29 @@ if (command === 'serve' && !frontend) {
 
 afterAll(() => rmSync(FakeProducts.folder, { recursive: true, force: true }))
 
-describe('the command check runs each line with the same rules for ty and yckr', () => {
+describe('the command check runs each yckr line through the launcher', () => {
   test('a one-time command passes when it exits 0', async () => {
-    await FakeProducts.run().run(FakeProducts.check('ty bundle'))
+    await FakeProducts.run().run(FakeProducts.check('yckr --kw bundle'))
   })
 
   test('a one-time command fails when it exits with another code', async () => {
-    await expect(FakeProducts.run().run(FakeProducts.check('ty fails'))).rejects.toThrow('the command exited 3')
+    await expect(FakeProducts.run().run(FakeProducts.check('yckr --kw fails'))).rejects.toThrow('the command exited 3')
   })
 
   test('an init line runs in an empty folder without installing tools', async () => {
-    await FakeProducts.run().run(FakeProducts.check('ty init my-app --yes'))
+    await FakeProducts.run().run(FakeProducts.check('yckr --kw init my-app --yes'))
   })
 
   test('a server passes when it is ready, answers and stops', async () => {
-    await FakeProducts.run().run(FakeProducts.check('ty preview'))
+    await FakeProducts.run().run(FakeProducts.check('yckr --kw --k preview'))
   })
 
   test('a start line serves a bundle that the gate made first', async () => {
-    await FakeProducts.run().run(FakeProducts.check('ty start --port 8080'))
+    await FakeProducts.run().run(FakeProducts.check('yckr --kw start --port 8080'))
   })
 
   test('a server that stops by itself fails', async () => {
-    const check = { ...FakeProducts.check('ty quits'), plan: { ...FakeProducts.check('ty quits').plan, kind: /** @type {'server'} */ ('server') } }
+    const check = { ...FakeProducts.check('yckr --kw quits'), plan: { ...FakeProducts.check('yckr --kw quits').plan, kind: /** @type {'server'} */ ('server') } }
     await expect(FakeProducts.run().run(check)).rejects.toThrow()
   })
 
@@ -133,10 +133,10 @@ describe('the command check runs each line with the same rules for ty and yckr',
     const scratch = mkdtempSync(path.join(FakeProducts.folder, 'shared-'))
     const older = path.join(scratch, 'commands', 'run-older')
     mkdirSync(older, { recursive: true })
-    const ty = FakeProducts.write('ty')
-    const engine = FakeProducts.resolved(ty)
-    const run = new CommandExampleRun(ty, { frontend: engine, backend: engine, launcher: engine }, scratch)
-    await run.run(FakeProducts.check('ty bundle'))
+    const frontend = FakeProducts.write('kwyckr')
+    const engine = FakeProducts.resolved(frontend)
+    const run = new CommandExampleRun(frontend, { frontend: engine, backend: engine, launcher: engine }, scratch)
+    await run.run(FakeProducts.check('yckr --kw bundle'))
     const own = run.finish()
     expect(own && existsSync(own)).toBe(false)
     expect(readdirSync(path.join(scratch, 'commands'))).toEqual(['run-older'])

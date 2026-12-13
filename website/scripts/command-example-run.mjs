@@ -28,12 +28,12 @@ export class CommandExampleRun {
   static backendArguments = ['--k', 'serve', '--port', '0']
 
   /**
-   * @param {string} ty
+   * @param {string} frontend
    * @param {ProductSet} products
    * @param {string} scratchRoot
    */
-  constructor(ty, products, scratchRoot) {
-    this.ty = ty
+  constructor(frontend, products, scratchRoot) {
+    this.frontend = frontend
     this.products = products
     this.root = path.join(scratchRoot, CommandExampleRun.folderName)
     /** @type {string | undefined} */
@@ -113,7 +113,7 @@ export class CommandExampleRun {
     const work = await this.#workFolder(lineRoot, plan)
     await this.#bundleFirst(work, plan)
     const environment = await this.#environment(lineRoot, work, plan)
-    await this.#runPlan(this.#binaryFor(plan), plan, work, environment)
+    await this.#runPlan(this.#launcherBinary(), plan, work, environment)
   }
 
   /**
@@ -141,8 +141,8 @@ export class CommandExampleRun {
   async #makeScaffold() {
     const folder = path.join(this.#ownFolder(), 'scaffold')
     mkdirSync(folder)
-    const result = await SupervisedCommand.run(this.ty, ['init', CommandExampleRun.projectName, '--skip-tools'], this.#onceOptions(folder, process.env))
-    CommandExampleRun.#requireSuccess(result, 'the project that each command runs in (ty init app --skip-tools)')
+    const result = await SupervisedCommand.run(this.frontend, ['init', CommandExampleRun.projectName, '--skip-tools'], this.#onceOptions(folder, process.env))
+    CommandExampleRun.#requireSuccess(result, 'the project that each command runs in (kwyckr init app --skip-tools)')
     return path.join(folder, CommandExampleRun.projectName)
   }
 
@@ -152,8 +152,8 @@ export class CommandExampleRun {
    */
   async #bundleFirst(work, plan) {
     if (!plan.needsBundle) return
-    const result = await SupervisedCommand.run(this.ty, ['bundle'], this.#onceOptions(work, process.env))
-    CommandExampleRun.#requireSuccess(result, 'the bundle that a start command serves (ty bundle)')
+    const result = await SupervisedCommand.run(this.frontend, ['bundle'], this.#onceOptions(work, process.env))
+    CommandExampleRun.#requireSuccess(result, 'the bundle that a start command serves (kwyckr bundle)')
   }
 
   /**
@@ -163,8 +163,6 @@ export class CommandExampleRun {
    * @returns {Promise<NodeJS.ProcessEnv>}
    */
   async #environment(lineRoot, work, plan) {
-    const base = { ...process.env, ...plan.environment }
-    if (plan.product !== CommandExamples.launcher) return base
     this.#pinEngines(lineRoot, work)
     return { ...ProductBinaries.launcherEnvironment(await this.#stagedEngines()), ...plan.environment }
   }
@@ -198,16 +196,12 @@ export class CommandExampleRun {
   async #stageEngines() {
     CommandExampleRun.#requirePresent(this.products.frontend)
     CommandExampleRun.#requirePresent(this.products.backend)
-    const cache = path.join(this.#ownFolder(), 'yckr-cache')
+    const cache = ProductBinaries.engineCache(path.join(this.#ownFolder(), 'yckr-cache'))
     return ProductBinaries.stageEngines(cache, { frontend: this.products.frontend.path, backend: this.products.backend.path })
   }
 
-  /**
-   * @param {Required<CommandPlan>} plan
-   * @returns {string}
-   */
-  #binaryFor(plan) {
-    if (plan.product !== CommandExamples.launcher) return this.ty
+  /** @returns {string} */
+  #launcherBinary() {
     CommandExampleRun.#requirePresent(this.products.launcher)
     return this.products.launcher.path
   }
