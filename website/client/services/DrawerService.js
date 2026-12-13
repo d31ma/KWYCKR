@@ -1,12 +1,15 @@
+/** @import { TaskScheduler } from '/models/TaskScheduler.ts' */
 @Service
 export default class DrawerService {
-  static wideScreen = '(min-width: 52rem)'
-  static panelId = 'docs-nav-panel'
-  static toggleSelector = '.docs-nav-toggle'
-  static linkSelector = '#docs-nav-panel a[href]'
-  static resizeReason = 'resize'
+  static _toggleSelector = '.docs-nav-toggle'
+  static _linkSelector = '#docs-nav-panel a[href]'
+  static _resizeReason = 'resize'
+  /** @type {TaskScheduler} */
+  @Needs
+  taskScheduler
   open = false
-  wide = DrawerService._isWide()
+  wide = false
+  _measuring = setTimeout(() => this._measure(), 0)
 
   toggle() {
     this.open = !this.open
@@ -15,26 +18,41 @@ export default class DrawerService {
 
   /** @returns {boolean} */
   covering() {
-    return this.open && !this.wide
+    return this._coversPage()
   }
 
   /** @param {CustomEvent<{ open: boolean, reason: string }>} event */
   changed(event) {
+    this._follow(event)
+  }
+
+  _measure() {
+    this.wide = DrawerService._buttonHidden()
+    this.taskScheduler.render()
+  }
+
+  /** @returns {boolean} */
+  _coversPage() {
+    return this.open && !this.wide
+  }
+
+  /** @param {CustomEvent<{ open: boolean, reason: string }>} event */
+  _follow(event) {
     if (event.target !== event.currentTarget) return
     this.open = event.detail.open
-    this.wide = DrawerService._isWide()
+    this.wide = DrawerService._buttonHidden()
     this._returnFocus(event.detail.reason)
   }
 
   _moveFocus() {
-    if (this.open) return DrawerService._focusFirst(DrawerService.linkSelector)
-    DrawerService._focusFirst(DrawerService.toggleSelector)
+    if (this.open) return DrawerService._focusFirst(DrawerService._linkSelector)
+    DrawerService._focusFirst(DrawerService._toggleSelector)
   }
 
   /** @param {string} reason */
   _returnFocus(reason) {
-    if (this.open || reason === DrawerService.resizeReason) return
-    DrawerService._focusFirst(DrawerService.toggleSelector)
+    if (this.open || reason === DrawerService._resizeReason) return
+    DrawerService._focusFirst(DrawerService._toggleSelector)
   }
 
   /** @param {string} selector */
@@ -43,7 +61,7 @@ export default class DrawerService {
   }
 
   /** @returns {boolean} */
-  static _isWide() {
-    return globalThis.matchMedia?.(DrawerService.wideScreen).matches ?? false
+  static _buttonHidden() {
+    return document.querySelector(DrawerService._toggleSelector)?.checkVisibility() === false
   }
 }
