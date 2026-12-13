@@ -31,22 +31,27 @@ impl MachineToolchains {
         Self::read_file(file)
     }
 
+    #[must_use]
     pub fn kotlin_wasm_stdlib(&self) -> Option<PathBuf> {
         self.resolved(self.kotlin_wasm_stdlib.as_deref())
     }
 
+    #[must_use]
     pub fn swift_wasm_sdk(&self) -> Option<PathBuf> {
         self.resolved(self.swift_wasm_sdk.as_deref())
     }
 
+    #[must_use]
     pub fn swift_wasm_compiler(&self) -> Option<PathBuf> {
         self.resolved(self.swift_wasm_compiler.as_deref())
     }
 
+    #[must_use]
     pub fn cpp_wasm_compiler(&self) -> Option<PathBuf> {
         self.resolved(self.cpp_wasm_compiler.as_deref())
     }
 
+    #[must_use]
     pub fn teavm_home(&self) -> Option<PathBuf> {
         self.resolved(self.teavm_home.as_deref())
     }
