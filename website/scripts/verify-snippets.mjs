@@ -8,6 +8,7 @@ import net from 'node:net'
 import { cpus, loadavg } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ProductBinaries } from '../../scripts/product-binaries.mjs'
 import { withServer } from '../../scripts/release/server-probe.mjs'
 import { checkConfigurationBrowser, configurationTestFiles } from './verify-configuration-binding.mjs'
 import { CommandExampleRun } from './command-example-run.mjs'
@@ -42,7 +43,10 @@ class Limits {
 class Settings {
   static repo = fileURLToPath(new URL('../..', import.meta.url))
   static scratchRoot = readScratchRoot()
-  static binary = findCheckedBinary(Settings.repo)
+  static products = CommandExampleRun.resolveProducts()
+  static binary = findCheckedFrontend(Settings.products.frontend.path)
+  /** @type {{binary: string, environment: NodeJS.ProcessEnv} | undefined} */
+  static wholeApp = undefined
   static bun = process.env.TAC_BUN ?? process.env.YON_JAVASCRIPT_RUNTIME ?? 'bun'
   static {
     prepareToolEnvironment(Settings.repo, Settings.bun)
@@ -53,7 +57,6 @@ class Settings {
   static onlyFeature = readOption('--feature=')
   static shard = SnippetShard.parse(readOption('--shard='))
   static tacRuby = new TacRubyWarmUp(runCommand, Settings.binary, Settings.scratchRoot, reportWarmUp)
-  static products = CommandExampleRun.resolveProducts()
   static commandRun = new CommandExampleRun(Settings.binary, Settings.products, Settings.scratchRoot)
   static cache = new SnippetCache(path.join(Settings.scratchRoot, SnippetCache.folderName), !process.argv.includes('--no-cache'), '')
   static concurrency = chooseConcurrency()
@@ -157,24 +160,34 @@ class Staging {
   static keptFolders = new Set(['.tachyon', 'dist'])
 }
 
-/** @param {string} repo */
-function findBuiltBinary(repo) {
-  const targetDirectory = path.resolve(repo, process.env.CARGO_TARGET_DIR ?? 'target')
-  const executableName = process.platform === 'win32' ? 'ty.exe' : 'ty'
-  for (const mode of ['debug', 'release']) {
-    const candidate = path.join(targetDirectory, mode, executableName)
-    if (existsSync(candidate)) return candidate
-  }
-  return undefined
+/** @param {string} frontend @returns {string} */
+function findCheckedFrontend(frontend) {
+  assert.ok(existsSync(frontend), `The kwyckr frontend ${frontend} does not exist. Build it with \`cargo build --release --locked -p kwyckr-cli\` or set KWYCKR_BIN to its binary; installed or PATH binaries are never selected`)
+  return frontend
 }
 
-/** @param {string} repo */
-function findCheckedBinary(repo) {
-  const selected = process.env.TAC_BIN ?? findBuiltBinary(repo)
-  assert.ok(selected, 'Build this checkout first or set TAC_BIN to its binary; installed/PATH ty binaries are never selected')
-  const binary = path.resolve(selected)
-  assert.ok(existsSync(binary), `TAC_BIN does not exist: ${binary}`)
-  return binary
+/** @returns {{binary: string, environment: NodeJS.ProcessEnv}} */
+function stagedWholeApp() {
+  Settings.wholeApp ??= stageWholeApp()
+  return Settings.wholeApp
+}
+
+/** @returns {{binary: string, environment: NodeJS.ProcessEnv}} */
+function stageWholeApp() {
+  const cache = ProductBinaries.engineCache(path.join(Settings.scratchRoot, 'whole-app-engines'))
+  ProductBinaries.stageEngines(cache, { frontend: Settings.products.frontend.path, backend: Settings.products.backend.path })
+  return { binary: ProductBinaries.launcher(), environment: ProductBinaries.launcherEnvironment(cache) }
+}
+
+/**
+ * @template T
+ * @param {string} root
+ * @param {(request: import('../../scripts/release/server-probe.mjs').ProbeRequest) => Promise<T>} probe
+ * @returns {Promise<T>}
+ */
+async function withWholeApp(root, probe) {
+  const app = stagedWholeApp()
+  return await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', root, ['--no-watch', '--port', '0']), probe, { env: app.environment })
 }
 
 /**
@@ -1081,7 +1094,7 @@ async function executeHandler(label, files, handler, checkValue, expectedError) 
   await inStagingDirectory(label, async root => {
     for (const file of files) writeSnippetFile(root, file.name, file.code)
     FyloStaging.prepare(root)
-    await withServer(Settings.binary, ['serve', root, '--no-watch', '--port', '0'], async request => {
+    await withWholeApp(root, async request => {
       if (socket) {
         await checkSocket(label, request, socket[1] || '/')
         return
@@ -1245,7 +1258,7 @@ async function executeMiddleware(label, middleware) {
   await inStagingDirectory(label, async root => {
     writeSnippetFile(root, middleware.name, middleware.code)
     writeSnippetFile(root, 'server/controllers/PrivateController.js', Patterns.middlewareController)
-    await withServer(Settings.binary, ['serve', root, '--no-watch', '--port', '0'], async request => {
+    await withWholeApp(root, async request => {
       const refused = await request('/private')
       const refusedBody = await readBodyWithLimit(refused)
       assert.equal(refused.status, 401, `before must refuse a request without the token: ${refusedBody}`)
@@ -1941,7 +1954,7 @@ function runsSingleCheck(scope, suite) {
 
 async function main() {
   const scope = Settings.scope
-  console.log(`Selected CLI: ${Settings.binary}`)
+  console.log(`Selected frontend: ${Settings.binary}`)
   for (const binary of Object.values(Settings.products)) console.log(`Product binary ${CommandExampleRun.describe(binary)}`)
   console.log(`Staging: ${Settings.scratchRoot} (compiled handlers are cached here between runs)`)
   if (Settings.recordRuns) console.log(`Recording runs to ${Settings.recordedRuns.recordingFolder} (publish them with: bun run content --runs <that folder>)`)
@@ -1949,7 +1962,7 @@ async function main() {
   console.log(`Concurrency: ${Settings.concurrency} of ${cpus().length} cores, load ${loadavg()[0].toFixed(1)}`)
   console.log(`Shard: ${Settings.shard.describe()} (--shard=<index>/<count> splits the steps between runs)`)
   console.log((await runCommand(Settings.binary, ['--version'], { timeout: 10_000 })).trim())
-  Settings.cache.fingerprint = await ToolchainFingerprint.read(Settings.repo, [{ name: 'ty', path: Settings.binary }, ...Object.values(Settings.products)])
+  Settings.cache.fingerprint = await ToolchainFingerprint.read(Settings.repo, Object.values(Settings.products))
   removeOldCacheEntries()
   console.log(`Cache: ${Settings.cache.reads ? Settings.cache.folder : 'off (--no-cache); passes are still written'}`)
   if (runsSingleCheck(scope, 'gofmt')) await verifyGoFormatting()
