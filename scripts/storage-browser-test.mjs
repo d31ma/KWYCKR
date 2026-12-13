@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { MachineToolchains } from './machine-toolchains.mjs';
 
 class StorageGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -444,7 +445,7 @@ public:
 }
 
 function swiftWebAvailable() {
-  const sdk = process.env.TAC_SWIFT_WASM_SDK;
+  const sdk = MachineToolchains.path('swiftWasmSdk');
   return Boolean(sdk) && existsSync(path.join(sdk, 'WASI.sdk'));
 }
 
@@ -546,7 +547,7 @@ final class SwiftCounterService {
 }
 
 function javaWebAvailable() {
-  const home = process.env.TAC_TEAVM_HOME;
+  const home = MachineToolchains.path('teavmHome');
   return Boolean(home) && existsSync(home);
 }
 
@@ -655,7 +656,7 @@ function csharpWebAvailable() {
 }
 
 function kotlinWebAvailable() {
-  const library = process.env.TAC_KOTLIN_WASM_STDLIB;
+  const library = MachineToolchains.path('kotlinWasmStdlib');
   if (!library || !existsSync(library)) return false;
   const probe = spawnSync('kotlinc-js', ['-version'], { encoding: 'utf8', timeout: 60_000, maxBuffer: 1024 * 1024 });
   return !probe.error && probe.status === 0;
@@ -1716,9 +1717,9 @@ async function main() {
     if (process.env.CI) fail('CI must provide .NET wasm-tools for the C# storage check');
     console.log('skipping the C# storage check: the .NET wasm-tools workload is not installed');
   }
-  if (!StorageGate.withKotlin) console.log('skipping the Kotlin storage check: kotlinc-js or TAC_KOTLIN_WASM_STDLIB is missing');
-  if (!StorageGate.withSwift) console.log('skipping the Swift stored-field check: TAC_SWIFT_WASM_SDK is not set');
-  if (!StorageGate.withJava) console.log('skipping the Java stored-field check: TAC_TEAVM_HOME is not set');
+  if (!StorageGate.withKotlin) console.log('skipping the Kotlin storage check: kotlinc-js or toolchains.kotlinWasmStdlib is missing');
+  if (!StorageGate.withSwift) console.log('skipping the Swift stored-field check: toolchains.swiftWasmSdk is not set');
+  if (!StorageGate.withJava) console.log('skipping the Java stored-field check: toolchains.teavmHome is not set');
   if (!StorageGate.withLua) console.log('skipping the Lua SessionState check: emcc is missing');
   if (!StorageGate.withCpp) console.log('skipping the C++ SessionState check: emcc is missing');
   const missing = [['Kotlin', StorageGate.withKotlin], ['Swift', StorageGate.withSwift], ['Java', StorageGate.withJava], ['Lua', StorageGate.withLua], ['C++', StorageGate.withCpp]].filter(([, present]) => !present).map(([name]) => name);

@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream, existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { MachineToolchains } from '../../scripts/machine-toolchains.mjs'
 
 /** @typedef {[string, string[]]} VersionCommand */
 /** @typedef {{ name: string, path: string }} NamedBinary */
@@ -22,12 +23,13 @@ export class ToolchainFingerprint {
     'website/package.json',
     'website/bun.lock',
     'scripts/release/server-probe.mjs',
+    'application.local.json',
   ]
   static verifierFolder = 'website/scripts'
 
   /** @returns {VersionCommand[]} */
   static versionCommands() {
-    const swiftCompiler = process.env.TAC_SWIFT_WASM_COMPILER ?? 'swiftc'
+    const swiftCompiler = MachineToolchains.path('swiftWasmCompiler') ?? 'swiftc'
     return [
       ['rustc', ['-vV']],
       ['rustup', ['target', 'list', '--installed']],

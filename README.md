@@ -905,15 +905,36 @@ is off by default. The old `TAC_BUILD_JOBS`, `TAC_ALLOW_UNTESTED` and
 | `TAC_HANDLER_STDERR` | `1` or `true` writes each handler call's standard error to `ty`'s standard error as `{"event":"handler.stderr","request_id","route","handler","stderr","truncated"}`. It covers every kind of call, including streams, sockets and calls that fail, and leaves out `YonLog` lines, which are written as `handler.log`. The event holds the handler's own output, so turn it on only where that output may be logged. Off by default. |
 | `TAC_HANDLER_LOG_LEVEL` | The lowest `YonLog` level that `ty` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. Any other value keeps the default. |
 | `TAC_CACHE_DIR` | The installation and runtime cache that `ty cache` manages. |
-| `TAC_CPP_WASM_COMPILER` | The `em++` that compiles C++ services to WebAssembly. Default `em++` on `PATH` (Emscripten 6.0.10 or newer). |
 | `TAC_CPP_TEST_COMPILER` | The compiler for C++ test units. Default `clang++`. |
-| `TAC_SWIFT_WASM_SDK` | The folder of the Swift SDK for WebAssembly, for Swift services on the web. |
-| `TAC_SWIFT_WASM_COMPILER` | The `swiftc` for Swift services on the web. Default `swiftc`. |
-| `TAC_KOTLIN_WASM_STDLIB` | The Kotlin/Wasm standard library (`kotlin-stdlib-wasm-js` `.klib`, the same version as `kotlinc`), for Kotlin services on the web. |
-| `TAC_TEAVM_HOME` | The folder of the TeaVM 0.15.0 jars, for Java services. Without it, Tachyon can install TeaVM into its cache. |
 | `YON_EGRESS_ENFORCEMENT` | `os` (the default): the operating system confines handler network access, and `ty start` refuses with `TY2113` where it cannot. `proxy`: only the outgoing request guard, for a platform that limits egress itself. Set it in the environment of `ty`; no project file can set it, and handlers never receive it. Any other value fails with `TY2113`. See [Security boundary](#security-boundary). |
 
 `ty doctor` names the tools that a project still needs.
+
+The paths of this machine's web-language toolchains are properties of the
+`toolchains` object in `application.local.json`. The file is not checked in.
+The tools read the nearest `application.local.json` in the current folder or a
+parent folder, so one file in your home folder serves every project. A relative
+path is read from the file's folder. Unknown keys are refused.
+
+```json
+{
+  "toolchains": {
+    "cppWasmCompiler": "/opt/emsdk/upstream/emscripten/em++",
+    "swiftWasmSdk": "/opt/swift-wasm-sdk",
+    "swiftWasmCompiler": "/opt/swift/usr/bin/swiftc",
+    "kotlinWasmStdlib": "/opt/kotlin-wasm/kotlin-stdlib-wasm-js.klib",
+    "teavmHome": "/opt/teavm"
+  }
+}
+```
+
+| Key | What it names |
+| --- | --- |
+| `cppWasmCompiler` | The `em++` that compiles C++ services to WebAssembly. Default `em++` on `PATH` (Emscripten 6.0.10 or newer). |
+| `swiftWasmSdk` | The folder of the Swift SDK for WebAssembly, for Swift services on the web. |
+| `swiftWasmCompiler` | The `swiftc` for Swift services on the web. Default `swiftc`. |
+| `kotlinWasmStdlib` | The Kotlin/Wasm standard library (`kotlin-stdlib-wasm-js` `.klib`, the same version as `kotlinc`), for Kotlin services on the web. |
+| `teavmHome` | The folder of the TeaVM 0.15.0 jars, for Java services. Without it, the tool can install TeaVM into its cache. |
 
 When the manifest sets `tac.origin`, the build writes `sitemap.xml` and
 `robots.txt` itself. The sitemap lists every page route without a path

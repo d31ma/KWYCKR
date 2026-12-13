@@ -9,15 +9,16 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
+import { MachineToolchains } from './machine-toolchains.mjs'
 
 export class WebApiGate {
   static binary = ProductBinaries.kwyckr('release')
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' }
   static uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
-  static withJava = Boolean(process.env.TAC_TEAVM_HOME) && existsSync(process.env.TAC_TEAVM_HOME)
+  static withJava = MachineToolchains.exists('teavmHome')
   static withFsharp = spawnSync('dotnet', ['--version'], { encoding: 'utf8' }).status === 0
   static withCsharp = WebApiGate.withFsharp && spawnSync('dotnet', ['workload', 'list'], { encoding: 'utf8' }).stdout?.includes('wasm-tools')
-  static withKotlin = Boolean(process.env.TAC_KOTLIN_WASM_STDLIB) && existsSync(process.env.TAC_KOTLIN_WASM_STDLIB) && (process.platform === 'win32'
+  static withKotlin = MachineToolchains.exists('kotlinWasmStdlib') && (process.platform === 'win32'
     ? spawnSync('kotlinc-js -version', { encoding: 'utf8', shell: true })
     : spawnSync('kotlinc-js', ['-version'], { encoding: 'utf8' })).status === 0
   static languages = ['js', 'rust', 'go', 'swift', ...(WebApiGate.withJava ? ['java'] : []), ...(WebApiGate.withFsharp ? ['fs'] : []), ...(WebApiGate.withCsharp ? ['cs'] : []), ...(WebApiGate.withKotlin ? ['kt'] : [])]

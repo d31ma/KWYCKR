@@ -158,7 +158,6 @@ RUN case "$(dpkg --print-architecture)" in arm64) folder=ubuntu2404-aarch64 suff
  && ln -s "/opt/swift-sdks/swift-${SWIFT_VERSION}-RELEASE_wasm.artifactbundle/swift-${SWIFT_VERSION}-RELEASE_wasm/wasm32-unknown-wasip1" /opt/swift-wasm-sdk \
  && rm -rf /root/.swiftpm /root/.cache \
  && /opt/swift/usr/bin/swiftc --version
-ENV TAC_SWIFT_WASM_COMPILER=/opt/swift/usr/bin/swiftc TAC_SWIFT_WASM_SDK=/opt/swift-wasm-sdk
 
 ARG KOTLIN_VERSION=2.1.10
 ARG KOTLIN_SHA256=c6e9e2636889828e19c8811d5ab890862538c89dc2a3101956dfee3c2a8ba6b1
@@ -174,7 +173,6 @@ RUN curl --proto '=https' --tlsv1.2 -fsSL -o /tmp/kotlin.zip \
  && echo "${KOTLIN_WASM_STDLIB_SHA256}  /opt/kotlin-wasm/kotlin-stdlib-wasm-js-${KOTLIN_VERSION}.klib" | sha256sum -c - \
  && ln -s "/opt/kotlin-wasm/kotlin-stdlib-wasm-js-${KOTLIN_VERSION}.klib" /opt/kotlin-wasm/kotlin-stdlib-wasm-js.klib \
  && /opt/kotlinc/bin/kotlinc -version
-ENV TAC_KOTLIN_WASM_STDLIB=/opt/kotlin-wasm/kotlin-stdlib-wasm-js.klib
 
 ARG TEAVM_VERSION=0.15.0
 RUN mkdir -p /opt/teavm \
@@ -190,7 +188,12 @@ RUN mkdir -p /opt/teavm \
    && curl --proto '=https' --tlsv1.2 -fsSL -o "$2" "${maven}/$1/${TEAVM_VERSION}/$2" \
    && echo "$3  $2" | sha256sum -c - || exit 1; \
     done
-ENV TAC_TEAVM_HOME=/opt/teavm
+# The toolchain paths of this machine: every folder below / finds this file by walking up.
+RUN printf '%s\n' '{"toolchains": {' \
+      '"swiftWasmCompiler": "/opt/swift/usr/bin/swiftc",' \
+      '"swiftWasmSdk": "/opt/swift-wasm-sdk",' \
+      '"kotlinWasmStdlib": "/opt/kotlin-wasm/kotlin-stdlib-wasm-js.klib",' \
+      '"teavmHome": "/opt/teavm"' '}}' > /application.local.json
 
 ARG DART_VERSION=3.13.1
 ARG DART_SHA256_ARM64=5141d5ac62dabfcf0d3dd8fbf5c4d143d0092ef42fad0f25f6cf6587e5cfc3bf
@@ -232,7 +235,7 @@ RUN curl --proto '=https' --tlsv1.2 -fsSL -o /tmp/pyodide.tar.bz2 \
     done \
  && rm -rf /tmp/pyodide /tmp/pyodide.tar.bz2
 
-# Swift stays off PATH (Tachyon finds it through TAC_SWIFT_WASM_COMPILER), so its clang and lld never shadow the
+# Swift stays off PATH (found through toolchains.swiftWasmCompiler in /application.local.json), so its clang and lld never shadow the
 # system's; Emscripten's folder has only its em* launchers.
 ENV PATH=/usr/local/cargo/bin:/opt/node/bin:/usr/local/go/bin:/opt/dotnet:/opt/kotlinc/bin:/opt/dart-sdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/emsdk/upstream/emscripten
 

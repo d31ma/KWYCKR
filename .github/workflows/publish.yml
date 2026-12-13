@@ -621,8 +621,8 @@ jobs:
           node scripts/ci/install-swift-wasm-sdk.mjs "${toolchain}/bin/swift" "${sdks}" "${RUNNER_TEMP}/swift-wasm-sdk-download"
           sdk="${sdks}/swift-6.3.3-RELEASE_wasm.artifactbundle/swift-6.3.3-RELEASE_wasm/wasm32-unknown-wasip1"
           test -d "${sdk}/WASI.sdk"
-          echo "TAC_SWIFT_WASM_COMPILER=${toolchain}/bin/swiftc" >> "${GITHUB_ENV}"
-          echo "TAC_SWIFT_WASM_SDK=${sdk}" >> "${GITHUB_ENV}"
+          node scripts/machine-toolchains.mjs set swiftWasmCompiler "${toolchain}/bin/swiftc"
+          node scripts/machine-toolchains.mjs set swiftWasmSdk "${sdk}"
 
       - name: Save the download of the Swift SDK for WebAssembly for reruns
         if: matrix.os == 'linux-x64' && steps.swift-wasm-sdk-cache.outputs.cache-hit != 'true'
@@ -686,7 +686,7 @@ jobs:
           set -euo pipefail
           node --version && bun --version && go version && dotnet --version && ruby --version && em++ --version
           kotlinc-js -version && dart --version && javac -version
-          "${TAC_SWIFT_WASM_COMPILER}" --version
+          "$(node scripts/machine-toolchains.mjs get swiftWasmCompiler)" --version
 
       - name: Build the Tac Lua runtime once with the downloaded executable, outside the browser gates' build limits
         if: matrix.os == 'linux-x64'

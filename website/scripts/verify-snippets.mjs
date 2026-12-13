@@ -29,6 +29,7 @@ import { RunnableExamples } from './runnable-examples.mjs'
 import { SnippetShard } from './snippet-shard.mjs'
 import { ToolchainFingerprint } from './toolchain-fingerprint.mjs'
 import { TypeCheckProjects } from './type-check-projects.mjs'
+import { MachineToolchains } from '../../scripts/machine-toolchains.mjs'
 
 /** @typedef {{name:string,code:string,source?:string}} Snippet */
 /** @typedef {{id:string,files:Snippet[],verify?:string,target?:string}} Feature */
@@ -1594,9 +1595,9 @@ function hasWebTarget(extension) {
 
 /** @param {string} extension */
 async function findWebTarget(extension) {
-  if (extension === '.swift') return Boolean(process.env.TAC_SWIFT_WASM_SDK) && await isToolAvailable(process.env.TAC_SWIFT_WASM_COMPILER ?? 'swiftc')
-  if (extension === '.kt') return Boolean(process.env.TAC_KOTLIN_WASM_STDLIB) && await isToolAvailable('kotlinc-js')
-  if (extension === '.java') return Boolean(process.env.TAC_TEAVM_HOME) && await isToolAvailable('javac')
+  if (extension === '.swift') return MachineToolchains.path('swiftWasmSdk') !== undefined && await isToolAvailable(MachineToolchains.path('swiftWasmCompiler') ?? 'swiftc')
+  if (extension === '.kt') return MachineToolchains.path('kotlinWasmStdlib') !== undefined && await isToolAvailable('kotlinc-js')
+  if (extension === '.java') return MachineToolchains.path('teavmHome') !== undefined && await isToolAvailable('javac')
   if (extension === '.rs') {
     const targets = await runCommand('rustup', ['target', 'list', '--installed'])
     return targets.split('\n').includes('wasm32-unknown-unknown')

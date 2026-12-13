@@ -3,6 +3,7 @@ import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, read
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { MachineToolchains } from '../machine-toolchains.mjs';
 
 class LanguageToolchains {
   static platform = `${process.platform}-${process.arch}`;
@@ -186,7 +187,7 @@ class LanguageToolchains {
     const into = join(directory, 'teavm');
     mkdirSync(into, { recursive: true });
     for (const [artifact, jar, sha256] of jars) LanguageToolchains.download(`${url}/${artifact}/${version}/${jar}`, join(into, jar), sha256);
-    LanguageToolchains.setEnvironment('TAC_TEAVM_HOME', into);
+    console.log(`teavmHome -> ${MachineToolchains.set('teavmHome', into)}`);
   }
 
   /** @param {string} directory */
@@ -196,7 +197,7 @@ class LanguageToolchains {
     mkdirSync(into, { recursive: true });
     const file = join(into, url.split('/').pop() ?? 'kotlin-stdlib-wasm-js.klib');
     LanguageToolchains.download(url, file, sha256);
-    LanguageToolchains.setEnvironment('TAC_KOTLIN_WASM_STDLIB', file);
+    console.log(`kotlinWasmStdlib -> ${MachineToolchains.set('kotlinWasmStdlib', file)}`);
   }
 
   static cacheRoot() {
