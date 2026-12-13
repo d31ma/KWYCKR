@@ -12,13 +12,20 @@ export default class DrawerServiceTest {
     return event
   }
 
-  testStartsClosed() {
+  /** @returns {DrawerService} */
+  service() {
     const drawer = new DrawerService()
+    drawer.taskScheduler = { render: async () => {} }
+    return drawer
+  }
+
+  testStartsClosed() {
+    const drawer = this.service()
     Assert.equals(false, drawer.open, 'the drawer starts closed')
   }
 
   testToggleOpensAndCloses() {
-    const drawer = new DrawerService()
+    const drawer = this.service()
     drawer.toggle()
     Assert.isTrue(drawer.open, 'the first toggle opens the drawer')
     drawer.toggle()
@@ -26,28 +33,28 @@ export default class DrawerServiceTest {
   }
 
   testOpenNarrowDrawerCoversThePage() {
-    const drawer = new DrawerService()
+    const drawer = this.service()
     drawer.wide = false
     drawer.toggle()
     Assert.isTrue(drawer.covering(), 'an open drawer on a narrow screen covers the page')
   }
 
   testWideDrawerNeverCoversThePage() {
-    const drawer = new DrawerService()
+    const drawer = this.service()
     drawer.wide = true
     drawer.open = true
     Assert.equals(false, drawer.covering(), 'a drawer beside the page does not cover it')
   }
 
   testDrawerEventSetsTheState() {
-    const drawer = new DrawerService()
+    const drawer = this.service()
     drawer.open = true
     drawer.changed(this.drawerEvent(false, 'escape'))
     Assert.equals(false, drawer.open, 'Escape in the drawer closes it')
   }
 
   testEventsFromInnerGroupsAreIgnored() {
-    const drawer = new DrawerService()
+    const drawer = this.service()
     drawer.open = true
     const event = this.drawerEvent(false, 'toggle')
     Object.defineProperty(event, 'target', { value: 'group' })

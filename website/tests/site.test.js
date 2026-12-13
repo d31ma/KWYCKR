@@ -1109,7 +1109,7 @@ describe('documentation structure', () => {
     expect(html).toContain('on:toggle="drawer.changed($event)"')
 
     const service = await read('client/services/DrawerService.js')
-    expect(service).toContain("'(min-width: 52rem)'")
+    expect(service).toContain('checkVisibility')
 
     const shell = await read('client/components/docs/layout/tac.html')
     expect(shell).toContain(':inert="drawer.covering()"')
