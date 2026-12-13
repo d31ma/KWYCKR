@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CargoArtifacts } from './cargo-artifacts.mjs'
 import { MachineConfig } from './machine-config.mjs'
@@ -16,6 +16,8 @@ export class ProductBinaries {
   static backendPackage = 'kyckr-cli'
   static backendFeatures = 'shipped'
   static engineFolder = 'yckr-engines'
+  static launcherCacheFolder = 'yckr'
+  static cacheHomeVariable = 'XDG_CACHE_HOME'
   static executableMode = 0o755
   static temporaryNameBytes = 6
   static engineVersion = '0.0.0-local'
@@ -95,11 +97,16 @@ export class ProductBinaries {
 
   /** @param {'debug'|'release'} profile @returns {{binary: string, environment: NodeJS.ProcessEnv}} */
   static wholeApp(profile = 'debug') {
-    const cacheRoot = CargoArtifacts.path(ProductBinaries.engineFolder, profile)
+    const cacheRoot = ProductBinaries.engineCache(CargoArtifacts.path(ProductBinaries.engineFolder, profile))
     const backend = ProductBinaries.presentKyckr()
     const launcher = ProductBinaries.launcher()
     ProductBinaries.stageEngines(cacheRoot, { frontend: ProductBinaries.kwyckr(profile), backend })
     return { binary: launcher, environment: ProductBinaries.launcherEnvironment(cacheRoot) }
+  }
+
+  /** @param {string} parent @returns {string} */
+  static engineCache(parent) {
+    return join(parent, ProductBinaries.launcherCacheFolder)
   }
 
   /** @param {string} cacheRoot @param {{frontend:string, backend:string}} engines @returns {string} */
@@ -112,7 +119,20 @@ export class ProductBinaries {
   /** @param {string} cacheRoot @returns {NodeJS.ProcessEnv} */
   static launcherEnvironment(cacheRoot) {
     const { YCKR_RELEASE_BASE: _ignored, ...environment } = process.env
-    return { ...environment, YCKR_CACHE_DIR: cacheRoot }
+    return { ...environment, [ProductBinaries.cacheHomeVariable]: ProductBinaries.#cacheHome(cacheRoot) }
+  }
+
+  /** @param {string} cacheRoot @returns {string} */
+  static #cacheHome(cacheRoot) {
+    if (basename(cacheRoot) !== ProductBinaries.launcherCacheFolder) throw new Error(`yckr reads its engines from a folder named "${ProductBinaries.launcherCacheFolder}" in ${ProductBinaries.cacheHomeVariable}, so the engine cache ${cacheRoot} must come from ProductBinaries.engineCache().`)
+    ProductBinaries.#requireNoOtherCache(MachineConfig.launcherEngineCache(), cacheRoot)
+    return dirname(cacheRoot)
+  }
+
+  /** @param {string|undefined} configured @param {string} cacheRoot */
+  static #requireNoOtherCache(configured, cacheRoot) {
+    if (configured === undefined || resolve(configured) === resolve(cacheRoot)) return
+    throw new Error(`${MachineConfig.shownFile} sets "launcher"."engineCacheDir" to ${configured}, so yckr would run the engines there and not the ones staged in ${cacheRoot}. Remove that setting to run this checkout's engines.`)
   }
 
   /** @param {string} command @param {string} project @param {string[]} rest @returns {string[]} */

@@ -7,6 +7,8 @@ export class MachineConfig {
   static fileName = 'config.json'
   static shownFile = '~/.yckr/config.json'
   static enginesKey = 'engines'
+  static launcherKey = 'launcher'
+  static engineCacheKey = 'engineCacheDir'
 
   /** @returns {string} */
   static file() {
@@ -17,6 +19,12 @@ export class MachineConfig {
   static engine(name) {
     const engines = MachineConfig.#engines(MachineConfig.#settings(MachineConfig.file()))
     return MachineConfig.#text(engines[name])
+  }
+
+  /** @returns {string|undefined} */
+  static launcherEngineCache() {
+    const launcher = MachineConfig.#object(MachineConfig.#settings(MachineConfig.file())[MachineConfig.launcherKey])
+    return MachineConfig.#text(launcher[MachineConfig.engineCacheKey])
   }
 
   /** @param {string} file @returns {Record<string, unknown>} */

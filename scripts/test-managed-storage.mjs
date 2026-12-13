@@ -76,7 +76,7 @@ async function buildBackend() {
 
 /** @param {string} backend @returns {{binary: string, environment: NodeJS.ProcessEnv}} */
 function wholeApp(backend) {
-  const cacheRoot = ProductBinaries.stageEngines(join(ManagedStorageTest.scratch, 'yckr-engines'), { frontend: ProductBinaries.kwyckr('debug'), backend })
+  const cacheRoot = ProductBinaries.stageEngines(ProductBinaries.engineCache(join(ManagedStorageTest.scratch, 'yckr-engines')), { frontend: ProductBinaries.kwyckr('debug'), backend })
   return { binary: ProductBinaries.launcher(), environment: ProductBinaries.launcherEnvironment(cacheRoot) }
 }
 

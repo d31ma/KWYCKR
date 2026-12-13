@@ -68,7 +68,7 @@ class EngineChecksum {
     const engines = { frontend: join(folder, 'frontend'), backend: join(folder, 'backend') }
     writeFileSync(engines.frontend, 'frontend bytes')
     writeFileSync(engines.backend, 'backend bytes')
-    const cacheRoot = ProductBinaries.stageEngines(join(folder, 'cache'), engines)
+    const cacheRoot = ProductBinaries.stageEngines(ProductBinaries.engineCache(join(folder, 'cache')), engines)
     const platform = `${ProductBinaries.platformNames[process.platform]}-${ProductBinaries.architectureNames[process.arch]}`
     const backend = process.platform === 'win32' ? 'kyckr.exe' : 'kyckr'
     const checksum = join(cacheRoot, ProductBinaries.backendFlag, ProductBinaries.engineVersion, platform, `${backend}.sha256`)
@@ -106,7 +106,7 @@ test('the whole app runs the chosen launcher with both engines staged in one cac
   writeFileSync(join(folder, 'frontend'), 'frontend bytes')
   writeFileSync(join(folder, 'backend'), 'backend bytes')
   const helper = new URL('./product-binaries.mjs', import.meta.url).href
-  const script = `const { ProductBinaries } = await import(${JSON.stringify(helper)}); const app = ProductBinaries.wholeApp('debug'); console.log(JSON.stringify({ binary: app.binary, cache: app.environment.YCKR_CACHE_DIR, base: app.environment.YCKR_RELEASE_BASE ?? null }))`
+  const script = `const { ProductBinaries } = await import(${JSON.stringify(helper)}); const app = ProductBinaries.wholeApp('debug'); console.log(JSON.stringify({ binary: app.binary, cache: app.environment.XDG_CACHE_HOME, base: app.environment.YCKR_RELEASE_BASE ?? null }))`
   const environment = { ...process.env, KWYCKR_BIN: join(folder, 'frontend'), KYCKR_BIN: join(folder, 'backend'), YCKR_BIN: join(folder, 'launcher'), CARGO_TARGET_DIR: join(folder, 'target'), YCKR_RELEASE_BASE: 'https://example.test' }
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { env: environment, encoding: 'utf8' })
   assert.equal(result.status, 0, result.stderr)
@@ -237,7 +237,7 @@ class StagedBackend {
     const folder = mkdtempSync(join(tmpdir(), 'product-binaries-stage-'))
     writeFileSync(join(folder, 'frontend'), 'frontend bytes')
     const engines = { frontend: join(folder, 'frontend'), backend: StagedBackend.source }
-    const cacheRoot = ProductBinaries.stageEngines(join(folder, 'cache'), engines)
+    const cacheRoot = ProductBinaries.stageEngines(ProductBinaries.engineCache(join(folder, 'cache')), engines)
     return { cacheRoot, engines, staged: join(cacheRoot, 'k', ProductBinaries.engineVersion, `macos-${process.arch}`, 'kyckr') }
   }
 
@@ -363,4 +363,20 @@ test('installing kyckr runs no cargo when the pinned engine is already installed
   assert.equal(result.status, 0, result.stderr)
   assert.equal(result.stdout, backend)
   assert.equal(result.cargoCalled, false)
+})
+
+test('the whole app stops when the machine config sends yckr to another engine cache', () => {
+  const folder = WholeAppRun.folder()
+  mkdirSync(join(folder, '.yckr'))
+  writeFileSync(join(folder, '.yckr', 'config.json'), JSON.stringify({ format: 1, launcher: { engineCacheDir: join(folder, 'other') } }))
+  const result = WholeAppRun.run(folder, { KWYCKR_BIN: join(folder, 'frontend'), KYCKR_BIN: join(folder, 'backend'), YCKR_BIN: join(folder, 'launcher') }, "launcherEnvironment(ProductBinaries.engineCache('/staged')).XDG_CACHE_HOME")
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /"launcher"\."engineCacheDir"/)
+})
+
+test('the whole app gives yckr the staged engine cache through XDG_CACHE_HOME', () => {
+  const folder = WholeAppRun.folder()
+  const result = WholeAppRun.run(folder, {}, "launcherEnvironment(ProductBinaries.engineCache('/staged')).XDG_CACHE_HOME")
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stdout, '/staged')
 })
