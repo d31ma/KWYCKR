@@ -1,0 +1,2797 @@
+diff --git a/orig/.github/workflows/fuzz-scheduled.yml b/new/.github/workflows/fuzz-scheduled.yml
+index 9d3f5f6..3a6087d 100644
+--- a/orig/.github/workflows/fuzz-scheduled.yml
++++ b/new/.github/workflows/fuzz-scheduled.yml
+@@ -23,7 +23,7 @@ jobs:
+     strategy:
+       fail-fast: false
+       matrix:
+-        target: [template_frontend, handler_frame, native_planner, yon_annotations, application_config, managed_resource_headers]
++        target: [template_frontend, native_planner, tac_annotations]
+ 
+     steps:
+       - name: Check out source
+diff --git a/orig/.github/workflows/publish.yml b/new/.github/workflows/publish.yml
+index a1366a4..6e9b6ee 100644
+--- a/orig/.github/workflows/publish.yml
++++ b/new/.github/workflows/publish.yml
+@@ -116,40 +116,28 @@ jobs:
+         include:
+           - runner: ubuntu-24.04
+             target: x86_64-unknown-linux-gnu
+-            asset: ty-linux-x64
+-            binary: ty
+-            kwyckr_asset: kwyckr-linux-x64
+-            kyckr_asset: kyckr-linux-x64
++            asset: kwyckr-linux-x64
++            binary: kwyckr
+           - runner: ubuntu-24.04-arm
+             target: aarch64-unknown-linux-gnu
+-            asset: ty-linux-arm64
+-            binary: ty
+-            kwyckr_asset: kwyckr-linux-arm64
+-            kyckr_asset: kyckr-linux-arm64
++            asset: kwyckr-linux-arm64
++            binary: kwyckr
+           - runner: macos-15-intel
+             target: x86_64-apple-darwin
+-            asset: ty-macos-x64
+-            binary: ty
+-            kwyckr_asset: kwyckr-macos-x64
+-            kyckr_asset: kyckr-macos-x64
++            asset: kwyckr-macos-x64
++            binary: kwyckr
+           - runner: macos-15
+             target: aarch64-apple-darwin
+-            asset: ty-macos-arm64
+-            binary: ty
+-            kwyckr_asset: kwyckr-macos-arm64
+-            kyckr_asset: kyckr-macos-arm64
++            asset: kwyckr-macos-arm64
++            binary: kwyckr
+           - runner: windows-2025
+             target: x86_64-pc-windows-msvc
+-            asset: ty-windows-x64.exe
+-            binary: ty.exe
+-            kwyckr_asset: kwyckr-windows-x64.exe
+-            kyckr_asset: kyckr-windows-x64.exe
++            asset: kwyckr-windows-x64.exe
++            binary: kwyckr.exe
+           - runner: windows-11-arm
+             target: aarch64-pc-windows-msvc
+-            asset: ty-windows-arm64.exe
+-            binary: ty.exe
+-            kwyckr_asset: kwyckr-windows-arm64.exe
+-            kyckr_asset: kyckr-windows-arm64.exe
++            asset: kwyckr-windows-arm64.exe
++            binary: kwyckr.exe
+ 
+     steps:
+       - name: Check out the tagged commit
+@@ -204,37 +192,15 @@ jobs:
+           test -n "${archive}"
+           cp "${archive}" release/
+ 
+-      - name: Build the kwyckr and kyckr executables and put them in release/ beside ty
+-        shell: bash
+-        env:
+-          TARGET: ${{ matrix.target }}
+-          ASSET: ${{ matrix.asset }}
+-          KWYCKR_ASSET: ${{ matrix.kwyckr_asset }}
+-          KYCKR_ASSET: ${{ matrix.kyckr_asset }}
+-        run: |
+-          set -euo pipefail
+-          extension=""
+-          if [[ "${ASSET}" == *.exe ]]; then
+-            extension=.exe
+-          fi
+-          cargo auditable build --release --locked -p kwyckr-cli --bin kwyckr --target "${TARGET}"
+-          cargo auditable build --release --locked -p kyckr-cli --bin kyckr --features shipped --target "${TARGET}"
+-          cp "target/${TARGET}/release/kwyckr${extension}" "release/${KWYCKR_ASSET}"
+-          cp "target/${TARGET}/release/kyckr${extension}" "release/${KYCKR_ASSET}"
+-
+       - name: Check the native executable reports the release version
+         shell: bash
+         env:
+           ASSET: ${{ matrix.asset }}
+-          KWYCKR_ASSET: ${{ matrix.kwyckr_asset }}
+-          KYCKR_ASSET: ${{ matrix.kyckr_asset }}
+           RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+         run: |
+           set -euo pipefail
+-          for name in "${ASSET}" "${KWYCKR_ASSET}" "${KYCKR_ASSET}"; do
+-            chmod 0755 "release/${name}"
+-            "release/${name}" --version | grep -Fx "${RELEASE_VERSION}"
+-          done
++          chmod 0755 "release/${ASSET}"
++          "release/${ASSET}" --version | grep -Fx "${RELEASE_VERSION}"
+ 
+       - name: Install Node.js for the lifecycle drill's sample app
+         if: runner.os != 'Windows'
+@@ -242,18 +208,28 @@ jobs:
+         with:
+           node-version: 24.22.2
+ 
+-      - name: Install Bun, the JavaScript runtime the sample app's ty start requires
++      - name: Install Bun, the JavaScript runtime the sample app's whole-app start requires
+         if: runner.os != 'Windows'
+         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+         with:
+           bun-version: 1.4.3
+ 
++      - name: Install the kyckr engine from KYCKR at the commit pinned in scripts/product-binaries.mjs
++        if: runner.os != 'Windows'
++        run: node scripts/ci/install-kyckr.mjs
++
++      - name: Install the yckr launcher pinned in Cargo.lock
++        if: runner.os != 'Windows'
++        shell: bash
++        run: |
++          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
++
+       - name: Drill install, upgrade from the previous release, and rollback
+         if: runner.os != 'Windows'
+         shell: bash
+         run: |
+           set -euo pipefail
+-          archive="$(find release -maxdepth 1 -type f -name 'tachyon-*.tar.gz' -print -quit)"
++          archive="$(find release -maxdepth 1 -type f -name 'kwyckr-*.tar.gz' -print -quit)"
+           test -n "${archive}"
+           ./scripts/release/lifecycle-drill.sh --candidate "${archive}" --log-dir "${RUNNER_TEMP}/lifecycle-drill"
+ 
+@@ -311,7 +287,7 @@ jobs:
+           mkdir release
+           find . -type f -name '*.cdx.json' -print0 \
+             | LC_ALL=C sort -z \
+-            | tar --null --files-from=- -czf "release/tachyon-${{ needs.validate.outputs.version }}-sbom.cdx.tar.gz"
++            | tar --null --files-from=- -czf "release/kwyckr-${{ needs.validate.outputs.version }}-sbom.cdx.tar.gz"
+ 
+       - name: Attest the SBOM bundle
+         uses: actions/attest-build-provenance@0f67c3f4856b2e3261c31976d6725780e5e4c373 # v4.1.1
+@@ -422,39 +398,27 @@ jobs:
+         include:
+           - os: linux-x64
+             runner: ubuntu-24.04
+-            asset: ty-linux-x64
+-            kwyckr_asset: kwyckr-linux-x64
+-            kyckr_asset: kyckr-linux-x64
++            asset: kwyckr-linux-x64
+             installer: install.sh
+           - os: linux-arm64
+             runner: ubuntu-24.04-arm
+-            asset: ty-linux-arm64
+-            kwyckr_asset: kwyckr-linux-arm64
+-            kyckr_asset: kyckr-linux-arm64
++            asset: kwyckr-linux-arm64
+             installer: install.sh
+           - os: macos-x64
+             runner: macos-15-intel
+-            asset: ty-macos-x64
+-            kwyckr_asset: kwyckr-macos-x64
+-            kyckr_asset: kyckr-macos-x64
++            asset: kwyckr-macos-x64
+             installer: install.sh
+           - os: macos-arm64
+             runner: macos-15
+-            asset: ty-macos-arm64
+-            kwyckr_asset: kwyckr-macos-arm64
+-            kyckr_asset: kyckr-macos-arm64
++            asset: kwyckr-macos-arm64
+             installer: install.sh
+           - os: windows-x64
+             runner: windows-2025
+-            asset: ty-windows-x64.exe
+-            kwyckr_asset: kwyckr-windows-x64.exe
+-            kyckr_asset: kyckr-windows-x64.exe
++            asset: kwyckr-windows-x64.exe
+             installer: install.ps1
+           - os: windows-arm64
+             runner: windows-11-arm
+-            asset: ty-windows-arm64.exe
+-            kwyckr_asset: kwyckr-windows-arm64.exe
+-            kyckr_asset: kyckr-windows-arm64.exe
++            asset: kwyckr-windows-arm64.exe
+             installer: install.ps1
+     steps:
+       - name: Check out immutable acceptance gates
+@@ -564,51 +528,50 @@ jobs:
+               "${file}"
+           done
+ 
+-      - name: Name a byte-identical copy of the downloaded executable ty, as the installers do
++      - name: Name a byte-identical copy of the downloaded executable kwyckr, as the installers do
+         shell: bash
+         env:
+           ASSET: ${{ matrix.asset }}
+         run: |
+           set -euo pipefail
+-          name=ty
++          name=kwyckr
+           if [[ "${ASSET}" == *.exe ]]; then
+-            name=ty.exe
++            name=kwyckr.exe
+           fi
+-          mkdir -p "${RUNNER_TEMP}/ty-bin"
+-          cp "release/${ASSET}" "${RUNNER_TEMP}/ty-bin/${name}"
+-          chmod 0755 "${RUNNER_TEMP}/ty-bin/${name}"
+-          cmp "release/${ASSET}" "${RUNNER_TEMP}/ty-bin/${name}"
+-          echo "TAC_BIN=${RUNNER_TEMP}/ty-bin/${name}" >> "${GITHUB_ENV}"
+-
+-      - name: Name byte-identical copies of the downloaded kwyckr and kyckr executables for the feature smoke
+-        id: product-binaries
++          mkdir -p "${RUNNER_TEMP}/kwyckr-bin"
++          cp "release/${ASSET}" "${RUNNER_TEMP}/kwyckr-bin/${name}"
++          chmod 0755 "${RUNNER_TEMP}/kwyckr-bin/${name}"
++          cmp "release/${ASSET}" "${RUNNER_TEMP}/kwyckr-bin/${name}"
++          echo "KWYCKR_BIN=${RUNNER_TEMP}/kwyckr-bin/${name}" >> "${GITHUB_ENV}"
++
++      - name: Install OpenSSL build dependencies for the kyckr engine
++        if: runner.os == 'Linux'
++        run: |
++          sudo apt-get update
++          sudo apt-get install -y pkg-config libssl-dev
++
++      - name: Put the Visual Studio clang on PATH for the kyckr engine on Windows ARM64
++        if: matrix.os == 'windows-arm64'
++        shell: pwsh
++        run: |
++          if (-not (Get-Command clang -ErrorAction SilentlyContinue)) {
++            $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
++            $studio = & $vswhere -latest -products * -property installationPath
++            $llvm = Join-Path $studio 'VC\Tools\Llvm\ARM64\bin'
++            if (-not (Test-Path (Join-Path $llvm 'clang.exe'))) { throw "No clang for aarch64-pc-windows-msvc at $llvm" }
++            Add-Content -Path $env:GITHUB_PATH -Value $llvm
++          }
++
++      - name: Install the kyckr engine from KYCKR at the commit pinned in scripts/product-binaries.mjs
++        run: node scripts/ci/install-kyckr.mjs
++
++      - name: Install the yckr launcher pinned in Cargo.lock
+         shell: bash
+-        env:
+-          ASSET: ${{ matrix.asset }}
+-          KWYCKR_ASSET: ${{ matrix.kwyckr_asset }}
+-          KYCKR_ASSET: ${{ matrix.kyckr_asset }}
+         run: |
+-          set -euo pipefail
+-          extension=""
+-          if [[ "${ASSET}" == *.exe ]]; then
+-            extension=.exe
+-          fi
+-          kwyckr_path="${RUNNER_TEMP}/kwyckr-bin/kwyckr${extension}"
+-          kyckr_path="${RUNNER_TEMP}/kyckr-bin/kyckr${extension}"
+-          mkdir -p "${RUNNER_TEMP}/kwyckr-bin" "${RUNNER_TEMP}/kyckr-bin"
+-          cp "release/${KWYCKR_ASSET}" "${kwyckr_path}"
+-          cp "release/${KYCKR_ASSET}" "${kyckr_path}"
+-          chmod 0755 "${kwyckr_path}" "${kyckr_path}"
+-          cmp "release/${KWYCKR_ASSET}" "${kwyckr_path}"
+-          cmp "release/${KYCKR_ASSET}" "${kyckr_path}"
+-          echo "kwyckr=${kwyckr_path}" >> "${GITHUB_OUTPUT}"
+-          echo "kyckr=${kyckr_path}" >> "${GITHUB_OUTPUT}"
++          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
+ 
+       - name: Verify features in the downloaded executable
+         shell: bash
+-        env:
+-          KWYCKR_BIN: ${{ steps.product-binaries.outputs.kwyckr }}
+-          KYCKR_BIN: ${{ steps.product-binaries.outputs.kyckr }}
+         run: |
+           set -euo pipefail
+           if [ "${RUNNER_OS}" = Windows ]; then
+@@ -728,7 +691,7 @@ jobs:
+       - name: Build the Tac Lua runtime once with the downloaded executable, outside the browser gates' build limits
+         if: matrix.os == 'linux-x64'
+         shell: bash
+-        run: node scripts/ci/build-lua-runtime.mjs "${TAC_BIN}"
++        run: node scripts/ci/build-lua-runtime.mjs "${KWYCKR_BIN}"
+ 
+       - name: Check the website data generated from website/content
+         if: matrix.os == 'linux-x64'
+@@ -746,7 +709,7 @@ jobs:
+           bunx playwright install --with-deps chromium firefox webkit
+           bun run test:storage-browser
+           bun run test:runtime-browser
+-          "${TAC_BIN}" build website --out-dir "${RUNNER_TEMP}/tachyon-website"
++          "${KWYCKR_BIN}" build website --out-dir "${RUNNER_TEMP}/tachyon-website"
+           TAC_WEBSITE_OUTPUT="${RUNNER_TEMP}/tachyon-website" bun run test:website-browser
+ 
+       - name: Bundle and package the website for Amplify
+@@ -759,7 +722,7 @@ jobs:
+         run: |
+           set -euo pipefail
+           bun install --cwd website --frozen-lockfile
+-          (cd website && TAC_BIN="${TAC_BIN}" bun run bundle)
++          (cd website && bun run bundle)
+           zip_name="${SITE_ASSET_PREFIX}-${VERSION}.zip"
+           mkdir -p "${RUNNER_TEMP}/site"
+           sha256=$(bun scripts/site-deploy.mjs package website/dist/web "${VERSION}" "$(git rev-parse HEAD)" "${RUNNER_TEMP}/site/${zip_name}")
+@@ -807,7 +770,7 @@ jobs:
+           done
+ 
+           sh release/install.sh
+-          installed="${TAC_INSTALL_DIR}/ty"
++          installed="${TAC_INSTALL_DIR}/kwyckr"
+           installed_mode=$(stat -c '%a' "${installed}" 2>/dev/null || stat -f '%Lp' "${installed}")
+           if [ "${installed_mode}" != "755" ]; then
+             echo "installer produced mode ${installed_mode}; expected 755" >&2
+@@ -872,7 +835,7 @@ jobs:
+             }
+             $env:TAC_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'tachyon-bin'
+             New-Item -ItemType Directory -Force -Path $env:TAC_INSTALL_DIR | Out-Null
+-            $installed = Join-Path $env:TAC_INSTALL_DIR 'ty.exe'
++            $installed = Join-Path $env:TAC_INSTALL_DIR 'kwyckr.exe'
+             [IO.File]::WriteAllText($installed, 'known-good')
+             $knownGood = (Get-FileHash -Algorithm SHA256 $installed).Hash
+             $env:TAC_BASE_URL = 'http://127.0.0.1:38191/release-bad'
+@@ -887,7 +850,7 @@ jobs:
+             if ((Get-FileHash -Algorithm SHA256 $installed).Hash -ne $knownGood) { throw 'failed upgrade replaced the installed executable' }
+             $env:TAC_BASE_URL = 'http://127.0.0.1:38191/release'
+             & ./release/install.ps1
+-            if ((& "$env:TAC_INSTALL_DIR/ty.exe" --version) -ne $env:VERSION) { throw 'installed executable version mismatch' }
++            if ((& "$env:TAC_INSTALL_DIR/kwyckr.exe" --version) -ne $env:VERSION) { throw 'installed executable version mismatch' }
+           } finally {
+             Stop-Process -Id $server.Id -Force
+           }
+diff --git a/orig/.github/workflows/rust-ci.yml b/new/.github/workflows/rust-ci.yml
+index af394d4..95bc652 100644
+--- a/orig/.github/workflows/rust-ci.yml
++++ b/new/.github/workflows/rust-ci.yml
+@@ -8,7 +8,7 @@ on:
+   workflow_dispatch:
+     inputs:
+       jobs:
+-        description: Comma-separated job ids to run, such as native,managed-storage. Leave empty to run every job.
++        description: Comma-separated job ids to run, such as native,browser. Leave empty to run every job.
+         required: false
+         default: ''
+         type: string
+@@ -195,131 +195,32 @@ jobs:
+       - name: Run Clippy
+         run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+ 
+-      - name: Run Clippy without the optional storage drivers
++      - name: Run Clippy with the default features
+         run: cargo clippy --workspace --all-targets --locked -- -D warnings
+ 
+-      - name: Run Clippy on the shipped feature set
+-        run: cargo clippy --workspace --all-targets --features shipped --locked -- -D warnings
+-
+       - name: Build the Tac Ruby runtime once, outside nextest's per-test time limit
+-        run: cargo test --workspace --features shipped --locked --lib -- --exact tac_ruby::tests::the_runtime_is_built_once_into_the_user_cache_and_never_into_the_project
++        run: cargo test --workspace --locked --lib -- --exact tac_ruby::tests::the_runtime_is_built_once_into_the_user_cache_and_never_into_the_project
+ 
+       - name: Run unit and Phase 4 real-process acceptance tests in the nextest groups
+-        run: cargo nextest run --workspace --all-targets --features shipped --locked --no-tests=fail
++        run: cargo nextest run --workspace --all-targets --locked --no-tests=fail
+ 
+-      - name: Execute target-native companion behavior through the built CLI
++      - name: Execute target-native companion behavior through the built kwyckr
+         run: node scripts/native/companion-test.mjs
+         env:
+-          TAC_BIN: ${{ github.workspace }}/target/debug/ty${{ runner.os == 'Windows' && '.exe' || '' }}
++          KWYCKR_BIN: ${{ github.workspace }}/target/debug/kwyckr${{ runner.os == 'Windows' && '.exe' || '' }}
+ 
+       - name: Run every test with all features, including serde_json's preserve_order
+         if: runner.os == 'Linux'
+         run: cargo nextest run --workspace --all-targets --all-features --locked --no-tests=fail
+ 
+       - name: Smoke-test the release binary
+-        run: cargo run --release --locked --bin ty -- --version
++        run: cargo run --release --locked -p kwyckr-cli --bin kwyckr -- --version
+ 
+       - name: Build documentation
+         run: cargo doc --workspace --all-features --no-deps --locked
+         env:
+           RUSTDOCFLAGS: -D warnings
+ 
+-  managed-storage:
+-    if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',managed-storage,'))
+-    name: Real managed SQL, document and Redis contracts
+-    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
+-    timeout-minutes: 40
+-    steps:
+-      - name: Check out source
+-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+-
+-      - name: Install exact Rust toolchain
+-        run: |
+-          rustup toolchain install 1.97.1 --profile minimal
+-          rustup default 1.97.1
+-
+-      - name: Install OpenSSL build and fixture dependencies
+-        run: |
+-          sudo apt-get update
+-          sudo apt-get install -y pkg-config libssl-dev openssl
+-
+-      - name: Install Node.js
+-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+-        with:
+-          node-version: 24.22.2
+-
+-      - name: Install checksum-pinned FYLO
+-        run: node scripts/ci/install-fylo.mjs "${{ runner.temp }}/tachyon-fylo"
+-
+-      - name: Build the debug kwyckr frontend the whole app stages
+-        run: cargo build --locked -p kwyckr-cli --bin kwyckr
+-
+-      - name: Install the yckr launcher pinned in Cargo.lock
+-        shell: bash
+-        run: |
+-          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
+-
+-      - name: Verify SQLite, FYLO, PostgreSQL, MySQL, MariaDB, SQL Server and Redis
+-        run: node scripts/test-managed-storage.mjs
+-
+-  managed-storage-desktop:
+-    if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',managed-storage-desktop,'))
+-    name: Real managed document and Redis contracts (${{ matrix.os }})
+-    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON(matrix.self_hosted_labels) || matrix.os }}
+-    timeout-minutes: 40
+-    strategy:
+-      fail-fast: false
+-      matrix:
+-        os:
+-          - macos-15
+-          - windows-2025
+-        include:
+-          - os: macos-15
+-            self_hosted_labels: '["self-hosted","tachyon","macos"]'
+-          - os: windows-2025
+-            self_hosted_labels: '["self-hosted","tachyon","windows"]'
+-    steps:
+-      - name: Check out source
+-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+-
+-      - name: Install exact Rust toolchain
+-        run: rustup toolchain install 1.97.1 --profile minimal && rustup default 1.97.1
+-
+-      - name: Install Node.js
+-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+-        with:
+-          node-version: 24.22.2
+-
+-      - name: Install checksum-pinned FYLO
+-        run: node scripts/ci/install-fylo.mjs "${{ runner.temp }}/tachyon-fylo"
+-
+-      - name: Install Redis on macOS
+-        if: runner.os == 'macOS'
+-        run: brew list redis >/dev/null 2>&1 || brew install redis
+-
+-      - name: Install .NET for Garnet on Windows
+-        if: runner.os == 'Windows'
+-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+-        with:
+-          dotnet-version: 10.0.302
+-
+-      - name: Install Garnet on Windows (Redis ships no Windows build)
+-        if: runner.os == 'Windows'
+-        run: |
+-          dotnet tool install --tool-path "${{ runner.temp }}/garnet" garnet-server --version 2.2.4
+-          Add-Content -Path $env:GITHUB_PATH -Value "${{ runner.temp }}/garnet"
+-
+-      - name: Build the debug kwyckr frontend the whole app stages
+-        run: cargo build --locked -p kwyckr-cli --bin kwyckr
+-
+-      - name: Install the yckr launcher pinned in Cargo.lock
+-        shell: bash
+-        run: |
+-          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
+-
+-      - name: Verify SQLite, FYLO and Redis without Docker
+-        run: node scripts/test-managed-storage.mjs --without-docker
+-
+   supply-chain:
+     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',supply-chain,'))
+     name: Dependency, license, and source policy
+@@ -467,18 +368,15 @@ jobs:
+       - name: Check that every website snippet language gap has an example or a stated reason
+         run: node website/scripts/language-coverage.mjs --strict
+ 
+-      - name: Build the Phase 3 CLI
+-        run: cargo build --locked --bin ty
+-
+       - name: Build the debug kwyckr frontend the Tac client gates stage
+         run: cargo build --locked -p kwyckr-cli --bin kwyckr
+ 
+       - name: Build the Tac Lua runtime once, outside the browser gates' 120 s build limit
+-        run: node scripts/ci/build-lua-runtime.mjs target/debug/ty
++        run: node scripts/ci/build-lua-runtime.mjs target/debug/kwyckr
+ 
+       - name: Type-check the migrated website and browser harnesses
+         run: |
+-          ./target/debug/ty types website
++          ./target/debug/kwyckr types website
+           bun run typecheck
+ 
+       - name: Run the real-browser Tac component contract
+@@ -502,8 +400,8 @@ jobs:
+       - name: Run the semantic hot-update contract
+         run: bun run test:hot-update-browser
+ 
+-      - name: Build the release CLI for the event gate
+-        run: cargo build --release --locked --bin ty
++      - name: Build the release kwyckr for the event gate
++        run: cargo build --release --locked -p kwyckr-cli --bin kwyckr
+ 
+       - name: Run the real-browser Tac event contract
+         run: bun run test:events-browser
+@@ -540,7 +438,7 @@ jobs:
+       - name: Run the real-browser offline cache contract
+         run: bun run test:service-worker-browser
+ 
+-      - name: Run the ty preview offline contract in Chromium, Firefox and WebKit
++      - name: Run the kwyckr preview offline contract in Chromium, Firefox and WebKit
+         run: bun run test:preview-offline-browser
+ 
+       - name: Run the installable web app contract in Chromium
+@@ -705,8 +603,8 @@ jobs:
+         run: |
+           set -euo pipefail
+           site="${RUNNER_TEMP}/tachyon-responsive-site"
+-          ./target/release/ty build website --out-dir "${site}"
+-          ./target/release/ty preview website --static --out-dir "${site}" --port 4700 \
++          ./target/release/kwyckr build website --out-dir "${site}"
++          ./target/release/kwyckr preview website --static --out-dir "${site}" --port 4700 \
+             > "${RUNNER_TEMP}/responsive-preview.log" 2>&1 &
+           preview=$!
+           trap 'kill "${preview}"' EXIT
+@@ -721,10 +619,10 @@ jobs:
+       - name: Hold the website to its script budget and migration acceptance
+         run: |
+           set -euo pipefail
+-          ./target/release/ty build website --out-dir "${TAC_WEBSITE_OUTPUT}"
++          ./target/release/kwyckr build website --out-dir "${TAC_WEBSITE_OUTPUT}"
+           node website/scripts/check-migration.mjs
+         env:
+-          TAC_BIN: ${{ github.workspace }}/target/release/ty
++          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
+           TAC_WEBSITE_OUTPUT: ${{ runner.temp }}/tachyon-migration-site
+           TAC_WEBSITE_ACCEPTANCE_RECEIPT: ${{ runner.temp }}/website-acceptance-receipt.json
+           TAC_WEBSITE_SOURCE_COMMIT: ${{ github.sha }}
+@@ -868,15 +766,12 @@ jobs:
+           kotlinc-js -version && dart --version && javac -version
+           "${TAC_SWIFT_WASM_COMPILER}" --version
+ 
+-      - name: Build the release CLI
+-        run: cargo build --release --locked --bin ty
+-
+-      - name: Build the Tac Lua runtime once, outside the browser gates' build limits
+-        run: node scripts/ci/build-lua-runtime.mjs target/release/ty
+-
+       - name: Build the release kwyckr frontend the gates stage
+         run: cargo build --release --locked -p kwyckr-cli --bin kwyckr
+ 
++      - name: Build the Tac Lua runtime once, outside the browser gates' build limits
++        run: node scripts/ci/build-lua-runtime.mjs target/release/kwyckr
++
+       - name: Install the kyckr engine from KYCKR at the commit pinned in scripts/product-binaries.mjs
+         if: matrix.gate == 'held-clients-browser'
+         run: node scripts/ci/install-kyckr.mjs
+@@ -1080,13 +975,11 @@ jobs:
+           JARS
+           echo "TAC_TEAVM_HOME=${teavm}" >> "${GITHUB_ENV}"
+ 
+-      # The published snippets include the Redis configuration example, so this job's `ty` needs the
+-      # shipped feature set that the released binary has (scripts/release/build-artifact.sh).
+-      - name: Build the Phase 4 CLI with the shipped feature set
+-        run: cargo build --locked --bin ty --features shipped
++      - name: Build the debug kwyckr
++        run: cargo build --locked -p kwyckr-cli --bin kwyckr
+ 
+       - name: Verify every website compiler is ready
+-        run: ./target/debug/ty doctor website
++        run: ./target/debug/kwyckr doctor website
+ 
+       - name: Require every behavior annotation runtime
+         run: |
+@@ -1103,25 +996,11 @@ jobs:
+         run: |
+           bun run test:behavior-jvm
+           bun run test:behavior-native-runtime
+-          python3 crates/tachyon-core/tests/fixtures/behavior/python_runtime_contract.py
+-          php crates/tachyon-core/tests/fixtures/behavior/php_runtime_contract.php
+-          ruby crates/tachyon-core/tests/fixtures/behavior/ruby_runtime_contract.rb
+-
+-      - name: Execute emitted behavior annotations in every supported language
+-        if: matrix.part == 'gates'
+-        run: |
+-          cargo test --locked -p tachyon-core --lib behavior::polyglot -- --test-threads=1
+-          cargo test --locked -p tachyon-core --test it -- \
+-            behavior_annotations:: behavior_dynamic:: \
+-            behavior_jvm:: behavior_csharp:: behavior_rust:: behavior_go:: \
+-            test_units::every_typed_language_clears_its_fakes_before_each_case --test-threads=1
+-        env:
+-          TAC_TEST_UNITS_REQUIRE_TOOLCHAINS: "1"
+ 
+       - name: Execute Swift web services, Swift test units and Apple async companions
+         if: matrix.part == 'gates'
+         run: |
+-          cargo test --locked -p kwyckr -p tachyon-core --lib -- \
++          cargo test --locked -p kwyckr --lib -- \
+             tac_web::swift_tests:: a_swift_web_service_ web_fake_tests::a_swift \
+             a_swift_native_companion tac_web::swift_helper_tests:: tac_web::swift_named_tests:: \
+             --test-threads=1
+@@ -1131,7 +1010,7 @@ jobs:
+         run: |
+           export PATH="${JAVA_HOME_21_arm64}/bin:${PATH}"
+           javac -version
+-          cargo test --locked -p kwyckr -p tachyon-core --lib -- \
++          cargo test --locked -p kwyckr --lib -- \
+             tac_web::java_tests:: tac_web::java_behavior_tests:: a_java_web_service_ \
+             --test-threads=1
+ 
+@@ -1158,21 +1037,6 @@ jobs:
+         env:
+           KWYCKR_BIN: ${{ github.workspace }}/target/debug/kwyckr
+ 
+-      - name: Verify managed repository resources in every Yon language
+-        if: matrix.part == 'gates'
+-        run: |
+-          cargo test --locked -p tachyon-core --test it -- managed_resources:: --test-threads=1
+-          node crates/tachyon-core/tests/managed-resource-transports.mjs
+-        env:
+-          TAC_STORAGE_REQUIRE_TOOLCHAINS: "1"
+-
+-      - name: Verify local events and lifecycle in every Yon language
+-        if: matrix.part == 'gates'
+-        run: |
+-          cargo test --locked -p tachyon-core --test it -- local_events:: --test-threads=1
+-        env:
+-          TAC_EVENTS_REQUIRE_TOOLCHAINS: "1"
+-
+       - name: Verify activation-owned native events in all four companion languages
+         if: matrix.part == 'gates'
+         run: |
+@@ -1217,7 +1081,6 @@ jobs:
+         if: matrix.part == 'snippets'
+         run: node website/scripts/verify-snippets.mjs --shard=${{ matrix.shard }}
+         env:
+-          TAC_BIN: ${{ github.workspace }}/target/debug/ty
+           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
+           TAC_SNIPPETS_SCRATCH: ${{ runner.temp }}/tachyon-snippets
+           TAC_SNIPPETS_REQUIRE_TOOLCHAINS: '1'
+@@ -1258,7 +1121,7 @@ jobs:
+           --cap-add SYS_ADMIN --cap-add NET_ADMIN
+           --security-opt seccomp=unconfined --security-opt apparmor=unconfined
+           -v "$PWD":/workspace -w /workspace
+-          -e CARGO_TARGET_DIR=/tmp/ty-target
++          -e CARGO_TARGET_DIR=/tmp/kwyckr-target
+           tachyon-linux-gate:${{ env.RUST_TOOLCHAIN }}
+           bash -c "node --input-type=module -e 'const { ProductBinaries } = await import(\"./scripts/product-binaries.mjs\"); console.log(ProductBinaries.installLauncher())' && node scripts/ci/install-kyckr.mjs && ./scripts/linux/native-test.sh"
+ 
+@@ -1268,7 +1131,7 @@ jobs:
+           --cap-add SYS_ADMIN --cap-add NET_ADMIN
+           --security-opt seccomp=unconfined --security-opt apparmor=unconfined
+           -v "$PWD":/workspace -w /workspace
+-          -e CARGO_TARGET_DIR=/tmp/ty-target
++          -e CARGO_TARGET_DIR=/tmp/kwyckr-target
+           tachyon-linux-gate:${{ env.RUST_TOOLCHAIN }}
+           ./scripts/linux/application-state-test.sh
+ 
+@@ -1278,7 +1141,7 @@ jobs:
+           --cap-add SYS_ADMIN --cap-add NET_ADMIN
+           --security-opt seccomp=unconfined --security-opt apparmor=unconfined
+           -v "$PWD":/workspace -w /workspace
+-          -e CARGO_TARGET_DIR=/tmp/ty-target
++          -e CARGO_TARGET_DIR=/tmp/kwyckr-target
+           tachyon-linux-gate:${{ env.RUST_TOOLCHAIN }}
+           bash -c "cargo build --locked -p kwyckr-cli --bin kwyckr && node scripts/native/icon-test.mjs --targets=linux --release --screen"
+ 
+@@ -1456,15 +1319,15 @@ jobs:
+           bun install --frozen-lockfile
+           bunx playwright install --with-deps chromium
+ 
+-      - name: Build the Phase 6 CLI
+-        run: cargo build --locked --bin ty
++      - name: Build the debug kwyckr
++        run: cargo build --locked -p kwyckr-cli --bin kwyckr
+ 
+       - name: Run the released standalone workflow against Rust
+         run: bun run test:standalone-rust
+ 
+       - name: Classify the archived migration fixture
+         run: >-
+-          ./target/debug/ty migrate check
++          ./target/debug/kwyckr migrate check
+           scripts/fixtures/migration-fullstack
+           --allow-unsupported
+ 
+@@ -1487,7 +1350,7 @@ jobs:
+       - name: Fuzz every trust boundary under AddressSanitizer
+         run: |
+           set -euo pipefail
+-          for target in template_frontend handler_frame native_planner yon_annotations application_config managed_resource_headers; do
++          for target in template_frontend native_planner tac_annotations; do
+             echo "==> ${target}"
+             cargo +nightly-2026-07-20 fuzz run "${target}" -- \
+               "-max_total_time=${FUZZ_SECONDS}" -rss_limit_mb=2048 -timeout=10
+@@ -1611,21 +1474,21 @@ jobs:
+ 
+       - name: Run the library suite under AddressSanitizer
+         run: >-
+-          cargo +nightly-2026-07-20 test -p kwyckr -p tachyon-core --lib
++          cargo +nightly-2026-07-20 test -p kwyckr --lib
+           -Zbuild-std
+           --target x86_64-unknown-linux-gnu
+           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-Zsanitizer=address"]'
+ 
+       - name: Run the library suite under LeakSanitizer
+         run: >-
+-          cargo +nightly-2026-07-20 test -p kwyckr -p tachyon-core --lib
++          cargo +nightly-2026-07-20 test -p kwyckr --lib
+           -Zbuild-std
+           --target x86_64-unknown-linux-gnu
+           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-Zsanitizer=leak"]'
+ 
+       - name: Run the library suite under ThreadSanitizer
+         run: >-
+-          cargo +nightly-2026-07-20 test -p kwyckr -p tachyon-core --lib
++          cargo +nightly-2026-07-20 test -p kwyckr --lib
+           -Zbuild-std
+           --target x86_64-unknown-linux-gnu
+           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-Zsanitizer=thread"]'
+@@ -1647,7 +1510,7 @@ jobs:
+ 
+       - name: Run interruption, corruption, contention, and load drills
+         run: |
+-          cargo test --locked -p tachyon-cli --test it -- phase7_cli:: --test-threads=1
++          cargo test --locked -p kwyckr-cli --test it -- phase7_cli:: --test-threads=1
+         env:
+           TAC_SOAK_ITERATIONS: "200"
+ 
+@@ -1675,7 +1538,7 @@ jobs:
+         run: cargo cyclonedx --all --format json
+ 
+       - name: Build a release binary with an embedded dependency list
+-        run: cargo auditable build --release --locked -p tachyon-cli --bin ty --features shipped
++        run: cargo auditable build --release --locked -p kwyckr-cli --bin kwyckr
+ 
+       - name: Publish the bill of materials
+         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+@@ -1723,6 +1586,14 @@ jobs:
+         with:
+           bun-version: 1.4.3
+ 
++      - name: Install the kyckr engine from KYCKR at the commit pinned in scripts/product-binaries.mjs
++        run: node scripts/ci/install-kyckr.mjs
++
++      - name: Install the yckr launcher pinned in Cargo.lock
++        shell: bash
++        run: |
++          node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
++
+       - name: Verify, install, upgrade, roll back, and uninstall a real artifact
+         run: ./scripts/release/lifecycle-drill.sh
+ 
+@@ -1737,7 +1608,7 @@ jobs:
+       - name: Publish the verified artifact
+         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+         with:
+-          name: tachyon-${{ matrix.os }}
++          name: kwyckr-${{ matrix.os }}
+           path: target/release-artifact/*.tar.gz
+ 
+   coverage:
+diff --git a/orig/CLAUDE.md b/new/CLAUDE.md
+index 9dda5ad..e6a4609 100644
+--- a/orig/CLAUDE.md
++++ b/new/CLAUDE.md
+@@ -15,8 +15,9 @@ when assessing compatibility, cutover, or release readiness.
+ 
+ You are a **Framework Engineer** for **Tachyon**. Tachyon is a polyglot,
+ file-system-routed full-stack framework. The current implementation is the
+-Rust rewrite, built as the standalone `ty` executable. Tac owns views and
+-interaction; Yon owns server routes and handlers.
++Rust rewrite. This repository builds the `kwyckr` executable, which owns Tac:
++views and interaction. Yon, the server routes and handlers, is the `kyckr`
++backend from KYCKR.
+ 
+ Your domain spans compiler, server, runtime, platform, packaging, performance,
+ security, documentation, and browser integration. Work across these four
+@@ -25,9 +26,9 @@ specialities as the task requires.
+ ### Backend Systems Architect
+ 
+ Own the server runtime, route handling, middleware, HTTP lifecycle, WebSocket
+-support, and polyglot execution model. The current implementation includes
+-the server and Yon modules under `crates/kyckr/src/`, the handler under
+-`crates/kyckr-handler/src/`, and managed storage under `crates/kyckr-storage/src/`.
++support, and polyglot execution model. The backend lives in the KYCKR
++repository; this repository runs the `kyckr` that KYCKR builds, at the
++revision pinned in `scripts/product-binaries.mjs`.
+ Design for concurrency, resource management, and protocol correctness.
+ Keep server behavior stable, observable, and performant under load.
+ 
+@@ -35,7 +36,7 @@ Keep server behavior stable, observable, and performant under load.
+ 
+ Own the compiler pipeline, CLI tooling, bundling, and build-time transforms.
+ The current implementation includes `crates/kwyckr/src/compiler/`
+-and `crates/tachyon-cli/`. Design module resolution, file-system routing,
++and `crates/kwyckr-cli/`. Design module resolution, file-system routing,
+ and artifact generation. Keep incremental builds fast, dependency tracking
+ correct, and output consistent across target environments.
+ 
+@@ -76,7 +77,7 @@ language-specific details and permitted exceptions in
+ decorators and annotations.
+ 
+ External builds, probes, and hooks must use the shared supervised runner.
+-Respect `CARGO_TARGET_DIR` when locating a built `ty`: a machine that sends
++Respect `CARGO_TARGET_DIR` when locating a built `kwyckr`: a machine that sends
+ build output elsewhere says so in its own agent notes (such as
+ `~/.claude/CLAUDE.md`). Use the source build command below with the project's
+ configured toolchain; do not assume an existing binary matches changed source.
+@@ -106,7 +107,7 @@ YCKR's `crates/yckr-cli/src/control/` at the pinned revision; the protocol
+ is YCKR's `api/launcher-protocol/v1` at the same revision.
+ 
+ - Under a link, standard output is the link: launcher protocol lines only,
+-  `hello` first. Write user-facing lines in `kwyckr-cli` and `kyckr-cli`
++  `hello` first. Write user-facing lines in `kwyckr-cli`
+   through `yckr_cli::utils::ProductOutput` (standard error under a link,
+   standard output without one); kwyckr core takes the writer from
+   `DevServerOptions::progress_output`.
+@@ -127,20 +128,12 @@ The checked-in `rust-toolchain.toml` selects Rust 1.97.1. Build the current
+ framework from the repository root:
+ 
+ ```sh
+-cargo build --release --locked -p tachyon-cli --features shipped
++cargo build --release --locked -p kwyckr-cli --bin kwyckr
+ ```
+ 
+-`shipped` is the feature set release builds use. It turns on `storage-all`,
+-the network storage drivers that release builds ship: `storage-postgres`,
+-`storage-mysql` (MySQL and MariaDB), `storage-redis` and `storage-sqlserver`.
+-Without them, `ty` refuses an application that configures one, and names the
+-feature. SQLite and FYLO are always built in.
+-
+-`json-preserve-order` (on `tachyon-core`) is for test builds only and never
+-ships. It turns on serde_json's `preserve_order`, so the `--all-features`
+-test run proves that TACHYON's JSON output does not depend on map order.
+-CI tests the `shipped` set on every OS and runs `--all-features` once, on
+-Linux.
++Releases ship `kwyckr` only. The `kyckr` backend and its storage drivers are
++built and released by KYCKR. CI tests the default features on every OS and
++runs `--all-features` once, on Linux.
+ 
+ The canonical validation gate is:
+ 
+@@ -149,8 +142,7 @@ cargo fmt --check
+ cargo check --workspace --all-targets --all-features --locked
+ cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+ cargo clippy --workspace --all-targets --locked -- -D warnings
+-cargo clippy --workspace --all-targets --features shipped --locked -- -D warnings
+-cargo nextest run --workspace --all-targets --features shipped --locked --no-tests=fail
++cargo nextest run --workspace --all-targets --locked --no-tests=fail
+ cargo nextest run --workspace --all-targets --all-features --locked --no-tests=fail
+ RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps --locked
+ cargo deny check advisories bans licenses sources
+diff --git a/orig/Cargo.toml b/new/Cargo.toml
+index 5ff2ed8..5df7b59 100644
+--- a/orig/Cargo.toml
++++ b/new/Cargo.toml
+@@ -2,16 +2,10 @@
+ resolver = "3"
+ exclude = ["fuzz"]
+ members = [
+-  "crates/tachyon-cli",
+-  "crates/kyckr-cli",
+   "crates/kwyckr-cli",
+   "crates/tachyon-compression",
+   "crates/kwyckr",
+   "crates/kwyckr-migrate",
+-  "crates/kyckr",
+-  "crates/kyckr-storage",
+-  "crates/kyckr-handler",
+-  "crates/tachyon-core",
+   "tools/cohesion-scan",
+ ]
+ 
+@@ -31,17 +25,12 @@ cohesion-scan = { path = "tools/cohesion-scan", version = "=0.0.0-phase4" }
+ kwyckr = { path = "crates/kwyckr", version = "=0.0.0-phase4" }
+ kwyckr-cli = { path = "crates/kwyckr-cli", version = "=0.0.0-phase4" }
+ kwyckr-migrate = { path = "crates/kwyckr-migrate", version = "=0.0.0-phase4" }
+-kyckr = { path = "crates/kyckr", version = "=0.0.0-phase4" }
+-kyckr-cli = { path = "crates/kyckr-cli", version = "=0.0.0-phase4" }
+-kyckr-storage = { path = "crates/kyckr-storage", version = "=0.0.0-phase4" }
+-kyckr-handler = { path = "crates/kyckr-handler", version = "=0.0.0-phase4" }
+ cap-std = "4.0.2"
+ notify = "8.2.0"
+ serde = { version = "1.0.229", features = ["derive"] }
+ serde_json = "1.0.151"
+ sha2 = "0.11.0"
+ tachyon-compression = { path = "crates/tachyon-compression", version = "=0.0.0-phase4" }
+-tachyon-core = { path = "crates/tachyon-core", version = "=0.0.0-phase4" }
+ yckr-duplication = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "d7a301a13f8cdb92a1d7671007af6e6a5daafc98" }
+ tempfile = "3.27.0"
+ tokio = "1.53.1"
+diff --git a/orig/crates/kwyckr/src/fuzzing.rs b/new/crates/kwyckr/src/fuzzing.rs
+index aad955d..9596c0f 100644
+--- a/orig/crates/kwyckr/src/fuzzing.rs
++++ b/new/crates/kwyckr/src/fuzzing.rs
+@@ -11,13 +11,6 @@ pub fn plan_native(target: NativeTarget, html: &str) -> Result<(), Failure> {
+     crate::native::plan_for_fuzzing(target, html)
+ }
+ 
+-pub fn compile_yon_annotations(source: &str, extension: &str) -> Result<(), Failure> {
+-    let path = format!("server/controllers/FuzzController.{extension}");
+-    let path = std::path::Path::new(&path);
+-    crate::behavior::gateway_declarations(path, source)?;
+-    crate::yon::lower_with_routes(path, source, None).map(|_| ())
+-}
+-
+ pub fn compile_tac_annotations(source: &str, extension: &str) -> Result<(), Failure> {
+     let path = format!("client/pages/fuzz/tac.{extension}");
+     let events = crate::events::extract(std::path::Path::new(&path), source, "tac")?;
+@@ -26,7 +19,3 @@ pub fn compile_tac_annotations(source: &str, extension: &str) -> Result<(), Fail
+         .map_or(source, |events| events.source.as_str());
+     crate::behavior::lower(std::path::Path::new(&path), source, "tac").map(|_| ())
+ }
+-
+-pub fn application_configuration(bytes: &[u8]) {
+-    crate::application::fuzz(bytes);
+-}
+diff --git a/orig/crates/kwyckr/src/lib.rs b/new/crates/kwyckr/src/lib.rs
+index 2e0f323..253a1d3 100644
+--- a/orig/crates/kwyckr/src/lib.rs
++++ b/new/crates/kwyckr/src/lib.rs
+@@ -1,5 +1,4 @@
+ pub use yckr_core::cache;
+-use yckr_serve::backend_ready;
+ use yckr_serve::backend_secret;
+ use yckr_serve::http_methods;
+ use yckr_serve::internal_headers;
+@@ -89,7 +88,6 @@ pub mod with_required_constructor;
+ 
+ pub use annotation_layout::SimplerForms;
+ pub use application::ApplicationConfig;
+-pub use backend_ready::BackendReady;
+ pub use backend_secret::BackendSecret;
+ pub use compiler::{
+     ApiBaselineCheck, BuildOptions, BuildProfile, BuildResult, CompressionTotals, WebCompiler,
+@@ -103,9 +101,9 @@ pub use native::{
+     NativeUiGeneration, ReleasePackaging, TargetSupport, WindowsArchitecture,
+ };
+ pub use page_server::{
+-    BackendAbsence, BackendLink, BackendProcess, BackendStopLine, BackendStopped, BackendSwitch,
+-    BindRefusal, DevServerOptions, ErrorPageServer, ErrorPageWait, FrontendLinks, FrontendServer,
+-    PreviewServer, PreviewServerOptions, RebuildDiscovery, StartStop,
++    BackendAbsence, BackendLink, BackendSwitch, BindRefusal, DevServerOptions, ErrorPageServer,
++    ErrorPageWait, FrontendLinks, FrontendServer, PreviewServer, PreviewServerOptions,
++    RebuildDiscovery,
+ };
+ pub use project::{
+     CompanionKind, HandlerNode, NativeCompanion, Project, RouteGraph, RouteNode, ViewKind,
+diff --git a/orig/crates/kwyckr/src/page_server/backend_absence.rs b/new/crates/kwyckr/src/page_server/backend_absence.rs
+index 48e60fa..c8a287b 100644
+--- a/orig/crates/kwyckr/src/page_server/backend_absence.rs
++++ b/new/crates/kwyckr/src/page_server/backend_absence.rs
+@@ -4,31 +4,17 @@ use axum::http::{HeaderValue, Response, StatusCode};
+ 
+ #[derive(Clone, Debug, Eq, PartialEq)]
+ pub enum BackendAbsence {
+-    Restarting,
+     Missing { hint: String },
+ }
+ 
+ impl BackendAbsence {
+-    pub(crate) const RESTARTING: &'static str =
+-        "The backend is not answering. Tachyon is starting it again; try again in a moment.\n";
+-    const MISSING: &'static str = "No backend is linked to this frontend.";
++    pub(crate) const MISSING: &'static str = "No backend is linked to this frontend.";
+     const PLAIN_TEXT: &'static str = "text/plain; charset=utf-8";
+ 
+     pub(crate) fn answer(&self) -> Response<Body> {
+-        match self {
+-            Self::Restarting => {
+-                Self::plain(StatusCode::BAD_GATEWAY, String::from(Self::RESTARTING))
+-            }
+-            Self::Missing { hint } => Self::plain(
+-                StatusCode::SERVICE_UNAVAILABLE,
+-                format!("{}\n{hint}\n", Self::MISSING),
+-            ),
+-        }
+-    }
+-
+-    fn plain(status: StatusCode, text: String) -> Response<Body> {
+-        let mut response = Response::new(Body::from(text));
+-        *response.status_mut() = status;
++        let Self::Missing { hint } = self;
++        let mut response = Response::new(Body::from(format!("{}\n{hint}\n", Self::MISSING)));
++        *response.status_mut() = StatusCode::SERVICE_UNAVAILABLE;
+         response
+             .headers_mut()
+             .insert(CONTENT_TYPE, HeaderValue::from_static(Self::PLAIN_TEXT));
+diff --git a/orig/crates/kwyckr/src/page_server/backend_forwarder_tests.rs b/new/crates/kwyckr/src/page_server/backend_forwarder_tests.rs
+index 15bca7a..6f8de0d 100644
+--- a/orig/crates/kwyckr/src/page_server/backend_forwarder_tests.rs
++++ b/new/crates/kwyckr/src/page_server/backend_forwarder_tests.rs
+@@ -1,4 +1,3 @@
+-use super::BackendLink;
+ use super::backend_absence::BackendAbsence;
+ use super::backend_forwarder::BackendForwarder;
+ use super::backend_target::BackendTarget;
+@@ -18,6 +17,7 @@ struct Servers;
+ 
+ impl Servers {
+     const SECRET: &'static str = "test-secret-value";
++    const HINT: &'static str = "Start the backend: kyckr serve /work/shop";
+ 
+     async fn backend() -> SocketAddr {
+         let app = Router::new()
+@@ -38,11 +38,21 @@ impl Servers {
+         let secret = BackendSecret::from_text(String::from(Self::SECRET));
+         let forwarder = BackendForwarder::with(
+             Some(BackendTarget::new(backend.port(), secret)),
+-            BackendAbsence::Restarting,
++            Self::absence(),
+         );
+         Self::frontend_of(forwarder).await
+     }
+ 
++    fn absence() -> BackendAbsence {
++        BackendAbsence::Missing {
++            hint: String::from(Self::HINT),
++        }
++    }
++
++    fn missing_text() -> String {
++        format!("{}\n{}\n", BackendAbsence::MISSING, Self::HINT)
++    }
++
+     async fn frontend_of(forwarder: BackendForwarder) -> SocketAddr {
+         let app = Router::new().fallback(move |request: Request<Body>| {
+             let forwarder = forwarder.clone();
+@@ -267,13 +277,13 @@ async fn a_websocket_upgrade_is_forwarded_both_ways() {
+ }
+ 
+ #[tokio::test]
+-async fn a_backend_that_does_not_answer_gives_the_same_502_every_time() {
++async fn a_backend_that_does_not_answer_gives_the_same_503_with_the_hint_every_time() {
+     let frontend = Servers::frontend(Servers::closed_address().await).await;
+     let request = "GET /anything HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
+     let first = Client::exchange(frontend, request).await;
+     let second = Client::exchange(frontend, request).await;
+-    assert!(first.starts_with("HTTP/1.1 502"), "{first}");
+-    assert!(first.ends_with(BackendAbsence::RESTARTING), "{first}");
++    assert!(first.starts_with("HTTP/1.1 503"), "{first}");
++    assert!(first.ends_with(&Servers::missing_text()), "{first}");
+     assert_eq!(
+         first.split("\r\n\r\n").nth(1),
+         second.split("\r\n\r\n").nth(1)
+@@ -281,39 +291,33 @@ async fn a_backend_that_does_not_answer_gives_the_same_502_every_time() {
+ }
+ 
+ #[tokio::test]
+-async fn the_switch_moves_the_port_and_the_secret_together_and_a_down_backend_answers_502_at_once()
+-{
++async fn the_switch_moves_address_and_secret_together_and_a_stopped_backend_gives_503_at_once() {
+     let first = Servers::backend().await;
+     let second = Servers::backend().await;
++    let stopped = Servers::closed_address().await;
+     let secret = BackendSecret::from_text(String::from(Servers::SECRET));
+     let forwarder = BackendForwarder::with(
+         Some(BackendTarget::new(first.port(), secret)),
+-        BackendAbsence::Restarting,
++        Servers::absence(),
+     );
+     let switch = forwarder.switch();
+     let frontend = Servers::frontend_of(forwarder).await;
+     let seen = "GET /seen HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
+     let before = Client::exchange(frontend, seen).await;
+-    switch.go_down();
++    switch.point_to_address(stopped, String::from(Servers::SECRET));
+     let started = std::time::Instant::now();
+     let down = Client::exchange(frontend, seen).await;
+     let down_took = started.elapsed();
+-    switch.point_to(BackendLink {
+-        port: second.port(),
+-        secret: String::from("a-different-secret"),
+-    });
++    switch.point_to_address(second, String::from("a-different-secret"));
+     let moved = Client::exchange(frontend, seen).await;
+-    switch.point_to(BackendLink {
+-        port: second.port(),
+-        secret: String::from(Servers::SECRET),
+-    });
++    switch.point_to_address(second, String::from(Servers::SECRET));
+     let back = Client::exchange(frontend, seen).await;
+     assert!(
+         before.ends_with("signed=true client=none internal=[]"),
+         "{before}"
+     );
+-    assert!(down.starts_with("HTTP/1.1 502"), "{down}");
+-    assert!(down.ends_with(BackendAbsence::RESTARTING), "{down}");
++    assert!(down.starts_with("HTTP/1.1 503"), "{down}");
++    assert!(down.ends_with(&Servers::missing_text()), "{down}");
+     assert!(down_took < Duration::from_secs(1), "{down_took:?}");
+     assert!(
+         moved.ends_with("signed=false client=none internal=[]"),
+@@ -323,15 +327,13 @@ async fn the_switch_moves_the_port_and_the_secret_together_and_a_down_backend_an
+         back.ends_with("signed=true client=none internal=[]"),
+         "{back}"
+     );
+-    assert_eq!(switch.port(), Some(second.port()));
+ }
+ 
+ #[tokio::test]
+ async fn a_frontend_without_a_backend_answers_503_with_the_hint_until_it_is_pointed_to_an_address()
+ {
+     let backend = Servers::backend().await;
+-    let hint = String::from("Start the backend: kyckr serve /work/shop");
+-    let forwarder = BackendForwarder::with(None, BackendAbsence::Missing { hint: hint.clone() });
++    let forwarder = BackendForwarder::with(None, Servers::absence());
+     let switch = forwarder.switch();
+     let frontend = Servers::frontend_of(forwarder).await;
+     let seen = "GET /seen HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
+@@ -339,11 +341,7 @@ async fn a_frontend_without_a_backend_answers_503_with_the_hint_until_it_is_poin
+     switch.point_to_address(backend, String::from(Servers::SECRET));
+     let linked = Client::exchange(frontend, seen).await;
+     assert!(missing.starts_with("HTTP/1.1 503"), "{missing}");
+-    assert!(
+-        missing.ends_with(&format!("No backend is linked to this frontend.\n{hint}\n")),
+-        "{missing}"
+-    );
+-    assert_eq!(switch.address(), Some(backend));
++    assert!(missing.ends_with(&Servers::missing_text()), "{missing}");
+     assert!(
+         linked.ends_with("signed=true client=none internal=[]"),
+         "{linked}"
+diff --git a/orig/crates/kwyckr/src/page_server/backend_pool_tests.rs b/new/crates/kwyckr/src/page_server/backend_pool_tests.rs
+index 8dd9bd0..b1bdc2a 100644
+--- a/orig/crates/kwyckr/src/page_server/backend_pool_tests.rs
++++ b/new/crates/kwyckr/src/page_server/backend_pool_tests.rs
+@@ -1,6 +1,5 @@
+ #![allow(clippy::expect_used)]
+ 
+-use super::BackendLink;
+ use super::backend_absence::BackendAbsence;
+ use super::backend_forwarder::BackendForwarder;
+ use super::backend_pool::BackendPool;
+@@ -169,6 +168,7 @@ struct Front;
+ 
+ impl Front {
+     const SECRET: &'static str = "pool-secret";
++    const HINT: &'static str = "Start the backend: kyckr serve /work/pool";
+ 
+     fn forwarder(backend: SocketAddr) -> BackendForwarder {
+         BackendForwarder::with(
+@@ -176,7 +176,9 @@ impl Front {
+                 backend.port(),
+                 BackendSecret::from_text(String::from(Self::SECRET)),
+             )),
+-            BackendAbsence::Restarting,
++            BackendAbsence::Missing {
++                hint: String::from(Self::HINT),
++            },
+         )
+     }
+ 
+@@ -258,10 +260,9 @@ async fn a_restart_empties_the_pool_and_the_next_request_goes_to_the_new_backend
+     let old_pool = Front::pool(&forwarder);
+     Front::wait_for_idle(&old_pool, 1).await;
+     let new = CountedBackend::start().await;
+-    forwarder.switch().point_to(BackendLink {
+-        port: new.address.port(),
+-        secret: String::from(Front::SECRET),
+-    });
++    forwarder
++        .switch()
++        .point_to_address(new.address, String::from(Front::SECRET));
+     assert_eq!(
+         old_pool.idle_count(),
+         0,
+@@ -348,7 +349,11 @@ async fn a_post_that_gets_no_answer_is_not_retried() {
+     let front = Front::serve(&forwarder).await;
+     let post = "POST /echo HTTP/1.1\r\nHost: localhost\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello";
+     let answer = Front::ask(front, post).await;
+-    assert!(answer.starts_with("HTTP/1.1 502"), "{answer}");
++    assert!(answer.starts_with("HTTP/1.1 503"), "{answer}");
++    assert!(
++        answer.ends_with(&format!("{}\n{}\n", BackendAbsence::MISSING, Front::HINT)),
++        "{answer}"
++    );
+     assert_eq!(accepted.load(Ordering::SeqCst), 1, "no second attempt");
+ }
+ 
+diff --git a/orig/crates/kwyckr/src/page_server/backend_switch.rs b/new/crates/kwyckr/src/page_server/backend_switch.rs
+index 7a020c7..83bdcc6 100644
+--- a/orig/crates/kwyckr/src/page_server/backend_switch.rs
++++ b/new/crates/kwyckr/src/page_server/backend_switch.rs
+@@ -1,4 +1,3 @@
+-use super::BackendLink;
+ use super::backend_target::BackendTarget;
+ use crate::backend_secret::BackendSecret;
+ use std::net::SocketAddr;
+@@ -16,30 +15,11 @@ impl BackendSwitch {
+         }
+     }
+ 
+-    pub fn point_to(&self, link: BackendLink) {
+-        let target = BackendTarget::new(link.port, BackendSecret::from_text(link.secret));
+-        self.set(Some(Arc::new(target)));
+-    }
+-
+     pub fn point_to_address(&self, address: SocketAddr, secret: String) {
+         let target = BackendTarget::at(address, BackendSecret::from_text(secret));
+         self.set(Some(Arc::new(target)));
+     }
+ 
+-    pub fn go_down(&self) {
+-        self.set(None);
+-    }
+-
+-    #[must_use]
+-    pub fn port(&self) -> Option<u16> {
+-        self.current().map(|target| target.address.port())
+-    }
+-
+-    #[must_use]
+-    pub fn address(&self) -> Option<SocketAddr> {
+-        self.current().map(|target| target.address)
+-    }
+-
+     pub(crate) fn current(&self) -> Option<Arc<BackendTarget>> {
+         self.current
+             .read()
+diff --git a/orig/crates/kwyckr/src/page_server.rs b/new/crates/kwyckr/src/page_server.rs
+index 30f6586..4a07d0b 100644
+--- a/orig/crates/kwyckr/src/page_server.rs
++++ b/new/crates/kwyckr/src/page_server.rs
+@@ -9,13 +9,6 @@ mod backend_link;
+ mod backend_pool;
+ #[cfg(test)]
+ mod backend_pool_tests;
+-mod backend_process;
+-#[cfg(test)]
+-#[allow(clippy::expect_used)]
+-mod backend_process_tests;
+-mod backend_start_answer;
+-mod backend_stop_line;
+-mod backend_stopped;
+ mod backend_switch;
+ mod backend_target;
+ mod bind_refusal;
+@@ -102,8 +95,6 @@ mod site_binding_tests;
+ mod site_builder;
+ mod site_output;
+ mod source_location;
+-mod start_control;
+-mod start_stop;
+ mod static_files;
+ #[cfg(test)]
+ #[allow(clippy::expect_used)]
+@@ -117,9 +108,6 @@ mod watch_wait;
+ 
+ pub use backend_absence::BackendAbsence;
+ pub use backend_link::BackendLink;
+-pub use backend_process::BackendProcess;
+-pub use backend_stop_line::BackendStopLine;
+-pub use backend_stopped::BackendStopped;
+ pub use backend_switch::BackendSwitch;
+ pub use bind_refusal::BindRefusal;
+ pub use dev_server_options::DevServerOptions;
+@@ -130,11 +118,9 @@ pub use frontend_server::FrontendServer;
+ pub use preview_server::PreviewServer;
+ pub use preview_server_options::PreviewServerOptions;
+ pub use rebuild_discovery::RebuildDiscovery;
+-pub use start_stop::StartStop;
+ 
+ pub(crate) use access_log::AccessLog;
+ pub(crate) use asset_cache_policy::AssetCachePolicy;
+-use backend_start_answer::BackendStartAnswer;
+ pub(crate) use cross_origin::CrossOrigin;
+ pub(crate) use diagnostic_entry::DiagnosticEntry;
+ pub(crate) use error_page::ErrorPage;
+@@ -148,7 +134,6 @@ pub(crate) use preview_dispatch::PreviewDispatch;
+ pub(crate) use public_assets::PublicAssets;
+ pub(crate) use site_builder::SiteBuilder;
+ pub(crate) use source_location::SourceLocation;
+-use start_control::StartControl;
+ pub(crate) use static_files::StaticFiles;
+ pub(crate) use watch_plan::WatchPlan;
+ pub(crate) use watch_setup::WatchSetup;
+diff --git a/orig/crates/kwyckr-cli/tests/it/api_cli.rs b/new/crates/kwyckr-cli/tests/it/api_cli.rs
+index c672153..42489f1 100644
+--- a/orig/crates/kwyckr-cli/tests/it/api_cli.rs
++++ b/new/crates/kwyckr-cli/tests/it/api_cli.rs
+@@ -25,6 +25,7 @@ impl ApiProject {
+     const WRITE_FIX: &'static str = "migrate fix --write";
+     const RUNTIME: &'static str = "runtime";
+     const KEPT_FILE: &'static str = "kept/file";
++    const CLEARED: &'static str = "Cleared yckr runtime and build caches under";
+ 
+     const BOTH_ROUTES: &'static str = r"@RequestRoute('/items')
+ @Public
+@@ -88,6 +89,10 @@ export class ItemsController {
+         Ok(())
+     }
+ 
++    fn cleared_line(cache: &Path) -> String {
++        format!("{} {}\n", Self::CLEARED, cache.display())
++    }
++
+     fn stdout(output: &Output) -> String {
+         String::from_utf8_lossy(&output.stdout).into_owned()
+     }
+@@ -167,7 +172,10 @@ fn cache_status_and_clean_work_on_the_cache_dir_of_the_machine_settings() -> Tes
+     let cleaned =
+         ApiProject::run_with_cache(&[ApiProject::CACHE, "clean"], home.path(), cache.path())?;
+     assert!(cleaned.status.success(), "{}", ApiProject::stderr(&cleaned));
+-    assert!(ApiProject::stdout(&cleaned).contains("runtime and build caches under"));
++    assert_eq!(
++        ApiProject::stdout(&cleaned),
++        ApiProject::cleared_line(cache.path())
++    );
+     assert!(!cache.path().join(ApiProject::RUNTIME).exists());
+     assert!(!cache.path().join("go-wasm").exists());
+     assert!(cache.path().join(ApiProject::KEPT_FILE).is_file());
+diff --git a/new/crates/kwyckr-cli/tests/it/backend_down.rs b/new/crates/kwyckr-cli/tests/it/backend_down.rs
+new file mode 100644
+index 0000000..cb994c9
+--- /dev/null
++++ b/new/crates/kwyckr-cli/tests/it/backend_down.rs
+@@ -0,0 +1,85 @@
++use crate::frontend_support::{FrontendProject, HttpAnswer, RunningProcess, TestResult};
++use std::error::Error;
++use std::path::Path;
++use std::time::Duration;
++
++struct BackendDown;
++
++impl BackendDown {
++    const BACKEND_READY: &'static str = "yckr: kyckr ";
++    const READY_AT: &'static str = "ready at ";
++    const LINKED_AT_START: &'static str = ", linked to kyckr ";
++    const NOT_ANSWERING: &'static str = "yckr: backend not answering status";
++    const SWITCHED: &'static str = "yckr: switched to kyckr ";
++    const NO_BACKEND_LINKED: &'static str = "No backend is linked to this frontend.\n";
++    const PAGE_TYPE: &'static str = "content-type: text/html";
++    const JSON: &'static str = "application/json";
++    const HTML: &'static str = "text/html";
++    const ITEMS: &'static str = "/items";
++    const PAGE: &'static str = "/";
++    const WATCH_SECONDS: u64 = 30;
++
++    fn backend(project: &FrontendProject) -> Result<RunningProcess, Box<dyn Error>> {
++        let mut backend = RunningProcess::start(project.kyckr(&[])?)?;
++        backend.ready(Self::BACKEND_READY)?;
++        Ok(backend)
++    }
++
++    fn frontend(project: &FrontendProject) -> Result<(RunningProcess, String), Box<dyn Error>> {
++        let mut frontend =
++            RunningProcess::start(project.kwyckr("serve", &["--port", "0", "--no-watch"])?)?;
++        let line = frontend.ready(Self::LINKED_AT_START)?;
++        let address = HttpAnswer::address_after(&line, Self::READY_AT)?;
++        Ok((frontend, address))
++    }
++
++    fn watch_for(process: &mut RunningProcess, text: &str) -> Result<String, Box<dyn Error>> {
++        process.wait_for(text, Duration::from_secs(Self::WATCH_SECONDS))
++    }
++
++    fn page(address: &str) -> Result<HttpAnswer, Box<dyn Error>> {
++        HttpAnswer::get(address, Self::PAGE, Self::HTML)
++    }
++
++    fn items(address: &str) -> Result<HttpAnswer, Box<dyn Error>> {
++        HttpAnswer::get(address, Self::ITEMS, Self::JSON)
++    }
++
++    fn is_page(answer: &HttpAnswer) -> bool {
++        answer.head.to_ascii_lowercase().contains(Self::PAGE_TYPE)
++    }
++
++    fn missing_body(root: &Path) -> String {
++        format!(
++            "{}Start the backend: yckr --k serve {}\n",
++            Self::NO_BACKEND_LINKED,
++            root.display()
++        )
++    }
++}
++
++#[test]
++fn kwyckr_serve_keeps_pages_and_answers_503_while_its_backend_is_down() -> TestResult {
++    let project = FrontendProject::new()?;
++    let root = project.root()?;
++    let mut first = BackendDown::backend(&project)?;
++    let (mut frontend, address) = BackendDown::frontend(&project)?;
++    let first_status = first.stop()?;
++    BackendDown::watch_for(&mut frontend, BackendDown::NOT_ANSWERING)?;
++    let down_page = BackendDown::page(&address)?;
++    let down_items = BackendDown::items(&address)?;
++    let _second = BackendDown::backend(&project)?;
++    BackendDown::watch_for(&mut frontend, BackendDown::SWITCHED)?;
++    let up_page = BackendDown::page(&address)?;
++    let up_items = BackendDown::items(&address)?;
++    let status = frontend.stop()?;
++    assert!(first_status.success(), "{first_status}");
++    assert_eq!(down_page.status, 200, "{}", down_page.body);
++    assert!(BackendDown::is_page(&down_page), "{}", down_page.head);
++    assert_eq!(down_items.status, 503, "{}", down_items.body);
++    assert_eq!(down_items.body, BackendDown::missing_body(&root));
++    assert_eq!(up_page.status, 200, "{}", up_page.body);
++    assert_eq!(up_items.status, 200, "{}", up_items.body);
++    assert!(status.success(), "{status}");
++    Ok(())
++}
+diff --git a/orig/crates/kwyckr-cli/tests/it/main.rs b/new/crates/kwyckr-cli/tests/it/main.rs
+index e6c1fec..78ffac2 100644
+--- a/orig/crates/kwyckr-cli/tests/it/main.rs
++++ b/new/crates/kwyckr-cli/tests/it/main.rs
+@@ -1,6 +1,8 @@
+ mod api_cli;
+ #[cfg(unix)]
+ mod application_config_cli;
++#[cfg(unix)]
++mod backend_down;
+ mod client_coverage_cli;
+ #[cfg(unix)]
+ mod client_coverage_preview;
+diff --git a/orig/fuzz/Cargo.toml b/new/fuzz/Cargo.toml
+index 3f85ed4..f052203 100644
+--- a/orig/fuzz/Cargo.toml
++++ b/new/fuzz/Cargo.toml
+@@ -1,5 +1,5 @@
+ [package]
+-name = "tachyon-fuzz"
++name = "kwyckr-fuzz"
+ version = "0.0.0"
+ publish = false
+ edition = "2024"
+@@ -10,7 +10,7 @@ cargo-fuzz = true
+ [dependencies]
+ libfuzzer-sys = "=0.4.10"
+ yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "d7a301a13f8cdb92a1d7671007af6e6a5daafc98" }
+-tachyon-core = { path = "../crates/tachyon-core", features = ["fuzzing"] }
++kwyckr = { path = "../crates/kwyckr", features = ["fuzzing"] }
+ 
+ [[bin]]
+ name = "template_frontend"
+@@ -19,13 +19,6 @@ test = false
+ doc = false
+ bench = false
+ 
+-[[bin]]
+-name = "handler_frame"
+-path = "fuzz_targets/handler_frame.rs"
+-test = false
+-doc = false
+-bench = false
+-
+ [[bin]]
+ name = "native_planner"
+ path = "fuzz_targets/native_planner.rs"
+@@ -37,22 +30,8 @@ bench = false
+ members = ["."]
+ 
+ [[bin]]
+-name = "yon_annotations"
+-path = "fuzz_targets/yon_annotations.rs"
+-test = false
+-doc = false
+-bench = false
+-
+-[[bin]]
+-name = "application_config"
+-path = "fuzz_targets/application_config.rs"
+-test = false
+-doc = false
+-bench = false
+-
+-[[bin]]
+-name = "managed_resource_headers"
+-path = "fuzz_targets/managed_resource_headers.rs"
++name = "tac_annotations"
++path = "fuzz_targets/tac_annotations.rs"
+ test = false
+ doc = false
+ bench = false
+diff --git a/orig/fuzz/fuzz_targets/native_planner.rs b/new/fuzz/fuzz_targets/native_planner.rs
+index 61d3ba9..734bead 100644
+--- a/orig/fuzz/fuzz_targets/native_planner.rs
++++ b/new/fuzz/fuzz_targets/native_planner.rs
+@@ -14,9 +14,9 @@ fuzz_target!(|data: &[u8]| {
+         NativeTarget::Android,
+         NativeTarget::Ios,
+     ];
+-    let first_is_valid = tachyon_core::fuzzing::plan_native(targets[0], source).is_ok();
++    let first_is_valid = kwyckr::fuzzing::plan_native(targets[0], source).is_ok();
+     for target in &targets[1..] {
+-        let is_valid = tachyon_core::fuzzing::plan_native(*target, source).is_ok();
++        let is_valid = kwyckr::fuzzing::plan_native(*target, source).is_ok();
+         assert_eq!(is_valid, first_is_valid);
+     }
+ });
+diff --git a/new/fuzz/fuzz_targets/tac_annotations.rs b/new/fuzz/fuzz_targets/tac_annotations.rs
+new file mode 100644
+index 0000000..e1bd77a
+--- /dev/null
++++ b/new/fuzz/fuzz_targets/tac_annotations.rs
+@@ -0,0 +1,15 @@
++#![no_main]
++
++use libfuzzer_sys::fuzz_target;
++
++fuzz_target!(|data: &[u8]| {
++    let Some((&language, source)) = data.split_first() else {
++        return;
++    };
++    let Ok(source) = std::str::from_utf8(source) else {
++        return;
++    };
++    let extensions = ["js", "ts", "kt", "cs", "rs", "swift"];
++    let extension = extensions[usize::from(language) % extensions.len()];
++    let _ = kwyckr::fuzzing::compile_tac_annotations(source, extension);
++});
+diff --git a/orig/fuzz/fuzz_targets/template_frontend.rs b/new/fuzz/fuzz_targets/template_frontend.rs
+index e14a0be..126fc8c 100644
+--- a/orig/fuzz/fuzz_targets/template_frontend.rs
++++ b/new/fuzz/fuzz_targets/template_frontend.rs
+@@ -4,6 +4,6 @@ use libfuzzer_sys::fuzz_target;
+ 
+ fuzz_target!(|data: &[u8]| {
+     if let Ok(source) = std::str::from_utf8(data) {
+-        let _ = tachyon_core::fuzzing::compile_template(source, "fuzz/tac.html");
++        let _ = kwyckr::fuzzing::compile_template(source, "fuzz/tac.html");
+     }
+ });
+diff --git a/orig/install.ps1 b/new/install.ps1
+index 8bedaac..3d64826 100644
+--- a/orig/install.ps1
++++ b/new/install.ps1
+@@ -16,7 +16,7 @@ function Write-TachyonStep {
+ 
+ function Write-TachyonBanner {
+     Write-Host 'TACHYON installer'
+-    Write-Host 'Bringing the ty binary online...'
++    Write-Host 'Bringing the kwyckr binary online...'
+     Write-Host ''
+ }
+ 
+@@ -57,7 +57,7 @@ function Get-TachyonArchitecture {
+ 
+ function Get-TachyonAsset {
+     param([string]$Architecture)
+-    return "ty-windows-$Architecture.exe"
++    return "kwyckr-windows-$Architecture.exe"
+ }
+ 
+ function Get-TachyonChecksums {
+@@ -114,9 +114,9 @@ function Invoke-TachyonInstall {
+ 
+     $dest = Get-TachyonInstallDirectory
+     New-Item -ItemType Directory -Force -Path $dest | Out-Null
+-    $exe = Join-Path $dest 'ty.exe'
+-    $download = Join-Path $dest ("ty-{0}.download" -f [Guid]::NewGuid().ToString('N'))
+-    $backup = Join-Path $dest ("ty-{0}.backup" -f [Guid]::NewGuid().ToString('N'))
++    $exe = Join-Path $dest 'kwyckr.exe'
++    $download = Join-Path $dest ("kwyckr-{0}.download" -f [Guid]::NewGuid().ToString('N'))
++    $backup = Join-Path $dest ("kwyckr-{0}.backup" -f [Guid]::NewGuid().ToString('N'))
+     Write-TachyonStep "Selected install directory: $dest"
+ 
+     try {
+@@ -126,7 +126,7 @@ function Invoke-TachyonInstall {
+         Write-TachyonStep 'Verifying release checksum'
+         Assert-TachyonChecksum $base $asset $download
+ 
+-        Write-TachyonStep 'Installing ty'
++        Write-TachyonStep 'Installing kwyckr'
+         Install-TachyonBinary $download $exe $backup
+     } finally {
+         Remove-Item $download -Force -ErrorAction SilentlyContinue
+@@ -134,10 +134,10 @@ function Invoke-TachyonInstall {
+     }
+ 
+     Add-TachyonToUserPath $dest
+-    Write-Host "Installed ty to $exe"
++    Write-Host "Installed kwyckr to $exe"
+ 
+     Write-Progress -Activity 'Tachyon install' -Completed
+-    Write-Host "Run 'ty --help' to get started."
++    Write-Host "Run 'kwyckr --help' to get started."
+ }
+ 
+ Invoke-TachyonInstall
+diff --git a/orig/install.sh b/new/install.sh
+index a69b7d1..05ba273 100644
+--- a/orig/install.sh
++++ b/new/install.sh
+@@ -34,7 +34,7 @@ tachyon_progress() {
+ 
+ print_banner() {
+     printf "TACHYON installer\n"
+-    printf "Bringing the ty binary online...\n\n"
++    printf "Bringing the kwyckr binary online...\n\n"
+ }
+ 
+ detect_os_tag() {
+@@ -92,8 +92,8 @@ verify_checksum() {
+ 
+ install_binary() {
+     chmod 0755 "$tmp"
+-    mv "$tmp" "$dest/ty"
+-    echo "Installed ty to ${dest}/ty"
++    mv "$tmp" "$dest/kwyckr"
++    echo "Installed kwyckr to ${dest}/kwyckr"
+ }
+ 
+ print_path_hint() {
+@@ -109,12 +109,12 @@ main() {
+     detect_os_tag
+     detect_arch_tag
+     tachyon_progress "Detected ${os_tag}/${arch_tag}"
+-    asset="ty-${os_tag}-${arch_tag}"
++    asset="kwyckr-${os_tag}-${arch_tag}"
+ 
+     choose_install_dir
+     tachyon_progress "Selected install directory: ${dest}"
+ 
+-    tmp=$(mktemp "${dest}/.ty.download.XXXXXX")
++    tmp=$(mktemp "${dest}/.kwyckr.download.XXXXXX")
+     checksums=$(mktemp)
+     trap 'rm -f "$tmp" "$checksums"' EXIT
+ 
+@@ -124,10 +124,10 @@ main() {
+     tachyon_progress "Verifying release checksum"
+     verify_checksum
+ 
+-    tachyon_progress "Installing ty"
++    tachyon_progress "Installing kwyckr"
+     install_binary
+     print_path_hint
+-    echo "Run 'ty --help' to get started."
++    echo "Run 'kwyckr --help' to get started."
+ }
+ 
+ main "$@"
+diff --git a/orig/package.json b/new/package.json
+index b437950..43ff8d6 100644
+--- a/orig/package.json
++++ b/new/package.json
+@@ -12,7 +12,7 @@
+   "scripts": {
+     "typecheck": "bun check -p jsconfig.json && bun check -p website/server/jsconfig.json && bun check -p jsconfig.release.json && bun run typecheck:types",
+     "typecheck:types": "bun check -p types/tsconfig.json && bun check -p types/tsconfig.json --experimentalDecorators && bun check -p types/tsconfig.routes.json",
+-    "test:release-build": "cargo build --release --locked -p tachyon-cli --bin ty --features shipped",
++    "test:release-build": "cargo build --release --locked -p kwyckr-cli --bin kwyckr",
+     "test:website": "bun --cwd website test",
+     "test:website-browser": "node scripts/website-browser-test.mjs",
+     "test:phase3-browser": "node scripts/phase3-browser-test.mjs",
+diff --git a/orig/scripts/behavior-browser-test.mjs b/new/scripts/behavior-browser-test.mjs
+index 5678a0c..9b26a75 100644
+--- a/orig/scripts/behavior-browser-test.mjs
++++ b/new/scripts/behavior-browser-test.mjs
+@@ -42,7 +42,7 @@ function write(project, name, contents) {
+ }
+ 
+ function writeBehaviorProviders(project, extension) {
+-  const directory = path.join(BehaviorGate.repo, 'crates/tachyon-core/tests/fixtures/behavior/authored/js/server');
++  const directory = path.join(BehaviorGate.repo, 'crates/kwyckr/tests/fixtures/behavior-providers');
+   for (const file of BehaviorGate.fixtureFiles) {
+     const authored = readFileSync(path.join(directory, file.source), 'utf8')
+       .replaceAll('TAC_', BehaviorGate.frameworkPrefix);
+diff --git a/orig/scripts/ci/build-lua-runtime.mjs b/new/scripts/ci/build-lua-runtime.mjs
+index 63f76b5..9b40651 100644
+--- a/orig/scripts/ci/build-lua-runtime.mjs
++++ b/new/scripts/ci/build-lua-runtime.mjs
+@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
+ import { dirname, join, resolve } from 'node:path';
+ 
+ class LuaRuntimeBuild {
+-  static usage = 'Usage: node scripts/ci/build-lua-runtime.mjs <ty>';
++  static usage = 'Usage: node scripts/ci/build-lua-runtime.mjs <kwyckr>';
+   static files = {
+     'client/pages/tac.html': '<lua-count />\n',
+     'client/components/lua/count/tac.html': '<p id="lua-count">{luaWarmup.count}</p>\n',
+@@ -20,7 +20,7 @@ LuaWarmupService = {
+   /** @param {string[]} argumentsList */
+   static run(argumentsList) {
+     const binary = LuaRuntimeBuild.#binary(argumentsList);
+-    const project = mkdtempSync(join(tmpdir(), 'ty-lua-runtime-'));
++    const project = mkdtempSync(join(tmpdir(), 'kwyckr-lua-runtime-'));
+     LuaRuntimeBuild.#buildThenRemove(binary, project);
+   }
+ 
+diff --git a/orig/scripts/compat/standalone-rust.mjs b/new/scripts/compat/standalone-rust.mjs
+index c77dcf4..724c317 100644
+--- a/orig/scripts/compat/standalone-rust.mjs
++++ b/new/scripts/compat/standalone-rust.mjs
+@@ -14,7 +14,7 @@ import { withServer } from '../release/server-probe.mjs';
+ 
+ class StandaloneTest {
+   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+-  static binary = ProductBinaries.chosenKwyckr() ?? CargoArtifacts.path('debug', process.platform === 'win32' ? 'ty.exe' : 'ty');
++  static binary = ProductBinaries.chosenKwyckr() ?? CargoArtifacts.path('debug', process.platform === 'win32' ? 'kwyckr.exe' : 'kwyckr');
+   static workspace = null;
+   static cache = null;
+   static environment = null;
+@@ -165,7 +165,7 @@ async function checkNativeBundle(project, page) {
+ 
+ function checkNativeAbi() {
+   const nativeAbi = spawnSync(process.execPath, [path.join(StandaloneTest.repo, 'scripts/native/companion-test.mjs')], {
+-    cwd: StandaloneTest.repo, env: { ...StandaloneTest.environment, KWYCKR_BIN: StandaloneTest.binary, TAC_BIN: StandaloneTest.binary }, encoding: 'utf8',
++    cwd: StandaloneTest.repo, env: { ...StandaloneTest.environment, KWYCKR_BIN: StandaloneTest.binary }, encoding: 'utf8',
+     timeout: 300_000, maxBuffer: 2 * 1024 * 1024,
+   });
+   assert.equal(nativeAbi.status, 0, `Native companion ABI failed: ${nativeAbi.error || nativeAbi.stderr || nativeAbi.stdout}`);
+diff --git a/orig/scripts/release/build-artifact.sh b/new/scripts/release/build-artifact.sh
+index 01852ed..f7f0960 100755
+--- a/orig/scripts/release/build-artifact.sh
++++ b/new/scripts/release/build-artifact.sh
+@@ -39,7 +39,7 @@ detect_arch() {
+ }
+ 
+ build_binary() {
+-  local build_args=(build --release --locked -p tachyon-cli --bin ty --features shipped)
++  local build_args=(build --release --locked -p kwyckr-cli --bin kwyckr)
+   if [[ -n "${TARGET}" ]]; then
+     build_args+=(--target "${TARGET}")
+   fi
+@@ -68,7 +68,7 @@ write_install_notes() {
+   local version=$2
+   local binary=$3
+   cat > "${stage}/INSTALL.md" <<EOF
+-# Tachyon ${version}
++# KWYCKR ${version}
+ 
+ Install by copying \`bin/${binary}\` onto your PATH.
+ 
+@@ -160,14 +160,14 @@ main() {
+   os="$(detect_os)"
+   local arch
+   arch="$(detect_arch)"
+-  local name="tachyon-${version}-${arch}-${os}"
++  local name="kwyckr-${version}-${arch}-${os}"
+   local stage="${out}/${name}"
+-  local binary=ty
++  local binary=kwyckr
+   if [[ "${os}" == windows ]]; then
+-    binary=ty.exe
++    binary=kwyckr.exe
+   fi
+ 
+-  echo "==> building ty ${version} for ${arch}-${os}"
++  echo "==> building kwyckr ${version} for ${arch}-${os}"
+   cd "${REPO_ROOT}"
+   build_binary
+ 
+diff --git a/orig/scripts/release/lifecycle-drill.sh b/new/scripts/release/lifecycle-drill.sh
+index b5287f6..bb42023 100755
+--- a/orig/scripts/release/lifecycle-drill.sh
++++ b/new/scripts/release/lifecycle-drill.sh
+@@ -11,15 +11,17 @@ Usage: scripts/release/lifecycle-drill.sh [--from VERSION] [--candidate ARCHIVE]
+ Installs the published release VERSION from its release archive, runs a sample
+ app, upgrades to the candidate build and migrates the app, checks the app's data
+ and config survive, rolls back to VERSION from its archive with the source
+-reverted, and uninstalls.
++reverted, and uninstalls. The archives hold kwyckr. The sample app runs as the
++whole app: the yckr launcher pinned in Cargo.lock starts the installed kwyckr
++with the kyckr backend that node scripts/ci/install-kyckr.mjs installs.
+ 
+   --from VERSION       Published release to start from and roll back to.
+                        Defaults to TAC_DRILL_FROM, else the latest published release.
+-  --candidate ARCHIVE  Candidate release archive (tachyon-<version>-<arch>-<os>.tar.gz).
++  --candidate ARCHIVE  Candidate release archive (kwyckr-<version>-<arch>-<os>.tar.gz).
+                        Without it, scripts/release/build-artifact.sh builds the
+                        candidate twice from this checkout and checks it is reproducible.
+   --log-dir DIR        Where the drill log and server logs go.
+-                       Defaults to \$LOG_ROOT/TACHYON/lifecycle-drill-<UTC time>.
++                       Defaults to \$LOG_ROOT/KWYCKR/lifecycle-drill-<UTC time>.
+ 
+ TAC_DRILL_RELEASE_URL overrides the download folder of the --from release.
+ EOF
+@@ -114,7 +116,7 @@ fetch_previous() {
+   local work=$2
+   local base="${TAC_DRILL_RELEASE_URL:-${RELEASES_URL}/download/v${version}}"
+   local name
+-  name="tachyon-${version}-$(platform_arch)-$(platform_os)"
++  name="kwyckr-${version}-$(platform_arch)-$(platform_os)"
+   echo "    fetching ${base}/${name}.tar.gz"
+   mkdir -p "${work}/download" "${work}/previous"
+   curl -fsSL --retry 12 --retry-delay 15 --retry-all-errors --connect-timeout 15 "${base}/${name}.tar.gz" -o "${work}/download/${name}.tar.gz"
+@@ -137,9 +139,9 @@ build_candidate() {
+   "${REPO_ROOT}/scripts/release/build-artifact.sh" "${work}/build-a"
+   "${REPO_ROOT}/scripts/release/build-artifact.sh" "${work}/build-b"
+   local first
+-  first="$(find "${work}/build-a" -maxdepth 1 -type f -name 'tachyon-*.tar.gz' | head -1)"
++  first="$(find "${work}/build-a" -maxdepth 1 -type f -name 'kwyckr-*.tar.gz' | head -1)"
+   local second
+-  second="$(find "${work}/build-b" -maxdepth 1 -type f -name 'tachyon-*.tar.gz' | head -1)"
++  second="$(find "${work}/build-b" -maxdepth 1 -type f -name 'kwyckr-*.tar.gz' | head -1)"
+   [ -n "${first}" ] && [ -n "${second}" ] || fail "the candidate archive was not produced"
+   [ "$(checksum "${first}")" = "$(checksum "${second}")" ] \
+     || fail "two builds of one commit produced different release archives"
+@@ -154,20 +156,20 @@ unpack_candidate() {
+   mkdir -p "${work}/candidate"
+   tar -xzf "${archive}" -C "${work}/candidate"
+   local unpacked
+-  unpacked="$(find "${work}/candidate" -mindepth 1 -maxdepth 1 -type d -name 'tachyon-*' | head -1)"
+-  [ -n "${unpacked}" ] || fail "the candidate archive holds no tachyon-* folder"
++  unpacked="$(find "${work}/candidate" -mindepth 1 -maxdepth 1 -type d -name 'kwyckr-*' | head -1)"
++  [ -n "${unpacked}" ] || fail "the candidate archive holds no kwyckr-* folder"
+   ln -s "$(basename "${unpacked}")" "${work}/candidate/artifact"
+   verify_checksums "${work}/candidate/artifact" || fail "the candidate archive contents do not match its SHA256SUMS"
+   echo "    ok   every file in the candidate archive matches its SHA256SUMS"
+   cp -R "${unpacked}" "${work}/tampered"
+-  printf '\0' >> "${work}/tampered/bin/ty"
++  printf '\0' >> "${work}/tampered/bin/kwyckr"
+   if verify_checksums "${work}/tampered" > /dev/null 2>&1; then
+     fail "a modified candidate binary passed checksum verification"
+   fi
+   echo "    ok   a modified candidate fails verification"
+   local previous_sum
+-  previous_sum="$(checksum "${work}/previous/artifact/bin/ty")"
+-  [ "$(checksum "${work}/candidate/artifact/bin/ty")" != "${previous_sum}" ] \
++  previous_sum="$(checksum "${work}/previous/artifact/bin/kwyckr")"
++  [ "$(checksum "${work}/candidate/artifact/bin/kwyckr")" != "${previous_sum}" ] \
+     || fail "the candidate binary is the previous release's binary"
+   echo "    ok   the candidate binary differs from the previous release"
+   local previous_version
+@@ -186,10 +188,10 @@ install_binary() {
+   local prefix=$2
+   mkdir -p "${prefix}/bin"
+   local staged
+-  staged="$(mktemp "${prefix}/bin/.ty.download.XXXXXX")"
++  staged="$(mktemp "${prefix}/bin/.kwyckr.download.XXXXXX")"
+   cp "${source}" "${staged}"
+   chmod 0755 "${staged}"
+-  mv "${staged}" "${prefix}/bin/ty"
++  mv "${staged}" "${prefix}/bin/kwyckr"
+ }
+ 
+ check_installed() {
+@@ -198,18 +200,18 @@ check_installed() {
+   local expected_version
+   expected_version="$(node -p 'require(process.argv[1]).release_version' "${artifact}/manifest.json")"
+   local installed
+-  installed="$("${prefix}/bin/ty" --version)" || fail "the installed binary does not run"
++  installed="$("${prefix}/bin/kwyckr" --version)" || fail "the installed binary does not run"
+   [ "${installed}" = "${expected_version}" ] \
+     || fail "installed version '${installed}' does not match the archive manifest '${expected_version}'"
+-  [ "$(checksum "${prefix}/bin/ty")" = "$(checksum "${artifact}/bin/ty")" ] \
++  [ "$(checksum "${prefix}/bin/kwyckr")" = "$(checksum "${artifact}/bin/kwyckr")" ] \
+     || fail "the installed binary is not the archive's binary"
+-  echo "    ok   installed ${installed} ($(checksum "${prefix}/bin/ty" | cut -c1-12))"
++  echo "    ok   installed ${installed} ($(checksum "${prefix}/bin/kwyckr" | cut -c1-12))"
+ }
+ 
+ write_sample_app() {
+   local prefix=$1
+   local project=$2
+-  "${prefix}/bin/ty" init "${project}" --name "Lifecycle Drill"
++  "${prefix}/bin/kwyckr" init "${project}" --name "Lifecycle Drill"
+   printf '{"notes":["written before the upgrade"],"schema":1}\n' > "${project}/server/data/notes.json"
+   printf 'YON_DRILL_SECRET=kept\n' > "${project}/.env"
+   cat > "${project}/server/routes/yon.js" <<'EOF'
+@@ -234,14 +236,14 @@ commit_sample_app() {
+ migrate_sample_app() {
+   local prefix=$1
+   local project=$2
+-  "${prefix}/bin/ty" migrate check "${project}" || fail "the candidate's ty migrate check failed"
+-  "${prefix}/bin/ty" migrate fix "${project}" --write || fail "the candidate's ty migrate fix --write failed"
+-  [ ! -e "${project}/server/routes" ] || fail "ty migrate fix --write left server/routes behind"
+-  [ -f "${project}/server/controllers/HomeController.js" ] || fail "ty migrate fix --write did not make the route a controller"
++  "${prefix}/bin/kwyckr" migrate check "${project}" || fail "the candidate's kwyckr migrate check failed"
++  "${prefix}/bin/kwyckr" migrate fix "${project}" --write || fail "the candidate's kwyckr migrate fix --write failed"
++  [ ! -e "${project}/server/routes" ] || fail "kwyckr migrate fix --write left server/routes behind"
++  [ -f "${project}/server/controllers/HomeController.js" ] || fail "kwyckr migrate fix --write did not make the route a controller"
+   for companion in tac.css tac.js; do
+-    [ ! -e "${project}/client/pages/${companion}" ] || fail "ty migrate fix --write left client/pages/${companion} beside the page"
++    [ ! -e "${project}/client/pages/${companion}" ] || fail "kwyckr migrate fix --write left client/pages/${companion} beside the page"
+   done
+-  echo "    ok   ty migrate fix --write moved the route and the page companions with no manual edits"
++  echo "    ok   kwyckr migrate fix --write moved the route and the page companions with no manual edits"
+   git -C "${project}" status --short | sed 's/^/      /'
+ }
+ 
+@@ -263,6 +265,18 @@ stop_server() {
+   return 1
+ }
+ 
++whole_app_command() {
++  local frontend=$1
++  local project=$2
++  local port=$3
++  KWYCKR_BIN="${frontend}" node --input-type=module -e '
++    const { ProductBinaries } = await import(process.argv[1])
++    const app = ProductBinaries.wholeApp("release")
++    const start = ProductBinaries.wholeAppArguments("start", process.argv[2], ["--port", process.argv[3]])
++    console.log([app.environment.YCKR_CACHE_DIR, app.binary, ...start].join("\n"))
++  ' "${REPO_ROOT}/scripts/product-binaries.mjs" "${project}" "${port}"
++}
++
+ show_server_log() {
+   echo "    last lines of $1:" >&2
+   tail -20 "$1" | sed 's/^/      /' >&2
+@@ -273,7 +287,7 @@ serve_and_check() {
+   local project=$2
+   local logs=$3
+   local label=$4
+-  "${prefix}/bin/ty" bundle "${project}" || fail "${label} cannot bundle the sample app"
++  "${prefix}/bin/kwyckr" bundle "${project}" || fail "${label} cannot bundle the sample app"
+   local page
+   page="$(find "${project}/dist" -name index.html -type f | head -1)"
+   [ -n "${page}" ] || fail "${label} published no index.html"
+@@ -283,9 +297,16 @@ serve_and_check() {
+   local body
+   local tries
+   local attempt=1
++  local line
++  local whole_app
+   while :; do
+     port="$(free_port)"
+-    "${prefix}/bin/ty" start "${project}" --port "${port}" > "${logs}/start-${label}.log" 2>&1 &
++    whole_app=()
++    while IFS= read -r line; do
++      whole_app+=("${line}")
++    done < <(whole_app_command "${prefix}/bin/kwyckr" "${project}" "${port}")
++    [ "${#whole_app[@]}" -gt 2 ] || fail "${label} could not prepare the whole app"
++    YCKR_CACHE_DIR="${whole_app[0]}" "${whole_app[@]:1}" > "${logs}/start-${label}.log" 2>&1 &
+     server=$!
+     trap 'stop_server '"${server}"' || true' EXIT
+     body=""
+@@ -294,18 +315,18 @@ serve_and_check() {
+       if ! kill -0 "${server}" 2> /dev/null; then
+         if [ "${attempt}" = 1 ] && [ -z "${YON_EGRESS_ENFORCEMENT:-}" ] && grep -q KY2113 "${logs}/start-${label}.log"; then
+           show_server_log "${logs}/start-${label}.log"
+-          echo "    note ${label}: this host cannot confine handler egress (KY2113), so ty start runs again with YON_EGRESS_ENFORCEMENT=proxy"
++          echo "    note ${label}: this host cannot confine handler egress (KY2113), so the whole app starts again with YON_EGRESS_ENFORCEMENT=proxy"
+           export YON_EGRESS_ENFORCEMENT=proxy
+           attempt=2
+           continue 2
+         fi
+         show_server_log "${logs}/start-${label}.log"
+-        fail "${label} ty start exited early"
++        fail "${label} whole app exited early"
+       fi
+       tries=$((tries + 1))
+       if [ "${tries}" -ge 120 ]; then
+         show_server_log "${logs}/start-${label}.log"
+-        fail "${label} ty start did not answer within 60 s"
++        fail "${label} whole app did not answer within 60 s"
+       fi
+       sleep 0.5
+     done
+@@ -316,7 +337,7 @@ serve_and_check() {
+     "${body}" "${project}/server/data/notes.json" || fail "${label} served '${body}', not the stored data"
+   echo "    ok   ${label} served the stored data: ${body}"
+   trap - EXIT
+-  stop_server "${server}" || fail "${label} ty start did not stop within 15 s of SIGTERM, so it was killed"
++  stop_server "${server}" || fail "${label} whole app did not stop within 15 s of SIGTERM, so it was killed"
+   wait "${server}" 2> /dev/null || true
+   echo "    ok   ${label} stopped on SIGTERM"
+ }
+@@ -336,7 +357,7 @@ check_project_unchanged() {
+ 
+ step_install_previous() {
+   local work=$1
+-  install_binary "${work}/previous/artifact/bin/ty" "${work}/prefix"
++  install_binary "${work}/previous/artifact/bin/kwyckr" "${work}/prefix"
+   check_installed "${work}/previous/artifact" "${work}/prefix"
+ }
+ 
+@@ -368,7 +389,7 @@ check_kept_unchanged() {
+ step_upgrade() {
+   local work=$1
+   local logs=$2
+-  install_binary "${work}/candidate/artifact/bin/ty" "${work}/prefix"
++  install_binary "${work}/candidate/artifact/bin/kwyckr" "${work}/prefix"
+   check_installed "${work}/candidate/artifact" "${work}/prefix"
+   check_project_unchanged "${work}/project" "${work}/project.sums" "the upgrade"
+   migrate_sample_app "${work}/prefix" "${work}/project"
+@@ -383,7 +404,7 @@ step_rollback() {
+   local version=$3
+   rm -rf "${work}/previous"
+   fetch_previous "${version}" "${work}"
+-  install_binary "${work}/previous/artifact/bin/ty" "${work}/prefix"
++  install_binary "${work}/previous/artifact/bin/kwyckr" "${work}/prefix"
+   check_installed "${work}/previous/artifact" "${work}/prefix"
+   revert_sample_app "${work}/project"
+   check_project_unchanged "${work}/project" "${work}/project.sums" "the rollback"
+@@ -393,8 +414,8 @@ step_rollback() {
+ 
+ step_uninstall() {
+   local work=$1
+-  rm -f "${work}/prefix/bin/ty"
+-  [ ! -e "${work}/prefix/bin/ty" ] || fail "the binary survived uninstall"
++  rm -f "${work}/prefix/bin/kwyckr"
++  [ ! -e "${work}/prefix/bin/kwyckr" ] || fail "the binary survived uninstall"
+   local remaining
+   remaining="$(find "${work}/prefix" -type f | wc -l | tr -d ' ')"
+   [ "${remaining}" = "0" ] || fail "uninstall left ${remaining} file(s) behind"
+@@ -409,7 +430,7 @@ drill() {
+   command -v git > /dev/null 2>&1 || fail "the drill reverts the sample app's migration with git"
+ 
+   local work
+-  work="$(mktemp -d "${TMPDIR:-/tmp}/ty-lifecycle-XXXXXX")"
++  work="$(mktemp -d "${TMPDIR:-/tmp}/kwyckr-lifecycle-XXXXXX")"
+   trap 'rm -rf "'"${work}"'"' EXIT
+   if [ -z "${from}" ]; then
+     from="$(latest_release)"
+@@ -447,7 +468,7 @@ main() {
+       *) usage >&2; fail "unknown argument $1" ;;
+     esac
+   done
+-  [ -n "${logs}" ] || logs="${LOG_ROOT:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}}/TACHYON/lifecycle-drill-$(date -u +%Y%m%d-%H%M%S)"
++  [ -n "${logs}" ] || logs="${LOG_ROOT:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}}/KWYCKR/lifecycle-drill-$(date -u +%Y%m%d-%H%M%S)"
+   mkdir -p "${logs}"
+   logs="$(cd "${logs}" && pwd)"
+   drill "${from}" "${candidate}" "${logs}" 2>&1 | tee -a "${logs}/lifecycle-drill.log"
+diff --git a/orig/tools/cohesion-scan/tests/repository_policy.rs b/new/tools/cohesion-scan/tests/repository_policy.rs
+index 6f71da0..a8e26d1 100644
+--- a/orig/tools/cohesion-scan/tests/repository_policy.rs
++++ b/new/tools/cohesion-scan/tests/repository_policy.rs
+@@ -170,24 +170,23 @@ fn required_foundation_documents_are_present_and_substantive()
+ }
+ 
+ #[test]
+-fn a_local_gate_builds_the_release_binary_with_the_shipped_features()
+--> Result<(), Box<dyn std::error::Error>> {
++fn a_local_gate_builds_the_release_binary() -> Result<(), Box<dyn std::error::Error>> {
+     let root = repository_root();
+-    let shipped = "build --release --locked -p tachyon-cli --bin ty --features shipped";
++    let release = "build --release --locked -p kwyckr-cli --bin kwyckr";
+     let artifact = fs::read_to_string(root.join("scripts/release/build-artifact.sh"))?;
+     let package = fs::read_to_string(root.join("package.json"))?;
+     let workflow = fs::read_to_string(root.join(".github/workflows/rust-ci.yml"))?;
+     assert!(
+-        artifact.contains(&format!("({shipped})")),
++        artifact.contains(&format!("({release})")),
+         "build-artifact.sh changed what it ships"
+     );
+     assert!(
+-        package.contains(&format!("\"test:release-build\": \"cargo {shipped}\"")),
+-        "package.json has no test:release-build gate for the shipped build"
++        package.contains(&format!("\"test:release-build\": \"cargo {release}\"")),
++        "package.json has no test:release-build gate for the release build"
+     );
+     assert!(
+-        workflow.contains(&format!("cargo auditable {shipped}")),
+-        "rust-ci.yml builds something else than the shipped binary"
++        workflow.contains(&format!("cargo auditable {release}")),
++        "rust-ci.yml builds something else than the release binary"
+     );
+     Ok(())
+ }
+@@ -197,6 +196,7 @@ fn ci_takes_kyckr_from_kyckr_at_one_full_pinned_commit() -> Result<(), Box<dyn s
+     let root = repository_root();
+     let binaries = fs::read_to_string(root.join("scripts/product-binaries.mjs"))?;
+     let workflow = fs::read_to_string(root.join(".github/workflows/rust-ci.yml"))?;
++    let publish = fs::read_to_string(root.join(".github/workflows/publish.yml"))?;
+     let pin = pinned_kyckr_revision(&binaries)
+         .ok_or("scripts/product-binaries.mjs has no backendRevision")?;
+     assert!(
+@@ -211,6 +211,10 @@ fn ci_takes_kyckr_from_kyckr_at_one_full_pinned_commit() -> Result<(), Box<dyn s
+         !workflow.contains("-p kyckr-cli"),
+         "rust-ci.yml must not build kyckr from this repository"
+     );
++    assert!(
++        !publish.contains("-p kyckr-cli"),
++        "publish.yml must not build or release kyckr from this repository"
++    );
+     assert!(
+         !workflow.contains("d31ma/KYCKR"),
+         "rust-ci.yml must not name a KYCKR revision of its own; the pin lives in backendRevision"
+@@ -251,14 +255,7 @@ fn every_phase7_fuzz_boundary_has_a_target_seed_and_ci_campaign()
+ 
+     assert!(manifest.contains("libfuzzer-sys = \"=0.4.10\""));
+     assert!(lockfile.contains("name = \"libfuzzer-sys\""));
+-    for target in [
+-        "template_frontend",
+-        "handler_frame",
+-        "native_planner",
+-        "yon_annotations",
+-        "application_config",
+-        "managed_resource_headers",
+-    ] {
++    for target in ["template_frontend", "native_planner", "tac_annotations"] {
+         assert!(manifest.contains(&format!("name = \"{target}\"")));
+         assert!(
+             root.join(format!("fuzz/fuzz_targets/{target}.rs"))
+@@ -268,12 +265,10 @@ fn every_phase7_fuzz_boundary_has_a_target_seed_and_ci_campaign()
+             .collect::<Result<Vec<_>, _>>()?;
+         assert!(!seeds.is_empty(), "{target} has no hand-written seed");
+     }
+-    assert!(workflow.contains(
+-        "for target in template_frontend handler_frame native_planner yon_annotations application_config managed_resource_headers"
+-    ));
++    assert!(workflow.contains("for target in template_frontend native_planner tac_annotations"));
+     assert!(workflow.contains("-max_total_time=${FUZZ_SECONDS}"));
+     assert!(scheduled.contains("name: Fuzz ${{ matrix.target }}"));
+-    assert!(scheduled.contains("target: [template_frontend, handler_frame, native_planner, yon_annotations, application_config, managed_resource_headers]"));
++    assert!(scheduled.contains("target: [template_frontend, native_planner, tac_annotations]"));
+     assert!(scheduled.contains("path: fuzz/corpus/${{ matrix.target }}"));
+     assert!(scheduled.contains("actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25"));
+     assert!(scheduled.contains("actions/cache/save@caa296126883cff596d87d8935842f9db880ef25"));
+@@ -451,14 +446,13 @@ fn the_only_token_minting_job_refuses_pull_requests_from_forks()
+ }
+ 
+ #[test]
+-fn every_job_testing_tachyon_core_installs_typescript_first()
+--> Result<(), Box<dyn std::error::Error>> {
++fn every_job_testing_kwyckr_installs_typescript_first() -> Result<(), Box<dyn std::error::Error>> {
+     let workflow = parsed_workflow("rust-ci.yml")?;
+     let jobs = workflow["jobs"].as_hash().ok_or("rust-ci.yml has jobs")?;
+     let mut checked = 0;
+     for (name, job) in jobs {
+         let runs = step_commands(job);
+-        let Some(first_test) = runs.iter().position(|run| tests_tachyon_core(run)) else {
++        let Some(first_test) = runs.iter().position(|run| tests_kwyckr(run)) else {
+             continue;
+         };
+         checked += 1;
+@@ -466,12 +460,12 @@ fn every_job_testing_tachyon_core_installs_typescript_first()
+             runs[..first_test]
+                 .iter()
+                 .any(|run| installs_typescript(run)),
+-            "job {name:?} tests tachyon-core before it installs the pinned TypeScript compiler"
++            "job {name:?} tests kwyckr before it installs the pinned TypeScript compiler"
+         );
+     }
+     assert!(
+         checked >= 4,
+-        "the native, macos-native, sanitizers and coverage jobs test tachyon-core"
++        "the native, macos-native, sanitizers and coverage jobs test kwyckr"
+     );
+     Ok(())
+ }
+@@ -488,12 +482,17 @@ fn step_commands(job: &Yaml) -> Vec<&str> {
+         .unwrap_or_default()
+ }
+ 
+-fn tests_tachyon_core(run: &str) -> bool {
++fn tests_kwyckr(run: &str) -> bool {
+     let tests = [" test ", "nextest", "llvm-cov"]
+         .iter()
+         .any(|command| run.contains(command));
+-    let covers_core = run.contains("-p tachyon-core") || run.contains("--workspace");
+-    run.contains("cargo") && tests && covers_core
++    let covers_kwyckr = names_the_kwyckr_package(run) || run.contains("--workspace");
++    run.contains("cargo") && tests && covers_kwyckr
++}
++
++fn names_the_kwyckr_package(run: &str) -> bool {
++    let words: Vec<&str> = run.split_whitespace().collect();
++    words.windows(2).any(|pair| pair == ["-p", "kwyckr"])
+ }
+ 
+ fn installs_typescript(run: &str) -> bool {
+@@ -686,23 +685,11 @@ fn the_clients_folder_is_named_only_where_it_stays_an_alias()
+ -> Result<(), Box<dyn std::error::Error>> {
+     let root = repository_root();
+     let allowed = [
+-        "crates/tachyon-core/src/annotation_layout.rs",
+-        "crates/tachyon-core/src/migrate.rs",
+-        "crates/tachyon-core/src/migrate/fix/rename_tests.rs",
+-        "crates/tachyon-core/src/migrate/fix/route_tests.rs",
+-        "crates/tachyon-core/src/project.rs",
+-        "crates/tachyon-core/src/project/captured_sources.rs",
+-        "crates/tachyon-core/src/template/service.rs",
++        "crates/kwyckr-migrate/src/migrate.rs",
++        "crates/kwyckr-migrate/src/migrate/fix/route_tests.rs",
++        "crates/kwyckr/src/template/service.rs",
+     ];
+-    let mut files = Vec::new();
+-    for folder in [
+-        "crates/tachyon-core/src",
+-        "crates/tachyon-core/tests/it",
+-        "crates/tachyon-cli/src",
+-        "crates/tachyon-cli/tests",
+-    ] {
+-        files.extend(collect_files(&root.join(folder), "rs")?);
+-    }
++    let mut files = collect_files(&root.join("crates"), "rs")?;
+     files.extend(collect_files(&root.join("scripts"), "mjs")?);
+     let mut stale = Vec::new();
+     for file in files {
+@@ -760,9 +747,9 @@ fn stable_release_is_tag_gated_and_fail_closed() -> Result<(), Box<dyn std::erro
+     assert!(workflow.contains("needs.verify-release.result == 'success'"));
+ 
+     assert!(unix_installer.contains("No checksum published for ${asset}. Aborting."));
+-    assert!(unix_installer.contains("mktemp \"${dest}/.ty.download.XXXXXX\""));
++    assert!(unix_installer.contains("mktemp \"${dest}/.kwyckr.download.XXXXXX\""));
+     assert!(unix_installer.contains("chmod 0755 \"$tmp\""));
+-    assert!(unix_installer.contains("mv \"$tmp\" \"$dest/ty\""));
++    assert!(unix_installer.contains("mv \"$tmp\" \"$dest/kwyckr\""));
+     assert!(!unix_installer.contains("mktemp -d"));
+     assert!(windows_installer.contains("No checksum published for $asset. Aborting."));
+     assert!(windows_installer.contains("[Text.Encoding]::UTF8.GetString($sumsContent)"));
+@@ -808,7 +795,7 @@ fn every_lifecycle_drill_installs_node_and_bun_before_it_runs()
+                     "oven-sh/setup-bun@",
+                     "bun-version"
+                 )),
+-                "{name}: job {job_name:?} runs the lifecycle drill before it installs a pinned Bun, which the sample app's ty start requires"
++                "{name}: job {job_name:?} runs the lifecycle drill before it installs a pinned Bun, which the sample app's start requires"
+             );
+         }
+     }
+@@ -944,32 +931,34 @@ fn release_signatures_and_downloads_use_the_current_repository_name()
+ }
+ 
+ #[test]
+-fn the_snippet_job_builds_ty_with_the_shipped_feature_set() -> Result<(), Box<dyn std::error::Error>>
+-{
++fn the_snippet_job_runs_the_release_build_of_kwyckr() -> Result<(), Box<dyn std::error::Error>> {
+     let root = repository_root();
+     let workflow = fs::read_to_string(root.join(".github/workflows/rust-ci.yml"))?;
+     let release_build = fs::read_to_string(root.join("scripts/release/build-artifact.sh"))?;
++    let build = "build --release --locked -p kwyckr-cli --bin kwyckr";
+ 
+-    assert!(workflow.contains("run: cargo build --locked --bin ty --features shipped"));
++    assert!(workflow.contains(&format!(
++        "cargo {build}\n          node scripts/ci/install-kyckr.mjs"
++    )));
+     assert!(workflow.contains("run: node website/scripts/verify-snippets.mjs"));
+-    assert!(workflow.contains("TAC_BIN: ${{ github.workspace }}/target/debug/ty"));
+-    assert!(release_build.contains("--bin ty --features shipped"));
++    assert!(workflow.contains("KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr\n"));
++    assert!(release_build.contains(build));
+     Ok(())
+ }
+ 
+ #[test]
+-fn the_shipped_feature_set_is_what_ci_tests() -> Result<(), Box<dyn std::error::Error>> {
++fn ci_tests_the_default_feature_set_that_releases_build() -> Result<(), Box<dyn std::error::Error>>
++{
+     let root = repository_root();
+     let workflow = fs::read_to_string(root.join(".github/workflows/rust-ci.yml"))?;
+-    let cli_manifest = fs::read_to_string(root.join("crates/tachyon-cli/Cargo.toml"))?;
+ 
+-    assert!(cli_manifest.contains("shipped = [\"storage-all\"]"));
+-    assert!(workflow.contains(
+-        "run: cargo nextest run --workspace --all-targets --features shipped --locked --no-tests=fail"
+-    ));
+-    assert!(workflow.contains(
+-        "run: cargo clippy --workspace --all-targets --features shipped --locked -- -D warnings"
+-    ));
++    assert!(
++        workflow
++            .contains("run: cargo nextest run --workspace --all-targets --locked --no-tests=fail")
++    );
++    assert!(
++        workflow.contains("run: cargo clippy --workspace --all-targets --locked -- -D warnings")
++    );
+     assert!(workflow.contains(
+         "if: runner.os == 'Linux'\n        run: cargo nextest run --workspace --all-targets --all-features --locked --no-tests=fail"
+     ));
+@@ -1150,107 +1139,6 @@ fn function_bodies(source: &str) -> Vec<(String, String)> {
+     bodies
+ }
+ 
+-#[test]
+-fn every_dispatch_path_reaches_the_route_guard_or_is_declared_public()
+--> Result<(), Box<dyn std::error::Error>> {
+-    let server = repository_root().join("crates/kyckr/src/server");
+-    let dispatch = fs::read_to_string(server.join("dispatch.rs"))?;
+-    let topics = fs::read_to_string(server.join("topic_stream.rs"))?;
+-    let guard = fs::read_to_string(server.join("route_guard.rs"))?;
+-    let route_guard = "RouteGuard::refusal(";
+-    let route_admission = "RouteGuard::admission(";
+-    let guarded = [
+-        (
+-            "dispatch.rs",
+-            &dispatch,
+-            route_guard,
+-            "SocketSession::open(",
+-        ),
+-        (
+-            "dispatch.rs",
+-            &dispatch,
+-            route_admission,
+-            "self.serve_allowed_route(",
+-        ),
+-        (
+-            "dispatch.rs",
+-            &dispatch,
+-            route_guard,
+-            "Self::options_or_refusal(",
+-        ),
+-        (
+-            "topic_stream.rs",
+-            &topics,
+-            "Self::refusal(",
+-            "Self::subscribe(",
+-        ),
+-        (
+-            "route_guard.rs",
+-            &guard,
+-            "AccessVerdict::of(access, &answer)",
+-            "RouteAdmission::new(",
+-        ),
+-    ];
+-    for (file, source, guard, sink) in guarded {
+-        let callers: Vec<(String, String)> = function_bodies(source)
+-            .into_iter()
+-            .filter(|(_, body)| body.contains(sink))
+-            .collect();
+-        assert!(!callers.is_empty(), "{file} no longer calls `{sink}`");
+-        for (name, body) in callers {
+-            let first_guard = body.find(guard);
+-            let call = body.find(sink);
+-            assert!(
+-                first_guard.zip(call).is_some_and(|(at, call)| at <= call),
+-                "{file}: `{name}` calls `{sink}` without `{guard}` first"
+-            );
+-        }
+-    }
+-    let only_from = [
+-        (&dispatch, "RouteSchema::for_path(", "options_for"),
+-        (&dispatch, "Self::options_for(", "options_or_refusal"),
+-        (
+-            &dispatch,
+-            "self.clone().serve_public_static(",
+-            "serve_found",
+-        ),
+-        (&dispatch, "TopicStream::open(", "serve_path"),
+-        (&topics, "Self::open_declared(", "open"),
+-        (&topics, "RouteGuard::refusal(state, access", "refusal"),
+-    ];
+-    for (source, call, owner) in only_from {
+-        let callers: Vec<String> = function_bodies(source)
+-            .into_iter()
+-            .filter(|(name, body)| name != owner && body.contains(call))
+-            .map(|(name, _)| name)
+-            .collect();
+-        assert!(
+-            callers.is_empty(),
+-            "`{call}` is reached from {callers:?}, not only from `{owner}`"
+-        );
+-    }
+-    let declared_public = [
+-        "HotUpdateHub::LIVE_ENDPOINT",
+-        "HotUpdateHub::HOT_ENDPOINT",
+-        "HotUpdateHub::DIAGNOSTICS_ENDPOINT",
+-        "HotUpdateHub::LIVE_SCRIPT_ENDPOINT",
+-    ];
+-    let guarded_prefixes = ["TopicPaths::ENDPOINT"];
+-    for line in dispatch.lines() {
+-        let compared = line
+-            .split_once("path == ")
+-            .or_else(|| line.split_once(".strip_prefix("))
+-            .map(|(_, rest)| rest.split([' ', ')', '&']).next().unwrap_or(""));
+-        if let Some(endpoint) = compared {
+-            assert!(
+-                declared_public.contains(&endpoint) || guarded_prefixes.contains(&endpoint),
+-                "dispatch.rs serves `{endpoint}`, which is neither guarded nor declared public"
+-            );
+-        }
+-    }
+-    Ok(())
+-}
+-
+ #[test]
+ fn the_published_api_reference_shows_only_what_the_route_guard_allows_anonymously()
+ -> Result<(), Box<dyn std::error::Error>> {
+@@ -1277,18 +1165,6 @@ fn the_published_api_reference_shows_only_what_the_route_guard_allows_anonymousl
+         ["*access == RouteAccess::Public", "}"],
+         "`shown_without_sign_in` must allow exactly the public routes"
+     );
+-    let guard =
+-        fs::read_to_string(repository_root().join("crates/kyckr/src/server/route_guard.rs"))?;
+-    let same_rule = function_bodies(&guard)
+-        .into_iter()
+-        .find(|(name, _)| name == "only_a_public_route_lets_a_caller_in_without_signing_in")
+-        .map(|(_, body)| body)
+-        .ok_or("route_guard.rs no longer tests that only a public route lets a caller in without signing in")?;
+-    assert!(
+-        same_rule.contains("RouteGuard::allows_anonymous(&access)")
+-            && same_rule.contains("access == RouteAccess::Public"),
+-        "kyckr's route guard must still be tested to allow exactly the public routes anonymously"
+-    );
+     let contract_callers: Vec<String> = function_bodies(&site_build)
+         .into_iter()
+         .filter(|(_, body)| body.contains("ApiReference::contract("))
+@@ -1359,7 +1235,9 @@ fn completed_phase_acceptance_is_enforced_by_ci_and_documentation()
+     assert!(workflow.contains("python-version: 3.14.6"));
+     assert!(workflow.contains("ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8"));
+     assert!(workflow.contains("ruby-version: \"4.0.6\""));
+-    assert!(workflow.contains("cargo run --release --locked --bin ty -- --version"));
++    assert!(
++        workflow.contains("cargo run --release --locked -p kwyckr-cli --bin kwyckr -- --version")
++    );
+     assert!(workflow.contains("--fail-under-lines 80"));
+     assert!(workflow.contains("--fail-under-functions 80"));
+     assert!(workflow.contains("--fail-under-regions 80"));
+diff --git a/orig/tools/cohesion-scan/tests/split_rules.rs b/new/tools/cohesion-scan/tests/split_rules.rs
+index f3fec6f..04e7730 100644
+--- a/orig/tools/cohesion-scan/tests/split_rules.rs
++++ b/new/tools/cohesion-scan/tests/split_rules.rs
+@@ -1,26 +1,22 @@
+-use std::collections::{BTreeMap, BTreeSet};
++use std::collections::BTreeMap;
+ use std::error::Error;
+ use std::path::{Path, PathBuf};
+ use std::process::{Command, Output};
+ 
+ type TestResult = Result<(), Box<dyn Error>>;
+ 
+-struct SplitRules {
+-    names: BTreeMap<String, String>,
+-    edges: BTreeMap<String, Vec<String>>,
+-}
++struct SplitRules;
+ 
+ impl SplitRules {
+-    const KWYCKR: &'static str = "kwyckr";
+-    const KYCKR: &'static str = "kyckr";
+     const KWYCKR_CLI: &'static str = "kwyckr-cli";
+-    const KYCKR_CLI: &'static str = "kyckr-cli";
+-    const KYCKR_STORAGE: &'static str = "kyckr-storage";
+-    const KYCKR_HANDLER: &'static str = "kyckr-handler";
+-    const KWYCKR_MIGRATE: &'static str = "kwyckr-migrate";
+-    const TACHYON_CORE: &'static str = "tachyon-core";
+-    const TACHYON_CLI: &'static str = "tachyon-cli";
+-    const TRANSITION: [&'static str; 2] = [Self::TACHYON_CLI, Self::TACHYON_CORE];
++    const BACKEND_CRATES: [&'static str; 6] = [
++        "kyckr",
++        "kyckr-cli",
++        "kyckr-handler",
++        "kyckr-storage",
++        "tachyon-core",
++        "tachyon-cli",
++    ];
+     const PROCESS_START: &'static str = "Command::new(";
+     const KILL_START: &'static str = "Command::new(Self::KILL)";
+     const TASKLIST_START: &'static str = "Command::new(Self::tasklist())";
+@@ -33,41 +29,22 @@ impl SplitRules {
+         "--offline",
+     ];
+     const STDERR_SHOWN: usize = 2000;
+-    const KWYCKR_CLI_BANNED: [&'static str; 10] = [
++    const KWYCKR_CLI_BANNED: [&'static str; 9] = [
+         "kyckr::",
+         "kyckr_cli",
+         "tachyon_core",
+         "tachyon_cli",
+         "serve --backend",
+         "BackendLaunch",
+-        "BackendProcess::start",
+         "BackendSupervisor",
+         "SplitServer",
+         "\"kyckr\"",
+     ];
+-    const KYCKR_CLI_BANNED: [&'static str; 6] = [
+-        "kwyckr::",
+-        "kwyckr_cli",
+-        "tachyon_core",
+-        "tachyon_cli",
+-        "FrontendServer",
+-        "\"kwyckr\"",
+-    ];
+ 
+     fn root() -> PathBuf {
+         Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+     }
+ 
+-    fn load() -> Result<Self, Box<dyn Error>> {
+-        let metadata = Self::metadata(&Self::METADATA_ARGUMENTS)?;
+-        let folders = Self::package_folders(&metadata);
+-        Self::require_inside(&Self::outside_dependencies(&metadata, &folders))?;
+-        Ok(Self {
+-            names: Self::package_names(&metadata),
+-            edges: Self::dependency_edges(&metadata, &folders),
+-        })
+-    }
+-
+     fn metadata(arguments: &[&str]) -> Result<serde_json::Value, Box<dyn Error>> {
+         let output = Command::new(env!("CARGO"))
+             .args(arguments)
+@@ -96,12 +73,6 @@ impl SplitRules {
+         metadata["packages"].as_array().into_iter().flatten()
+     }
+ 
+-    fn package_names(metadata: &serde_json::Value) -> BTreeMap<String, String> {
+-        Self::packages(metadata)
+-            .map(|package| (Self::text(&package["id"]), Self::text(&package["name"])))
+-            .collect()
+-    }
+-
+     fn package_folders(metadata: &serde_json::Value) -> BTreeMap<PathBuf, String> {
+         Self::packages(metadata)
+             .map(|package| (Self::folder_of(package), Self::text(&package["id"])))
+@@ -114,29 +85,6 @@ impl SplitRules {
+             .map_or_else(PathBuf::new, Path::to_path_buf)
+     }
+ 
+-    fn dependency_edges(
+-        metadata: &serde_json::Value,
+-        folders: &BTreeMap<PathBuf, String>,
+-    ) -> BTreeMap<String, Vec<String>> {
+-        Self::packages(metadata)
+-            .map(|package| {
+-                (
+-                    Self::text(&package["id"]),
+-                    Self::path_dependencies(package, folders),
+-                )
+-            })
+-            .collect()
+-    }
+-
+-    fn path_dependencies(
+-        package: &serde_json::Value,
+-        folders: &BTreeMap<PathBuf, String>,
+-    ) -> Vec<String> {
+-        Self::path_entries(package)
+-            .filter_map(|(_name, path)| folders.get(Path::new(path)).cloned())
+-            .collect()
+-    }
+-
+     fn path_entries(package: &serde_json::Value) -> impl Iterator<Item = (String, &str)> {
+         package["dependencies"]
+             .as_array()
+@@ -178,57 +126,30 @@ impl SplitRules {
+         .into())
+     }
+ 
+-    fn text(value: &serde_json::Value) -> String {
+-        value.as_str().unwrap_or_default().to_owned()
+-    }
+-
+-    fn reached(&self, start: &str) -> BTreeSet<String> {
+-        let mut seen = BTreeSet::new();
+-        let mut pending: Vec<String> = self.ids_named(start);
+-        while let Some(current) = pending.pop() {
+-            for next in self.edges.get(&current).into_iter().flatten() {
+-                if seen.insert(next.clone()) {
+-                    pending.push(next.clone());
+-                }
+-            }
+-        }
+-        seen.iter().map(|id| self.name_of(id)).collect()
+-    }
+-
+-    fn ids_named(&self, name: &str) -> Vec<String> {
+-        self.names
+-            .iter()
+-            .filter(|(_id, known)| known.as_str() == name)
+-            .map(|(id, _known)| id.clone())
++    fn backend_dependencies(metadata: &serde_json::Value) -> Vec<String> {
++        Self::packages(metadata)
++            .flat_map(Self::backend_dependencies_of)
+             .collect()
+     }
+ 
+-    fn name_of(&self, id: &str) -> String {
+-        self.names.get(id).cloned().unwrap_or_default()
++    fn backend_dependencies_of(package: &serde_json::Value) -> Vec<String> {
++        let owner = Self::text(&package["name"]);
++        Self::dependency_names(package)
++            .filter(|name| Self::BACKEND_CRATES.contains(&name.as_str()))
++            .map(|name| format!("{owner} -> {name}"))
++            .collect()
+     }
+ 
+-    fn reaches_any(&self, start: &str, banned: &[&str]) -> Vec<String> {
+-        let reached = self.reached(start);
+-        banned
+-            .iter()
+-            .filter(|name| reached.contains(**name))
+-            .map(|name| (*name).to_owned())
+-            .collect()
++    fn dependency_names(package: &serde_json::Value) -> impl Iterator<Item = String> {
++        package["dependencies"]
++            .as_array()
++            .into_iter()
++            .flatten()
++            .map(|dependency| Self::text(&dependency["name"]))
+     }
+ 
+-    fn reaching_both_products(&self) -> Vec<String> {
+-        let mut found: BTreeSet<String> = BTreeSet::new();
+-        for name in self.names.values() {
+-            let reached = self.reached(name);
+-            if [
+-                reached.contains(Self::KWYCKR),
+-                reached.contains(Self::KYCKR),
+-            ] == [true, true]
+-            {
+-                found.insert(name.clone());
+-            }
+-        }
+-        found.into_iter().collect()
++    fn text(value: &serde_json::Value) -> String {
++        value.as_str().unwrap_or_default().to_owned()
+     }
+ 
+     fn source_text(crate_folder: &str) -> Result<Vec<(PathBuf, String)>, Box<dyn Error>> {
+@@ -305,100 +226,10 @@ fn an_outside_path_dependency_names_the_package_the_dependency_and_the_path() ->
+ }
+ 
+ #[test]
+-fn kwyckr_cli_reaches_neither_kyckr_nor_kyckr_cli() -> TestResult {
+-    let rules = SplitRules::load()?;
+-    let found = rules.reaches_any(
+-        SplitRules::KWYCKR_CLI,
+-        &[SplitRules::KYCKR, SplitRules::KYCKR_CLI],
+-    );
+-    assert!(found.is_empty(), "kwyckr-cli reaches {found:?}");
+-    Ok(())
+-}
+-
+-#[test]
+-fn kyckr_cli_reaches_neither_kwyckr_nor_kwyckr_cli() -> TestResult {
+-    let rules = SplitRules::load()?;
+-    let found = rules.reaches_any(
+-        SplitRules::KYCKR_CLI,
+-        &[SplitRules::KWYCKR, SplitRules::KWYCKR_CLI],
+-    );
+-    assert!(found.is_empty(), "kyckr-cli reaches {found:?}");
+-    Ok(())
+-}
+-
+-#[test]
+-fn kyckr_storage_reaches_no_frontend_or_backend_crate_above_it() -> TestResult {
+-    let rules = SplitRules::load()?;
+-    let found = rules.reaches_any(
+-        SplitRules::KYCKR_STORAGE,
+-        &[
+-            SplitRules::KWYCKR,
+-            SplitRules::KWYCKR_CLI,
+-            SplitRules::KYCKR,
+-            SplitRules::KYCKR_CLI,
+-            SplitRules::TACHYON_CORE,
+-            SplitRules::TACHYON_CLI,
+-        ],
+-    );
+-    assert!(found.is_empty(), "kyckr-storage reaches {found:?}");
+-    Ok(())
+-}
+-
+-#[test]
+-fn kyckr_handler_reaches_no_frontend_or_backend_crate_above_it() -> TestResult {
+-    let rules = SplitRules::load()?;
+-    let found = rules.reaches_any(
+-        SplitRules::KYCKR_HANDLER,
+-        &[
+-            SplitRules::KWYCKR,
+-            SplitRules::KWYCKR_CLI,
+-            SplitRules::KYCKR,
+-            SplitRules::KYCKR_CLI,
+-            SplitRules::TACHYON_CORE,
+-            SplitRules::TACHYON_CLI,
+-        ],
+-    );
+-    assert!(found.is_empty(), "kyckr-handler reaches {found:?}");
+-    Ok(())
+-}
+-
+-#[test]
+-fn kwyckr_migrate_reaches_no_backend_crate() -> TestResult {
+-    let rules = SplitRules::load()?;
+-    let found = rules.reaches_any(
+-        SplitRules::KWYCKR_MIGRATE,
+-        &[
+-            SplitRules::KYCKR,
+-            SplitRules::KYCKR_CLI,
+-            SplitRules::KYCKR_HANDLER,
+-            SplitRules::KYCKR_STORAGE,
+-            SplitRules::TACHYON_CORE,
+-            SplitRules::TACHYON_CLI,
+-        ],
+-    );
+-    assert!(found.is_empty(), "kwyckr-migrate reaches {found:?}");
+-    Ok(())
+-}
+-
+-#[test]
+-fn the_kwyckr_and_kyckr_libraries_never_reach_each_other() -> TestResult {
+-    let rules = SplitRules::load()?;
+-    let from_frontend = rules.reaches_any(SplitRules::KWYCKR, &[SplitRules::KYCKR]);
+-    let from_backend = rules.reaches_any(SplitRules::KYCKR, &[SplitRules::KWYCKR]);
+-    assert!(from_frontend.is_empty(), "kwyckr reaches {from_frontend:?}");
+-    assert!(from_backend.is_empty(), "kyckr reaches {from_backend:?}");
+-    Ok(())
+-}
+-
+-#[test]
+-fn only_the_transition_crates_reach_both_products() -> TestResult {
+-    let rules = SplitRules::load()?;
+-    let found = rules.reaching_both_products();
+-    assert_eq!(
+-        found,
+-        SplitRules::TRANSITION.map(str::to_owned).to_vec(),
+-        "only the transition crates (removed at S7) may reach both kwyckr and kyckr"
+-    );
++fn no_workspace_package_depends_on_a_backend_crate() -> TestResult {
++    let metadata = SplitRules::metadata(&SplitRules::METADATA_ARGUMENTS)?;
++    let found = SplitRules::backend_dependencies(&metadata);
++    assert!(found.is_empty(), "{found:?}");
+     Ok(())
+ }
+ 
+@@ -425,13 +256,3 @@ fn kwyckr_cli_source_names_no_backend_crate_or_launcher() -> TestResult {
+     assert!(found.is_empty(), "{found:?}");
+     Ok(())
+ }
+-
+-#[test]
+-fn kyckr_cli_source_starts_no_process_and_names_no_frontend() -> TestResult {
+-    let files = SplitRules::source_text(SplitRules::KYCKR_CLI)?;
+-    let starts = SplitRules::lines_with(&files, SplitRules::PROCESS_START);
+-    let found = SplitRules::banned_lines(&files, &SplitRules::KYCKR_CLI_BANNED);
+-    assert!(starts.is_empty(), "{starts:?}");
+-    assert!(found.is_empty(), "{found:?}");
+-    Ok(())
+-}
+diff --git a/orig/tools/cohesion-scan/tests/stdio_rules.rs b/new/tools/cohesion-scan/tests/stdio_rules.rs
+index 1bae43b..c76f53e 100644
+--- a/orig/tools/cohesion-scan/tests/stdio_rules.rs
++++ b/new/tools/cohesion-scan/tests/stdio_rules.rs
+@@ -7,15 +7,7 @@ type TestResult = Result<(), Box<dyn Error>>;
+ struct StdioRules;
+ 
+ impl StdioRules {
+-    const CRATES: [&'static str; 7] = [
+-        "kwyckr-cli",
+-        "kyckr-cli",
+-        "kwyckr",
+-        "kyckr",
+-        "kyckr-handler",
+-        "kyckr-storage",
+-        "kwyckr-migrate",
+-    ];
++    const CRATES: [&'static str; 3] = ["kwyckr-cli", "kwyckr", "kwyckr-migrate"];
+     const SKIPPED_FOLDERS: [&'static str; 3] = ["tests", "test_support", "preludes"];
+     const TEST_FILE_ENDINGS: [&'static str; 2] = ["_tests.rs", "_test.rs"];
+     const TEST_FILE_NAMES: [&'static str; 2] = ["tests.rs", "test_support.rs"];
+@@ -34,7 +26,7 @@ impl StdioRules {
+     const MODULE_STARTS: [&'static str; 3] = ["mod ", "pub mod ", "pub(crate) mod "];
+     const NEGATION: &'static str = "not(";
+     const FUNCTION: &'static str = "fn ";
+-    const STDOUT_FILES: [(&'static str, &'static str); 18] = [
++    const STDOUT_FILES: [(&'static str, &'static str); 14] = [
+         (
+             "crates/kwyckr-cli/src/add_command.rs",
+             "add command, run without a link",
+@@ -83,10 +75,6 @@ impl StdioRules {
+             "crates/kwyckr/src/page_server/dev_server_options.rs",
+             "default progress output: stdout without a link",
+         ),
+-        (
+-            "crates/kwyckr/src/page_server/backend_process.rs",
+-            "ty's backend process output, used by tachyon-cli only",
+-        ),
+         (
+             "crates/kwyckr/src/tac_web/document_title_browser_fixture.rs",
+             "browser test fixture",
+@@ -95,20 +83,8 @@ impl StdioRules {
+             "crates/kwyckr/src/tac_web/ordinary_browser_fixture.rs",
+             "browser test fixture",
+         ),
+-        (
+-            "crates/kyckr-cli/src/handler_command.rs",
+-            "kyckr handler prints its answer, run without a link",
+-        ),
+-        (
+-            "crates/kyckr-cli/src/kyckr_command_line.rs",
+-            "version and help, run without a link",
+-        ),
+-        (
+-            "crates/kyckr-cli/src/server_test_command.rs",
+-            "test command, run without a link",
+-        ),
+     ];
+-    const CHILD_STARTS: [(&'static str, &'static str); 6] = [
++    const CHILD_STARTS: [(&'static str, &'static str); 3] = [
+         (
+             "crates/kwyckr/src/tac_web/cpp_client_unit.rs::compiled_and_run",
+             "std output: stdin null by default",
+@@ -121,18 +97,6 @@ impl StdioRules {
+             "crates/kwyckr/src/tool_setup/system_runner.rs::run",
+             "tool installers may ask the user; run without a link",
+         ),
+-        (
+-            "crates/kyckr-handler/src/handler/cache.rs::process_is_live",
+-            "std output: stdin null by default",
+-        ),
+-        (
+-            "crates/kyckr-handler/src/handler/gateway.rs::start_command",
+-            "pipe_all_streams pipes stdin, stdout and stderr",
+-        ),
+-        (
+-            "crates/kyckr-handler/src/handler/process/runtime_identity.rs::spawn",
+-            "starts handler processes; its callers pipe all three streams",
+-        ),
+     ];
+ 
+     const SAMPLE_PATH: &'static str = "sample.rs";

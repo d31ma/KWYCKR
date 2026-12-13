@@ -1,0 +1,40 @@
+=== move the behavior provider fixtures into kwyckr 21:32:18
+=== split the fuzz targets 21:32:19
+=== remove the six crates and the backend storage script 21:32:19
+=== remove the backend start code that only the old binary used (row 534) 21:32:19
+=== apply the edits 21:32:19
+Applied patch to '.github/workflows/fuzz-scheduled.yml' cleanly.
+Applied patch to '.github/workflows/publish.yml' cleanly.
+Applied patch to '.github/workflows/rust-ci.yml' cleanly.
+Applied patch to 'CLAUDE.md' cleanly.
+Applied patch to 'Cargo.toml' cleanly.
+Applied patch to 'crates/kwyckr/src/fuzzing.rs' cleanly.
+Applied patch to 'crates/kwyckr/src/lib.rs' cleanly.
+Applied patch to 'crates/kwyckr/src/page_server/backend_absence.rs' cleanly.
+Applied patch to 'crates/kwyckr/src/page_server/backend_forwarder_tests.rs' cleanly.
+Applied patch to 'crates/kwyckr/src/page_server/backend_pool_tests.rs' cleanly.
+Applied patch to 'crates/kwyckr/src/page_server/backend_switch.rs' cleanly.
+Applied patch to 'crates/kwyckr/src/page_server.rs' cleanly.
+Applied patch to 'crates/kwyckr-cli/tests/it/api_cli.rs' cleanly.
+Falling back to direct application...
+Applied patch to 'crates/kwyckr-cli/tests/it/main.rs' cleanly.
+Applied patch to 'fuzz/Cargo.toml' cleanly.
+Applied patch to 'fuzz/fuzz_targets/native_planner.rs' cleanly.
+Falling back to direct application...
+Applied patch to 'fuzz/fuzz_targets/template_frontend.rs' cleanly.
+Applied patch to 'install.ps1' cleanly.
+Applied patch to 'install.sh' cleanly.
+Applied patch to 'package.json' cleanly.
+Applied patch to 'scripts/behavior-browser-test.mjs' cleanly.
+Applied patch to 'scripts/ci/build-lua-runtime.mjs' cleanly.
+Applied patch to 'scripts/compat/standalone-rust.mjs' cleanly.
+Applied patch to 'scripts/release/build-artifact.sh' cleanly.
+Applied patch to 'scripts/release/lifecycle-drill.sh' cleanly.
+Applied patch to 'tools/cohesion-scan/tests/repository_policy.rs' cleanly.
+Applied patch to 'tools/cohesion-scan/tests/split_rules.rs' cleanly.
+Applied patch to 'tools/cohesion-scan/tests/stdio_rules.rs' cleanly.
+=== left for the gated build: Cargo.lock and fuzz/Cargo.lock 21:32:19
+run through mac-heavy: cargo metadata --locked fails until the lock is updated;
+  cargo update --workspace (only removes the deleted members) and
+  (cd fuzz && cargo update -p kwyckr-fuzz) for the renamed fuzz package
+    1159
