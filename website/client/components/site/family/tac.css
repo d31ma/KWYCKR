@@ -24,11 +24,7 @@
   gap: .25rem;
   min-height: 44px;
   height: 100%;
-  box-sizing: border-box;
   padding: .75rem 1rem;
-  border: 1px solid var(--w-border);
-  border-radius: 12px;
-  color: var(--w-text);
   text-decoration: none;
 }
 
@@ -37,17 +33,9 @@
   font-size: var(--step-sm);
 }
 
-a.site-family__tool:hover {
-  background: var(--w-hover);
-}
-
 a.site-family__tool:focus-visible {
   outline: 2px solid var(--w-primary);
   outline-offset: 2px;
-}
-
-.site-family__tool--here {
-  border-color: var(--w-primary);
 }
 }
 
