@@ -100,9 +100,8 @@ return results.join(',');";
 fn the_linux_host_turns_on_media_capture_only_for_a_media_grant() {
     let source = LinuxMediaPermissionTests::host(&["microphone"]);
     assert!(
-        source.contains(
-            "webkit_settings_set_enable_media_stream(settings, kwyckr_media_granted());"
-        )
+        source
+            .contains("webkit_settings_set_enable_media_stream(settings, kwyckr_media_granted());")
     );
     assert!(source.contains(
         "webkit_settings_set_media_playback_requires_user_gesture(settings, !kwyckr_media_granted());"
@@ -159,9 +158,8 @@ fn the_linux_host_turns_on_speaker_choice_for_a_media_grant_when_webkit_has_it()
 fn the_linux_host_hides_screen_sharing_without_the_grant_or_a_screen_cast_portal() {
     let source = LinuxMediaPermissionTests::host(&["screen"]);
     assert!(
-        source.contains(
-            "TACHYON_NATIVE_SHIM, KWYCKR_FILE_PICKER_PAGE, kwyckr_screen_share_page());"
-        )
+        source
+            .contains("TACHYON_NATIVE_SHIM, KWYCKR_FILE_PICKER_PAGE, kwyckr_screen_share_page());")
     );
     assert!(
         source.contains(

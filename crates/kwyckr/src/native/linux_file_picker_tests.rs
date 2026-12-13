@@ -148,9 +148,7 @@ fn the_file_picker_fixture_stages_a_granted_service_and_the_page_provider() {
     );
     assert!(host.contains("static gboolean g_file_picker_granted = TRUE;"));
     assert!(
-        host.contains(
-            "TACHYON_NATIVE_SHIM, KWYCKR_FILE_PICKER_PAGE, kwyckr_screen_share_page());"
-        )
+        host.contains("TACHYON_NATIVE_SHIM, KWYCKR_FILE_PICKER_PAGE, kwyckr_screen_share_page());")
     );
     assert!(host.contains("answer = kwyckr_capability_page_call(capability, payload);"));
     assert!(host.contains(

@@ -87,9 +87,8 @@ fn the_linux_host_carries_native_crypto_only_for_the_crypto_grant() {
     let granted = LinuxCryptoTests::host(&["crypto"]);
     assert!(granted.contains("{\"browserApi.crypto.agree\", 7, kwyckr_crypto_agree}"));
     assert!(
-        granted.contains(
-            "secret_password_store_sync(kwyckr_crypto_schema(), collection, label, text"
-        )
+        granted
+            .contains("secret_password_store_sync(kwyckr_crypto_schema(), collection, label, text")
     );
     assert!(granted.contains("if (strcmp(api, \"crypto\") == 0) return TRUE;"));
     let refused = LinuxCryptoTests::host(&[]);

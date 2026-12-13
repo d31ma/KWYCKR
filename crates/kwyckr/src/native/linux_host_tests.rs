@@ -249,8 +249,7 @@ fn linux_host_sends_the_application_state_when_no_window_is_active_or_it_is_susp
     let watch = LinuxHostTests::section(&source, "static void kwyckr_application_state_watch(");
     assert!(watch.contains("\"notify::is-active\""));
     assert!(watch.contains("\"notify::suspended\""));
-    let check =
-        LinuxHostTests::section(&source, "static gboolean kwyckr_application_state_check(");
+    let check = LinuxHostTests::section(&source, "static gboolean kwyckr_application_state_check(");
     assert!(check.contains("gtk_window_list_toplevels()"));
     assert!(check.contains("gtk_window_is_active(window) && !gtk_window_is_suspended(window)"));
     let load = LinuxHostTests::section(&source, "static void kwyckr_on_load(");

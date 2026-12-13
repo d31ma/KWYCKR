@@ -999,9 +999,7 @@ mod tests {
         assert!(source.contains("g_object_add_weak_pointer(G_OBJECT(window)"));
         assert!(!source.contains("__NATIVE_WINDOW_CONTROLS__"));
         assert!(!source.contains("__NATIVE_WINDOW_APPEARANCE__"));
-        assert!(
-            source.contains("kwyckr_window_appearance(GTK_WINDOW(window), GTK_WIDGET(view));")
-        );
+        assert!(source.contains("kwyckr_window_appearance(GTK_WINDOW(window), GTK_WIDGET(view));"));
         assert!(!source.contains("gtk_window_set_default_size(GTK_WINDOW(window), 1024, 768)"));
     }
 

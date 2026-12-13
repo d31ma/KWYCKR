@@ -103,9 +103,11 @@ fn an_integrated_title_bar_leaves_no_room_for_the_theme_color_header_bar() {
 #[test]
 fn a_declared_inset_reaches_the_title_bar_fixture() {
     let fixture = LinuxTitleBarTests::declared_inset_fixture();
-    assert!(fixture.starts_with(
-        "#define KWYCKR_BAR_DECLARED_TOP 14\n#define KWYCKR_BAR_DECLARED_SIDE 20\n"
-    ));
+    assert!(
+        fixture.starts_with(
+            "#define KWYCKR_BAR_DECLARED_TOP 14\n#define KWYCKR_BAR_DECLARED_SIDE 20\n"
+        )
+    );
     assert!(fixture.contains("NotifyPointerMotionRelative"));
 }
 
