@@ -382,8 +382,7 @@ async fn a_frontend_without_a_backend_answers_503_with_the_hint_until_it_is_poin
 }
 
 #[tokio::test]
-async fn the_backend_guard_refusing_an_old_secret_answers_503_with_the_hint_until_the_secret_is_new()
-{
+async fn an_old_secret_refused_by_the_backend_guard_answers_503_until_the_secret_is_new() {
     let backend = Servers::backend().await;
     let hint = String::from("Start the backend: kyckr serve /work/shop");
     let forwarder = BackendForwarder::with(None, BackendAbsence::Missing { hint: hint.clone() });
