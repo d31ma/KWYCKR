@@ -7,8 +7,7 @@ export default class DrawerServiceTest {
    */
   drawerEvent(open, reason) {
     const event = new CustomEvent('toggle', { detail: { open, reason } })
-    Object.defineProperty(event, 'target', { value: 'drawer' })
-    Object.defineProperty(event, 'currentTarget', { value: 'drawer' })
+    Object.defineProperty(event, 'target', { value: { id: 'docs-nav-panel' } })
     return event
   }
 
@@ -57,7 +56,7 @@ export default class DrawerServiceTest {
     const drawer = this.service()
     drawer.open = true
     const event = this.drawerEvent(false, 'toggle')
-    Object.defineProperty(event, 'target', { value: 'group' })
+    Object.defineProperty(event, 'target', { value: { id: 'w-list-group-guides' } })
     drawer.changed(event)
     Assert.isTrue(drawer.open, 'a folding section does not close the drawer')
   }

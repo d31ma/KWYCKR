@@ -1,7 +1,9 @@
 /** @import { TaskScheduler } from '/models/TaskScheduler.ts' */
 @Service
 export default class DrawerService {
+  static _panelId = 'docs-nav-panel'
   static _toggleSelector = '.docs-nav-toggle'
+  static _retryMilliseconds = 50
   static _linkSelector = '#docs-nav-panel a[href]'
   static _resizeReason = 'resize'
   /** @type {TaskScheduler} */
@@ -30,7 +32,13 @@ export default class DrawerService {
   }
 
   _measure() {
-    this.wide = DrawerService._buttonHidden()
+    this._measureButton(document.querySelector(DrawerService._toggleSelector))
+  }
+
+  /** @param {Element | null} button */
+  _measureButton(button) {
+    if (!button) return setTimeout(() => this._measure(), DrawerService._retryMilliseconds)
+    this.wide = !button.checkVisibility()
     this.taskScheduler.render()
   }
 
@@ -44,7 +52,7 @@ export default class DrawerService {
    * @returns {{ open: boolean, reason: string }}
    */
   _ownDetail(event) {
-    if (event.target !== event.currentTarget) return { open: this.open, reason: DrawerService._resizeReason }
+    if (/** @type {Element} */ (event.target).id !== DrawerService._panelId) return { open: this.open, reason: DrawerService._resizeReason }
     return event.detail
   }
 
