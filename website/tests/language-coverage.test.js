@@ -13,11 +13,11 @@ class Samples {
   static ruleTable = `
     const TAC: &'static [&'static str] = &["js", "rs"];
     const YON: &'static [&'static str] = &["js", "py", "java"];
-    const TAC_BEHAVIOR: &'static [&'static str] = &["js", "rs"];
-    const YON_BEHAVIOR: &'static [&'static str] = &["js", "py", "java"];
-    const YON_STREAM: &'static [&'static str] = &["js", "py"];
-    const TAC_HELPER: &'static [&'static str] = &["js"];
-    const TAC_STREAM: &'static [&'static str] = &["js", "ts"];
+    const CLIENT_BEHAVIOR: &'static [&'static str] = &["js", "rs"];
+    const SERVER_BEHAVIOR: &'static [&'static str] = &["js", "py", "java"];
+    const SERVER_STREAM: &'static [&'static str] = &["js", "py"];
+    const CLIENT_HELPER: &'static [&'static str] = &["js"];
+    const CLIENT_STREAM: &'static [&'static str] = &["js", "ts"];
     const NOWHERE: &'static [&'static str] = &[];
     pub(crate) const ALL: &'static [Rule] = &[
         Rule::new(
@@ -27,12 +27,12 @@ class Samples {
         )
         .bare(),
         Rule::new("Delegate", Self::TYPE, "marks a helper")
-        .reach(Self::TAC_HELPER, Self::YON),
+        .reach(Self::CLIENT_HELPER, Self::YON),
         Rule::new("StreamRoute", Self::METHOD, "streams")
         .route()
-        .reach(Self::NOWHERE, Self::YON_STREAM),
+        .reach(Self::NOWHERE, Self::SERVER_STREAM),
         Rule::new("StreamRequest", Self::METHOD, "receives a stream")
-        .reach(Self::TAC_STREAM, Self::NOWHERE),
+        .reach(Self::CLIENT_STREAM, Self::NOWHERE),
         Rule::retired("Component", "Delegate", "write @Delegate"),
     ];
 

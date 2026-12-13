@@ -19,8 +19,8 @@ export class RuleTableParser {
   static reachBuilder = 'reach'
   static codeBuilder = 'code'
   static realmLists = { tac: 'TAC', yon: 'YON' }
-  static browserHeldList = 'TAC_STREAM'
-  static startingReach = { tac: 'TAC_BEHAVIOR', yon: 'YON_BEHAVIOR', code: '1308' }
+  static browserHeldList = 'CLIENT_STREAM'
+  static startingReach = { tac: 'CLIENT_BEHAVIOR', yon: 'SERVER_BEHAVIOR', code: '1308' }
   static retiredReach = { tac: 'NOWHERE', yon: 'NOWHERE', code: '1308' }
 
   /**
