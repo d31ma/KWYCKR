@@ -1,3 +1,4 @@
+use crate::client_coverage_cli::CoverageProject;
 use crate::one_test_per_case::one_test_per_case;
 use std::error::Error;
 use std::io::Write as _;
@@ -10,6 +11,7 @@ struct WizardCase {
     name: &'static str,
     flags: &'static [&'static str],
     typescript_client: bool,
+    test_compiler: Option<&'static str>,
 }
 
 impl WizardCase {
@@ -19,11 +21,13 @@ impl WizardCase {
     const NATIVE_SWIFT_KOTLIN: &'static str = "client-native-swift-kotlin";
     const JAVASCRIPT_HTTP_CLIENT: &'static str = "client-javascript-http-client";
     const TYPESCRIPT_HTTP_CLIENT: &'static str = "client-typescript-http-client";
+    const SWIFT_COMPILER: &'static str = "swiftc";
     const MATRIX: [Self; 6] = [
         Self {
             name: Self::DEFAULTS,
             flags: &[],
             typescript_client: false,
+            test_compiler: None,
         },
         Self {
             name: Self::TYPESCRIPT_DART_RUST,
@@ -36,11 +40,13 @@ impl WizardCase {
                 "web,macos",
             ],
             typescript_client: true,
+            test_compiler: None,
         },
         Self {
             name: Self::CSHARP_GO_RUBY,
             flags: &["--realm", "client", "--tac", "cs,go,rb"],
             typescript_client: false,
+            test_compiler: None,
         },
         Self {
             name: Self::NATIVE_SWIFT_KOTLIN,
@@ -53,11 +59,13 @@ impl WizardCase {
                 "web,macos,ios,android",
             ],
             typescript_client: false,
+            test_compiler: Some(Self::SWIFT_COMPILER),
         },
         Self {
             name: Self::JAVASCRIPT_HTTP_CLIENT,
             flags: &["--realm", "client", "--features", "http-client"],
             typescript_client: false,
+            test_compiler: None,
         },
         Self {
             name: Self::TYPESCRIPT_HTTP_CLIENT,
@@ -70,6 +78,7 @@ impl WizardCase {
                 "http-client",
             ],
             typescript_client: true,
+            test_compiler: None,
         },
     ];
 
@@ -184,6 +193,13 @@ impl Wizard {
     }
 
     fn cannot_run(case: &WizardCase, project: &Path) -> Result<bool, Box<dyn Error>> {
+        if Self::compiler_missing(case.test_compiler) {
+            eprintln!(
+                "skipping {}: the compiler for its test units is unavailable",
+                case.name
+            );
+            return Ok(true);
+        }
         let linked = Self::link_typescript_when_needed(case.typescript_client, project)?;
         if !linked {
             eprintln!(
@@ -193,6 +209,13 @@ impl Wizard {
             return Ok(true);
         }
         Ok(!Self::doctor_ready(project)?)
+    }
+
+    fn compiler_missing(compiler: Option<&str>) -> bool {
+        let Some(program) = compiler else {
+            return false;
+        };
+        !CoverageProject::available(program)
     }
 
     fn link_typescript_when_needed(needed: bool, project: &Path) -> Result<bool, Box<dyn Error>> {
