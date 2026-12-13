@@ -28,7 +28,6 @@ pub struct DevPreview<B: BackendSource> {
 impl<B: BackendSource + 'static> DevPreview<B> {
     const DEFAULT_PORT: u16 = 3000;
     const COMMAND: &'static str = "preview";
-    const TARGET_VARIABLES: [&'static str; 2] = ["TAC_PREVIEW_TARGET", "TAC_TARGET"];
     const DIST: &'static str = "dist";
 
     pub async fn run(self) -> Result<(), Failure> {
@@ -46,8 +45,7 @@ impl<B: BackendSource + 'static> DevPreview<B> {
 
     fn single_target(&self) -> Result<BuildTarget, Failure> {
         let explicit: Vec<BuildTarget> = self.target.iter().copied().collect();
-        let targets =
-            TargetList::resolve(&explicit, &Self::TARGET_VARIABLES, Some(BuildTarget::Web))?;
+        let targets = TargetList::resolve(&explicit, Some(BuildTarget::Web))?;
         TargetList::require_one(&targets, Self::COMMAND, &self.host)
     }
 

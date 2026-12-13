@@ -68,7 +68,8 @@ ADR means architecture decision record (see `docs/adr/`).
   Do not restore readiness that only warns, ambient source reads,
   unbounded command capture or detached watchers.
 - Keep the released environment variable namespace:
-  - `TAC_DIST_PATH` selects the built output.
+  - `--out-dir` selects the built output; `TAC_DIST_PATH` was removed
+    with no alias.
   - `YON_*` selects serving and handler runtime behavior.
 
   Do not bring back `YON_DIST_PATH` or `TACHYON_*` variables from the old local

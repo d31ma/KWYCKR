@@ -1,4 +1,3 @@
-use crate::environment_value::EnvironmentValue;
 use crate::serving_policy::ServingPolicy;
 use kwyckr::DevServerOptions;
 use std::ffi::OsString;
@@ -16,14 +15,11 @@ pub struct DevOptions<'a> {
 
 impl DevOptions<'_> {
     const CHECK_PROJECT: &'static str = "--check-project";
-    const DIST_PATH: &'static str = "TAC_DIST_PATH";
     const DEFAULT_OUTPUT: &'static str = "dist/web";
 
     #[must_use]
     pub fn default_output(out_dir: Option<PathBuf>) -> PathBuf {
-        out_dir
-            .or_else(|| EnvironmentValue::path(Self::DIST_PATH))
-            .unwrap_or_else(|| PathBuf::from(Self::DEFAULT_OUTPUT))
+        out_dir.unwrap_or_else(|| PathBuf::from(Self::DEFAULT_OUTPUT))
     }
 
     #[must_use]

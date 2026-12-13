@@ -799,10 +799,12 @@ Useful options:
 `--target` accepts one target, a comma-separated list, or `all`. Aliases such
 as `browser`, `darwin`, and `win32` are still accepted. Multi-target output
 always goes exactly to `dist/web`, `dist/macos`, `dist/ios`, `dist/android`,
-`dist/linux`, and `dist/windows`. `TAC_DIST_PATH` selects another output root.
-Existing automation can also use `TAC_BUNDLE_TARGET`, `TAC_PREVIEW_TARGET`,
-`TAC_TARGET`, `YON_HOST`, `YON_HOSTNAME`, `YON_PORT`, and `YON_SKIP_BUNDLE`.
-Tachyon rejects `TAC_RENDER_MODE` and `--render-mode`. Native hosts run the
+`dist/linux`, and `dist/windows`. `--out-dir` selects another output root.
+The target and the output root come only from these flags: the old
+`TAC_BUNDLE_TARGET`, `TAC_PREVIEW_TARGET`, `TAC_TARGET` and `TAC_DIST_PATH`
+variables have no effect. Existing automation can still use `YON_HOST`,
+`YON_HOSTNAME`, `YON_PORT`, and `YON_SKIP_BUNDLE`.
+`--render-mode` is rejected. Native hosts run the
 same Tac document in their platform web view and do not select a rendering
 mode.
 
@@ -896,7 +898,6 @@ These variables change how `ty` builds and runs a project.
 | `TAC_HANDLER_LOG_LEVEL` | The lowest `YonLog` level that `ty` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. Any other value keeps the default. |
 | `TAC_ALLOW_UNTESTED` | `1` lets `ty preview` start while a public method has no test. |
 | `TAC_CACHE_DIR` | The installation and runtime cache that `ty cache` manages. |
-| `TAC_DIST_PATH` | The output root instead of `dist/`. |
 | `TAC_CPP_WASM_COMPILER` | The `em++` that compiles C++ services to WebAssembly. Default `em++` on `PATH` (Emscripten 6.0.10 or newer). |
 | `TAC_CPP_TEST_COMPILER` | The compiler for C++ test units. Default `clang++`. |
 | `TAC_SWIFT_WASM_SDK` | The folder of the Swift SDK for WebAssembly, for Swift services on the web. |

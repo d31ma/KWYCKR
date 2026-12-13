@@ -16,7 +16,7 @@ impl PhaseOneProject {
     const SKIP_PACKAGE: &'static str = "--skip-package";
     const NO_INCREMENTAL: &'static str = "--no-incremental";
     const WEB: &'static str = "web";
-    const DIST_PATH: &'static str = "TAC_DIST_PATH";
+    const OUT_DIR: &'static str = "--out-dir";
     const SHELL_SERVICE: &'static str = "client/services/ShellService.js";
     const PAGE: &'static str = "client/pages/tac.html";
     const MANIFEST: &'static str = "client/manifest.json";
@@ -65,7 +65,8 @@ impl PhaseOneProject {
             .arg(arguments[0])
             .arg(project)
             .args(&arguments[1..])
-            .env(Self::DIST_PATH, output)
+            .arg(Self::OUT_DIR)
+            .arg(output)
             .output()?)
     }
 
@@ -185,13 +186,15 @@ fn the_app_name_alias_names_the_generated_app() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
-fn the_app_name_variable_names_the_app_and_the_released_bundle_flags_publish_it()
+fn the_old_app_name_variable_has_no_effect_and_the_name_flag_names_the_app()
 -> Result<(), Box<dyn Error>> {
     let workspace = tempfile::tempdir()?;
-    let project = workspace.path().join("by-environment");
+    let project = workspace.path().join("by-flag");
     let initialized = PhaseOneProject::command()
         .arg(PhaseOneProject::INIT)
         .arg(&project)
+        .arg("--name")
+        .arg("Flag Name")
         .env("TAC_APP_NAME", "Environment Name")
         .output()?;
     assert!(
@@ -201,9 +204,10 @@ fn the_app_name_variable_names_the_app_and_the_released_bundle_flags_publish_it(
     );
     let service = std::fs::read_to_string(project.join(PhaseOneProject::SHELL_SERVICE))?;
     assert!(
-        service.contains("this.documentTitle.set(\"Environment Name\")"),
+        service.contains("this.documentTitle.set(\"Flag Name\")"),
         "{service}"
     );
+    assert!(!service.contains("Environment Name"), "{service}");
     let output = workspace.path().join(PhaseOneProject::OUTPUT);
     let bundled = PhaseOneProject::run_into(
         &[
@@ -228,6 +232,25 @@ fn the_app_name_variable_names_the_app_and_the_released_bundle_flags_publish_it(
 }
 
 #[test]
+fn the_old_app_name_variable_alone_does_not_name_the_app() -> Result<(), Box<dyn Error>> {
+    let workspace = tempfile::tempdir()?;
+    let project = workspace.path().join("by-folder");
+    let initialized = PhaseOneProject::command()
+        .arg(PhaseOneProject::INIT)
+        .arg(&project)
+        .env("TAC_APP_NAME", "Environment Name")
+        .output()?;
+    assert!(
+        initialized.status.success(),
+        "{}",
+        PhaseOneProject::stderr(&initialized)
+    );
+    let service = std::fs::read_to_string(project.join(PhaseOneProject::SHELL_SERVICE))?;
+    assert!(!service.contains("Environment Name"), "{service}");
+    Ok(())
+}
+
+#[test]
 fn the_removed_render_mode_is_refused_with_the_web_view_hint() -> Result<(), Box<dyn Error>> {
     let (succeeded, message) =
         PhaseOneProject::refusal(&[PhaseOneProject::BUNDLE, "--render-mode", "native"])?;
@@ -237,22 +260,29 @@ fn the_removed_render_mode_is_refused_with_the_web_view_hint() -> Result<(), Box
 }
 
 #[test]
-fn the_bundle_target_variable_publishes_the_web_bundle() -> Result<(), Box<dyn Error>> {
+fn the_old_bundle_variables_have_no_effect_on_the_web_bundle() -> Result<(), Box<dyn Error>> {
     let workspace = tempfile::tempdir()?;
     PhaseOneProject::write_known_good(workspace.path())?;
-    let output = workspace.path().join("environment-output");
+    let ignored = workspace.path().join("environment-output");
     let bundled = PhaseOneProject::command()
         .arg(PhaseOneProject::BUNDLE)
         .arg(workspace.path())
-        .env("TAC_BUNDLE_TARGET", "browser,web")
-        .env(PhaseOneProject::DIST_PATH, &output)
+        .env("TAC_BUNDLE_TARGET", "linux")
+        .env("TAC_TARGET", "linux")
+        .env("TAC_RENDER_MODE", "native")
+        .env("TAC_DIST_PATH", &ignored)
         .output()?;
     assert!(
         bundled.status.success(),
         "{}",
         PhaseOneProject::stderr(&bundled)
     );
-    assert!(output.join(PhaseOneProject::INDEX).is_file());
+    assert!(!ignored.exists());
+    let web = workspace
+        .path()
+        .join(PhaseOneProject::DIST)
+        .join(PhaseOneProject::WEB);
+    assert!(web.join(PhaseOneProject::INDEX).is_file());
     Ok(())
 }
 

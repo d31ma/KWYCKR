@@ -330,7 +330,7 @@ struct NativeServiceProject;
 impl NativeServiceProject {
     const BUNDLE: &'static str = "bundle";
     const SKIP_PACKAGE: &'static str = "--skip-package";
-    const DIST_PATH: &'static str = "TAC_DIST_PATH";
+    const OUT_DIR: &'static str = "--out-dir";
     const PUBLISHED: &'static str = "published";
     const WEB: &'static str = "web";
     const DOCTOR: &'static str = "doctor";
@@ -403,7 +403,8 @@ impl NativeServiceProject {
             .arg(Self::BUNDLE)
             .arg(project)
             .args([NativeTargetProject::TARGET, target, Self::SKIP_PACKAGE])
-            .env(Self::DIST_PATH, &published)
+            .arg(Self::OUT_DIR)
+            .arg(&published)
             .output()?;
         assert!(
             output.status.success(),

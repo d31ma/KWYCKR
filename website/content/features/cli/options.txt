@@ -5,7 +5,7 @@ Options every command understands
   yckr --kw <command> --help (frontend) or yckr --k <command> --help (backend)   the options of one command
 
 yckr --kw init [directory]                 asks questions in a terminal; each one is also an option
-  --name <name>                    the app name (alias --app-name; TAC_APP_NAME also works)
+  --name <name>                    the app name (alias --app-name)
   --realm client|server|both       the parts to create (both)
   --tac <l>[,<l>]                  js, ts, dart, rs, cs, fs, go, rb, lua, cpp, swift, kt, java,
                                    py (js)
@@ -107,9 +107,6 @@ yckr --kw --help lists the commands, doctor and migrate among them. handler is
 left out of that list, but yckr --k handler --help still works.
 
 Environment variables
-  TAC_BUNDLE_TARGET, TAC_PREVIEW_TARGET  the target when there is no --target;
-                                   TAC_TARGET is the fallback for both
-  TAC_DIST_PATH                    the output directory when there is no --out-dir
   YON_SKIP_BUNDLE=1 (or true)      yckr --kw serve serves without building
   YON_EGRESS_ENFORCEMENT=proxy     yckr --kw start --backend <url> --key-file <file> without the operating-system egress
                                    confinement, where the platform limits egress
@@ -122,5 +119,5 @@ Environment variables
   TAC_ALLOW_UNTESTED=1             yckr --kw serve skips the coverage check once
   TAC_CACHE_DIR                    the Tachyon cache folder
 
-Nothing here selects a rendering mode: --render-mode and TAC_RENDER_MODE
-are rejected.
+Nothing here selects a rendering mode: --render-mode is rejected. The target
+and the output directory come only from --target and --out-dir.

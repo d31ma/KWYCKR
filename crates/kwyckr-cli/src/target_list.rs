@@ -9,23 +9,9 @@ pub struct TargetList;
 impl TargetList {
     pub fn resolve(
         explicit: &[BuildTarget],
-        environment_names: &[&str],
         default: Option<BuildTarget>,
     ) -> Result<Vec<BuildTarget>, Failure> {
-        let requested = if explicit.is_empty() {
-            let environment = environment_names.iter().find_map(|name| {
-                std::env::var(name)
-                    .ok()
-                    .filter(|value| !value.trim().is_empty())
-            });
-            if let Some(environment) = environment {
-                Self::parse_list(&environment)?
-            } else {
-                default.into_iter().collect()
-            }
-        } else {
-            explicit.to_vec()
-        };
+        let requested = Self::requested(explicit, default);
 
         let mut resolved = Vec::new();
         for target in requested {
@@ -50,12 +36,11 @@ impl TargetList {
         Ok(resolved)
     }
 
-    pub fn parse_list(value: &str) -> Result<Vec<BuildTarget>, Failure> {
-        value
-            .split(|character: char| character == ',' || character.is_ascii_whitespace())
-            .filter(|part| !part.is_empty())
-            .map(BuildTarget::parse)
-            .collect()
+    fn requested(explicit: &[BuildTarget], default: Option<BuildTarget>) -> Vec<BuildTarget> {
+        if explicit.is_empty() {
+            return default.into_iter().collect();
+        }
+        explicit.to_vec()
     }
 
     pub fn require_one(

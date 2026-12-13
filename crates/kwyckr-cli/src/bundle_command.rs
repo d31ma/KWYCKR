@@ -4,7 +4,6 @@ use crate::bundle_args::BundleArgs;
 use crate::bundle_execution::BundleExecution;
 use crate::command_host::CommandHost;
 use crate::device_choice::DeviceChoice;
-use crate::environment_value::EnvironmentValue;
 use crate::initial_build::InitialBuild;
 use crate::package_plan::PackagePlan;
 use crate::release_choice::ReleaseChoice;
@@ -26,7 +25,7 @@ impl BundleCommand {
     pub async fn execute(args: &BundleArgs, host: &CommandHost) -> Result<(), Failure> {
         RenderMode::reject(args.packaging.render_mode.as_deref())?;
         if args.explain_targets {
-            let requested = TargetList::resolve(&args.build.target, &[], Some(BuildTarget::All))?;
+            let requested = TargetList::resolve(&args.build.target, Some(BuildTarget::All))?;
             let chosen: Vec<AppTarget> = requested
                 .iter()
                 .filter_map(|requested| requested.app_target())
@@ -36,7 +35,6 @@ impl BundleCommand {
         }
         let targets = TargetList::resolve(
             &args.build.target,
-            &["TAC_BUNDLE_TARGET", "TAC_TARGET"],
             if args.build.native {
                 None
             } else {
@@ -101,9 +99,6 @@ impl BundleCommand {
     fn output(explicit: Option<&Path>, targets: &[BuildTarget]) -> PathBuf {
         if let Some(output) = explicit {
             return output.to_path_buf();
-        }
-        if let Some(output) = EnvironmentValue::path("TAC_DIST_PATH") {
-            return output;
         }
         if targets == [BuildTarget::Web] {
             PathBuf::from("dist/web")

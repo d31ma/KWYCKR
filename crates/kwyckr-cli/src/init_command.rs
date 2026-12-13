@@ -8,16 +8,12 @@ use std::path::Path;
 pub struct InitCommand;
 
 impl InitCommand {
-    const NAME_VARIABLE: &'static str = "TAC_APP_NAME";
-
     pub fn run(
         target: &Path,
         name: Option<&str>,
         flags: &InitChoices,
         host: &CommandHost,
     ) -> Result<(), Failure> {
-        let environment_name = std::env::var(Self::NAME_VARIABLE).ok();
-        let name = name.or(environment_name.as_deref());
         let terminal = std::io::stdin().is_terminal();
         let choices = Self::choices(flags, terminal)?;
         let result = Scaffold::create_with(target, name, &choices)?;
