@@ -152,11 +152,8 @@ is the first 16 hex digits of the SHA-256 hash of the controller's path under
 `content/`. The id does not depend on any recording, so the generated data in
 git stays the same. The browser loads `/shared/data/runs/<id>.json` when the
 visitor presses Run; when that file is missing, the button says "No recorded
-output in this build". On `tachyon.del.ma` and `staging.tachyon.del.ma` the
-file comes from the API origin (see Live runs), because Tac sends every HTTP
-client call there once the page has one; the runner container serves the
-same site build, recordings included. So when the API is down, the recorded
-output does not show either. A local preview loads it from its own origin.
+output in this build". The page loads it
+from its own origin.
 
 The recordings are refreshed and committed at each release. They live in
 `runs/`, at each controller's path under `content/`:
@@ -185,20 +182,13 @@ fresh ones from a local `verify:snippets`.
 Under the recorded output, the Run panel has a form, filled in from the
 recording, where a visitor can change the path (with a query after `?`) and
 the body, then press **Run live**. The page sends the run to
-`POST /api/snippets/{id}/runs` on the API origin. The script
-`client/shared/scripts/YonOrigin.js`, the first of `tac.scripts`, so it runs
-after the page's meta tags, chooses it from the page's host name, so
-one build works on both sites: `tachyon.del.ma` calls
-`https://api.tachyon.del.ma`, `staging.tachyon.del.ma` calls
-`https://api.staging.tachyon.del.ma`, and any other host, such as a local
-preview, calls its own origin. `tac.yon.origin` in `client/manifest.json`
-makes the build write the `tachyon-yon-origin` meta tag with the production
-API origin; the script changes the tag for the staging host and removes it on
-any other host. Tac sends the request to that origin over CORS without
-cookies. `tac.outgoing.hosts` adds both API origins to the page's
-`connect-src`. The proxy in front of the API answers
-CORS for the site origin, for the runs and for `GET /shared/data/runs/*`,
-so `server.origins` stays empty. When nothing answers, as on a static preview, the page says so and keeps the
+`POST /api/snippets/{id}/runs` on the page's own origin.
+The manifest declares no `tac.yon.origin`, so the build writes no API origin
+and Tac sends every HTTP client call to the origin of the page. On
+`kw.yckr.dev` and on the tailnet name `kwyckr.taild3df16.ts.net` the front
+door sends the path `/api/snippets/*` to the runner and every other path to
+the site. The page and the API share one origin, so no CORS is needed
+and `server.origins` stays empty. When nothing answers, as on a static preview, the page says so and keeps the
 recorded output.
 
 A live run goes through three parts, all in one container. Each server in
@@ -217,9 +207,11 @@ standard error). Stopping a server stops both processes.
    reaches the host as `X-Snippet-Client`. `server/application.json` lists
    the host as `snippets.localhost` in `outgoing.hosts`; that is the only
    loopback name a confined handler may reach. `server.hosts` lists
-   `api.tachyon.del.ma`, `api.staging.tachyon.del.ma` and
-   `api.tachyon.develop.localhost`. The last one is the Host name that the
-   edge proxy in front of the runner sends on PaaS develop.
+   `api.kwyckr.internal` and `api.tachyon.develop.localhost`, the Host names
+   that the edge proxy in front of the runner sends. The page has no API
+   origin: it calls `/api/snippets` on its own origin (`kw.yckr.dev`, and
+   `kwyckr.taild3df16.ts.net` on the tailnet), where the front door sends
+   that path to the runner.
 2. The snippet host (`runner/`, run with `bun runner/main.ts`) listens on
    `127.0.0.1:8100` and refuses other peers. It refuses an example that was
    not staged for this build, a path that is not one of the example's routes,
