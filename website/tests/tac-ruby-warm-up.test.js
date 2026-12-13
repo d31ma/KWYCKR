@@ -20,7 +20,7 @@ class RecordedCommands {
       this.calls.push({ command, args, timeout: options.timeout })
       return answer(args)
     }
-    return new TacRubyWarmUp(runCommand, '/bin/ty', this.scratchRoot, text => this.reports.push(text))
+    return new TacRubyWarmUp(runCommand, '/bin/kwyckr', this.scratchRoot, text => this.reports.push(text))
   }
 
   remove() {
@@ -42,8 +42,8 @@ describe('verify-snippets builds the Tac Ruby runtime once before the first Ruby
     await recorded.warmUp(async () => '').ready()
     recorded.remove()
     expect(recorded.calls.map(call => [call.command, call.args[0], call.args.slice(2), call.timeout])).toEqual([
-      ['/bin/ty', 'init', ['--tac', 'rb', '--yon', 'js', '--skip-tools'], TacRubyWarmUp.scaffoldLimitMilliseconds],
-      ['/bin/ty', 'bundle', [], TacRubyWarmUp.buildLimitMilliseconds],
+      ['/bin/kwyckr', 'init', ['--tac', 'rb', '--yon', 'js', '--skip-tools'], TacRubyWarmUp.scaffoldLimitMilliseconds],
+      ['/bin/kwyckr', 'bundle', [], TacRubyWarmUp.buildLimitMilliseconds],
     ])
   })
 

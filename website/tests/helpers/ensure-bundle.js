@@ -1,6 +1,5 @@
 // @ts-check
 import { SiteArtifacts } from '../../../scripts/site-artifacts.mjs'
-import { CargoArtifacts } from '../../../scripts/cargo-artifacts.mjs'
 import { ProductBinaries } from '../../../scripts/product-binaries.mjs'
 import { chmod, lstat, mkdir, rm, stat } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
@@ -89,11 +88,10 @@ export async function newestFile(paths) {
 }
 
 async function runBundle() {
-    const built = await newestFile([CargoArtifacts.path('release/ty'), CargoArtifacts.path('debug/ty')])
-    const binary = ProductBinaries.chosenKwyckr() || built
+    const binary = ProductBinaries.chosenKwyckr() || await newestFile([ProductBinaries.kwyckr('release'), ProductBinaries.kwyckr('debug')])
     const command = binary
         ? [binary, 'bundle', '.', '--out-dir', WEB_DIST]
-        : [await rustupWhich('cargo'), 'run', '--release', '--locked', '--bin', 'ty', '--manifest-path', '../Cargo.toml', '--', 'bundle', '.', '--out-dir', WEB_DIST]
+        : [await rustupWhich('cargo'), 'run', '--release', '--locked', '--bin', 'kwyckr', '-p', 'kwyckr-cli', '--manifest-path', '../Cargo.toml', '--', 'bundle', '.', '--out-dir', WEB_DIST]
     const rustc = binary ? process.env.RUSTC : await rustupWhich('rustc')
     const proc = Bun.spawn(command, {
         cwd: PROJECT_ROOT,

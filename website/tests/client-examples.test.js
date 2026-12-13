@@ -1,4 +1,3 @@
-import { CargoArtifacts } from '../../scripts/cargo-artifacts.mjs'
 import { ProductBinaries } from '../../scripts/product-binaries.mjs'
 import { expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
@@ -57,10 +56,9 @@ function generatedPageFiles(classNames) {
 function findBinary(repository) {
   const chosen = ProductBinaries.chosenKwyckr()
   if (chosen !== undefined) return chosen
-  const executable = process.platform === 'win32' ? 'ty.exe' : 'ty'
-  const release = CargoArtifacts.path('release', executable)
+  const release = ProductBinaries.kwyckr('release')
   if (existsSync(release)) return release
-  const debug = CargoArtifacts.path('debug', executable)
+  const debug = ProductBinaries.kwyckr('debug')
   if (existsSync(debug)) return debug
   return null
 }
@@ -206,7 +204,7 @@ test('published browser service examples compile and use the documented runtime 
       const project = join(root, `example-${index}`)
       await writeProject(project, example.files)
       const command = binary ? [binary, 'build', project]
-        : ['cargo', 'run', '--locked', '--bin', 'ty', '--manifest-path', join(Locations.repository, 'Cargo.toml'), '--', 'build', project]
+        : ['cargo', 'run', '--locked', '--bin', 'kwyckr', '-p', 'kwyckr-cli', '--manifest-path', join(Locations.repository, 'Cargo.toml'), '--', 'build', project]
       const built = spawnSync(command[0], command.slice(1), { encoding: 'utf8', timeout: 120000, env })
       expect(built.status, `${example.name}\n${built.stderr || built.stdout}`).toBe(0)
       for (const className of example.classes) {
