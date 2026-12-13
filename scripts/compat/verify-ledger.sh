@@ -2,11 +2,10 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-if [ -z "${KWYCKR_BIN:-}" ] && [ -n "${TAC_BIN:-}" ]; then
-  echo "Warning: TAC_BIN is deprecated and will be removed. Set KWYCKR_BIN to the kwyckr frontend binary instead." >&2
-fi
-TY="${KWYCKR_BIN:-${TAC_BIN:-${CARGO_TARGET_DIR:-${REPO}/target}/release/ty}}"
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/ty-verify-XXXXXX")"
+FRONTEND="${KWYCKR_BIN:-${CARGO_TARGET_DIR:-${REPO}/target}/release/kwyckr}"
+BACKEND=""
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/ledger-verify-XXXXXX")"
+BACKEND_WAIT_SECONDS=120
 
 PAGE='<test-view />'
 VIEW='<main aria-label="T"><h1>T</h1></main>'
@@ -20,6 +19,7 @@ declare -a ROWS=()
 PROBE_RESULT=""
 PROBE_OUTPUT=""
 PROBE_PROJECT=""
+PROBE_SIDE="frontend"
 TS_EXPECTED=""
 RUST_WEB_EXPECTED=""
 
@@ -45,12 +45,50 @@ probe() {
   rm -rf "${PROBE_PROJECT}"
   mkdir -p "${PROBE_PROJECT}"
   write_project_files "${PROBE_PROJECT}"
-  if PROBE_OUTPUT="$("${TY}" build "${PROBE_PROJECT}" 2>&1)"; then
+  if run_probe_command; then
     PROBE_RESULT="ok"
     return
   fi
-  PROBE_RESULT="$(printf '%s' "${PROBE_OUTPUT}" | grep -oE 'TY[0-9]{4}' | head -1)"
+  PROBE_RESULT="$(printf '%s' "${PROBE_OUTPUT}" | grep -oE '(KW|KY|YC)[0-9]{4}' | head -1)"
   PROBE_RESULT="${PROBE_RESULT:-FAILED}"
+}
+
+run_probe_command() {
+  if [ "${PROBE_SIDE}" = "backend" ]; then
+    serve_backend
+    return
+  fi
+  PROBE_OUTPUT="$("${FRONTEND}" build "${PROBE_PROJECT}" 2>&1)"
+}
+
+serve_backend() {
+  local log="${PROBE_PROJECT}.log" key="${PROBE_PROJECT}.key" process waited=0
+  (umask 077; head -c 32 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\n' > "${key}")
+  "${BACKEND}" serve --key-file "${key}" "${PROBE_PROJECT}" > "${log}" 2>&1 &
+  process=$!
+  while kill -0 "${process}" 2>/dev/null && ! grep -q 'waiting for a frontend' "${log}" && [ "${waited}" -lt "${BACKEND_WAIT_SECONDS}" ]; do
+    sleep 1
+    waited=$((waited+1))
+  done
+  stop_backend "${process}" "${log}"
+}
+
+stop_backend() {
+  local process="$1" log="$2" ready=1
+  grep -q 'waiting for a frontend' "${log}" && ready=0
+  kill "${process}" 2>/dev/null
+  wait "${process}" 2>/dev/null
+  local status=$?
+  PROBE_OUTPUT="$(cat "${log}")"
+  [ "${ready}" -eq 0 ] && return 0
+  [ "${status}" -ne 0 ] && return "${status}"
+  return 1
+}
+
+find_backend() {
+  BACKEND="$(node --input-type=module -e "const { ProductBinaries } = await import('${REPO}/scripts/product-binaries.mjs'); console.log(ProductBinaries.presentKyckr())")" || return 1
+  echo "backend: ${BACKEND}"
+  "${BACKEND}" --version
 }
 
 record() {
@@ -106,7 +144,7 @@ detect_rust_web_expectation() {
     RUST_WEB_EXPECTED="ok"
     return
   fi
-  RUST_WEB_EXPECTED="TY1605"
+  RUST_WEB_EXPECTED="KW1605"
   echo "note: rustc has no wasm32-unknown-unknown target; Rust web services expected to fail closed"
 }
 
@@ -116,24 +154,24 @@ client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${VIEW}
 EOF
 
-  check "plain markup in a page" "TY1309" <<EOF
+  check "plain markup in a page" "KW1309" <<EOF
 client/pages/tac.html	${VIEW}
 client/components/test/view/tac.html	${VIEW}
 EOF
 
-  check "page companion" "TY1309" <<EOF
+  check "page companion" "YC1309" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${VIEW}
 client/pages/tac.js	export default {}
 EOF
 
-  check "page stylesheet" "TY1309" <<EOF
+  check "page stylesheet" "YC1309" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${VIEW}
 client/pages/tac.css	h1{color:red}
 EOF
 
-  check "page state script" "TY1309" <<EOF
+  check "page state script" "KW1309" <<EOF
 client/pages/tac.html	<script>let count = 0</script>${PAGE}
 client/components/test/view/tac.html	${VIEW}
 EOF
@@ -146,19 +184,19 @@ client/components/test/view/tac.html	${VIEW}
 client/components/test/view/tac.css	h1{color:red}
 EOF
 
-  check "tac.js beside a component view" "TY1310" <<EOF
+  check "tac.js beside a component view" "KW1310" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${VIEW}
 client/components/test/view/tac.js	export default class { count = 0 }
 EOF
 
-  check "tac.rs beside a component view" "TY1310" <<EOF
+  check "tac.rs beside a component view" "KW1310" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${VIEW}
 client/components/test/view/tac.rs	#[derive(Default)]\nstruct TestViewService { count: i64 }
 EOF
 
-  check "retired tachyon-island companion" "TY1310" <<EOF
+  check "retired tachyon-island companion" "KW1310" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${VIEW}
 client/components/test/view/tachyon-island.js	export default class {}
@@ -178,13 +216,13 @@ client/components/test/view/tac.html	${NAMED_VIEW}
 client/services/TestViewService.ts	@Service()\nexport default class TestViewService { count: number = 1 }
 EOF
 
-  check "service class must match its file name" "TY1310" <<EOF
+  check "service class must match its file name" "YC1310" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${NAMED_VIEW}
 client/services/TestViewService.js	@Service()\nexport default class Other { count = 0 }
 EOF
 
-  check "service file without the Service suffix" "TY1363" <<EOF
+  check "service file without the Service suffix" "YC1363" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${VIEW}
 client/services/Delegate.js	export default class Delegate {}
@@ -196,14 +234,14 @@ client/components/test/view/tac.html	${VIEW}
 client/services/nested/TestViewService.js	${SERVICE}
 EOF
 
-  check "service declaring both js and ts" "TY1310" <<EOF
+  check "service declaring both js and ts" "KW1310" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${NAMED_VIEW}
 client/services/TestViewService.js	${SERVICE}
 client/services/TestViewService.ts	@Service()\nexport default class TestViewService { count: number = 1 }
 EOF
 
-  check "mount policy on a component naming no service" "TY1405" <<EOF
+  check "mount policy on a component naming no service" "KW1405" <<EOF
 client/pages/tac.html	<test-view hydrate="load" />
 client/components/test/view/tac.html	${VIEW}
 EOF
@@ -237,12 +275,12 @@ EOF
 }
 
 check_view_and_service_features() {
-  check "inline <style> in a component view" "TY1403" <<EOF
+  check "inline <style> in a component view" "KW1403" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	<main aria-label="T"><style>h1{color:red}</style><h1>T</h1></main>
 EOF
 
-  check "inline <script> in a component view" "TY1306" <<EOF
+  check "inline <script> in a component view" "KW1306" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	<main aria-label="T"><script>console.log(1)</script><h1>T</h1></main>
 EOF
@@ -253,7 +291,7 @@ client/components/test/view/tac.html	<main aria-label="T"><button on:click="test
 client/services/TestViewService.js	${SERVICE}
 EOF
 
-  check "handler naming more than one member" "TY1306" <<EOF
+  check "handler naming more than one member" "KW1306" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	<main aria-label="T"><button on:click="testView.nested.add()">Add</button></main>
 client/services/TestViewService.js	@Service()\nexport default class TestViewService { nested = { add() {} } }
@@ -273,13 +311,13 @@ client/models/Invoice.js	/**\n * @typedef {Object} Invoice\n * @property {intege
 client/services/TestViewService.js	@Service()\nexport default class TestViewService {\napplicationEventPublisher;\ncount = 0;\n_seen = 0;\nbump() { this.count += 1; /** @type {Counter} */ const counter = { value: this.count }; this.applicationEventPublisher.publishEvent(counter, true); }\n/**\n * @param {Counter} counter\n * @returns {Invoice}\n */\n@OnEvent({"condition":"value.value >= 0"})\n@Order(2)\nchanged(counter) { this._seen = counter.value; return { value: counter.value }; }\n/** @param {Invoice} invoice */\n@OnEvent\ninvoiced(invoice) { this._seen = invoice.value; }\n/** @param {Counter} counter */\n@OnEvent\n@InBackground()\nasync audit(counter) { this._seen = counter.value; }\n}
 EOF
 
-  check_message "string event names are refused with a migrate hint" "TY1308" "OnEvent takes no event names" <<EOF
+  check_message "string event names are refused with a migrate hint" "YC1308" "OnEvent takes no event names" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${NAMED_VIEW}
 client/services/TestViewService.js	@Service()\nexport default class TestViewService {\n_seen = 0;\n@OnEvent({"event":"counter"})\nchanged(value) { this._seen = value; }\n}
 EOF
 
-  check "retired EventPublisher marker in a service" "TY1308" <<EOF
+  check "retired EventPublisher marker in a service" "YC1308" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${NAMED_VIEW}
 client/services/TestViewService.js	@Service()\nexport default class TestViewService {\ncount = 0;\n@EventPublisher({"event":"counter"})\nbump() { this.count += 1; return this.count; }\n}
@@ -292,13 +330,13 @@ client/delegates/PricingDelegate.js	@Delegate()\nclass PricingDelegate { price()
 client/services/TestViewService.js	@Service()\n@Needs(PricingDelegate)\nexport default class TestViewService {\npricingDelegate;\ncount = 0;\nread() { this.count = this.pricingDelegate.price(); }\n}
 EOF
 
-  check "retired signal decorator fails before emission" "TY1306" <<EOF
+  check "retired signal decorator fails before emission" "KW1306" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${NAMED_VIEW}
 client/services/TestViewService.js	@Service()\nexport default class TestViewService {\n@publish(untrusted)\ncount = 0;\n}
 EOF
 
-  check "JS service module-level helpers fail the single-class rule" "TY1310" <<EOF
+  check "JS service module-level helpers fail the single-class rule" "YC1310" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${NAMED_VIEW}
 client/services/TestViewService.js	const LIMIT = 3;\n@Service()\nexport default class TestViewService { count = LIMIT; }
@@ -363,6 +401,7 @@ EOF
 }
 
 check_yon_handlers() {
+  PROBE_SIDE="backend"
   check "yon.html is rejected" "YC1008" <<EOF
 server/yon.html	<main>not a Yon endpoint</main>
 EOF
@@ -383,7 +422,7 @@ EOF
 server/controllers/HomeController.rs	#[RequestRoute("/")]\n#[Public]\nstruct HomeController {}\nimpl HomeController {\n    fn new() -> Self { Self {} }\n    #[GetRoute]\n    fn get(&self) -> Json { Json::Null }\n}
 EOF
 
-  check_message "project cannot register a Ruby interpreter" "TY1502" "The 'interpreters' field was removed" <<EOF
+  check_message "project cannot register a Ruby interpreter" "YC1502" "The 'interpreters' field was removed" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${VIEW}
 .tachyonrc	{"interpreters":{"rb":["ruby"]}}
@@ -421,7 +460,7 @@ client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	<main><loop :for="let i = 4; i >= 0; i -= 2"><p>{i}</p></loop></main>
 EOF
 
-  check "counted loop wrong direction fails closed" "TY1302" <<EOF
+  check "counted loop wrong direction fails closed" "KW1302" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	<main><loop :for="let i = 0; i < 3; i--"><p>{i}</p></loop></main>
 EOF
@@ -433,6 +472,7 @@ EOF
 }
 
 check_project_files() {
+  PROBE_SIDE="backend"
   check "middleware.js present" "ok" <<EOF
 client/pages/tac.html	${PAGE}
 client/components/test/view/tac.html	${VIEW}
@@ -458,17 +498,18 @@ EOF
 }
 
 check_yon_roles() {
+  PROBE_SIDE="backend"
   check "shared server role folder behind a routed controller" "ok" <<EOF
 server/controllers/ProductsController.js	${YON_CONTROLLER}
 server/services/ProductsService.js	@Service()\nclass ProductsService {\nall() { return [] }\n}
 EOF
 
-  check "Yon role file beside its route" "TY1310" <<EOF
+  check "Yon role file beside its route" "YC1310" <<EOF
 server/controllers/ProductsController.js	${YON_CONTROLLER}
 server/routes/products/services/ProductsService.js	@Service()\nclass ProductsService {\nall() { return [] }\n}
 EOF
 
-  check "Yon controller outside its controllers folder" "TY1310" <<EOF
+  check "Yon controller outside its controllers folder" "YC1310" <<EOF
 server/ProductsController.js	${YON_CONTROLLER}
 server/services/ProductsService.js	@Service()\nclass ProductsService {\nall() { return [] }\n}
 EOF
@@ -478,7 +519,7 @@ server/controllers/ProductsController.js	${YON_CONTROLLER}
 server/services/ProductsService.js	@Service\nclass ProductsService {\n@Needs\ndataSource;\n@Needs\nredisTemplate;\n@Needs\napplicationEventPublisher;\nasync all() { /** @type {Listed} */ const listed = { count: 1 }; this.applicationEventPublisher.publishEvent(listed); await this.redisTemplate.get('k'); return this.dataSource.query('SELECT 1', []); }\n}
 EOF
 
-  check_message "retired Yon Resource marker fails closed" "TY1308" "Resource is retired (ADR 0038): write @Needs on a field named dataSource" <<EOF
+  check_message "retired Yon Resource marker fails closed" "YC1308" "Resource is retired (ADR 0038): write @Needs on a field named dataSource" <<EOF
 server/controllers/ProductsController.js	${YON_CONTROLLER}
 server/services/ProductsService.js	@Service\nclass ProductsService {\n@Resource({"name":"dataSource"})\ndataSource;\nall() { return []; }\n}
 EOF
@@ -490,7 +531,7 @@ server/models/Invoice.js	/**\n * @typedef {Object} Invoice\n * @property {intege
 server/services/ProductsService.js	@Service()\n@NeedsAll()\nclass ProductsService {\napplicationEventPublisher;\n_seen = 0;\nall() { /** @type {OrderPlaced} */ const order = { total: 12 }; this.applicationEventPublisher.publishEvent(order, true); return this._seen; }\n/**\n * @param {OrderPlaced} order\n * @returns {Invoice}\n */\n@OnEvent({"condition":"value.total >= 10"})\n@Order(2)\nrecord(order) { this._seen = order.total; return { total: 0 }; }\n/** @param {Invoice} invoice */\n@OnEvent\ninvoiced(invoice) { this._seen = invoice.total; }\n/** @param {OrderPlaced} order */\n@OnEvent\n@InBackground()\nasync audit(order) { this._seen = order.total; }\n}
 EOF
 
-  check "retired EventPublisher marker in a Yon service" "TY1308" <<EOF
+  check "retired EventPublisher marker in a Yon service" "YC1308" <<EOF
 server/controllers/ProductsController.js	${YON_CONTROLLER}
 server/services/ProductsService.js	@Service()\nclass ProductsService {\n@EventPublisher({"event":"order.placed"})\nplace() { return 1 }\n}
 EOF
@@ -507,7 +548,7 @@ server/services/ProductsService.js	@Service()\nclass ProductsService {\nall() { 
 server/report.py	print("[]")
 EOF
 
-  check "authored file in reserved server/gateways" "TY1310" <<EOF
+  check "authored file in reserved server/gateways" "YC1310" <<EOF
 server/controllers/ProductsController.js	${YON_CONTROLLER}
 server/services/ProductsService.js	@Service()\nclass ProductsService {\nall() { return [] }\n}
 server/gateways/manual/yon.js	export class Handler { static GET() { return {} } }
@@ -530,8 +571,9 @@ print_report() {
 main() {
   add_local_tools_to_path
   trap 'rm -rf "${WORK}"' EXIT
-  echo "verifying against: ${TY}"
-  "${TY}" --version
+  echo "frontend: ${FRONTEND}"
+  "${FRONTEND}" --version || exit 1
+  find_backend || exit 1
   echo
   check_page_rules
   check_component_companions
@@ -542,6 +584,7 @@ main() {
   check_view_and_service_features
   check_routes_and_components
   check_yon_handlers
+  PROBE_SIDE="frontend"
   check_template_syntax
   check_project_files
   check_yon_roles

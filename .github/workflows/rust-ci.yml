@@ -733,6 +733,8 @@ jobs:
 
       - name: Verify every claim in the parity ledger
         run: bash scripts/compat/verify-ledger.sh
+        env:
+          KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
   browser-languages:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',browser-languages,'))

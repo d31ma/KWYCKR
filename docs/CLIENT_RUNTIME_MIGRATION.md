@@ -494,7 +494,7 @@ TAC_BIN=/absolute/path/to/ty node scripts/service-worker-browser-test.mjs
 TAC_BIN=/absolute/path/to/ty node scripts/storage-browser-test.mjs
 TAC_BIN=/absolute/path/to/ty node scripts/native/companion-test.mjs
 TAC_BIN=/absolute/path/to/ty node scripts/website-browser-test.mjs
-TAC_BIN=/absolute/path/to/ty bash scripts/compat/verify-ledger.sh
+KWYCKR_BIN=/absolute/path/to/kwyckr KYCKR_BIN=/absolute/path/to/kyckr bash scripts/compat/verify-ledger.sh
 ```
 
 Requirements of the gates:

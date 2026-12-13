@@ -15,14 +15,18 @@ People update this ledger by hand, and tools check it:
   observes. It is retired: CI no longer downloads the released binary, and the
   scaffold rules it checked are now asserted by the scaffold tests in
   `crates/kwyckr/src/scaffold/tests.rs`.
-- `TAC_BIN` selects the Rust binary under test.
+- `KWYCKR_BIN` selects the `kwyckr` binary under test. The backend rows use
+  the pinned `kyckr`, from `KYCKR_BIN` or from `"engines"."kyckr"` in
+  `~/.yckr/config.json` (`node scripts/ci/install-kyckr.mjs` writes it).
 
 The legacy source tree is not in this repository, on purpose.
 
 ## How This Ledger Is Verified
 
 `scripts/compat/verify-ledger.sh` checks the compiler and discovery
-classifications with the real `ty` binary. Separate gates prove the rest:
+classifications with the real binaries. It runs `kwyckr build` for the Tac
+rows and `kyckr serve` for the Yon rows, and it compares the first KW, KY or
+YC code in the output. Separate gates prove the rest:
 
 - the named browser gates prove browser behavior;
 - the target-specific gates prove native execution.
