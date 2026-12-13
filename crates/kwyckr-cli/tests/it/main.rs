@@ -12,6 +12,8 @@ mod current_folder_cli;
 mod doctor_report;
 mod doctor_storage;
 #[cfg(unix)]
+mod fake_backend;
+#[cfg(unix)]
 mod fake_launcher;
 #[cfg(unix)]
 mod first_build_stop;
@@ -62,6 +64,8 @@ mod phase7_cli;
 mod preview_resilience;
 #[cfg(unix)]
 mod process_tree;
+#[cfg(unix)]
+mod real_engine_link;
 mod reconciled_templates;
 mod release_cli;
 mod scaffold_upgrade_cli;

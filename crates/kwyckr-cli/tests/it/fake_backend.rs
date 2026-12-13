@@ -1,0 +1,209 @@
+use std::error::Error;
+use std::io::{BufRead as _, BufReader, Read as _, Write as _};
+use std::net::{TcpListener, TcpStream};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use yckr_contracts::{ProductIdentity, ProductName, ProductState};
+use yckr_serve::backend_record::BackendRecord;
+use yckr_serve::backend_secret::BackendSecret;
+use yckr_serve::backend_status::BackendStatus;
+use yckr_serve::key_file::KeyFile;
+use yckr_serve::rendezvous_folder::RendezvousFolder;
+use yckr_serve::status_route::StatusRoute;
+
+pub(crate) struct FakeBackend;
+
+impl FakeBackend {
+    pub(crate) const VERSION: &'static str = yckr_contracts::PRODUCT_VERSION;
+    pub(crate) const ROOT_VARIABLE: &'static str = "KWYCKR_TEST_FAKE_BACKEND_ROOT";
+    pub(crate) const KEY_FILE_VARIABLE: &'static str = "KWYCKR_TEST_FAKE_BACKEND_KEY_FILE";
+    pub(crate) const REFUSE_VARIABLE: &'static str = "KWYCKR_TEST_FAKE_BACKEND_REFUSE";
+    pub(crate) const KEY_FILE_FLAG: &'static str = "--key-file";
+    pub(crate) const REFUSE_FLAG: &'static str = "--refuse";
+    const ENTRY: &'static str = "fake_backend::serve_as_the_fake_backend";
+    const ENTRY_FLAGS: [&'static str; 4] = ["--exact", "--ignored", "--nocapture", "--test-threads=1"];
+    const LOOPBACK: &'static str = "127.0.0.1:0";
+    const ITEMS_PATH: &'static str = "/items";
+    const ITEMS_BODY: &'static str = "[\"ok\"]";
+    const JSON: &'static str = "application/json";
+    const TEXT: &'static str = "text/plain";
+    const SECRET_HEADER_START: &'static str = "x-tachyon-backend-secret:";
+    const CONTENT_LENGTH_START: &'static str = "content-length:";
+    const OK: &'static str = "200 OK";
+    const UNAUTHORIZED: &'static str = "401 Unauthorized";
+    const NOT_FOUND: &'static str = "404 Not Found";
+    const UNAVAILABLE: &'static str = "503 Service Unavailable";
+
+    pub(crate) fn command(root: &Path, arguments: &[&str]) -> Result<Command, Box<dyn Error>> {
+        let mut command = Command::new(std::env::current_exe()?);
+        command
+            .arg(Self::ENTRY)
+            .args(Self::ENTRY_FLAGS)
+            .env(Self::ROOT_VARIABLE, root)
+            .env_remove(Self::KEY_FILE_VARIABLE)
+            .env_remove(Self::REFUSE_VARIABLE);
+        Self::pass_arguments(&mut command, arguments)?;
+        Ok(command)
+    }
+
+    fn pass_arguments(command: &mut Command, arguments: &[&str]) -> Result<(), Box<dyn Error>> {
+        let mut rest = arguments.iter();
+        while let Some(argument) = rest.next() {
+            match *argument {
+                Self::KEY_FILE_FLAG => {
+                    let path = rest.next().ok_or("--key-file needs a path")?;
+                    command.env(Self::KEY_FILE_VARIABLE, path);
+                }
+                Self::REFUSE_FLAG => {
+                    command.env(Self::REFUSE_VARIABLE, "1");
+                }
+                other => return Err(format!("the fake backend does not know {other}").into()),
+            }
+        }
+        Ok(())
+    }
+
+    fn serve(root: PathBuf) -> Result<(), Box<dyn Error>> {
+        let secret = Self::secret()?;
+        let refuse = std::env::var_os(Self::REFUSE_VARIABLE).is_some();
+        let listener = TcpListener::bind(Self::LOOPBACK)?;
+        let address = listener.local_addr()?;
+        let identity = Self::identity();
+        let record = BackendRecord::new(&identity, address.to_string(), &secret);
+        record.write(&RendezvousFolder::for_project(&root)?)?;
+        let mut stdout = std::io::stdout();
+        writeln!(
+            stdout,
+            "yckr: kyckr {} ready at http://{address}/",
+            Self::VERSION
+        )?;
+        stdout.flush()?;
+        let expected = secret.text().to_owned();
+        std::thread::spawn(move || Self::accept(&listener, &expected, refuse));
+        Self::wait_for_stop()?;
+        BackendRecord::remove(&RendezvousFolder::for_project(&root)?)?;
+        std::process::exit(0)
+    }
+
+    fn accept(listener: &TcpListener, expected: &str, refuse: bool) {
+        for stream in listener.incoming().map_while(Result::ok) {
+            let expected = expected.to_owned();
+            std::thread::spawn(move || {
+                let _answered = Self::answer(stream, &expected, refuse);
+            });
+        }
+    }
+
+    fn wait_for_stop() -> Result<(), Box<dyn Error>> {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()?;
+        runtime.block_on(async {
+            let mut terminate =
+                tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
+            let mut interrupt =
+                tokio::signal::unix::signal(tokio::signal::unix::SignalKind::interrupt())?;
+            tokio::select! {
+                _ = terminate.recv() => {}
+                _ = interrupt.recv() => {}
+            }
+            Ok::<(), std::io::Error>(())
+        })?;
+        Ok(())
+    }
+
+    fn secret() -> Result<BackendSecret, Box<dyn Error>> {
+        match std::env::var_os(Self::KEY_FILE_VARIABLE) {
+            Some(path) => Ok(KeyFile::read(Path::new(&path))?),
+            None => Ok(BackendSecret::fresh().map_err(|_| "no fresh secret")?),
+        }
+    }
+
+    fn identity() -> ProductIdentity {
+        ProductIdentity {
+            name: ProductName::Kyckr,
+            version: Self::VERSION.to_owned(),
+            commit: None,
+        }
+    }
+
+    fn answer(stream: TcpStream, expected: &str, refuse: bool) -> Result<(), Box<dyn Error>> {
+        let mut reader = BufReader::new(stream.try_clone()?);
+        let mut request_line = String::new();
+        reader.read_line(&mut request_line)?;
+        let (secret, length) = Self::read_head(&mut reader)?;
+        let mut body = vec![0_u8; length];
+        reader.read_exact(&mut body)?;
+        let path = request_line.split_whitespace().nth(1).unwrap_or_default();
+        let (status, kind, text) = Self::reply(path, secret.as_deref() == Some(expected), refuse)?;
+        let mut stream = stream;
+        write!(
+            stream,
+            "HTTP/1.1 {status}\r\ncontent-type: {kind}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{text}",
+            text.len()
+        )?;
+        stream.flush()?;
+        Ok(())
+    }
+
+    fn read_head(
+        reader: &mut BufReader<TcpStream>,
+    ) -> Result<(Option<String>, usize), Box<dyn Error>> {
+        let mut secret = None;
+        let mut length = 0;
+        loop {
+            let mut line = String::new();
+            reader.read_line(&mut line)?;
+            let line = line.trim_end();
+            if line.is_empty() {
+                return Ok((secret, length));
+            }
+            let lower = line.to_ascii_lowercase();
+            if lower.starts_with(Self::SECRET_HEADER_START) {
+                secret = Some(line[Self::SECRET_HEADER_START.len()..].trim().to_owned());
+            } else if lower.starts_with(Self::CONTENT_LENGTH_START) {
+                length = lower[Self::CONTENT_LENGTH_START.len()..].trim().parse()?;
+            }
+        }
+    }
+
+    fn reply(
+        path: &str,
+        signed: bool,
+        refuse: bool,
+    ) -> Result<(&'static str, &'static str, String), Box<dyn Error>> {
+        if !signed {
+            return Ok((Self::UNAUTHORIZED, Self::TEXT, String::new()));
+        }
+        if refuse {
+            return Ok((Self::UNAVAILABLE, Self::TEXT, String::new()));
+        }
+        if StatusRoute::is_path(path) {
+            return Ok((Self::OK, Self::JSON, Self::status()?));
+        }
+        if path == Self::ITEMS_PATH {
+            return Ok((Self::OK, Self::JSON, Self::ITEMS_BODY.to_owned()));
+        }
+        Ok((Self::NOT_FOUND, Self::TEXT, String::new()))
+    }
+
+    fn status() -> Result<String, Box<dyn Error>> {
+        let status = BackendStatus {
+            product: ProductName::Kyckr,
+            version: Self::VERSION.to_owned(),
+            commit: None,
+            state: ProductState::Serving,
+            since_ms: 0,
+        };
+        Ok(serde_json::to_string(&status)?)
+    }
+}
+
+#[test]
+#[ignore = "the entry of the fake backend: the link tests start it as a child process"]
+fn serve_as_the_fake_backend() -> Result<(), Box<dyn Error>> {
+    match std::env::var_os(FakeBackend::ROOT_VARIABLE) {
+        Some(root) => FakeBackend::serve(PathBuf::from(root)),
+        None => Ok(()),
+    }
+}

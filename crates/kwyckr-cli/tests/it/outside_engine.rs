@@ -22,6 +22,34 @@ impl OutsideEngine {
         Self::chosen(name, named)
     }
 
+    pub(crate) const REQUIRE_VARIABLE: &'static str = "KWYCKR_REQUIRE_REAL_BACKEND";
+
+    pub(crate) fn required_or_skipped(
+        name: &str,
+        test: &str,
+    ) -> Result<Option<PathBuf>, Box<dyn Error>> {
+        let required = std::env::var_os(Self::REQUIRE_VARIABLE).is_some();
+        Self::decided(Self::path(name), required, test)
+    }
+
+    pub(crate) fn decided(
+        found: Result<PathBuf, Box<dyn Error>>,
+        required: bool,
+        test: &str,
+    ) -> Result<Option<PathBuf>, Box<dyn Error>> {
+        match (found, required) {
+            (Ok(engine), _) => Ok(Some(engine)),
+            (Err(error), true) => Err(error),
+            (Err(error), false) => {
+                eprintln!(
+                    "skipped: {test} needs a real kyckr engine ({error}); set {} to require it",
+                    Self::REQUIRE_VARIABLE
+                );
+                Ok(None)
+            }
+        }
+    }
+
     pub(crate) fn variable(name: &str) -> String {
         format!("{}{}", name.to_uppercase(), Self::VARIABLE_SUFFIX)
     }

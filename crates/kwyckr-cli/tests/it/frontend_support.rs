@@ -6,6 +6,7 @@ use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::time::{Duration, Instant};
 
+use super::fake_backend::FakeBackend;
 use super::outside_engine::OutsideEngine;
 
 pub(crate) type TestResult = Result<(), Box<dyn Error>>;
@@ -72,10 +73,24 @@ impl FrontendProject {
     }
 
     pub(crate) fn kyckr(&self, arguments: &[&str]) -> Result<Command, Box<dyn Error>> {
-        let mut command = Command::new(OutsideEngine::path("kyckr")?);
+        let mut command = FakeBackend::command(&self.root()?, arguments)?;
+        self.isolate(&mut command);
+        Ok(command)
+    }
+
+    pub(crate) fn real_kyckr(
+        &self,
+        engine: &Path,
+        arguments: &[&str],
+    ) -> Result<Command, Box<dyn Error>> {
+        let mut command = Command::new(engine);
         command.arg("serve").arg(self.root()?).args(arguments);
         self.isolate(&mut command);
         Ok(command)
+    }
+
+    pub(crate) fn real_engine(test: &str) -> Result<Option<PathBuf>, Box<dyn Error>> {
+        OutsideEngine::required_or_skipped("kyckr", test)
     }
 
     pub(crate) fn kwyckr(

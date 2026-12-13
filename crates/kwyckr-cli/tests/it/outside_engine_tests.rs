@@ -43,3 +43,24 @@ fn a_file_named_by_the_variable_that_cannot_run_is_refused_with_the_variable_nam
     assert!(refusal.starts_with("KYCKR_BIN names "), "{refusal}");
     Ok(())
 }
+
+#[test]
+fn a_found_engine_is_used_whether_or_not_it_is_required() -> Result<(), Box<dyn Error>> {
+    let engine = std::path::PathBuf::from("/engine/kyckr");
+    let chosen = OutsideEngine::decided(Ok(engine.clone()), false, "a_test")?;
+    assert_eq!(chosen, Some(engine));
+    Ok(())
+}
+
+#[test]
+fn a_missing_engine_skips_the_test_when_it_is_not_required() -> Result<(), Box<dyn Error>> {
+    let chosen = OutsideEngine::decided(Err("no engine".into()), false, "a_test")?;
+    assert_eq!(chosen, None);
+    Ok(())
+}
+
+#[test]
+fn a_missing_engine_fails_the_test_when_it_is_required() {
+    let decided = OutsideEngine::decided(Err("no engine".into()), true, "a_test");
+    assert!(decided.is_err());
+}
