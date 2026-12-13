@@ -21,6 +21,7 @@ export class SharedParts {
     'client/components/site/family',
     'client/shared/data/family.json',
     'client/shared/styles/site.css',
+  'client/components/site/layout',
   ]
   static COPY = '--copy'
   static CHECK = '--check'

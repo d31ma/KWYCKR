@@ -25,8 +25,8 @@ class SharedPartsFixture {
 afterEach(() => SharedPartsFixture.clean())
 
 describe('shared site parts', () => {
-  test('lists the ten design-rule topics, the glossary, the family strip and the styles', () => {
-    expect(SharedParts.parts().length).toBe(14)
+  test('lists the ten design-rule topics, the glossary, the family strip, the layout and the styles', () => {
+    expect(SharedParts.parts().length).toBe(15)
     expect(SharedParts.parts()).toContain('content/docs/glossary')
     expect(SharedParts.parts()).toContain('client/shared/styles/site.css')
   })
