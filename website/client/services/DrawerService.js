@@ -23,7 +23,10 @@ export default class DrawerService {
 
   /** @param {CustomEvent<{ open: boolean, reason: string }>} event */
   changed(event) {
-    this._follow(event)
+    const detail = this._ownDetail(event)
+    this.open = detail.open
+    this.wide = DrawerService._buttonHidden()
+    this._returnFocus(detail.reason)
   }
 
   _measure() {
@@ -36,12 +39,13 @@ export default class DrawerService {
     return this.open && !this.wide
   }
 
-  /** @param {CustomEvent<{ open: boolean, reason: string }>} event */
-  _follow(event) {
-    if (event.target !== event.currentTarget) return
-    this.open = event.detail.open
-    this.wide = DrawerService._buttonHidden()
-    this._returnFocus(event.detail.reason)
+  /**
+   * @param {CustomEvent<{ open: boolean, reason: string }>} event
+   * @returns {{ open: boolean, reason: string }}
+   */
+  _ownDetail(event) {
+    if (event.target !== event.currentTarget) return { open: this.open, reason: DrawerService._resizeReason }
+    return event.detail
   }
 
   _moveFocus() {
