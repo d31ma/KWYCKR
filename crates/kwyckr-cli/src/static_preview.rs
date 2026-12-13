@@ -52,6 +52,7 @@ impl StaticPreview<'_> {
             host: &self.host,
             project: self.project,
             no_incremental: false,
+            jobs: None,
         }
         .build(&output, self.target)
         .await?;

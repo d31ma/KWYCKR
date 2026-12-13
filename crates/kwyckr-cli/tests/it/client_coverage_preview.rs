@@ -16,6 +16,9 @@ impl CoveragePreview {
     const PREVIEW: &'static str = "preview";
     const SERVE: &'static str = "serve";
     const SERVER_ARGUMENTS: [&'static str; 3] = ["--port", "0", "--no-self-restart"];
+    const ALLOW_UNTESTED: &'static str = "--allow-untested";
+    const OLD_ALLOW_UNTESTED: &'static str = "TAC_ALLOW_UNTESTED";
+    const ALLOWED_WAIT: Duration = Duration::from_secs(10);
     const PREVIEW_READY: &'static str = "preview ready at ";
     const SERVER_READY: &'static str = "server ready at ";
     const LOOPBACK_READY: &'static str = "preview ready at http://127.0.0.1:";
@@ -49,7 +52,11 @@ impl CoveragePreview {
     }
 
     fn start(root: &Path) -> Result<Self, Box<dyn Error>> {
-        let mut process = RunningProcess::start(Self::command(Self::PREVIEW, root))?;
+        Self::start_command(Self::command(Self::PREVIEW, root))
+    }
+
+    fn start_command(command: Command) -> Result<Self, Box<dyn Error>> {
+        let mut process = RunningProcess::start(command)?;
         let line = process.ready(Self::PREVIEW_READY)?;
         let address = HttpAnswer::address_after(&line, Self::PREVIEW_READY)?;
         Ok(Self { process, address })
@@ -144,6 +151,47 @@ fn preview_shows_a_method_no_case_called_after_the_tests_ran() -> CheckResult {
     let shown = preview.shown(CoveragePreview::UNCALLED_TOTAL)?;
     let diagnostics = preview.diagnostics_with(CoveragePreview::UNCALLED_METHOD)?;
     assert!(shown.contains(CoveragePreview::UNCALLED_TOTAL), "{shown}");
+    assert!(
+        diagnostics.contains(CoveragePreview::UNCALLED_METHOD),
+        "{diagnostics}"
+    );
+    Ok(())
+}
+
+#[test]
+fn preview_with_allow_untested_shows_no_uncalled_method() -> CheckResult {
+    if CoveragePreview::node_missing() {
+        return Ok(());
+    }
+    let root = tempfile::tempdir()?;
+    CoveragePreview::project(root.path(), NamedMethod::javascript().named)?;
+    let tested = CoverageProject::test(root.path())?;
+    assert!(!tested.passed, "{}", tested.report);
+    let mut command = CoveragePreview::command(CoveragePreview::PREVIEW, root.path());
+    command.arg(CoveragePreview::ALLOW_UNTESTED);
+    let preview = CoveragePreview::start_command(command)?;
+    std::thread::sleep(CoveragePreview::ALLOWED_WAIT);
+    let diagnostics = preview.diagnostics()?;
+    assert!(
+        !diagnostics.contains(CoveragePreview::UNCALLED_METHOD),
+        "{diagnostics}"
+    );
+    Ok(())
+}
+
+#[test]
+fn preview_ignores_the_old_allow_untested_variable() -> CheckResult {
+    if CoveragePreview::node_missing() {
+        return Ok(());
+    }
+    let root = tempfile::tempdir()?;
+    CoveragePreview::project(root.path(), NamedMethod::javascript().named)?;
+    let tested = CoverageProject::test(root.path())?;
+    assert!(!tested.passed, "{}", tested.report);
+    let mut command = CoveragePreview::command(CoveragePreview::PREVIEW, root.path());
+    command.env(CoveragePreview::OLD_ALLOW_UNTESTED, "1");
+    let preview = CoveragePreview::start_command(command)?;
+    let diagnostics = preview.diagnostics_with(CoveragePreview::UNCALLED_METHOD)?;
     assert!(
         diagnostics.contains(CoveragePreview::UNCALLED_METHOD),
         "{diagnostics}"

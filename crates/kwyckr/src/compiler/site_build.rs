@@ -62,6 +62,7 @@ pub(super) struct SiteBuild<'a> {
     compiled_routes: usize,
     reused_routes: usize,
     profile: BuildProfile,
+    jobs: Option<usize>,
     compress: bool,
     native: bool,
     native_target: Option<yckr_contracts::NativeTarget>,
@@ -129,6 +130,7 @@ impl<'a> SiteBuild<'a> {
             compiled_routes: 0,
             reused_routes: 0,
             profile: options.profile,
+            jobs: options.jobs,
             compress: [
                 options.profile == BuildProfile::Release,
                 native_target.is_none(),
@@ -242,7 +244,7 @@ impl<'a> SiteBuild<'a> {
     }
 
     pub(super) async fn add_service_files(&mut self) -> Result<(), Failure> {
-        let jobs = BuildJobs::from_environment();
+        let jobs = BuildJobs::chosen(self.jobs);
         let (dart, web, scripts) = futures_util::future::join3(
             jobs.run(self.dart_service_files()),
             self.web_assembly_service_files(&jobs),

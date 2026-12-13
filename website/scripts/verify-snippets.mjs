@@ -206,7 +206,6 @@ function prepareToolEnvironment(repo, bun) {
   searchPath.push(process.env.PATH ?? '')
   process.env.PATH = searchPath.join(path.delimiter)
   process.env.YON_JAVASCRIPT_RUNTIME = bun
-  process.env.TAC_ALLOW_UNTESTED = '1'
 }
 
 /** @param {string} prefix */

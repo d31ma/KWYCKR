@@ -14,6 +14,11 @@ pub struct BuildArgs {
     pub out_dir: PathBuf,
     #[arg(help = "Disable verified incremental route reuse", long)]
     pub no_incremental: bool,
+    #[arg(
+        help = "How many service languages build at the same time (default: CPU cores / 3, from 1 to 4)",
+        long
+    )]
+    pub jobs: Option<std::num::NonZeroUsize>,
     #[arg(help = "Packaging target; native targets host the client-rendered bundle", long, value_enum, default_value_t = BuildTarget::Web)]
     pub target: BuildTarget,
 }

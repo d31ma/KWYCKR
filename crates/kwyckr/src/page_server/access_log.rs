@@ -4,17 +4,30 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, Response};
 use axum::middleware::Next;
+use std::path::Path;
 use std::time::{Duration, Instant};
 use yckr_core::sorted_json::SortedJson;
 
 pub(crate) struct AccessLog;
 
 impl AccessLog {
-    const SETTING: &'static str = "TAC_ACCESS_LOG";
+    const MANIFEST: &'static str = "client/manifest.json";
+    const SETTING: &'static str = "accessLog";
 
-    pub(crate) fn wrap(router: Router) -> Router {
-        let enabled = crate::setting_switch::SettingSwitch::is_set(Self::SETTING);
-        Self::wrap_when(router, enabled)
+    pub(crate) fn wrap(router: Router, project_root: &Path) -> Router {
+        Self::wrap_when(router, Self::enabled(project_root))
+    }
+
+    fn enabled(project_root: &Path) -> bool {
+        std::fs::read(project_root.join(Self::MANIFEST))
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+            .and_then(|manifest| {
+                manifest
+                    .get(Self::SETTING)
+                    .and_then(serde_json::Value::as_bool)
+            })
+            .unwrap_or(false)
     }
 
     fn wrap_when(router: Router, enabled: bool) -> Router {
@@ -71,6 +84,7 @@ mod tests {
     use super::HeaderNames;
     use axum::body::Body;
     use axum::http::{HeaderValue, Response, StatusCode};
+    use std::path::Path;
     use std::time::Duration;
 
     #[test]
@@ -88,5 +102,35 @@ mod tests {
         assert_eq!(event["status"], 504);
         assert_eq!(event["duration_ms"], 42);
         assert_eq!(event["request_id"], "0ABC");
+    }
+
+    fn project(manifest: &str) -> tempfile::TempDir {
+        let root = tempfile::tempdir().expect("project");
+        std::fs::create_dir_all(root.path().join("client")).expect("client folder");
+        std::fs::write(root.path().join("client/manifest.json"), manifest).expect("manifest");
+        root
+    }
+
+    #[test]
+    fn the_manifest_access_log_property_turns_the_log_on() {
+        let root = project(r#"{"accessLog":true}"#);
+        assert!(AccessLog::enabled(root.path()));
+    }
+
+    #[test]
+    fn the_access_log_is_off_without_the_manifest_property() {
+        let root = project("{}");
+        assert!(!AccessLog::enabled(root.path()));
+    }
+
+    #[test]
+    fn the_access_log_is_off_without_a_manifest() {
+        assert!(!AccessLog::enabled(Path::new("missing-project")));
+    }
+
+    #[test]
+    fn the_access_log_is_off_when_the_property_is_not_true() {
+        let root = project(r#"{"accessLog":"1"}"#);
+        assert!(!AccessLog::enabled(root.path()));
     }
 }

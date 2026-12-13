@@ -526,7 +526,7 @@ must have a test, and the development server enforces this:
   those methods (`TY2023`). It prints the missing ones.
 - `ty start` does not check this, because production is not the place to learn
   it.
-- `TAC_ALLOW_UNTESTED=1` allows a run that really cannot wait.
+- `--allow-untested` allows a preview run that really cannot wait.
 - `ty test` prints the same report. With `--coverage`, it fails on it.
 
 "Covered" means that a test case really called the method while `ty test` ran

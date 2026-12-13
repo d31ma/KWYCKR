@@ -165,7 +165,7 @@ without Yon on `127.0.0.1:3000`.
 `ty preview` and `ty serve` start fast. When the output folder already
 holds a build, they serve it at once and rebuild in the background; open pages
 reload when the new build is ready. Each build prints how long every phase took.
-The WebAssembly languages build in parallel: `TAC_BUILD_JOBS` sets how many
+The WebAssembly languages build in parallel: `ty bundle --jobs <n>` sets how many
 toolchains run at once (the default is a third of the CPU cores, from 1 to 4).
 The development server builds C# services without the slow native relink;
 `ty bundle` keeps the release settings. For a preview that runs for a long
@@ -657,8 +657,8 @@ Other failures answer `500`.
 A handler may write any amount of standard error. Past 64 KiB in one call,
 Tachyon keeps the first 48 KiB and the last 16 KiB and drops the middle; the
 call still succeeds. `TAC_HANDLER_STDERR=1` writes that output to `ty`'s
-standard error, and `TAC_ACCESS_LOG=1` writes one line per request (see
-[Environment settings](#environment-settings)).
+standard error, and `"accessLog": true` in `client/manifest.json` writes one
+line per request (see [Environment settings](#environment-settings)).
 
 A handler writes operational logs on every answer with `YonLog`, in every Yon
 language: `YonLog.info("payment provider slow", {"upstream_ms": 2310})`, with
@@ -752,7 +752,7 @@ successful cross-build is `buildable`. It is not `native-tested` or
 | --- | --- |
 | `ty init [directory] --name <name>` | Create an app in a missing or empty directory. In a terminal it asks which parts, Tac and Yon languages, targets and examples you want; `--realm`, `--tac`, `--yon`, `--target` and `--features` give the same answers. It then checks the tools that the app needs and offers to install each one (`--yes`, `--skip-tools`) (ADR 0066) |
 | `ty add language client\|server <language>`, `ty add target <target>`, `ty add feature <example>` | Add a language, a target or an example, with its tests and the same tool check |
-| `ty preview [project]` | The development server: build, watch, dispatch Yon, and hot-update. It refuses to start while a public method has no test, unless `TAC_ALLOW_UNTESTED=1`. With a native `--target`, it opens the native app against this server |
+| `ty preview [project]` | The development server: build, watch, dispatch Yon, and hot-update. It refuses to start while a public method has no test, unless `--allow-untested`. With a native `--target`, it opens the native app against this server |
 | `ty preview [project] --static` | Serve an existing bundle without Yon |
 | `ty serve [project]` (alias `ty dev`) | The older development-server command: build, serve, dispatch Yon, watch, and hot-update, on port 8080 by default |
 | `ty start [project]` | Serve an existing bundle and dispatch Yon, without building, watching or restarting; for a deployed server |
@@ -803,7 +803,8 @@ always goes exactly to `dist/web`, `dist/macos`, `dist/ios`, `dist/android`,
 The target and the output root come only from these flags: the old
 `TAC_BUNDLE_TARGET`, `TAC_PREVIEW_TARGET`, `TAC_TARGET` and `TAC_DIST_PATH`
 variables have no effect. Existing automation can still use `YON_HOST`,
-`YON_HOSTNAME`, `YON_PORT`, and `YON_SKIP_BUNDLE`.
+`YON_HOSTNAME` and `YON_PORT`. `YON_SKIP_BUNDLE` has no effect: use
+`--no-bundle`.
 `--render-mode` is rejected. Native hosts run the
 same Tac document in their platform web view and do not select a rendering
 mode.
@@ -888,15 +889,21 @@ complete precedence rules, language examples, and deployment boundaries.
 
 These variables change how `ty` builds and runs a project.
 
+Three settings are not variables any more. `ty bundle --jobs <n>` (and `ty build
+--jobs <n>`) sets how many WebAssembly toolchains run at once; the default is a
+third of the CPU cores, from 1 to 4. `ty preview --allow-untested` starts while a
+public method has no test. `"accessLog": true` in `client/manifest.json` writes
+one `{"event":"http.access","method","path","status","duration_ms","request_id"}`
+JSON line to standard error per request; the path has no query string, and it
+is off by default. The old `TAC_BUILD_JOBS`, `TAC_ALLOW_UNTESTED` and
+`TAC_ACCESS_LOG` variables have no effect.
+
 | Variable | What it changes |
 | --- | --- |
 | `TAC_HANDLER_COMPILE_SECONDS` | How long one Yon handler compile may run. Default 60, at most 900. `0` or a value that is not a whole number keeps the default. |
-| `TAC_BUILD_JOBS` | How many WebAssembly toolchains run at once. Default a third of the CPU cores, from 1 to 4. |
 | `TAC_SHUTDOWN_GRACE_SECONDS` | How long `serve`, `start` and `preview` let running requests finish after a shutdown signal. Default 10, at most 300. `0` cancels them at once, and a value that is not a whole number keeps the default. |
-| `TAC_ACCESS_LOG` | `1` or `true` writes one `{"event":"http.access","method","path","status","duration_ms","request_id"}` JSON line to standard error per request. The path has no query string. Off by default. |
 | `TAC_HANDLER_STDERR` | `1` or `true` writes each handler call's standard error to `ty`'s standard error as `{"event":"handler.stderr","request_id","route","handler","stderr","truncated"}`. It covers every kind of call, including streams, sockets and calls that fail, and leaves out `YonLog` lines, which are written as `handler.log`. The event holds the handler's own output, so turn it on only where that output may be logged. Off by default. |
 | `TAC_HANDLER_LOG_LEVEL` | The lowest `YonLog` level that `ty` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. Any other value keeps the default. |
-| `TAC_ALLOW_UNTESTED` | `1` lets `ty preview` start while a public method has no test. |
 | `TAC_CACHE_DIR` | The installation and runtime cache that `ty cache` manages. |
 | `TAC_CPP_WASM_COMPILER` | The `em++` that compiles C++ services to WebAssembly. Default `em++` on `PATH` (Emscripten 6.0.10 or newer). |
 | `TAC_CPP_TEST_COMPILER` | The compiler for C++ test units. Default `clang++`. |

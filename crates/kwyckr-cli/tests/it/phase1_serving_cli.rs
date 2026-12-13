@@ -12,6 +12,8 @@ impl ServedProject {
     const PORT: &'static str = "--port";
     const ANY_PORT: &'static str = "0";
     const NO_WATCH: &'static str = "--no-watch";
+    const REBUILD_WAIT: std::time::Duration = std::time::Duration::from_mins(5);
+    const REBUILD_PAUSE: std::time::Duration = std::time::Duration::from_millis(500);
     const HTML: &'static str = "text/html";
     const PAGE: &'static str = "/";
     const PAGE_SOURCE: &'static str = "client/pages/tac.html";
@@ -24,8 +26,7 @@ impl ServedProject {
         "<main>Unpublished source must not replace production</main>";
     const UNCOMPILED_VIEW: &'static str =
         "<main>This source must not be compiled by serve --no-bundle</main>";
-    const ALLOW_UNTESTED: &'static str = "TAC_ALLOW_UNTESTED";
-    const ALLOWED: &'static str = "1";
+    const ALLOW_UNTESTED: &'static str = "--allow-untested";
     const UNREACHABLE_BACKEND: &'static str = "http://127.0.0.1:9";
     const KEY_MODE: u32 = 0o600;
     const EXIT_SECONDS: u64 = 600;
@@ -54,11 +55,15 @@ impl ServedProject {
     }
 
     fn preview(project: &FrontendProject) -> Result<Self, Box<dyn Error>> {
-        let mut command = project.kwyckr(
+        let command = project.kwyckr(
             "preview",
-            &[Self::PORT, Self::ANY_PORT, "--no-self-restart"],
+            &[
+                Self::PORT,
+                Self::ANY_PORT,
+                "--no-self-restart",
+                Self::ALLOW_UNTESTED,
+            ],
         )?;
-        command.env(Self::ALLOW_UNTESTED, Self::ALLOWED);
         Self::start_command(command)
     }
 
@@ -97,6 +102,16 @@ impl ServedProject {
         HttpAnswer::send(&self.address, method, path, Self::HTML)
     }
 
+    fn published_after(project: &FrontendProject, earlier: &str) -> Result<String, Box<dyn Error>> {
+        let started = std::time::Instant::now();
+        let mut latest = Self::published(project)?;
+        while latest == earlier && started.elapsed() < Self::REBUILD_WAIT {
+            std::thread::sleep(Self::REBUILD_PAUSE);
+            latest = Self::published(project)?;
+        }
+        Ok(latest)
+    }
+
     fn published(project: &FrontendProject) -> Result<String, Box<dyn Error>> {
         Ok(std::fs::read_to_string(
             project.root()?.join(Self::PUBLISHED),
@@ -120,6 +135,31 @@ fn serve_no_bundle_uses_the_existing_web_bundle_without_recompiling_sources() ->
     assert_eq!(page.status, ServedProject::OK, "{}", page.body);
     assert!(page.body.contains(&published), "{}", page.body);
     assert_eq!(ServedProject::published(&project)?, published);
+    assert!(status.success(), "{status}");
+    Ok(())
+}
+
+#[test]
+fn serve_ignores_the_old_skip_bundle_variable_and_compiles_sources() -> TestResult {
+    let project = FrontendProject::new()?;
+    ServedProject::bundle(&project)?;
+    let published = ServedProject::published(&project)?;
+    project.write(ServedProject::PAGE_SOURCE, "<test-view2 />")?;
+    project.write(
+        "client/components/test/view2/tac.html",
+        ServedProject::UNCOMPILED_VIEW,
+    )?;
+    let arguments = [
+        ServedProject::PORT,
+        ServedProject::ANY_PORT,
+        ServedProject::NO_WATCH,
+    ];
+    let mut command = project.kwyckr("serve", &arguments)?;
+    command.env("YON_SKIP_BUNDLE", "1");
+    let mut served = ServedProject::start_command(command)?;
+    let rebuilt = ServedProject::published_after(&project, &published)?;
+    let status = served.process.stop()?;
+    assert_ne!(rebuilt, published);
     assert!(status.success(), "{status}");
     Ok(())
 }

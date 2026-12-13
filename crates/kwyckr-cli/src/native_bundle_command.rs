@@ -32,6 +32,7 @@ impl NativeBundleCommand {
             host,
             project: &args.project,
             no_incremental: args.no_incremental,
+            jobs: None,
         };
         build.with_package(&output, target, plan).await
     }

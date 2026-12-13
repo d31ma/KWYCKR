@@ -70,6 +70,7 @@ impl BundleCommand {
         let options = BundleExecution {
             host: *host,
             no_incremental: args.build.no_incremental,
+            jobs: args.build.jobs.map(std::num::NonZeroUsize::get),
             watch: args.build.watch,
             initial_build: if args.compatibility.skip_initial_build {
                 InitialBuild::Skip
@@ -83,7 +84,7 @@ impl BundleCommand {
                 architectures,
             },
         };
-        Self::run(&args.project, &output, &targets, options).await
+        Self::run(&args.project, &output, &targets, &options).await
     }
 
     pub fn print_architecture_notes(
@@ -111,7 +112,7 @@ impl BundleCommand {
         project: &Path,
         out_dir: &Path,
         targets: &[BuildTarget],
-        options: BundleExecution,
+        options: &BundleExecution,
     ) -> Result<(), Failure> {
         let signals = Self::watch_signals(options.watch);
         kwyckr::cache::ensure_runtime()?;
@@ -152,7 +153,7 @@ impl BundleCommand {
         project: &Path,
         out_dir: &Path,
         targets: &[BuildTarget],
-        options: BundleExecution,
+        options: &BundleExecution,
     ) -> Result<(), Failure> {
         let plan = options.plan;
         let multiple = targets.len() > 1;
@@ -160,6 +161,7 @@ impl BundleCommand {
             host: &options.host,
             project,
             no_incremental: options.no_incremental,
+            jobs: options.jobs,
         };
         for target in targets {
             let output = if multiple && *target == BuildTarget::Web {

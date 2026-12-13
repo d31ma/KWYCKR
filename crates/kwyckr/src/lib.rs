@@ -2,7 +2,6 @@ pub use yckr_core::cache;
 use yckr_serve::backend_secret;
 use yckr_serve::http_methods;
 use yckr_serve::internal_headers;
-use yckr_serve::setting_switch;
 use yckr_source::annotation_layout;
 use yckr_source::annotation_modules;
 use yckr_source::annotation_rules;

@@ -20,6 +20,7 @@ pub struct DevPreview<B: BackendSource> {
     pub request: ServeRequest,
     pub switches: PreviewSwitches,
     pub check_project: bool,
+    pub allow_untested: bool,
     pub target: Option<BuildTarget>,
     pub host: CommandHost,
     pub source: B,
@@ -64,6 +65,7 @@ impl<B: BackendSource + 'static> DevPreview<B> {
             request: self.request,
             target,
             advice,
+            allow_untested: self.allow_untested,
             source: self.source,
         }
         .run()
@@ -75,7 +77,7 @@ impl<B: BackendSource + 'static> DevPreview<B> {
         ResilientServe {
             output: Self::web_output(&self.switches.out_dir),
             request: self.request,
-            policy: ServingPolicy::preview(!self.switches.no_self_restart),
+            policy: ServingPolicy::preview(!self.switches.no_self_restart, self.allow_untested),
             default_port: Self::DEFAULT_PORT,
             advice,
             native: None,

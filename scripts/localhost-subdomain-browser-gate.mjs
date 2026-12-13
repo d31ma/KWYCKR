@@ -34,7 +34,7 @@ class LocalhostSubdomainGate {
     const app = RunInputs.wholeApp()
     const server = spawn(app.binary, ProductBinaries.wholeAppArguments('serve', project, ['--host', 'app.localhost', '--port', '0', '--no-self-restart']), {
       cwd: LocalhostSubdomainGate.repository,
-      env: { ...app.environment, TAC_ALLOW_UNTESTED: '1' },
+      env: app.environment,
       stdio: ['ignore', 'pipe', 'pipe'],
     })
     try {

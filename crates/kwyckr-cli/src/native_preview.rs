@@ -16,6 +16,7 @@ pub struct NativePreview<B: BackendSource> {
     pub request: ServeRequest,
     pub target: NativeTarget,
     pub advice: AdviceReport,
+    pub allow_untested: bool,
     pub source: B,
 }
 
@@ -46,7 +47,7 @@ impl<B: BackendSource + 'static> NativePreview<B> {
             output: PathBuf::from(Self::PAGE_OUTPUT).join(
                 yckr_core::native_companion::native_target_directory(self.target),
             ),
-            policy: ServingPolicy::preview(false),
+            policy: ServingPolicy::preview(false, self.allow_untested),
             default_port: Self::DEFAULT_PORT,
             advice: self.advice,
             native: Some(development),

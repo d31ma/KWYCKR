@@ -23,6 +23,11 @@ pub struct PreviewArgs {
     #[arg(long, hide = true)]
     pub check_project: bool,
     #[arg(
+        help = "Serve even when the client tests did not call every public method",
+        long
+    )]
+    pub allow_untested: bool,
+    #[arg(
         help = "Target to preview. A native target builds the app, opens it against the development server and sends it hot updates; with --static, serves the built app's web bundle instead",
         long,
         value_enum
@@ -53,6 +58,7 @@ impl PreviewArgs {
                 request: self.address.request(&self.project),
                 switches,
                 check_project: self.check_project,
+                allow_untested: self.allow_untested,
                 target: self.target,
                 host: CommandHost::KWYCKR,
                 source: LinkedBackend::new(choice, session.link()),

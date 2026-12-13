@@ -13,6 +13,7 @@ impl BuildCommand {
             host,
             project: &args.project,
             no_incremental: args.no_incremental,
+            jobs: args.jobs.map(std::num::NonZeroUsize::get),
         };
         build.build(&args.out_dir, args.target).await
     }

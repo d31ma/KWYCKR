@@ -125,6 +125,7 @@ impl PythonTacFixture {
             output_directory: PathBuf::from("dist"),
             incremental: false,
             profile: BuildProfile::Release,
+            jobs: None,
         };
         let built = WebCompiler::build_async(&self.root, &options)
             .await

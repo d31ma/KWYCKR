@@ -1,4 +1,4 @@
-use crate::environment_value::EnvironmentValue;
+use crate::coverage_check::CoverageCheck;
 use yckr_cli::shutdown::LongRunningCommand;
 
 #[derive(Clone, Copy, Debug)]
@@ -6,33 +6,33 @@ pub struct ServingPolicy {
     pub watch: bool,
     pub build: bool,
     pub self_restart: bool,
+    pub coverage: CoverageCheck,
     pub command: LongRunningCommand,
 }
 
 impl ServingPolicy {
     const NODE_ENVIRONMENT: &'static str = "NODE_ENV";
     const PRODUCTION: &'static str = "production";
-    const SKIP_BUNDLE: &'static str = "YON_SKIP_BUNDLE";
-    const ALLOW_UNTESTED: &'static str = "TAC_ALLOW_UNTESTED";
-    const ALLOWED: &'static str = "1";
 
     #[must_use]
     pub fn serve(no_watch: bool, no_bundle: bool, no_self_restart: bool) -> Self {
         let production = Self::node_production();
         Self {
             watch: Self::enabled(no_watch, production),
-            build: Self::enabled(no_bundle, Self::skipping_bundle(production)),
+            build: Self::enabled(no_bundle, production),
             self_restart: !no_self_restart,
+            coverage: CoverageCheck::Required,
             command: LongRunningCommand::Serve,
         }
     }
 
     #[must_use]
-    pub const fn preview(self_restart: bool) -> Self {
+    pub const fn preview(self_restart: bool, allow_untested: bool) -> Self {
         Self {
             watch: true,
             build: true,
             self_restart,
+            coverage: CoverageCheck::chosen(allow_untested),
             command: LongRunningCommand::Preview,
         }
     }
@@ -43,6 +43,7 @@ impl ServingPolicy {
             watch: false,
             build: false,
             self_restart: false,
+            coverage: CoverageCheck::Required,
             command: LongRunningCommand::Start,
         }
     }
@@ -59,7 +60,7 @@ impl ServingPolicy {
 
     #[must_use]
     pub fn needs_coverage(self) -> bool {
-        Self::coverage_needed(self.command, Self::untested_allowed())
+        Self::coverage_needed(self.command, self.coverage)
     }
 
     const fn label(command: LongRunningCommand) -> &'static str {
@@ -74,15 +75,7 @@ impl ServingPolicy {
         !(turned_off || held_back)
     }
 
-    fn skipping_bundle(production: bool) -> bool {
-        EnvironmentValue::truthy(Self::SKIP_BUNDLE) || production
-    }
-
-    fn untested_allowed() -> bool {
-        std::env::var(Self::ALLOW_UNTESTED).is_ok_and(|value| value == Self::ALLOWED)
-    }
-
-    fn coverage_needed(command: LongRunningCommand, allowed: bool) -> bool {
-        command == LongRunningCommand::Preview && !allowed
+    fn coverage_needed(command: LongRunningCommand, coverage: CoverageCheck) -> bool {
+        command == LongRunningCommand::Preview && coverage == CoverageCheck::Required
     }
 }

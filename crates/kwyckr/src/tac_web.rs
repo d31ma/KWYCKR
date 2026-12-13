@@ -89,10 +89,9 @@ pub struct BuildJobs {
 impl BuildJobs {
     const MOST_JOBS: usize = 4;
 
-    pub(crate) fn from_environment() -> Self {
+    pub(crate) fn chosen(jobs: Option<usize>) -> Self {
         let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
-        let configured = std::env::var("TAC_BUILD_JOBS").ok();
-        Self::new(Self::limit(configured.as_deref(), cores))
+        Self::new(Self::limit(jobs, cores))
     }
 
     #[must_use]
@@ -102,8 +101,8 @@ impl BuildJobs {
         }
     }
 
-    fn limit(configured: Option<&str>, cores: usize) -> usize {
-        match configured.and_then(|value| value.trim().parse::<usize>().ok()) {
+    fn limit(chosen: Option<usize>, cores: usize) -> usize {
+        match chosen {
             Some(jobs) if jobs > 0 => jobs,
             _ => (cores / 3).clamp(1, Self::MOST_JOBS),
         }
@@ -2041,11 +2040,10 @@ mod tests {
     }
 
     #[test]
-    fn the_job_limit_comes_from_the_setting_or_the_core_count() {
-        assert_eq!(super::BuildJobs::limit(Some("6"), 10), 6);
-        assert_eq!(super::BuildJobs::limit(Some(" 1 "), 10), 1);
-        assert_eq!(super::BuildJobs::limit(Some("0"), 10), 3);
-        assert_eq!(super::BuildJobs::limit(Some("many"), 10), 3);
+    fn the_job_limit_comes_from_the_jobs_option_or_the_core_count() {
+        assert_eq!(super::BuildJobs::limit(Some(6), 10), 6);
+        assert_eq!(super::BuildJobs::limit(Some(1), 10), 1);
+        assert_eq!(super::BuildJobs::limit(Some(0), 10), 3);
         assert_eq!(super::BuildJobs::limit(None, 2), 1);
         assert_eq!(super::BuildJobs::limit(None, 32), 4);
     }

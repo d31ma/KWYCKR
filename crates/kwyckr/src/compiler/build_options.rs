@@ -6,6 +6,7 @@ pub struct BuildOptions {
     pub output_directory: PathBuf,
     pub incremental: bool,
     pub profile: BuildProfile,
+    pub jobs: Option<usize>,
 }
 
 impl Default for BuildOptions {
@@ -14,6 +15,7 @@ impl Default for BuildOptions {
             output_directory: PathBuf::from("dist"),
             incremental: true,
             profile: BuildProfile::Release,
+            jobs: None,
         }
     }
 }

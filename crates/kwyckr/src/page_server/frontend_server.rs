@@ -212,10 +212,10 @@ impl FrontendServer {
         let routes = Router::new()
             .fallback(axum::routing::any(FrontendDispatch::handle).with_state(dispatch));
         let routes = guard.protect(cross.protect(routes));
-        AccessLog::wrap(ServerResponse::defensive_headers(
-            edge.protect(routes),
-            &page_hosts,
-        ))
+        AccessLog::wrap(
+            ServerResponse::defensive_headers(edge.protect(routes), &page_hosts),
+            project.root(),
+        )
     }
 
     async fn serve<F, S, B>(

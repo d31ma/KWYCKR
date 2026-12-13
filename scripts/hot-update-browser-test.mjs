@@ -129,7 +129,7 @@ async function main() {
 
   const server = spawn(HotUpdateTest.binary, ['dev', project, '--port', '0'], {
     cwd: HotUpdateTest.repository,
-    env: { ...process.env, TAC_ALLOW_UNTESTED: '1' },
+    env: process.env,
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   let browser

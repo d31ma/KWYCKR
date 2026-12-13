@@ -36,8 +36,10 @@ impl ResilientPreview {
     }
 
     fn start(project: &FrontendProject) -> Result<Self, Box<dyn Error>> {
-        let mut command = project.kwyckr("preview", &["--port", "0", "--no-self-restart"])?;
-        command.env("TAC_ALLOW_UNTESTED", "1");
+        let command = project.kwyckr(
+            "preview",
+            &["--port", "0", "--no-self-restart", "--allow-untested"],
+        )?;
         let mut process = RunningProcess::start(command)?;
         let line = process.ready(Self::READY_AT)?;
         let address = HttpAnswer::address_after(&line, Self::READY_AT)?;

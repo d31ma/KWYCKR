@@ -6,6 +6,7 @@ use crate::package_plan::PackagePlan;
 pub struct BundleExecution {
     pub host: CommandHost,
     pub no_incremental: bool,
+    pub jobs: Option<usize>,
     pub watch: bool,
     pub initial_build: InitialBuild,
     pub plan: PackagePlan,

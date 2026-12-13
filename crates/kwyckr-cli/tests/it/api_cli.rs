@@ -288,3 +288,32 @@ fn the_migrate_help_names_the_command_that_writes_the_fixes() -> TestResult {
     assert!(text.contains(ApiProject::WRITE_FIX), "{text}");
     Ok(())
 }
+
+#[test]
+fn bundle_accepts_a_jobs_count() -> TestResult {
+    let accepted = ApiProject::run(&["bundle", "--jobs", "2", ApiProject::HELP])?;
+    assert!(
+        accepted.status.success(),
+        "{}",
+        ApiProject::stderr(&accepted)
+    );
+    Ok(())
+}
+
+#[test]
+fn bundle_refuses_zero_jobs() -> TestResult {
+    let refused = ApiProject::run(&["bundle", "--jobs", "0"])?;
+    assert!(!refused.status.success());
+    Ok(())
+}
+
+#[test]
+fn preview_accepts_the_allow_untested_flag() -> TestResult {
+    let accepted = ApiProject::run(&["preview", "--allow-untested", ApiProject::HELP])?;
+    assert!(
+        accepted.status.success(),
+        "{}",
+        ApiProject::stderr(&accepted)
+    );
+    Ok(())
+}

@@ -6,7 +6,7 @@ yckr --k serve
 # Terminal 2: start the frontend
 yckr --kw serve
 # Stop both servers with Ctrl+C in each terminal before you run the next pair.
-# Terminal 1: start the backend once, with TAC_ALLOW_UNTESTED=1 skipping the coverage check for this one run
-TAC_ALLOW_UNTESTED=1 yckr --k serve
-# Terminal 2: start the frontend once, with TAC_ALLOW_UNTESTED=1 skipping the coverage check for this one run
-TAC_ALLOW_UNTESTED=1 yckr --kw serve
+# Terminal 1: start the backend
+yckr --k serve
+# Terminal 2: start the frontend preview once, with --allow-untested skipping the coverage check for this one run
+yckr --kw preview --allow-untested

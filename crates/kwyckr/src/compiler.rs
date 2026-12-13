@@ -608,6 +608,7 @@ impl WebCompiler {
             output_directory: PathBuf::from(Self::APP_OUTPUT),
             incremental: false,
             profile: options.profile,
+            jobs: options.jobs,
         };
         let mut builds = Vec::with_capacity(projects.len());
         for project in projects {

@@ -12,6 +12,7 @@ pub struct TargetBuild<'a> {
     pub host: &'a CommandHost,
     pub project: &'a Path,
     pub no_incremental: bool,
+    pub jobs: Option<usize>,
 }
 
 impl TargetBuild<'_> {
@@ -58,6 +59,7 @@ impl TargetBuild<'_> {
             &BuildOptions {
                 output_directory: out_dir.to_path_buf(),
                 incremental: !self.no_incremental,
+                jobs: self.jobs,
                 ..BuildOptions::default()
             },
         )

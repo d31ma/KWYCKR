@@ -182,8 +182,8 @@ class IosDevLoopTest {
       writeFileSync(this.log, this.output)
     }
     const app = ProductBinaries.wholeApp(this.profile)
-    this.preview = await SupervisedCommand.start(app.binary, ProductBinaries.wholeAppArguments('preview', this.fixture, ['--target', 'ios', '--port', String(port)]), {
-      cwd: this.repository, env: { ...app.environment, TAC_ALLOW_UNTESTED: '1', TAC_IOS_SIMULATOR: this.device }, timeoutMilliseconds: 1_800_000, onStdout: record, onStderr: record,
+    this.preview = await SupervisedCommand.start(app.binary, ProductBinaries.wholeAppArguments('preview', this.fixture, ['--target', 'ios', '--port', String(port), '--allow-untested']), {
+      cwd: this.repository, env: { ...app.environment, TAC_IOS_SIMULATOR: this.device }, timeoutMilliseconds: 1_800_000, onStdout: record, onStderr: record,
     })
     try {
       await this.drive()

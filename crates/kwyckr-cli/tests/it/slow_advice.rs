@@ -3,8 +3,8 @@ use kwyckr::{
     FrontendServer, Project, ProjectDiscovery, RebuildDiscovery, ToolRestart,
 };
 use kwyckr_cli::{
-    AdviceReport, BackendSource, DevServing, HostChoice, ResilientServe, ServeRequest,
-    ServingPolicy,
+    AdviceReport, BackendSource, CoverageCheck, DevServing, HostChoice, ResilientServe,
+    ServeRequest, ServingPolicy,
 };
 use std::error::Error;
 use std::future::Future;
@@ -151,6 +151,7 @@ impl SlowAdvice {
                 watch: true,
                 build: true,
                 self_restart: false,
+                coverage: CoverageCheck::Required,
                 command: LongRunningCommand::Serve,
             },
             default_port: port,

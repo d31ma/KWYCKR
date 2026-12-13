@@ -70,6 +70,7 @@ impl PreviewRebuild {
                 host: &self.host,
                 project: &self.project,
                 no_incremental: false,
+                jobs: None,
             }
             .build(&self.out_dir, self.target)
             .await

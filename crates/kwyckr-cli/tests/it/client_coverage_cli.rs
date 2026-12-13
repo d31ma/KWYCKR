@@ -15,7 +15,6 @@ pub(crate) struct CoverageProject;
 impl CoverageProject {
     pub(crate) const TEST: &'static str = "test";
     pub(crate) const COVERAGE: &'static str = "--coverage";
-    pub(crate) const ALLOW_UNTESTED: &'static str = "TAC_ALLOW_UNTESTED";
     pub(crate) const RECORD: &'static str = ".tachyon/coverage/calls.json";
     pub(crate) const COVERED_METHOD: &'static str = "CounterService.total";
     pub(crate) const FIRST_CASE: &'static str = "CounterServiceTest.testCounts";
@@ -37,9 +36,7 @@ impl CoverageProject {
     const WINDOWS_PYTHON: &'static str = "python";
 
     pub(crate) fn kwyckr() -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_kwyckr"));
-        command.env_remove(Self::ALLOW_UNTESTED);
-        command
+        Command::new(env!("CARGO_BIN_EXE_kwyckr"))
     }
 
     pub(crate) fn test(root: &Path) -> Result<TestRun, Box<dyn Error>> {

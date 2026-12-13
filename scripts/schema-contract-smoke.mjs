@@ -58,7 +58,7 @@ async function writeSchemaProject(root) {
  * @param {string} root
  */
 async function checkSchemaValidation(app, root) {
-  await withServer(app.binary, ProductBinaries.wholeAppArguments('preview', root, ['--host', '127.0.0.1', '--port', '0']), async request => {
+  await withServer(app.binary, ProductBinaries.wholeAppArguments('preview', root, ['--host', '127.0.0.1', '--port', '0', '--allow-untested']), async request => {
     /**
      * @param {string} path
      * @param {string} body
@@ -87,7 +87,6 @@ async function checkSchemaValidation(app, root) {
 }
 
 async function main() {
-  process.env.TAC_ALLOW_UNTESTED = '1';
   const app = ProductBinaries.wholeApp('release');
   const root = await mkdtemp(join(tmpdir(), 'tachyon-schema-'));
   try {

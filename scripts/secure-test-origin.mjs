@@ -34,7 +34,7 @@ export class SecureTestOrigin {
   static async bundle(binary, project) {
     const built = await SupervisedCommand.run(binary, ['bundle', project], {
       timeoutMilliseconds: SecureTestOrigin.buildMilliseconds,
-      env: { ...process.env, TAC_ALLOW_UNTESTED: '1' },
+      env: process.env,
     })
     const output = `${built.stdout}${built.stderr}`
     assert.equal(built.status, 0, `ty bundle failed: ${output}`)
@@ -47,7 +47,7 @@ export class SecureTestOrigin {
     try {
       origin.#preview = await SupervisedCommand.start(binary, ['preview', project, '--static', '--host', '127.0.0.1', '--port', '0'], {
         timeoutMilliseconds: 30 * 60 * 1000,
-        env: { ...process.env, TAC_ALLOW_UNTESTED: '1' },
+        env: process.env,
       })
       const previewPort = await SecureTestOrigin.readyPort(origin.#preview)
       const files = await SecureTestOrigin.certificate(project)

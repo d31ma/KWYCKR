@@ -48,7 +48,7 @@ class PreviewOfflineGate {
       await PreviewOfflineGate.bundle(project)
       preview = await SupervisedCommand.start(PreviewOfflineGate.binary, ['preview', project, '--static', '--host', '127.0.0.1', '--port', '0'], {
         timeoutMilliseconds: 30 * 60 * 1000,
-        env: { ...process.env, TAC_ALLOW_UNTESTED: '1' },
+        env: process.env,
       })
       const previewPort = await PreviewOfflineGate.readyPort(preview)
       const secure = PreviewOfflineGate.secureForwarder(await PreviewOfflineGate.certificate(project), previewPort)
@@ -90,7 +90,7 @@ class PreviewOfflineGate {
   static async bundle(project) {
     const built = await SupervisedCommand.run(PreviewOfflineGate.binary, ['bundle', project], {
       timeoutMilliseconds: PreviewOfflineGate.buildMilliseconds,
-      env: { ...process.env, TAC_ALLOW_UNTESTED: '1' },
+      env: process.env,
     })
     assert.equal(built.status, 0, `ty bundle failed: ${built.stderr || built.stdout}`)
   }

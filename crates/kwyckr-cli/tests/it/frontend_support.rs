@@ -26,7 +26,7 @@ impl FrontendProject {
     #[cfg(not(target_os = "macos"))]
     const CACHE_BASE: &'static str = ".cache";
     const CACHE_BASE_MODE: u32 = 0o700;
-    const HIDDEN_VARIABLES: [&'static str; 3] = ["XDG_RUNTIME_DIR", "NODE_ENV", "YON_SKIP_BUNDLE"];
+    const HIDDEN_VARIABLES: [&'static str; 2] = ["XDG_RUNTIME_DIR", "NODE_ENV"];
 
     pub(crate) fn new() -> Result<Self, Box<dyn Error>> {
         let project = Self {

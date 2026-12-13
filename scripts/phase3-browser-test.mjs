@@ -119,7 +119,7 @@ async function main() {
   buildFixture()
 
   const server = spawn(Phase3Test.binary, ['dev', Phase3Test.fixture, '--port', '0'], {
-    env: { ...process.env, TAC_ALLOW_UNTESTED: '1' },
+    env: process.env,
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   let browser

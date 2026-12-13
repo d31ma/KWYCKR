@@ -59,6 +59,8 @@ yckr --kw bundle [project]                 the release build
   --arch x64|arm64|universal       the native app architecture (the build
                                    machine's; universal for Android)
   --no-incremental                 disable verified incremental route reuse
+  --jobs <n>                       how many service languages build at the same time
+                                   (default: CPU cores / 3, from 1 to 4)
   --watch                          rebuild when sources change (alias --bundle-watch)
   --out-dir <dir>                  defaults to dist/web, or dist for native
 yckr --kw native-bundle --target <t>  the same as yckr --kw bundle --native --target <t>
@@ -71,7 +73,7 @@ yckr --k test [project]                   run every Test unit in server/tests
   --coverage                       fail when no test* case called a public method
                                    of an annotated class (yckr --kw serve reports the
                                    same condition in its error box;
-                                   TAC_ALLOW_UNTESTED=1 releases one run)
+                                   --allow-untested releases one run)
 
 yckr --kw types [project]                  write .tachyon/types/client/composed.d.ts and
                                    .tachyon/types/server/composed.d.ts
@@ -107,16 +109,12 @@ yckr --kw --help lists the commands, doctor and migrate among them. handler is
 left out of that list, but yckr --k handler --help still works.
 
 Environment variables
-  YON_SKIP_BUNDLE=1 (or true)      yckr --kw serve serves without building
   YON_EGRESS_ENFORCEMENT=proxy     yckr --kw start --backend <url> --key-file <file> without the operating-system egress
                                    confinement, where the platform limits egress
                                    (default os; TY2113 when os cannot apply)
   NODE_ENV=production              yckr --kw serve neither builds nor watches
-  TAC_BUILD_JOBS                   how many service languages build at the same time
-                                   (default: CPU cores / 3, from 1 to 4)
   TAC_JAVASCRIPT_RUNTIME           the program that runs JavaScript and TypeScript
                                    test units (default: node, then bun, then deno)
-  TAC_ALLOW_UNTESTED=1             yckr --kw serve skips the coverage check once
   TAC_CACHE_DIR                    the Tachyon cache folder
 
 Nothing here selects a rendering mode: --render-mode is rejected. The target
