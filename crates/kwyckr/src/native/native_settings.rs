@@ -30,6 +30,7 @@ impl NativeSettings {
     const MANIFEST_FILE: &'static str = "client/manifest.json";
     const MANIFEST_SECTION: &'static str = "native";
     const LOCAL_SECTION: &'static str = "signing";
+    const PATH_SEPARATORS: [char; 2] = ['/', '\\'];
     const MANIFEST_KEYS: [&'static str; 4] = [
         Self::APPLE_TEAM_ID,
         Self::ANDROID_CERTIFICATE_SHA256,
@@ -60,10 +61,19 @@ impl NativeSettings {
     pub fn read(manifest_root: &Path, project_root: &Path) -> Result<Self, Failure> {
         let mut settings = Self::default();
         let manifest = manifest_root.join(Self::MANIFEST_FILE);
+        Self::require_publishable_file(&manifest)?;
         settings.load(&manifest, Self::MANIFEST_SECTION, &Self::MANIFEST_KEYS)?;
         let local = Self::nearest_local_file(project_root);
         settings.load_optional(local.as_deref())?;
         Ok(settings)
+    }
+
+    pub fn require_publishable(source: &[u8], file: &Path) -> Result<(), Failure> {
+        let document: Value = serde_json::from_slice(source).unwrap_or(Value::Null);
+        Self::refuse_local_section(&document, file)?;
+        let groups = Self::section(&document, file, Self::MANIFEST_SECTION)?;
+        let entries = Self::entries(&groups, file, Self::MANIFEST_SECTION)?;
+        Self::refuse_paths(&entries, file)
     }
 
     #[must_use]
@@ -83,6 +93,47 @@ impl NativeSettings {
     pub fn text(&self, key: &str) -> Option<String> {
         self.value(key)
             .map(|value| value.to_string_lossy().into_owned())
+    }
+
+    fn require_publishable_file(manifest: &Path) -> Result<(), Failure> {
+        let Ok(source) = std::fs::read(manifest) else {
+            return Ok(());
+        };
+        Self::require_publishable(&source, manifest)
+    }
+
+    fn refuse_local_section(document: &Value, file: &Path) -> Result<(), Failure> {
+        if document.get(Self::LOCAL_SECTION).is_none() {
+            return Ok(());
+        }
+        Err(Self::problem(
+            file,
+            &format!(
+                "it is published as the web app manifest, so it must not hold a \"{}\" object. Move it to {}",
+                Self::LOCAL_SECTION,
+                MachineToolchains::FILE
+            ),
+        ))
+    }
+
+    fn refuse_paths(entries: &[(String, String)], file: &Path) -> Result<(), Failure> {
+        for (key, value) in entries {
+            Self::refuse_path(key, value, file)?;
+        }
+        Ok(())
+    }
+
+    fn refuse_path(key: &str, value: &str, file: &Path) -> Result<(), Failure> {
+        if !value.contains(Self::PATH_SEPARATORS) {
+            return Ok(());
+        }
+        Err(Self::problem(
+            file,
+            &format!(
+                "{key} looks like a file path, and this file is published. Paths go in {}",
+                MachineToolchains::FILE
+            ),
+        ))
     }
 
     fn nearest_local_file(start: &Path) -> Option<PathBuf> {

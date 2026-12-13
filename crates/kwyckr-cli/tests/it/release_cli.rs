@@ -277,3 +277,71 @@ fn a_release_runs_gradle_offline_when_its_cache_holds_the_pinned_modules() {
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(!stdout.contains("Note: Gradle downloads"), "{stdout}");
 }
+
+#[test]
+fn the_published_web_manifest_holds_only_the_public_native_ids() {
+    let project = ReleaseCli::project();
+    let manifest = ReleaseCli::MANIFEST.replacen(
+        '{',
+        r#"{"native":{"apple":{"teamId":"A1B2C3D4E5"},"windows":{"publisher":"CN=Release Check"}},"#,
+        1,
+    );
+    ReleaseCli::write(&project.path().join("client/manifest.json"), &manifest);
+    ReleaseCli::local_settings(project.path(), ReleaseCli::ANDROID_SIGNING);
+    let output = ReleaseCli::bundle(project.path(), &[]);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let published = fs::read_to_string(project.path().join("dist/web/manifest.webmanifest"))
+        .expect("published");
+    let document: serde_json::Value = serde_json::from_str(&published).expect("json");
+    assert!(document.get("signing").is_none(), "{published}");
+    assert_eq!(document["native"]["apple"]["teamId"], "A1B2C3D4E5");
+    assert!(!published.contains("upload.jks"), "{published}");
+}
+
+#[test]
+fn a_web_build_refuses_a_signing_object_in_the_manifest() {
+    let project = ReleaseCli::project();
+    let manifest = ReleaseCli::MANIFEST.replacen(
+        '{',
+        r#"{"signing":{"android":{"keystore":"keys/upload.jks"}},"#,
+        1,
+    );
+    ReleaseCli::write(&project.path().join("client/manifest.json"), &manifest);
+    let message = ReleaseCli::refusal(project.path(), &[]);
+    assert!(
+        message.contains("must not hold a \"signing\" object"),
+        "{message}"
+    );
+    assert!(
+        !project
+            .path()
+            .join("dist/web/manifest.webmanifest")
+            .exists()
+    );
+}
+
+#[test]
+fn a_web_build_refuses_a_path_under_native_in_the_manifest() {
+    let project = ReleaseCli::project();
+    let manifest = ReleaseCli::MANIFEST.replacen(
+        '{',
+        r#"{"native":{"linux":{"maintainer":"keys/maintainer.txt"}},"#,
+        1,
+    );
+    ReleaseCli::write(&project.path().join("client/manifest.json"), &manifest);
+    let message = ReleaseCli::refusal(project.path(), &[]);
+    assert!(
+        message.contains("native.linux.maintainer looks like a file path"),
+        "{message}"
+    );
+    assert!(
+        !project
+            .path()
+            .join("dist/web/manifest.webmanifest")
+            .exists()
+    );
+}

@@ -91,3 +91,46 @@ fn no_files_give_no_settings() {
     let settings = NativeSettings::read(root.path(), root.path()).expect("settings");
     assert_eq!(settings, NativeSettings::default());
 }
+
+#[test]
+fn a_signing_object_in_the_published_manifest_is_refused() {
+    let root = tempfile::tempdir().expect("root");
+    NativeSettingsTests::write(
+        &root.path().join("client/manifest.json"),
+        r#"{"signing":{"android":{"keyAlias":"upload"}}}"#,
+    );
+    let text = NativeSettings::read(root.path(), root.path())
+        .expect_err("refused")
+        .to_string();
+    assert!(
+        text.contains("must not hold a \"signing\" object"),
+        "{text}"
+    );
+}
+
+impl NativeSettingsTests {
+    fn path_refusal(value: &str) -> String {
+        let source = format!(r#"{{"native":{{"linux":{{"maintainer":"{value}"}}}}}}"#);
+        NativeSettings::require_publishable(source.as_bytes(), Path::new("manifest.json"))
+            .expect_err("refused")
+            .to_string()
+    }
+}
+
+#[test]
+fn a_slash_path_under_native_in_the_published_manifest_is_refused() {
+    let text = NativeSettingsTests::path_refusal("keys/team.txt");
+    assert!(
+        text.contains("native.linux.maintainer looks like a file path"),
+        "{text}"
+    );
+}
+
+#[test]
+fn a_backslash_path_under_native_in_the_published_manifest_is_refused() {
+    let text = NativeSettingsTests::path_refusal(r"C:\\keys\\team.txt");
+    assert!(
+        text.contains("native.linux.maintainer looks like a file path"),
+        "{text}"
+    );
+}

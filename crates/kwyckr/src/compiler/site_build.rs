@@ -957,6 +957,7 @@ impl<'a> SiteBuild<'a> {
                 None,
             ))
         })?;
+        crate::native::NativeSettings::require_publishable(&bytes, &manifest_source)?;
         self.add_file(yckr_core::native_config::WebAppManifest::OUTPUT_NAME, bytes);
         Ok(())
     }
