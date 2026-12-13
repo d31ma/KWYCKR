@@ -666,7 +666,7 @@ fn check_component_paths(component_shapes: &tempfile::TempDir) {
     #[cfg(unix)]
     assert!(stderr(&output).contains("YC1004"));
     #[cfg(windows)]
-    assert!(stderr(&output).contains("YC1310"));
+    assert!(stderr(&output).contains("KW1310"), "{}", stderr(&output));
 }
 
 fn check_missing_slot(missing_slot: &tempfile::TempDir) {
