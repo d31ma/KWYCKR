@@ -90,7 +90,7 @@ const failures = [];
 let heard = null;
 const failure = new Promise((resolve) => { heard = resolve; });
 TacWebApis.events = { send: (owner, name, value) => { failures.push(name + ' ' + value.api + '.' + value.call + ': ' + value.message); heard(); } };
-const controls = globalThis[Symbol.for('tachyon.tac.web')].windowControls;
+const controls = globalThis[Symbol.for('kwyckr.client.web')].windowControls;
 controls.setTitle('Page title é漢');
 controls.resize(700, 500);
 globalThis.__tachyonWindowControls = Object.freeze([...globalThis.__tachyonWindowControls, 'close']);
@@ -120,7 +120,7 @@ return 'title=' + controls.granted('title') + ',close=' + controls.granted('clos
             web_assembly: false,
             application_provider: false,
         };
-        super::rust::stage(&[input], root, "org.tachyon.window-controls")
+        super::rust::stage(&[input], root, "org.kwyckr.window-controls")
             .expect("staged Rust services")
             .expect("native Rust source")
     }

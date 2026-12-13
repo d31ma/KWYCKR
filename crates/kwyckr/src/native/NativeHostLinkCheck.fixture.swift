@@ -16,7 +16,7 @@ private final class HostLinkCheck {
         try await follow(view, "https://example.com/settings?tab=2", "tachyon-app://bundle/settings?tab=2", true)
         try await follow(view, "https://example.com/missing", "tachyon-app://bundle/index.html", true)
         try await follow(view, "https://example.org/settings", "tachyon-app://bundle/index.html", false)
-        let other = NSUserActivity(activityType: "org.tachyon.handoff")
+        let other = NSUserActivity(activityType: "org.kwyckr.handoff")
         other.webpageURL = URL(string: "https://example.com/settings")
         try require(!handle(other), "A non-browsing activity opened the app")
         FileHandle.standardOutput.write(Data("macOS universal link delegate passed\n".utf8))

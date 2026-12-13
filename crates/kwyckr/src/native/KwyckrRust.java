@@ -1,4 +1,4 @@
-package dev.tachyon.host;
+package dev.kwyckr.host;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -13,7 +13,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
-public final class TachyonRust {
+public final class KwyckrRust {
   public interface Host {
     void publish(String payload);
 
@@ -41,7 +41,7 @@ public final class TachyonRust {
     return thread;
   });
 
-  private TachyonRust() {}
+  private KwyckrRust() {}
 
   public static synchronized boolean attach(Host value, String storeFolder) {
     host = value;
@@ -63,7 +63,7 @@ public final class TachyonRust {
   }
 
   public static void applicationStart(Answer answer) {
-    later(TachyonRust::start, answer);
+    later(KwyckrRust::start, answer);
   }
 
   public static void applicationStop() {

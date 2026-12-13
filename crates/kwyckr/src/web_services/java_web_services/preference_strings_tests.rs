@@ -12,7 +12,7 @@ use std::time::Duration;
 struct PreferenceFixture;
 
 impl PreferenceFixture {
-    const SOURCE: &'static str = "@Service\nclass ChoiceService {\n @Needs\n private final PreferenceStrings preferences;\n String read() { return preferences.read(\"tachyon.platform\"); }\n boolean write(String value) { return preferences.write(\"tachyon.platform\", value); }\n}\n";
+    const SOURCE: &'static str = "@Service\nclass ChoiceService {\n @Needs\n private final PreferenceStrings preferences;\n String read() { return preferences.read(\"kwyckr.platform\"); }\n boolean write(String value) { return preferences.write(\"kwyckr.platform\", value); }\n}\n";
     const HOST: &'static str = r#"final class TacHost {
     static int calls;
     static String value;
@@ -27,7 +27,7 @@ impl PreferenceFixture {
         calls++;
         java.util.Map<?, ?> request = (java.util.Map<?, ?>) TacJsonReader.read(payload);
         java.util.List<?> args = (java.util.List<?>) request.get("args");
-        if (!"tachyon.platform".equals(args.get(0))) throw new AssertionError("raw key changed");
+        if (!"kwyckr.platform".equals(args.get(0))) throw new AssertionError("raw key changed");
         if ("write".equals(request.get("call"))) {
             value = (String) args.get(1);
             return "{\"value\":true}";
@@ -247,7 +247,7 @@ fn disposed_java_preference_providers_cannot_call_the_host_or_follow_new_activat
 #[test]
 fn private_final_publisher_and_preference_fields_have_ordered_browser_factories() {
     let root = tempfile::tempdir().expect("project");
-    let source = "@Service\nclass ChoiceService {\n @Needs\n private final ApplicationEventPublisher events;\n @Needs\n private final PreferenceStrings preferences;\n String read() { return preferences.read(\"tachyon.platform\"); }\n}\n";
+    let source = "@Service\nclass ChoiceService {\n @Needs\n private final ApplicationEventPublisher events;\n @Needs\n private final PreferenceStrings preferences;\n String read() { return preferences.read(\"kwyckr.platform\"); }\n}\n";
     let (service, values) = PreferenceFixture::prepared_source(root.path(), source);
     assert_eq!(
         service

@@ -22,7 +22,7 @@ impl MenuHostTests {
         let application = yckr_core::native_config::NativeApplication {
             name: String::from("Menu Action Check"),
             executable_name: String::from("MenuActionCheck"),
-            application_id: String::from("org.tachyon.menu-action-check"),
+            application_id: String::from("org.kwyckr.menu-action-check"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),
@@ -76,7 +76,7 @@ impl MenuHostTests {
         Self::write(
             root,
             &format!("{}/Info.plist", Self::BUNDLE),
-            "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>MenuActionCheck</string><key>CFBundleIdentifier</key><string>org.tachyon.menu-action-check</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>",
+            "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>MenuActionCheck</string><key>CFBundleIdentifier</key><string>org.kwyckr.menu-action-check</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>",
         );
     }
 

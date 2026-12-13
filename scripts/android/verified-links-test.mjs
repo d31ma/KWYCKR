@@ -12,7 +12,7 @@ class AndroidVerifiedLinksGate {
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
   static adb = path.join(AndroidVerifiedLinksGate.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
   static host = process.env.TAC_LINKS_HOST ?? 'd31ma.github.io';
-  static packageName = 'dev.tachyon.link_gate';
+  static packageName = 'dev.kwyckr.link_gate';
 
   static run(command, args, options = {}) {
     const result = spawnSync(command, args, { cwd: AndroidVerifiedLinksGate.repo, encoding: 'utf8', timeout: 300000, maxBuffer: 8 * 1024 * 1024, ...options });
@@ -36,7 +36,7 @@ class AndroidVerifiedLinksGate {
 
   static stage(project) {
     const { write, host } = AndroidVerifiedLinksGate;
-    const application = { id: 'dev.tachyon.link-gate', version: '0.0.1', build: 1, links: { schemes: ['linkgate'], hosts: [host] } };
+    const application = { id: 'dev.kwyckr.link-gate', version: '0.0.1', build: 1, links: { schemes: ['linkgate'], hosts: [host] } };
     write(project, 'client/manifest.json', JSON.stringify({ name: 'LinkGate', start_url: '/', tac: { origin: `https://${host}`, application } }));
     for (const [prefix, page] of [['', 'home'], ['orders/', 'orders']]) {
       write(project, 'client/pages/' + prefix + 'tac.html', `<link-${page} />`);

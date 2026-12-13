@@ -8,7 +8,7 @@ write_fixture() {
 {
   "name": "State Gate",
   "start_url": "/",
-  "tac": { "application": { "id": "dev.tachyon.state-gate", "version": "0.0.1" } }
+  "tac": { "application": { "id": "dev.kwyckr.state-gate", "version": "0.0.1" } }
 }
 JSON
   echo '<state-panel />' > "$root/client/pages/tac.html"
@@ -100,7 +100,7 @@ drive_application_state() {
 }
 
 check_lifecycle_log() {
-  local log="$XDG_STATE_HOME/tachyon/dev.tachyon.state-gate.jsonl"
+  local log="$XDG_STATE_HOME/tachyon/dev.kwyckr.state-gate.jsonl"
   local event
   for event in application.background application.foreground; do
     grep -q "\"event\":\"$event\"" "$log"

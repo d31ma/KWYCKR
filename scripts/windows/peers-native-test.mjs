@@ -11,7 +11,7 @@ class WindowsPeersTest {
   static read = ['read', { prefix: PeersNativeProbe.PREFIX, not: [PeersNativeProbe.CHECKING] }]
 
   static files() {
-    return PeersNativeProbe.files({ id: 'dev.tachyon.peers-gate', name: 'Peers Gate', iceServers: [], relayOnly: false })
+    return PeersNativeProbe.files({ id: 'dev.kwyckr.peers-gate', name: 'Peers Gate', iceServers: [], relayOnly: false })
   }
 
   /** @param {string} output */

@@ -38,7 +38,7 @@ globalThis.fetch = async (url, init) => {
 ;(0, eval)(`${await readFile('./tac-web.js', 'utf8')}\nglobalThis.TacWebApis = TacWebApis`)
 const sent = []
 TacWebApis.events = { publish: (name, value) => sent.push(['everyone', name, value]), send: (owner, name, value) => sent.push([owner?.name ?? 'nobody', name, value]) }
-const web = globalThis[Symbol.for('tachyon.tac.web')]
+const web = globalThis[Symbol.for('kwyckr.client.web')]
 const owner = { name: 'caller' }
 const ask = (call, args = []) => JSON.parse(web.calling(owner, () => web.host(JSON.stringify({ api: 'files', call, args }))))
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0))

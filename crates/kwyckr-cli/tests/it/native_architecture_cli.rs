@@ -7,7 +7,7 @@ use std::process::{Command, Output};
 struct NativeArchitectureCli;
 
 impl NativeArchitectureCli {
-    const MANIFEST: &'static str = r#"{"name":"ArchCheck","start_url":"/","tac":{"application":{"id":"dev.tachyon.arch-check","version":"0.0.1"},"visibility":{"check":false}}}"#;
+    const MANIFEST: &'static str = r#"{"name":"ArchCheck","start_url":"/","tac":{"application":{"id":"dev.kwyckr.arch-check","version":"0.0.1"},"visibility":{"check":false}}}"#;
     const PAGE: &'static str = "<arch-panel />\n";
     const COMPONENT: &'static str = "<main aria-label=\"Home\"><h1>Home</h1></main>\n";
 

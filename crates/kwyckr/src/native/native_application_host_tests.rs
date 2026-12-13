@@ -17,7 +17,7 @@ impl ApplicationHostTests {
         let application = yckr_core::native_config::NativeApplication {
             name: String::from("Application Lifetime Check"),
             executable_name: String::from("ApplicationCheck"),
-            application_id: String::from("org.tachyon.application-check"),
+            application_id: String::from("org.kwyckr.application-check"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),
@@ -92,7 +92,7 @@ pub extern "C" fn tac_fixture_application_count(event: *const std::ffi::c_char) 
         Self::write(
             root,
             &format!("{bundle}/Info.plist"),
-            "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>ApplicationCheck</string><key>CFBundleIdentifier</key><string>org.tachyon.application-check</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>",
+            "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>ApplicationCheck</string><key>CFBundleIdentifier</key><string>org.kwyckr.application-check</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>",
         );
         let host = Self::write(root, "ApplicationCheck.swift", &Self::host());
         let executable = root.join(format!("{bundle}/MacOS/ApplicationCheck"));

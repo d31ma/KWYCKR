@@ -11,7 +11,7 @@ class AndroidMenusGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
   static adb = path.join(AndroidMenusGate.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
-  static packageName = 'dev.tachyon.menu_gate';
+  static packageName = 'dev.kwyckr.menu_gate';
   static menus = {
     file: [{ id: 'status', label: 'Status', route: '/status', shortcut: { key: 'k', modifiers: ['command'] } }],
     help: [{ id: 'guide', label: 'Guide', route: '/guide' }],
@@ -39,7 +39,7 @@ class AndroidMenusGate {
 
   static stage(project) {
     const { write, menus } = AndroidMenusGate;
-    write(project, 'client/manifest.json', JSON.stringify({ name: 'MenuGate', start_url: '/', tac: { application: { id: 'dev.tachyon.menu-gate', version: '0.0.1', build: 1, menus } } }));
+    write(project, 'client/manifest.json', JSON.stringify({ name: 'MenuGate', start_url: '/', tac: { application: { id: 'dev.kwyckr.menu-gate', version: '0.0.1', build: 1, menus } } }));
     for (const [prefix, page] of [['', 'home'], ['status/', 'status'], ['guide/', 'guide']]) {
       write(project, 'client/pages/' + prefix + 'tac.html', `<menu-${page} />`);
       write(project, 'client/components/menu/' + page + '/tac.html', `<main><h1>${page} page</h1></main>`);

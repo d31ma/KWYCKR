@@ -1854,11 +1854,7 @@ mod tests {
     fn native_companion_source() -> String {
         let temporary_directory = tempfile::tempdir().expect("temporary");
         let companions = [write_owned_card_service(temporary_directory.path())];
-        staged_companion_source(
-            &companions,
-            temporary_directory.path(),
-            "dev.tachyon.native",
-        )
+        staged_companion_source(&companions, temporary_directory.path(), "dev.kwyckr.native")
     }
 
     #[test]
@@ -1969,7 +1965,7 @@ mod tests {
         NativeApplication {
             name: String::from("Native Catalog"),
             executable_name: String::from("NativeCatalog"),
-            application_id: String::from("dev.tachyon.native-catalog"),
+            application_id: String::from("dev.kwyckr.native-catalog"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),
@@ -2137,9 +2133,9 @@ mod tests {
             manifest.contains(r#"<requestedExecutionLevel level="asInvoker" uiAccess="false"/>"#),
             "{manifest}"
         );
-        assert!(manifest.contains("dev-tachyon-native-catalog"));
+        assert!(manifest.contains("dev-kwyckr-native-catalog"));
         assert!(
-            manifest.contains(r#"name="dev-tachyon-native-catalog" version="1.0.0.1""#),
+            manifest.contains(r#"name="dev-kwyckr-native-catalog" version="1.0.0.1""#),
             "{manifest}"
         );
     }
@@ -2153,7 +2149,7 @@ mod tests {
     fn csharp_local_storage_is_scoped_to_the_application_identifier() {
         let temporary_directory = tempfile::tempdir().expect("temporary");
         let companions = [write_owned_card_service(temporary_directory.path())];
-        for identifier in ["dev.tachyon.first", "dev.tachyon.second"] {
+        for identifier in ["dev.kwyckr.first", "dev.kwyckr.second"] {
             let output = temporary_directory.path().join(identifier);
             let generated = staged_companion_source(&companions, &output, identifier);
             assert!(generated.contains(&format!("Id = \"{identifier}\"")));
@@ -2197,7 +2193,7 @@ mod tests {
         let project = stage_companion(
             &companions,
             temporary_directory.path(),
-            ("dev.tachyon.leaky", None),
+            ("dev.kwyckr.leaky", None),
             super::WindowsArchitecture::X64,
         )
         .expect("stage")

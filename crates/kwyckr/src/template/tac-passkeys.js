@@ -1,6 +1,6 @@
 class TacPasskeys {
   static key = Symbol.for('tachyon.tac.passkeys')
-  static webKey = Symbol.for('tachyon.tac.web')
+  static webKey = Symbol.for('kwyckr.client.web')
   static cryptoHooksKey = Symbol.for('tachyon.tac.crypto.hooks')
   static noPrfKeys = Object.freeze({ prfKey: '', prfSecondKey: '' })
   static mostOptionBytes = 65536

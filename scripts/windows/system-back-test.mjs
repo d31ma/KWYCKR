@@ -6,7 +6,7 @@ import { WindowsGate } from './windows-gate.mjs'
 class WindowsSystemBackTest {
   static fixture = WindowsGate.fixture('windows-system-back-')
   static handshake = path.join(WindowsSystemBackTest.fixture, 'handshake')
-  static applicationId = 'dev.tachyon.system-back'
+  static applicationId = 'dev.kwyckr.system-back'
 
   static steps() {
     const { HEADING, LINK, ABOUT_HEADING } = MobileAccessibilityFixture

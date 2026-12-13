@@ -17,7 +17,7 @@ class MacOsGeolocationTest {
   static project = path.join(MacOsGeolocationTest.root, 'project')
   static probe = path.join(MacOsGeolocationTest.root, 'page-checks-macos-probe')
   static application = 'PlaceCheck'
-  static identifier = `dev.tachyon.macos-geolocation.r${Date.now().toString(36)}`
+  static identifier = `dev.kwyckr.macos-geolocation.r${Date.now().toString(36)}`
   static reason = 'MA3 checks that a position reaches the page'
   static promptButtons = ['Allow While Using App', 'Allow Once', 'Allow']
   static waitMilliseconds = Number(process.env.TAC_MACOS_LOCATION_WAIT_SECONDS ?? 600) * 1000

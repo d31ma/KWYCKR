@@ -11,7 +11,7 @@ class IosSystemBackTest extends IosAccessibilityAuditTest {
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'ios-system-back-'))
   static evidence = process.env.TAC_IOS_SYSTEM_BACK_EVIDENCE ?? path.join(IosAccessibilityAuditTest.repository, 'target/ios-system-back-evidence')
   static auditTarget = 'SystemBack'
-  static auditBundleId = 'dev.tachyon.system-back-tests'
+  static auditBundleId = 'dev.kwyckr.system-back-tests'
   static BACK_BUTTON = 'Go back'
   static LIMITED = 77
 

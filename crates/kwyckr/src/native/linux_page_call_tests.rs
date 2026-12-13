@@ -101,7 +101,7 @@ return results.join(',');"#;
             web_assembly: false,
             application_provider: false,
         };
-        super::rust::stage(&[input], root, "org.tachyon.page-calls")
+        super::rust::stage(&[input], root, "org.kwyckr.page-calls")
             .expect("staged Rust services")
             .expect("native Rust source")
     }

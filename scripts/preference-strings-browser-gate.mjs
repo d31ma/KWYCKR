@@ -43,7 +43,7 @@ class PreferenceStringsBrowserGate {
     try {
       const context = await browser.newContext()
       await context.addInitScript(() => {
-        if (localStorage.getItem('tachyon.platform') === null) localStorage.setItem('tachyon.platform', 'macOS')
+        if (localStorage.getItem('kwyckr.platform') === null) localStorage.setItem('kwyckr.platform', 'macOS')
       })
       const page = await context.newPage()
       PreferenceStringsBrowserGate.observe(page, origin, diagnostics)
@@ -90,7 +90,7 @@ class PreferenceStringsBrowserGate {
       await setter.evaluate(original => { Storage.prototype.setItem = original })
       await setter.dispose()
     }
-    const denied = await page.evaluate(() => localStorage.getItem('tachyon.platform'))
+    const denied = await page.evaluate(() => localStorage.getItem('kwyckr.platform'))
     assert.equal(denied, 'macos', 'denied write preserves stored raw value while publication still occurs')
     await page.locator('#preference-hide-late').click()
     await page.locator('#preference-late-value').waitFor({ state: 'detached', timeout: 5_000 })
@@ -115,7 +115,7 @@ class PreferenceStringsBrowserGate {
       await originalSetter.evaluate(original => { Storage.prototype.setItem = original })
       await originalSetter.dispose()
     }
-    const storedWhileDenied = await page.evaluate(() => localStorage.getItem('tachyon.platform'))
+    const storedWhileDenied = await page.evaluate(() => localStorage.getItem('kwyckr.platform'))
     assert.equal(storedWhileDenied, 'macos', 'denial preserves raw storage while the live snippet receives Web')
     await page.locator('#snippet-late-show').click()
     const late = page.locator('#snippet-late')
@@ -175,26 +175,26 @@ class PreferenceStringsBrowserGate {
       let firstDisposed = false
       try {
         assertGrant(grant)
-        const raw = { written: first.write('tachyon.platform', 'macOS'), read: first.read('tachyon.platform'), stored: originals.get.call(localStorage, 'tachyon.platform') }
+        const raw = { written: first.write('kwyckr.platform', 'macOS'), read: first.read('kwyckr.platform'), stored: originals.get.call(localStorage, 'kwyckr.platform') }
         first.write('tachyon.preference.empty', '')
         first.write('tachyon.preference.unicode', '雪🌍')
         const values = { empty: first.read('tachyon.preference.empty'), unicode: first.read('tachyon.preference.unicode') }
         grant.content = ''
         const beforeMissing = { ...counters }
-        const missing = { read: first.read('tachyon.platform'), written: first.write('tachyon.platform', 'forbidden'), before: beforeMissing, after: { ...counters } }
+        const missing = { read: first.read('kwyckr.platform'), written: first.write('kwyckr.platform', 'forbidden'), before: beforeMissing, after: { ...counters } }
         grant.content = granted
         denied = true
-        const refusal = { read: first.read('tachyon.platform'), written: first.write('tachyon.platform', 'denied') }
+        const refusal = { read: first.read('kwyckr.platform'), written: first.write('kwyckr.platform', 'denied') }
         denied = false
         const beforeBounds = { ...counters }
-        const bounds = { emptyKey: first.write('', 'bad'), oversizedValue: first.write('tachyon.platform', 'x'.repeat(4097)), oversizedKey: first.read('x'.repeat(129)), before: beforeBounds, after: { ...counters } }
-        const retainedRead = () => first.read('tachyon.platform')
-        const retainedWrite = () => first.write('tachyon.platform', 'stale')
+        const bounds = { emptyKey: first.write('', 'bad'), oversizedValue: first.write('kwyckr.platform', 'x'.repeat(4097)), oversizedKey: first.read('x'.repeat(129)), before: beforeBounds, after: { ...counters } }
+        const retainedRead = () => first.read('kwyckr.platform')
+        const retainedWrite = () => first.write('kwyckr.platform', 'stale')
         first.__tachyonDispose()
         firstDisposed = true
         second = new ChoiceService({})
         const beforeDisposed = { ...counters }
-        const disposed = { read: failure(retainedRead), write: failure(retainedWrite), before: beforeDisposed, after: { ...counters }, freshWrite: second.write('tachyon.platform', 'Windows'), freshRead: second.read('tachyon.platform'), oldReadAfterNew: failure(retainedRead) }
+        const disposed = { read: failure(retainedRead), write: failure(retainedWrite), before: beforeDisposed, after: { ...counters }, freshWrite: second.write('kwyckr.platform', 'Windows'), freshRead: second.read('kwyckr.platform'), oldReadAfterNew: failure(retainedRead) }
         return { raw, values, missing, refusal, bounds, disposed, hiddenProvider: first.preferences === undefined }
       } finally {
         if (grant) grant.content = granted

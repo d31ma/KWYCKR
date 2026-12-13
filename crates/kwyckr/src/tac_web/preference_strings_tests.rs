@@ -25,16 +25,16 @@ globalThis.localStorage = {
   setItem(key, value) { calls++; if (denied) throw new Error('denied'); values.set(key, value); },
 };
 ";
-    const AFTER: &'static str = r"const ask = (call, args) => JSON.parse(globalThis[Symbol.for('tachyon.tac.web')].host(JSON.stringify({ api: 'preferenceStrings', call, args }))).value;
+    const AFTER: &'static str = r"const ask = (call, args) => JSON.parse(globalThis[Symbol.for('kwyckr.client.web')].host(JSON.stringify({ api: 'preferenceStrings', call, args }))).value;
 const report = {};
-report.ungrantedRead = ask('read', ['tachyon.platform']);
-report.ungrantedWrite = ask('write', ['tachyon.platform', 'macOS']);
+report.ungrantedRead = ask('read', ['kwyckr.platform']);
+report.ungrantedWrite = ask('write', ['kwyckr.platform', 'macOS']);
 report.ungrantedCalls = calls;
 granted = true;
-report.missing = ask('read', ['tachyon.platform']);
-report.written = ask('write', ['tachyon.platform', 'macOS']);
-report.raw = values.get('tachyon.platform');
-report.read = ask('read', ['tachyon.platform']);
+report.missing = ask('read', ['kwyckr.platform']);
+report.written = ask('write', ['kwyckr.platform', 'macOS']);
+report.raw = values.get('kwyckr.platform');
+report.read = ask('read', ['kwyckr.platform']);
 report.exactLimit = ask('write', ['x'.repeat(128), 'y'.repeat(4096)]);
 report.longKey = ask('write', ['x'.repeat(129), 'ok']);
 report.byteKey = ask('write', ['é'.repeat(65), 'ok']);
@@ -45,8 +45,8 @@ report.number = ask('write', ['bounded', 4]);
 values.set('oversized', 'x'.repeat(4097));
 report.oversizedRead = ask('read', ['oversized']);
 denied = true;
-report.deniedRead = ask('read', ['tachyon.platform']);
-report.deniedWrite = ask('write', ['tachyon.platform', 'Linux']);
+report.deniedRead = ask('read', ['kwyckr.platform']);
+report.deniedWrite = ask('write', ['kwyckr.platform', 'Linux']);
 denied = false;
 const events = new TacApplicationEvents({ calling: (owner, work) => work() });
 const first = {};
@@ -56,11 +56,11 @@ events.dispose(first);
 const second = {};
 events.attach(second, { resources: [{ field: 'port', name: 'preferenceStrings' }] }, { preferenceStrings: TacWebApis.preferenceStrings });
 const before = calls;
-try { retained.write('tachyon.platform', 'stale'); report.disposed = false; }
+try { retained.write('kwyckr.platform', 'stale'); report.disposed = false; }
 catch (error) { report.disposed = error.message === 'Application owner disposed.'; }
 report.disposedCalls = calls - before;
-report.secondWrite = second.port.write('tachyon.platform', 'Linux');
-report.secondRead = second.port.read('tachyon.platform');
+report.secondWrite = second.port.write('kwyckr.platform', 'Linux');
+report.secondRead = second.port.read('kwyckr.platform');
 console.log(JSON.stringify(report));
 ";
 
@@ -116,11 +116,11 @@ fn javascript_and_typescript_preference_resources_use_the_existing_needs_registr
     for (path, source) in [
         (
             "client/services/ChoiceService.js",
-            "class ChoiceService {\n @Needs\n preferenceStrings;\n read() { return this.preferenceStrings.read('tachyon.platform'); }\n}\n",
+            "class ChoiceService {\n @Needs\n preferenceStrings;\n read() { return this.preferenceStrings.read('kwyckr.platform'); }\n}\n",
         ),
         (
             "client/services/ChoiceService.ts",
-            "class ChoiceService {\n @Needs\n preferenceStrings: PreferenceStrings;\n read(): string | null { return this.preferenceStrings.read('tachyon.platform'); }\n}\n",
+            "class ChoiceService {\n @Needs\n preferenceStrings: PreferenceStrings;\n read(): string | null { return this.preferenceStrings.read('kwyckr.platform'); }\n}\n",
         ),
     ] {
         let module = crate::events::extract(std::path::Path::new(path), source, "tac")

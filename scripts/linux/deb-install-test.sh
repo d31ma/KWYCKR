@@ -2,7 +2,7 @@
 set -euo pipefail
 
 PACKAGE=nativegate
-DESKTOP_FILE=/usr/share/applications/dev.tachyon.desktop_gate.desktop
+DESKTOP_FILE=/usr/share/applications/dev.kwyckr.desktop_gate.desktop
 
 need_root() {
   if [[ "$(id -u)" != 0 ]]; then
@@ -106,7 +106,7 @@ launch_until_mounted() {
   local label=$1
   shift
   echo "==> starting the installed app through $label and waiting for its first page and Rust library"
-  local log="$XDG_STATE_HOME/tachyon/dev.tachyon.desktop-gate.jsonl"
+  local log="$XDG_STATE_HOME/tachyon/dev.kwyckr.desktop-gate.jsonl"
   rm -f "$log"
   export LOG="$log"
   # xvfb-run is a /bin/sh script, and dash drops exported bash functions from the environment, so the

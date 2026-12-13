@@ -31,7 +31,7 @@ class WebKitScopeProbe:
 
     def __init__(self):
         self.result = {}
-        self.application = Gtk.Application(application_id="dev.tachyon.WebKitScopeProbe")
+        self.application = Gtk.Application(application_id="dev.kwyckr.WebKitScopeProbe")
         self.application.connect("activate", self.activate)
 
     def activate(self, application):

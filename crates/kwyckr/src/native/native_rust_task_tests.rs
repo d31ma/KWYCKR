@@ -343,7 +343,7 @@ fn main() {
             std::fs::write(path, source).expect("source");
         }
         let input = Self::input(root, "CounterService", Self::ASKING);
-        super::rust::RustCompanion::stage_reaching(&[input], root, ("org.tachyon.reach", origin))
+        super::rust::RustCompanion::stage_reaching(&[input], root, ("org.kwyckr.reach", origin))
             .expect("staged")
             .expect("native source")
     }
@@ -474,7 +474,7 @@ async fn native_rust_tasks_park_until_the_host_resumes_them() {
     let root = tempfile::tempdir().expect("fixture");
     let input =
         NativeRustTaskCheck::input(root.path(), "WaitService", NativeRustTaskCheck::WAITING);
-    let source = super::rust::stage(&[input], root.path(), "org.tachyon.tasks")
+    let source = super::rust::stage(&[input], root.path(), "org.kwyckr.tasks")
         .expect("staged")
         .expect("native source");
     NativePageGraphCheck::execute(&source, NativeRustTaskCheck::WAITING_CALLER).await;
@@ -488,7 +488,7 @@ async fn native_rust_async_listeners_run_in_order_through_the_host_dispatch() {
     std::fs::write(models.join("Ping.rs"), NativeRustTaskCheck::PING).expect("model");
     let input =
         NativeRustTaskCheck::input(root.path(), "ListenService", NativeRustTaskCheck::LISTENING);
-    let source = super::rust::stage(&[input], root.path(), "org.tachyon.listeners")
+    let source = super::rust::stage(&[input], root.path(), "org.kwyckr.listeners")
         .expect("staged")
         .expect("native source");
     NativePageGraphCheck::execute(&source, NativeRustTaskCheck::LISTENING_CALLER).await;

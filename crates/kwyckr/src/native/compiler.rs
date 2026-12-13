@@ -1083,7 +1083,7 @@ mod tests {
         fs::create_dir_all(root.path().join("client")).expect("client");
         fs::write(
             root.path().join("client/manifest.json"),
-            r#"{"name":"Coverage","start_url":"/","tac":{"application":{"id":"dev.tachyon.coverage","version":"1.0.0"}}}"#,
+            r#"{"name":"Coverage","start_url":"/","tac":{"application":{"id":"dev.kwyckr.coverage","version":"1.0.0"}}}"#,
         )
         .expect("manifest");
         fs::write(pages.join("tac.html"), "<page-view />").expect("view");
@@ -1107,7 +1107,7 @@ mod tests {
         fs::create_dir_all(root.path().join("client")).expect("client");
         fs::write(
             root.path().join("client/manifest.json"),
-            r#"{"name":"Entry","start_url":"/missing","tac":{"application":{"id":"dev.tachyon.entry","version":"1"}}}"#,
+            r#"{"name":"Entry","start_url":"/missing","tac":{"application":{"id":"dev.kwyckr.entry","version":"1"}}}"#,
         )
         .expect("manifest");
         fs::write(pages.join("tac.html"), "<main>Home</main>").expect("view");
@@ -1124,7 +1124,7 @@ mod tests {
         fs::create_dir_all(&pages).expect("pages");
         fs::write(
             root.path().join("client/manifest.json"),
-            r#"{"name":"Labelled","start_url":"/","tac":{"application":{"id":"dev.tachyon.labelled","version":"1.0-beta","build":3}}}"#,
+            r#"{"name":"Labelled","start_url":"/","tac":{"application":{"id":"dev.kwyckr.labelled","version":"1.0-beta","build":3}}}"#,
         )
         .expect("manifest");
         fs::write(pages.join("tac.html"), "<main>Home</main>").expect("view");
@@ -1209,7 +1209,7 @@ mod tests {
         write(
             authored,
             "client/manifest.json",
-            r#"{"name":"Owned Snapshot","start_url":"/","tac":{"origin":"https://owned.example","application":{"id":"dev.tachyon.owned","version":"1.2.3"}}}"#,
+            r#"{"name":"Owned Snapshot","start_url":"/","tac":{"origin":"https://owned.example","application":{"id":"dev.kwyckr.owned","version":"1.2.3"}}}"#,
         );
     }
 
@@ -1231,7 +1231,7 @@ mod tests {
         write(
             planted,
             "client/manifest.json",
-            r#"{"name":"Planted Canary","start_url":"/","tac":{"origin":"https://planted.example","application":{"id":"dev.tachyon.planted","version":"9.9.9"}}}"#,
+            r#"{"name":"Planted Canary","start_url":"/","tac":{"origin":"https://planted.example","application":{"id":"dev.kwyckr.planted","version":"9.9.9"}}}"#,
         );
     }
 
@@ -1253,10 +1253,10 @@ mod tests {
         let robots = fs::read_to_string(web.join("robots.txt")).expect("robots");
         assert!(robots.contains("https://owned.example"), "{robots}");
         assert!(plist.contains("Owned Snapshot"), "{plist}");
-        assert!(plist.contains("dev.tachyon.owned"), "{plist}");
+        assert!(plist.contains("dev.kwyckr.owned"), "{plist}");
         assert!(plist.contains("1.2.3"), "{plist}");
         assert!(!plist.contains("Planted Canary"), "{plist}");
-        assert!(!plist.contains("dev.tachyon.planted"), "{plist}");
+        assert!(!plist.contains("dev.kwyckr.planted"), "{plist}");
         let companion = fs::read_to_string(output.join("project/TachyonCompanion.swift"))
             .expect("captured companion");
         assert!(companion.contains("owned-native-companion"));

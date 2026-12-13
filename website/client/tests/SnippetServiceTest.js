@@ -19,7 +19,7 @@ export default class SnippetServiceTest {
     const snippet = new SnippetService()
     snippet.files = /** @type {SnippetService['files']} */ (files)
     snippet.axis = axis
-    snippet.preferenceStrings = { read: (key) => (key === 'tachyon.platform' ? saved : null), write: () => true }
+    snippet.preferenceStrings = { read: (key) => (key === 'kwyckr.platform' ? saved : null), write: () => true }
     return snippet
   }
 

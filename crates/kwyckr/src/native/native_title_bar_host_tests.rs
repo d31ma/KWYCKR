@@ -63,7 +63,7 @@ document.getElementById('action').addEventListener('click', () => { globalThis._
         let application = yckr_core::native_config::NativeApplication {
             name: String::from("Title Bar Check"),
             executable_name: String::from("TitleBarCheck"),
-            application_id: String::from("org.tachyon.title-bar-check"),
+            application_id: String::from("org.kwyckr.title-bar-check"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),
@@ -133,7 +133,7 @@ document.getElementById('action').addEventListener('click', () => { globalThis._
         Self::write(
             root,
             &format!("{}/Info.plist", Self::BUNDLE),
-            "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>TitleBarCheck</string><key>CFBundleIdentifier</key><string>org.tachyon.title-bar-check</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>",
+            "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>TitleBarCheck</string><key>CFBundleIdentifier</key><string>org.kwyckr.title-bar-check</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>",
         );
     }
 

@@ -311,7 +311,7 @@ function Invoke-YonReach {
     $logs = "$fixture-logs"
     New-Item -ItemType Directory -Path $logs | Out-Null
     $app = Join-Path $fixture 'dist\windows\YonReach'
-    $nativeLog = Join-Path $env:LOCALAPPDATA 'Tachyon\dev.tachyon.yon-reach.jsonl'
+    $nativeLog = Join-Path $env:LOCALAPPDATA 'Tachyon\dev.kwyckr.yon-reach.jsonl'
     $failure = $null
 
     try {

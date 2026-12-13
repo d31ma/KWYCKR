@@ -12,7 +12,7 @@ class WindowsExternalLinksTest {
   static fixture = WindowsGate.fixture('windows-external-links-')
   static handshake = path.join(WindowsExternalLinksTest.fixture, 'handshake')
   static application = 'LinkGate'
-  static applicationId = 'dev.tachyon.link-gate'
+  static applicationId = 'dev.kwyckr.link-gate'
   static openedPath = '/opened?b=1'
   static settleMilliseconds = 5_000
   static browserMilliseconds = 60_000

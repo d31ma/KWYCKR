@@ -926,7 +926,7 @@ mod tests {
         NativeApplication {
             name: String::from("Native Catalog"),
             executable_name: String::from("NativeCatalog"),
-            application_id: String::from("dev.tachyon.native-catalog"),
+            application_id: String::from("dev.kwyckr.native-catalog"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),
@@ -1034,7 +1034,7 @@ mod tests {
         super::stage_icon(&named, &web, &bundle).expect("stage");
         assert_eq!(
             std::fs::read(
-                bundle.join("share/icons/hicolor/256x256/apps/dev.tachyon.native_catalog.png")
+                bundle.join("share/icons/hicolor/256x256/apps/dev.kwyckr.native_catalog.png")
             )
             .expect("icon"),
             b"largest icon"
@@ -1042,8 +1042,8 @@ mod tests {
         let source = c_source(&named, &index());
         for expected in [
             "gtk_icon_theme_add_search_path(theme, icons);",
-            "gtk_window_set_default_icon_name(\"dev.tachyon.native_catalog\");",
-            "int *sizes = gtk_icon_theme_get_icon_sizes(theme, \"dev.tachyon.native_catalog\");",
+            "gtk_window_set_default_icon_name(\"dev.kwyckr.native_catalog\");",
+            "int *sizes = gtk_icon_theme_get_icon_sizes(theme, \"dev.kwyckr.native_catalog\");",
             "tachyon_record(sizes[0] != 0 ? \"icon.loaded\" : \"icon.missing\");",
             "tachyon_icon_install();\n  GtkWidget *window = gtk_application_window_new(app);",
         ] {
@@ -1054,8 +1054,8 @@ mod tests {
     #[test]
     fn a_gtk_application_id_and_desktop_entry_are_valid() {
         assert_eq!(
-            gtk_application_id("dev.tachyon.native-catalog"),
-            "dev.tachyon.native_catalog"
+            gtk_application_id("dev.kwyckr.native-catalog"),
+            "dev.kwyckr.native_catalog"
         );
         let entry = desktop_entry(&application());
         assert!(entry.contains("Exec=bin/NativeCatalog"));
@@ -1064,7 +1064,7 @@ mod tests {
         named.icons = vec![(256, String::from("/icons/app-256.png"))];
         assert!(
             desktop_entry(&named)
-                .contains("Exec=bin/NativeCatalog\nIcon=dev.tachyon.native_catalog\n")
+                .contains("Exec=bin/NativeCatalog\nIcon=dev.kwyckr.native_catalog\n")
         );
         assert!(entry.contains("Type=Application"));
         assert!(entry.contains("X-Tachyon-Version=1.0.0\nX-Tachyon-Build=1\n"));

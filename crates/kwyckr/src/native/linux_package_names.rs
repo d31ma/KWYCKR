@@ -115,7 +115,7 @@ mod tests {
         );
         application.name = String::from("Linux Gate");
         application.executable_name = String::from("LinuxGate");
-        application.application_id = String::from("dev.tachyon.linux-gate");
+        application.application_id = String::from("dev.kwyckr.linux-gate");
         application.version = String::from(version);
         application.build = 7;
         application
@@ -126,7 +126,7 @@ mod tests {
         let application = application("2.1.0+beta1");
         let names = LinuxPackageNames::of(&application, "x86_64").expect("names");
         assert_eq!(names.package, "linuxgate");
-        assert_eq!(names.desktop_id, "dev.tachyon.linux_gate");
+        assert_eq!(names.desktop_id, "dev.kwyckr.linux_gate");
         assert_eq!(names.version, "2.1.0+beta1-7");
         assert_eq!(names.deb_file(), "linuxgate_2.1.0+beta1-7_amd64.deb");
         assert_eq!(

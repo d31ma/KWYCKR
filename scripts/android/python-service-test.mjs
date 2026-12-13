@@ -12,7 +12,7 @@ class AndroidPythonServiceGate {
   static feature = path.join(AndroidPythonServiceGate.repo, 'website/content/features/web-assembly-services');
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
   static adb = path.join(AndroidPythonServiceGate.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
-  static packageName = 'dev.tachyon.tally_python';
+  static packageName = 'dev.kwyckr.tally_python';
   static apk = 'dist/android/Tally/Tally.apk';
   static appOrigin = 'https://appassets.tachyon.local';
   static runtimeFolder = '.tachyon/services/python/314.0.7';
@@ -39,7 +39,7 @@ class AndroidPythonServiceGate {
     const manifest = JSON.parse(readFileSync(path.join(feature, 'client/manifest.json'), 'utf8'));
     manifest.name = 'Tally';
     manifest.start_url = '/';
-    manifest.tac = { ...manifest.tac, application: { id: 'dev.tachyon.tally-python', version: '0.1.0', build: 1 } };
+    manifest.tac = { ...manifest.tac, application: { id: 'dev.kwyckr.tally-python', version: '0.1.0', build: 1 } };
     writeFileSync(path.join(project, 'client/manifest.json'), JSON.stringify(manifest));
     mkdirSync(path.join(project, 'client/services'), { recursive: true });
     cpSync(path.join(feature, 'client/services/TallyService.py'), path.join(project, 'client/services/TallyService.py'));

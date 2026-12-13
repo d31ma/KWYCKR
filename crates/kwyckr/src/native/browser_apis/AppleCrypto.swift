@@ -22,7 +22,7 @@ final class AppleCrypto {
         "browserApi.crypto.frameKey": 3,
     ]
     private let store = AppleKeyStore()
-    private let queue = DispatchQueue(label: "dev.tachyon.crypto")
+    private let queue = DispatchQueue(label: "dev.kwyckr.crypto")
 
     static func knows(_ call: String) -> Bool {
         counts[call] != nil

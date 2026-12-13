@@ -113,7 +113,7 @@ fn request(owner: &str, operation: &str, method: &str) -> String {
                 application_provider: false,
             });
         }
-        super::rust::stage(&inputs, root, "org.tachyon.application-scope")
+        super::rust::stage(&inputs, root, "org.kwyckr.application-scope")
             .map(|source| source.expect("native Rust source"))
     }
 }
@@ -391,7 +391,7 @@ fn native_application_lifetime_refuses_page_capture_and_direct_binding() {
         web_assembly: false,
         application_provider: false,
     };
-    let failure = super::rust::stage(&[input], root.path(), "org.tachyon.direct-app")
+    let failure = super::rust::stage(&[input], root.path(), "org.kwyckr.direct-app")
         .expect_err("direct binding refusal");
     assert!(
         format!("{failure:?}").contains("directly view-bound"),
@@ -605,7 +605,7 @@ fn native_application_lifetime_host_startup_and_shutdown_are_not_page_operations
     let application = yckr_core::native_config::NativeApplication {
         name: String::from("Lifecycle"),
         executable_name: String::from("Lifecycle"),
-        application_id: String::from("org.tachyon.lifecycle"),
+        application_id: String::from("org.kwyckr.lifecycle"),
         version: String::from("1.0.0"),
         build: 1,
         entry_route: String::from("/"),

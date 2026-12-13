@@ -11,7 +11,7 @@ export class YonReachFixture {
     'docs/annotations/validation-yon': ['server/controllers/OrdersController.js', 'server/services/OrderService.js', 'server/models/OrderInput.js'],
     'docs/yon/who-may-call-a-route-in-every-yon-language': ['server/controllers/AppIdentityProvider.js', 'server/models/Identity.ts', 'server/roles/Admin.js'],
   }
-  static applicationId = 'dev.tachyon.yon-reach'
+  static applicationId = 'dev.kwyckr.yon-reach'
   static applicationName = 'YonReach'
   static proofFile = 'tachyon-yon-reach.json'
 

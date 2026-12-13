@@ -37,7 +37,7 @@ fn assert_contract(name: &str, instance: &serde_json::Value) {
 fn write_phase4_project(project: &Path) {
     write(
         &project.join("client/manifest.json"),
-        r#"{"name":"PhaseFour","start_url":"/","tac":{"application":{"id":"dev.tachyon.phase-four","version":"0.0.1"},"visibility":{"check":false}}}"#,
+        r#"{"name":"PhaseFour","start_url":"/","tac":{"application":{"id":"dev.kwyckr.phase-four","version":"0.0.1"},"visibility":{"check":false}}}"#,
     );
     write(&project.join("client/pages/tac.html"), "<phase-four />");
     write(
@@ -675,7 +675,7 @@ fn macos_native_failures_preserve_the_last_complete_application() {
     let project = tempfile::tempdir().expect("project");
     write(
         &project.path().join("client/manifest.json"),
-        r#"{"name":"Rollback","start_url":"/","tac":{"application":{"id":"dev.tachyon.rollback","version":"0.0.1"}}}"#,
+        r#"{"name":"Rollback","start_url":"/","tac":{"application":{"id":"dev.kwyckr.rollback","version":"0.0.1"}}}"#,
     );
     write(
         &project.path().join("client/pages/tac.html"),
@@ -698,7 +698,7 @@ fn macos_native_failures_preserve_the_last_complete_application() {
 
     write(
         &project.path().join("client/manifest.json"),
-        r#"{"name":"Rollback","start_url":"/missing","tac":{"application":{"id":"dev.tachyon.rollback","version":"0.0.1"}}}"#,
+        r#"{"name":"Rollback","start_url":"/missing","tac":{"application":{"id":"dev.kwyckr.rollback","version":"0.0.1"}}}"#,
     );
     let failed = run(kwyckr()
         .arg("build")

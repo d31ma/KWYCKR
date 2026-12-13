@@ -22,7 +22,7 @@ class IosPageChecksTest {
   static deviceSet = SharedSimulator.deviceSet(path.join(IosPageChecksTest.fixture, 'simulator-devices'))
   static evidence = process.env.TAC_IOS_PAGE_CHECKS_EVIDENCE ?? path.join(IosPageChecksTest.repository, 'target/ios-page-checks-evidence')
   static application = 'PageChecks'
-  static applicationId = 'dev.tachyon.ios-page-checks'
+  static applicationId = 'dev.kwyckr.ios-page-checks'
   static pageOrigin = 'tachyon-app://bundle'
   static otherApplication = 'com.apple.Preferences'
   static waitMilliseconds = 90000

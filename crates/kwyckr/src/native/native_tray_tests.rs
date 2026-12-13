@@ -77,7 +77,7 @@ impl TrayFixture {
         let source = super::rust::stage(
             &super::native_menu_action_tests::MenuActionFixture::inputs(root),
             root,
-            "org.tachyon.tray",
+            "org.kwyckr.tray",
         )
         .expect("staged Rust services")
         .expect("native Rust source");

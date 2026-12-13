@@ -15,7 +15,7 @@ function Write-BarFixture([string] $root) {
   "start_url": "/",
   "tac": {
     "application": {
-      "id": "dev.tachyon.shell-bar",
+      "id": "dev.kwyckr.shell-bar",
       "version": "0.0.1",
       "window": { "width": 720, "height": 480, "titleBar": "integrated" }
     },
@@ -76,7 +76,7 @@ function Write-CaptionFixture([string] $root) {
   "theme_color": "#b03a2e",
   "tac": {
     "application": {
-      "id": "dev.tachyon.shell-caption",
+      "id": "dev.kwyckr.shell-caption",
       "version": "0.0.1",
       "window": {
         "width": 800,
@@ -161,7 +161,7 @@ function Write-FullFixture([string] $root) {
   "display": "fullscreen",
   "tac": {
     "application": {
-      "id": "dev.tachyon.shell-full",
+      "id": "dev.kwyckr.shell-full",
       "version": "0.0.1",
       "window": { "width": 720, "height": 480, "controls": ["fullscreen"] }
     },
@@ -198,7 +198,7 @@ function Write-PageFixture([string] $root) {
   "background_color": "#1565c0",
   "tac": {
     "application": {
-      "id": "dev.tachyon.shell-page",
+      "id": "dev.kwyckr.shell-page",
       "version": "0.0.1",
       "window": { "width": 760, "height": 720, "controls": ["title"] }
     },
@@ -289,7 +289,7 @@ function Write-DragHitTest([int[]] $point) {
 }
 
 function Test-IntegratedTitleBar([string] $fixture) {
-    Start-GateApp (Get-AppExecutable $fixture 'ShellBar') 'dev.tachyon.shell-bar'
+    Start-GateApp (Get-AppExecutable $fixture 'ShellBar') 'dev.kwyckr.shell-bar'
     Test-Check 'the integrated page renders' {
         Wait-Named @('Drag area', 'Header button', 'Read insets') | Out-Null
         Write-Host 'OK: the integrated title bar page rendered in WebView2'
@@ -526,7 +526,7 @@ function Test-CaptionWindow([string] $fixture) {
         $machine = Get-PeMachine $executable
         Write-Host ("OK: ShellCaption.exe is a PE file for machine 0x{0:X4}" -f $machine)
     }
-    Start-GateApp $executable 'dev.tachyon.shell-caption'
+    Start-GateApp $executable 'dev.kwyckr.shell-caption'
     Test-Check 'the caption page renders with the grant' {
         Wait-Named @('Caption route', 'Granted minimize true') | Out-Null
         Write-Host "OK: the page rendered in WebView2 and windowControls.granted('minimize') is true"
@@ -545,7 +545,7 @@ function Test-CaptionWindow([string] $fixture) {
 }
 
 function Test-FullscreenStart([string] $fixture) {
-    Start-GateApp (Get-AppExecutable $fixture 'ShellFull') 'dev.tachyon.shell-full'
+    Start-GateApp (Get-AppExecutable $fixture 'ShellFull') 'dev.kwyckr.shell-full'
     Test-Check 'display fullscreen starts borderless and full screen' {
         Wait-Named @('Full route') | Out-Null
         $monitor = [TachyonDesktop]::MonitorBox($script:window)
@@ -624,7 +624,7 @@ function Test-LateRefusal {
 }
 
 function Test-PageWindow([string] $fixture) {
-    Start-GateApp (Get-AppExecutable $fixture 'ShellPage') 'dev.tachyon.shell-page'
+    Start-GateApp (Get-AppExecutable $fixture 'ShellPage') 'dev.kwyckr.shell-page'
     Test-Check 'the page renders' {
         Wait-Named @('Inside mark', 'Outside mark', 'Read styles', 'Late heard nothing') | Out-Null
         Write-Host 'OK: the page rendered in WebView2'
@@ -646,7 +646,7 @@ function Test-ArchitectureBuild([string] $fixture, [string] $wanted) {
         Write-Host 'SKIP: an arm64 app cannot run on this x64 machine'
         return
     }
-    Start-GateApp $executable 'dev.tachyon.shell-caption'
+    Start-GateApp $executable 'dev.kwyckr.shell-caption'
     Test-Check "the $wanted app runs its page" {
         Wait-Named @('Caption route', 'Granted minimize true') | Out-Null
         $machine = [TachyonDesktop]::ProcessMachine($script:process.Id)

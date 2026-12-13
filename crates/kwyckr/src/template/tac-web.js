@@ -1,5 +1,5 @@
 class TacWebApis {
-  static key = Symbol.for('tachyon.tac.web')
+  static key = Symbol.for('kwyckr.client.web')
   static mostRandomBytes = 65536
   static darkScheme = '(prefers-color-scheme: dark)'
   static reducedMotion = '(prefers-reduced-motion: reduce)'

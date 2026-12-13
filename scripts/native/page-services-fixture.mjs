@@ -19,7 +19,7 @@ export class PageServicesFixture {
   static scopedColor = 'rgb(10, 20, 30)'
   static scopedVerdict = 'Style stays inside its component'
   static scopedFiles = {
-    'client/manifest.json': JSON.stringify({ name: 'Scoped Style', tac: { application: { id: 'dev.tachyon.scoped-style' }, ...Object.fromEntries(['names', 'constants', 'visibility', 'duplication', 'cohesion'].map((name) => [name, { check: false }])) } }, null, 2),
+    'client/manifest.json': JSON.stringify({ name: 'Scoped Style', tac: { application: { id: 'dev.kwyckr.scoped-style' }, ...Object.fromEntries(['names', 'constants', 'visibility', 'duplication', 'cohesion'].map((name) => [name, { check: false }])) } }, null, 2),
     'client/pages/tac.html': '<style-plain />\n<style-card hydrate="load" />\n',
     'client/components/style/plain/tac.html': '<p id="outside">Sibling paragraph</p>\n',
     'client/components/style/card/tac.html': '<section>\n  <p id="inside">Card paragraph</p>\n  <style-inner />\n  <p>{styleProbe.verdict}</p>\n  <p>Colors {styleProbe.colors}</p>\n</section>\n',
@@ -170,7 +170,7 @@ export default class ReloadService {
 
   /** @param {string} project @param {string} language @param {Record<string, unknown>} [settings] */
   static stageTally(project, language, settings = {}) {
-    const application = this.stage(project, 'web-assembly-services', 'Tally', `dev.tachyon.tally-${language}`, settings)
+    const application = this.stage(project, 'web-assembly-services', 'Tally', `dev.kwyckr.tally-${language}`, settings)
     this.copyService(project, 'web-assembly-services', `client/services/TallyService.${language}`)
     return application
   }
@@ -186,7 +186,7 @@ export default class ReloadService {
 
   /** @param {string} project @param {string} language */
   static stagePicker(project, language) {
-    const application = this.stage(project, 'native-capabilities', 'Picker', `dev.tachyon.picker-${language}`)
+    const application = this.stage(project, 'native-capabilities', 'Picker', `dev.kwyckr.picker-${language}`)
     this.copyService(project, 'native-capabilities', `client/services/PickerService.${language}`)
     const notes = path.join(project, 'notes.txt')
     writeFileSync(notes, 'Quarterly notes\n')
@@ -200,7 +200,7 @@ export default class ReloadService {
       writeFileSync(path.join(project, name), text)
     }
     const visibility = Object.fromEntries(['visibility', 'constants', 'cohesion'].map((name) => [name, { check: false }]))
-    writeFileSync(path.join(project, 'client/manifest.json'), JSON.stringify({ name: 'Stored Field', start_url: '/', tac: { ...visibility, application: { id: 'dev.tachyon.stored-field' } } }, null, 2))
+    writeFileSync(path.join(project, 'client/manifest.json'), JSON.stringify({ name: 'Stored Field', start_url: '/', tac: { ...visibility, application: { id: 'dev.kwyckr.stored-field' } } }, null, 2))
     return 'StoredField'
   }
 
@@ -221,7 +221,7 @@ export default class ReloadService {
 
   /** @param {string} project @param {string} language @param {string} [folder] */
   static stageWindowCaller(project, language, folder = 'client') {
-    const application = this.stage(project, 'window-controls', 'Catalog', `dev.tachyon.window-${language}`)
+    const application = this.stage(project, 'window-controls', 'Catalog', `dev.kwyckr.window-${language}`)
     this.copyService(project, 'window-controls', `${folder}/services/ReportService.${language}`)
     return application
   }

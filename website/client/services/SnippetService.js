@@ -10,7 +10,7 @@ import { PlatformUtils } from '/shared/utils/PlatformUtils.js'
 @NeedsAll
 export default class SnippetService {
   static _FEWEST_CHOICES = 2
-  static _PLATFORM_KEY = 'tachyon.platform'
+  static _PLATFORM_KEY = 'kwyckr.platform'
   static _LANGUAGE = 'language'
   static _PLATFORM = 'platform'
   static _TAB_PANEL = 'tabpanel'

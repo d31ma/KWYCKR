@@ -22,7 +22,7 @@ class MacOsPageChecksTest {
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'macos-page-checks-'))
   static probe = path.join(MacOsPageChecksTest.fixture, 'page-checks-macos-probe')
   static application = 'PageChecks'
-  static identifier = 'dev.tachyon.page-checks-macos'
+  static identifier = 'dev.kwyckr.page-checks-macos'
   static pageOrigin = 'tachyon-app://bundle'
   static onlineSteps = [
     ['wait', 'Saved theme none', 'No read yet', 'No first read yet', 'Visit note none', 'Kept note none', 'Root count 0'],

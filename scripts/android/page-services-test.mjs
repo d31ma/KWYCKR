@@ -127,7 +127,7 @@ class AndroidPageServicesTest {
     assert.ok(Object.keys(webAssembly).length > 0, `${language}: the APK carries the service's WebAssembly`)
     const interpreter = this.interpreterComparison(language)
     if (interpreter !== undefined) assert.ok(this.largest(webAssembly) > interpreter, `${language}: the ahead-of-time build (${this.largest(webAssembly)} bytes) is larger than the trimmed interpreter (${interpreter} bytes)`)
-    const packageName = `dev.tachyon.tally_${language}`
+    const packageName = `dev.kwyckr.tally_${language}`
     return this.withApp(apk, packageName, async (page, pid) => {
       await page.getByText('0 in the basket', { exact: true }).waitFor({ timeout: this.waitMilliseconds })
       await page.getByRole('button', { name: 'Add two' }).click()
@@ -169,7 +169,7 @@ class AndroidPageServicesTest {
     const application = PageServicesFixture.stageWindowCaller(project, language)
     const { apk, host, built } = this.build(project, application)
     assert.deepEqual(host.companions, [], `${language}: the WindowControls caller runs in the page as WebAssembly`)
-    const packageName = `dev.tachyon.window_${language}`
+    const packageName = `dev.kwyckr.window_${language}`
     return this.withApp(apk, packageName, async (page, pid) => {
       await page.getByRole('button', { name: 'Rename' }).waitFor({ timeout: this.waitMilliseconds })
       const wasm = await page.evaluate(() => performance.getEntriesByType('resource').some((entry) => entry.name.endsWith('.wasm')))

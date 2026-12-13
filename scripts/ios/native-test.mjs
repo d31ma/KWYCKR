@@ -19,7 +19,7 @@ class IosGate {
   static chosenDevice = SharedSimulator.udid('iPhone');
   static deviceSet = SharedSimulator.deviceSet(path.join(IosGate.project, 'simulator-devices'));
   static installMilliseconds = 900000;
-  static appId = 'dev.tachyon.ios-gate';
+  static appId = 'dev.kwyckr.ios-gate';
   static signing = parseArgs({ options: { 'apple-team-id': { type: 'string' }, 'provisioning-profile': { type: 'string' }, 'app-store-profile': { type: 'string' } } }).values;
   static evidence = path.join(IosGate.repo, 'target/phase5-ios-evidence');
   static storageProof = 'root-initial.json';
@@ -54,7 +54,7 @@ process.once('SIGTERM', () => { cleanup(); process.exit(143); });
 
 function writeFixture() {
   mkdirSync(IosGate.deviceSet, { recursive: true });
-  write('client/manifest.json', JSON.stringify({ name: 'NativeIOSGate', start_url: '/', tac: { application: { id: 'dev.tachyon.ios-gate', version: '0.0.1', build: 4 }, browserApis: ['clipboard'], styles: ['/shared/ios-gate.css'], names: { check: false }, constants: { check: false }, visibility: { check: false }, duplication: { check: false }, cohesion: { check: false } } }));
+  write('client/manifest.json', JSON.stringify({ name: 'NativeIOSGate', start_url: '/', tac: { application: { id: 'dev.kwyckr.ios-gate', version: '0.0.1', build: 4 }, browserApis: ['clipboard'], styles: ['/shared/ios-gate.css'], names: { check: false }, constants: { check: false }, visibility: { check: false }, duplication: { check: false }, cohesion: { check: false } } }));
   write('client/models/IosEvent.js', '/**\n * @typedef {Object} IosEvent\n * @property {string} text\n */\nexport {}\n');
   write('client/models/IosEvent.swift', 'struct IosEvent {\n    let text: String\n}\n');
   write('client/shared/ios-gate.js', `export const marker = 'Shared module ready';

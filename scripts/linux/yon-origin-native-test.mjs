@@ -411,7 +411,7 @@ export default class ProductInput {
     this.write('client/manifest.json', JSON.stringify({
       name: 'Yon Reach',
       start_url: '/',
-      tac: { application: { id: 'dev.tachyon.yon-reach' }, visibility: { check: false }, yon: { origin: yonOrigin } },
+      tac: { application: { id: 'dev.kwyckr.yon-reach' }, visibility: { check: false }, yon: { origin: yonOrigin } },
     }))
     this.write('server/application.json', JSON.stringify({ server: { origins: [this.pageOrigin] } }))
     await this.run(this.binary, ['build', this.fixture, '--target', 'linux'], { timeoutMilliseconds: 240000 })

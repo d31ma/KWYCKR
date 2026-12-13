@@ -147,7 +147,7 @@ fun main() {
         let project = super::windows::WindowsHostGenerator::staged_companion(
             &inputs,
             root,
-            ("dev.tachyon.page-program", None),
+            ("dev.kwyckr.page-program", None),
         )
         .expect("stage")
         .expect("a C# companion");
@@ -180,7 +180,7 @@ fun main() {
         let project = super::windows::WindowsHostGenerator::staged_companion(
             &inputs,
             root,
-            ("dev.tachyon.reach", None),
+            ("dev.kwyckr.reach", None),
         )
         .expect("stage")
         .expect("a C# companion");

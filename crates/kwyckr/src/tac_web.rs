@@ -344,7 +344,7 @@ impl WebEngine {
         r"const published = []
 const storage = globalThis[Symbol.for('tachyon.tac.storage')]
 const storageHost = storage ? (text) => storage.host(text) : undefined
-const web = globalThis[Symbol.for('tachyon.tac.web')]
+const web = globalThis[Symbol.for('kwyckr.client.web')]
 const webHost = (text) => web ? web.host(text) : JSON.stringify({ error: 'KWYCKR browser APIs are not on this page.' })
 const calling = (owner, work) => web ? web.calling(owner, work) : work()
 await storage?.mirror()
@@ -565,7 +565,7 @@ if (typeof WebAssembly !== 'object' || !WebAssembly.validate(garbageCollected)) 
 }
 const taskAnswers = new TacTaskAnswers()
 const kotlinHttp = new TacTicketHttp()
-globalThis[Symbol.for('tachyon.kotlin.host')] = {
+globalThis[Symbol.for('kwyckr.kotlin.host')] = {
   emit: (payload) => { published.push(payload) },
   storage: (text) => storageHost ? storageHost(text) : JSON.stringify({ error: 'KWYCKR storage is not on this page.' }),
   web: (text) => webHost(text),
@@ -591,7 +591,7 @@ if (typeof WebAssembly !== 'object' || !WebAssembly.validate(garbageCollected) |
 }
 const taskAnswers = new TacTaskAnswers()
 const javaHttp = new TacTicketHttp()
-globalThis[Symbol.for('tachyon.java.host')] = {
+globalThis[Symbol.for('kwyckr.java.host')] = {
   emit: (payload) => { published.push(payload) },
   storage: (text) => storageHost ? storageHost(text) : JSON.stringify({ error: 'KWYCKR storage is not on this page.' }),
   web: (text) => webHost(text),

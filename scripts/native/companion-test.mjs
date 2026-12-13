@@ -58,7 +58,7 @@ impl NativeSecondService {
 }
 
 function writeServices(project) {
-  write(project, 'client/manifest.json', JSON.stringify({ name: 'CompanionGate', start_url: '/', tac: { application: { id: 'dev.tachyon.companion-gate', version: '0.0.1' } } }));
+  write(project, 'client/manifest.json', JSON.stringify({ name: 'CompanionGate', start_url: '/', tac: { application: { id: 'dev.kwyckr.companion-gate', version: '0.0.1' } } }));
   write(project, 'client/models/NativeEvent.rs', 'pub struct NativeEvent {\n    pub text: String,\n}\n');
   for (const [route, name, source, methods] of [['', 'First', NativeServices.first, ['doubled', 'processId', 'announce']], ['second/', 'Second', NativeServices.second, ['doubled']]]) {
     const instance = `native${name}`;

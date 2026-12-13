@@ -79,7 +79,7 @@ fn ios_hosts_without_menus_install_no_items() {
 fn android_route_items_go_into_the_app_bar_overflow_menu_with_ctrl_shortcuts() {
     let source = super::android::java_source(
         &MobileMenuHostTests::application(),
-        "dev.tachyon.menu_check",
+        "dev.kwyckr.menu_check",
         false,
         &MobileMenuHostTests::index(),
     );
@@ -103,7 +103,7 @@ fn android_control_and_command_both_become_one_ctrl() {
     .expect("menu declarations");
     let source = super::android::java_source(
         &application,
-        "dev.tachyon.menu_check",
+        "dev.kwyckr.menu_check",
         false,
         &MobileMenuHostTests::index(),
     );
@@ -206,7 +206,7 @@ fn ios_hosts_start_the_application_before_the_window_and_stop_it_on_termination(
 fn android_action_items_call_the_application_service_on_the_rust_thread() {
     let source = super::android::linked_java_source(
         &MobileMenuHostTests::with_actions(),
-        "dev.tachyon.menu_check",
+        "dev.kwyckr.menu_check",
         (false, &[String::from("section")]),
         &MobileMenuHostTests::index(),
     );
@@ -215,13 +215,13 @@ fn android_action_items_call_the_application_service_on_the_rust_thread() {
     ), "{source}");
     assert!(source.contains("MenuRoute.action(\"refresh\", \"Refresh\", \"view\", \"\", \"\", 0)"));
     assert!(source.contains("public boolean onPrepareOptionsMenu(android.view.Menu menu) {"));
-    assert!(source.contains("return dev.tachyon.host.TachyonRust.menuReady(event);"));
-    assert!(source.contains("dev.tachyon.host.TachyonRust.menuAction(entry.id,"));
+    assert!(source.contains("return dev.kwyckr.host.KwyckrRust.menuReady(event);"));
+    assert!(source.contains("dev.kwyckr.host.KwyckrRust.menuAction(entry.id,"));
     assert!(source.contains("if (!menuActionEnabled(entry)) {"));
     assert!(
-        source.contains("dev.tachyon.host.TachyonRust.applicationStart(this::applicationStarted);")
+        source.contains("dev.kwyckr.host.KwyckrRust.applicationStart(this::applicationStarted);")
     );
-    assert!(source.contains("if (isFinishing() && !isChangingConfigurations()) dev.tachyon.host.TachyonRust.applicationStop();"));
+    assert!(source.contains("if (isFinishing() && !isChangingConfigurations()) dev.kwyckr.host.KwyckrRust.applicationStop();"));
     assert!(
         source.contains(
             "companionInvoke(\"{\\\"op\\\":\\\"host-dispose\\\",\\\"retiring\\\":true}\")"
@@ -230,12 +230,12 @@ fn android_action_items_call_the_application_service_on_the_rust_thread() {
     assert!(!source.contains("__NATIVE_"));
     let routes = super::android::java_source(
         &MobileMenuHostTests::application(),
-        "dev.tachyon.menu_check",
+        "dev.kwyckr.menu_check",
         false,
         &MobileMenuHostTests::index(),
     );
     assert!(routes.contains("private boolean menuReady(String event) {\n    return false;"));
-    assert!(!routes.contains("TachyonRust"));
+    assert!(!routes.contains("KwyckrRust"));
     assert!(!routes.contains("__NATIVE_"));
 }
 

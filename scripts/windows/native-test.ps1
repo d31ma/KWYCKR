@@ -379,7 +379,7 @@ function Invoke-NativeGate {
     $fixture = Join-Path $env:TEMP ("ty-windows-native-" + [guid]::NewGuid().ToString('N'))
     $out = Join-Path $fixture 'dist\windows'
     $app = Join-Path $out 'NativeGate'
-    $log = Join-Path $env:LOCALAPPDATA 'Tachyon\dev.tachyon.desktop-gate.jsonl'
+    $log = Join-Path $env:LOCALAPPDATA 'Tachyon\dev.kwyckr.desktop-gate.jsonl'
     $gateFailure = $null
 
     try {
@@ -452,7 +452,7 @@ function Test-InstalledMsix([string] $package, $certificate, [string] $log) {
     Remove-Item $public
     $script:trustedThumbprint = $certificate.Thumbprint
     Add-AppxPackage -Path $package
-    $script:installed = Get-AppxPackage -Name 'dev.tachyon.desktop-gate'
+    $script:installed = Get-AppxPackage -Name 'dev.kwyckr.desktop-gate'
     if ($null -eq $script:installed) { throw 'the MSIX package did not install' }
     if (Test-Path $log) { Remove-Item $log }
     Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
@@ -491,7 +491,7 @@ function Invoke-MsixGate {
     $fixture = Join-Path $env:TEMP ("ty-windows-msix-" + [guid]::NewGuid().ToString('N'))
     $package = Join-Path $fixture 'dist\windows\NativeGate\NativeGate.msix'
     $pfx = Join-Path $env:TEMP ("tachyon-msix-" + [guid]::NewGuid().ToString('N') + '.pfx')
-    $log = Join-Path $env:LOCALAPPDATA 'Tachyon\dev.tachyon.desktop-gate.jsonl'
+    $log = Join-Path $env:LOCALAPPDATA 'Tachyon\dev.kwyckr.desktop-gate.jsonl'
     $script:installed = $null
     $script:trustedThumbprint = $null
     $certificate = $null

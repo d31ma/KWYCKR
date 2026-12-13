@@ -34,7 +34,7 @@ Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { on
 globalThis.PushManager = class {}
 globalThis.Notification = class { static permission = 'default'; static answer = 'granted'; static requestPermission = async () => Notification.answer }
 ;(0, eval)(`${await readFile('./tac-web.js', 'utf8')}\nglobalThis.TacWebApis = TacWebApis`)
-const web = globalThis[Symbol.for('tachyon.tac.web')]
+const web = globalThis[Symbol.for('kwyckr.client.web')]
 TacWebApis.events = { publish: (name, value) => effects.published.push([name, value]), send: (owner, name, value) => effects.sent.push([name, value]) }
 const ask = (call, args = []) => JSON.parse(web.host(JSON.stringify({ api: 'push', call, args })))
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))

@@ -1350,7 +1350,7 @@ mod tests {
     fn java_preference_strings_are_injected_without_consuming_component_props() {
         let root = project(&[(
             "client/services/ChoiceService.java",
-            "@Service\n@NeedsAll\nclass ChoiceService {\n @Needs\n private final PreferenceStrings preferences;\n String title;\n String answer() { return preferences.read(\"tachyon.platform\"); }\n}\n",
+            "@Service\n@NeedsAll\nclass ChoiceService {\n @Needs\n private final PreferenceStrings preferences;\n String title;\n String answer() { return preferences.read(\"kwyckr.platform\"); }\n}\n",
         )]);
         let registry = ServiceRegistry::discover(root.path()).expect("Java service");
         let service = registry.get("choice").expect("choice");

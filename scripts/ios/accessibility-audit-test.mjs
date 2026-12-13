@@ -15,9 +15,9 @@ export class IosAccessibilityAuditTest {
   static binary = ProductBinaries.kwyckr('debug')
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'ios-accessibility-'))
   static evidence = process.env.TAC_IOS_ACCESSIBILITY_EVIDENCE ?? path.join(IosAccessibilityAuditTest.repository, 'target/ios-accessibility-evidence')
-  static applicationId = 'dev.tachyon.accessibility-audit'
+  static applicationId = 'dev.kwyckr.accessibility-audit'
   static auditTarget = 'AccessibilityAudit'
-  static auditBundleId = 'dev.tachyon.accessibility-audit-tests'
+  static auditBundleId = 'dev.kwyckr.accessibility-audit-tests'
   static marker = 'TACHYON_ACCESSIBILITY_REPORT '
   static reportFile = path.join(tmpdir(), `ios-accessibility-report-${randomUUID()}.json`)
   static excused = []

@@ -21,7 +21,7 @@ class TabsBrowserCheck {
       window.rendered = 0
       addEventListener('tachyon:rerender', () => { window.rendered += 1 })
       TacWebApis.events = { publish: (name, value) => window.published.push([name, value]), send: (owner, name, value) => window.sent.push([owner, name, value]) }
-      const web = globalThis[Symbol.for('tachyon.tac.web')]
+      const web = globalThis[Symbol.for('kwyckr.client.web')]
       const storage = globalThis[Symbol.for('tachyon.tac.storage')]
       window.lock = (owner, call, name) => JSON.parse(web.calling(owner, () => web.host(JSON.stringify({ api: 'locks', call, args: [name] }))))
       window.entity = (command) => JSON.parse(web.calling('store', () => storage.host(JSON.stringify({ op: 'entity', command }))))

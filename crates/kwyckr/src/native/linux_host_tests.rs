@@ -35,7 +35,7 @@ impl LinuxHostTests {
         yckr_core::native_config::NativeApplication {
             name: String::from("Linux Host Check"),
             executable_name: String::from("LinuxHostCheck"),
-            application_id: String::from("org.tachyon.linux-host-check"),
+            application_id: String::from("org.kwyckr.linux-host-check"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),

@@ -9,7 +9,7 @@ struct PickerProject {
 }
 
 impl PickerProject {
-    const MANIFEST: &'static str = r#"{"name":"Picker","start_url":"/","tac":{"nativeCapabilities":["filePicker"],"application":{"id":"dev.tachyon.picker","version":"0.0.1"},"visibility":{"check":false}}}"#;
+    const MANIFEST: &'static str = r#"{"name":"Picker","start_url":"/","tac":{"nativeCapabilities":["filePicker"],"application":{"id":"dev.kwyckr.picker","version":"0.0.1"},"visibility":{"check":false}}}"#;
     const PAGE: &'static str = "<picker-panel hydrate=\"load\" />";
     const PANEL: &'static str = "<main><button type=\"button\" on:click=\"picker.check()\">Check</button><p>{picker.status}</p></main>";
     const KOTLIN: &'static str = "@Service\n@NeedsAll\nclass PickerService {\n    private val filePicker: FilePicker\n    var status: String = \"\"\n\n    fun check() {\n        status = describe(filePicker.available())\n    }\n\n    private fun describe(available: Boolean): String {\n        return if (available) \"available\" else \"unsupported\"\n    }\n}\n";

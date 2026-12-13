@@ -16,19 +16,19 @@ class PlatformChoiceServiceTest {
         Assert.isTrue(changed.get(0) instanceof PlatformChanged, "choose announces the PlatformChanged model");
         Assert.equals("windows", changed.get(0).platform(), "choose announces the platform");
         Assert.equals(true, retained.get(0), "retained, so a snippet mounted later reads it");
-        Assert.equals("windows", stored.get("tachyon.platform"), "and remembers it under the exact raw key");
+        Assert.equals("windows", stored.get("kwyckr.platform"), "and remembers it under the exact raw key");
         Assert.equals(1, stored.size(), "no prefixed or serialized storage key is added");
     }
 
     void testDeniedStorageStillPublishesTheRetainedPlatform() {
         java.util.Map<String, String> stored = new java.util.HashMap<>();
-        stored.put("tachyon.platform", "macos");
+        stored.put("kwyckr.platform", "macos");
         java.util.List<PlatformChanged> changed = new java.util.ArrayList<>();
         java.util.List<Boolean> retained = new java.util.ArrayList<>();
         preferences = storage(stored, true);
         applicationEventPublisher = publisher(changed, retained);
         construct(PlatformChoiceService.class).choose("windows");
-        Assert.equals("macos", stored.get("tachyon.platform"), "denied storage remains unchanged");
+        Assert.equals("macos", stored.get("kwyckr.platform"), "denied storage remains unchanged");
         Assert.equals("windows", changed.get(0).platform(), "denial does not suppress the event");
         Assert.equals(true, retained.get(0), "denied selection remains replayable");
     }
@@ -48,8 +48,8 @@ class PlatformChoiceServiceTest {
         PlatformChoiceService second = construct(PlatformChoiceService.class);
         first.choose("macOS");
         second.choose("windows");
-        Assert.equals("macOS", firstStore.get("tachyon.platform"), "raw case is not normalized");
-        Assert.equals("windows", secondStore.get("tachyon.platform"), "second storage fake is independent");
+        Assert.equals("macOS", firstStore.get("kwyckr.platform"), "raw case is not normalized");
+        Assert.equals("windows", secondStore.get("kwyckr.platform"), "second storage fake is independent");
         Assert.equals("macOS", firstEvents.get(0).platform(), "first publisher fake stays captured");
         Assert.equals("windows", secondEvents.get(0).platform(), "second publisher fake stays captured");
         Assert.equals(java.util.List.of(true), firstRetained, "first retention is preserved");

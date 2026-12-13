@@ -4,7 +4,7 @@ import path from 'node:path'
 
 export class DevLoopFixture {
   static application = 'DevLoop'
-  static identifier = 'dev.tachyon.dev-loop'
+  static identifier = 'dev.kwyckr.dev-loop'
   static styleFile = 'client/components/loop/panel/tac.css'
   static pageFile = 'client/components/loop/panel/tac.html'
   static manifestFile = 'client/manifest.json'

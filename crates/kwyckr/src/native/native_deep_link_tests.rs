@@ -350,7 +350,7 @@ fn android_claims_the_schemes_and_verified_hosts_and_opens_them_at_their_route()
     let application = NativeDeepLinkTests::linked_application();
     let source = super::android::java_source(
         &application,
-        "org.tachyon.check",
+        "org.kwyckr.check",
         false,
         &NativeDeepLinkTests::index(),
     );
@@ -372,7 +372,7 @@ fn desktop_hosts_register_the_schemes_and_forward_links_to_the_running_app() {
         "static const char *const TACHYON_LINK_SCHEMES[] = {\"myapp\", \"other\", NULL};"
     ));
     assert!(linux.contains(
-        "gtk_application_new(\"org.tachyon.linux_host_check\", G_APPLICATION_HANDLES_OPEN)"
+        "gtk_application_new(\"org.kwyckr.linux_host_check\", G_APPLICATION_HANDLES_OPEN)"
     ));
     assert!(
         linux.contains("g_signal_connect(app, \"open\", G_CALLBACK(tachyon_open_links), NULL);")
@@ -406,7 +406,7 @@ async fn a_second_windows_instance_forwards_its_link_to_the_first() {
     let root = tempfile::tempdir().expect("fixture");
     let source = root.path().join("links.c");
     let harness = format!(
-        "#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <shellapi.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n{}\n{}\n#define TACHYON_APP_NAME \"Links\"\n#define TACHYON_BUNDLE_ID \"org.tachyon.links\"\n#define TACHYON_ENTRY_ROUTE \"/\"\n{}\n{}\n{}\n{}\n{}",
+        "#define WIN32_LEAN_AND_MEAN\n#include <windows.h>\n#include <shellapi.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n{}\n{}\n#define TACHYON_APP_NAME \"Links\"\n#define TACHYON_BUNDLE_ID \"org.kwyckr.links\"\n#define TACHYON_ENTRY_ROUTE \"/\"\n{}\n{}\n{}\n{}\n{}",
         super::routes::c_local_bundle(&NativeDeepLinkTests::index(), &[], "https://tachyon.local"),
         super::native_external_link::NativeExternalLink::C_HELPER,
         super::native_deep_link::NativeDeepLink::c_helper(&NativeDeepLinkTests::links()),
@@ -532,7 +532,7 @@ async fn the_macos_app_delegate_opens_universal_links_to_listed_hosts_at_their_r
     }
     std::fs::write(
         bundle.join("Info.plist"),
-        "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>HostLinkCheck</string><key>CFBundleIdentifier</key><string>org.tachyon.host-link-check</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>",
+        "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>HostLinkCheck</string><key>CFBundleIdentifier</key><string>org.kwyckr.host-link-check</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>",
     )
     .expect("Info.plist");
     let host = super::macos::swift_source(

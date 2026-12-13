@@ -13,7 +13,7 @@ class AndroidPageChecksGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
   static adb = path.join(AndroidPageChecksGate.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
-  static packageName = 'dev.tachyon.page_checks';
+  static packageName = 'dev.kwyckr.page_checks';
   static apk = 'dist/android/PageChecks/PageChecks.apk';
   static appOrigin = 'https://appassets.tachyon.local';
   static storageCommitDelayMs = 6000;
@@ -155,7 +155,7 @@ export default class ThemeService {
       name: 'Page Checks',
       start_url: '/',
       tac: {
-        application: { id: 'dev.tachyon.page-checks', version: '0.1.0', build: 1 },
+        application: { id: 'dev.kwyckr.page-checks', version: '0.1.0', build: 1 },
         visibility: { check: false },
         yon: { origin: yonOrigin },
         cache: [{ path: '/api/notes', policy: 'network-first' }, { path: '/api/kept', policy: 'cache-first' }],

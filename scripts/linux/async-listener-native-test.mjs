@@ -86,7 +86,7 @@ impl HeardService {
   /** @param {string} project */
   static stage(project) {
     const checks = Object.fromEntries(['names', 'constants', 'visibility', 'duplication', 'cohesion'].map((name) => [name, { check: false }]))
-    const manifest = { name: this.application, start_url: '/', tac: { ...checks, application: { id: 'dev.tachyon.async-listener-rust', version: '0.0.1' } } }
+    const manifest = { name: this.application, start_url: '/', tac: { ...checks, application: { id: 'dev.kwyckr.async-listener-rust', version: '0.0.1' } } }
     this.write(project, 'client/manifest.json', JSON.stringify(manifest, null, 2))
     this.write(project, 'client/models/Ping.rs', this.model)
     this.write(project, 'client/services/HeardService.rs', this.service)

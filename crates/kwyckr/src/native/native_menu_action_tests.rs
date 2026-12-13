@@ -232,7 +232,7 @@ fn main() {
     }
 
     pub(super) fn stage(root: &Path) -> PathBuf {
-        let source = super::rust::stage(&Self::inputs(root), root, "org.tachyon.menu-actions")
+        let source = super::rust::stage(&Self::inputs(root), root, "org.kwyckr.menu-actions")
             .expect("staged Rust services")
             .expect("native Rust source");
         super::mac_os_menu_action_source::MacOsMenuActionSource::stage(
@@ -468,10 +468,9 @@ async fn windows_menu_actions_enable_with_a_live_listener_and_tell_the_page_unde
 fn staged_menu_actions_also_export_the_android_jni_entry_points() {
     let root = tempfile::tempdir().expect("menu project");
     let source = std::fs::read_to_string(MenuActionFixture::stage(root.path())).expect("staged");
-    assert!(source.contains("pub extern \"system\" fn Java_dev_tachyon_host_TachyonRust_runMenuAction(environment: TacJniTable, _class: TacJniObject, id: TacJniObject) -> u8 { u8::from(tac_native_menu_action(TacAndroidBridge::text(environment, id).as_ptr())) }"));
+    assert!(source.contains("pub extern \"system\" fn Java_dev_kwyckr_host_KwyckrRust_runMenuAction(environment: TacJniTable, _class: TacJniObject, id: TacJniObject) -> u8 { u8::from(tac_native_menu_action(TacAndroidBridge::text(environment, id).as_ptr())) }"));
     assert!(
-        source
-            .contains("pub extern \"system\" fn Java_dev_tachyon_host_TachyonRust_menuEventReady(")
+        source.contains("pub extern \"system\" fn Java_dev_kwyckr_host_KwyckrRust_menuEventReady(")
     );
-    assert_eq!(source.matches("#[cfg(target_os = \"android\")]\n#[allow(non_snake_case)]\n#[unsafe(no_mangle)]\npub extern \"system\" fn Java_dev_tachyon_host_TachyonRust_").count(), 2);
+    assert_eq!(source.matches("#[cfg(target_os = \"android\")]\n#[allow(non_snake_case)]\n#[unsafe(no_mangle)]\npub extern \"system\" fn Java_dev_kwyckr_host_KwyckrRust_").count(), 2);
 }

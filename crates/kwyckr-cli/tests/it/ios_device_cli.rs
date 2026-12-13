@@ -10,7 +10,7 @@ use super::native_settings_files::NativeSettingsFiles;
 struct IosDeviceCli;
 
 impl IosDeviceCli {
-    const MANIFEST: &'static str = r#"{"name":"Device Check","start_url":"/","tac":{"application":{"id":"dev.tachyon.device-check","version":"1.2.0","build":3},"visibility":{"check":false}}}"#;
+    const MANIFEST: &'static str = r#"{"name":"Device Check","start_url":"/","tac":{"application":{"id":"dev.kwyckr.device-check","version":"1.2.0","build":3},"visibility":{"check":false}}}"#;
     const PAGE: &'static str = "<device-panel />\n";
     const COMPONENT: &'static str = "<main aria-label=\"Home\"><h1>Home</h1></main>\n";
 

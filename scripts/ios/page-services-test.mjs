@@ -152,7 +152,7 @@ final class ServicesProbeService {
     const application = `Tally${language[0].toUpperCase()}${language.slice(1)}`
     manifest.name = application
     manifest.start_url = '/'
-    manifest.tac = { ...manifest.tac, ...checks, application: { id: `dev.tachyon.tally-${language}`, version: '0.0.1' }, dotnet: { aot: this.aheadOfTime } }
+    manifest.tac = { ...manifest.tac, ...checks, application: { id: `dev.kwyckr.tally-${language}`, version: '0.0.1' }, dotnet: { aot: this.aheadOfTime } }
     writeFileSync(path.join(project, 'client/manifest.json'), JSON.stringify(manifest, null, 2))
     return { project, application, applicationId: manifest.tac.application.id }
   }

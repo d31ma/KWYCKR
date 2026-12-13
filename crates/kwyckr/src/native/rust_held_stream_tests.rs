@@ -39,7 +39,7 @@ impl HeldStreamFixture {
                     application_provider: false,
                 }
             });
-        let staged = super::rust::stage(&inputs, root, "org.tachyon.held-streams")
+        let staged = super::rust::stage(&inputs, root, "org.kwyckr.held-streams")
             .expect("staged companion")
             .expect("native source");
         std::fs::read_to_string(staged).expect("companion source")

@@ -17,7 +17,7 @@ class ApplicationStateCheck {
   static helper = join(ApplicationStateCheck.temporary, 'application-state-control')
   static log = join(ApplicationStateCheck.temporary, 'state.log')
   static applicationName = 'StateGate'
-  static identifier = 'dev.tachyon.state-gate-macos'
+  static identifier = 'dev.kwyckr.state-gate-macos'
   static listeners = ['page', 'rust', 'swift']
   static attempts = 60
   static pause = 250

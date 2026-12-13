@@ -53,7 +53,7 @@ impl NativePolicyFixture {
             ),
             (
                 "android",
-                super::android::java_source(application, "dev.tachyon.catalog", false, &index),
+                super::android::java_source(application, "dev.kwyckr.catalog", false, &index),
             ),
             (
                 "windows",
@@ -102,7 +102,7 @@ fn every_native_host_lets_the_page_reach_the_declared_yon_origin() {
     }
     let android = super::android::java_source(
         &application,
-        "dev.tachyon.catalog",
+        "dev.kwyckr.catalog",
         false,
         &NativePolicyFixture::index(),
     );

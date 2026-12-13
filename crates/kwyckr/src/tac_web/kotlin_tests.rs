@@ -155,7 +155,7 @@ impl KotlinFixtures {
          process.exit(0)\n";
 
     const STAMP_DRIVER: &str = "const answers = { 'clock.now': { value: 5 }, 'clock.timeZone': { value: 'UTC' }, 'secureRandom.uuid': { value: 'id-1' } }\n\
-         globalThis[Symbol.for('tachyon.tac.web')] = {\n\
+         globalThis[Symbol.for('kwyckr.client.web')] = {\n\
          \x20 host: (text) => { const asked = JSON.parse(text); return JSON.stringify(answers[`${asked.api}.${asked.call}`] ?? { error: 'Notifications are blocked.' }) },\n\
          \x20 calling: (owner, work) => work(),\n\
          }\n\

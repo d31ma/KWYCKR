@@ -111,7 +111,7 @@ async fn linux_web_storage_is_kept_after_the_application_quits_and_starts_again(
         first.contains("linux storage: written secure=true"),
         "{first}"
     );
-    assert!(data.join("org.tachyon.linux-host-check/webkit").is_dir());
+    assert!(data.join("org.kwyckr.linux-host-check/webkit").is_dir());
     let second = super::host::run_tool_with(program, &[], None, &environment)
         .await
         .expect("second launch of the generated Linux host");

@@ -31,7 +31,7 @@ impl WindowsWindowFrameTests {
         let application = NativeApplication {
             name: String::from("Window Frame Check"),
             executable_name: String::from("WindowFrameCheck"),
-            application_id: String::from("org.tachyon.window-frame-check"),
+            application_id: String::from("org.kwyckr.window-frame-check"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),

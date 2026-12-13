@@ -2,8 +2,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 export class ApplicationLifetimeFixture {
-  static applicationId = 'dev.tachyon.lifetime-gate';
-  static androidPackage = 'dev.tachyon.lifetime_gate';
+  static applicationId = 'dev.kwyckr.lifetime-gate';
+  static androidPackage = 'dev.kwyckr.lifetime_gate';
   static name = 'LifetimeGate';
   static menus = {
     file: [

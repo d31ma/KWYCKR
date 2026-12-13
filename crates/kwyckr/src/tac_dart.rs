@@ -996,7 +996,7 @@ Future<void> Function(Object?) tachyonSocketSender(Map<String, Object> graph, St
              \x20 ? new FinalizationRegistry((handle) => {{ try {{ invoke('dispose', handle, '', []) }} catch {{}} }})\n\
              \x20 : null\n\
              const authored = (values) => (typeof Event === 'function' && values[0] instanceof Event ? values.slice(1) : values)\n\
-             const web = globalThis[Symbol.for('tachyon.tac.web')]\n\
+             const web = globalThis[Symbol.for('kwyckr.client.web')]\n\
              const calling = (owner, work) => web ? web.calling(owner, work) : work()\n\
              export default class {class} {{\n\
              \x20 constructor(properties = {{}}) {{\n\

@@ -1,14 +1,14 @@
 
-@JsFun("(ticket, text) => globalThis[Symbol.for('tachyon.kotlin.host')].httpStart(ticket, text)")
+@JsFun("(ticket, text) => globalThis[Symbol.for('kwyckr.kotlin.host')].httpStart(ticket, text)")
 private external fun tacHostHttpStart(ticket: Int, text: String)
 
-@JsFun("(ticket) => globalThis[Symbol.for('tachyon.kotlin.host')].httpCancel(ticket)")
+@JsFun("(ticket) => globalThis[Symbol.for('kwyckr.kotlin.host')].httpCancel(ticket)")
 private external fun tacHostHttpCancel(ticket: Int)
 
-@JsFun("(ticket, owner, text) => globalThis[Symbol.for('tachyon.kotlin.host')].socket(ticket, owner, text)")
+@JsFun("(ticket, owner, text) => globalThis[Symbol.for('kwyckr.kotlin.host')].socket(ticket, owner, text)")
 private external fun tacHostSocket(ticket: Int, owner: String, text: String)
 
-@JsFun("(task, text) => globalThis[Symbol.for('tachyon.kotlin.host')].taskDone(task, text)")
+@JsFun("(task, text) => globalThis[Symbol.for('kwyckr.kotlin.host')].taskDone(task, text)")
 private external fun tacHostTaskDone(task: Int, text: String)
 
 private fun tacTaskHost(): Boolean = true

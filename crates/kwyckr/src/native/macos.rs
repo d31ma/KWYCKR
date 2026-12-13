@@ -1175,7 +1175,7 @@ mod tests {
         NativeApplication {
             name: String::from("Native Catalog"),
             executable_name: String::from("NativeCatalog"),
-            application_id: String::from("dev.tachyon.native-catalog"),
+            application_id: String::from("dev.kwyckr.native-catalog"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),
@@ -1306,7 +1306,7 @@ mod tests {
     #[test]
     fn plist_declares_a_launchable_bundle() {
         let plist = info_plist(&application(), Some("AppIcon"));
-        assert!(plist.contains("dev.tachyon.native-catalog"));
+        assert!(plist.contains("dev.kwyckr.native-catalog"));
         assert!(plist.contains("NativeCatalog"));
         assert!(plist.contains("<key>LSMinimumSystemVersion</key><string>13.0</string>"));
     }

@@ -18,7 +18,7 @@ class IosRustCrateTest {
   static deviceSet = SharedSimulator.deviceSet(path.join(IosRustCrateTest.root, 'simulator-devices'))
   static evidence = process.env.TAC_IOS_RUST_CRATE_EVIDENCE ?? path.join(IosRustCrateTest.repository, 'target/ios-rust-crate-evidence')
   static application = 'Greeter'
-  static applicationId = 'dev.tachyon.ios-rust-crate'
+  static applicationId = 'dev.kwyckr.ios-rust-crate'
   static waitMilliseconds = 120000
   static pollMilliseconds = 250
   static device = ''

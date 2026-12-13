@@ -761,7 +761,7 @@ function Start-UnpackagedApp([string] $app) {
 
 function Test-GrantedApp([string] $kwyckr, [string] $fixture, [string] $copyText) {
     Write-Host '==> unpackaged app with clipboard, share, notifications and geolocation granted'
-    Write-BrowserFixture $fixture 'dev.tachyon.browser-gate' @('clipboard', 'share', 'notifications', 'geolocation') '' '' $copyText 'Unused toast'
+    Write-BrowserFixture $fixture 'dev.kwyckr.browser-gate' @('clipboard', 'share', 'notifications', 'geolocation') '' '' $copyText 'Unused toast'
     Invoke-Tool 'ty build (granted)' "`"$kwyckr`" build `"$fixture`" --target windows"
     try {
         Start-UnpackagedApp (Join-Path $fixture 'dist\windows\BrowserGate')
@@ -781,7 +781,7 @@ function Test-GrantedApp([string] $kwyckr, [string] $fixture, [string] $copyText
 
 function Test-RefusedApp([string] $kwyckr, [string] $fixture) {
     Write-Host '==> unpackaged app with no browser API granted'
-    Write-BrowserFixture $fixture 'dev.tachyon.browser-gate-refused' @() '' '' 'Refused copy' 'Refused toast'
+    Write-BrowserFixture $fixture 'dev.kwyckr.browser-gate-refused' @() '' '' 'Refused copy' 'Refused toast'
     Invoke-Tool 'ty build (refused)' "`"$kwyckr`" build `"$fixture`" --target windows"
     try {
         Start-UnpackagedApp (Join-Path $fixture 'dist\windows\BrowserGate')
@@ -1037,7 +1037,7 @@ function Wait-LinkRoute([string] $path, [string] $query, [int] $seconds) {
 }
 
 function Get-LinkRecords {
-    $id = 'dev.tachyon.browser-gate-package'
+    $id = 'dev.kwyckr.browser-gate-package'
     $logs = @(
         (Join-Path $env:LOCALAPPDATA "Tachyon\$id.jsonl"),
         (Join-Path $env:LOCALAPPDATA "Packages\$($script:installed.PackageFamilyName)\LocalCache\Local\Tachyon\$id.jsonl")
@@ -1137,7 +1137,7 @@ function Test-PackagedHostLink([string] $hostName) {
 
 function Test-PackagedApp([string] $kwyckr, [string] $fixture, [string] $scheme, [string] $hostName) {
     Write-Host '==> MSIX package with every browser API granted, a scheme and a host'
-    $identity = 'dev.tachyon.browser-gate-package'
+    $identity = 'dev.kwyckr.browser-gate-package'
     $toastTitle = "Tachyon toast $($script:token)"
     Write-BrowserFixture $fixture $identity @('clipboard', 'share', 'notifications', 'geolocation') $scheme $hostName 'Packaged copy' $toastTitle
     $pfx = Join-Path $env:TEMP ('tachyon-browser-gate-' + [guid]::NewGuid().ToString('N') + '.pfx')

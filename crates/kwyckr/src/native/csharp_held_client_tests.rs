@@ -47,7 +47,7 @@ impl HeldClientFixture {
         WindowsHostGenerator::staged_companion(
             &companions,
             root,
-            ("dev.tachyon.held", Some("https://api.example.com")),
+            ("dev.kwyckr.held", Some("https://api.example.com")),
         )
         .expect("stage")
         .expect("C# project")

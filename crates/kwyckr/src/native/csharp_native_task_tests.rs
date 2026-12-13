@@ -52,7 +52,7 @@ impl NativeTaskFixture {
 
     fn staged(root: &Path, origin: Option<&str>) -> PathBuf {
         let companions = Self::companions(root);
-        WindowsHostGenerator::staged_companion(&companions, root, ("dev.tachyon.notes", origin))
+        WindowsHostGenerator::staged_companion(&companions, root, ("dev.kwyckr.notes", origin))
             .expect("stage")
             .expect("C# project")
     }
@@ -290,7 +290,7 @@ impl NativeListenerFixture {
         let project = WindowsHostGenerator::staged_companion(
             &companions,
             root.path(),
-            ("dev.tachyon.heard", None),
+            ("dev.kwyckr.heard", None),
         )
         .expect("stage")
         .expect("C# project");

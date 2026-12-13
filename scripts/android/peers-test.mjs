@@ -12,7 +12,7 @@ class AndroidPeersGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
   static adb = path.join(AndroidPeersGate.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
-  static packageName = 'dev.tachyon.peers_gate';
+  static packageName = 'dev.kwyckr.peers_gate';
   static apk = 'dist/android/PeersGate/PeersGate.apk';
   static internet = 'android.permission.INTERNET: granted=true';
   static waitRounds = 160;
@@ -33,7 +33,7 @@ class AndroidPeersGate {
   }
 
   static stage(project) {
-    const files = PeersNativeProbe.files({ id: 'dev.tachyon.peers-gate', name: 'Peers Gate', iceServers: [], relayOnly: false });
+    const files = PeersNativeProbe.files({ id: 'dev.kwyckr.peers-gate', name: 'Peers Gate', iceServers: [], relayOnly: false });
     for (const [name, contents] of Object.entries(files)) {
       const file = path.join(project, name);
       mkdirSync(path.dirname(file), { recursive: true });

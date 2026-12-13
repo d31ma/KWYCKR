@@ -12,7 +12,7 @@ class ChoiceService {
     boolean showLate = false;
 
     String choose(String platform) {
-        preferences.write("tachyon.platform", platform);
+        preferences.write("kwyckr.platform", platform);
         events.publishEvent(new PlatformChanged(platform), true);
         return platform;
     }

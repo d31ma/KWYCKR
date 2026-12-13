@@ -13,7 +13,7 @@ impl WindowsFilePickerTests {
         let application = NativeApplication {
             name: String::from("File Picker Check"),
             executable_name: String::from("FilePickerCheck"),
-            application_id: String::from("org.tachyon.file-picker-check"),
+            application_id: String::from("org.kwyckr.file-picker-check"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),

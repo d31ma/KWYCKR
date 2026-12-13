@@ -8,7 +8,7 @@ final class IosMenus {
         for (group, parent) in groups {
             let commands = routes.filter { (route: IosMenuRoute) -> Bool in route.group == group }.map(command)
             guard !commands.isEmpty else { continue }
-            let identifier = UIMenu.Identifier("dev.tachyon.menu." + group)
+            let identifier = UIMenu.Identifier("dev.kwyckr.menu." + group)
             builder.insertChild(UIMenu(title: "", identifier: identifier, options: .displayInline, children: commands), atStartOfMenu: parent)
         }
     }

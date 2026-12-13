@@ -132,7 +132,7 @@ class AndroidFilePickerGate {
   static async check(language, binary) {
     const gate = AndroidFilePickerGate;
     const project = mkdtempSync(path.join(tmpdir(), `tachyon-android-picker-${language}-`));
-    const packageName = `dev.tachyon.picker_${language}`;
+    const packageName = `dev.kwyckr.picker_${language}`;
     let browser;
     let port;
     try {

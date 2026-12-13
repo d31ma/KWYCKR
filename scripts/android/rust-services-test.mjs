@@ -13,7 +13,7 @@ class AndroidRustGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
   static adb = path.join(AndroidRustGate.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
-  static packageName = 'dev.tachyon.rust_probe';
+  static packageName = 'dev.kwyckr.rust_probe';
   static apk = 'dist/android/RustProbe/RustProbe.apk';
   static abis = ['arm64-v8a', 'x86_64'];
   static release = { password: 'tachyon-gate-only', alias: 'upload', signer: 'CN=Tachyon Release Gate', bundle: 'dist-release/android/RustProbe' };
@@ -170,7 +170,7 @@ class KotlinTallyService {
   static stage(project, port) {
     const write = (name, contents) => AndroidRustGate.write(project, name, contents);
     for (const [name, contents] of Object.entries(AndroidRustGate.reachFiles)) write(name, contents);
-    write('client/manifest.json', JSON.stringify({ name: 'Rust Probe', start_url: '/', tac: { yon: { origin: `http://localhost:${port}` }, visibility: { check: false }, constants: { check: false }, cohesion: { check: false }, application: { id: 'dev.tachyon.rust-probe', version: '0.1.0', build: 3, window: { controls: ['title'] } } } }));
+    write('client/manifest.json', JSON.stringify({ name: 'Rust Probe', start_url: '/', tac: { yon: { origin: `http://localhost:${port}` }, visibility: { check: false }, constants: { check: false }, cohesion: { check: false }, application: { id: 'dev.kwyckr.rust-probe', version: '0.1.0', build: 3, window: { controls: ['title'] } } } }));
     write('client/models/RustNote.rs', 'pub struct RustNote {\n    pub text: String,\n}\n');
     write('client/services/RustCounterService.rs', AndroidRustGate.rustService);
     write('client/services/KotlinTallyService.kt', AndroidRustGate.kotlinService);

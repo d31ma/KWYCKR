@@ -12,8 +12,8 @@ class AndroidWebViewRefusalGate {
   static adb = path.join(AndroidWebViewRefusalGate.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
   static evidence = process.env.TAC_ANDROID_WEB_VIEW_REFUSAL_EVIDENCE ?? path.join(AndroidWebViewRefusalGate.repo, 'target/android-web-view-refusal-evidence');
   static name = 'RefusalGate';
-  static applicationId = 'dev.tachyon.refusal-gate';
-  static packageName = 'dev.tachyon.refusal_gate';
+  static applicationId = 'dev.kwyckr.refusal-gate';
+  static packageName = 'dev.kwyckr.refusal_gate';
   static heading = 'Refusal gate home';
   static refusal = `${AndroidWebViewRefusalGate.name} needs an Android System WebView that supports the web message listener (WEB_MESSAGE_LISTENER).`;
   static lastWithoutListener = 83;

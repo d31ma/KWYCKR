@@ -15,7 +15,7 @@ class MacOsPeersTest {
   static project = path.join(MacOsPeersTest.temporary, 'project')
   static helper = path.join(MacOsPeersTest.temporary, 'accessibility')
   static processName = `TachyonPeers${process.pid}`
-  static bundleIdentifier = `dev.tachyon.peers-gate.g${process.pid}`
+  static bundleIdentifier = `dev.kwyckr.peers-gate.g${process.pid}`
   static waitRounds = 120
   static waitStep = 500
 

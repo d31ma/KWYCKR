@@ -782,7 +782,7 @@ export default class __SERVICE__ {
 
     def manifest(self):
         tac = {
-            "application": {"id": "dev.tachyon.yon-reach", "version": "0.0.1", "build": 1},
+            "application": {"id": "dev.kwyckr.yon-reach", "version": "0.0.1", "build": 1},
             "visibility": {"check": False},
             "yon": {"origin": self.yon_origin},
         }

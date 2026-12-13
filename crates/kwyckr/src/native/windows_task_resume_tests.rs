@@ -72,7 +72,7 @@ int main(void) {
         let application = yckr_core::native_config::NativeApplication {
             name: String::from("Windows Task Check"),
             executable_name: String::from("WindowsTaskCheck"),
-            application_id: String::from("org.tachyon.windows-task-check"),
+            application_id: String::from("org.kwyckr.windows-task-check"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),

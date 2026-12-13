@@ -17,7 +17,7 @@ class WindowsRelaunchStorageTest {
       'client/manifest.json': JSON.stringify({
         name: 'Storage Gate',
         start_url: '/',
-        tac: { application: { id: 'dev.tachyon.storage-gate', version: '0.0.1' } },
+        tac: { application: { id: 'dev.kwyckr.storage-gate', version: '0.0.1' } },
       }),
       'client/pages/tac.html': '<storage-check hydrate="load" />\n',
       'client/shared/relaunch-storage.js': RelaunchStorageProbe.pageModule(),

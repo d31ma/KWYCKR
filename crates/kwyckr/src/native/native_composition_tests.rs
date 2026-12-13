@@ -89,7 +89,7 @@ fn main() {
             ["snapshotReader"]
         );
         let source =
-            crate::native::rust::stage(&inputs, web.path(), "org.tachyon.explicit-composition")
+            crate::native::rust::stage(&inputs, web.path(), "org.kwyckr.explicit-composition")
                 .expect("explicit staging")
                 .expect("Rust source");
         let emitted = std::fs::read_to_string(&source).expect("source");
@@ -119,7 +119,7 @@ async fn native_cli_collection_still_refuses_view_bound_automatic_scalar_injecti
             .collect::<Vec<_>>(),
         ["endpoint"]
     );
-    let failure = crate::native::rust::stage(&inputs, web.path(), "org.tachyon.required-scalar")
+    let failure = crate::native::rust::stage(&inputs, web.path(), "org.kwyckr.required-scalar")
         .expect_err("no inferred scalar provider");
     assert!(
         failure.to_string().contains("provider 'String'"),
@@ -192,7 +192,7 @@ async fn native_cli_collection_still_refuses_view_bound_automatic_trait_injectio
     NativeCompositionCheck::trait_project(root.path(), "<p>{clockReader.read()}</p>");
     NativeCompositionCheck::unread_root(root.path());
     let (_project, web, inputs) = NativeCompositionCheck::inputs(root.path()).await;
-    let failure = crate::native::rust::stage(&inputs, web.path(), "org.tachyon.required-trait")
+    let failure = crate::native::rust::stage(&inputs, web.path(), "org.kwyckr.required-trait")
         .expect_err("no automatic trait binding");
     assert!(
         failure.to_string().contains("dyn ClockBoundary"),

@@ -79,7 +79,7 @@ function Write-SetupFixture([string] $root) {
   "start_url": "/",
   "tac": {
     "application": {
-      "id": "dev.tachyon.dpi-setup",
+      "id": "dev.kwyckr.dpi-setup",
       "version": "0.0.1",
       "window": { "width": 720, "height": 480, "minWidth": 600, "minHeight": 400, "controls": ["resize"] }
     },
@@ -142,7 +142,7 @@ function Write-BarFixture([string] $root) {
   "start_url": "/",
   "tac": {
     "application": {
-      "id": "dev.tachyon.dpi-bar",
+      "id": "dev.kwyckr.dpi-bar",
       "version": "0.0.1",
       "window": { "width": 720, "height": 480, "titleBar": "integrated" }
     },
@@ -462,7 +462,7 @@ function Test-BarAtDpi([string] $where) {
 }
 
 function Test-BarApp([string] $fixture) {
-    Start-GateApp (Get-AppExecutable $fixture 'DpiBar') 'dev.tachyon.dpi-bar'
+    Start-GateApp (Get-AppExecutable $fixture 'DpiBar') 'dev.kwyckr.dpi-bar'
     Test-Check 'the integrated title bar page renders' {
         Wait-Named @('Drag area', 'Header button', 'Read bar') | Out-Null
         Assert-That ([TachyonDesktop]::MenuOf($script:window) -eq [IntPtr]::Zero) 'the integrated window still has a menu bar'
@@ -477,7 +477,7 @@ function Test-BarApp([string] $fixture) {
 function Test-SetupApp([string] $fixture) {
     Test-ManifestEmbedded $fixture
     Test-Check 'an app named DpiSetup starts without asking for administrator rights' {
-        Start-UnelevatedApp (Get-AppExecutable $fixture 'DpiSetup') 'dev.tachyon.dpi-setup'
+        Start-UnelevatedApp (Get-AppExecutable $fixture 'DpiSetup') 'dev.kwyckr.dpi-setup'
         Write-Host 'OK: CreateProcess started DpiSetup.exe from an unelevated process (no error 740)'
     }
     if ($null -eq $script:process) { return }

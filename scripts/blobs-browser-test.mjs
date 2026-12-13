@@ -31,7 +31,7 @@ class BlobsBrowserCheck {
     <script>
       window.sent = []
       TacWebApis.events = { publish: () => {}, send: (owner, name, value) => window.sent.push([name, value]) }
-      const web = globalThis[Symbol.for('tachyon.tac.web')]
+      const web = globalThis[Symbol.for('kwyckr.client.web')]
       window.ask = (api, call, args = []) => JSON.parse(web.calling('check', () => web.host(JSON.stringify({ api, call, args }))))
       document.getElementById('pick').addEventListener('click', () => window.ask('files', 'pick', ['', false]))
     </script>

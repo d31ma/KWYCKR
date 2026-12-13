@@ -11,7 +11,7 @@ class AndroidBrowserApisGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
   static adb = path.join(AndroidBrowserApisGate.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
-  static packageName = 'dev.tachyon.browser_apis';
+  static packageName = 'dev.kwyckr.browser_apis';
   static focusKeys = ['mCurrentFocus=', 'mFocusedWindow=', 'mFocusedApp='];
   static denyButtons = [
     'com.android.permissioncontroller:id/permission_deny_button',
@@ -31,7 +31,7 @@ class AndroidBrowserApisGate {
     tac: {
       browserApis: ['clipboard', 'share', 'notifications', 'geolocation'],
       application: {
-        id: 'dev.tachyon.browser-apis',
+        id: 'dev.kwyckr.browser-apis',
         version: '0.1.0',
         build: 1,
         permissions: { geolocation: 'Shows stores near you', notifications: 'Order updates' },

@@ -72,7 +72,7 @@ class IosFilePickerTest {
 
   static shutdownSimulator() {
     if (!this.device) return
-    SharedSimulator.finish(this.deviceSet, this.device, this.languages.map((language) => `dev.tachyon.picker-${language}`))
+    SharedSimulator.finish(this.deviceSet, this.device, this.languages.map((language) => `dev.kwyckr.picker-${language}`))
   }
 
   static async seedFile() {
@@ -193,7 +193,7 @@ class IosFilePickerTest {
     const project = path.join(this.root, `picker-${language}`)
     const { application } = PageServicesFixture.stagePicker(project, language)
     const [read, cancelled] = PageServicesFixture.pickerStatuses[language]
-    const applicationId = `dev.tachyon.picker-${language}`
+    const applicationId = `dev.kwyckr.picker-${language}`
     this.run(this.binary, ['bundle', project, '--target', 'ios'], 1800000)
     const bundle = path.join(project, 'dist/ios', `${application}.app`)
     const modules = this.webAssembly(path.join(bundle, 'WebBundle'))

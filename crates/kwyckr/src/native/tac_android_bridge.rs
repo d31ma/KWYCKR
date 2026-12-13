@@ -55,7 +55,7 @@ impl TacAndroidBridge {
 
     #[allow(non_snake_case)]
     #[unsafe(no_mangle)]
-    pub unsafe extern "system" fn Java_dev_tachyon_host_TachyonRust_install(
+    pub unsafe extern "system" fn Java_dev_kwyckr_host_KwyckrRust_install(
         environment: TacJniTable,
         class: TacJniObject,
         store: TacJniObject,
@@ -77,7 +77,7 @@ impl TacAndroidBridge {
 
     #[allow(non_snake_case)]
     #[unsafe(no_mangle)]
-    pub unsafe extern "system" fn Java_dev_tachyon_host_TachyonRust_call(
+    pub unsafe extern "system" fn Java_dev_kwyckr_host_KwyckrRust_call(
         environment: TacJniTable,
         _class: TacJniObject,
         request: TacJniObject,
@@ -89,7 +89,7 @@ impl TacAndroidBridge {
 
     #[allow(non_snake_case)]
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_dev_tachyon_host_TachyonRust_start(
+    pub extern "system" fn Java_dev_kwyckr_host_KwyckrRust_start(
         _environment: TacJniTable,
         _class: TacJniObject,
     ) -> u8 {
@@ -98,7 +98,7 @@ impl TacAndroidBridge {
 
     #[allow(non_snake_case)]
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_dev_tachyon_host_TachyonRust_stop(
+    pub extern "system" fn Java_dev_kwyckr_host_KwyckrRust_stop(
         _environment: TacJniTable,
         _class: TacJniObject,
     ) {

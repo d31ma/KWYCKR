@@ -8,7 +8,7 @@ class PlatformChoiceService {
     private final ApplicationEventPublisher applicationEventPublisher;
 
     void choose(String id) {
-        preferences.write("tachyon.platform", id);
+        preferences.write("kwyckr.platform", id);
         applicationEventPublisher.publishEvent(new PlatformChanged(id), true);
     }
 }

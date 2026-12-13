@@ -37,7 +37,7 @@ class Phase4Evidence {
   static accessibilityPath = join(Phase4Evidence.evidenceDirectory, 'accessibility.json')
   static visualPath = join(Phase4Evidence.evidenceDirectory, 'visual-comparison.json')
   static reportPath = join(Phase4Evidence.evidenceDirectory, 'report.json')
-  static bundleIdentifier = `dev.tachyon.phase-four-evidence.g${process.pid}`
+  static bundleIdentifier = `dev.kwyckr.phase-four-evidence.g${process.pid}`
   static processName = `TachyonPhaseFour${process.pid}`
   static lifecyclePath = join(
     process.env.HOME,

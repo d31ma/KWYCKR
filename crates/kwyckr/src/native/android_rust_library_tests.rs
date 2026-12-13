@@ -7,9 +7,9 @@ use yckr_core::native_config::NativeApplication;
 struct AndroidRustLibraryCheck;
 
 impl AndroidRustLibraryCheck {
-    const PACKAGE: &'static str = "dev.tachyon.rust_probe";
+    const PACKAGE: &'static str = "dev.kwyckr.rust_probe";
     const JAVA_DECLARATIONS: [&'static str; 9] = [
-        "package dev.tachyon.host;",
+        "package dev.kwyckr.host;",
         "private static native void install(byte[] storeFolder);",
         "private static native byte[] call(byte[] request);",
         "private static native boolean start();",
@@ -20,10 +20,10 @@ impl AndroidRustLibraryCheck {
         "private static byte[] http(byte[] method, byte[] url, byte[] headers, byte[] body, long timeoutMs, long limit)",
     ];
     const RUST_BINDINGS: [&'static str; 8] = [
-        "Java_dev_tachyon_host_TachyonRust_install",
-        "Java_dev_tachyon_host_TachyonRust_call",
-        "Java_dev_tachyon_host_TachyonRust_start",
-        "Java_dev_tachyon_host_TachyonRust_stop",
+        "Java_dev_kwyckr_host_KwyckrRust_install",
+        "Java_dev_kwyckr_host_KwyckrRust_call",
+        "Java_dev_kwyckr_host_KwyckrRust_start",
+        "Java_dev_kwyckr_host_KwyckrRust_stop",
         "c\"publish\", c\"([B)V\"",
         "c\"dispatch\", c\"()V\"",
         "c\"capability\", c\"([B[B)[B\"",
@@ -34,7 +34,7 @@ impl AndroidRustLibraryCheck {
         NativeApplication {
             name: String::from("Rust Probe"),
             executable_name: String::from("RustProbe"),
-            application_id: String::from("dev.tachyon.rust-probe"),
+            application_id: String::from("dev.kwyckr.rust-probe"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),
@@ -117,7 +117,7 @@ fn a_host_without_rust_services_names_no_rust_symbol() {
         true,
         &AndroidRustLibraryCheck::index(),
     );
-    assert!(!source.contains("TachyonRust"));
+    assert!(!source.contains("KwyckrRust"));
     assert!(!source.contains("rustOrCompanion"));
     assert!(!source.contains("__NATIVE_RUST_SERVICES__"));
 }
@@ -128,7 +128,7 @@ fn the_java_library_and_the_rust_bridge_agree_on_every_jni_name() {
     for declaration in AndroidRustLibraryCheck::JAVA_DECLARATIONS {
         assert!(
             java.contains(declaration),
-            "TachyonRust.java has no {declaration}"
+            "KwyckrRust.java has no {declaration}"
         );
     }
     assert!(java.contains("System.loadLibrary(\"__LIBRARY__\");"));

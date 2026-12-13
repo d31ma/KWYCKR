@@ -25,7 +25,7 @@ function Write-MenusFixture([string] $root) {
   "start_url": "/",
   "tac": {
     "application": {
-      "id": "dev.tachyon.shell-menus",
+      "id": "dev.kwyckr.shell-menus",
       "version": "0.0.1",
       "window": { "width": 760, "height": 560 },
       "menus": {
@@ -340,7 +340,7 @@ function Test-Tray {
 }
 
 function Test-MenusAndTray([string] $fixture) {
-    Start-GateApp (Get-AppExecutable $fixture 'ShellMenus') 'dev.tachyon.shell-menus'
+    Start-GateApp (Get-AppExecutable $fixture 'ShellMenus') 'dev.kwyckr.shell-menus'
     Test-Check 'the menus page renders' {
         Wait-Named @('Shell home', 'Notes') | Out-Null
         Write-Host 'OK: the page rendered in WebView2'

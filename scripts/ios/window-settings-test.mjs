@@ -17,8 +17,8 @@ class IosWindowSettingsGate {
   static root = mkdtempSync(path.join(tmpdir(), 'tachyon-ios-window-'));
   static deviceSet = SharedSimulator.deviceSet(path.join(IosWindowSettingsGate.root, 'simulator-devices'));
   static installMilliseconds = 900000;
-  static appId = 'dev.tachyon.window-settings';
-  static refusalId = 'dev.tachyon.window-refusal';
+  static appId = 'dev.kwyckr.window-settings';
+  static refusalId = 'dev.kwyckr.window-refusal';
   static reader = path.join(IosWindowSettingsGate.root, 'screenshot-text');
   static evidence = process.env.TAC_IOS_WINDOW_EVIDENCE ?? path.join(IosWindowSettingsGate.repo, 'target/ios-window-settings-evidence');
   static devices = [];

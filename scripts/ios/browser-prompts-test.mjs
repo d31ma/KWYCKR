@@ -20,7 +20,7 @@ class IosBrowserPromptsTest {
   static tapper = path.join(IosBrowserPromptsTest.root, 'simulator-tap')
   static reader = path.join(IosBrowserPromptsTest.root, 'screenshot-text')
   static application = 'PromptCheck'
-  static applicationId = 'dev.tachyon.ios-browser-prompts'
+  static applicationId = 'dev.kwyckr.ios-browser-prompts'
   static locationReason = 'Shows stores near you in the RM2 check'
   static notificationReason = 'Order updates'
   static place = { latitude: 51.5007, longitude: -0.1246 }

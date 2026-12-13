@@ -11,7 +11,7 @@ struct LinuxPackageTests {
 
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 impl LinuxPackageTests {
-    const MANIFEST: &'static str = r#"{"name":"Package Gate","description":"Checks the Linux packages.","start_url":"/","icons":[{"src":"/shared/icon-256.png","sizes":"256x256","type":"image/png"}],"tac":{"application":{"id":"dev.tachyon.package-gate","version":"0.0.1","build":7}}}"#;
+    const MANIFEST: &'static str = r#"{"name":"Package Gate","description":"Checks the Linux packages.","start_url":"/","icons":[{"src":"/shared/icon-256.png","sizes":"256x256","type":"image/png"}],"tac":{"application":{"id":"dev.kwyckr.package-gate","version":"0.0.1","build":7}}}"#;
     const FILES: [(&'static str, &'static str); 3] = [
         ("client/pages/tac.html", "<gate-home />"),
         (
@@ -144,9 +144,9 @@ async fn the_deb_installs_the_app_its_command_desktop_file_metainfo_and_icon() {
         "./usr/bin/packagegate -> ../lib/packagegate/bin/PackageGate",
         "./usr/lib/packagegate/bin/PackageGate",
         "./usr/lib/packagegate/resources/NativeIndex.json",
-        "./usr/share/applications/dev.tachyon.package_gate.desktop",
-        "./usr/share/metainfo/dev.tachyon.package_gate.metainfo.xml",
-        "./usr/share/icons/hicolor/256x256/apps/dev.tachyon.package_gate.png",
+        "./usr/share/applications/dev.kwyckr.package_gate.desktop",
+        "./usr/share/metainfo/dev.kwyckr.package_gate.metainfo.xml",
+        "./usr/share/icons/hicolor/256x256/apps/dev.kwyckr.package_gate.png",
     ] {
         assert!(listing.contains(entry), "{entry} missing from\n{listing}");
     }
@@ -207,15 +207,15 @@ async fn the_app_image_holds_an_app_dir_that_starts_the_app() {
             .ends_with("usr/lib/packagegate/bin/PackageGate")
     );
     let desktop =
-        fs::read_to_string(root.join("dev.tachyon.package_gate.desktop")).expect("desktop");
+        fs::read_to_string(root.join("dev.kwyckr.package_gate.desktop")).expect("desktop");
     assert!(
-        desktop.contains("Exec=packagegate\nIcon=dev.tachyon.package_gate\n"),
+        desktop.contains("Exec=packagegate\nIcon=dev.kwyckr.package_gate\n"),
         "{desktop}"
     );
-    assert!(root.join("dev.tachyon.package_gate.png").is_file());
+    assert!(root.join("dev.kwyckr.package_gate.png").is_file());
     assert!(root.join(".DirIcon").is_file());
     assert!(
-        root.join("usr/share/metainfo/dev.tachyon.package_gate.metainfo.xml")
+        root.join("usr/share/metainfo/dev.kwyckr.package_gate.metainfo.xml")
             .is_file()
     );
 }

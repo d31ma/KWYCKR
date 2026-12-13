@@ -74,7 +74,7 @@ return 'pick=' + (await send('call', 'pick', [])).value;";
             web_assembly: false,
             application_provider: false,
         };
-        super::rust::stage(&[input], root, "org.tachyon.file-picker")
+        super::rust::stage(&[input], root, "org.kwyckr.file-picker")
             .expect("staged Rust services")
             .expect("native Rust source")
     }

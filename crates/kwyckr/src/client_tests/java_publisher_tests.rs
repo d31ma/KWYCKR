@@ -11,7 +11,7 @@ fn java_injected_publisher_tests_preserve_retention_and_independent_fake_owners(
     let files = [
         (
             "client/services/ChoiceService.java",
-            "@Service\nclass ChoiceService {\n @Needs\n private final ApplicationEventPublisher events;\n @Needs\n private final PreferenceStrings preferences;\n String choose(String platform) { preferences.write(\"tachyon.platform\", platform); return events.publishEvent(platform, true); }\n}\n",
+            "@Service\nclass ChoiceService {\n @Needs\n private final ApplicationEventPublisher events;\n @Needs\n private final PreferenceStrings preferences;\n String choose(String platform) { preferences.write(\"kwyckr.platform\", platform); return events.publishEvent(platform, true); }\n}\n",
         ),
         (
             "client/tests/ChoiceTestSetup.java",
@@ -39,7 +39,7 @@ class ChoiceServiceTest {
         preferences = new PreferenceStrings() {
             public String read(String key) { return null; }
             public boolean write(String key, String value) {
-                Assert.equals("tachyon.platform", key, "unchanged raw key");
+                Assert.equals("kwyckr.platform", key, "unchanged raw key");
                 return false;
             }
         };

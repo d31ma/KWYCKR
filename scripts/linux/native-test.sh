@@ -32,8 +32,8 @@ check_artifacts() {
   test -f "$out/tachyon.host.json"
   test -f "$out/artifact-manifest.json"
   cmp "$out/web/index.html" "$app/resources/WebBundle/index.html"
-  grep -qx 'X-Tachyon-Version=0.0.1' "$app/dev.tachyon.desktop-gate.desktop"
-  grep -qx 'X-Tachyon-Build=7' "$app/dev.tachyon.desktop-gate.desktop"
+  grep -qx 'X-Tachyon-Version=0.0.1' "$app/dev.kwyckr.desktop-gate.desktop"
+  grep -qx 'X-Tachyon-Build=7' "$app/dev.kwyckr.desktop-gate.desktop"
 }
 
 check_host_descriptor() {
@@ -90,7 +90,7 @@ drive_accessibility_probe() {
 }
 
 check_lifecycle_log() {
-  local log="$XDG_STATE_HOME/tachyon/dev.tachyon.desktop-gate.jsonl"
+  local log="$XDG_STATE_HOME/tachyon/dev.kwyckr.desktop-gate.jsonl"
   test -f "$log"
   local event
   for event in controller.created controller.mounted controller.active companion.loaded; do
@@ -102,7 +102,7 @@ launch_until_mounted() {
   local label=$1
   shift
   echo "==> launching the $label and waiting for its first page and Rust library"
-  local log="$XDG_STATE_HOME/tachyon/dev.tachyon.desktop-gate.jsonl"
+  local log="$XDG_STATE_HOME/tachyon/dev.kwyckr.desktop-gate.jsonl"
   rm -f "$log"
   export LOG="$log"
   run_beside_display 150s 1024x1400 bash -c '
@@ -150,8 +150,8 @@ check_release_packages() {
   dpkg-deb -x "$deb" "$root"
   test "$(readlink "$root/usr/bin/nativegate")" = '../lib/nativegate/bin/NativeGate'
   test -f "$root/usr/lib/nativegate/bin/libtachyoncompanion.so"
-  local desktop="$root/usr/share/applications/dev.tachyon.desktop_gate.desktop"
-  local metainfo="$root/usr/share/metainfo/dev.tachyon.desktop_gate.metainfo.xml"
+  local desktop="$root/usr/share/applications/dev.kwyckr.desktop_gate.desktop"
+  local metainfo="$root/usr/share/metainfo/dev.kwyckr.desktop_gate.metainfo.xml"
   grep -qx 'Exec=nativegate' "$desktop"
   if command -v desktop-file-validate >/dev/null; then desktop-file-validate "$desktop"; fi
   if command -v appstreamcli >/dev/null; then

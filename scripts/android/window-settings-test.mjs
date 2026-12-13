@@ -12,7 +12,7 @@ class AndroidWindowSettingsGate {
   static root = mkdtempSync(path.join(tmpdir(), 'tachyon-android-window-'));
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
   static adb = path.join(AndroidWindowSettingsGate.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
-  static packageName = 'dev.tachyon.windowsettings';
+  static packageName = 'dev.kwyckr.windowsettings';
   static apps = {
     standard: { theme_color: '#0f6cbd', background_color: '#ffaa00', orientation: 'portrait', window: {} },
     integrated: { theme_color: '#ffffff', background_color: '#202020', orientation: 'portrait-primary', window: { titleBar: 'integrated' } },

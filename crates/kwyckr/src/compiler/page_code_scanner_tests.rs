@@ -85,7 +85,7 @@ globalThis.BarcodeDetector = class {
   detect() { return Promise.resolve(detector.codes) }
 }
 ;(0, eval)(`${await readFile('./tac-web.js', 'utf8')}\nglobalThis.TacWebApis = TacWebApis`)
-const web = globalThis[Symbol.for('tachyon.tac.web')]
+const web = globalThis[Symbol.for('kwyckr.client.web')]
 const sent = []
 TacWebApis.events = { publish: () => {}, send: (owner, name, value) => sent.push([owner, name, value]) }
 const ask = (owner, call) => JSON.parse(web.calling(owner, () => web.host(JSON.stringify({ api: 'codeScanner', call, args: [] }))))

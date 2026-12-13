@@ -14,7 +14,7 @@ class IosPeersGate {
   static root = mkdtempSync(path.join(tmpdir(), 'tachyon-ios-peers-'));
   static deviceSet = SharedSimulator.deviceSet(path.join(IosPeersGate.root, 'simulator-devices'));
   static installMilliseconds = 900000;
-  static appId = 'dev.tachyon.peers-gate';
+  static appId = 'dev.kwyckr.peers-gate';
   static appName = 'PeersGate';
   static reader = path.join(IosPeersGate.root, 'screenshot-text');
   static reason = 'Connects to your other devices';

@@ -53,7 +53,7 @@ class CodeScannerBrowserCheck {
     <script>
       window.sent = []
       TacWebApis.events = { publish: () => {}, send: (owner, name, value) => window.sent.push([owner, name, value]) }
-      const web = globalThis[Symbol.for('tachyon.tac.web')]
+      const web = globalThis[Symbol.for('kwyckr.client.web')]
       window.ask = (owner, call) => JSON.parse(web.calling(owner, () => web.host(JSON.stringify({ api: 'codeScanner', call, args: [] }))))
       window.owner = 'page'
       window.answered = null

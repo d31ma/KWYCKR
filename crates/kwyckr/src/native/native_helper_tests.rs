@@ -73,7 +73,7 @@ fn main() {
             web_assembly: false,
             application_provider: false,
         };
-        super::rust::stage(&[input], root, "org.tachyon.helper")
+        super::rust::stage(&[input], root, "org.kwyckr.helper")
             .map(|source| source.expect("staged source"))
     }
 
@@ -207,7 +207,7 @@ async fn a_compiled_rust_arc_service_dependency_matches_the_monitor_repro() {
         web_assembly: false,
         application_provider: false,
     };
-    let staged = super::rust::stage(&[input], root.path(), "org.tachyon.monitor.repro")
+    let staged = super::rust::stage(&[input], root.path(), "org.kwyckr.monitor.repro")
         .expect("staging")
         .expect("source");
     let mut text = std::fs::read_to_string(&staged).expect("read staged");
@@ -267,7 +267,7 @@ async fn a_compiled_rust_arc_service_dependency_is_shared_within_its_owner() {
         web_assembly: false,
         application_provider: false,
     };
-    let file = super::rust::stage(&[input], root.path(), "org.tachyon.shared.providers")
+    let file = super::rust::stage(&[input], root.path(), "org.kwyckr.shared.providers")
         .expect("staging")
         .expect("source");
     let mut text = std::fs::read_to_string(&file).expect("staged");
@@ -336,7 +336,7 @@ async fn a_native_rust_delegate_overrides_one_base_method_and_forwards_the_other
         web_assembly: false,
         application_provider: false,
     };
-    let file = super::rust::stage(&[input], root.path(), "org.tachyon.delegate.base")
+    let file = super::rust::stage(&[input], root.path(), "org.kwyckr.delegate.base")
         .expect("staging")
         .expect("source");
     let text = std::fs::read_to_string(&file).expect("staged");

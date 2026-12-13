@@ -17,8 +17,8 @@ class AndroidRustCrateTest {
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT
   static adb = path.join(AndroidRustCrateTest.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb')
   static application = 'Greeter'
-  static applicationId = 'dev.tachyon.android-rust-crate'
-  static packageName = 'dev.tachyon.android_rust_crate'
+  static applicationId = 'dev.kwyckr.android-rust-crate'
+  static packageName = 'dev.kwyckr.android_rust_crate'
   static abis = ['arm64-v8a', 'x86_64']
   static waitMilliseconds = 120000
   static pollMilliseconds = 250

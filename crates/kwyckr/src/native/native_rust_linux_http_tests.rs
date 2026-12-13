@@ -182,7 +182,7 @@ fn main() {
         super::rust::RustCompanion::stage_reaching(
             &[input],
             root,
-            ("org.tachyon.linux-http", Self::ORIGIN),
+            ("org.kwyckr.linux-http", Self::ORIGIN),
         )
         .expect("staged")
         .expect("native source")

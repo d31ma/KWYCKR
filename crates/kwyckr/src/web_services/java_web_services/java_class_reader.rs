@@ -230,7 +230,7 @@ mod tests {
 
     #[test]
     fn injected_preference_fields_and_constructors_stay_off_the_page() {
-        let source = "class ShelfService {\n final PreferenceStrings preferences;\n ShelfService(PreferenceStrings preferences) { this.preferences = preferences; }\n String answer() { return preferences.read(\"tachyon.platform\"); }\n}\n";
+        let source = "class ShelfService {\n final PreferenceStrings preferences;\n ShelfService(PreferenceStrings preferences) { this.preferences = preferences; }\n String answer() { return preferences.read(\"kwyckr.platform\"); }\n}\n";
         let members = read(source).expect("members");
         let names: Vec<&str> = members.iter().map(|(name, ..)| name.as_str()).collect();
         assert_eq!(names, ["answer"]);

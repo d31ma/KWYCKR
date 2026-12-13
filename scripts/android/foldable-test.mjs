@@ -12,7 +12,7 @@ class AndroidFoldableGate {
   static root = mkdtempSync(path.join(tmpdir(), 'tachyon-android-fold-'));
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
   static adb = path.join(AndroidFoldableGate.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
-  static packageName = 'dev.tachyon.foldable';
+  static packageName = 'dev.kwyckr.foldable';
   static page = '#ffaa00';
   static bars = '#0f6cbd';
   static configChanges = { orientation: 0x80, screenLayout: 0x100, screenSize: 0x400, smallestScreenSize: 0x800, density: 0x1000 };

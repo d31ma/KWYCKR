@@ -15,7 +15,7 @@ export class AndroidAccessibilityTest {
   static adb = path.join(AndroidAccessibilityTest.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb')
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'android-accessibility-'))
   static evidence = process.env.TAC_ANDROID_ACCESSIBILITY_EVIDENCE ?? path.join(AndroidAccessibilityTest.repository, 'target/android-accessibility-evidence')
-  static applicationId = 'dev.tachyon.accessibility_audit'
+  static applicationId = 'dev.kwyckr.accessibility_audit'
   static probeClass = 'AccessibilityProbe'
   static probeDevicePath = '/data/local/tmp/tachyon-accessibility-probe.dex'
   static probeClassPath = `/system/framework/uiautomator.jar:${AndroidAccessibilityTest.probeDevicePath}`
@@ -226,7 +226,7 @@ export class AndroidAccessibilityTest {
 
   static build() {
     const project = path.join(this.fixture, 'app')
-    MobileAccessibilityFixture.write(project, 'dev.tachyon.accessibility-audit')
+    MobileAccessibilityFixture.write(project, 'dev.kwyckr.accessibility-audit')
     console.log('==> building the Android app')
     this.run(this.binary, ['build', project, '--target', 'android'])
     return path.join(project, 'dist/android', MobileAccessibilityFixture.NAME, `${MobileAccessibilityFixture.NAME}.apk`)

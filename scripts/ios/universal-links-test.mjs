@@ -17,7 +17,7 @@ class IosUniversalLinksGate {
   static deviceSet = SharedSimulator.deviceSet(path.join(IosUniversalLinksGate.project, 'simulator-devices'));
   static host = process.env.TAC_LINKS_HOST ?? 'd31ma.github.io';
   static team = parseArgs({ options: { 'apple-team-id': { type: 'string' } } }).values['apple-team-id'];
-  static appId = 'dev.tachyon.link-gate';
+  static appId = 'dev.kwyckr.link-gate';
   static devices = [];
 
   static run(program, args, timeout = 240000) {

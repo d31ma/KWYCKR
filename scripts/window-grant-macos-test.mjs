@@ -60,7 +60,7 @@ export default class GrantWindowService {
     const root = join(WindowGrantCheck.temporary, name)
     const window = { width: WindowGrantCheck.openedWidth, height: 720, controls }
     WindowGrantCheck.write(root, 'client/manifest.json', JSON.stringify({
-      name, start_url: '/', tac: { application: { id: `dev.tachyon.${name.toLowerCase()}`, version: '0.1.0', window } },
+      name, start_url: '/', tac: { application: { id: `dev.kwyckr.${name.toLowerCase()}`, version: '0.1.0', window } },
     }))
     WindowGrantCheck.write(root, 'client/pages/tac.html', '<grant-window />\n')
     WindowGrantCheck.write(root, 'client/components/grant/window/tac.html', '<main aria-label="Window grant"><p>{grantWindow.problem}</p></main>\n')
@@ -92,7 +92,7 @@ export default class GrantWindowService {
   }
 
   static quit(name) {
-    spawnSync('/usr/bin/osascript', ['-e', `tell application id "dev.tachyon.${name.toLowerCase()}" to quit`])
+    spawnSync('/usr/bin/osascript', ['-e', `tell application id "dev.kwyckr.${name.toLowerCase()}" to quit`])
   }
 
   static async check(name, controls, wanted, label) {

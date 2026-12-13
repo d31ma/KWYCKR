@@ -9,7 +9,7 @@ struct StorageSpaceTests;
 impl StorageSpaceTests {
     const RUNTIME_DRIVER: &str = r"__GRANT_STUBS__
 ;(0, eval)(`${await readFile('./tac-web.js', 'utf8')}\nglobalThis.TacWebApis = TacWebApis`)
-const web = globalThis[Symbol.for('tachyon.tac.web')]
+const web = globalThis[Symbol.for('kwyckr.client.web')]
 TacWebApis.events = { publish: () => {}, send: (owner, name, value) => effects.sent.push([owner, name, value]) }
 const ask = (owner, call) => web.calling(owner, () => JSON.parse(web.host(JSON.stringify({ api: 'storageSpace', call, args: [] }))))
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0))

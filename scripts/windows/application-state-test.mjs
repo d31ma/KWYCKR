@@ -10,7 +10,7 @@ class WindowsApplicationStateTest {
   static handshake = path.join(WindowsApplicationStateTest.fixture, 'handshake')
   static stateLog = path.join(WindowsApplicationStateTest.fixture, 'state.log')
   static application = 'StateGate'
-  static applicationId = 'dev.tachyon.state-gate'
+  static applicationId = 'dev.kwyckr.state-gate'
   static waitMilliseconds = 20_000
   static steps = [
     ['wait', ['State foreground']],
@@ -29,7 +29,7 @@ class WindowsApplicationStateTest {
     'client/manifest.json': JSON.stringify({
       name: 'State Gate',
       start_url: '/',
-      tac: { application: { id: 'dev.tachyon.state-gate', version: '0.0.1' } },
+      tac: { application: { id: 'dev.kwyckr.state-gate', version: '0.0.1' } },
     }),
     'client/pages/tac.html': '<state-panel />\n',
     'client/components/state/panel/tac.html': '<main aria-label="State"><h1>State {stateWatch.state}</h1><p>CSharp {stateEcho.state}</p></main>\n',

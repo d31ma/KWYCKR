@@ -618,7 +618,7 @@ pub(super) fn host_source() -> &'static str {
 }
 
 impl AndroidHostGenerator {
-    pub(super) const RUST_LIBRARY_SOURCE: &str = include_str!("TachyonRust.java");
+    pub(super) const RUST_LIBRARY_SOURCE: &str = include_str!("KwyckrRust.java");
     const RUST_SERVICES_SOURCE: &str = include_str!("android_rust_services.java");
 
     fn write_rust_library_source(project: &Path, rust_services: &[String]) -> Result<(), Failure> {
@@ -628,7 +628,7 @@ impl AndroidHostGenerator {
         let source =
             Self::RUST_LIBRARY_SOURCE.replace("__LIBRARY__", AndroidRustLibraries::LIBRARY);
         write(
-            &project.join("app/src/main/java/dev/tachyon/host/TachyonRust.java"),
+            &project.join("app/src/main/java/dev/kwyckr/host/KwyckrRust.java"),
             source.as_bytes(),
         )
     }
@@ -656,7 +656,7 @@ impl AndroidHostGenerator {
         ))
     }
 
-    const APPLICATION_STOP: &str = "if (isFinishing() && !isChangingConfigurations()) dev.tachyon.host.TachyonRust.applicationStop();";
+    const APPLICATION_STOP: &str = "if (isFinishing() && !isChangingConfigurations()) dev.kwyckr.host.KwyckrRust.applicationStop();";
     const MENU_CALLS: &str = include_str!("android_menu_calls.java");
     const MENU_REFUSALS: &str = "  private boolean menuReady(String event) {\n    return false;\n  }\n\n  private void menuPerform(MenuRoute entry) {\n    record(\"menu.refused\");\n  }\n";
 
@@ -1444,7 +1444,7 @@ mod tests {
         NativeApplication {
             name: String::from("Native Catalog"),
             executable_name: String::from("NativeCatalog"),
-            application_id: String::from("dev.tachyon.native-catalog"),
+            application_id: String::from("dev.kwyckr.native-catalog"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),
@@ -1475,7 +1475,7 @@ mod tests {
     fn catalog_java_source(has_companion: bool) -> String {
         java_source(
             &application(),
-            "dev.tachyon.native_catalog",
+            "dev.kwyckr.native_catalog",
             has_companion,
             &index(),
         )
@@ -1488,7 +1488,7 @@ mod tests {
             "api.example.com",
             "*.cdn.example.com",
         ]);
-        let source = java_source(&declared, "dev.tachyon.native_catalog", false, &index());
+        let source = java_source(&declared, "dev.kwyckr.native_catalog", false, &index());
         assert!(source.contains(
             r#"private static final String[] OUTGOING_HOSTS = {"api.example.com", "*.cdn.example.com"};"#
         ));
@@ -1545,7 +1545,7 @@ mod tests {
         let mut local = application();
         local.outgoing = yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default()
             .with_yon_origin(Some(String::from("http://localhost:8080")));
-        let source = java_source(&local, "dev.tachyon.native_catalog", false, &index());
+        let source = java_source(&local, "dev.kwyckr.native_catalog", false, &index());
         assert!(
             source.contains("private static final String YON_ORIGIN = \"http://localhost:8080\";")
         );
@@ -1563,12 +1563,7 @@ mod tests {
         ));
         assert_eq!(secure.network_security(), None);
         assert_eq!(secure.java_origin(), "https://api.example.com");
-        let quiet = java_source(
-            &application(),
-            "dev.tachyon.native_catalog",
-            false,
-            &index(),
-        );
+        let quiet = java_source(&application(), "dev.kwyckr.native_catalog", false, &index());
         assert!(quiet.contains("private static final String YON_ORIGIN = \"\";"));
     }
 
@@ -1603,14 +1598,14 @@ mod tests {
     fn an_entry_document_that_looks_like_a_placeholder_stays_text() {
         let mut routed = index();
         routed.entry_document = String::from("__NATIVE_SHIM__.html");
-        let source = java_source(&application(), "dev.tachyon.native_catalog", true, &routed);
+        let source = java_source(&application(), "dev.kwyckr.native_catalog", true, &routed);
         assert!(source.contains(r#"ENTRY_DOCUMENT = "__NATIVE_SHIM__.html";"#));
     }
 
     #[test]
     fn the_host_is_a_web_view_over_the_applications_own_bundle() {
         let source = catalog_java_source(true);
-        assert!(source.contains("package dev.tachyon.native_catalog;"));
+        assert!(source.contains("package dev.kwyckr.native_catalog;"));
         assert!(source.contains("controller.created"));
         assert!(source.contains("controller.destroyed"));
         assert!(source.contains("shouldInterceptRequest"));
@@ -1633,7 +1628,7 @@ mod tests {
         let manifest = android_manifest(&turned, false);
         assert!(manifest.contains("android:theme=\"@style/TachyonTheme\""));
         assert!(manifest.contains("android:screenOrientation=\"userLandscape\""));
-        let source = java_source(&turned, "dev.tachyon.native_catalog", false, &index());
+        let source = java_source(&turned, "dev.kwyckr.native_catalog", false, &index());
         assert!(source.contains("installWindowSettings(root);"));
         assert!(source.contains("WINDOW_INTEGRATED = true;"));
         assert!(
@@ -1642,12 +1637,7 @@ mod tests {
             )
         );
         assert!(source.contains("__tachyonTitleBar ??= new (class TacMobileTitleBar"));
-        let standard = java_source(
-            &application(),
-            "dev.tachyon.native_catalog",
-            false,
-            &index(),
-        );
+        let standard = java_source(&application(), "dev.kwyckr.native_catalog", false, &index());
         assert!(!standard.contains("TacMobileTitleBar"));
         assert!(!android_manifest(&application(), false).contains("screenOrientation"));
     }
@@ -1665,12 +1655,7 @@ mod tests {
             "android:configChanges=\"orientation|screenSize|smallestScreenSize|screenLayout|density\""
         ));
         assert!(!tag.contains("AspectRatio"));
-        let source = java_source(
-            &application(),
-            "dev.tachyon.native_catalog",
-            false,
-            &index(),
-        );
+        let source = java_source(&application(), "dev.kwyckr.native_catalog", false, &index());
         assert!(source.contains("protected void onSaveInstanceState(Bundle state)"));
         assert!(source.contains("if (kept != null) state.putString(KEPT_PAGE, kept);"));
         assert!(source.contains(
@@ -1747,7 +1732,7 @@ mod tests {
     fn gradle_and_manifest_pin_the_supported_android_surface() {
         let gradle = app_gradle(
             &application(),
-            "dev.tachyon.native_catalog",
+            "dev.kwyckr.native_catalog",
             false,
             AndroidArchitecture::UNIVERSAL,
         );
@@ -1789,7 +1774,7 @@ mod tests {
         );
         let raised_gradle = app_gradle(
             &raised,
-            "dev.tachyon.native_catalog",
+            "dev.kwyckr.native_catalog",
             false,
             AndroidArchitecture::UNIVERSAL,
         );
@@ -1829,8 +1814,8 @@ mod tests {
     #[test]
     fn java_packages_are_valid_for_hyphenated_numeric_and_reserved_segments() {
         assert_eq!(
-            java_package("dev.tachyon.native-catalog"),
-            "dev.tachyon.native_catalog"
+            java_package("dev.kwyckr.native-catalog"),
+            "dev.kwyckr.native_catalog"
         );
         assert_eq!(java_package("com.1st.app"), "com._1st.app");
         assert_eq!(java_package("com.class.app"), "com._class.app");
@@ -1843,7 +1828,7 @@ mod tests {
             &[String::from("clipboard"), String::from("notifications")],
             &std::collections::BTreeMap::new(),
         );
-        let source = java_source(&asking, "dev.tachyon.native_catalog", false, &index());
+        let source = java_source(&asking, "dev.kwyckr.native_catalog", false, &index());
         assert!(source.contains(
             "if (request.capability.startsWith(\"browserApi.\")) {\n        answerBrowserApi(web, request, replyProxy);"
         ));
@@ -1864,7 +1849,7 @@ mod tests {
      {
         let mut granted = application();
         granted.native_capabilities = vec![String::from("filePicker")];
-        let source = java_source(&granted, "dev.tachyon.native_catalog", true, &index());
+        let source = java_source(&granted, "dev.kwyckr.native_catalog", true, &index());
         for check in [
             "if (capability.startsWith(\"window.\") || capability.startsWith(\"filePicker.\")) return nativeCapability(capability, payload);",
             "if (capability.startsWith(\"filePicker.\")) return filePickerCall(capability.substring(11), payload);",
@@ -1882,12 +1867,7 @@ mod tests {
             assert!(source.contains(check), "{check}");
         }
         assert!(!source.contains("__FILE_PICKER_GRANTED__"));
-        let alone = java_source(
-            &application(),
-            "dev.tachyon.native_catalog",
-            false,
-            &index(),
-        );
+        let alone = java_source(&application(), "dev.kwyckr.native_catalog", false, &index());
         assert!(alone.contains("private static final boolean FILE_PICKER_GRANTED = false;"));
     }
 

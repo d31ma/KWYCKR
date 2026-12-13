@@ -10,7 +10,7 @@ struct NativeReproducibleBuildTests {
 }
 
 impl NativeReproducibleBuildTests {
-    const MANIFEST: &'static str = r#"{"name":"Repeat Build","start_url":"/","tac":{"application":{"id":"dev.tachyon.repeat-build","version":"1.2.0"}}}"#;
+    const MANIFEST: &'static str = r#"{"name":"Repeat Build","start_url":"/","tac":{"application":{"id":"dev.kwyckr.repeat-build","version":"1.2.0"}}}"#;
     const PAGES: [(&'static str, &'static str); 5] = [
         ("client/pages/tac.html", "<repeat-home />"),
         ("client/pages/help/tac.html", "<repeat-help />"),

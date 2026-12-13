@@ -921,7 +921,7 @@ mod tests {
         NativeApplication {
             name: String::from("Native Catalog"),
             executable_name: String::from("NativeCatalog"),
-            application_id: String::from("dev.tachyon.native-catalog"),
+            application_id: String::from("dev.kwyckr.native-catalog"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),
@@ -992,7 +992,7 @@ mod tests {
             &[String::from("AppIcon60x60@2x.png")],
             &IosDestination::SIMULATOR.plist_keys(""),
         );
-        assert!(plist.contains("dev.tachyon.native-catalog"));
+        assert!(plist.contains("dev.kwyckr.native-catalog"));
         assert!(plist.contains("<string>iPhoneSimulator</string>"));
         assert!(plist.contains("<key>UILaunchScreen</key>"));
         assert!(plist.contains("<key>MinimumOSVersion</key><string>17.4</string>"));

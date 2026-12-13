@@ -15,7 +15,7 @@ class IosMenusGate {
   static project = mkdtempSync(path.join(tmpdir(), 'tachyon-ios-menus-'));
   static deviceSet = SharedSimulator.deviceSet(path.join(IosMenusGate.project, 'simulator-devices'));
   static keyboard = path.join(IosMenusGate.project, 'simulator-keyboard');
-  static appId = 'dev.tachyon.menu-gate';
+  static appId = 'dev.kwyckr.menu-gate';
   static commandK = '0xE3,0x0E';
   static devices = [];
   static menus = {

@@ -23,7 +23,7 @@ impl BrowserApiHostTests {
         yckr_core::native_config::NativeApplication {
             name: String::from("Browser API Check"),
             executable_name: String::from("BrowserApiCheck"),
-            application_id: String::from("org.tachyon.browser-api-check"),
+            application_id: String::from("org.kwyckr.browser-api-check"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),
@@ -74,7 +74,7 @@ impl BrowserApiHostTests {
         Self::write(
             root,
             &format!("{}/Info.plist", Self::BUNDLE),
-            "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>BrowserApiCheck</string><key>CFBundleIdentifier</key><string>org.tachyon.browser-api-check</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>",
+            "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>BrowserApiCheck</string><key>CFBundleIdentifier</key><string>org.kwyckr.browser-api-check</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>",
         );
         let host = Self::write(root, "BrowserApiCheck.swift", host);
         let executable = root.join(format!("{}/MacOS/BrowserApiCheck", Self::BUNDLE));

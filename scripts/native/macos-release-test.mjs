@@ -29,7 +29,7 @@ class MacOsReleaseTest {
   static mount = path.join(tmpdir(), `macos-release-mount-${process.pid}`)
   static name = 'Tally Release'
   static application = 'TallyRelease'
-  static id = 'dev.tachyon.tally-macos-release'
+  static id = 'dev.kwyckr.tally-macos-release'
   static dotnetWasm = 'dotnet.native.wasm'
   static dotnetWasmFile = /^dotnet\.native(\.[a-z0-9]+)?\.wasm$/
   static architectures = ['arm64', 'x86_64']

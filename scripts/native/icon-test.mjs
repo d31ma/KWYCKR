@@ -143,8 +143,8 @@ class IconPng {
 class IconFixture {
   static name = 'A Icon Gate'
   static executable = 'AIconGate'
-  static id = 'dev.tachyon.icon-gate'
-  static themedName = 'dev.tachyon.icon_gate'
+  static id = 'dev.kwyckr.icon-gate'
+  static themedName = 'dev.kwyckr.icon_gate'
   static large = { file: '/shared/icons/gate-1024.png', edge: 1024, color: [255, 0, 170] }
   static small = { file: '/shared/icons/gate-256.png', edge: 256, color: [0, 200, 120] }
   static tray = { file: '/shared/icons/gate-tray.png', edge: 64, color: [255, 140, 0] }

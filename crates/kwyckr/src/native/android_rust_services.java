@@ -19,11 +19,11 @@
       return null;
     }
     if ("host-dispose".equals(operation)) {
-      if (!retiring(request)) dev.tachyon.host.TachyonRust.invoke(request);
+      if (!retiring(request)) dev.kwyckr.host.KwyckrRust.invoke(request);
       return null;
     }
     boolean owned = "host-resume".equals(operation) || RUST_SERVICES.contains(service);
-    return owned ? dev.tachyon.host.TachyonRust.invoke(request) : null;
+    return owned ? dev.kwyckr.host.KwyckrRust.invoke(request) : null;
   }
 
   private static boolean retiring(String request) {
@@ -36,7 +36,7 @@
 
   private void installRustCompanion() {
     String folder = new File(getFilesDir(), "tachyon-rust").getPath();
-    boolean loaded = dev.tachyon.host.TachyonRust.attach(new dev.tachyon.host.TachyonRust.Host() {
+    boolean loaded = dev.kwyckr.host.KwyckrRust.attach(new dev.kwyckr.host.KwyckrRust.Host() {
       @Override
       public void publish(String payload) { relayPublish(payload); }
 
@@ -49,7 +49,7 @@
       }
     }, folder);
     record(loaded ? "companion.loaded" : "companion.unavailable");
-    if (loaded) dev.tachyon.host.TachyonRust.applicationStart(this::applicationStarted);
+    if (loaded) dev.kwyckr.host.KwyckrRust.applicationStart(this::applicationStarted);
   }
 
   private void applicationStarted(boolean started) {

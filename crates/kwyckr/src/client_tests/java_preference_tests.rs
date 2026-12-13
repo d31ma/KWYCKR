@@ -11,7 +11,7 @@ fn java_preference_strings_use_per_construction_typed_fakes_without_browser_acce
     let files = [
         (
             "client/services/ChoiceService.java",
-            "@Service\nclass ChoiceService {\n @Needs\n private final PreferenceStrings preferences;\n String read() { return preferences.read(\"tachyon.platform\"); }\n boolean remember(String platform) { return preferences.write(\"tachyon.platform\", platform); }\n}\n",
+            "@Service\nclass ChoiceService {\n @Needs\n private final PreferenceStrings preferences;\n String read() { return preferences.read(\"kwyckr.platform\"); }\n boolean remember(String platform) { return preferences.write(\"kwyckr.platform\", platform); }\n}\n",
         ),
         (
             "client/tests/PreferenceTestSetup.java",
@@ -32,7 +32,7 @@ class ChoiceServiceTest {
         };
         ChoiceService first = construct(ChoiceService.class);
         Assert.equals(true, first.remember("macOS"), "writes the raw value");
-        Assert.equals("macOS", firstStore.get("tachyon.platform"), "uses the existing raw key without a prefix");
+        Assert.equals("macOS", firstStore.get("kwyckr.platform"), "uses the existing raw key without a prefix");
         preferences = new PreferenceStrings() {
             public String read(String key) { return null; }
             public boolean write(String key, String value) { return false; }

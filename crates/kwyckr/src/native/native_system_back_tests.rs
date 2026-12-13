@@ -53,7 +53,7 @@ async fn linux_generated_host_goes_back_and_forward_through_page_history() {
 fn android_host_goes_back_in_page_history_and_leaves_the_app_from_the_first_route() {
     let source = super::android::java_source(
         &super::linux_host_tests::LinuxHostTests::application(NativeMenuConfig::default()),
-        "org.tachyon.system_back",
+        "org.kwyckr.system_back",
         false,
         &super::linux_host_tests::LinuxHostTests::index(),
     );

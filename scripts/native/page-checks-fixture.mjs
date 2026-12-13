@@ -247,7 +247,7 @@ class FreshController {
       name: 'Page Checks',
       start_url: '/',
       tac: {
-        application: { id: 'dev.tachyon.page-checks' },
+        application: { id: 'dev.kwyckr.page-checks' },
         visibility: { check: false },
         yon: { origin: yonOrigin },
         cache: [{ path: '/api/notes', policy: 'network-first' }],

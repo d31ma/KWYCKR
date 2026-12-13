@@ -14,7 +14,7 @@ struct NativeExternalOutputTests {
 
 impl NativeExternalOutputTests {
     const COMPONENT: &'static str = "client/components/native/output/tac.html";
-    const MANIFEST: &'static str = r#"{"name":"External Output","start_url":"/","tac":{"application":{"id":"dev.tachyon.external-output","version":"1.0.0"}}}"#;
+    const MANIFEST: &'static str = r#"{"name":"External Output","start_url":"/","tac":{"application":{"id":"dev.kwyckr.external-output","version":"1.0.0"}}}"#;
 
     fn new(view: &str) -> io::Result<Self> {
         let temporary_root = fs::canonicalize(std::env::temp_dir())?;

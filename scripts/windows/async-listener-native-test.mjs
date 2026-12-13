@@ -107,7 +107,7 @@ impl HeardService {
   static stage(root, language) {
     const application = `AsyncListener${this.names[language]}`
     const checks = Object.fromEntries(['names', 'constants', 'visibility', 'duplication', 'cohesion'].map((name) => [name, { check: false }]))
-    const manifest = { name: application, start_url: '/', tac: { ...checks, application: { id: `dev.tachyon.async-listener-${language}`, version: '0.0.1' } } }
+    const manifest = { name: application, start_url: '/', tac: { ...checks, application: { id: `dev.kwyckr.async-listener-${language}`, version: '0.0.1' } } }
     WindowsGate.write(root, 'client/manifest.json', JSON.stringify(manifest, null, 2))
     WindowsGate.write(root, `client/models/Ping.${language}`, this.models[language])
     WindowsGate.write(root, `client/services/HeardService.${language}`, this.services[language])

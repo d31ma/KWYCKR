@@ -33,7 +33,7 @@ impl WindowsTitleBarTests {
         NativeApplication {
             name: String::from("Title Bar Check"),
             executable_name: String::from("TitleBarCheck"),
-            application_id: String::from("org.tachyon.title-bar-check"),
+            application_id: String::from("org.kwyckr.title-bar-check"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),

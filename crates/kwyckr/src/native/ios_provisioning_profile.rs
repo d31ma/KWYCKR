@@ -217,7 +217,7 @@ mod tests {
     #[test]
     fn the_profile_names_its_team_app_id_and_kind() {
         let development = IosProvisioningProfile::from_plist(profile(
-            "A1B2C3D4E5.dev.tachyon.catalog",
+            "A1B2C3D4E5.dev.kwyckr.catalog",
             true,
             true,
         ));
@@ -225,7 +225,7 @@ mod tests {
         assert_eq!(development.team(), "A1B2C3D4E5");
         assert_eq!(
             development.application_identifier(),
-            "A1B2C3D4E5.dev.tachyon.catalog"
+            "A1B2C3D4E5.dev.kwyckr.catalog"
         );
         assert!(development.debuggable());
         assert!(!development.is_app_store());
@@ -252,13 +252,13 @@ mod tests {
     #[test]
     fn a_profile_must_fit_the_team_the_app_id_and_the_build() {
         let development =
-            IosProvisioningProfile::from_plist(profile("A1B2C3D4E5.dev.tachyon.*", true, true));
+            IosProvisioningProfile::from_plist(profile("A1B2C3D4E5.dev.kwyckr.*", true, true));
         development
-            .check(&signing("A1B2C3D4E5"), "dev.tachyon.catalog", false)
+            .check(&signing("A1B2C3D4E5"), "dev.kwyckr.catalog", false)
             .expect("development profile for --device");
 
         let text = development
-            .check(&signing("Z9Y8X7W6V5"), "dev.tachyon.catalog", false)
+            .check(&signing("Z9Y8X7W6V5"), "dev.kwyckr.catalog", false)
             .expect_err("other team")
             .to_string();
         assert!(text.contains("KW1605"), "{text}");
@@ -274,7 +274,7 @@ mod tests {
         );
 
         let text = development
-            .check(&signing("A1B2C3D4E5"), "dev.tachyon.catalog", true)
+            .check(&signing("A1B2C3D4E5"), "dev.kwyckr.catalog", true)
             .expect_err("not for the store")
             .to_string();
         assert!(
@@ -283,20 +283,20 @@ mod tests {
         );
 
         let exact = IosProvisioningProfile::from_plist(profile(
-            "A1B2C3D4E5.dev.tachyon.catalog",
+            "A1B2C3D4E5.dev.kwyckr.catalog",
             false,
             false,
         ));
         exact
-            .check(&signing("A1B2C3D4E5"), "dev.tachyon.catalog", true)
+            .check(&signing("A1B2C3D4E5"), "dev.kwyckr.catalog", true)
             .expect("App Store profile for --release");
         let text = exact
-            .check(&signing("A1B2C3D4E5"), "dev.tachyon.catalog.extra", true)
+            .check(&signing("A1B2C3D4E5"), "dev.kwyckr.catalog.extra", true)
             .expect_err("exact id only")
             .to_string();
         assert!(text.contains("does not cover"), "{text}");
         let text = exact
-            .check(&signing("A1B2C3D4E5"), "dev.tachyon.catalog", false)
+            .check(&signing("A1B2C3D4E5"), "dev.kwyckr.catalog", false)
             .expect_err("store profile on a device")
             .to_string();
         assert!(text.contains("is an App Store profile. --device"), "{text}");
@@ -305,9 +305,9 @@ mod tests {
     #[test]
     fn entitlements_name_the_concrete_app_and_follow_the_profile() {
         let development = IosProvisioningProfile::from_plist(profile("A1B2C3D4E5.*", true, true));
-        let entitlements = development.entitlements("A1B2C3D4E5", "dev.tachyon.catalog", "");
+        let entitlements = development.entitlements("A1B2C3D4E5", "dev.kwyckr.catalog", "");
         assert!(entitlements.contains(
-            "<key>application-identifier</key><string>A1B2C3D4E5.dev.tachyon.catalog</string>"
+            "<key>application-identifier</key><string>A1B2C3D4E5.dev.kwyckr.catalog</string>"
         ));
         assert!(
             entitlements.contains(
@@ -319,7 +319,7 @@ mod tests {
 
         let store = IosProvisioningProfile::from_plist(profile("A1B2C3D4E5.*", false, false));
         let domains = "\n<key>com.apple.developer.associated-domains</key><array/>";
-        let entitlements = store.entitlements("A1B2C3D4E5", "dev.tachyon.catalog", domains);
+        let entitlements = store.entitlements("A1B2C3D4E5", "dev.kwyckr.catalog", domains);
         assert!(entitlements.contains("<key>get-task-allow</key><false/>"));
         assert!(entitlements.contains(&format!(
             "<key>beta-reports-active</key><true/>{domains}\n</dict>"

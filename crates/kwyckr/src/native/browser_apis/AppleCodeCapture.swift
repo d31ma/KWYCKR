@@ -1,7 +1,7 @@
 
 final class AppleCodeCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
     private let session = AVCaptureSession()
-    private let queue = DispatchQueue(label: "dev.tachyon.code-scanner")
+    private let queue = DispatchQueue(label: "dev.kwyckr.code-scanner")
     private let found: @Sendable (String) -> Void
     private var done = false
 

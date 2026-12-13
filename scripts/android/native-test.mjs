@@ -24,7 +24,7 @@ assert.ok(AndroidGate.sdk, 'ANDROID_HOME or ANDROID_SDK_ROOT is required');
 
 class AndroidDevice {
   static adb = path.join(AndroidGate.sdk, 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
-  static packageName = 'dev.tachyon.phase_five';
+  static packageName = 'dev.kwyckr.phase_five';
   static evidence = path.join(AndroidGate.repo, 'target/phase5-android-evidence');
 }
 
@@ -53,7 +53,7 @@ function countStatus(page) {
 }
 
 function writeFixture(project) {
-  write(project, 'client/manifest.json', JSON.stringify({ name: 'Phase Five', start_url: '/', tac: { scripts: ['/shared/android-probe.js'], application: { id: 'dev.tachyon.phase-five', version: '0.1.0', build: 5 } } }));
+  write(project, 'client/manifest.json', JSON.stringify({ name: 'Phase Five', start_url: '/', tac: { scripts: ['/shared/android-probe.js'], application: { id: 'dev.kwyckr.phase-five', version: '0.1.0', build: 5 } } }));
   write(project, 'client/shared/android-probe.js', `const hostCall = globalThis.__tachyonNativeHostCall;
 globalThis.__tachyonNativeHostCall = (capability, payload) => {
   const request = JSON.parse(payload);

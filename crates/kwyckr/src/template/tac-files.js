@@ -1,6 +1,6 @@
 class TacFiles {
   static key = Symbol.for('tachyon.tac.files')
-  static webKey = Symbol.for('tachyon.tac.web')
+  static webKey = Symbol.for('kwyckr.client.web')
   static grants = 'meta[name="tachyon-browser-apis"]'
   static zoneAttribute = 'data-tac-drop-zone'
   static overAttribute = 'data-tac-drag-over'

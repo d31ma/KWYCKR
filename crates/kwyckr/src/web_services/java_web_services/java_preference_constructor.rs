@@ -125,7 +125,7 @@ mod tests {
 
     #[test]
     fn preference_constructors_preserve_order_and_ignore_other_class_constructors() {
-        let source = "class Other { Other(String ignored) {} }\nclass ChoiceService {\n private final PreferenceStrings preferences;\n ChoiceService(final PreferenceStrings preferences) { this.preferences = preferences; }\n String answer() { return preferences.read(\"tachyon.platform\"); }\n}";
+        let source = "class Other { Other(String ignored) {} }\nclass ChoiceService {\n private final PreferenceStrings preferences;\n ChoiceService(final PreferenceStrings preferences) { this.preferences = preferences; }\n String answer() { return preferences.read(\"kwyckr.platform\"); }\n}";
         let names = JavaPreferenceConstructor::read(
             Path::new("client/services/ChoiceService.java"),
             source,

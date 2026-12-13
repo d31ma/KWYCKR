@@ -83,7 +83,7 @@ int main(void) {
         let application = yckr_core::native_config::NativeApplication {
             name: String::from("Windows Host Check"),
             executable_name: String::from("WindowsHostCheck"),
-            application_id: String::from("org.tachyon.windows-host-check"),
+            application_id: String::from("org.kwyckr.windows-host-check"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),

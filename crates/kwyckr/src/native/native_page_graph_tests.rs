@@ -24,7 +24,7 @@ impl NativePageGraphCheck {
             web_assembly: false,
             application_provider: false,
         };
-        super::rust::stage(&[input], root, "org.tachyon.root-properties")
+        super::rust::stage(&[input], root, "org.kwyckr.root-properties")
             .map(|source| source.expect("native source"))
     }
     const WORKER_PROVIDER: &str = r#"
@@ -214,7 +214,7 @@ fn main() {
                 }
             })
             .collect::<Vec<_>>();
-        super::rust::stage(&inputs, root, "org.tachyon.page-graph")
+        super::rust::stage(&inputs, root, "org.kwyckr.page-graph")
             .map(|source| source.expect("native Rust source"))
     }
 
@@ -374,7 +374,7 @@ fn native_rust_page_graph_rejects_arc_aliases_that_would_lose_wire_setters() {
         application_provider: false,
     })
     .collect::<Vec<_>>();
-    let failure = super::rust::stage(&inputs, root.path(), "org.tachyon.mutable-arc")
+    let failure = super::rust::stage(&inputs, root.path(), "org.kwyckr.mutable-arc")
         .expect_err("unsafe Arc alias must fail");
     assert!(
         failure.to_string().contains("writable page fields"),
@@ -516,7 +516,7 @@ async fn native_rust_page_graph_applies_properties_before_root_start() {
     );
     let source = root.path().join("runtime-properties.rs");
     let fixture = r#"
-const TAC_APPLICATION_ID: &str = "org.tachyon.runtime-properties";
+const TAC_APPLICATION_ID: &str = "org.kwyckr.runtime-properties";
 #[derive(Default)]
 struct LabelService { label: String, observed: String }
 fn definition() -> NativeServiceDefinition<std::rc::Rc<core::cell::RefCell<LabelService>>> {

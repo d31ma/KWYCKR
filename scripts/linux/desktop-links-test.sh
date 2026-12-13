@@ -10,7 +10,7 @@ write_fixture() {
   "name": "Link Gate",
   "start_url": "/",
   "tac": {
-    "application": { "id": "dev.tachyon.link-gate", "version": "0.0.1", "build": 3, "links": { "schemes": ["linkgate"] } }
+    "application": { "id": "dev.kwyckr.link-gate", "version": "0.0.1", "build": 3, "links": { "schemes": ["linkgate"] } }
   }
 }
 JSON
@@ -54,7 +54,7 @@ build_native_app() {
   test -f "$deb"
   dpkg-deb -x "$deb" "$fixture/installed"
   test -x "$fixture/dist/linux/LinkGate/bin/LinkGate"
-  grep -qx 'MimeType=x-scheme-handler/linkgate;' "$fixture/dist/linux/LinkGate/dev.tachyon.link-gate.desktop"
+  grep -qx 'MimeType=x-scheme-handler/linkgate;' "$fixture/dist/linux/LinkGate/dev.kwyckr.link-gate.desktop"
 }
 
 use_a_writable_runtime_folder() {
@@ -133,8 +133,8 @@ install_app_desktop_file() {
   local fixture=$1
   echo '==> installing the .deb desktop file into the private applications folder'
   local installed="$fixture/installed"
-  local source="$installed/usr/share/applications/dev.tachyon.link_gate.desktop"
-  local target="$XDG_DATA_HOME/applications/dev.tachyon.link_gate.desktop"
+  local source="$installed/usr/share/applications/dev.kwyckr.link_gate.desktop"
+  local target="$XDG_DATA_HOME/applications/dev.kwyckr.link_gate.desktop"
   grep -qx 'Exec=linkgate %u' "$source"
   grep -qx 'MimeType=x-scheme-handler/linkgate;' "$source"
   sed "s#^Exec=linkgate %u\$#Exec=$installed/usr/bin/linkgate %u#" "$source" > "$target"
@@ -142,12 +142,12 @@ install_app_desktop_file() {
   if command -v desktop-file-validate >/dev/null; then desktop-file-validate "$target"; fi
   if command -v update-desktop-database >/dev/null; then
     update-desktop-database "$XDG_DATA_HOME/applications"
-    grep -q '^x-scheme-handler/linkgate=dev.tachyon.link_gate.desktop' "$XDG_DATA_HOME/applications/mimeinfo.cache"
+    grep -q '^x-scheme-handler/linkgate=dev.kwyckr.link_gate.desktop' "$XDG_DATA_HOME/applications/mimeinfo.cache"
   else
     echo '==> update-desktop-database is missing, so the scheme is made the default in mimeapps.list instead'
-    xdg-mime default dev.tachyon.link_gate.desktop x-scheme-handler/linkgate
+    xdg-mime default dev.kwyckr.link_gate.desktop x-scheme-handler/linkgate
   fi
-  gio mime x-scheme-handler/linkgate | grep -q 'dev.tachyon.link_gate.desktop'
+  gio mime x-scheme-handler/linkgate | grep -q 'dev.kwyckr.link_gate.desktop'
 }
 
 turn_off_desktop_portals() {
@@ -236,7 +236,7 @@ stop_process() {
 open_external_links() {
   local path=$1
   local bus_log="$FIXTURE/desktop/bus-$path.log"
-  local log="$XDG_STATE_HOME/tachyon/dev.tachyon.link-gate.jsonl"
+  local log="$XDG_STATE_HOME/tachyon/dev.kwyckr.link-gate.jsonl"
   rm -f "$RECORDS" "$log"
   dbus-monitor --session > "$bus_log" 2>&1 &
   local monitor=$!
@@ -281,19 +281,19 @@ application_process() {
   for _ in $(seq 150); do
     local answer
     answer=$(gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
-      --method org.freedesktop.DBus.GetConnectionUnixProcessID dev.tachyon.link_gate 2>/dev/null || true)
+      --method org.freedesktop.DBus.GetConnectionUnixProcessID dev.kwyckr.link_gate 2>/dev/null || true)
     if [[ $answer =~ \(uint32\ ([0-9]+),\) ]]; then
       echo "${BASH_REMATCH[1]}"
       return
     fi
     sleep 0.2
   done
-  echo 'dev.tachyon.link_gate never joined the session bus' >&2
+  echo 'dev.kwyckr.link_gate never joined the session bus' >&2
   exit 1
 }
 
 open_scheme_links() {
-  local log="$XDG_STATE_HOME/tachyon/dev.tachyon.link-gate.jsonl"
+  local log="$XDG_STATE_HOME/tachyon/dev.kwyckr.link-gate.jsonl"
   rm -f "$log"
   echo '==> gio open linkgate://help?tab=2 starts the app at its route'
   gio open 'linkgate://help?tab=2'

@@ -72,7 +72,7 @@ impl AppearanceService {
             web_assembly: false,
             application_provider: false,
         };
-        super::rust::stage(&[input], root, "org.tachyon.window-appearance")
+        super::rust::stage(&[input], root, "org.kwyckr.window-appearance")
             .expect("staged Rust services")
             .expect("native Rust source")
     }

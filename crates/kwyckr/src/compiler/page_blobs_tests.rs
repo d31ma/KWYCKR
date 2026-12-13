@@ -100,7 +100,7 @@ globalThis[filesKey] = { held: (id) => { if (!held.has(id)) throw new Error(`UPL
 ;(0, eval)(`${await readFile('./tac-web.js', 'utf8')}\nglobalThis.TacWebApis = TacWebApis`)
 const sent = []
 TacWebApis.events = { publish: () => {}, send: (owner, name, value) => sent.push([owner?.name ?? 'nobody', name, value]) }
-const web = globalThis[Symbol.for('tachyon.tac.web')]
+const web = globalThis[Symbol.for('kwyckr.client.web')]
 const owner = { name: 'caller' }
 const ask = (call, args = []) => JSON.parse(web.calling(owner, () => web.host(JSON.stringify({ api: 'blobs', call, args }))))
 const settle = async () => { for (let round = 0; round < 40; round += 1) await new Promise((resolve) => setTimeout(resolve, 0)) }

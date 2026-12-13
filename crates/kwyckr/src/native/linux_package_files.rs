@@ -169,7 +169,7 @@ mod tests {
         );
         application.name = String::from("Linux <Gate>");
         application.executable_name = String::from("LinuxGate");
-        application.application_id = String::from("dev.tachyon.linux-gate");
+        application.application_id = String::from("dev.kwyckr.linux-gate");
         application.version = String::from("0.0.1");
         application.build = 7;
         application.description = String::from("Shows the gate & its routes.\nSecond line.");
@@ -187,7 +187,7 @@ mod tests {
         let entry = LinuxPackageFiles::desktop_entry(&application, &names(&application));
         assert!(entry.starts_with("[Desktop Entry]\nType=Application\nName=Linux <Gate>\n"));
         assert!(entry.contains("Comment=Shows the gate & its routes\n"));
-        assert!(entry.contains("Exec=linuxgate\nIcon=dev.tachyon.linux_gate\n"));
+        assert!(entry.contains("Exec=linuxgate\nIcon=dev.kwyckr.linux_gate\n"));
         assert!(entry.contains("X-Tachyon-Version=0.0.1\nX-Tachyon-Build=7\n"));
         let mut plain = application.clone();
         plain.icons.clear();
@@ -202,7 +202,7 @@ mod tests {
         application.links = yckr_core::native_links::NativeLinks::declared(&["gate"], &[]);
         let entry = LinuxPackageFiles::desktop_entry(&application, &names(&application));
         assert!(entry.contains(
-            "Exec=linuxgate %u\nIcon=dev.tachyon.linux_gate\nMimeType=x-scheme-handler/gate;\n"
+            "Exec=linuxgate %u\nIcon=dev.kwyckr.linux_gate\nMimeType=x-scheme-handler/gate;\n"
         ));
     }
 
@@ -211,12 +211,12 @@ mod tests {
         let application = application();
         let metainfo =
             LinuxPackageFiles::metainfo(&application, &names(&application), 1_700_000_000);
-        assert!(metainfo.contains("<id>dev.tachyon.linux_gate</id>"));
+        assert!(metainfo.contains("<id>dev.kwyckr.linux_gate</id>"));
         assert!(metainfo.contains("<name>Linux &lt;Gate&gt;</name>"));
         assert!(metainfo.contains("<summary>Shows the gate &amp; its routes</summary>"));
         assert!(metainfo.contains("<p>Shows the gate &amp; its routes. Second line.</p>"));
         assert!(metainfo.contains(
-            r#"<launchable type="desktop-id">dev.tachyon.linux_gate.desktop</launchable>"#
+            r#"<launchable type="desktop-id">dev.kwyckr.linux_gate.desktop</launchable>"#
         ));
         assert!(metainfo.contains("<binary>linuxgate</binary>"));
         assert!(metainfo.contains(r#"<release version="0.0.1" date="2023-11-14"/>"#));

@@ -24,7 +24,7 @@ impl IosRustLinkCheck {
             web_assembly: false,
             application_provider: false,
         };
-        super::rust::stage(&[input], root, "dev.tachyon.ios-rust")
+        super::rust::stage(&[input], root, "dev.kwyckr.ios-rust")
             .expect("stage")
             .expect("Rust companion")
     }

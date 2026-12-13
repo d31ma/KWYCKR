@@ -539,7 +539,7 @@ export class WasmFeaturesFixture {
     assert.ok(!fixture.needsYon || options.yonOrigin, `the ${check} check needs a running Yon: pass yonOrigin`)
     const staged = fixture.stage(project, language, options)
     const application = this.application(check, language)
-    const id = `dev.tachyon.wasm-${check}-${language}`
+    const id = `dev.kwyckr.wasm-${check}-${language}`
     const yon = { yon: { origin: fixture.needsYon ? options.yonOrigin : this.idleYon } }
     const tac = { ...this.checkFlags, ...staged.tac, scripts: [`/${WasmProbeSource.script.slice('client/'.length)}`], application: { ...staged.tac?.application, id, version: '0.0.1' }, ...yon }
     this.write(project, 'client/manifest.json', JSON.stringify({ name: application, start_url: '/', tac }, null, 2))

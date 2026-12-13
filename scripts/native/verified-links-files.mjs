@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 class VerifiedLinksFiles {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   static defaultHost = 'd31ma.github.io';
-  static linkGateId = 'dev.tachyon.link-gate';
-  static windowsGateId = 'dev.tachyon.browser-gate-package';
+  static linkGateId = 'dev.kwyckr.link-gate';
+  static windowsGateId = 'dev.kwyckr.browser-gate-package';
   static windowsGatePublisher = 'CN=Tachyon Browser Gate';
   static names = ['apple-app-site-association', 'assetlinks.json', 'windows-app-web-link'];
   static usage = `Usage: node scripts/native/verified-links-files.mjs --apple-team-id <id> --android-cert-sha256 <list>

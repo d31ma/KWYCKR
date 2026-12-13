@@ -17,7 +17,7 @@ class AndroidYonOriginTest {
   static profile = 'debug'
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT
   static adb = path.join(AndroidYonOriginTest.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb')
-  static packageName = 'dev.tachyon.yon_reach'
+  static packageName = 'dev.kwyckr.yon_reach'
   static applicationName = 'Yon Reach'
   static appOrigin = 'https://appassets.tachyon.local'
   static timeout = 30000
@@ -107,7 +107,7 @@ export default class GreetingController {
       directory: project,
       yonOrigin: `http://localhost:${port}`,
       appOrigins: [this.appOrigin],
-      manifest: { name: this.applicationName, start_url: '/', tac: { application: { id: 'dev.tachyon.yon-reach', version: '0.1.0', build: 1 } } },
+      manifest: { name: this.applicationName, start_url: '/', tac: { application: { id: 'dev.kwyckr.yon-reach', version: '0.1.0', build: 1 } } },
       files: this.files(),
       elements: ['kotlin-reach'],
     }).write()

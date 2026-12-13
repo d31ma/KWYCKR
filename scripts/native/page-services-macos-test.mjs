@@ -87,7 +87,7 @@ class MacOsPageServicesTest {
   /** @param {string} language */
   static async checkService(language) {
     const project = path.join(this.root, `tally-${language}`)
-    const id = `dev.tachyon.tally-macos-${language}`
+    const id = `dev.kwyckr.tally-macos-${language}`
     const application = this.stage(project, id)
     this.copyService(project, language)
     const started = Date.now()
@@ -149,7 +149,7 @@ class MacOsPageServicesTest {
   static async checkWindowCaller(language) {
     const project = path.join(this.root, `window-${language}`)
     const application = PageServicesFixture.stageWindowCaller(project, language, this.callerFolders[language] ?? 'client')
-    const id = `dev.tachyon.window-${language}`
+    const id = `dev.kwyckr.window-${language}`
     const app = this.open(project, application)
     const linked = this.assertLinked(project, language, 'report')
     try {
@@ -164,7 +164,7 @@ class MacOsPageServicesTest {
 
   static async checkWindowRefusal() {
     const project = path.join(this.root, 'window-refusal')
-    const id = 'dev.tachyon.window-refusal'
+    const id = 'dev.kwyckr.window-refusal'
     const application = PageServicesFixture.stageWindowRefusal(project, id)
     const app = this.open(project, application)
     try {
@@ -187,7 +187,7 @@ class MacOsPageServicesTest {
   static async checkPickerCaller(language) {
     const project = path.join(this.root, `picker-${language}`)
     const { application, notes } = PageServicesFixture.stagePicker(project, language)
-    const id = `dev.tachyon.picker-${language}`
+    const id = `dev.kwyckr.picker-${language}`
     const [read, cancelled] = PageServicesFixture.pickerStatuses[language]
     const app = this.open(project, application)
     const linked = this.assertLinked(project, language, 'picker')
@@ -206,7 +206,7 @@ class MacOsPageServicesTest {
   static async checkScopedStyle() {
     const project = path.join(this.root, 'scoped-style')
     const application = PageServicesFixture.stageScopedStyle(project)
-    const id = 'dev.tachyon.scoped-style'
+    const id = 'dev.kwyckr.scoped-style'
     const app = this.open(project, application)
     try {
       await this.drive(id, [['wait', PageServicesFixture.scopedVerdict]])

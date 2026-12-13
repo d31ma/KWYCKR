@@ -9,7 +9,7 @@ use super::native_settings_files::NativeSettingsFiles;
 struct MacOsReleaseCli;
 
 impl MacOsReleaseCli {
-    const MANIFEST: &'static str = r#"{"name":"Release Check","start_url":"/","tac":{"application":{"id":"dev.tachyon.release-check","version":"1.2.0","build":3,"permissions":{"geolocation":"Shows stores near you"}},"browserApis":["geolocation"],"visibility":{"check":false}}}"#;
+    const MANIFEST: &'static str = r#"{"name":"Release Check","start_url":"/","tac":{"application":{"id":"dev.kwyckr.release-check","version":"1.2.0","build":3,"permissions":{"geolocation":"Shows stores near you"}},"browserApis":["geolocation"],"visibility":{"check":false}}}"#;
     const PAGE: &'static str = "<release-panel />\n";
     const COMPONENT: &'static str = "<main aria-label=\"Home\"><h1>Home</h1></main>\n";
 

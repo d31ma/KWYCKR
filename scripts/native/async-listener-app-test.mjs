@@ -239,7 +239,7 @@ export default class AsyncProbeService {
   /** @param {string} project @param {'swift' | 'kt' | 'rs'} language */
   static stage(project, language) {
     const checks = Object.fromEntries(['names', 'constants', 'visibility', 'duplication', 'cohesion'].map((name) => [name, { check: false }]))
-    const applicationId = `dev.tachyon.async-listener-${language}`
+    const applicationId = `dev.kwyckr.async-listener-${language}`
     const name = `AsyncListener${this.names[language]}`
     this.write(project, 'client/manifest.json', JSON.stringify({ name, start_url: '/', tac: { ...checks, application: { id: applicationId, version: '0.0.1' } } }, null, 2))
     this.write(project, `client/models/Ping.${language}`, this.models[language])
@@ -512,7 +512,7 @@ export default class SharedProbeService {
   static stage(project, language) {
     assert.ok(this.files[language], `the shared Setup check runs linked Swift, Kotlin or Rust services, not ${language}`)
     const checks = Object.fromEntries(['names', 'constants', 'visibility', 'duplication', 'cohesion'].map((name) => [name, { check: false }]))
-    const applicationId = `dev.tachyon.shared-setup-${language}`
+    const applicationId = `dev.kwyckr.shared-setup-${language}`
     const name = `SharedConfig${AsyncListenerApp.names[language]}`
     const tac = { ...checks, application: { id: applicationId, version: '0.0.1' }, yon: this.idleYon }
     AsyncListenerApp.write(project, 'client/manifest.json', JSON.stringify({ name, start_url: '/', tac }, null, 2))

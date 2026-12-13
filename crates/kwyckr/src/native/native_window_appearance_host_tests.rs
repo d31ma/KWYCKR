@@ -73,7 +73,7 @@ impl WindowAppearanceHostTests {
         let application = yckr_core::native_config::NativeApplication {
             name: String::from("Appearance Check"),
             executable_name: String::from("AppearanceCheck"),
-            application_id: String::from("org.tachyon.window-appearance-check"),
+            application_id: String::from("org.kwyckr.window-appearance-check"),
             version: String::from("1.0.0"),
             build: 1,
             entry_route: String::from("/"),
@@ -123,7 +123,7 @@ impl WindowAppearanceHostTests {
         Self::write(
             root,
             &format!("{}/Info.plist", Self::BUNDLE),
-            "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>AppearanceCheck</string><key>CFBundleIdentifier</key><string>org.tachyon.window-appearance-check</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>",
+            "<?xml version=\"1.0\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>AppearanceCheck</string><key>CFBundleIdentifier</key><string>org.kwyckr.window-appearance-check</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>",
         );
         let host = Self::write(root, "AppearanceCheck.swift", &Self::host(variant));
         let executable = root.join(format!("{}/MacOS/AppearanceCheck", Self::BUNDLE));
