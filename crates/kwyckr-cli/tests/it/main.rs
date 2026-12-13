@@ -47,6 +47,7 @@ mod native_architecture_cli;
 mod native_capability_cli;
 mod native_settings_files;
 mod native_view_cli;
+mod neutral_built_names;
 mod one_test_per_case;
 #[cfg(unix)]
 mod outside_engine;
