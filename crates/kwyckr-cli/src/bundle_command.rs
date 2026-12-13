@@ -13,6 +13,7 @@ use crate::shell_bundle::ShellBundle;
 use crate::source_fingerprint::SourceFingerprint;
 use crate::target_build::TargetBuild;
 use crate::target_list::TargetList;
+use kwyckr::TerminalText;
 use kwyckr::{AppTarget, Failure, TargetSupport};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -141,7 +142,7 @@ impl BundleCommand {
                     }
                     fingerprint = next;
                     if let Err(failure) = Self::build_targets(project, out_dir, targets, options).await {
-                        eprint!("{failure}");
+                        TerminalText::error_block(&failure.to_string());
                     }
                 }
             }

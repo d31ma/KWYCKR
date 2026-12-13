@@ -75,6 +75,9 @@ mod tac_python;
 mod tac_ruby;
 mod tac_web;
 mod template;
+mod terminal_text;
+#[cfg(test)]
+mod terminal_text_tests;
 #[cfg(any(test, feature = "test-support"))]
 pub mod test_support;
 #[cfg(test)]
@@ -119,6 +122,7 @@ pub use scaffold::{
 };
 pub use tac_doctor::ClientToolchains;
 pub use template::{AccessibilityCheck, BracedAttribute, ComponentRegistry, TemplateFrontend};
+pub use terminal_text::TerminalText;
 pub use yckr_core::failure::Failure;
 pub use yckr_core::migration::{MigrationFinding, MigrationReport, MigrationStatus};
 pub use yckr_core::routing::{RouteMatch, match_route};

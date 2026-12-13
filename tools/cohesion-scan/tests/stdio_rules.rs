@@ -20,6 +20,19 @@ impl StdioRules {
     const TEST_FILE_ENDINGS: [&'static str; 2] = ["_tests.rs", "_test.rs"];
     const TEST_FILE_NAMES: [&'static str; 2] = ["tests.rs", "test_support.rs"];
     const WRITES: [&'static str; 4] = ["println!(", "print!(", "io::stdout()", "Stdio::inherit()"];
+    const SPLIT_WRITES: [&'static str; 3] = ["eprintln!(", "eprint!(", "writeln!("];
+    const ONE_WRITE_SCOPE: [&'static str; 2] =
+        ["crates/kwyckr-cli/src/", "crates/kwyckr/src/page_server/"];
+    const SPLIT_WRITE_FILES: [(&'static str, &'static str); 2] = [
+        (
+            "crates/kwyckr-cli/src/migrate_command.rs",
+            "migrate command, run without a link",
+        ),
+        (
+            "crates/kwyckr-cli/src/static_preview.rs",
+            "preview --static, refused with --control",
+        ),
+    ];
     const STARTS: [&'static str; 4] = [".spawn()", ".status()", ".group_spawn()", ".output()"];
     const PROCESS_MARKERS: [&'static str; 4] = [
         "process::Command",
@@ -250,7 +263,17 @@ impl StdioRules {
     }
 
     fn writes(text: &str) -> usize {
-        Self::WRITES
+        Self::count(text, &Self::WRITES)
+    }
+
+    fn in_one_write_scope(path: &str) -> bool {
+        Self::ONE_WRITE_SCOPE
+            .iter()
+            .any(|scope| path.starts_with(scope))
+    }
+
+    fn count(text: &str, patterns: &[&str]) -> usize {
+        patterns
             .iter()
             .map(|pattern| {
                 text.match_indices(pattern)
@@ -343,6 +366,19 @@ fn stdout_is_written_only_in_the_listed_files() -> TestResult {
 }
 
 #[test]
+fn frontend_terminal_lines_are_written_in_one_call_or_listed() -> TestResult {
+    let found: BTreeSet<String> = StdioRules::production_files()?
+        .into_iter()
+        .filter(|(path, _text)| StdioRules::in_one_write_scope(path))
+        .filter(|(_path, text)| StdioRules::count(text, &StdioRules::SPLIT_WRITES) > 0)
+        .map(|(path, _text)| path)
+        .collect();
+    let listed = StdioRules::listed(&StdioRules::SPLIT_WRITE_FILES);
+    assert_eq!(found, listed, "{}", StdioRules::difference(&found, &listed));
+    Ok(())
+}
+
+#[test]
 fn every_child_start_sets_stdin_and_stdout_or_is_listed() -> TestResult {
     let found: BTreeSet<String> = StdioRules::production_files()?
         .iter()
@@ -371,6 +407,7 @@ fn every_listed_exception_has_a_reason() {
     let reasons = StdioRules::STDOUT_FILES
         .iter()
         .chain(StdioRules::CHILD_STARTS.iter())
+        .chain(StdioRules::SPLIT_WRITE_FILES.iter())
         .map(|(_name, reason)| reason);
     assert!(reasons.into_iter().all(|reason| !reason.is_empty()));
 }

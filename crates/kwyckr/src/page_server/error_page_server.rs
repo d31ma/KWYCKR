@@ -3,6 +3,7 @@ use super::{
     ProducerTasks, ServerListener, WatchWait,
 };
 use crate::hot_update::{SourceChanges, SourceWatcher};
+use crate::terminal_text::TerminalText;
 use crate::tool_restart::ToolUpdate;
 use crate::{Failure, ToolRestart};
 use axum::Router;
@@ -158,7 +159,7 @@ impl ErrorPageServer {
             .with_graceful_shutdown(stopping.cancelled_owned())
             .await;
         if let Err(error) = served {
-            eprintln!("The error page stopped unexpectedly: {error}");
+            TerminalText::error_line(&format!("The error page stopped unexpectedly: {error}"));
         }
     }
 

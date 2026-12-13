@@ -87,7 +87,10 @@ fn kwyckr_serve_without_a_backend_answers_503_with_a_hint_and_still_serves_pages
     let dumps = FrontendLink::dumps(frontend.pid())?;
     let lines = frontend.all_lines();
     let status = frontend.stop()?;
-    let hint = format!("Start the backend: yckr --k serve {}\n", root.display());
+    let hint = format!(
+        "The backend is not answering. Under yckr --kw --k it starts again by itself, so try again in a moment. If you started it yourself, start it again: yckr --k serve {}\n",
+        root.display()
+    );
     let named = format!("{}{}", FrontendLink::NO_BACKEND, root.display());
     assert_eq!(items.status, 503, "{}", items.body);
     assert!(items.body.ends_with(&hint), "{:?}", items.body);

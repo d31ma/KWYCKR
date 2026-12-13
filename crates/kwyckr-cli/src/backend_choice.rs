@@ -11,6 +11,7 @@ use std::net::{SocketAddr, ToSocketAddrs as _};
 use std::path::Path;
 use std::sync::Arc;
 use yckr_cli::CliFailure;
+use yckr_cli::utils::TerminalLine;
 use yckr_serve::key_file::KeyFile;
 
 pub enum BackendChoice {
@@ -115,7 +116,7 @@ impl BackendChoice {
 
     fn warn_when_remote(address: SocketAddr) {
         if !address.ip().is_loopback() {
-            eprintln!("{}", Self::PLAIN_HTTP_WARNING);
+            TerminalLine::error(Self::PLAIN_HTTP_WARNING);
         }
     }
 

@@ -152,7 +152,10 @@ fn kwyckr_serve_answers_503_while_its_backend_is_down_and_recovers_on_a_new_reco
     FrontendSwitch::watch_for(&mut frontend, FrontendSwitch::SWITCHED)?;
     let up = HttpAnswer::get(&address, "/items", FrontendSwitch::JSON)?;
     let status = frontend.stop()?;
-    let hint = format!("Start the backend: yckr --k serve {}\n", root.display());
+    let hint = format!(
+        "The backend is not answering. Under yckr --kw --k it starts again by itself, so try again in a moment. If you started it yourself, start it again: yckr --k serve {}\n",
+        root.display()
+    );
     assert_eq!(down.status, 503, "{}", down.body);
     assert!(down.body.ends_with(&hint), "{:?}", down.body);
     assert_eq!(up.status, 200, "{}", up.body);

@@ -2,6 +2,7 @@ use super::BackendSwitch;
 use super::backend_absence::BackendAbsence;
 use super::backend_target::BackendTarget;
 use super::forward_attempt::ForwardAttempt;
+use super::guard_refusal::GuardRefusal;
 use super::pooled_body::PooledBody;
 use super::replay_request::ReplayRequest;
 use crate::backend_secret::BackendSecret;
@@ -51,6 +52,7 @@ impl BackendForwarder {
     async fn forward_with(&self, request: Request<Body>, internal: HeaderMap) -> Response<Body> {
         let target = self.switch.current();
         let answer = Self::forward_to(target, request, internal).await;
+        let answer = GuardRefusal::screened(answer).await;
         answer.unwrap_or_else(|| self.absence.answer())
     }
 

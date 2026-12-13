@@ -8,6 +8,8 @@ impl OutsideEngine {
     const SETTINGS_FILE: &'static str = "config.json";
     const SHOWN_FILE: &'static str = "~/.yckr/config.json";
     const ENGINES_KEY: &'static str = "engines";
+    const FORMAT_KEY: &'static str = "format";
+    const FORMAT: u32 = 1;
     #[cfg(windows)]
     const HOME_VARIABLE: &'static str = "USERPROFILE";
     #[cfg(not(windows))]
@@ -42,8 +44,10 @@ impl OutsideEngine {
             .join(Self::SETTINGS_FILE);
         let text = std::fs::read_to_string(&file).map_err(|error| {
             format!(
-                "the frontend tests need a kyckr engine built by KYCKR: write {} with {{\"{}\": {{\"{name}\": \"<path to {name}>\"}}}} ({error})",
+                "the frontend tests need a kyckr engine built by KYCKR: write {} with {{\"{}\": {}, \"{}\": {{\"{name}\": \"<path to {name}>\"}}}} ({error})",
                 Self::SHOWN_FILE,
+                Self::FORMAT_KEY,
+                Self::FORMAT,
                 Self::ENGINES_KEY,
             )
         })?;
