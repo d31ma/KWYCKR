@@ -35,7 +35,7 @@ class CacheFixture {
    * @param {string} fingerprint
    * @returns {SnippetCache}
    */
-  static cache(reads = true, fingerprint = 'ty abc') {
+  static cache(reads = true, fingerprint = 'kwyckr abc') {
     return new SnippetCache(CacheFixture.folder(), reads, fingerprint)
   }
 }
@@ -60,7 +60,7 @@ describe('the snippet cache remembers only passed steps with the same inputs', (
     const cache = CacheFixture.cache()
     const first = cache.key(root, ['bundle', root])
     expect(cache.key(root, ['test', root])).not.toBe(first)
-    expect(CacheFixture.cache(true, 'ty def').key(root, ['bundle', root])).not.toBe(first)
+    expect(CacheFixture.cache(true, 'kwyckr def').key(root, ['bundle', root])).not.toBe(first)
     writeFileSync(path.join(root, 'client/pages/tac.html'), '<main>changed</main>')
     expect(cache.key(root, ['bundle', root])).not.toBe(first)
   })
@@ -75,11 +75,11 @@ describe('the snippet cache remembers only passed steps with the same inputs', (
   test('--no-cache never reads an entry but still writes one', () => {
     const folder = CacheFixture.folder()
     const root = CacheFixture.stagedProject({ 'client/pages/tac.html': '<main />' })
-    const writer = new SnippetCache(folder, false, 'ty abc')
+    const writer = new SnippetCache(folder, false, 'kwyckr abc')
     const key = writer.key(root, ['bundle', root])
     writer.rememberPass(key, 'features / mount')
     expect(writer.hasPassed(key)).toBe(false)
-    expect(new SnippetCache(folder, true, 'ty abc').hasPassed(key)).toBe(true)
+    expect(new SnippetCache(folder, true, 'kwyckr abc').hasPassed(key)).toBe(true)
   })
 
   test('a key is refused before the toolchain fingerprint is read', () => {

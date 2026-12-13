@@ -807,7 +807,7 @@ async function bundleNativeAlternatives(label, clientFiles, nativeFiles) {
 
 /** @param {string} label */
 function reportMissingPythonRuntime(label) {
-  const reason = `the pinned Python web runtime (Pyodide ${PythonWebRuntime.version}) is not in the Tachyon cache; ty doctor shows where it goes`
+  const reason = `the pinned Python web runtime (Pyodide ${PythonWebRuntime.version}) is not in the Tachyon cache; yckr --kw doctor shows where it goes`
   if (Settings.requireToolchains) fail(label, new Error(reason))
   else skip(label, reason)
 }
@@ -1582,7 +1582,7 @@ async function verifyTacConfiguration(label, files) {
  * @param {string} extension
  */
 function reportMissingWebToolchain(label, extension) {
-  const reason = `the ${extension.slice(1)} web toolchain is missing and ${extension.slice(1)} has no native target to stage instead; ty doctor shows what to install`
+  const reason = `the ${extension.slice(1)} web toolchain is missing and ${extension.slice(1)} has no native target to stage instead; yckr --kw doctor shows what to install`
   if (Settings.requireToolchains) fail(label, new Error(reason))
   else skip(label, reason)
 }
@@ -1931,7 +1931,7 @@ function printCommandKinds() {
 }
 
 async function verifyCommandExamples() {
-  console.log('== command examples: every ty, yckr --kw and yckr --k line of the command blocks')
+  console.log('== command examples: every yckr --kw and yckr --k line of the command blocks')
   for (const warning of NativeCoverage.warnings()) console.log(`  ${warning}`)
   const checks = CommandExamples.checks(SiteContent.contentFolder)
   try {
