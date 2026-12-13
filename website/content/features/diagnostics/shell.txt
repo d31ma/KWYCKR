@@ -7,4 +7,4 @@ error[TY1310]: 'server/routes/orders/yon.py' is inside server/routes, which Tach
   help: Routes now come from annotations (ADR 0048): put each controller in server/controllers/ and mark it with @RequestRoute("/path"), which gives the path its routes start with. `yckr --k migrate fix --write` moves route files there.
 
 error[TY1009]: Cannot compile TypeScript companion 'client/services/CatalogService.ts': cannot start the TypeScript compiler 'tsc': cannot spawn tool: No such file or directory (os error 2). Install typescript 6 or newer in the project or on PATH.
-  help: Tachyon emits tac.ts with the TypeScript compiler. Install typescript 6 or newer as a project dependency or on PATH.
+  help: yckr --kw emits tac.ts with the TypeScript compiler. Install typescript 6 or newer as a project dependency or on PATH.
