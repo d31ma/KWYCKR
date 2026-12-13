@@ -295,6 +295,10 @@ fn a_swift_only_service_is_compiled_to_webassembly_for_the_web() {
             .join("client/services/PhaseFourService.swift"),
         "@Service\nfinal class PhaseFourService {\n  let runtime = \"Swift\"\n}\n",
     );
+    write(
+        &project.path().join("application.local.json"),
+        r#"{"toolchains": {}}"#,
+    );
 
     let old_setting = tempfile::tempdir().expect("old setting");
     std::fs::create_dir_all(old_setting.path().join("WASI.sdk")).expect("old sdk");

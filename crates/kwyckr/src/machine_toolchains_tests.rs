@@ -10,7 +10,7 @@ fn write(folder: &Path, text: &str) {
 #[test]
 fn without_a_file_every_toolchain_is_unset() {
     let folder = tempfile::tempdir().expect("folder");
-    let toolchains = MachineToolchains::read(folder.path()).expect("read");
+    let toolchains = MachineToolchains::read_within(folder.path(), folder.path()).expect("read");
     assert_eq!(toolchains, MachineToolchains::default());
     assert_eq!(toolchains.teavm_home(), None);
 }
@@ -24,7 +24,7 @@ fn the_nearest_file_above_the_start_folder_is_used() {
     );
     let project = machine.path().join("apps/shop");
     std::fs::create_dir_all(&project).expect("project");
-    let toolchains = MachineToolchains::read(&project).expect("read");
+    let toolchains = MachineToolchains::read_within(&project, machine.path()).expect("read");
     assert_eq!(
         toolchains.kotlin_wasm_stdlib(),
         Some(machine.path().join("lib/stdlib.klib"))
@@ -39,7 +39,7 @@ fn every_web_language_path_is_read() {
         machine.path(),
         r#"{"toolchains": {"swiftWasmSdk": "/sdk", "swiftWasmCompiler": "/bin/swiftc", "cppWasmCompiler": "/bin/em++"}}"#,
     );
-    let toolchains = MachineToolchains::read(machine.path()).expect("read");
+    let toolchains = MachineToolchains::read_within(machine.path(), machine.path()).expect("read");
     assert_eq!(toolchains.swift_wasm_sdk(), Some(PathBuf::from("/sdk")));
     assert_eq!(
         toolchains.swift_wasm_compiler(),
@@ -58,12 +58,42 @@ fn the_windows_package_paths_are_read() {
         machine.path(),
         r#"{"toolchains": {"webview2Sdk": "webview2", "makemsix": "/bin/makemsix"}}"#,
     );
-    let toolchains = MachineToolchains::read(machine.path()).expect("read");
+    let toolchains = MachineToolchains::read_within(machine.path(), machine.path()).expect("read");
     assert_eq!(
         toolchains.webview2_sdk(),
         Some(machine.path().join("webview2"))
     );
     assert_eq!(toolchains.makemsix(), Some(PathBuf::from("/bin/makemsix")));
+}
+
+#[test]
+fn a_file_above_the_root_folder_is_not_read() {
+    let outside = tempfile::tempdir().expect("outside");
+    write(
+        outside.path(),
+        r#"{"toolchains": {"teavmHome": "/outside/teavm"}}"#,
+    );
+    let machine = outside.path().join("machine");
+    let project = machine.join("apps/shop");
+    std::fs::create_dir_all(&project).expect("project");
+    let toolchains = MachineToolchains::read_within(&project, &machine).expect("read");
+    assert_eq!(toolchains, MachineToolchains::default());
+}
+
+#[test]
+fn without_a_root_folder_a_file_above_is_read() {
+    let outside = tempfile::tempdir().expect("outside");
+    write(
+        outside.path(),
+        r#"{"toolchains": {"teavmHome": "/outside/teavm"}}"#,
+    );
+    let project = outside.path().join("machine/apps/shop");
+    std::fs::create_dir_all(&project).expect("project");
+    let toolchains = MachineToolchains::read(&project).expect("read");
+    assert_eq!(
+        toolchains.teavm_home(),
+        Some(PathBuf::from("/outside/teavm"))
+    );
 }
 
 #[test]

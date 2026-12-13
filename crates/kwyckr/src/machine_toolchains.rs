@@ -33,6 +33,11 @@ impl MachineToolchains {
         Self::read_file(file)
     }
 
+    pub fn read_within(start: &Path, root: &Path) -> Result<Self, String> {
+        let file = Self::nearest_within(start, root);
+        Self::read_file(file)
+    }
+
     #[must_use]
     pub fn kotlin_wasm_stdlib(&self) -> Option<PathBuf> {
         self.resolved(self.kotlin_wasm_stdlib.as_deref())
@@ -81,6 +86,14 @@ impl MachineToolchains {
     fn nearest(start: &Path) -> Option<PathBuf> {
         start
             .ancestors()
+            .map(|folder| folder.join(Self::FILE))
+            .find(|file| file.is_file())
+    }
+
+    fn nearest_within(start: &Path, root: &Path) -> Option<PathBuf> {
+        start
+            .ancestors()
+            .take_while(|folder| folder.starts_with(root))
             .map(|folder| folder.join(Self::FILE))
             .find(|file| file.is_file())
     }
