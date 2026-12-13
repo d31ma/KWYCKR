@@ -14,7 +14,7 @@ pub(crate) struct ErrorPage {
 }
 
 impl ErrorPage {
-    const TITLE: &str = "Tachyon cannot start this project";
+    const TITLE: &str = "yckr --kw cannot start this project";
     const STYLE: &str = ":root { color-scheme: light dark; --text: #1f2937; --muted: #4b5563; \
          --surface: #ffffff; --panel: #f3f4f6; --accent: #b91c1c; }\n\
          @media (prefers-color-scheme: dark) { :root { --text: #e5e7eb; --muted: #9ca3af; \

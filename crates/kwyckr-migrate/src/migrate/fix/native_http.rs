@@ -29,7 +29,7 @@ impl<'t, 'a> NativeHttpFix<'t, 'a> {
     const MODIFIERS: [&'static str; 4] = ["final", "mut", "var", "const"];
     const OWN_JSON: [(&'static str, &'static str, &'static str); 1] = [(
         "cpp",
-        "The file still uses YonJson, the JSON type of the old C++ runner, which Tachyon removed (ADR 0099).",
+        "The file still uses YonJson, the JSON type of the old C++ runner, which yckr --kw removed (ADR 0099).",
         "Read the body with a [[FromBody]] parameter of a model struct or tachyon::json::JsonNode, or take `const tachyon::http::HttpRequestMessage& request`. Return a model struct or tachyon::json::JsonNode.",
     )];
 
@@ -135,7 +135,7 @@ impl<'t, 'a> NativeHttpFix<'t, 'a> {
 
     fn removed_types_step(extension: &str) -> (String, String) {
         let problem = String::from(
-            "The file still uses YonRequest or YonResponse, which Tachyon removed (ADR 0062).",
+            "The file still uses YonRequest or YonResponse, which yckr --kw removed (ADR 0062).",
         );
         let action = format!(
             "Read the request as {} and answer with {}.",

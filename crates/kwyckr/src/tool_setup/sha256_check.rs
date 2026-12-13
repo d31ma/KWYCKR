@@ -50,7 +50,7 @@ impl Sha256Check {
         Err(Self::failure(
             file,
             &format!(
-                "its SHA-256 is {actual}, but the vendor says {expected}. Tachyon deleted the download and stopped"
+                "its SHA-256 is {actual}, but the vendor says {expected}. yckr --kw deleted the download and stopped"
             ),
         ))
     }

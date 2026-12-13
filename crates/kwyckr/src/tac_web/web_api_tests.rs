@@ -2040,11 +2040,11 @@ fn the_page_runtime_answers_clock_and_secure_random_calls() {
     assert_eq!(report["tooMany"], "SecureRandom gives 0 to 65536 bytes.");
     assert_eq!(
         report["unknown"],
-        "Tachyon has no browser call named 'clipboard.constructor'."
+        "yckr --kw has no browser call named 'clipboard.constructor'."
     );
     assert_eq!(
         report["inherited"],
-        "Tachyon has no browser call named 'clock.toString'."
+        "yckr --kw has no browser call named 'clock.toString'."
     );
     assert!(report["broken"].is_string(), "{report}");
     assert_eq!(
@@ -3416,7 +3416,7 @@ console.log(JSON.stringify(report))
     );
     assert_eq!(report["copied"], serde_json::json!([true, "function"]));
     assert_eq!(report["unknownDirect"], "media has no call 'strat'.");
-    let not_a_call = |call: &str| format!("Tachyon has no browser call named 'media.{call}'.");
+    let not_a_call = |call: &str| format!("yckr --kw has no browser call named 'media.{call}'.");
     assert_eq!(
         report["prototype"],
         serde_json::json!(

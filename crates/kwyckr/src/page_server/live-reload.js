@@ -72,7 +72,7 @@ const overlay = () => {
     whiteSpace: 'pre-wrap', boxShadow: '0 16px 48px #0008'
   })
   root.addEventListener('keydown', (event) => containFocus(root, event))
-  const title = element('h2', 'Tachyon found a problem')
+  const title = element('h2', 'yckr --kw found a problem')
   title.id = `${overlayId}-title`
   Object.assign(title.style, { font: 'inherit', fontSize: '15px', fontWeight: '700', margin: '0 0 6px' })
   const note = element('p', 'The preview keeps running. Open pages update by themselves when the problem is fixed.')
@@ -156,7 +156,7 @@ source.addEventListener('hot', (event) => {
   try { message = JSON.parse(event.data) }
   catch { location.reload(); return }
   applying = applying.then(() => apply(message)).catch((error) => {
-    console.error('[Tachyon hot update]', error)
+    console.error('[KWYCKR hot update]', error)
     location.reload()
   })
 })

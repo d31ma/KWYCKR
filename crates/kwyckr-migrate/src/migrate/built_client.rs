@@ -10,7 +10,7 @@ impl BuiltClient {
     const SUFFIX: &'static str = "Client";
     const CALLS_AFTER: [&'static str; 4] = ["::new(", "::with_context(", ".new", "()"];
     const CALLS_BEFORE: [&'static str; 1] = ["new "];
-    const DETAIL: &'static str = "A service builds its HTTPClient itself. Tachyon gives a service its client through Needs, so the client shares the service's lifetime and a test can give the service a Fake.";
+    const DETAIL: &'static str = "A service builds its HTTPClient itself. yckr --kw gives a service its client through Needs, so the client shares the service's lifetime and a test can give the service a Fake.";
     const ROLE: BuiltRole = BuiltRole {
         feature: Self::FEATURE,
         suffix: Self::SUFFIX,

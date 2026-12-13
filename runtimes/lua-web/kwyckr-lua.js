@@ -1,4 +1,4 @@
-export class TachyonLua {
+export class KwyckrLua {
   static BAD_DESCRIPTOR = 8
   static SEEK_NOT_SUPPORTED = 70
   static NOT_SUPPORTED = 52
@@ -14,7 +14,7 @@ export class TachyonLua {
    * @param {(request: string) => string} [onAsk]
    */
   static async start(runtime, onOutput, onEmit, onAsk) {
-    const lua = new TachyonLua(onOutput, onEmit, onAsk)
+    const lua = new KwyckrLua(onOutput, onEmit, onAsk)
     const module = runtime instanceof WebAssembly.Module ? runtime : await WebAssembly.compileStreaming(fetch(runtime))
     const instance = await WebAssembly.instantiate(module, lua.imports(module))
     lua.exports = instance.exports
@@ -39,15 +39,15 @@ export class TachyonLua {
       fd_fdstat_get: (descriptor, target) => this.writeDescriptorStatus(descriptor, target),
       fd_write: (descriptor, pieces, count, written) => this.writeOutput(descriptor, pieces, count, written),
       fd_close: () => 0,
-      fd_seek: () => TachyonLua.SEEK_NOT_SUPPORTED,
+      fd_seek: () => KwyckrLua.SEEK_NOT_SUPPORTED,
       environ_sizes_get: (count, size) => this.writeEmptyEnvironment(count, size),
       environ_get: () => 0,
       proc_exit: (code) => { throw new Error(`The Lua runtime stopped with exit code ${code}.`) },
     }
     const env = { emscripten_notify_memory_growth: () => {} }
     for (const { module: space, name, kind } of WebAssembly.Module.imports(module)) {
-      if (space === 'wasi_snapshot_preview1' && kind === 'function') wasi[name] ??= () => TachyonLua.NOT_SUPPORTED
-      if (space === 'env' && kind === 'function') env[name] ??= () => -TachyonLua.NOT_SUPPORTED
+      if (space === 'wasi_snapshot_preview1' && kind === 'function') wasi[name] ??= () => KwyckrLua.NOT_SUPPORTED
+      if (space === 'env' && kind === 'function') env[name] ??= () => -KwyckrLua.NOT_SUPPORTED
     }
     return {
       wasi_snapshot_preview1: wasi,
@@ -62,7 +62,7 @@ export class TachyonLua {
   answer(request) {
     let text
     try {
-      text = this.onAsk ? this.onAsk(request) : JSON.stringify({ error: 'Tachyon host APIs are not on this page.' })
+      text = this.onAsk ? this.onAsk(request) : JSON.stringify({ error: 'KWYCKR host APIs are not on this page.' })
     } catch (error) {
       text = JSON.stringify({ error: error?.message ?? String(error) })
     }
@@ -140,20 +140,20 @@ export class TachyonLua {
   }
 
   writeTime(clock, target) {
-    const milliseconds = clock === TachyonLua.REALTIME_CLOCK ? Date.now() : performance.now()
+    const milliseconds = clock === KwyckrLua.REALTIME_CLOCK ? Date.now() : performance.now()
     this.view().setBigUint64(target, BigInt(Math.round(milliseconds * 1e6)), true)
     return 0
   }
 
   writeDescriptorStatus(descriptor, target) {
-    if (descriptor > 2) return TachyonLua.BAD_DESCRIPTOR
+    if (descriptor > 2) return KwyckrLua.BAD_DESCRIPTOR
     this.memory().fill(0, target, target + 24)
-    this.view().setUint8(target, TachyonLua.CHARACTER_DEVICE)
+    this.view().setUint8(target, KwyckrLua.CHARACTER_DEVICE)
     return 0
   }
 
   writeOutput(descriptor, pieces, count, written) {
-    if (descriptor !== 1 && descriptor !== 2) return TachyonLua.BAD_DESCRIPTOR
+    if (descriptor !== 1 && descriptor !== 2) return KwyckrLua.BAD_DESCRIPTOR
     let total = 0
     const stream = this.outputStream(descriptor)
     for (let index = 0; index < count; index += 1) {
@@ -190,12 +190,12 @@ export class TachyonLua {
 
   appendOutputPart(stream, text, descriptor) {
     if (stream.discarding) return
-    const remaining = TachyonLua.OUTPUT_LINE_LIMIT - stream.pending.length
+    const remaining = KwyckrLua.OUTPUT_LINE_LIMIT - stream.pending.length
     if (text.length <= remaining) {
       stream.pending += text
       return
     }
-    this.callHost(this.onOutput, stream.pending + text.slice(0, remaining) + TachyonLua.OUTPUT_TRUNCATED, descriptor)
+    this.callHost(this.onOutput, stream.pending + text.slice(0, remaining) + KwyckrLua.OUTPUT_TRUNCATED, descriptor)
     stream.pending = ''
     stream.discarding = true
   }

@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 #[derive(Debug, Args)]
 pub struct DoctorArgs {
-    #[arg(help = "Tachyon project root", default_value = ".")]
+    #[arg(help = "Project root", default_value = ".")]
     pub project: PathBuf,
     #[arg(
         help = "Emit the machine-readable report instead of the human summary",

@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path'
 
 const PROJECT_ROOT = resolve(import.meta.dir, '../..')
 const user = process.getuid?.() ?? createHash('sha256').update(userInfo().username).digest('hex').slice(0, 12)
-const LOCK_ROOT = join(tmpdir(), `tachyon-website-tests-${user}`)
+const LOCK_ROOT = join(tmpdir(), `kwyckr-website-tests-${user}`)
 const LOCK_DIR = join(LOCK_ROOT, createHash('sha256').update(PROJECT_ROOT).digest('hex').slice(0, 24))
 const WEB_DIST = SiteArtifacts.web(PROJECT_ROOT)
 const REQUIRED_OUTPUTS = [

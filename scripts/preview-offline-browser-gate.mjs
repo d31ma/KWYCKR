@@ -38,7 +38,7 @@ class PreviewOfflineGate {
 
   /** @returns {Promise<void>} */
   static async run() {
-    const project = mkdtempSync(path.join(tmpdir(), 'ty-preview-offline-gate-'))
+    const project = mkdtempSync(path.join(tmpdir(), 'kwyckr-preview-offline-gate-'))
     /** @type {SupervisedCommand|undefined} */
     let preview
     /** @type {Array<import('node:net').Server>} */

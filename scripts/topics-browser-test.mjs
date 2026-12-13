@@ -11,7 +11,7 @@ import process from 'node:process';
 
 class TopicsGate {
   static binary = ProductBinaries.kwyckr('release');
-  static project = path.join(tmpdir(), 'ty-topics-gate');
+  static project = path.join(tmpdir(), 'kwyckr-topics-gate');
   static topicPath = '/.tachyon/topics/order-placed';
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
   static streams = [];

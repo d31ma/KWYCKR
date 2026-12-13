@@ -16,7 +16,7 @@ use yckr_cli::{CacheCommand, CommandWords};
 #[derive(Debug, Subcommand)]
 pub enum KwyckrCommand {
     #[command(
-        about = "Create a new Tachyon app. In a terminal it asks questions; every answer is also an option",
+        about = "Create a new KWYCKR app. In a terminal it asks questions; every answer is also an option",
         display_order = 1
     )]
     Init(Box<InitArgs>),
@@ -75,10 +75,10 @@ pub enum KwyckrCommand {
         coverage: bool,
     },
     #[command(
-        about = "Write TypeScript globals for the JavaScript and TypeScript classes Tachyon composes"
+        about = "Write TypeScript globals for the JavaScript and TypeScript classes yckr --kw composes"
     )]
     Types {
-        #[arg(help = "Tachyon project root", default_value = ".")]
+        #[arg(help = "Project root", default_value = ".")]
         project: PathBuf,
     },
     #[command(about = "Save the API baseline that later builds compare against")]

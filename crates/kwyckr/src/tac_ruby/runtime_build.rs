@@ -12,10 +12,10 @@ use yckr_source::toolchain::Toolchain;
 pub struct RubyRuntimeBuild;
 
 impl RubyRuntimeBuild {
-    const FILE_NAME: &'static str = "tachyon-ruby.wasm";
+    const FILE_NAME: &'static str = "kwyckr-ruby.wasm";
     const CACHE_FOLDER: &'static str = "ruby-web";
     const PRISM_FOLDER: &'static str = "mruby/mrbgems/mruby-compiler/lib/prism";
-    const LIBRARY: &'static str = "build/tachyon-ruby/lib/libmruby.a";
+    const LIBRARY: &'static str = "build/kwyckr-ruby/lib/libmruby.a";
     const MAXIMUM_JOBS: usize = 4;
     const COMPILE_LIMIT: Duration = Duration::from_mins(40);
     const LINK_LIMIT: Duration = Duration::from_mins(10);

@@ -4,7 +4,7 @@ pub(crate) struct RubyRuntimeSources;
 
 impl RubyRuntimeSources {
     pub(crate) const GLUE: &'static str =
-        include_str!("../../../../runtimes/ruby-web/tachyon-ruby.js");
+        include_str!("../../../../runtimes/ruby-web/kwyckr-ruby.js");
     pub(crate) const NOTICES: &'static str =
         include_str!("../../../../runtimes/ruby-web/THIRD_PARTY_NOTICES.txt");
     pub(crate) const BUILD_CONFIG: &'static str = "build-config.rb";
@@ -24,23 +24,23 @@ impl RubyRuntimeSources {
             "build-config.rb.lock",
             include_str!("../../../../runtimes/ruby-web/build-config.rb.lock"),
         ),
-        ("tachyon-ruby.js", Self::GLUE),
+        ("kwyckr-ruby.js", Self::GLUE),
         ("THIRD_PARTY_NOTICES.txt", Self::NOTICES),
         (
-            "tachyon-web/mrbgem.rake",
-            include_str!("../../../../runtimes/ruby-web/tachyon-web/mrbgem.rake"),
+            "kwyckr-web/mrbgem.rake",
+            include_str!("../../../../runtimes/ruby-web/kwyckr-web/mrbgem.rake"),
         ),
         (
-            "tachyon-web/mrblib/json.rb",
-            include_str!("../../../../runtimes/ruby-web/tachyon-web/mrblib/json.rb"),
+            "kwyckr-web/mrblib/json.rb",
+            include_str!("../../../../runtimes/ruby-web/kwyckr-web/mrblib/json.rb"),
         ),
         (
-            "tachyon-web/mrblib/prelude.rb",
-            include_str!("../../../../runtimes/ruby-web/tachyon-web/mrblib/prelude.rb"),
+            "kwyckr-web/mrblib/prelude.rb",
+            include_str!("../../../../runtimes/ruby-web/kwyckr-web/mrblib/prelude.rb"),
         ),
         (
-            "tachyon-web/src/tachyon_web.c",
-            include_str!("../../../../runtimes/ruby-web/tachyon-web/src/tachyon_web.c"),
+            "kwyckr-web/src/kwyckr_web.c",
+            include_str!("../../../../runtimes/ruby-web/kwyckr-web/src/kwyckr_web.c"),
         ),
     ];
 }

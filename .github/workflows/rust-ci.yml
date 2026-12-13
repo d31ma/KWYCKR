@@ -116,7 +116,7 @@ jobs:
             ~/.cache/tachyon/ruby-web
             ~/Library/Caches/Tachyon/ruby-web
             ~/AppData/Local/Tachyon/Cache/ruby-web
-          key: tachyon-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
+          key: kwyckr-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
       - name: Restore the Tac Lua runtime built from runtimes/lua-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
@@ -125,7 +125,7 @@ jobs:
             ~/.cache/tachyon/lua-web
             ~/Library/Caches/Tachyon/lua-web
             ~/AppData/Local/Tachyon/Cache/lua-web
-          key: tachyon-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
+          key: kwyckr-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 
       - name: Install the pinned TypeScript compiler for tac.ts emission
         shell: bash
@@ -305,7 +305,7 @@ jobs:
             ~/.cache/tachyon/ruby-web
             ~/Library/Caches/Tachyon/ruby-web
             ~/AppData/Local/Tachyon/Cache/ruby-web
-          key: tachyon-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
+          key: kwyckr-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
       - name: Restore the Tac Lua runtime built from runtimes/lua-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
@@ -314,7 +314,7 @@ jobs:
             ~/.cache/tachyon/lua-web
             ~/Library/Caches/Tachyon/lua-web
             ~/AppData/Local/Tachyon/Cache/lua-web
-          key: tachyon-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
+          key: kwyckr-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 
       - name: Install checksum-pinned Kotlin, the Kotlin/Wasm stdlib and TeaVM for the website's services
         run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" kotlin kotlin-wasm teavm
@@ -707,7 +707,7 @@ jobs:
             ~/.cache/tachyon/ruby-web
             ~/Library/Caches/Tachyon/ruby-web
             ~/AppData/Local/Tachyon/Cache/ruby-web
-          key: tachyon-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
+          key: kwyckr-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
       - name: Restore the Tac Lua runtime built from runtimes/lua-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
@@ -716,7 +716,7 @@ jobs:
             ~/.cache/tachyon/lua-web
             ~/Library/Caches/Tachyon/lua-web
             ~/AppData/Local/Tachyon/Cache/lua-web
-          key: tachyon-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
+          key: kwyckr-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 
       - name: Install checksum-pinned Kotlin, the Kotlin/Wasm stdlib, Dart and TeaVM
         run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" kotlin kotlin-wasm dart teavm
@@ -862,7 +862,7 @@ jobs:
             ~/.cache/tachyon/ruby-web
             ~/Library/Caches/Tachyon/ruby-web
             ~/AppData/Local/Tachyon/Cache/ruby-web
-          key: tachyon-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
+          key: kwyckr-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
       - name: Restore the Tac Lua runtime built from runtimes/lua-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
@@ -871,7 +871,7 @@ jobs:
             ~/.cache/tachyon/lua-web
             ~/Library/Caches/Tachyon/lua-web
             ~/AppData/Local/Tachyon/Cache/lua-web
-          key: tachyon-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
+          key: kwyckr-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 
       - name: Install Go for Go Yon handlers and Go web services
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
@@ -1417,7 +1417,7 @@ jobs:
             ~/.cache/tachyon/ruby-web
             ~/Library/Caches/Tachyon/ruby-web
             ~/AppData/Local/Tachyon/Cache/ruby-web
-          key: tachyon-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
+          key: kwyckr-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
       - name: Restore the Tac Lua runtime built from runtimes/lua-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
@@ -1426,7 +1426,7 @@ jobs:
             ~/.cache/tachyon/lua-web
             ~/Library/Caches/Tachyon/lua-web
             ~/AppData/Local/Tachyon/Cache/lua-web
-          key: tachyon-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
+          key: kwyckr-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 
       - name: Install Go for Go Yon handlers and Go web services
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
@@ -1656,7 +1656,7 @@ jobs:
             ~/.cache/tachyon/ruby-web
             ~/Library/Caches/Tachyon/ruby-web
             ~/AppData/Local/Tachyon/Cache/ruby-web
-          key: tachyon-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
+          key: kwyckr-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
       - name: Restore the Tac Lua runtime built from runtimes/lua-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
@@ -1665,7 +1665,7 @@ jobs:
             ~/.cache/tachyon/lua-web
             ~/Library/Caches/Tachyon/lua-web
             ~/AppData/Local/Tachyon/Cache/lua-web
-          key: tachyon-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
+          key: kwyckr-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 
       - name: Select the runner's preinstalled JDK 21 for Java services and test units
         shell: bash

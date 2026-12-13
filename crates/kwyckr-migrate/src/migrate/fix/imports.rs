@@ -13,7 +13,7 @@ pub(super) struct ImportRemoval {
 
 impl ImportRemoval {
     const GLOBAL_NAMES: &str =
-        "Tachyon annotations and types are global in every language (ADR 0046).";
+        "KWYCKR annotations and types are global in every language (ADR 0046).";
 
     pub(super) fn plan(relative: &str, source: &str) -> Self {
         let path = Path::new(relative);

@@ -841,7 +841,7 @@ impl MigrationFixPlan {
             .map(|(range, text)| TextEdit::replace(range.start, range.end, text))
             .collect();
         let note = (!contract.is_empty()).then(|| String::from(
-            "Declared the HTTPClient or Store as a contract without an implementation: Tachyon generates each request and query (KW1308). Inject a Store with Needs instead of building it.",
+            "Declared the HTTPClient or Store as a contract without an implementation: yckr --kw generates each request and query (KW1308). Inject a Store with Needs instead of building it.",
         ));
         let contract_notes = note.into_iter().collect();
         self.add_or_report_overlap(relative, contract, contract_notes, edits, notes);

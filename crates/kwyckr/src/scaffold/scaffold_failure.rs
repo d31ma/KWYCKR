@@ -33,7 +33,7 @@ impl ScaffoldFailure {
             KwyckrCode::from_number(Self::NOT_EMPTY),
             format!("Initialization target '{}' is not empty.", target.display()),
             Some(String::from(
-                "Choose a new or empty directory; Tachyon never overwrites existing projects.",
+                "Choose a new or empty directory; yckr --kw never overwrites existing projects.",
             )),
             None,
         ))
@@ -44,7 +44,7 @@ impl ScaffoldFailure {
             KwyckrCode::from_number(Self::NOT_EMPTY),
             format!("'{}' already exists.", path.display()),
             Some(String::from(
-                "Tachyon never overwrites your files. Move or rename the file, then run the command again.",
+                "yckr --kw never overwrites your files. Move or rename the file, then run the command again.",
             )),
             None,
         ))

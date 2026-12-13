@@ -18,10 +18,10 @@ impl<'a> ToolSetup<'a> {
     const CODE: u16 = 1409;
     const YES: [&'static str; 2] = ["y", "yes"];
     const ADMIN: &'static str =
-        "It needs administrator rights, so Tachyon does not run it. Run these commands yourself:";
-    const MANUAL: &'static str = "Tachyon cannot install it for you. Follow these steps:";
+        "It needs administrator rights, so yckr --kw does not run it. Run these commands yourself:";
+    const MANUAL: &'static str = "yckr --kw cannot install it for you. Follow these steps:";
     const SKIPPED: &'static str = "Skipped. You can run the commands above yourself later.\n";
-    const NOT_ASKED: &'static str = "Run the command again with --yes to let Tachyon install it, or run the commands yourself.\n";
+    const NOT_ASKED: &'static str = "Run the command again with --yes to let yckr --kw install it, or run the commands yourself.\n";
 
     pub fn new(
         input: &'a mut dyn BufRead,
@@ -65,7 +65,7 @@ impl<'a> ToolSetup<'a> {
         let commands: Vec<String> = plan.steps.iter().map(InstallStep::text).collect();
 
         self.say(&format!(
-            "\n{} is missing. Tachyon can install it with these steps:\n{}{}",
+            "\n{} is missing. yckr --kw can install it with these steps:\n{}{}",
             Self::capitalized(plan.tool.label()),
             Self::indented(&commands),
             Self::indented(&plan.lines)

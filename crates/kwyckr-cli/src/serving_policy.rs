@@ -65,9 +65,9 @@ impl ServingPolicy {
 
     const fn label(command: LongRunningCommand) -> &'static str {
         match command {
-            LongRunningCommand::Preview => "Tachyon preview ready",
-            LongRunningCommand::Start => "Tachyon production server ready",
-            _ => "Tachyon server ready",
+            LongRunningCommand::Preview => "KWYCKR preview ready",
+            LongRunningCommand::Start => "KWYCKR production server ready",
+            _ => "KWYCKR server ready",
         }
     }
 

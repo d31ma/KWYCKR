@@ -44,7 +44,7 @@ class WasmOfflineGate {
 
   /** @param {string} language @returns {string} */
   static project(language) {
-    const project = mkdtempSync(path.join(tmpdir(), `ty-wasm-offline-${language}-`))
+    const project = mkdtempSync(path.join(tmpdir(), `kwyckr-wasm-offline-${language}-`))
     cpSync(path.join(WasmOfflineGate.fixtures, 'shared'), project, { recursive: true })
     cpSync(path.join(WasmOfflineGate.fixtures, language), project, { recursive: true })
     rmSync(path.join(project, 'expected.json'))

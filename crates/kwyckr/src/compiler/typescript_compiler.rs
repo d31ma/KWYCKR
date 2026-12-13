@@ -213,7 +213,7 @@ impl TypeScriptCompiler {
             KwyckrCode::from_number(1009),
             format!("Cannot compile TypeScript companion '{source}': {detail}"),
             Some(String::from(
-                "Tachyon emits tac.ts with the TypeScript compiler. Install \
+                "yckr --kw emits tac.ts with the TypeScript compiler. Install \
                  typescript 6 or newer as a project dependency or on PATH.",
             )),
             None,

@@ -110,12 +110,12 @@ impl RouteFile {
 fn the_26_36_01_scaffold_route_becomes_the_current_home_controller() {
     let (written, old_left) = RouteFile::migrated(
         RouteFile::OLD_ROOT_ROUTE,
-        "@Controller\nexport class RootController {\n  static async GET() {\n    return { ok: true, framework: 'Tachyon' }\n  }\n}\n",
+        "@Controller\nexport class RootController {\n  static async GET() {\n    return { ok: true, framework: 'KWYCKR' }\n  }\n}\n",
         "server/controllers/HomeController.js",
     );
     assert_eq!(
         written,
-        "@RequestRoute(\"/\")\n@Public\nexport class HomeController {\n  @GetRoute\n  async get() {\n    return { ok: true, framework: 'Tachyon' }\n  }\n}\n"
+        "@RequestRoute(\"/\")\n@Public\nexport class HomeController {\n  @GetRoute\n  async get() {\n    return { ok: true, framework: 'KWYCKR' }\n  }\n}\n"
     );
     assert!(!old_left);
 }

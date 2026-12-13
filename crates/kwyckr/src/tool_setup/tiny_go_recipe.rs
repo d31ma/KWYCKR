@@ -63,7 +63,7 @@ impl TinyGoRecipe {
         steps.extend(UnpackSteps::unpack(context, &archive, Self::TOP, &into));
         let lines = vec![
             format!("TinyGo {} goes into {}.", Self::VERSION, into.display()),
-            String::from("Tachyon checks the TinyGo download against the SHA-256 that it pins."),
+            String::from("yckr --kw checks the TinyGo download against the SHA-256 that it pins."),
             UnpackSteps::path_line(context, &into.join(Self::BIN)),
         ];
         InstallPlan::automatic(NeededTool::TinyGo, steps, lines)

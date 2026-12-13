@@ -241,7 +241,7 @@ impl KnownToolchains {
             command: String::from("go"),
             state,
             install: String::from(
-                "Install Go 1.27 or newer; Tachyon builds Go services with GOOS=js GOARCH=wasm.",
+                "Install Go 1.27 or newer; yckr --kw builds Go services with GOOS=js GOARCH=wasm.",
             ),
             required: true,
         }

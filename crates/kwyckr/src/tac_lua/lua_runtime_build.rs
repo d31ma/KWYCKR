@@ -11,7 +11,7 @@ use yckr_source::toolchain::Toolchain;
 pub struct LuaRuntimeBuild;
 
 impl LuaRuntimeBuild {
-    const FILE_NAME: &'static str = "tachyon-lua.wasm";
+    const FILE_NAME: &'static str = "kwyckr-lua.wasm";
     const CACHE_FOLDER: &'static str = "lua-web";
     const SOURCE_FOLDER: &'static str = "lua";
     const INCLUDE: &'static str = "-Ilua/src";

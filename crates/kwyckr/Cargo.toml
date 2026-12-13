@@ -1,6 +1,6 @@
 [package]
 name = "kwyckr"
-description = "Tac: page compilation, native targets, scaffolding and the development frontend for Tachyon"
+description = "Tac: page compilation, native targets, scaffolding and the development frontend for KWYCKR"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

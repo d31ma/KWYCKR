@@ -54,7 +54,7 @@ class LinuxPageChecksTest {
     const current = process.env.XDG_RUNTIME_DIR
     if (current && this.writable(current)) return current
     console.log('==> using a private XDG_RUNTIME_DIR, because this shell has no writable one')
-    this.privateRuntimeFolder = mkdtempSync(path.join(tmpdir(), 'ty-linux-runtime-'))
+    this.privateRuntimeFolder = mkdtempSync(path.join(tmpdir(), 'kwyckr-linux-runtime-'))
     return this.privateRuntimeFolder
   }
 

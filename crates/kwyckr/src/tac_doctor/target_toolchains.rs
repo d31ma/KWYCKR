@@ -26,13 +26,13 @@ impl TargetToolchains {
                 key: "makemsix",
                 read: crate::MachineToolchains::makemsix,
             },
-            install: "Optional away from Windows: yckr --kw does not run it. Tachyon's MSIX package test packs and validates a Windows package on Linux or macOS with makemsix from Microsoft's MSIX SDK (https://github.com/microsoft/msix-packaging). Build it, then set toolchains.makemsix in application.local.json to the makemsix file.",
+            install: "Optional away from Windows: yckr --kw does not run it. The KWYCKR MSIX package test packs and validates a Windows package on Linux or macOS with makemsix from Microsoft's MSIX SDK (https://github.com/microsoft/msix-packaging). Build it, then set toolchains.makemsix in application.local.json to the makemsix file.",
         },
         TargetToolchain {
             target: AppTarget::Windows,
             command: "osslsigncode",
             probe: TargetProbe::Version("osslsigncode", &["--version"]),
-            install: "Optional away from Windows: yckr --kw does not run it. Tachyon's MSIX package test signs and verifies a Windows package on Linux or macOS with osslsigncode, for example: sudo apt-get install -y osslsigncode (brew install osslsigncode on macOS).",
+            install: "Optional away from Windows: yckr --kw does not run it. The KWYCKR MSIX package test signs and verifies a Windows package on Linux or macOS with osslsigncode, for example: sudo apt-get install -y osslsigncode (brew install osslsigncode on macOS).",
         },
     ];
     const BUILDS_HERE: [bool; 6] = [

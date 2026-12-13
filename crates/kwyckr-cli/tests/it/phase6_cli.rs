@@ -4,7 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-fn ty() -> Command {
+fn kwyckr() -> Command {
     Command::new(env!("CARGO_BIN_EXE_kwyckr"))
 }
 
@@ -40,7 +40,7 @@ fn a_supported_project_passes_the_migration_check() {
         &project.path().join("client/components/test/view1/tac.html"),
         "<main aria-label=\"Home\"><h1>Home</h1></main>",
     );
-    let output = run(ty().arg("migrate").arg("check").arg(project.path()));
+    let output = run(kwyckr().arg("migrate").arg("check").arg(project.path()));
     assert!(output.status.success(), "{}", stdout(&output));
     assert!(stdout(&output).contains("0 unsupported"));
 }
@@ -58,11 +58,11 @@ fn unsupported_constructs_fail_closed_with_a_stable_code() {
     );
     write(&project.path().join("client/pages/tac.py"), "x = 1");
 
-    let strict = run(ty().arg("migrate").arg("check").arg(project.path()));
+    let strict = run(kwyckr().arg("migrate").arg("check").arg(project.path()));
     assert!(!strict.status.success());
     assert!(String::from_utf8_lossy(&strict.stderr).contains("YC1702"));
 
-    let permissive = run(ty()
+    let permissive = run(kwyckr()
         .arg("migrate")
         .arg("check")
         .arg(project.path())
@@ -91,12 +91,12 @@ fn the_report_is_deterministic_and_schema_shaped() {
         "class Handler: pass",
     );
 
-    let first = run(ty()
+    let first = run(kwyckr()
         .arg("migrate")
         .arg("check")
         .arg(project.path())
         .args(["--json", "--allow-unsupported"]));
-    let second = run(ty()
+    let second = run(kwyckr()
         .arg("migrate")
         .arg("check")
         .arg(project.path())
@@ -137,7 +137,7 @@ fn assert_migration_report_shape(report: &serde_json::Value) {
 fn the_migration_fixture_is_classified_without_being_executed() {
     let fixture = repository_root().join("scripts/fixtures/migration-fullstack");
     assert!(fixture.is_dir(), "the migration fixture is missing");
-    let output = run(ty()
+    let output = run(kwyckr()
         .arg("migrate")
         .arg("check")
         .arg(&fixture)
@@ -188,7 +188,7 @@ fn every_corpus_project_builds_under_this_implementation() {
 }
 
 fn assert_corpus_project_builds(project: &Path, staged: &Path) {
-    let build = run(ty()
+    let build = run(kwyckr()
         .arg("build")
         .arg(staged)
         .args(["--out-dir", "dist-rust"]));
@@ -200,7 +200,7 @@ fn assert_corpus_project_builds(project: &Path, staged: &Path) {
     );
     assert!(staged.join("dist-rust/route-manifest.json").is_file());
 
-    let check = run(ty().arg("migrate").arg("check").arg(staged));
+    let check = run(kwyckr().arg("migrate").arg("check").arg(staged));
     assert!(
         check.status.success(),
         "{} has unsupported constructs: {}",
@@ -252,7 +252,7 @@ fn write_project_before_the_breaking_changes(root: &Path) {
 }
 
 fn build(project: &Path) -> Output {
-    run(ty()
+    run(kwyckr()
         .arg("build")
         .arg(project)
         .args(["--out-dir", "dist-rust"]))
@@ -265,7 +265,7 @@ fn migrate_fix_writes_the_automatic_fixes_and_the_project_builds() {
     let before = build(project.path());
     assert!(!before.status.success(), "the old project should not build");
 
-    let preview = run(ty().arg("migrate").arg("fix").arg(project.path()));
+    let preview = run(kwyckr().arg("migrate").arg("fix").arg(project.path()));
     assert!(preview.status.success(), "{}", stdout(&preview));
     assert!(
         stdout(&preview).contains("4 file(s) to change, 2 file(s) to move"),
@@ -277,7 +277,7 @@ fn migrate_fix_writes_the_automatic_fixes_and_the_project_builds() {
         "a preview must not write"
     );
 
-    let written = run(ty()
+    let written = run(kwyckr()
         .arg("migrate")
         .arg("fix")
         .arg(project.path())
@@ -311,7 +311,7 @@ fn migrate_fix_writes_the_automatic_fixes_and_the_project_builds() {
         "import { Service } from 'tachyon:behaviors'\n"
     );
 
-    let again = run(ty()
+    let again = run(kwyckr()
         .arg("migrate")
         .arg("fix")
         .arg(project.path())
@@ -330,7 +330,7 @@ fn migrate_fix_makes_the_fixture_cpp_handler_a_controller() {
         &repository_root().join("scripts/fixtures/migration-fullstack"),
         project.path(),
     );
-    let written = run(ty()
+    let written = run(kwyckr()
         .arg("migrate")
         .arg("fix")
         .arg(project.path())
@@ -372,7 +372,7 @@ fn a_migrated_cpp_handler_builds_as_a_controller() {
         &project.path().join("server/routes/greeting/yon.cpp"),
         "#include <string>\n\nclass Handler {\npublic:\n    static std::string GET() {\n        return \"hello\";\n    }\n};\n",
     );
-    let written = run(ty()
+    let written = run(kwyckr()
         .arg("migrate")
         .arg("fix")
         .arg(project.path())

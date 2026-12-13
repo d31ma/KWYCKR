@@ -37,7 +37,7 @@ impl ProjectState {
             (true, false) => Ok(RealmChoice::Client),
             (false, true) => Ok(RealmChoice::Server),
             (false, false) => Err(ScaffoldFailure::target(format!(
-                "'{}' has no client/ or server/ folder, so it is not a Tachyon project.",
+                "'{}' has no client/ or server/ folder, so it is not a KWYCKR project.",
                 root.display()
             ))),
         }

@@ -6,7 +6,7 @@ class TacWebHost
   end
 
   def self.ask(request)
-    return BrowserFakes.reply(request) unless TachyonWeb.respond_to?(:host_emit)
+    return BrowserFakes.reply(request) unless KwyckrWeb.respond_to?(:host_emit)
     TacStorage.ask(request)
   end
 

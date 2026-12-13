@@ -13,7 +13,7 @@ use std::path::PathBuf;
 
 #[derive(Args, Clone, Debug)]
 pub struct ServeArgs {
-    #[arg(help = "Tachyon project root", default_value = ".")]
+    #[arg(help = "Project root", default_value = ".")]
     pub project: PathBuf,
     #[command(flatten)]
     pub address: AddressArgs,

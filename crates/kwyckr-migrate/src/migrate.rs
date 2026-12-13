@@ -331,7 +331,7 @@ impl ProjectSignals {
             "This project names the legacy /openapi.json endpoint, which is not generated. \
              The current /api-docs viewer describes route contracts; it is not OpenAPI-compatible.",
             Some(
-                "Generate a specification outside Tachyon, or keep the legacy server \
+                "Generate a specification outside KWYCKR, or keep the legacy server \
                  for those endpoints.",
             ),
         )
@@ -355,7 +355,7 @@ impl ProjectSignals {
             MigrationStatus::Unsupported,
             "This project reaches for telemetry, and no OpenTelemetry spans are \
              emitted here.",
-            Some("Instrument outside Tachyon if emitted spans are relied upon."),
+            Some("Instrument outside KWYCKR if emitted spans are relied upon."),
         )
     }
 
@@ -941,7 +941,7 @@ fn classify_server_or_configuration(relative: &str, name: &str) -> Option<Migrat
             "server.middleware",
             MigrationStatus::Supported,
             "Root middleware is a class named Middleware, and may be written in any \
-             language the project runs. Tachyon calls its before(request) before the \
+             language the project runs. yckr --kw calls its before(request) before the \
              route and its after(request) after it, for every request. Returning 204 \
              continues; any other status answers the request.",
             None,
@@ -1007,7 +1007,7 @@ fn classify_by_location(relative: &str, name: &str) -> Option<MigrationFinding> 
             MigrationStatus::Unsupported,
             "The legacy /openapi.json specification is not generated; the current /api-docs route-contract viewer is not OpenAPI-compatible.",
             Some(
-                "Generate or serve the OpenAPI specification outside Tachyon. The current API viewer reads controller parameter and return model types.",
+                "Generate or serve the OpenAPI specification outside KWYCKR. The current API viewer reads controller parameter and return model types.",
             ),
         ));
     }
@@ -1125,7 +1125,7 @@ fn migration_failure(message: &str) -> Failure {
         KwyckrCode::from_number(1701),
         message,
         Some(String::from(
-            "Point `yckr --kw migrate check` at a readable Tachyon project directory.",
+            "Point `yckr --kw migrate check` at a readable KWYCKR project directory.",
         )),
         source_span(".", 0, 0),
     ))

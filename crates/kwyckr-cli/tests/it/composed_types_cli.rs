@@ -4,7 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-fn ty() -> Command {
+fn kwyckr() -> Command {
     Command::new(env!("CARGO_BIN_EXE_kwyckr"))
 }
 
@@ -55,7 +55,7 @@ fn the_types_command_writes_each_realm_and_drops_deleted_classes() {
         "client/services/ClockService.js",
         "@Service\nexport default class ClockService {\n  now() { return 0 }\n}\n",
     );
-    let output = run(ty().arg("types").arg(project.path()));
+    let output = run(kwyckr().arg("types").arg(project.path()));
     assert!(output.status.success(), "{}", text(&output.stderr));
     assert!(
         text(&output.stdout).contains(".tachyon/types/client/composed.d.ts"),
@@ -72,7 +72,7 @@ fn the_types_command_writes_each_realm_and_drops_deleted_classes() {
     assert_eq!(composed(project.path(), "server"), "export {};\n");
 
     fs::remove_file(project.path().join("client/services/ClockService.js")).expect("delete");
-    let output = run(ty().arg("types").arg(project.path()));
+    let output = run(kwyckr().arg("types").arg(project.path()));
     assert!(output.status.success(), "{}", text(&output.stderr));
     assert_eq!(composed(project.path(), "client"), "export {};\n");
 }
@@ -85,7 +85,7 @@ fn a_role_type_is_declared_for_the_routes_that_allow_it() {
         "server/roles/Admin.ts",
         "export default class Admin {}\n",
     );
-    let output = run(ty().arg("types").arg(project.path()));
+    let output = run(kwyckr().arg("types").arg(project.path()));
     assert!(output.status.success(), "{}", text(&output.stderr));
     let server = composed(project.path(), "server");
     assert!(
@@ -99,7 +99,7 @@ fn a_role_type_is_declared_for_the_routes_that_allow_it() {
 #[test]
 fn the_types_command_reports_a_missing_project() {
     let workspace = tempfile::tempdir().expect("workspace");
-    let output = run(ty().arg("types").arg(workspace.path().join("missing")));
+    let output = run(kwyckr().arg("types").arg(workspace.path().join("missing")));
     assert!(!output.status.success());
     assert!(
         text(&output.stderr).contains("KW1410"),
@@ -112,7 +112,7 @@ fn the_types_command_reports_a_missing_project() {
 fn a_scaffolded_project_uses_its_service_without_an_import() {
     let workspace = tempfile::tempdir().expect("workspace");
     let project = workspace.path().join("app");
-    let output = run(ty().arg("init").arg(&project));
+    let output = run(kwyckr().arg("init").arg(&project));
     assert!(output.status.success(), "{}", text(&output.stderr));
     let test = fs::read_to_string(project.join("client/tests/ShellServiceTest.js")).expect("test");
     assert!(
@@ -154,9 +154,9 @@ fn a_scaffolded_project_uses_its_service_without_an_import() {
 fn injected_javascript_fields_pass_the_type_checker_and_the_tests() {
     let workspace = tempfile::tempdir().expect("workspace");
     let project = workspace.path().join("app");
-    let output = run(ty().arg("init").arg(&project).arg("--skip-tools"));
+    let output = run(kwyckr().arg("init").arg(&project).arg("--skip-tools"));
     assert!(output.status.success(), "{}", text(&output.stderr));
-    let tested = run(ty().args(["test", "--coverage"]).arg(&project));
+    let tested = run(kwyckr().args(["test", "--coverage"]).arg(&project));
     assert!(tested.status.success(), "{}", text(&tested.stdout));
 
     write(
@@ -169,7 +169,7 @@ fn injected_javascript_fields_pass_the_type_checker_and_the_tests() {
         "server/services/CartService.js",
         "@Service\nexport default class CartService {\n  /** @type {PriceService} */\n  @Needs\n  priceService\n\n  /** @returns {number} */\n  total() { return this.priceService.price() * 2 }\n}\n",
     );
-    let output = run(ty().arg("types").arg(&project));
+    let output = run(kwyckr().arg("types").arg(&project));
     assert!(output.status.success(), "{}", text(&output.stderr));
     let Some(compiler) = typescript_compiler() else {
         eprintln!("skipping the type check: the TypeScript compiler is not installed");

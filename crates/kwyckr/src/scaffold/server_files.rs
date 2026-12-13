@@ -105,7 +105,7 @@ impl ServerFiles {
             (
                 String::from("server/controllers/HomeController.js"),
                 String::from(
-                    "@RequestRoute(\"/\")\n@Public\nexport class HomeController {\n  @GetRoute\n  async get() {\n    return { ok: true, framework: 'Tachyon' }\n  }\n}\n",
+                    "@RequestRoute(\"/\")\n@Public\nexport class HomeController {\n  @GetRoute\n  async get() {\n    return { ok: true, framework: 'KWYCKR' }\n  }\n}\n",
                 ),
             ),
             (

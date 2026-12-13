@@ -191,7 +191,7 @@ async function checkViewport(activeBrowser, origin, width) {
 
 async function main() {
   const retained = process.env.TAC_WEBSITE_OUTPUT;
-  const output = retained ? realpathSync(path.resolve(retained)) : mkdtempSync(path.join(tmpdir(), 'tachyon-website-input-'));
+  const output = retained ? realpathSync(path.resolve(retained)) : mkdtempSync(path.join(tmpdir(), 'kwyckr-website-input-'));
   assert.ok(statSync(output).isDirectory(), 'Website output is a real directory');
   /** @type {import('playwright').Browser | undefined} */
   let browser;

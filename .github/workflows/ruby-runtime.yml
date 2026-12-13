@@ -41,10 +41,10 @@ jobs:
           source "$RUNNER_TEMP/ruby-emsdk/emsdk_env.sh"
           bash runtimes/ruby-web/build.sh "$RUNNER_TEMP/ruby-build-one"
           bash runtimes/ruby-web/build.sh "$RUNNER_TEMP/ruby-build-two"
-          cmp "$RUNNER_TEMP/ruby-build-one/tachyon-ruby.wasm" "$RUNNER_TEMP/ruby-build-two/tachyon-ruby.wasm"
+          cmp "$RUNNER_TEMP/ruby-build-one/kwyckr-ruby.wasm" "$RUNNER_TEMP/ruby-build-two/kwyckr-ruby.wasm"
       - name: Install browser-test dependencies
         run: |
           bun install --frozen-lockfile
           bunx playwright install chromium
       - name: Check synchronous ABI, CRuby compatibility and strict CSP
-        run: node scripts/ruby-runtime-test.mjs "$RUNNER_TEMP/ruby-build-one/tachyon-ruby.wasm"
+        run: node scripts/ruby-runtime-test.mjs "$RUNNER_TEMP/ruby-build-one/kwyckr-ruby.wasm"

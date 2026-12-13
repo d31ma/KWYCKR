@@ -39,7 +39,7 @@ impl TacLanguage {
             "cpp",
             "C++",
             "cppGreeting",
-            "C++ services compile to WebAssembly with Emscripten (em++ 6.0.10 or newer); C++ test units compile with clang++. client/.clangd turns off the unknown-attribute warning for the Tachyon markers.",
+            "C++ services compile to WebAssembly with Emscripten (em++ 6.0.10 or newer); C++ test units compile with clang++. client/.clangd turns off the unknown-attribute warning for the KWYCKR markers.",
         ),
         (
             "swift",
@@ -57,7 +57,7 @@ impl TacLanguage {
             "java",
             "Java",
             "javaGreeting",
-            "Java services reach every target as WebAssembly through TeaVM 0.15.0. Tachyon can install TeaVM into its cache, or you set toolchains.teavmHome in application.local.json to the TeaVM jars.",
+            "Java services reach every target as WebAssembly through TeaVM 0.15.0. yckr --kw can install TeaVM into its cache, or you set toolchains.teavmHome in application.local.json to the TeaVM jars.",
         ),
         (
             "py,python",

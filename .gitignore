@@ -31,6 +31,6 @@ graphify-out/
 .codex
 .vscode
 
-/runtimes/ruby-web/tachyon-ruby.wasm
+/runtimes/ruby-web/kwyckr-ruby.wasm
 
 application.local.json

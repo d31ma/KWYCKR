@@ -17,7 +17,7 @@ impl BuiltConverter {
         "js", "ts", "py", "php", "java", "groovy", "kt", "cs", "fs", "rs", "swift", "dart", "go",
         "rb",
     ];
-    const DETAIL: &'static str = "A Converter needs no behavior context: Tachyon builds it, and it has no constructor argument.";
+    const DETAIL: &'static str = "A Converter needs no behavior context: yckr --kw builds it, and it has no constructor argument.";
     const ROLE: BuiltRole = BuiltRole {
         feature: Self::FEATURE,
         suffix: Self::SUFFIX,

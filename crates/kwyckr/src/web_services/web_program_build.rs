@@ -78,7 +78,7 @@ impl WebProgramBuild {
             + &String::from_utf8_lossy(&output.stderr);
         let detail = detail.replace(&format!("{}/", staged.to_string_lossy()), "");
         self.failure(&format!(
-            "{}\n(line numbers are in the composed {} that Tachyon builds from every {} web service)",
+            "{}\n(line numbers are in the composed {} that yckr --kw builds from every {} web service)",
             detail.trim(),
             self.composed,
             self.language

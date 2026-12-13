@@ -33,7 +33,7 @@ impl EmscriptenRecipe {
                 "emsdk installs Emscripten {version} into {}.",
                 into.display()
             ),
-            String::from("Tachyon checks the emsdk download against the SHA-256 that it pins."),
+            String::from("yckr --kw checks the emsdk download against the SHA-256 that it pins."),
             format!(
                 "Load it in each new terminal: source {0}/emsdk_env.sh (on Windows: {0}\\emsdk_env.bat).",
                 into.display()

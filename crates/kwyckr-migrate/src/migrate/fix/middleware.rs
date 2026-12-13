@@ -15,7 +15,7 @@ pub(super) enum MiddlewarePlan {
 }
 
 impl MiddlewarePlan {
-    const MANUAL_ACTION: &str = "Rename the class to Middleware. The old runtime called Handler.<HTTP method> both before and after the route, and the request operation ('middleware.before' or 'middleware.after') named the phase. Move the code that runs before the route into before(request) and the code that runs after it into after(request), then delete the HTTP method functions. Tachyon calls both for every request, whatever its HTTP method. A missing before or after lets the request pass.";
+    const MANUAL_ACTION: &str = "Rename the class to Middleware. The old runtime called Handler.<HTTP method> both before and after the route, and the request operation ('middleware.before' or 'middleware.after') named the phase. Move the code that runs before the route into before(request) and the code that runs after it into after(request), then delete the HTTP method functions. yckr --kw calls both for every request, whatever its HTTP method. A missing before or after lets the request pass.";
 
     pub(super) fn manual(reason: &str) -> Self {
         Self::Manual {
@@ -196,7 +196,7 @@ impl<'t> MiddlewareConversion<'t, '_> {
         )];
         notes.extend(self.deleted_note(methods, first));
         notes.push(String::from(
-            "Tachyon now runs this code for every HTTP method; before, a method the class did not define answered 405.",
+            "yckr --kw now runs this code for every HTTP method; before, a method the class did not define answered 405.",
         ));
         let reads_operation = source.contains("operation");
         notes.extend(reads_operation.then(|| {

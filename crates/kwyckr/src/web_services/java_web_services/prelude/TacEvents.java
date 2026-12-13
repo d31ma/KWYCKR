@@ -2,7 +2,7 @@ final class TacEvents {
     private static final int MOST_QUEUED = 128;
     private static final int MOST_REPUBLISHED = 32;
     private static final int LARGEST_EVENT = 65536;
-    private static final String FAILED = "Tachyon web event delivery failed.";
+    private static final String FAILED = "KWYCKR web event delivery failed.";
     private static TacActivation executing;
 
     private TacEvents() {

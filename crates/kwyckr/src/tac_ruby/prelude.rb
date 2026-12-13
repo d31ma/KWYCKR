@@ -35,7 +35,7 @@ class TacStorage
   end
 
   def self.exchange(buffer)
-    TachyonWeb.host_emit(buffer)
+    KwyckrWeb.host_emit(buffer)
     JSON.parse(buffer)
   end
 end
@@ -399,13 +399,13 @@ class TacServices
   end
 
   def self.send_event(owner, name, encoded, retain)
-    return unless TachyonWeb.respond_to?(:host_emit)
+    return unless KwyckrWeb.respond_to?(:host_emit)
     payload = "{\"route\":#{JSON.generate(owner.route)},\"service\":#{JSON.generate(owner.service)},\"owner\":#{JSON.generate(owner.id)},\"name\":#{JSON.generate(name)},\"value\":#{encoded},\"retain\":#{retain}}"
-    TachyonWeb.host_emit(payload)
+    KwyckrWeb.host_emit(payload)
   end
 
   def self.event_failure
-    STDERR.write("Tachyon native event delivery failed.\n")
+    STDERR.write("KWYCKR native event delivery failed.\n")
     nil
   end
 
@@ -427,7 +427,7 @@ class TacServices
   end
 end
 
-module TachyonWeb
+module KwyckrWeb
   def self.invoke(text)
     TacServices.invoke(text)
   end

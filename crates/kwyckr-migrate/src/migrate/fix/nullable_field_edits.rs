@@ -22,7 +22,7 @@ impl NullableFieldEdits {
     fn note(source: &str, at: usize, fixed: &str) -> String {
         let line = source[..at].matches('\n').count() + 1;
         format!(
-            "Declared `{fixed}` on line {line}: Tachyon fills this field before any method runs, so it is never null (ADR 0057)."
+            "Declared `{fixed}` on line {line}: yckr --kw fills this field before any method runs, so it is never null (ADR 0057)."
         )
     }
 }

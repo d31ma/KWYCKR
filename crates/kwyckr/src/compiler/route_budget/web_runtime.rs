@@ -12,8 +12,8 @@ impl WebRuntime {
     const ALL: [Self; 10] = [
         Self::new(".NET", "tachyon-csharp.js", 96),
         Self::new("Rust", "tachyon-rust.js", 92),
-        Self::new("Ruby", "tachyon-ruby-services.js", 20),
-        Self::new("Lua", "tachyon-lua-services.js", 12),
+        Self::new("Ruby", "kwyckr-ruby-services.js", 20),
+        Self::new("Lua", "kwyckr-lua-services.js", 12),
         Self::new("Java", "tachyon-java.js", 12),
         Self::new("Go", "tachyon-go.js", 8),
         Self::new("Dart", "tachyon-dart.js", 8),

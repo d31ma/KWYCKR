@@ -37,7 +37,7 @@ class InstallGate {
 
   /** @returns {Promise<void>} */
   static async run() {
-    const project = mkdtempSync(path.join(tmpdir(), 'ty-pwa-install-gate-'))
+    const project = mkdtempSync(path.join(tmpdir(), 'kwyckr-pwa-install-gate-'))
     /** @type {SecureTestOrigin|undefined} */
     let origin
     try {

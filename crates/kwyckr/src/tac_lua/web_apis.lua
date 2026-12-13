@@ -29,7 +29,7 @@ end
 function TacWebHost.ask(request)
   local ok, answer = pcall(YonJson.decode, TachyonHost.ask(YonJson.encode(request)) or "")
   if not ok or type(answer) ~= "table" then
-    return { error = "Tachyon browser APIs did not answer." }
+    return { error = "KWYCKR browser APIs did not answer." }
   end
   return answer
 end

@@ -49,7 +49,7 @@ fn scaffold_serializes_the_app_name_and_is_complete() {
     assert!(!target.join("client/components/app/shell/tac.js").exists());
     assert!(script.contains("@Service"));
     assert!(script.contains("export default class ShellService"));
-    assert!(script.contains("brand = 'Tachyon'"));
+    assert!(script.contains("brand = 'KWYCKR'"));
     assert!(script.contains("@OnStart"));
     for generated in [&script, &test, &configuration] {
         assert!(!generated.contains("tachyon:behaviors"), "{generated}");
@@ -208,7 +208,7 @@ fn invalid_targets_and_names_fail_before_writing() {
     );
     assert_eq!(
         AppName::validated(None, Path::new("/")).expect("fallback"),
-        "Tachyon App"
+        "My App"
     );
 
     let io_error = io::Error::new(io::ErrorKind::PermissionDenied, "denied");

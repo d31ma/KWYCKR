@@ -1,6 +1,6 @@
 [package]
 name = "kwyckr-migrate"
-description = "Tac: `kwyckr migrate`, the checks and fixes that move a project to the current Tachyon rules"
+description = "Tac: `kwyckr migrate`, the checks and fixes that move a project to the current KWYCKR rules"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

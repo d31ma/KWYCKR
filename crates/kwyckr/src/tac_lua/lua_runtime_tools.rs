@@ -13,7 +13,7 @@ impl LuaRuntimeTools {
     const LUA: &'static str = "lua";
     const LUA_VERSION: [&'static str; 1] = ["-v"];
     const LUA_INSTALL: &'static str = "Install Lua 5.4 or newer and put its `lua` program on PATH. Tac Lua test units run with it.";
-    const MISSING: &'static str = "Tac Lua services need a WebAssembly Lua runtime, and Tachyon builds it once on this machine with Emscripten";
+    const MISSING: &'static str = "Tac Lua services need a WebAssembly Lua runtime, and yckr --kw builds it once on this machine with Emscripten";
 
     pub(crate) fn toolchains() -> Vec<Toolchain> {
         let emscripten = Self::emscripten();
@@ -30,7 +30,7 @@ impl LuaRuntimeTools {
     pub(crate) fn cached_rows(path: &Path) -> Vec<Toolchain> {
         let detail = format!("built in {}", path.display());
         vec![
-            Self::row("tachyon-lua.wasm", ToolchainState::Ready(detail), ""),
+            Self::row("kwyckr-lua.wasm", ToolchainState::Ready(detail), ""),
             Self::lua_row(),
         ]
     }

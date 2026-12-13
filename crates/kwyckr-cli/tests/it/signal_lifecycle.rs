@@ -37,9 +37,9 @@ struct SignalLifecycle;
 impl SignalLifecycle {
     const HANDLERS_READY: &'static str = "runtime.signal_handlers_ready";
     const SHUTDOWN_REQUESTED: &'static str = "runtime.shutdown_requested";
-    const SERVER_READY: &'static str = "Tachyon server ready at http://127.0.0.1:";
-    const PREVIEW_READY: &'static str = "Tachyon preview ready";
-    const PRODUCTION_READY: &'static str = "Tachyon production server ready";
+    const SERVER_READY: &'static str = "KWYCKR server ready at http://127.0.0.1:";
+    const PREVIEW_READY: &'static str = "KWYCKR preview ready";
+    const PRODUCTION_READY: &'static str = "KWYCKR production server ready";
     const WATCHING: &'static str = "Watching sources";
     const REBUILDING_PREVIEW: &'static str = "rebuilding the preview";
     const BUILT: &'static str = "Built";

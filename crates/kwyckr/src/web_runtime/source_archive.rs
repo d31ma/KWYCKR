@@ -58,7 +58,7 @@ impl SourceArchive {
             refusals.push(failure.to_string());
         }
         Err(self.step.failure(&format!(
-            "None of the {} pinned sources for {} answered. Tachyon tried them in order:\n{}",
+            "None of the {} pinned sources for {} answered. yckr --kw tried them in order:\n{}",
             self.urls.len(),
             self.name,
             refusals.join("\n")
@@ -91,7 +91,7 @@ impl SourceArchive {
         }
         let _ = std::fs::remove_file(archive);
         Err(self.step.failure(&format!(
-            "The {} download from {} has SHA-256 {actual}, but Tachyon pins {}. Tachyon deleted the download and stopped.",
+            "The {} download from {} has SHA-256 {actual}, but yckr --kw pins {}. yckr --kw deleted the download and stopped.",
             self.name, url, self.checksum
         )))
     }
@@ -199,7 +199,7 @@ mod tests {
             .await
             .expect_err("a changed archive must be refused");
         assert!(
-            failure.to_string().contains("but Tachyon pins 0000"),
+            failure.to_string().contains("but yckr --kw pins 0000"),
             "{failure}"
         );
         assert!(!work.path().join("demo.tar.gz").exists());

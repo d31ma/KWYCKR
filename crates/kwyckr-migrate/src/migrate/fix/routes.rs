@@ -269,7 +269,7 @@ impl RouteMigration {
     fn schema_step(&mut self, relative: &str) {
         self.manual_steps.push(ManualStep::new(
             relative,
-            String::from("Tachyon no longer reads OPTIONS.schema.json. The route schema now comes from the types in the controller method (ADR 0048)."),
+            String::from("yckr --kw no longer reads OPTIONS.schema.json. The route schema now comes from the types in the controller method (ADR 0048)."),
             String::from("Give the method parameters @FromBody and model types with the same rules. Then delete this file."),
         ));
     }
@@ -358,7 +358,7 @@ impl RouteMigration {
     fn link(&mut self, relative: &str) {
         self.manual_steps.push(ManualStep::new(
             relative,
-            String::from("This link is in server/routes, which Tachyon no longer reads. The fix does not follow links (ADR 0048)."),
+            String::from("This link is in server/routes, which yckr --kw no longer reads. The fix does not follow links (ADR 0048)."),
             String::from("Replace the link with a controller in server/controllers/."),
         ));
     }
@@ -366,7 +366,7 @@ impl RouteMigration {
     fn unread(&mut self, relative: &str) {
         self.manual_steps.push(ManualStep::new(
             relative,
-            String::from("This file is in server/routes, which Tachyon no longer reads (ADR 0048)."),
+            String::from("This file is in server/routes, which yckr --kw no longer reads (ADR 0048)."),
             String::from("Write its routes as a controller in server/controllers/, or move the file to the folder of its role."),
         ));
     }

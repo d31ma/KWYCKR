@@ -137,7 +137,7 @@ print('Native service ABI passed: field read/write, method call, per-instance is
 }
 
 function main() {
-  const project = mkdtempSync(path.join(tmpdir(), 'ty-native-companion-'));
+  const project = mkdtempSync(path.join(tmpdir(), 'kwyckr-native-companion-'));
   try {
     writeServices(project);
     const library = buildLibrary(project);

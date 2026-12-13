@@ -23,8 +23,8 @@ impl LinkedOutput {
         "@Service()\nexport default class TypedService {\n  count: number = 2\n}\n";
     const PLAIN_FIRST: &'static str = "@Service()\nexport default class PlainService {\n  /** @type {number} */\n  count = 1\n}\n";
     const PLAIN_SECOND: &'static str = "@Service()\nexport default class PlainService {\n  /** @type {number} */\n  count = 2\n}\n";
-    const SERVER_READY: &'static str = "Tachyon server ready";
-    const PREVIEW_READY: &'static str = "Tachyon preview ready";
+    const SERVER_READY: &'static str = "KWYCKR server ready";
+    const PREVIEW_READY: &'static str = "KWYCKR preview ready";
     const BUILD_TOOK: &'static str = "Build took";
     const REBUILT: &'static str = "Rebuilt";
     const STATUS_ID: &'static str = "status-during-rebuild";

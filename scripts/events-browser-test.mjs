@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 class EventsGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   static binary = ProductBinaries.kwyckr('release');
-  static project = path.join(tmpdir(), 'ty-events-gate');
+  static project = path.join(tmpdir(), 'kwyckr-events-gate');
   static models = ['Order', 'Invoice'];
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 }

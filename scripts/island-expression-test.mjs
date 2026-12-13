@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 class IslandExpressionGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   static binary = ProductBinaries.kwyckr('release');
-  static project = path.join(tmpdir(), 'ty-island-expression-gate');
+  static project = path.join(tmpdir(), 'kwyckr-island-expression-gate');
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 }
 

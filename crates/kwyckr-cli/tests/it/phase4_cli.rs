@@ -5,7 +5,7 @@ use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
 
-fn ty() -> Command {
+fn kwyckr() -> Command {
     Command::new(env!("CARGO_BIN_EXE_kwyckr"))
 }
 
@@ -85,7 +85,7 @@ fn unknown_build_targets_are_rejected_before_project_mutation() {
         &project.path().join("client/components/test/view1/tac.html"),
         "<main>safe</main>",
     );
-    let output = run(ty()
+    let output = run(kwyckr()
         .arg("build")
         .arg(project.path())
         .args(["--target", "solaris"]));
@@ -115,7 +115,7 @@ fn a_mixture_stages_only_the_service_language_that_answers_the_target() {
          Self { runtime: \"Rust\" }\n    }\n}\n",
     );
 
-    let output = run(ty()
+    let output = run(kwyckr()
         .arg("build")
         .arg(project.path())
         .args(["--target", "macos"]));
@@ -134,7 +134,7 @@ fn a_mixture_stages_only_the_service_language_that_answers_the_target() {
 fn multiple_native_services_compile_and_swift_lifetimes_hold() {
     let project = tempfile::tempdir().expect("project");
     write_multiple_native_services(&project);
-    let output = run(ty()
+    let output = run(kwyckr()
         .arg("build")
         .arg(project.path())
         .args(["--target", "macos"]));
@@ -298,7 +298,7 @@ fn a_swift_only_service_is_compiled_to_webassembly_for_the_web() {
 
     let old_setting = tempfile::tempdir().expect("old setting");
     std::fs::create_dir_all(old_setting.path().join("WASI.sdk")).expect("old sdk");
-    let output = run(ty()
+    let output = run(kwyckr()
         .arg("bundle")
         .arg(project.path())
         .current_dir(project.path())
@@ -315,7 +315,7 @@ fn a_swift_only_service_is_compiled_to_webassembly_for_the_web() {
         &project.path().join("client/services/PhaseFourService.js"),
         "@Service()\nexport default class PhaseFourService {\n  runtime = 'JavaScript'\n}\n",
     );
-    let mixed = run(ty().arg("bundle").arg(project.path()));
+    let mixed = run(kwyckr().arg("bundle").arg(project.path()));
     assert!(mixed.status.success(), "{}", stderr(&mixed));
 }
 
@@ -340,7 +340,7 @@ fn browser_services_keep_constants_inside_their_class() {
         "import '/shared/nothing.js'\n\n@Service()\nexport default class PhaseFourService {\n  static LIMIT = 3\n  count = PhaseFourService.LIMIT\n}\n",
     );
 
-    let output = run(ty().arg("bundle").arg(project.path()));
+    let output = run(kwyckr().arg("bundle").arg(project.path()));
     assert!(output.status.success(), "{}", stderr(&output));
     let module = fs::read_to_string(
         project
@@ -381,7 +381,7 @@ fn assert_staged_as_webassembly(language: &str, source: &str, target: &str, engi
             .join(format!("client/services/PhaseFourService.{language}")),
         source,
     );
-    let output = run(ty()
+    let output = run(kwyckr()
         .arg("bundle")
         .arg(project.path())
         .args(["--target", target, "--native"]));
@@ -426,7 +426,7 @@ fn a_rust_service_links_on_android_instead_of_running_as_webassembly() {
         &project.path().join("client/pages/tac.html"),
         "<phase-four />\n<phase-count />",
     );
-    let output = run(ty()
+    let output = run(kwyckr()
         .arg("bundle")
         .arg(project.path())
         .args(["--target", "android", "--native"]));
@@ -507,7 +507,7 @@ fn bundle_service(language: &str, source: &str, target: &[&str]) -> (tempfile::T
             .join(format!("client/services/PhaseFourService.{language}")),
         source,
     );
-    let output = run(ty().arg("bundle").arg(project.path()).args(target));
+    let output = run(kwyckr().arg("bundle").arg(project.path()).args(target));
     (project, output)
 }
 
@@ -622,7 +622,7 @@ fn macos_bundle_hosts_the_applications_own_web_bundle() {
     let project = tempfile::tempdir().expect("project");
     write_phase4_project(project.path());
 
-    let output = run(ty()
+    let output = run(kwyckr()
         .arg("build")
         .arg(project.path())
         .args(["--target", "macos"]));
@@ -686,7 +686,7 @@ fn macos_native_failures_preserve_the_last_complete_application() {
         &source,
         r#"<main><button aria-label="Increase" data-tachyon-action="increment:count">Increase</button><output data-tachyon-bind="count" data-tachyon-state="0">0</output></main>"#,
     );
-    let first = run(ty()
+    let first = run(kwyckr()
         .arg("build")
         .arg(project.path())
         .args(["--target", "macos"]));
@@ -700,7 +700,7 @@ fn macos_native_failures_preserve_the_last_complete_application() {
         &project.path().join("client/manifest.json"),
         r#"{"name":"Rollback","start_url":"/missing","tac":{"application":{"id":"dev.tachyon.rollback","version":"0.0.1"}}}"#,
     );
-    let failed = run(ty()
+    let failed = run(kwyckr()
         .arg("build")
         .arg(project.path())
         .args(["--target", "macos"]));

@@ -117,7 +117,7 @@ impl<'a> OneClassReport<'a> {
             .and_then(|value| value.to_str())
             .unwrap_or("");
         format!(
-            "Move {} {name} to '{realm}/models/{name}.{extension}' if it only holds data, to its own file in its role folder if it has a Tachyon annotation, or to '{realm}/shared/{name}.{extension}' otherwise.",
+            "Move {} {name} to '{realm}/models/{name}.{extension}' if it only holds data, to its own file in its role folder if it has a KWYCKR annotation, or to '{realm}/shared/{name}.{extension}' otherwise.",
             self.type_word()
         )
     }

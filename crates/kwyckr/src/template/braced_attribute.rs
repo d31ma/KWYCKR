@@ -73,7 +73,7 @@ impl<'a> BracedAttribute<'a> {
         let name = self.name;
         if self.is_boolean() {
             return format!(
-                "Write :{name}=\"condition\" with a condition that is true or false. When the condition is false, Tachyon leaves the attribute out."
+                "Write :{name}=\"condition\" with a condition that is true or false. When the condition is false, yckr --kw leaves the attribute out."
             );
         }
         let expression = self.expression();
@@ -200,7 +200,7 @@ mod tests {
         let help = help("hidden", "{drawer.open ? '' : 'hidden'}").unwrap_or_default();
         assert!(help.starts_with("Write :hidden=\"condition\""), "{help}");
         assert!(
-            help.contains("false, Tachyon leaves the attribute out"),
+            help.contains("false, yckr --kw leaves the attribute out"),
             "{help}"
         );
     }

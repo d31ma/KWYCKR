@@ -61,7 +61,7 @@ impl InstallContext {
     fn no_home() -> Failure {
         Failure::one(diagnostic(
             KwyckrCode::from_number(1409),
-            "Tachyon cannot find your home folder, so it cannot install tools there.",
+            "yckr --kw cannot find your home folder, so it cannot install tools there.",
             Some(String::from(
                 "Set HOME (or USERPROFILE on Windows) and try again.",
             )),

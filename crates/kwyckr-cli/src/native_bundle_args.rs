@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 #[derive(Debug, Args)]
 pub struct NativeBundleArgs {
-    #[arg(help = "Tachyon project root", default_value = ".")]
+    #[arg(help = "Project root", default_value = ".")]
     pub project: PathBuf,
     #[arg(help = "Project-relative output directory", long)]
     pub out_dir: Option<PathBuf>,

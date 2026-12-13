@@ -274,7 +274,7 @@ async function checkGoService(browser) {
     console.log('skipping the Go web service check: go is not installed');
     return;
   }
-  const project = mkdtempSync(path.join(tmpdir(), 'ty-runtime-go-'));
+  const project = mkdtempSync(path.join(tmpdir(), 'kwyckr-runtime-go-'));
   let server;
   try {
     writeGoFixtures(project);
@@ -359,7 +359,7 @@ end
 }
 
 async function checkRubyService(browser) {
-  const project = mkdtempSync(path.join(tmpdir(), 'ty-runtime-ruby-'));
+  const project = mkdtempSync(path.join(tmpdir(), 'kwyckr-runtime-ruby-'));
   let server;
   try {
     writeRubyFixtures(project);
@@ -456,7 +456,7 @@ end
 }
 
 async function checkLuaService(browser) {
-  const project = mkdtempSync(path.join(tmpdir(), 'ty-runtime-lua-'));
+  const project = mkdtempSync(path.join(tmpdir(), 'kwyckr-runtime-lua-'));
   let server;
   try {
     writeLuaFixtures(project);
@@ -788,7 +788,7 @@ async function checkWebAssemblyEvents(browser) {
     assert.equal(process.env.CI, undefined, 'CI must provide .NET wasm-tools for the C# WebAssembly event check');
     console.log('the WebAssembly event check runs without C#: the .NET wasm-tools workload is not installed');
   }
-  const project = mkdtempSync(path.join(tmpdir(), 'ty-runtime-wasm-events-'));
+  const project = mkdtempSync(path.join(tmpdir(), 'kwyckr-runtime-wasm-events-'));
   let server;
   try {
     writeEventMeshFixtures(project, withCSharp);
@@ -1330,7 +1330,7 @@ async function main() {
   let nativeServer;
   let browser;
   try {
-    project = mkdtempSync(path.join(tmpdir(), 'ty-runtime-gate-'));
+    project = mkdtempSync(path.join(tmpdir(), 'kwyckr-runtime-gate-'));
     writeHomeFixtures(project);
     writeNativeFixtures(project);
     writeLoopAndMountFixtures(project);

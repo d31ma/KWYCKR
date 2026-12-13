@@ -62,7 +62,7 @@ impl PythonPage {
             [missing, std::env::var_os("CI").is_some()] != [true, true],
             "CI installs the pinned Pyodide with scripts/ci/install-toolchains.mjs, so the Python Tac tests must run there"
         );
-        missing.then(|| String::from("the pinned Pyodide runtime is not in the Tachyon cache"))
+        missing.then(|| String::from("the pinned Pyodide runtime is not in the yckr --kw cache"))
     }
 
     pub(super) fn write(root: &Path, relative: &str, text: &str) -> PathBuf {

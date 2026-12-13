@@ -12,7 +12,7 @@ use yckr_cli::utils::TerminalLine;
 
 #[derive(Args, Clone, Debug)]
 pub struct StartArgs {
-    #[arg(help = "Tachyon project root", default_value = ".")]
+    #[arg(help = "Project root", default_value = ".")]
     pub project: PathBuf,
     #[command(flatten)]
     pub address: AddressArgs,

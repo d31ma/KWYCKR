@@ -39,8 +39,8 @@ impl DoctorProject {
     const KOTLIN_WEB_REQUIRED: &'static str = "TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS";
     const SWIFT_SDK: &'static str = "toolchains.swiftWasmSdk";
     const EMSCRIPTEN: &'static str = "emcc";
-    const BUILT_LUA_RUNTIME: &'static str = "tachyon-lua.wasm";
-    const BUILT_RUBY_RUNTIME: &'static str = "tachyon-ruby.wasm";
+    const BUILT_LUA_RUNTIME: &'static str = "kwyckr-lua.wasm";
+    const BUILT_RUBY_RUNTIME: &'static str = "kwyckr-ruby.wasm";
     const RELEASE_GROUPS: usize = 6;
     const RELEASES_SUFFIX: &'static str = " releases";
     const LUA_SERVICE: (&'static str, &'static str) = (

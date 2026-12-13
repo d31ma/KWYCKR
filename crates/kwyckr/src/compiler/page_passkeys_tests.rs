@@ -286,7 +286,7 @@ fn the_page_runtime_answers_passkey_ceremonies_with_passkey_events() {
             PasskeysDriver::asserted("new-offer", assertion, true),
             failed("no-autofill", "offer", "unsupported", "NotSupportedError"),
         ]),
-        "a ceremony that Tachyon stopped (cancel, or an offer replaced by a newer call) sends nothing: {report}"
+        "a ceremony that yckr --kw stopped (cancel, or an offer replaced by a newer call) sends nothing: {report}"
     );
     assert_eq!(report["create"], PasskeysDriver::started());
     assert_eq!(report["cancel"], PasskeysDriver::started());
@@ -453,7 +453,7 @@ fn only_a_build_that_grants_passkeys_ships_the_passkeys_module() {
         );
         assert!(
             !page.contains("publickey-credentials"),
-            "Tachyon writes no Permissions-Policy that blocks WebAuthn: {page}"
+            "yckr --kw writes no Permissions-Policy that blocks WebAuthn: {page}"
         );
     }
     manifest(r#""passkeys""#, "http://mail.example.com");

@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 #[derive(Clone, Debug, Args)]
 pub struct AddOptions {
-    #[arg(long, help = "Tachyon project root", default_value = ".")]
+    #[arg(long, help = "Project root", default_value = ".")]
     pub project: PathBuf,
     #[arg(long, short = 'y', help = "Install every missing tool without asking")]
     pub yes: bool,

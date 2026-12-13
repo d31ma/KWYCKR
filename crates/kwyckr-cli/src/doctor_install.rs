@@ -3,7 +3,7 @@ use clap::Args;
 #[derive(Debug, Args)]
 pub struct DoctorInstall {
     #[arg(
-        help = "Offer to install each missing tool that Tachyon can install, then report",
+        help = "Offer to install each missing tool that yckr --kw can install, then report",
         long,
         conflicts_with = "json"
     )]

@@ -55,9 +55,9 @@ impl TeaVmRecipe {
         let lines = vec![
             format!("TeaVM {} goes into {}.", Self::VERSION, folder.display()),
             String::from(
-                "Tachyon checks each jar against the SHA-256 that it pins, and moves the folder into place only when all five match.",
+                "yckr --kw checks each jar against the SHA-256 that it pins, and moves the folder into place only when all five match.",
             ),
-            String::from("Tachyon uses this folder when toolchains.teavmHome is not set."),
+            String::from("yckr --kw uses this folder when toolchains.teavmHome is not set."),
         ];
         InstallPlan::automatic(NeededTool::TeaVm, steps, lines)
     }

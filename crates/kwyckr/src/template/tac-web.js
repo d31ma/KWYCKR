@@ -347,7 +347,7 @@ class TacWebApis {
   }
 
   static message(error) {
-    return typeof error?.message === 'string' && error.message ? error.message : 'Tachyon browser call failed.'
+    return typeof error?.message === 'string' && error.message ? error.message : 'KWYCKR browser call failed.'
   }
 
   static answer(text) {
@@ -361,7 +361,7 @@ class TacWebApis {
   static run(request) {
     const api = Object.hasOwn(TacWebApis.apis, request?.api) ? TacWebApis.apis[request.api] : undefined
     const call = api && Object.hasOwn(api, request.call) ? api[request.call] : undefined
-    if (typeof call !== 'function') throw new Error(`Tachyon has no browser call named '${request?.api}.${request?.call}'.`)
+    if (typeof call !== 'function') throw new Error(`yckr --kw has no browser call named '${request?.api}.${request?.call}'.`)
     return call(...(Array.isArray(request.args) ? request.args : []))
   }
 

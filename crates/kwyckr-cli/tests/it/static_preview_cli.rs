@@ -3,7 +3,7 @@ use crate::frontend_support::{FrontendProject, HttpAnswer, RunningProcess, TestR
 struct StaticPreviewCli;
 
 impl StaticPreviewCli {
-    const READY: &'static str = "Tachyon preview ready at ";
+    const READY: &'static str = "KWYCKR preview ready at ";
     const PUBLISHED: &'static str = "Published bundle for kwyckr";
 }
 

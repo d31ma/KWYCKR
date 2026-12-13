@@ -23,15 +23,15 @@ impl LuaWebServices {
         include_str!("tasks.lua"),
         include_str!("web_apis.lua")
     );
-    pub(crate) const RUNTIME_PATH: &'static str = "lua/tachyon-lua.wasm";
-    pub(crate) const GLUE_PATH: &'static str = "lua/tachyon-lua.js";
+    pub(crate) const RUNTIME_PATH: &'static str = "lua/kwyckr-lua.wasm";
+    pub(crate) const GLUE_PATH: &'static str = "lua/kwyckr-lua.js";
     pub(crate) const NOTICES_PATH: &'static str = "lua/THIRD_PARTY_NOTICES.txt";
-    pub(super) const RELEASE_NOTE: &'static str = "Lua: the pinned Lua 5.4 runtime, built once with Emscripten -Oz into Tachyon's cache; the services ship as Lua source that the runtime reads";
+    pub(super) const RELEASE_NOTE: &'static str = "Lua: the pinned Lua 5.4 runtime, built once with Emscripten -Oz into the yckr --kw cache; the services ship as Lua source that the runtime reads";
     const ENGINE: &'static str = concat!(
         include_str!("../native/browser/tac-task-answers.js"),
         include_str!("../native/browser/tac-ticket-http.js"),
-        r"const { TachyonLua } = await import('./lua/tachyon-lua.js')
-const luaResponse = await fetch(new URL('./lua/tachyon-lua.wasm', import.meta.url))
+        r"const { KwyckrLua } = await import('./lua/kwyckr-lua.js')
+const luaResponse = await fetch(new URL('./lua/kwyckr-lua.wasm', import.meta.url))
 const luaModule = await WebAssembly.compile(await luaResponse.arrayBuffer())
 const writeLine = (line, descriptor) => { if (descriptor === 2) console.error(line); else console.log(line) }
 const taskAnswers = new TacTaskAnswers()
@@ -54,9 +54,9 @@ const luaHost = (text) => {
   const request = JSON.parse(text)
   if (request.api) return webHost(text)
   if (request.http) return luaTasks(request)
-  return storageHost ? storageHost(text) : JSON.stringify({ error: 'Tachyon storage is not on this page.' })
+  return storageHost ? storageHost(text) : JSON.stringify({ error: 'KWYCKR storage is not on this page.' })
 }
-const lua = await TachyonLua.start(luaModule, writeLine, (payload) => { published.push(payload) }, luaHost)
+const lua = await KwyckrLua.start(luaModule, writeLine, (payload) => { published.push(payload) }, luaHost)
 const bootFailure = lua.boot(__LUA_PROGRAM__)
 if (bootFailure) throw new Error(`Lua services did not start: ${JSON.parse(bootFailure).error}`)
 const transport = (text) => lua.invoke(text)

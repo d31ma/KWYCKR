@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 #[derive(Debug, Args)]
 pub struct BundleArgs {
-    #[arg(help = "Tachyon project root", default_value = ".")]
+    #[arg(help = "Project root", default_value = ".")]
     pub project: PathBuf,
     #[arg(
         help = "Project-relative output directory. Defaults to dist/web for web and dist for native targets",

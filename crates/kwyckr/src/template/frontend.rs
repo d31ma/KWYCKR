@@ -90,7 +90,7 @@ impl TemplateFrontend {
                 start,
                 start.saturating_add(1),
                 "Template source is not valid UTF-8.",
-                "Save Tachyon HTML sources as UTF-8.",
+                "Save KWYCKR HTML sources as UTF-8.",
             ))
         })
     }
@@ -132,7 +132,7 @@ impl<'a> Parser<'a> {
     ];
     const REMOVED_CONTROL_HELP: &'static str = "Run yckr --kw migrate fix --write to rewrite <if>, <else> and <for> into <logic> and <loop>.";
     const DOCUMENT_TAGS: &'static [&'static str] = &["html", "head", "body"];
-    const DOCUMENT_HELP: &'static str = "Remove the doctype, <html>, <head> and <body>. Tachyon writes the document around every view. Put the page title and other page metadata in client/manifest.json, under tac.metadata.";
+    const DOCUMENT_HELP: &'static str = "Remove the doctype, <html>, <head> and <body>. yckr --kw writes the document around every view. Put the page title and other page metadata in client/manifest.json, under tac.metadata.";
 
     fn new(source: &'a str, source_path: &'a str, components: &'a BTreeSet<String>) -> Self {
         Self {
@@ -188,7 +188,7 @@ impl<'a> Parser<'a> {
         let diagnostic = self.diagnostic(
             Self::DOCUMENT_CODE,
             range,
-            "A view cannot contain a doctype, because Tachyon writes the document.",
+            "A view cannot contain a doctype, because yckr --kw writes the document.",
             Self::DOCUMENT_HELP,
         );
         self.push_diagnostic(diagnostic);
@@ -248,7 +248,7 @@ impl<'a> Parser<'a> {
             let diagnostic = self.diagnostic(
                 Self::DOCUMENT_CODE,
                 range,
-                &format!("A view cannot contain <{name}>, because Tachyon writes the document."),
+                &format!("A view cannot contain <{name}>, because yckr --kw writes the document."),
                 Self::DOCUMENT_HELP,
             );
             self.push_diagnostic(diagnostic);
@@ -2167,7 +2167,7 @@ mod tests {
             (
                 r#"<div hidden="{drawer.open ? '' : 'hidden'}"></div>"#,
                 r#"hidden="{drawer.open ? '' : 'hidden'}""#,
-                r#"Write :hidden="condition" with a condition that is true or false. When the condition is false, Tachyon leaves the attribute out."#,
+                r#"Write :hidden="condition" with a condition that is true or false. When the condition is false, yckr --kw leaves the attribute out."#,
             ),
             (
                 r#"<demo-card label="{title}"></demo-card>"#,
@@ -2219,7 +2219,7 @@ mod tests {
                     let span = value.spans.first().expect(source);
                     let start = usize::try_from(span.start).expect(source);
                     let end = usize::try_from(span.end).expect(source);
-                    assert!(value.message.contains("Tachyon writes the document"));
+                    assert!(value.message.contains("yckr --kw writes the document"));
                     assert!(
                         value
                             .help
@@ -2249,8 +2249,8 @@ mod tests {
     fn document_tags_shown_as_text_are_not_refused() {
         for source in [
             "<pre><code>&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;body&gt;</code></pre>",
-            "<template><p>&lt;body&gt; is written by Tachyon.</p></template>",
-            "<p>Tachyon writes &lt;html&gt; and &lt;head&gt;.</p>",
+            "<template><p>&lt;body&gt; is written by yckr --kw.</p></template>",
+            "<p>yckr --kw writes &lt;html&gt; and &lt;head&gt;.</p>",
             "<table><thead><tr><th>A</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>",
             "<header>Top</header><!-- <html><body> -->",
         ] {

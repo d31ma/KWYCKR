@@ -42,7 +42,7 @@ impl RouteSize {
             self.basis
         );
         let help = format!(
-            "The biggest files: {}. Load less on this route: split a big service, remove a library that the route does not need, or move work to the server. If the size is right, raise tac.budgets.{} in client/manifest.json. Sizes are the bytes that Tachyon sends: the Brotli copy when the build wrote one, else the file itself (ADR 0074).",
+            "The biggest files: {}. Load less on this route: split a big service, remove a library that the route does not need, or move work to the server. If the size is right, raise tac.budgets.{} in client/manifest.json. Sizes are the bytes that yckr --kw sends: the Brotli copy when the build wrote one, else the file itself (ADR 0074).",
             self.biggest_files(),
             self.limit.setting
         );

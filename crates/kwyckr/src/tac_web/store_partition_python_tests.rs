@@ -144,7 +144,7 @@ class ChatService:
             !missing || std::env::var_os("CI").is_none(),
             "CI installs the pinned Pyodide with scripts/ci/install-toolchains.mjs, so the Python Tac tests must run there"
         );
-        missing.then(|| String::from("the pinned Pyodide runtime is not in the Tachyon cache"))
+        missing.then(|| String::from("the pinned Pyodide runtime is not in the yckr --kw cache"))
     }
 
     fn written(root: &Path) -> PathBuf {

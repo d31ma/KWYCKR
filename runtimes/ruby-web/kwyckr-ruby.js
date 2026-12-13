@@ -1,4 +1,4 @@
-export class TachyonRuby {
+export class KwyckrRuby {
   static BAD_DESCRIPTOR = 8
   static SEEK_NOT_SUPPORTED = 70
   static CHARACTER_DEVICE = 2
@@ -17,7 +17,7 @@ export class TachyonRuby {
    * @param {(request: string) => string} [onStorage]
    */
   static async start(runtime, onOutput, onEmit, onStorage) {
-    const ruby = new TachyonRuby(onOutput, onEmit, onStorage)
+    const ruby = new KwyckrRuby(onOutput, onEmit, onStorage)
     const module = runtime instanceof WebAssembly.Module ? runtime : await WebAssembly.compileStreaming(fetch(runtime))
     const instance = await WebAssembly.instantiate(module, ruby.imports())
     ruby.exports = instance.exports
@@ -44,7 +44,7 @@ export class TachyonRuby {
         fd_fdstat_get: (descriptor, target) => this.writeDescriptorStatus(descriptor, target),
         fd_write: (descriptor, pieces, count, written) => this.writeOutput(descriptor, pieces, count, written),
         fd_close: () => 0,
-        fd_seek: () => TachyonRuby.SEEK_NOT_SUPPORTED,
+        fd_seek: () => KwyckrRuby.SEEK_NOT_SUPPORTED,
         environ_sizes_get: (count, size) => this.writeEmptyEnvironment(count, size),
         environ_get: () => 0,
       },
@@ -55,9 +55,9 @@ export class TachyonRuby {
 
   receive(pointer, length) {
     const text = this.readText(pointer, length)
-    if (text.startsWith(TachyonRuby.STORAGE_ASK)) {
-      this.callHost(() => this.answerStorage(pointer, length, this.askStorage(text.slice(TachyonRuby.STORAGE_ASK.length).trim())))
-    } else if (text.startsWith(TachyonRuby.STORAGE_TAKE)) {
+    if (text.startsWith(KwyckrRuby.STORAGE_ASK)) {
+      this.callHost(() => this.answerStorage(pointer, length, this.askStorage(text.slice(KwyckrRuby.STORAGE_ASK.length).trim())))
+    } else if (text.startsWith(KwyckrRuby.STORAGE_TAKE)) {
       this.callHost(() => this.answerStorage(pointer, length, this.storageAnswer ?? this.encoder.encode('{"error":"No storage answer is waiting."}')))
     } else {
       this.callHost(this.onEmit, text)
@@ -65,7 +65,7 @@ export class TachyonRuby {
   }
 
   askStorage(request) {
-    const answer = this.onStorage ? this.onStorage(request) : JSON.stringify({ error: 'Tachyon storage is not on this page.' })
+    const answer = this.onStorage ? this.onStorage(request) : JSON.stringify({ error: 'KWYCKR storage is not on this page.' })
     return this.encoder.encode(answer)
   }
 
@@ -74,7 +74,7 @@ export class TachyonRuby {
     const fits = answer.length <= length
     const written = fits ? answer : this.encoder.encode(JSON.stringify({ more: answer.length }))
     this.storageAnswer = fits ? null : answer
-    room.fill(TachyonRuby.SPACE)
+    room.fill(KwyckrRuby.SPACE)
     room.set(written)
   }
 
@@ -146,27 +146,27 @@ export class TachyonRuby {
   }
 
   writeTime(clock, target) {
-    const milliseconds = clock === TachyonRuby.REALTIME_CLOCK ? Date.now() : performance.now()
+    const milliseconds = clock === KwyckrRuby.REALTIME_CLOCK ? Date.now() : performance.now()
     this.view().setBigUint64(target, BigInt(Math.round(milliseconds * 1e6)), true)
     return 0
   }
 
   writeDescriptorStatus(descriptor, target) {
-    if (descriptor > 2) return TachyonRuby.BAD_DESCRIPTOR
+    if (descriptor > 2) return KwyckrRuby.BAD_DESCRIPTOR
     this.memory().fill(0, target, target + 24)
-    this.view().setUint8(target, TachyonRuby.CHARACTER_DEVICE)
+    this.view().setUint8(target, KwyckrRuby.CHARACTER_DEVICE)
     return 0
   }
 
   writeOutput(descriptor, pieces, count, written) {
-    if (descriptor !== 1 && descriptor !== 2) return TachyonRuby.BAD_DESCRIPTOR
+    if (descriptor !== 1 && descriptor !== 2) return KwyckrRuby.BAD_DESCRIPTOR
     let total = 0
     const stream = this.outputStream(descriptor)
     for (let index = 0; index < count; index += 1) {
       const pointer = this.view().getUint32(pieces + index * 8, true)
       const length = this.view().getUint32(pieces + index * 8 + 4, true)
-      for (let offset = 0; offset < length; offset += TachyonRuby.OUTPUT_CHUNK_BYTES) {
-        const end = Math.min(length, offset + TachyonRuby.OUTPUT_CHUNK_BYTES)
+      for (let offset = 0; offset < length; offset += KwyckrRuby.OUTPUT_CHUNK_BYTES) {
+        const end = Math.min(length, offset + KwyckrRuby.OUTPUT_CHUNK_BYTES)
         const bytes = this.memory().subarray(pointer + offset, pointer + end)
         this.appendOutput(stream, stream.decoder.decode(bytes, { stream: true }), descriptor)
       }
@@ -199,12 +199,12 @@ export class TachyonRuby {
 
   appendOutputPart(stream, text, descriptor) {
     if (stream.discarding) return
-    const remaining = TachyonRuby.OUTPUT_LINE_LIMIT - stream.pending.length
+    const remaining = KwyckrRuby.OUTPUT_LINE_LIMIT - stream.pending.length
     if (text.length <= remaining) {
       stream.pending += text
       return
     }
-    this.callHost(this.onOutput, stream.pending + text.slice(0, remaining) + TachyonRuby.OUTPUT_TRUNCATED, descriptor)
+    this.callHost(this.onOutput, stream.pending + text.slice(0, remaining) + KwyckrRuby.OUTPUT_TRUNCATED, descriptor)
     stream.pending = ''
     stream.discarding = true
   }

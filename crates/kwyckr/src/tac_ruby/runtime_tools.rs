@@ -14,7 +14,7 @@ impl RubyRuntimeTools {
     #[cfg(not(target_os = "macos"))]
     const HOST_COMPILER: &'static str = "gcc";
     const REQUIREMENT: &'static str = "Ruby services on the web";
-    const RUBY_INSTALL: &'static str = "Install Ruby from https://www.ruby-lang.org/en/documentation/installation/. Tachyon runs mruby's build tool with it.";
+    const RUBY_INSTALL: &'static str = "Install Ruby from https://www.ruby-lang.org/en/documentation/installation/. yckr --kw runs mruby's build tool with it.";
     const COMPILER_INSTALL: &'static str = "Install a C compiler for mruby's build tools: on macOS run `xcode-select --install`; on Linux install gcc (for example `sudo apt install build-essential`); on Windows run `ridk install` and then `ridk enable` in the RubyInstaller prompt.";
 
     pub(crate) fn toolchains() -> Vec<Toolchain> {
@@ -44,7 +44,7 @@ impl RubyRuntimeTools {
 
     pub(crate) fn cached_row(path: &std::path::Path) -> Toolchain {
         let detail = format!("built in {}", path.display());
-        Self::row("tachyon-ruby.wasm", ToolchainState::Ready(detail), "")
+        Self::row("kwyckr-ruby.wasm", ToolchainState::Ready(detail), "")
     }
 
     fn row(command: &str, state: ToolchainState, install: &str) -> Toolchain {
@@ -87,7 +87,7 @@ impl RubyRuntimeTools {
 
     fn missing_message(missing: &[Toolchain]) -> String {
         let mut message = String::from(
-            "Tac Ruby services need a WebAssembly Ruby runtime, and Tachyon builds it once on this machine. These tools are missing or too old:",
+            "Tac Ruby services need a WebAssembly Ruby runtime, and yckr --kw builds it once on this machine. These tools are missing or too old:",
         );
         for toolchain in missing {
             let _ = write!(message, "\n- {}: {}", toolchain.command, toolchain.install);
@@ -121,7 +121,7 @@ mod tests {
         };
         let text = failure.to_string();
         assert!(
-            text.contains("Tachyon builds it once on this machine"),
+            text.contains("yckr --kw builds it once on this machine"),
             "{text}"
         );
         assert!(text.contains("emsdk install latest"), "{text}");

@@ -8,7 +8,7 @@ pub(crate) struct ClientFiles;
 impl ClientFiles {
     const SHELL_VIEW: &'static str = "client/components/app/shell/tac.html";
     const SHELL_BRAND: &'static str = "{shell.brand}";
-    const PLAIN_BRAND: &'static str = "Tachyon";
+    const PLAIN_BRAND: &'static str = "KWYCKR";
     const ICON_PATH: &'static str = "client/shared/assets/icon.svg";
     const MANIFEST_PATH: &'static str = "client/manifest.json";
     const ICON_IMAGES: [(&'static str, &'static [u8]); 2] = [
@@ -156,7 +156,7 @@ impl ClientFiles {
             (
                 "client/components/app/hero/tac.html",
                 String::from(
-                    "<section class=\"hero\">\n  <h1>Build your next app with Tachyon.</h1>\n  <p>File-system routes, reactive Tac pages, static export, and preview tooling are already wired in.</p>\n</section>\n",
+                    "<section class=\"hero\">\n  <h1>Build your next app with KWYCKR.</h1>\n  <p>File-system routes, reactive Tac pages, static export, and preview tooling are already wired in.</p>\n</section>\n",
                 ),
             ),
             (
@@ -198,7 +198,7 @@ impl ClientFiles {
             (
                 String::from("client/services/ShellService.js"),
                 format!(
-                    "@Service\nexport default class ShellService {{\n  brand = 'Tachyon'\n\n  /** @type {{DocumentTitle}} */\n  @Needs\n  documentTitle\n\n  @OnStart\n  initialize() {{\n    this.documentTitle.set({javascript_name})\n  }}\n}}\n"
+                    "@Service\nexport default class ShellService {{\n  brand = 'KWYCKR'\n\n  /** @type {{DocumentTitle}} */\n  @Needs\n  documentTitle\n\n  @OnStart\n  initialize() {{\n    this.documentTitle.set({javascript_name})\n  }}\n}}\n"
                 ),
             ),
             (

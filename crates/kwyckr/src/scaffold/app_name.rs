@@ -5,7 +5,7 @@ use std::path::Path;
 pub(crate) struct AppName;
 
 impl AppName {
-    const FALLBACK: &'static str = "Tachyon App";
+    const FALLBACK: &'static str = "My App";
     const FALLBACK_PACKAGE: &'static str = "tachyon-app";
     const LONGEST: usize = 100;
     const PACKAGE_PUNCTUATION: [char; 3] = ['.', '_', '-'];
@@ -27,7 +27,7 @@ impl AppName {
     }
 
     pub(crate) fn javascript_literal(app_name: &str) -> String {
-        serde_json::to_string(app_name).unwrap_or_else(|_| String::from("\"Tachyon App\""))
+        serde_json::to_string(app_name).unwrap_or_else(|_| String::from("\"My App\""))
     }
 
     fn folder_name(target: &Path) -> String {

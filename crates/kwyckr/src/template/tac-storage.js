@@ -28,7 +28,7 @@ class TacCacheStorage {
   static notice() {
     if (TacCacheStorage.noticed) return
     TacCacheStorage.noticed = true
-    console.info('Tachyon keeps Cached values in memory only on this page, because the browser Cache API needs HTTPS or localhost.')
+    console.info('yckr --kw keeps Cached values in memory only on this page, because the browser Cache API needs HTTPS or localhost.')
   }
 
   static preload() {
@@ -322,7 +322,7 @@ class TacEntityStorage {
 
   static checkKey(table, stored, wanted) {
     if (stored === wanted) return
-    throw new TacStorageError(`The IndexedDB store '${table}' keeps its rows by '${stored}', but the entity now uses '${wanted}' as its Id. Tachyon never deletes stored rows, so it stops here. Keep the old Id field, or give the entity a new Table name.`)
+    throw new TacStorageError(`The IndexedDB store '${table}' keeps its rows by '${stored}', but the entity now uses '${wanted}' as its Id. yckr --kw never deletes stored rows, so it stops here. Keep the old Id field, or give the entity a new Table name.`)
   }
 
   static finished(transaction) {
@@ -434,7 +434,7 @@ class TacEntityStorage {
 
   static tooMany(table, partition) {
     if (partition) return new TacStorageError(`The partition '${partition.value}' of the IndexedDB store '${table}' has more than ${TacEntityStorage.scanLimit} rows. A partition holds at most ${TacEntityStorage.scanLimit} rows.`)
-    return new TacStorageError(`The IndexedDB store '${table}' has more than ${TacEntityStorage.scanLimit} rows to read for this query. Add a Store query that compares a string or number field, so Tachyon can use that field's index.`)
+    return new TacStorageError(`The IndexedDB store '${table}' has more than ${TacEntityStorage.scanLimit} rows to read for this query. Add a Store query that compares a string or number field, so yckr --kw can use that field's index.`)
   }
 
   static usesIndex(store, predicate) {
@@ -567,7 +567,7 @@ class TacEntityMirror {
 
   static rows(command) {
     const table = command.table
-    if (!TacEntityMirror.loaded) throw new TacStorageError('Tachyon could not load the IndexedDB rows for this page, so this service cannot read its Store.')
+    if (!TacEntityMirror.loaded) throw new TacStorageError('yckr --kw could not load the IndexedDB rows for this page, so this service cannot read its Store.')
     TacEntityStorage.checkKey(table, TacEntityMirror.keys.get(table) ?? command.idField, command.idField)
     if (command.partition) return TacEntityPartitions.rows(command)
     TacEntityStorage.checkPartition(table, TacEntityPartitions.tables.get(table)?.field ?? '', '')
@@ -883,7 +883,7 @@ class TacStorageHost {
     try {
       return JSON.stringify({ value: TacStorageHost.run(JSON.parse(text)) ?? null })
     } catch (error) {
-      return JSON.stringify(error instanceof TacStorageError ? { error: error.message, code: error.code } : { error: 'Tachyon storage failed.' })
+      return JSON.stringify(error instanceof TacStorageError ? { error: error.message, code: error.code } : { error: 'KWYCKR storage failed.' })
     }
   }
 
@@ -892,7 +892,7 @@ class TacStorageHost {
     if (request.op === 'cache.set') return TacCacheStorage.write(request.cache, request.key, request.value, request)
     if (request.op === 'cache.delete') return TacCacheStorage.remove(request.cache, request.key)
     if (request.op === 'entity') return TacEntityMirror.execute(request.command)
-    throw new TacStorageError(`Tachyon storage has no request named '${request.op}'.`)
+    throw new TacStorageError(`KWYCKR storage has no request named '${request.op}'.`)
   }
 }
 

@@ -447,7 +447,7 @@ static mrb_value
 tac_invoke_body(mrb_state *mrb, void *userdata)
 {
   tac_source *source = (tac_source *)userdata;
-  mrb_value engine = mrb_obj_value(mrb_module_get(mrb, "TachyonWeb"));
+  mrb_value engine = mrb_obj_value(mrb_module_get(mrb, "KwyckrWeb"));
   mrb_value text = mrb_str_new(mrb, source->pointer, source->length);
   return mrb_funcall_argv(mrb, engine, mrb_intern_lit(mrb, "invoke"), 1, &text);
 }
@@ -486,7 +486,7 @@ tac_free(void *pointer)
 }
 
 void
-mrb_tachyon_web_gem_init(mrb_state *mrb)
+mrb_kwyckr_web_gem_init(mrb_state *mrb)
 {
   struct RClass *json = mrb_define_module(mrb, "JSON");
   struct RClass *base = mrb_define_class_under(mrb, json, "JSONError", E_STANDARD_ERROR);
@@ -495,12 +495,12 @@ mrb_tachyon_web_gem_init(mrb_state *mrb)
   mrb_define_class_under(mrb, json, "GeneratorError", base);
   mrb_define_module_function(mrb, json, "parse", json_parse, MRB_ARGS_ARG(1, 1));
   mrb_define_module_function(mrb, json, "generate", json_generate, MRB_ARGS_ARG(1, 1));
-  struct RClass *web = mrb_define_module(mrb, "TachyonWeb");
+  struct RClass *web = mrb_define_module(mrb, "KwyckrWeb");
   mrb_define_module_function(mrb, web, "host_write", tachyon_write, MRB_ARGS_REQ(1));
   mrb_define_module_function(mrb, web, "host_emit", tachyon_emit, MRB_ARGS_REQ(1));
 }
 
 void
-mrb_tachyon_web_gem_final(mrb_state *mrb)
+mrb_kwyckr_web_gem_final(mrb_state *mrb)
 {
 }

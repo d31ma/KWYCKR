@@ -287,7 +287,7 @@ final class SwiftProbeService {
     { label: 'Go', pattern: /tachyon-go\.js|services\/go\// },
     { label: '.NET', pattern: /tachyon-csharp\.js|services\/dotnet\// },
     { label: 'Dart', pattern: /tachyon-dart/ },
-    { label: 'Ruby', pattern: /tachyon-ruby|services\/ruby\// },
+    { label: 'Ruby', pattern: /kwyckr-ruby|services\/ruby\// },
     { label: 'Kotlin', pattern: /tachyon-kotlin\.js|services\/kotlin\// },
     { label: 'Swift', pattern: /tachyon-swift\.js|services\/swift\// },
   ];

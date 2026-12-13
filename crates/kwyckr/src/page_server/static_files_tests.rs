@@ -25,7 +25,7 @@ impl PublishedSite {
 
     async fn build() -> Self {
         let project = tempfile::tempdir().expect("project");
-        let paragraphs = "<p>Tachyon serves compressed files.</p>".repeat(64);
+        let paragraphs = "<p>yckr --kw serves compressed files.</p>".repeat(64);
         for (relative, contents) in [
             ("client/pages/tac.html", String::from("<page-view />")),
             (

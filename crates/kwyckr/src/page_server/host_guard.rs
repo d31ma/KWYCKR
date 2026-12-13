@@ -26,7 +26,7 @@ impl HostGuard {
     const ORIGIN_POINTER: &'static str = "/tac/origin";
     const TRAILING_DOT: char = '.';
     const USER_INFO_MARK: char = '@';
-    const MALFORMED: &'static str = "Tachyon cannot read the Host header of this request.";
+    const MALFORMED: &'static str = "yckr --kw cannot read the Host header of this request.";
     const SETTING: &'static str = "server.hosts in server/application.json (yon.server.hosts)";
 
     pub(crate) fn new(bind: IpAddr, hosts: &[String], origin: Option<String>) -> Self {
@@ -112,7 +112,7 @@ impl HostGuard {
 
     fn refusal(name: &str) -> Response<Body> {
         let message = format!(
-            "KW1366: Tachyon refused this request because its Host name {name} is not a localhost name, an IP address, the tac.origin host or a name in server.hosts. To allow it, add the name to server.hosts in server/application.json (ADR 0094)."
+            "KW1366: yckr --kw refused this request because its Host name {name} is not a localhost name, an IP address, the tac.origin host or a name in server.hosts. To allow it, add the name to server.hosts in server/application.json (ADR 0094)."
         );
         ServerResponse::text(StatusCode::FORBIDDEN, &message)
     }

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 class WorkerGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   static binary = ProductBinaries.kwyckr('release');
-  static project = mkdtempSync(path.join(tmpdir(), 'ty-service-worker-gate-'));
+  static project = mkdtempSync(path.join(tmpdir(), 'kwyckr-service-worker-gate-'));
   static host = 'tachyon.test';
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 }

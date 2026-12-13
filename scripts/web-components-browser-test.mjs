@@ -11,14 +11,14 @@ import process from 'node:process'
 
 class WebComponentsGate {
   static binary = ProductBinaries.kwyckr('release')
-  static project = path.join(tmpdir(), 'ty-web-components-gate')
+  static project = path.join(tmpdir(), 'kwyckr-web-components-gate')
   static browsers = [chromium, firefox, webkit]
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' }
   static counter = 'shop-counter'
   static compiledServices = [
     { language: 'Rust', tag: 'shop-tally', count: '#tally', add: '#tally-add', event: 'heardTally', runtime: 'tachyon-rust.js' },
     { language: 'Go', tag: 'shop-steps', count: '#steps', add: '#steps-add', event: 'heardSteps', runtime: 'tachyon-go.js' },
-    { language: 'Ruby', tag: 'shop-bell', count: '#rings', add: '#bell-ring', event: null, runtime: 'tachyon-ruby-services.js' },
+    { language: 'Ruby', tag: 'shop-bell', count: '#rings', add: '#bell-ring', event: null, runtime: 'kwyckr-ruby-services.js' },
   ]
   static typedConsumer = `import type { ShopCounterElement } from './dist/.tachyon/elements/shop-counter.js'
 const counter: ShopCounterElement | null = document.querySelector('shop-counter')

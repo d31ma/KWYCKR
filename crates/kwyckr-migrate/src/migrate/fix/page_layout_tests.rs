@@ -8,7 +8,7 @@ struct OldPage;
 
 impl OldPage {
     const SHELL: &'static str =
-        "<div class=\"shell\">\n  <strong>Tachyon</strong>\n  <slot />\n  <hero />\n</div>\n";
+        "<div class=\"shell\">\n  <strong>KWYCKR</strong>\n  <slot />\n  <hero />\n</div>\n";
     const STYLE: &'static str = "body { margin: 0; background: #0f172a; color: #e2e8f0; }\n.shell { max-width: 72rem; margin: 0 auto; }\n";
 }
 

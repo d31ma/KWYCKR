@@ -1097,7 +1097,7 @@ class KtStampService {
   }
 
   static async checkAheadOfTime() {
-    const project = mkdtempSync(path.join(tmpdir(), 'tachyon-web-apis-aot-'))
+    const project = mkdtempSync(path.join(tmpdir(), 'kwyckr-web-apis-aot-'))
     const server = createServer(WebApiGate.handler(project))
     let browser
     try {
@@ -1132,7 +1132,7 @@ class KtStampService {
 
   static async main() {
     WebApiGate.requireEveryLanguage()
-    const project = mkdtempSync(path.join(tmpdir(), 'tachyon-web-apis-'))
+    const project = mkdtempSync(path.join(tmpdir(), 'kwyckr-web-apis-'))
     const server = createServer(WebApiGate.handler(project))
     let browser
     try {

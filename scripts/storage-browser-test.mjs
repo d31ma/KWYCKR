@@ -1647,8 +1647,8 @@ async function checkDeniedStorage(browser, origin) {
 }
 
 function issueCertificate(project) {
-  const key = path.join(project, 'ty-storage-key.pem');
-  const certificate = path.join(project, 'ty-storage-cert.pem');
+  const key = path.join(project, 'kwyckr-storage-key.pem');
+  const certificate = path.join(project, 'kwyckr-storage-cert.pem');
   const issued = spawnSync('openssl', [
     'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
     '-keyout', key, '-out', certificate, '-days', '1',
@@ -1730,7 +1730,7 @@ async function main() {
   let secure;
   let secureContext;
   try {
-    project = mkdtempSync(path.join(tmpdir(), 'ty-storage-gate-'));
+    project = mkdtempSync(path.join(tmpdir(), 'kwyckr-storage-gate-'));
     writeFixture(project);
     StorageGate.checkBudgetRefusal();
     buildFixture(project);
@@ -1753,7 +1753,7 @@ async function main() {
     secure = createSecureServer({ key: readFileSync(key), cert: readFileSync(certificate) }, handle);
     await listen(secure);
     const secureOrigin = `https://${StorageGate.host}:${secure.address().port}`;
-    const profile = path.join(project, 'ty-storage-profile');
+    const profile = path.join(project, 'kwyckr-storage-profile');
     secureContext = await chromium.launchPersistentContext(profile, {
       timeout: 30_000,
       ignoreHTTPSErrors: true,

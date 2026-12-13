@@ -108,7 +108,7 @@ fn routes_the_fix_cannot_convert_safely_are_manual_steps() {
         "manual   server/routes/basket/yon.js",
         "use 'this'",
         "manual   server/routes/basket/OPTIONS.schema.json",
-        "Tachyon no longer reads OPTIONS.schema.json.",
+        "yckr --kw no longer reads OPTIONS.schema.json.",
         "manual   server/routes/basket/helper.cpp",
         "manual   server/routes/Bad_Name/yon.js",
         "manual   server/routes/orders/yon.js",
@@ -117,7 +117,7 @@ fn routes_the_fix_cannot_convert_safely_are_manual_steps() {
         assert!(text.contains(expected), "{expected}\n{text}");
     }
     assert!(
-        !text.contains("inside server/routes, which Tachyon no longer reads"),
+        !text.contains("inside server/routes, which yckr --kw no longer reads"),
         "{text}"
     );
 }
@@ -463,7 +463,10 @@ fn a_cpp_handler_that_reads_yon_json_moves_with_a_manual_step() {
         "{text}"
     );
     assert!(text.contains(&format!("manual   {from}")), "{text}");
-    assert!(text.contains("which Tachyon removed (ADR 0099)"), "{text}");
+    assert!(
+        text.contains("which yckr --kw removed (ADR 0099)"),
+        "{text}"
+    );
     plan.write(project.path()).expect("write");
     assert_eq!(
         read(project.path(), to),

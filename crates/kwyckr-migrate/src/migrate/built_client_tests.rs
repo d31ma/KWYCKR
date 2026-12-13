@@ -50,7 +50,7 @@ fn an_injected_client_is_not_reported() {
         ),
         (
             "client/services/A.rs",
-            "// CatalogClient::new() is built by Tachyon",
+            "// CatalogClient::new() is built by yckr --kw",
         ),
         (
             "client/services/A.rb",

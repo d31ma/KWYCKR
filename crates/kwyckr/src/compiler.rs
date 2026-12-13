@@ -1655,7 +1655,7 @@ export default class Chat {
         assert!(
             failure
                 .to_string()
-                .contains("which Tachyon no longer reads"),
+                .contains("which yckr --kw no longer reads"),
             "{failure}"
         );
     }

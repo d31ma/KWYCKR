@@ -26,7 +26,7 @@ impl ServiceWorker {
             Failure::one(diagnostic(
                 KwyckrCode::from_number(1502),
                 format!("Cannot serialise the declared cache rules: {error}"),
-                Some(String::from("Report this as a Tachyon bug.")),
+                Some(String::from("Report this as a KWYCKR bug.")),
                 None,
             ))
         })

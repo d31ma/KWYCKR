@@ -48,8 +48,8 @@ impl JavaWasmProgram {
         "--strip-debug",
         "--strip-producers",
     ];
-    const MISSING_TEAVM: &'static str = "Java web services need TeaVM 0.15.0. Run `yckr --kw doctor --install` to download its five jars from Maven Central into Tachyon's cache, or put the TeaVM command-line jar (org.teavm:cli:0.15.0, the -all jar) and the teavm-classlib, teavm-jso-impl, teavm-platform and teavm-metaprogramming-impl jars of the same version into one folder and set toolchains.teavmHome in application.local.json to it. Run yckr --kw doctor";
-    const UNKNOWN_RUNTIME: &'static str = "The TeaVM runtime.js is not the one of TeaVM 0.15.0, so Tachyon cannot make it run without code made from text, which the page's content security policy forbids. Run `yckr --kw doctor --install` for TeaVM 0.15.0, or set toolchains.teavmHome in application.local.json to the jars of TeaVM 0.15.0.";
+    const MISSING_TEAVM: &'static str = "Java web services need TeaVM 0.15.0. Run `yckr --kw doctor --install` to download its five jars from Maven Central into the yckr --kw cache, or put the TeaVM command-line jar (org.teavm:cli:0.15.0, the -all jar) and the teavm-classlib, teavm-jso-impl, teavm-platform and teavm-metaprogramming-impl jars of the same version into one folder and set toolchains.teavmHome in application.local.json to it. Run yckr --kw doctor";
+    const UNKNOWN_RUNTIME: &'static str = "The TeaVM runtime.js is not the one of TeaVM 0.15.0, so yckr --kw cannot make it run without code made from text, which the page's content security policy forbids. Run `yckr --kw doctor --install` for TeaVM 0.15.0, or set toolchains.teavmHome in application.local.json to the jars of TeaVM 0.15.0.";
     const MISSING_JDK: &'static str = "Install a JDK 21 or newer and put its bin folder on PATH";
 
     pub(super) fn is_installed() -> bool {
