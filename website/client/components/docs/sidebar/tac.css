@@ -52,6 +52,10 @@ display: inline-flex;
   background: none;
 }
 
+.docs-nav__section .w-list-group-activator:has(> .w-list-item-prepend:empty) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .docs-nav__section .w-list-group-activator .w-list-item-prepend:empty {
   display: none;
 }
