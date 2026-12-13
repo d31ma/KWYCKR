@@ -1,3 +1,5 @@
+#![allow(clippy::expect_used)]
+
 use serde_json::Value;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -31,8 +33,8 @@ impl NativeSettingsFiles {
     }
 
     fn document(file: &Path) -> Value {
-        fs::read_to_string(file)
-            .map(|text| serde_json::from_str(&text).expect("settings json"))
-            .unwrap_or(Value::Null)
+        fs::read_to_string(file).map_or(Value::Null, |text| {
+            serde_json::from_str(&text).expect("settings json")
+        })
     }
 }

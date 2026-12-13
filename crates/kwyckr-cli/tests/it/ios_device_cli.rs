@@ -4,6 +4,7 @@ use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
 
+#[cfg(not(target_os = "macos"))]
 use super::native_settings_files::NativeSettingsFiles;
 
 struct IosDeviceCli;
