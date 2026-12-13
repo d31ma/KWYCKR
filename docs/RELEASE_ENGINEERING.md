@@ -1,4 +1,4 @@
-# Tachyon Rust Release Engineering
+# KWYCKR Rust Release Engineering
 
 ## Release Boundary
 
@@ -15,7 +15,7 @@ Engineering phases 0–7 implement:
 identity stays `0.0.0-phase4`. This way, nobody can mistake package metadata
 for the public product version.
 
-Stable Tachyon releases keep the existing product identity, which uses UTC
+Stable KWYCKR releases keep the existing product identity, which uses UTC
 CalVer (calendar versioning). Internal Rust package versions are
 implementation metadata. They do not replace the product version in `VERSION`
 and in the artifact manifest. The build embeds `VERSION` at compile time in

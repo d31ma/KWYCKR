@@ -6,7 +6,7 @@ on GitHub CI for release pull requests. So a change that touches a file listed
 below runs the matching checks itself, in its own gates and in its merge batch
 recheck. Paths under `template/` mean `crates/kwyckr/src/template/`. Paths
 under `src/` mean the `src/` folder of the crate that holds the file:
-`crates/kwyckr/src/` or `crates/kwyckr-migrate/src/` (migrate). The Yon side
+`crates/kwyckr/src/` or `crates/kwyckr-migrate/src/` (migrate). The Server side
 (server, handler and storage) is in KYCKR now, with the backend `kyckr`. A
 path in the table that this repository no longer has, such as
 `src/server/**` or `src/handler/**`, is a KYCKR file.

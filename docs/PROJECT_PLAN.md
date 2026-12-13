@@ -1,4 +1,4 @@
-# Tachyon Rust Rewrite Project Plan
+# KWYCKR Rust Rewrite Project Plan
 
 ## Executive Decision
 
@@ -22,7 +22,7 @@ decision record) 0028, as amended by ADR 0031. The slice contains:
 - shared validation;
 - Resource ownership in both realms;
 - an injected ApplicationEventPublisher instead of a publisher annotation;
-- Yon invocation events in all eight languages;
+- Server invocation events in all eight languages;
 - four native owner adapters;
 - executable negative tests;
 - migrated website examples.
@@ -41,7 +41,7 @@ The principles:
 - Treat "it builds" and "it is supported" as separate claims.
 - Prefer evidence from native execution over claims based on
   cross-compilation.
-- Do not publish an incomplete implementation under the stable Tachyon name.
+- Do not publish an incomplete implementation under the stable KWYCKR name.
 
 ## Phase 0: Foundation
 
@@ -389,7 +389,7 @@ In development, bounded operating-system file events start rebuilds. A
 rebuild publishes Hot Update Protocol v1 over a same-origin event stream.
 
 - CSS updates keep the document.
-- Tac component boundaries that the renderer owns transfer state in a
+- Client component boundaries that the renderer owns transfer state in a
   lifecycle-aware way.
 - A compiler failure keeps the last good page and shows structured
   diagnostics.
@@ -397,7 +397,7 @@ rebuild publishes Hot Update Protocol v1 over a same-origin event stream.
 
 `scripts/hot-update-browser-test.mjs` is the repeatable browser gate.
 
-## Post-qualification Capability: Yon Isolation Backends
+## Post-qualification Capability: Server Isolation Backends
 
 [ADR 0021](adr/0021-yon-annotation-frontend.md) and
 [Yon annotations](YON_ANNOTATIONS.md) track the later annotation and controller
@@ -421,7 +421,7 @@ limits are recorded in
 Operators select the backend only through the parent environment. The choices
 are the default process backend or a Firecracker control driver. HTTP
 handlers, middleware, workers, and explicit invocation use that policy. Builds
-never execute Yon.
+never execute Server.
 
 Both backends keep Handler Protocol v1 framing, process-group cleanup,
 deadlines, cancellation, concurrency, bounded output, and diagnostics. The

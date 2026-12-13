@@ -126,7 +126,7 @@ TAC_BIN=target/debug/ty node scripts/compat/standalone-rust.mjs
 Result: `PASS: released standalone workflow matches Rust ty (macos)`.
 
 The gate clicks a page binding that assigns a value and waits for `Count: 1`.
-The current regression contract requires every Tac route to emit:
+The current regression contract requires every Client route to emit:
 
 - a render plan with a schema version;
 - `/.tachyon/tac-client.js`;

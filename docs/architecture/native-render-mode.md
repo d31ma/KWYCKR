@@ -2,7 +2,7 @@
 
 Status: platform web-view hosts, Native Host contract v3 (ADRs 0018 and 0019).
 
-Every target uses the same client-rendered Tac application. The compiler does
+Every target uses the same client-rendered Client application. The compiler does
 not:
 
 - lower a separate widget tree;

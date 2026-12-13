@@ -1,4 +1,4 @@
-# Tachyon Support Tiers
+# KWYCKR Support Tiers
 
 ## Vocabulary
 

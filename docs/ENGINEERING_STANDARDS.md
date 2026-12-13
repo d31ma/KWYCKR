@@ -1,4 +1,4 @@
-# Tachyon Rust Engineering Standards
+# YCKR Rust Engineering Standards
 
 ## Meaning of Enterprise-Grade
 
@@ -213,7 +213,7 @@ Rules for managed resources:
 Compiled and staged Yon artifacts live in the project-local
 `.tachyon/handlers` directory.
 
-- After Tachyon opens that directory, every lookup and change is relative to
+- After KYCKR opens that directory, every lookup and change is relative to
   its directory handle. The handle does not follow symbolic links.
 - The cache is content-addressed: each entry is named by a digest of its
   content.
@@ -221,15 +221,15 @@ Compiled and staged Yon artifacts live in the project-local
   includes nested entries.
 - A Kotlin, Rust, Dart, Go, Groovy or C++ artifact is also copied to
   `runtime/handlers-v1` in the cache that `TAC_CACHE_DIR` selects, under the
-  same digest name. When the project cache has no valid artifact, Tachyon
+  same digest name. When the project cache has no valid artifact, KYCKR
   restores a regular, non-empty shared copy instead of compiling again. It
   never follows a symbolic link there. The shared folder keeps the newest 512
   entries, and a shared-folder failure never fails a build
   ([ADR 0037 amendment](adr/0037-csharp-services-reach-the-web-as-webassembly.md)).
 
-Tachyon normally recovers abandoned build locks automatically:
+KYCKR normally recovers abandoned build locks automatically:
 
-- If the process that holds a lock is gone, Tachyon reclaims the lock
+- If the process that holds a lock is gone, KYCKR reclaims the lock
   immediately.
 - If another process reused the process identifier, a hard ten-minute lease
   limits how long the lock lasts.
@@ -241,17 +241,17 @@ transaction.
 C# handler builds turn off reuse of the persistent .NET build server. The
 supervised command must own compilation. Compilation must not depend on a
 shared compiler server that may keep running after its toolchain volume is
-gone. This setting does not turn off Tachyon's content-addressed artifact
+gone. This setting does not turn off KYCKR's content-addressed artifact
 cache, and it does not increase compiler deadlines.
 
 To inspect an incident, list `.tachyon/handlers` without following symlinks.
 Keep the directory for diagnosis. Never delete a single `*.lock` file or
-artifact while `ty serve`, `ty bundle`, or another Tachyon build may still be
+artifact while `ty serve`, `ty bundle`, or another YCKR build may still be
 running. For manual recovery:
 
-1. Stop every Tachyon server and build process that uses the project.
+1. Stop every YCKR server and build process that uses the project.
 2. Rename `.tachyon/handlers` to a diagnostic backup on the same filesystem.
-3. Run the original Tachyon command. It creates a new confined cache and
+3. Run the original YCKR command. It creates a new confined cache and
    rebuilds the content-addressed artifacts.
 4. Remove the backup only after the rebuild succeeds and you have collected
    any incident evidence you need.

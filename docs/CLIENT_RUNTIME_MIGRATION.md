@@ -8,7 +8,7 @@ the exact binary.
 
 Application HTTP calls use `@HTTPClient` together with request method annotations.
 
-- Client is a Tachyon role marker. It is not a Spring annotation.
+- Client is a KWYCKR role marker. It is not a Spring annotation.
 - The class name and the filename of a client end in Client.
 - Clients live in `client/remotes/`. This folder sits beside
   `client/services/`, which holds the services that use the clients. The
@@ -66,13 +66,13 @@ How a client method works:
 - A 204 response or a HEAD response returns null.
 - The compiler validates each path. A path must be an origin-relative HTTP(S)
   endpoint.
-- The client sends no credentials. Tachyon copies no server configuration and
+- The client sends no credentials. KWYCKR copies no server configuration and
   no secrets into a client.
 
 How services own their clients:
 
 - Each browser service receives its own client graph and its own context.
-- Tachyon aborts active operations when it disposes the owner or replaces the
+- KWYCKR aborts active operations when it disposes the owner or replaces the
   owner during a hot update. A prototype-scoped service is disposed together
   with its component instance. A singleton is disposed when the user leaves the
   page.
@@ -167,7 +167,7 @@ Warming and clearing the worker cache:
 In the example below, `draft` uses sessionStorage, so it lasts for the
 current tab. `theme` uses localStorage, so it survives browser sessions. The
 file is `client/services/PreferencesService.js`. The markers replace the old
-`$` and `$$` prefixes, which Tachyon now refuses (ADR 0059);
+`$` and `$$` prefixes, which KWYCKR now refuses (ADR 0059);
 `ty migrate fix --write` converts them. The markers work in JavaScript,
 TypeScript, Dart, Swift, Kotlin, C#, Rust and Go Tac services.
 
@@ -184,7 +184,7 @@ export default class PreferencesService {
 How values are read and written:
 
 - The stored value replaces the declared default before OnStart runs.
-- Tachyon writes a value when you assign it. It does not write the initial
+- KWYCKR writes a value when you assign it. It does not write the initial
   declaration.
 - Changing a nested part of an object does not run the persistence setter.
   Reassign the object after you change it.
@@ -209,7 +209,7 @@ Failures and other tabs:
 
 - If storage is denied or holds invalid JSON, the field keeps a usable
   in-memory default.
-- Tachyon does not automatically send storage changes to instances that are
+- KWYCKR does not automatically send storage changes to instances that are
   already mounted in other tabs.
 
 ## Document-local application events
@@ -284,7 +284,7 @@ See [application events](APPLICATION_EVENTS.md) for lifecycle ordering,
 asynchronous work and the limits of each language.
 
 The retired spellings `@onMount`, `@publish` and `@subscribe` fail with
-`TY1306` and a migration message. Tachyon does not pass them to a JavaScript
+`TY1306` and a migration message. KWYCKR does not pass them to a JavaScript
 runtime. It also does not silently treat them as syntax that does nothing.
 
 This does not forbid the optional polyglot behavior annotations that ADR 0022
@@ -410,7 +410,7 @@ Limits and timeouts:
 - Keep native services responsive. Move long-running work off the interaction
   path of the host.
 - A hung service may need an application relaunch.
-- Tachyon does not automatically replay failed mutations.
+- KWYCKR does not automatically replay failed mutations.
 
 ### Android
 

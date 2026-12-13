@@ -58,7 +58,7 @@ ADR means architecture decision record (see `docs/adr/`).
   `<loop :for>` with declared loop bindings. The fallback `else` is a bare
   flag. These controls belong inside components; pages compose components.
 - `preview --static` still lets you inspect static artifacts without running
-  Yon or rebuilding. Plain preview is the development command.
+  Server or rebuilding. Plain preview is the development command.
 - Keep these released safeguards:
   - readiness checks before the server binds;
   - source snapshots;
@@ -80,7 +80,7 @@ ADR means architecture decision record (see `docs/adr/`).
 - ADR 0020 replaces the decorator authoring model of ADR 0017. It keeps the
   bounded process, relay, and streaming hardening of ADR 0017.
   - The recovered native decisions get ADR0018 and ADR0019.
-  - The old local streaming ADR is already covered by the current Yon decision.
+  - The old local streaming ADR is already covered by the current Server decision.
     It is not a competing new contract.
 - Keep compatibility with full HTML documents. New templates should be
   fragments, and metadata should come from captured configuration. Do not bring
@@ -161,7 +161,7 @@ Linux/Windows checks and its local binary identity.
   - It also runs 13 syntax checks and three JSON checks.
   - Fragments that cannot run, and missing execution coverage, are listed
     separately. They are never counted as compiled tests.
-  - Java/Kotlin/C#/Rust examples keep their helper types in the same Yon source.
+  - Java/Kotlin/C#/Rust examples keep their helper types in the same Server source.
     The project does not claim cross-file compilation.
   - Regression tests make sure those helpers do not become Handler endpoints and
     do not change its stream protocol.

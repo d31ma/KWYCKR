@@ -1,8 +1,8 @@
 # Phase 3 Implementation Plan
 
 > This is a historical plan. ADR (architecture decision record) 0015 replaces
-> its decisions about Tac SSR (server-side rendering) and hydration. ADR 0016
-> removes Yon templates, route context and build-time execution.
+> its decisions about Client SSR (server-side rendering) and hydration. ADR 0016
+> removes Server templates, route context and build-time execution.
 
 ## Boundary
 

@@ -3,9 +3,9 @@
 ## Architecture
 
 Phase 4 adds a `native` module to `tachyon-core`. It does not add a crate.
-`NativeCompiler` uses the shared discovery and Tac frontend contracts. It then
-plans native routes from the Tac declarations that the author wrote. Native
-planning does not use Yon handlers or response bodies. Because of this design,
+`NativeCompiler` uses the shared discovery and Client frontend contracts. It then
+plans native routes from the Client declarations that the author wrote. Native
+planning does not use Server handlers or response bodies. Because of this design,
 source validation, component lowering, diagnostics and rollback behavior all
 stay on one tested path.
 
@@ -23,7 +23,7 @@ ProjectDiscovery
 ```
 
 The compiler generates WebSurface fallback documents only for the smallest
-Tac subtrees that native code does not support. These documents are not Yon
+Client subtrees that native code does not support. These documents are not Server
 templates or route documents that the server renders.
 
 ## Interfaces
@@ -132,7 +132,7 @@ Phase 4 does not include these items:
 
 - iOS, Android, Windows, and Linux native hosts;
 - third-party native adapter registration;
-- arbitrary Tac controller JavaScript on native;
+- arbitrary Client controller JavaScript on native;
 - native capabilities other than deny;
 - signed release identities, notarization, installers, updates, and stable
   distribution;

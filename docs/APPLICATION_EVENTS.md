@@ -1,8 +1,8 @@
 # Application events, lifecycle and managed resources
 
-The local event API replaces imperative Tac pub/sub (publish and subscribe).
+The local event API replaces imperative Client pub/sub (publish and subscribe).
 It does not replace SSE (server-sent events), DOM events or native capability
-permissions. A model marked `@Topic` also sends its events through the Yon
+permissions. A model marked `@Topic` also sends its events through the Server
 topic log to other processes and languages (see Topics below and
 [ADR 0061](adr/0061-topic-events-cross-languages.md)).
 
@@ -44,7 +44,7 @@ other listeners continue; the bridge does not expose the listener's error
 message. An unrecoverable WebAssembly trap is not a recoverable listener error.
 
 This is local event delivery, not network forwarding. Native host permissions,
-Yon invocation boundaries and event payload limits are unchanged.
+Server invocation boundaries and event payload limits are unchanged.
 
 ## Events are models
 
@@ -135,9 +135,9 @@ Spelling in each language:
   `publishEvent`.
 - Rust and Kotlin native members use `application_event_publisher` and
   `publish_event` where that is the language's spelling.
-- In Tac JS/TS, the field is injected even without a marker. `@Needs` is
+- In Client JS/TS, the field is injected even without a marker. `@Needs` is
   accepted but not needed.
-- In Yon, the publisher is a reserved provider token, like `DataSource` and
+- In Server, the publisher is a reserved provider token, like `DataSource` and
   `RedisTemplate`. A `@Needs` field with the same name receives it, in
   the same way that Spring's `@Autowired` receives one:
 
@@ -157,7 +157,7 @@ class OrdersService {
 A `@Needs` field receives a resource by the field's name. Each resource has the name that
 Spring gives to its closest equivalent (ADR 0038).
 
-In every Yon language, the resources are `dataSource`, `redisTemplate` and
+In every Server language, the resources are `dataSource`, `redisTemplate` and
 `applicationEventPublisher`.
 
 The browser resources are:
@@ -190,7 +190,7 @@ is the event the listener hears. Write `@OnEvent` alone, or with options:
 | `id` | A short literal identifier for the listener, as in Spring. |
 | `replay` | Deliver the retained payload of the model on registration. |
 
-Before a listener runs, Tachyon checks the payload against the listener's
+Before a listener runs, YCKR checks the payload against the listener's
 model with the same rules as a request body (ADR 0048): every required field
 is present, every field has the declared type (text, whole number, number,
 true/false, list, nested model, or null for an optional field), and a closed
@@ -271,18 +271,18 @@ This is not an error, and nothing is republished for it.
 `@InBackground` runs the listener after the current delivery pass:
 
 - The browser runs it in a microtask, outside the publisher's call.
-- Yon JS/TS runs it after the current drain pass.
+- Server JS/TS runs it after the current drain pass.
 - Python and Dart defer it in the same way.
 - Kotlin defers it in the same way. Its event methods stay synchronous, so the
   listener runs on the request's thread after the other listeners of the event.
 - C# defers it in the same way. The listener may be a `void` method or
-  return `Task` or `Task<T>`; Yon C# waits for that task before the next
+  return `Task` or `Task<T>`; Server C# waits for that task before the next
   event is delivered. An `async void` listener is a compile error.
-- Yon F# defers it through the same C# event runtime. An F# listener stays
+- Server F# defers it through the same C# event runtime. An F# listener stays
   synchronous and returns `unit` or a model record.
 - Lua runs it after the other listeners of the same event, in the same drain
   pass, so the publisher does not wait for it (ADR 0085).
-- Yon Ruby defers it in the same way. Ruby methods stay synchronous, so the
+- Server Ruby defers it in the same way. Ruby methods stay synchronous, so the
   listener runs after the other listeners of the event, inside the same drain.
 - Go defers it in the same way. Go has no asynchronous methods, so the listener
   runs synchronously after the other listeners of the same event.
@@ -290,7 +290,7 @@ This is not an error, and nothing is republished for it.
   other listeners of the same event.
 - PHP has no asynchronous methods. It runs the listener after the other
   listeners of the same event, in the same request.
-- Yon Rust defers it in the same way. The listener method stays synchronous
+- Server Rust defers it in the same way. The listener method stays synchronous
   and runs after every other listener of the same event.
 
 An async listener never republishes its return value, as in Spring.
@@ -345,18 +345,18 @@ The `this.tac` object and the TacRuntime type are removed. They are not kept
 as deprecated aliases.
 
 The TypeScript interfaces are TacResourceLoader, TacTaskScheduler and
-ApplicationEventPublisher. These are Tachyon contracts,
+ApplicationEventPublisher. These are KWYCKR contracts,
 not Spring's Java interfaces.
 
 NeedsAll leaves browser resource fields out of client
-constructor inference. In Yon, NeedsAll is exactly what binds
+constructor inference. In Server, NeedsAll is exactly what binds
 the publisher. No constructor should access an injected resource.
 
 ## Ownership and initialization
 
-### Tac
+### Client
 
-Tac registers listeners and injects resources before OnStart. The hook
+Client registers listeners and injects resources before OnStart. The hook
 runs for framework-owned services and their managed provider graph. It does
 not run for instances that application code constructs by hand.
 
@@ -378,9 +378,9 @@ cancellation cannot interrupt arbitrary JavaScript. Do not depend on
 page-unload hooks to finish network writes. Browser errors show generic
 markers, without event payloads or raw exception text.
 
-### Yon
+### Server
 
-Yon delivery belongs to the provider graph of one invocation. It is not any of
+Server delivery belongs to the provider graph of one invocation. It is not any of
 these: a server-wide bus, a cross-request singleton, a channel from a worker to
 a request, or a background job API. The one exception is a `@Topic` model
 (see Topics below).
@@ -393,7 +393,7 @@ a request, or a background job API. The one exception is a `@Topic` model
   service return values.
 - Cleanup is still subject to the existing supervisor deadline and forced
   termination.
-- Yon JS/TS/Python/Dart support asynchronous hooks and event methods. PHP, Java,
+- Server JS/TS/Python/Dart support asynchronous hooks and event methods. PHP, Java,
   Kotlin, C#, F#, Ruby, Rust and C++ currently require synchronous methods.
   They all still accept `@InBackground`, because their runtimes defer those
   listeners, and a C# `@InBackground` listener may return `Task`. A C++ hook
@@ -420,17 +420,17 @@ A model marked `@Topic` works like a Spring Cloud Bus remote event
   resource channel. The server accepts only a Topic model of the publishing
   file's language and a JSON object of at most 64 KiB, and appends one line
   (the log holds at most 16 MiB).
-- The server calls each `@OnEvent` listener of the model in the other Yon
+- The server calls each `@OnEvent` listener of the model in the other Server
   files and languages once, with the operation `event.deliver`. A listener
   class that several controllers use runs in one of them. The listeners that
   ran in the publishing request are skipped. Delivery is at most once, with
   no stored position, and a republished Topic event travels at most 8 times.
 - Each language marks its own model. A listener hears other processes only
   when its own model is a Topic, and only when its class is part of a
-  controller, like every Yon provider.
-- Every Yon language sends and receives Topic events. C++, like Lua, puts
+  controller, like every Server provider.
+- Every Server language sends and receives Topic events. C++, like Lua, puts
   its Topic events on the direct answer instead of the resource channel.
-- In Tac, an `@OnEvent` listener for a Topic model opens the topic stream by
+- In Client, an `@OnEvent` listener for a Topic model opens the topic stream by
   itself; all listeners of one topic share one stream, which replays the kept
   records, resumes after the last record it received and reconnects like
   `@StreamRequest`. A page's own `publishEvent` stays in the page.
@@ -442,16 +442,16 @@ A model marked `@Topic` works like a Spring Cloud Bus remote event
   stream carries the page's cookies; a client model takes no access marker.
   One client address holds at most 16 open topic streams.
 
-### Native Tac
+### Native Client
 
-- Native Tac service activations use activation IDs. They reject stale calls
+- Native Client service activations use activation IDs. They reject stale calls
   and stale publications.
 - They queue local events until the current callback returns.
 - Event payloads carry the service's instance name.
 - Native event annotations on helper owners are rejected.
 - Native lifecycle methods stay synchronous. An `async` lifecycle method
   fails before the toolchain runs.
-- An `@OnEvent` method may be async in every Tac service language that has
+- An `@OnEvent` method may be async in every Client service language that has
   async methods: Swift `async`, Rust `async fn`, Kotlin `suspend`, C# `Task`
   or `ValueTask`, and F# `Task<unit>`, `ValueTask` or `Async<unit>`. An F#
   listener needs that return type written out; without it the listener stays
@@ -472,7 +472,7 @@ A model marked `@Topic` works like a Spring Cloud Bus remote event
   sends a linked Rust listener's HTTP to `tac.yon.origin` (LR1), as it does
   for a linked Rust async method.
 - Native client HTTP adapters are still configured by hand.
-- Browser resources reach only Tac JS/TS services.
+- Browser resources reach only Client JS/TS services.
 
 See [ADR 0031](adr/0031-realms-mirror-each-other.md) for the current model and
 [ADR 0028](adr/0028-owned-application-events-and-lifecycle.md) for the original

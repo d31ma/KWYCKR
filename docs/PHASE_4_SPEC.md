@@ -53,18 +53,18 @@ failed build keeps the previous complete native output.
 
 ## Authored View Boundary
 
-Native planning lowers (translates) authored Tac declarations and structural
-instructions. It never consumes Yon responses or server-rendered web output.
+Native planning lowers (translates) authored Client declarations and structural
+instructions. It never consumes Server responses or server-rendered web output.
 As a result:
 
-- Yon handlers and their response bodies never reach a native view adapter;
+- Server handlers and their response bodies never reach a native view adapter;
 - `logic`, `loop`, `if`, `else`, and `for` stay framework instructions. They
   are not treated as unknown native elements;
 - each native node has a deterministic identifier that is local to its route;
 - the source and generated-artifact budgets from Phase 3 still apply.
 
-The Tac result that the browser owns is the oracle (the reference) for
-behavioral comparison. Native planning never executes a Yon handler or
+The Client result that the browser owns is the oracle (the reference) for
+behavioral comparison. Native planning never executes a Server handler or
 evaluates JavaScript.
 
 ## Native Adapter Set
@@ -92,7 +92,7 @@ These become the smallest local WebSurface subtree that keeps their content:
 
 - unsupported standard elements;
 - custom elements that have no adapter;
-- unsupported Tac subtrees.
+- unsupported Client subtrees.
 
 An HTTPS `iframe` becomes a remote WebSurface with no bridge. Other remote
 schemes fail closed: the build rejects them.
@@ -126,7 +126,7 @@ No lifecycle callback is delivered after destruction.
 These are deferred:
 
 - compatibility with arbitrary browser JavaScript controllers;
-- mutable Tac class fields;
+- mutable Client class fields;
 - networking;
 - persistence;
 - cross-route state.
@@ -200,7 +200,7 @@ fallback document bodies.
 
 Phase 4 is complete only when all of these are true:
 
-- compiled-binary tests prove client control plans, Yon non-execution,
+- compiled-binary tests prove client control plans, Server non-execution,
   expanded components, native adapters, accessibility metadata, declarative
   state, and subtree-local fallback;
 - adversarial tests prove that these fail closed: invalid config, state,

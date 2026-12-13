@@ -4,7 +4,7 @@ Yon supports controller and provider annotations at compile time. It does not
 need a NestJS or Spring runtime dependency. Controllers in `server/controllers/`
 are route entry points. Workers keep their separate `Handler` protocol.
 
-Managed types use strict role names. Tachyon looks for them only in captured
+Managed types use strict role names. KYCKR looks for them only in captured
 entry scopes of the same language. There is no runtime package scanner and no
 global dependency container.
 
@@ -64,7 +64,7 @@ A provider outside its shared role folder fails validation. Put services in
 converts safe old routing forms and reports any remaining manual steps.
 
 These modules have no authored `Needs` list, no constructor and no import between
-them. Tachyon does the following:
+them. KYCKR does the following:
 
 1. It validates their original paths.
 2. It assembles the captured sources.
@@ -74,7 +74,7 @@ them. Tachyon does the following:
 A shared service is one class. Each Yon invocation still owns its own graph of
 instances. The leaf store also uses an empty constructor marker.
 
-A Store is a contract that names its Entity, and Tachyon writes each of its
+A Store is a contract that names its Entity, and KYCKR writes each of its
 queries (ADR 0022 amendment). A service can inject configured Yon resources
 through DataSource, Redis or ApplicationEventPublisher fields. See [managed storage](MANAGED_STORAGE.md) and
 [application events](APPLICATION_EVENTS.md).
@@ -144,7 +144,7 @@ Constructor generation needs a named body. A Rust leaf is
 `#[NeedsAll] struct MoneyService {}`, with the marker on its
 own line. Do not use a unit struct that ends in a semicolon. The compiler
 generates `fn new`. Do not write another constructor next to the marker.
-Go has no constructors. Tachyon builds a Go role as `&T{}` and assigns each
+Go has no constructors. KYCKR builds a Go role as `&T{}` and assigns each
 injected field (ADR 0045).
 Constructors, inheritance and field shapes still follow the shared
 constructor grammar.
@@ -303,7 +303,7 @@ An `[[Entity]]` is a struct in `server/entities` or `server/models` with one
 Entity, or a model that holds one, needs the Entity in `server/models`. A
 `[[Store]]` in `server/stores/<Name>Store.hpp` is a class of query methods
 without bodies, and it may extend `tachyon::Repository<ProductEntity, std::string>`.
-Tachyon opens the Store's behavior context from its Setup (`ProductSetup` for
+KYCKR opens the Store's behavior context from its Setup (`ProductSetup` for
 `ProductStore`, or the `"setup"` option), and a controller or service reaches
 it with `[[Needs]] ProductStore& products;`.
 
@@ -356,7 +356,7 @@ or a program under `server/helpers/`:
 
 The arguments and the result are bounded JSON in the language's JSON value
 type. Only one hop is allowed. `server/gateways/` is reserved for the units
-that Tachyon generates for class targets. See
+that KYCKR generates for class targets. See
 [Gateways](BEHAVIOR_ANNOTATIONS.md#gateways) and
 [ADR 0042](adr/0042-a-gateway-method-calls-another-language.md).
 
@@ -448,7 +448,7 @@ Use standard JSON codecs where they exist:
   or `(value, error)`. A `*http.Response` answers as it is. A plain Go
   `Handler` method may also leave out the request parameter.
 
-Tachyon rejects malformed JSON. It never silently replaces it with an empty
+KYCKR rejects malformed JSON. It never silently replaces it with an empty
 object. See ADR 0026.
 
 Streaming uses native generator syntax in JS/TS/Python/PHP/Kotlin/C#/F#/Dart/Ruby,
@@ -468,12 +468,12 @@ grants no extra process permissions. Outside programs use explicit relay
 calls or a Gateway command.
 
 `SocketRoute("/chat")` marks a controller class that keeps a WebSocket open
-(ADR 0060). It works like Jakarta's `@ServerEndpoint`: Tachyon starts one
+(ADR 0060). It works like Jakarta's `@ServerEndpoint`: KYCKR starts one
 handler process for each connection, so the class's fields hold that
 connection's state. `OnOpen(session)`, `OnMessage(session, message)`,
 `OnClose(session)` and `OnError(session, error)` mark its methods; only
 `OnMessage` is required, and each marker is used at most once. The message
-parameter has a model type, and Tachyon checks every message against it
+parameter has a model type, and KYCKR checks every message against it
 before the method runs. `session.send(message)` answers,
 `session.close()` closes, and `session.openSessions()` lists every open
 connection of the same path. Guards fail closed: JSON text only (1003 for
@@ -521,7 +521,7 @@ program's process tree once it has started.
 
 ## Who may call a route
 
-Every route says who may call it (ADR 0068). Tachyon refuses every route by
+Every route says who may call it (ADR 0068). KYCKR refuses every route by
 default, like Spring Security.
 
 - `@Public`: anyone may call the route.
@@ -546,7 +546,7 @@ language of the route, and answers 401 without an identity, 403 without one
 of the roles and 500 when `identify` fails. The route method does not run in
 these cases. An `@ErrorHandler` method for `NotSignedIn`, `RoleMissing` or
 `IdentityCheckFailed` can shape the body of these answers (see "Answers
-that Tachyon makes itself" below). A guarded route without an identity provider, or two identity
+that KYCKR makes itself" below). A guarded route without an identity provider, or two identity
 providers, stops the build with `TY1323`. In C++ the method is
 `std::optional<Identity> identify(const tachyon::http::HttpRequestMessage& request)`
 and returns `std::nullopt` when nobody is signed in.
@@ -606,7 +606,7 @@ An error handler turns a typed controller error into a public answer. You
 write the answer once, not in every route (ADR 0051).
 
 - An error type is a native error class or type. It lives in
-  `server/errors/<Type>.<ext>` and has no Tachyon annotation.
+  `server/errors/<Type>.<ext>` and has no KYCKR annotation.
 - An `@ErrorHandler` class lives in
   `server/controllers/<Name>ErrorHandler.<ext>`. A project may have several.
   Every controller of the same language uses them.
@@ -616,7 +616,7 @@ write the answer once, not in every route (ADR 0051).
   optional second parameter receives the request. The method name is free.
 - `@ResponseStatus` on the method sets a status from 400 to 599. The default
   is 500.
-- The method returns a model or a response. Tachyon checks the answer like a
+- The method returns a model or a response. KYCKR checks the answer like a
   controller answer. `/api.json` and `OPTIONS` list each error type, its
   status and its answer shape.
 
@@ -657,7 +657,7 @@ class OrdersController {
 
 `GET /orders` answers 404 with `{"code":"order-not-found"}`.
 
-How Tachyon chooses a method:
+How KYCKR chooses a method:
 
 - The nearest type wins. A handler for a subclass runs before a handler for
   its base class, whatever the file or declaration order.
@@ -679,18 +679,18 @@ Safety:
   parameter is the exception: it answers `422` with the broken rules
   ([ADR 0101](adr/0101-check-rejections-answer-422-problem-details.md)).
 - An error thrown inside a handler method also gets the fixed 500 answer.
-  Tachyon does not call a handler again for it.
+  KYCKR does not call a handler again for it.
 - Nothing from the error, such as its message or stack, reaches the client.
   Only the value that the handler returns does.
 - The order is: controller, then the error handler, then middleware `after`.
 - Error handlers cover controller methods and the services they call. They
   do not cover middleware, workers, provider construction or Tac code.
 
-### Answers that Tachyon makes itself
+### Answers that KYCKR makes itself
 
-Tachyon answers some requests before or around your code. Name one of
+KYCKR answers some requests before or around your code. Name one of
 these seven built-in error types on a `@HandlesError` method to shape the
-body of that answer. Tachyon keeps the status, so the method takes no
+body of that answer. KYCKR keeps the status, so the method takes no
 `@ResponseStatus` (ADR 0142).
 
 | Type | Status | When | Fields |
@@ -741,7 +741,7 @@ parameters; a route annotation on a handler method.
   resolve in that captured entry scope of the same language.
 - Included modules do not resolve relative imports recursively. Ordinary
   imports in entry points keep their supported language behavior.
-- Managed types are top-level, in the default package/namespace. Tachyon does
+- Managed types are top-level, in the default package/namespace. KYCKR does
   not support any of these: nested managed classes, registration inheritance,
   named DI (dependency injection) namespaces, interface tokens, lazy proxies,
   factories or global scanning. Routing parameter annotations do not select providers.
@@ -761,13 +761,13 @@ parameters; a route annotation on a handler method.
   dependencies.
 - Handler and generated Yon-prefixed names are reserved in annotated units.
   Do not mix a plain Handler and an annotated controller in the same unit.
-- Tachyon does not add guards, interceptors, filters or implicit module
+- KYCKR does not add guards, interceptors, filters or implicit module
   visibility.
 
 Unmanaged behavior types keep their explicit construction contract, including
 `Behaviors.construct(Type, values)`. Browser Tac Client graphs use generated
 owner construction. Native Tac page construction and explicit context disposal
-do not change. Tachyon adds no global Tac dependency container.
+do not change. KWYCKR adds no global Client dependency container.
 
 See [project structure](BEHAVIOR_PROJECT_STRUCTURE.md),
 [shared behavior APIs](BEHAVIOR_ANNOTATIONS.md),

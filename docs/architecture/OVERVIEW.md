@@ -2,7 +2,7 @@
 
 ## Shape
 
-Tachyon is a modular monolith: one program built from separate modules. The
+KWYCKR is a modular monolith: one program built from separate modules. The
 command-line interface (CLI) coordinates typed modules that run in the same
 process. It does not add internal network services.
 
@@ -42,11 +42,11 @@ adapters run it:
 
 - the browser adapter, within one document;
 - the native adapter, within one activation;
-- the Yon adapter, within one invocation.
+- the Server adapter, within one invocation.
 
 Listeners are registered before OnStart runs. OnStop releases the
 object graph once. In the browser, Resource injection replaces `this.tac`. It
-does not add browser objects to the Yon or native language adapters. These
+does not add browser objects to the Server or native language adapters. These
 events are not the topic SSE transport described above.
 
 The modules depend on each other in one direction:
@@ -57,7 +57,7 @@ The modules depend on each other in one direction:
 - Frontends depend on diagnostics. They emit validated source structures.
 - Lowering depends on frontend structures. It emits View IR (the
   intermediate representation of a view).
-- Web and native backends read View IR. They do not change it. Yon endpoints
+- Web and native backends read View IR. They do not change it. Server endpoints
   are not part of the view pipeline.
 - The handler supervisor depends on the Handler Protocol, not on the internal
   API of a language runtime.
@@ -88,8 +88,8 @@ Every stage takes immutable input. It returns either immutable output or a
 bounded set of stable diagnostics.
 
 Before annotation composition, a shared lexical check enforces one authored
-class and imports per annotated or Yon handler file (ADR 0044). Controller
-annotations define Yon paths and verbs (ADR 0048); old route markers are refused.
+class and imports per annotated or Server handler file (ADR 0044). Controller
+annotations define Server paths and verbs (ADR 0048); old route markers are refused.
 Test configuration composition reads
 only the named same-language sibling through bounded, no-follow access; test
 files never become production role modules. Composed compiler output is not
@@ -104,9 +104,9 @@ revalidated as a single authored class.
 | `yckr-contracts` | Route Manifest v1 and the repository policy tests. |
 | `yckr-diagnostics` | Diagnostics v1. |
 
-The compiler emits each Tac route as a deterministic bootstrap document plus
-bounded client render plans. It never renders the Tac view structure on the
-server. Yon is not a compiler frontend, and the compiler rejects `yon.html`.
+The compiler emits each Client route as a deterministic bootstrap document plus
+bounded client render plans. It never renders the Client view structure on the
+server. Server is not a compiler frontend, and the compiler rejects `yon.html`.
 The compiler also emits View IR, source maps, client modules, shared assets,
 and an offline service worker. It writes all of them into a staging directory
 and then publishes them atomically.
@@ -114,7 +114,7 @@ and then publishes them atomically.
 The server reads that generated output. It:
 
 - matches exact or dynamic route patterns;
-- forwards Yon REST requests to the backend, KYCKR's `kyckr`, which runs the
+- forwards Server REST requests to the backend, KYCKR's `kyckr`, which runs the
   handlers and middleware through the supervisor;
 - keeps the last good build when a watched rebuild fails.
 
@@ -160,10 +160,10 @@ does not parse output that is specific to one adapter.
 
 ### Project snapshot
 
-Project discovery opens one capability root. It reads Tac pages, components,
-shared assets, web and native configuration, Yon, and the complete server
+Project discovery opens one capability root. It reads Client pages, components,
+shared assets, web and native configuration, Server, and the complete server
 source boundary. It does not follow any component. The route graph keeps the
-captured Tac and companion bytes. The project owns one private snapshot with
+captured Client and companion bytes. The project owns one private snapshot with
 the same shape as the project.
 
 Web compilation, native planning, and supervised handler execution all reuse
@@ -274,9 +274,9 @@ failure. Human diagnostics, JSON diagnostics, and structured invocation events
 show only a fixed label for the runtime family or configuration. Raw
 executable paths and operating-system errors stay private.
 
-### Yon languages and annotations
+### Server languages and annotations
 
-Yon owns ten language paths: JavaScript, TypeScript, Python, Java, C#,
+Server owns ten language paths: JavaScript, TypeScript, Python, Java, C#,
 Kotlin, PHP, Rust, Dart, and Go. HTTP routes come from `RequestRoute`
 controllers in `server/controllers/` (ADR 0048), with providers scoped to
 the entry. Go annotations are comments such as `// @Service` (ADR 0050).
@@ -328,7 +328,7 @@ expressions.
 
 NeedsAll inference reads only the source:
 
-- Yon typed fields resolve to exact concrete providers.
+- Server typed fields resolve to exact concrete providers.
 - JavaScript uses exact lowerCamel provider names.
 - Rust requires `Arc<Provider>`.
 
@@ -337,18 +337,18 @@ generated assignments. Inference does not select fields with defaults or static
 fields. Ambiguity fails. The resulting plan keeps the existing bounds and
 scopes.
 
-Yon also recognizes the reserved provider tokens DataSource, Redis, and
-ApplicationEventPublisher. Tac JS/TS can inject scoped Client declarations into
+Server also recognizes the reserved provider tokens DataSource, Redis, and
+ApplicationEventPublisher. Client JS/TS can inject scoped Client declarations into
 a service through NeedsAll. Native services keep explicit client
 ownership and configuration. See ADR 0025 and ADR 0027.
 
 ### Managed resources
 
-Yon datasource and Redis settings create server-owned resources from the
+Server datasource and Redis settings create server-owned resources from the
 private application snapshot. The datasource driver is one of the SQL dialects
 or `fylo`. `fylo` is a local document store that the server runs through one
 subprocess that it owns ([ADR 0032](../adr/0032-fylo-datasource.md)). Every
-Yon language reaches these resources through a loopback capability that the
+Server language reaches these resources through a loopback capability that the
 invocation owns, never through a public REST route.
 
 - The server owns connection lifetime, admission, and shutdown. Each handler
@@ -368,7 +368,7 @@ for the ownership and failure contracts.
 Before controller and DI (dependency injection) lowering, the shared behavior
 frontend removes validated markers. It emits native wrappers or registrations
 that are local to the source. The markers are global in every language, and
-JS/TS refuses an import from `tachyon:behaviors` (ADR 0046). Tac's service
+JS/TS refuses an import from `tachyon:behaviors` (ADR 0046). Client's service
 compiler and the native service registry use the same frontend.
 
 Runtime configuration is explicit and never runs during compilation. The
@@ -382,7 +382,7 @@ This API is not:
 - a global DI container;
 - a global application scanner based on reflection.
 
-Every Yon language implements the shared annotations. So do Tac's JS/TS,
+Every Server language implements the shared annotations. So do Client's JS/TS,
 Swift, Kotlin, C#, Rust, and Go services. This includes cache mutations, typed
 configuration and activation, DTO (data transfer object) validation, and
 compiled repository queries.
@@ -399,8 +399,8 @@ See ADR 0022.
 ### Responses, relay, and streaming
 
 A handler may return `{status, headers, body}`. A body with an explicit
-`Content-Type: text/html` passes through unchanged. Tachyon never treats a Yon
-response as a Tachyon template.
+`Content-Type: text/html` passes through unchanged. KYCKR never treats a Server
+response as a KWYCKR template.
 
 Other programs sit behind an explicit `relay(command, request)` call. The
 prelude for each language reads the delegate's stdout and stderr at the same
@@ -414,7 +414,7 @@ disconnect is a lifecycle event: it terminates and reaps the group. See
 ADR 0020.
 
 The server uses this path for HTTP dispatch, middleware, and scheduled workers.
-These entry points use the same boundary in every Yon language. `.tachyonrc.workers`
+These entry points use the same boundary in every Server language. `.tachyonrc.workers`
 schedules workers but cannot register an interpreter. Root middleware and
 workers are protocol entry points with the Handler shape. Their source,
 dependencies, and working directory come from the Project's owned snapshot.
@@ -428,16 +428,16 @@ transport supports only JavaScript and Python.
 
 Configuration has two separate inputs (ADR 0026, ADR 0034):
 
-- Tac's public configuration is the `tac` member of `client/manifest.json`,
+- Client's public configuration is the `tac` member of `client/manifest.json`,
   the web app manifest. Discovery validates it. The web compiler publishes the
   manifest at `/manifest.webmanifest` for web and staged native hosts.
-- `server/application.json` (Application Configuration v3) belongs to Yon only.
+- `server/application.json` (Application Configuration v3) belongs to Server only.
 
-Neither `.env` nor Yon profile files take part in client builds. Server startup
+Neither `.env` nor Server profile files take part in client builds. Server startup
 separately loads namespaced configuration and bounded literal `.env` secrets
 from the retained project capability. Only supervised invocations receive the
 resolved private `YON_APPLICATION_JSON` snapshot. Setting and property binding is
-explicit. In every Yon adapter, JSON result normalization stays separate
+explicit. In every Server adapter, JSON result normalization stays separate
 from the optional helpers for HTTP status, headers, and raw-body responses.
 
 ```mermaid
@@ -456,7 +456,7 @@ flowchart LR
 resolution, client-plan encoding, and source mapping. The compiler validates
 every view without running handlers. It treats earlier build state as
 untrusted and publishes only a complete staged output. At runtime, the bounded
-Tac renderer creates the whole Tac DOM and owns structural rerenders. Yon stays
+Client renderer creates the whole Client DOM and owns structural rerenders. Server stays
 a separate HTTP dispatch path. Navigation between documents stays native to the
 browser. See ADR 0015.
 

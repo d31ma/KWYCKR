@@ -25,7 +25,7 @@ different output on purpose:
 - The legacy build produces a single-page shell with a client router, a
   service worker, and one chunk per page.
 - The Rust build produces a bootstrap per route, a compiled render plan, and
-  the Tac client runtime.
+  the Client runtime.
 
 A byte comparison of these outputs would measure nothing.
 

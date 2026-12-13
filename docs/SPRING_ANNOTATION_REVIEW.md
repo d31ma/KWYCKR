@@ -6,7 +6,7 @@ History of this review:
   documentation and their public source repositories.
 - 2026-09-15: revised for ADR 0031 (ADR means architecture decision record).
 
-Spring guides the design. Tachyon is not a Spring-compatible container and not
+Spring guides the design. YCKR is not a Spring-compatible container and not
 an ORM (object-relational mapper).
 
 - The [behavior guide](BEHAVIOR_ANNOTATIONS.md) records 23 implemented shared
@@ -23,7 +23,7 @@ In this document, SpEL means the Spring Expression Language.
 
 ## Adopted families and deliberate differences
 
-| Annotation family | Shared Tachyon contract | Intentionally excluded |
+| Annotation family | Shared YCKR contract | Intentionally excluded |
 | --- | --- | --- |
 | `CacheEvict`, `CachePut` | Explicit Cacheable target in the same class, mapped arguments, normalized keys, authorization before mutation, cache action after a successful bounded execution. Put always executes. | Expression evaluation, clearing across tenants, eviction before invocation, and atomic database/cache transactions. |
 | `Repository`, `Query` | Entity/Table mapping local to the source; empty query bodies; bounded find/count/exists with AND predicates, structured bindings and derived names; required query authorization. | Raw SQL, nested paths, joins, OR, classpath scanning and generated database connectors. Bare Repository is the injectable role, in both realms. |
@@ -42,7 +42,7 @@ boundaries for targets and languages.
 
 In the Spring caching model, eviction after a successful execution is the
 normal case. Spring also separates two things: filling the cache, and skipping
-execution on a cache hit. Tachyon adopts these useful rules. It does not import
+execution on a cache hit. YCKR adopts these useful rules. It does not import
 Spring expression evaluation. It does not import the self-invocation behavior
 that is specific to Spring proxies.
 [Caching reference](https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html),
@@ -52,7 +52,7 @@ that is specific to Spring proxies.
 ### Configuration
 
 Spring Boot has typed external configuration and conditional configuration.
-These are useful models. Tachyon still keeps explicit adapter factories and
+These are useful models. YCKR still keeps explicit adapter factories and
 strict boundaries for prefixes and secrets. It does not use an ambient
 application container.
 [External configuration](https://docs.spring.io/spring-boot/reference/features/external-config.html),
@@ -63,8 +63,8 @@ application container.
 ### Value
 
 The Spring `@Value` resolves `${...}` placeholders and SpEL against the whole
-environment at injection time. Tachyon keeps the placeholder spelling, because
-`application.json` already uses it. But Tachyon binds the value through an
+environment at injection time. YCKR keeps the placeholder spelling, because
+`application.json` already uses it. But YCKR binds the value through an
 explicit factory over the private snapshot:
 
 - no expression evaluation;
@@ -76,7 +76,7 @@ Adding `Value` did not reopen `Bean`. A bound value is data, not a provider.
 
 ### Queries
 
-Spring Data supports both derived queries and declared queries. Tachyon keeps
+Spring Data supports both derived queries and declared queries. YCKR keeps
 a smaller, read-only grammar with explicit field allowlists and data bindings.
 It does not copy the store-specific query language or the proxy model of Spring
 Data.
@@ -179,17 +179,17 @@ delegate folder is `delegates/`, not `components/`, because
 - HTTP verb decorators: Yon already dispatches uppercase verb methods through
   filesystem routing. A second way to declare routes would be redundant.
 
-The `Bean` facility of Spring belongs to its container model. Tachyon
+The `Bean` facility of Spring belongs to its container model. YCKR
 deliberately does not copy that model.
 [Bean reference](https://docs.spring.io/spring-framework/reference/core/beans/java/bean-annotation.html).
 
 Event naming:
 
-- `EventListener.classes` is spelled `events` here, because Tachyon events are
+- `EventListener.classes` is spelled `events` here, because YCKR events are
   names, not classes.
 - `condition` keeps the Spring spelling, but it is not SpEL.
 - In Spring, `ApplicationEventPublisher` is an interface that a bean injects.
-  Tachyon now publishes in exactly the same way.
+  YCKR now publishes in exactly the same way.
 
 [Spring application events](https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html),
 [EventListener source](https://github.com/spring-projects/spring-framework/blob/main/spring-context/src/main/java/org/springframework/context/event/EventListener.java).

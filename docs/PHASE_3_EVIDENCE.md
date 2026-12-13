@@ -2,8 +2,8 @@
 
 > This is a historical record. On 2026-08-10, ADR (architecture decision
 > record) 0015 replaced the SSR-island (server-side rendering island) checks in
-> this phase. Tac now qualifies only with a plan that the client renders
-> completely. ADR 0016 removes the experimental Yon view system.
+> this phase. Client now qualifies only with a plan that the client renders
+> completely. ADR 0016 removes the experimental Server view system.
 
 ## Status
 

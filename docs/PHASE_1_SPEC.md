@@ -3,7 +3,7 @@
 ## Outcome
 
 A new developer can use one compiled Rust `ty` executable to create, build,
-and serve a static Tachyon application. They do not need Bun, Node.js, a
+and serve a static KWYCKR application. They do not need Bun, Node.js, a
 handler runtime, or application dependencies.
 
 ## Public Workflow
@@ -37,7 +37,7 @@ The compiler rejects tokenizer errors. It also rejects any feature whose
 behavior belongs to a later phase:
 
 - `if`, `else`, `for`, and `loop`;
-- Tac components that do not have a standard custom-element name;
+- Client components that do not have a standard custom-element name;
 - companion `tac.*` source;
 - inline scripts and event-handler attributes;
 - dynamic route segments.

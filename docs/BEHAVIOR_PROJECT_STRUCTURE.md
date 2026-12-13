@@ -1,4 +1,4 @@
-# Strict annotation modules in Tac and Yon
+# Strict annotation modules in Client and Server
 
 Role annotations define a source layout that the compiler enforces. For each
 annotated type, these things are fixed:
@@ -9,7 +9,7 @@ annotated type, these things are fixed:
 
 That folder is shared per realm: `client/<role>` and `server/<role>` (ADR 0031).
 Controllers live in `server/controllers/`. Their annotations declare the URL (ADR 0048).
-These are Tachyon rules, not Spring Boot requirements.
+These are YCKR rules, not Spring Boot requirements.
 
 Data types without a role, such as TypeScript interfaces or Rust structs,
 live in `client/models/` or `server/models/` (see
@@ -29,7 +29,7 @@ live in `client/models/` or `server/models/` (see
 | `Entity` | `MoneyEntity` | `client/entities/` or `server/entities/MoneyEntity.<ext>` |
 
 An authored file with a framework-annotated type holds exactly one class and
-its imports (ADR 0044). The rule also covers plain Yon handlers, workers and
+its imports (ADR 0044). The rule also covers plain Server handlers, workers and
 root middleware. A controller has the Controller suffix; a worker class is `Handler`. The class
 of the root middleware file is `Middleware`, with `before(request)` and
 `after(request)`; a `Handler` class there fails with `TY1310`. An extra
@@ -75,22 +75,22 @@ Naming rules:
 - You cannot solve conflicting roles by joining suffixes. Split the
   responsibilities instead.
 
-RequestRoute exists only in Yon, and so does Stream. Every other role exists in
+RequestRoute exists only in Server, and so does Stream. Every other role exists in
 both realms (ADR 0031).
 
-- A Yon service is a provider in `server/services`. Every route shares it.
-- A Tac service is the behaviour that a component view names. It lives in
+- A Server service is a provider in `server/services`. Every route shares it.
+- A Client service is the behaviour that a component view names. It lives in
   `client/services` (ADR 0030).
-- Lifetime applies to both. A Tac service is a page singleton by default.
+- Lifetime applies to both. A Client service is a page singleton by default.
   `@Lifetime({"value":"prototype"})` creates one for each component instance.
-- A Tac Delegate is an injectable role with no process rights.
+- A Client Delegate is an injectable role with no process rights.
 - A Tac Delegate and a Tac Client are providers. They are injected into
-  services through NeedsAll. A Tac Store is a contract that names its Entity;
-  a Tac service builds it (ADR 0022 amendment).
-- HTTPClient also supports automatic browser Tac JS/TS construction. A client
+  services through NeedsAll. A Client Store is a contract that names its Entity;
+  a Client service builds it (ADR 0022 amendment).
+- HTTPClient also supports automatic browser Client JS/TS construction. A client
   is a contract with no implementation (an interface, trait, protocol,
   Protocol class, or a class with empty methods in JavaScript, TypeScript and
-  Ruby). Tachyon generates it; a native Tac service builds it, and its Setup
+  Ruby). YCKR generates it; a native Client service builds it, and its Setup
   configures the HTTP adapter.
 - Object-form query Store, Setup and Entity are shared.
 
@@ -126,7 +126,7 @@ Constructor inference uses the entry scope that annotation discovery found.
 NeedsAll is a modifier, so MoneyController still belongs in
 server/controllers/MoneyController.<ext>.
 
-Tac and unmanaged behavior types keep explicit construction, including
+Client and unmanaged behavior types keep explicit construction, including
 Behaviors.construct(Type, values). Setting and configuration binding stay
 explicit. Settings holders and behavior contexts do not become providers
 automatically. See [ADR 0025](adr/0025-required-constructor-inference.md).
@@ -150,19 +150,19 @@ server/
   controllers/MoneyController.ts
 ```
 
-Tac:
+Client:
 
-- A Tac page under client/pages holds only a composing tac.html.
+- A Client page under client/pages holds only a composing tac.html.
 - A component under client/components holds its view and an optional tac.css.
 - Behaviour is a `<Name>Service` class in client/services. The view addresses
   it by its instance name.
-- Tac has no SSR (server-side rendering) mode.
+- Client has no SSR (server-side rendering) mode.
 
-Yon:
+Server:
 
-- Yon controllers live in server/controllers/.
+- Server controllers live in server/controllers/.
 - RequestRoute and method route annotations declare the URL and HTTP verb.
-- Yon has no yon.html and no template rendering.
+- Server has no yon.html and no template rendering.
 
 The role folders mirror each other:
 
@@ -177,13 +177,13 @@ The role folders mirror each other:
 | client/converters | server/converters |
 | client/shared/utils | server/utils |
 
-Utility classes are the one place where the folders differ. A Tac utility
+Utility classes are the one place where the folders differ. A Client utility
 class lives in `client/shared/utils/`, and nested topic folders such as
-`client/shared/utils/text/` are allowed. A Yon utility class lives in
+`client/shared/utils/text/` are allowed. A Server utility class lives in
 `server/utils/`. A file in `client/utils/` fails with TY1310, and
 `ty migrate fix --write` moves it to `client/shared/utils/` (ADR 0064).
 
-Every Yon entry composes the shared roles of its language and its own
+Every Server entry composes the shared roles of its language and its own
 controllers. A shared service is one class. Each invocation still owns its
 graph of instances.
 
@@ -191,7 +191,7 @@ Plain shared classes live in `server/shared/`. They have no annotations, no
 required role suffix and no file-level variables. JavaScript and TypeScript
 controllers and providers import them in the usual way; the compiler adjusts a
 provider's import path so that it still works from the controller. Go compiles
-them as files of package `main`. Every other Yon language adds the shared
+them as files of package `main`. Every other Server language adds the shared
 classes of the same language before the providers and the controller. In F#,
 declarations are ordered by the types they use, including types used inside
 methods. Shared files are found with the same limits as role files: the same
@@ -230,7 +230,7 @@ The existing target matrix still applies, per service:
 - C# on Windows;
 - Rust on desktop.
 
-Swift is not a Yon language. A native Tac service is
+Swift is not a Server language. A native Client service is
 `client/services/<Name>Service.swift`, `.kt`, `.cs` or `.rs`. Its class is
 named after the file, and it keeps no-argument construction.
 
@@ -255,7 +255,7 @@ that language.
   bodies.
 
 Role-bearing declarations cannot stay inline in tac.* or yon.*, because those
-reserved file names cannot match a role type. A Yon entry point may contain
+reserved file names cannot match a role type. A Server entry point may contain
 one of these:
 
 - an ordinary Handler that uses discovered types;
@@ -282,8 +282,8 @@ types: `client/models/Guide.ts`, `server/models/Guide.py`.
 | `client/models/` | TypeScript, Rust, C#, Dart, Kotlin, Swift, Go |
 | `server/models/` | TypeScript, Rust, C#, Dart, Kotlin, Java, Python, PHP, Go |
 
-Swift is not a Yon language, so only `client/models/` holds Swift files.
-Java, Python and PHP run only in Yon, so only `server/models/` holds their
+Swift is not a Server language, so only `client/models/` holds Swift files.
+Java, Python and PHP run only in Server, so only `server/models/` holds their
 files. JavaScript has no type declarations: it describes types with JSDoc in
 the file that uses them.
 
@@ -326,7 +326,7 @@ alias is a file-level variable.
   folder, as `/shared/` is its shared folder.
 - In the other languages, the framework adds the realm's models files of that
   language to every program it builds from that realm's code in that
-  language: native companions, WebAssembly and Dart browser services, Yon
+  language: native companions, WebAssembly and Dart browser services, Server
   handlers, the project-root middleware (`middleware.py`, `middleware.php`)
   and test units. A `middleware.ts` uses a type-only import from `/models/`,
   as every TypeScript file does.
@@ -404,15 +404,15 @@ These cases fail with TY1310:
 Role annotations trigger validation and registration within their entry scope.
 
 - Project discovery checks annotated files in its captured source trees before
-  build or execution. This includes interpreted Yon languages.
+  build or execution. This includes interpreted Server languages.
 - A wrong type suffix, file name or folder produces TY1310 without running the
   application.
 - A direct handler invocation also validates the source before it starts its
   runtime.
 
 The compiler scans the realm's six shared role folders and their descendants.
-For a Yon entry, it also scans the controllers folder beside that route. It
-never crosses a nested Tac or Yon entry boundary and never follows a symlink.
+For a Server entry, it also scans the controllers folder beside that route. It
+never crosses a nested Client or Server entry boundary and never follows a symlink.
 
 Discovery limits per entry:
 

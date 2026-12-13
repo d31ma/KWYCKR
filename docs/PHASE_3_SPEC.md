@@ -1,7 +1,7 @@
 # Phase 3 Tac View Semantics
 
-> ADR 0015 and ADR 0016 supersede this document. Tac is exclusively
-> client-rendered. Yon is REST-only and never enters the view pipeline.
+> ADR 0015 and ADR 0016 supersede this document. Client is exclusively
+> client-rendered. Server is REST-only and never enters the view pipeline.
 > ADR 0029 and ADR 0030 supersede the colocated `tac.js` activation module
 > described below. Now a component directory holds `tac.html` and an optional
 > `tac.css`. Behaviour is a `client/services/<Name>Service.<ext>` class that
