@@ -83,3 +83,49 @@ the browser looks members up by exact name.
   Go source does not declare.
 - Other languages are not checked yet. C# uses the same first-letter rule but
   its member names are read in a later build step.
+
+## Amendment (2026-12-19): a view word that does not exist fails the build
+
+A view that read a name nobody declares still built, and the page showed blank
+text in its place. Examples are `{monitor.nosuch}`, `{Math.round(drive.used)}`
+and `{drive.usedPercent}` for a Rust model field `used_percent`. This
+amendment replaces the last two consequences of the amendment above: names
+that match nothing are now reported, and other languages are now checked.
+
+### Decision
+
+- One naming rule holds in every language. A view writes a service member in
+  camel case, and a model field exactly as its JSON name. Nothing is renamed,
+  because the JSON name of a model also travels to the server, to events and
+  to saved data. The other spelling fails the build.
+- The page names a Go model field by its `json` tag. Without a tag, only the
+  first letter is lowered, so `AuthorName` is `authorName`.
+- The build follows the type of each expression in a view: service members,
+  method results, model fields, list items, loop names and the properties that
+  a parent passes to a component.
+- A name that does not exist fails with KW1311, at the word in the view. The
+  message starts with the view file and the line. The help gives the nearest
+  known name, or the list of known names.
+- A capitalised name that is not in scope, such as `Math`, and a call of a
+  bare name that is not in scope, such as `parseInt(x)`, fail the same way. A
+  view has no browser globals.
+- What the build knows depends on the language of the service.
+
+| Language | What the build refuses |
+|---|---|
+| Rust, Go | Every service member and every model field that is not declared |
+| C#, F#, Java, Kotlin, Swift, Dart, Python, Ruby, Lua, C++ | A service member whose word the service file does not contain, when the class has no base class |
+| JavaScript, TypeScript | Nothing, because a script can add members while it runs |
+
+### Consequences
+
+- A view with a wrong name used to show blank text. Now it stops the build.
+- A component is checked with the types that each parent passes. A component
+  exported for other pages has open properties, so a name that it does not
+  know is accepted there.
+- A lower-case name that is not called, such as `{montior}`, still shows blank
+  text, because an optional property that no parent passes looks the same.
+- JavaScript members of a value, such as `price.toFixed(2)` and
+  `items.length`, still work and are not checked.
+- The digest of a service now covers `client/models`, so an incremental build
+  checks the views again after a model changes.

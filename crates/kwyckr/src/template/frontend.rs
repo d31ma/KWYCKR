@@ -237,6 +237,7 @@ impl<'a> Parser<'a> {
         desugar_switches(&mut nodes, self.source_path)?;
         Ok(TemplateProgram {
             source_path: String::from(self.source_path),
+            source: String::from(self.source),
             nodes,
         })
     }

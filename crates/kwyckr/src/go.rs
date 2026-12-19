@@ -73,16 +73,27 @@ pub struct GoTable<'a> {
 impl GoTable<'_> {
     #[must_use]
     pub fn member_keys(&self) -> Option<Vec<String>> {
+        let types = self.member_types()?;
+        Some(types.into_iter().map(|(key, _)| key).collect())
+    }
+
+    #[must_use]
+    pub fn member_types(&self) -> Option<Vec<(String, String)>> {
         let code = masked_code(self.source, self.source_path).ok()?;
         let body = struct_body(&code, self.class)?;
         let fields = go_source::fields(&code, body)
             .into_iter()
-            .filter_map(|field| field_entry(self, &field));
+            .filter_map(|field| {
+                field_entry(self, &field).map(|(key, _)| (key, field.type_source.clone()))
+            });
         let methods = go_source::methods(&code)
             .into_iter()
             .filter(|method| method.receiver_type == self.class)
-            .filter_map(|method| method_entry(self, &code, &method));
-        Some(fields.chain(methods).map(|(key, _)| key).collect())
+            .filter_map(|method| {
+                let results = code[method.results.clone()].trim().to_owned();
+                method_entry(self, &code, &method).map(|(key, _)| (key, results))
+            });
+        Some(fields.chain(methods).collect())
     }
 }
 

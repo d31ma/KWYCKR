@@ -1,55 +1,19 @@
-use super::{ServiceDefinition, ServiceRegistry};
-use crate::KwyckrCode;
-use crate::tac_web::WebLanguage;
-use std::collections::BTreeSet;
-use yckr_core::failure::{diagnostic, source_span};
-use yckr_diagnostics::Diagnostic;
+use super::ServiceDefinition;
+use super::nearest_name::NearestName;
 
 pub(super) struct RustPrivateRead;
 
 impl RustPrivateRead {
-    const CODE: u16 = 1311;
-
-    pub(super) fn found(
-        services: &ServiceRegistry,
-        reads: &BTreeSet<(String, String)>,
-        source_path: &str,
-    ) -> Vec<Diagnostic> {
-        reads
-            .iter()
-            .filter_map(|read| Self::refused(services, read, source_path))
-            .collect()
-    }
-
-    fn refused(
-        services: &ServiceRegistry,
-        (instance, member): &(String, String),
-        source_path: &str,
-    ) -> Option<Diagnostic> {
-        let service = services.get(instance)?;
-        let private = Self::private_methods(service)?;
-        let name = private.iter().find(|name| Self::same(name, member))?;
-        let class = service.class();
-        let message = format!(
-            "The view reads {instance}.{member}, but {name} is a private method of {class}."
-        );
-        let help = format!(
-            "The page sees only the `pub` methods of a Rust service. Write `pub fn {name}` in {class}."
-        );
-        Some(diagnostic(
-            KwyckrCode::from_number(Self::CODE),
-            message,
-            Some(help),
-            source_span(source_path, 0, 0),
-        ))
-    }
-
-    fn private_methods(service: &ServiceDefinition) -> Option<Vec<String>> {
-        let (language, path) = service.web_assembly()?;
-        let source = (language == WebLanguage::Rust)
-            .then_some(path)
-            .and_then(|path| std::fs::read_to_string(path).ok())?;
-        Some(source.lines().filter_map(Self::private_method).collect())
+    pub(super) fn method(service: &ServiceDefinition, member: &str) -> Option<String> {
+        let path = service
+            .view_source()
+            .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))?;
+        let source = std::fs::read_to_string(path).ok()?;
+        let plain = NearestName::plain(member);
+        source
+            .lines()
+            .filter_map(Self::private_method)
+            .find(|name| NearestName::plain(name) == plain)
     }
 
     fn private_method(line: &str) -> Option<String> {
@@ -65,10 +29,5 @@ impl RustPrivateRead {
             receiver.starts_with("(&mut self"),
         ];
         takes_self.contains(&true).then(|| name.to_owned())
-    }
-
-    fn same(name: &str, member: &str) -> bool {
-        name.replace('_', "")
-            .eq_ignore_ascii_case(&member.replace('_', ""))
     }
 }

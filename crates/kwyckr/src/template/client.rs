@@ -104,7 +104,7 @@ impl<'a> ClientViewRenderer<'a> {
         let reached = ServiceReach::expand(self.services, &encoder.used_services);
         let catalog = self.service_catalog(&reached);
         self.check_shared_data(program, &nodes)?;
-        super::ViewMemberCheck::run(self.services, &nodes, &program.source_path)?;
+        super::ViewMemberCheck::page(self.components, self.services, program)?;
         let mut plan = json!({
             "schemaVersion": 1,
             "route": route,
@@ -136,6 +136,7 @@ impl<'a> ClientViewRenderer<'a> {
     ) -> Result<Value, Failure> {
         let mut encoder = Encoder::new(self.components, self.services);
         let mut element = encoder.exported_component(name, component)?;
+        super::ViewMemberCheck::exported(self.components, self.services, component)?;
         let reached = ServiceReach::expand(self.services, &encoder.used_services);
         element["services"] = Value::Object(self.service_catalog(&reached));
         self.add_saved(&mut element);
@@ -444,7 +445,6 @@ impl<'a> Encoder<'a> {
         let template = self.component_template(template_nodes, active);
         self.enclosing.pop();
         let template = template?;
-        super::ViewMemberCheck::run(self.services, &template, &component.program().source_path)?;
         super::NativeViewCheck::run(self.services, name, template_nodes)?;
         let slot = self.nodes(&slotted.unnamed)?;
         let slots = self.named_slot_nodes(&slotted)?;
@@ -491,7 +491,6 @@ impl<'a> Encoder<'a> {
         let template = self.component_template(template_nodes, active);
         self.enclosing.pop();
         let template = template?;
-        super::ViewMemberCheck::run(self.services, &template, &component.program().source_path)?;
         let slots = ComponentSlots::of(template_nodes);
         Ok(json!({
             "props": props,

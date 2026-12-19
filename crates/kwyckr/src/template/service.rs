@@ -3,6 +3,7 @@ use super::required_fields::RequiredFields;
 use crate::Failure;
 use crate::KwyckrCode;
 use crate::fsharp_source::FsharpConstructorProps;
+use crate::route_types::ModelTable;
 use crate::tac_web::WebLanguage;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -20,6 +21,7 @@ pub(crate) struct ServiceRegistry {
     digest: String,
     topics: BTreeMap<NativeCompanion, serde_json::Value>,
     remotes: BTreeMap<String, String>,
+    view_models: BTreeMap<&'static str, ModelTable>,
 }
 
 #[derive(Clone, Debug)]
@@ -226,6 +228,18 @@ impl ServiceDefinition {
             .filter(|_| language == WebLanguage::CSharp)
     }
 
+    pub(crate) fn view_source(&self) -> Option<&Path> {
+        let linked = self.linked_companion().and_then(|language| {
+            self.native
+                .iter()
+                .find(|(declared, _)| *declared == language)
+                .map(|(_, path)| path.as_path())
+        });
+        linked
+            .or_else(|| self.web_assembly().map(|(_, path)| path))
+            .or_else(|| self.script_path())
+    }
+
     pub(crate) fn module_url(&self) -> Option<String> {
         if self.script.is_none() && self.web_assembly().is_none() {
             return None;
@@ -243,6 +257,8 @@ impl ServiceDefinition {
 impl ServiceRegistry {
     const SERVICE_ROOT: &'static str = "client/services";
     const REMOTE_ROOT: &'static str = "client/remotes";
+    const MODEL_ROOT: &'static str = "client/models";
+    const VIEW_MODEL_LANGUAGES: [&'static str; 2] = ["rs", "go"];
     const MAX_SERVICES: usize = 256;
     const MAX_SERVICE_BYTES: u64 = 1_048_576;
     const PROVIDER_FOLDERS: [&'static str; 10] = [
@@ -282,6 +298,7 @@ impl ServiceRegistry {
             }
         }
         Self::hash_utilities(project_root, &mut hasher)?;
+        Self::hash_utility_folder(project_root, Path::new(Self::MODEL_ROOT), &mut hasher)?;
         set_native_service_scopes(&mut services);
         set_required_fields(&mut services, Self::provider_names(project_root)?);
         set_stored_fields(&mut services);
@@ -298,9 +315,37 @@ impl ServiceRegistry {
         Ok(Self {
             topics: Self::native_topics(project_root, &services)?,
             remotes: Self::remote_names(project_root)?,
+            view_models: Self::read_view_models(project_root),
             services,
             digest: hex_digest(hasher.finalize()),
         })
+    }
+
+    fn read_view_models(project_root: &Path) -> BTreeMap<&'static str, ModelTable> {
+        Self::VIEW_MODEL_LANGUAGES
+            .into_iter()
+            .filter_map(|extension| {
+                ModelTable::read_realm(project_root, "client", extension)
+                    .ok()
+                    .map(|models| {
+                        (
+                            extension,
+                            Self::page_models(project_root, extension, models),
+                        )
+                    })
+            })
+            .collect()
+    }
+
+    fn page_models(project_root: &Path, extension: &str, models: ModelTable) -> ModelTable {
+        match extension {
+            "go" => super::go_page_models::GoPageModels::named(project_root, models),
+            _ => models,
+        }
+    }
+
+    pub(crate) fn view_models(&self, extension: &str) -> Option<&ModelTable> {
+        self.view_models.get(extension)
     }
 
     fn native_topics(

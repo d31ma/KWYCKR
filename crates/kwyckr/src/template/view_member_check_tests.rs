@@ -82,15 +82,23 @@ fn a_go_member_written_in_the_wrong_case_suggests_the_exposed_name() {
 }
 
 #[test]
-fn exact_go_names_script_services_and_unrelated_names_are_not_refused() {
+fn exact_go_names_and_script_services_are_not_refused() {
     for panel in [
         "<p>{settings.oAuthNotice}</p><button on:click=\"settings.saveOAuth()\">Save</button>",
         "<p>{shell.oauthNotice}</p>",
-        "<p>{settings.unrelated}</p>",
     ] {
         let rendered = MemberViews::render(panel, "<settings-panel />");
         assert!(rendered.is_ok(), "{panel}: {rendered:?}");
     }
+}
+
+#[test]
+fn a_go_member_that_matches_nothing_is_refused_without_a_suggestion() {
+    let text = MemberViews::refused("<p>{settings.unrelated}</p>");
+    assert!(
+        text.contains("unrelated is not a member of SettingsService."),
+        "{text}"
+    );
 }
 
 #[test]

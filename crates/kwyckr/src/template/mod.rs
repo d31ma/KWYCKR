@@ -10,12 +10,14 @@ mod braced_attribute;
 #[allow(clippy::expect_used)]
 mod browser_http_runtime_tests;
 mod client;
+mod closed_class;
 mod component;
 mod component_slots;
 mod component_style_ownership;
 #[cfg(test)]
 mod component_style_ownership_tests;
 mod context;
+mod event_binding_reads;
 mod event_name;
 mod event_options;
 #[cfg(test)]
@@ -28,6 +30,7 @@ mod event_modifier_languages_tests;
 #[allow(clippy::expect_used)]
 mod feature_inputs_tests;
 mod frontend;
+mod go_page_models;
 mod html_names;
 mod model;
 #[cfg(test)]
@@ -40,6 +43,7 @@ mod native_view_check;
 #[cfg(test)]
 mod native_view_check_tests;
 mod native_view_use;
+mod nearest_name;
 mod owner_method_binding;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -49,6 +53,7 @@ mod random_id_tests;
 mod reconnect_tests;
 pub(crate) use crate::annotation_rules::required_fields;
 mod rust_private_read;
+mod rust_view_members;
 mod script_service_references;
 mod service;
 mod service_reach;
@@ -63,14 +68,23 @@ mod slotted_children;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod stored_field_limit_tests;
+mod view_expression_check;
 mod view_member_check;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod view_member_check_tests;
+mod view_members;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod view_names_tests;
+mod view_place;
+mod view_problem;
 mod view_remote_check;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod view_remote_check_tests;
+mod view_scope;
+mod view_type;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod yon_origin_tests;

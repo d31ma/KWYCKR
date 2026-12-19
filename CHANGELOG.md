@@ -742,6 +742,19 @@ machine contracts have their own, independent major versions.
 
 ### Changed
 
+- **A view word that does not exist stops the build** (KW1311, ADR 0036). A
+  view that read an unknown service member (`{monitor.nosuch}`), an unknown
+  model field (`{drive.usedPercent}` for the JSON name `used_percent`) or a
+  browser global (`{Math.round(drive.used)}`) built, and the page showed blank
+  text. Now the build stops, and the message names the view file, the line,
+  the word and the nearest known name. The naming rule is the same for every
+  language: a view writes a service member in camel case, and a model field
+  exactly as its JSON name. An application that has such a wrong name must
+  correct it. Rust and Go services and models are checked in full. For C#, F#,
+  Java, Kotlin, Swift, Dart, Python, Ruby, Lua and C++ services, the build
+  refuses a name that the service file does not contain. JavaScript and
+  TypeScript services are not checked, because a script can add members while
+  it runs.
 - **Breaking: the C++ namespace is `yckr`.** Write `yckr::Task`,
   `yckr::json::JsonNode` and `yckr::http::HttpRequestMessage` where C++ code
   used the old namespace. The old name has no alias: code that still uses it

@@ -1,127 +1,219 @@
-use super::{ServiceDefinition, ServiceRegistry};
+use super::event_binding_reads::EventBindingReads;
+use super::view_expression_check::ViewExpressionCheck;
+use super::view_place::ViewPlace;
+use super::view_scope::ViewScope;
+use super::view_type::ViewType;
+use super::{
+    AttributeValue, ComponentDefinition, ComponentRegistry, Expression, ServiceRegistry,
+    TemplateAttribute, TemplateNode, TemplateNodeKind, TemplateProgram, TextPart,
+};
 use crate::Failure;
-use crate::KwyckrCode;
-use crate::go::GoTable;
-use crate::tac_web::WebLanguage;
 use serde_json::Value;
-use std::collections::{BTreeMap, BTreeSet};
-use yckr_core::failure::{diagnostic, source_span};
-use yckr_core::sorted_json::SortedJson;
-use yckr_diagnostics::Diagnostic;
+use std::collections::BTreeMap;
 
-pub(crate) struct ViewMemberCheck;
+pub(crate) struct ViewMemberCheck<'a> {
+    components: &'a ComponentRegistry,
+    expressions: ViewExpressionCheck<'a>,
+}
 
-impl ViewMemberCheck {
-    const CODE: u16 = 1311;
-
-    pub(crate) fn run(
-        services: &ServiceRegistry,
-        nodes: &[Value],
-        source_path: &str,
+impl<'a> ViewMemberCheck<'a> {
+    pub(crate) fn page(
+        components: &'a ComponentRegistry,
+        services: &'a ServiceRegistry,
+        program: &TemplateProgram,
     ) -> Result<(), Failure> {
-        let reads: BTreeSet<(String, String)> = nodes.iter().flat_map(Self::reads_in).collect();
-        let instances: BTreeSet<&str> = reads
-            .iter()
-            .map(|(instance, _)| instance.as_str())
-            .collect();
-        let members: BTreeMap<&str, (&str, Vec<String>)> = instances
-            .into_iter()
-            .filter_map(|instance| Some((instance, Self::go_members(services.get(instance)?)?)))
-            .collect();
-        let found: Vec<Diagnostic> = reads
-            .iter()
-            .filter_map(|read| Self::near_miss(&members, read, source_path))
-            .chain(super::rust_private_read::RustPrivateRead::found(
-                services,
-                &reads,
-                source_path,
-            ))
-            .collect();
+        Self::run(components, services, program, &ViewScope::default())
+    }
+
+    pub(crate) fn exported(
+        components: &'a ComponentRegistry,
+        services: &'a ServiceRegistry,
+        component: &ComponentDefinition,
+    ) -> Result<(), Failure> {
+        Self::run(
+            components,
+            services,
+            component.program(),
+            &ViewScope::exported(),
+        )
+    }
+
+    fn run(
+        components: &'a ComponentRegistry,
+        services: &'a ServiceRegistry,
+        program: &TemplateProgram,
+        scope: &ViewScope,
+    ) -> Result<(), Failure> {
+        let mut check = Self {
+            components,
+            expressions: ViewExpressionCheck::new(services),
+        };
+        check.nodes(program, &program.nodes, scope);
+        let found = check.expressions.into_found();
         (!found.is_empty())
             .then(|| Failure::new(found))
             .map_or(Ok(()), Err)
     }
 
-    fn reads_in(value: &Value) -> Vec<(String, String)> {
-        let nested = Self::nested_template(value);
-        let inside = Self::children(value)
-            .filter(|child| !nested.is_some_and(|template| std::ptr::eq(template, *child)))
-            .flat_map(Self::reads_in);
-        Self::member_read(value)
-            .into_iter()
-            .chain(Self::path_read(value.get("handler")))
-            .chain(Self::path_read(value.pointer("/assign/target")))
-            .chain(inside)
+    fn nodes(&mut self, program: &TemplateProgram, nodes: &[TemplateNode], scope: &ViewScope) {
+        for node in nodes {
+            self.node(program, node, scope);
+        }
+    }
+
+    fn node(&mut self, program: &TemplateProgram, node: &TemplateNode, scope: &ViewScope) {
+        let place = ViewPlace {
+            program,
+            range: node.range,
+        };
+        let inner = self.own_reads(node, scope, &place);
+        let children = node.kind.children().unwrap_or_default();
+        self.nodes(program, children, inner.as_ref().unwrap_or(scope));
+    }
+
+    fn own_reads(
+        &mut self,
+        node: &TemplateNode,
+        scope: &ViewScope,
+        place: &ViewPlace<'_>,
+    ) -> Option<ViewScope> {
+        match &node.kind {
+            TemplateNodeKind::Element { attributes, .. } => {
+                self.attributes(attributes, scope, place);
+                None
+            }
+            TemplateNodeKind::Component {
+                name, properties, ..
+            } => {
+                self.component(name, properties, scope, place);
+                None
+            }
+            TemplateNodeKind::Text(parts) => {
+                self.text(parts, scope, place);
+                None
+            }
+            TemplateNodeKind::Conditional { condition, .. } => {
+                self.expressions(condition.iter(), scope, place);
+                None
+            }
+            TemplateNodeKind::Switch { value, .. } => {
+                self.expressions([value], scope, place);
+                None
+            }
+            TemplateNodeKind::Case { when, .. } => {
+                self.expressions(when.iter(), scope, place);
+                None
+            }
+            TemplateNodeKind::Iteration {
+                binding, iterable, ..
+            } => {
+                let item = self.expression(iterable, scope, place).item();
+                Some(scope.with_loop(binding, item))
+            }
+            TemplateNodeKind::CountedIteration {
+                binding,
+                from,
+                to,
+                step,
+                ..
+            } => {
+                self.expressions([from, to, step], scope, place);
+                Some(scope.with_loop(binding, ViewType::Unknown))
+            }
+            TemplateNodeKind::Comment(_) | TemplateNodeKind::Slot(_) | TemplateNodeKind::Outlet => {
+                None
+            }
+        }
+    }
+
+    fn expressions<'b>(
+        &mut self,
+        expressions: impl IntoIterator<Item = &'b Expression>,
+        scope: &ViewScope,
+        place: &ViewPlace<'_>,
+    ) {
+        for expression in expressions {
+            self.expression(expression, scope, place);
+        }
+    }
+
+    fn expression(
+        &mut self,
+        expression: &Expression,
+        scope: &ViewScope,
+        place: &ViewPlace<'_>,
+    ) -> ViewType {
+        let value: Value = serde_json::from_str(&expression.to_client_json()).unwrap_or_default();
+        self.expressions.read(&value, scope, place)
+    }
+
+    fn text(&mut self, parts: &[TextPart], scope: &ViewScope, place: &ViewPlace<'_>) {
+        for part in parts {
+            if let TextPart::Interpolation(expression, range) = part {
+                let place = ViewPlace {
+                    range: *range,
+                    ..*place
+                };
+                self.expression(expression, scope, &place);
+            }
+        }
+    }
+
+    fn attributes(
+        &mut self,
+        attributes: &BTreeMap<String, TemplateAttribute>,
+        scope: &ViewScope,
+        place: &ViewPlace<'_>,
+    ) -> BTreeMap<String, ViewType> {
+        attributes
+            .iter()
+            .map(|(name, attribute)| (name.clone(), self.attribute(attribute, scope, place)))
             .collect()
     }
 
-    fn children(value: &Value) -> impl Iterator<Item = &Value> {
-        let members = value.as_object().into_iter().flat_map(SortedJson::values);
-        members.chain(value.as_array().into_iter().flatten())
-    }
-
-    fn nested_template(value: &Value) -> Option<&Value> {
-        let component = value.get("k").and_then(Value::as_str) == Some("component");
-        value.get("template").filter(|_| component)
-    }
-
-    fn member_read(value: &Value) -> Option<(String, String)> {
-        let reads = value.get("k").and_then(Value::as_str) == Some("get");
-        let object = value.get("o")?;
-        let named = object.get("k").and_then(Value::as_str) == Some("id");
-        let instance = object.get("n").and_then(Value::as_str)?;
-        let member = value.get("p").and_then(Value::as_str)?;
-        let read = (instance.to_owned(), member.to_owned());
-        ([reads, named] == [true, true]).then_some(read)
-    }
-
-    fn path_read(path: Option<&Value>) -> Option<(String, String)> {
-        let mut parts = path.and_then(Value::as_str)?.split('.');
-        let instance = parts.next()?;
-        let member = parts.next()?;
-        Some((instance.to_owned(), member.to_owned()))
-    }
-
-    fn go_members(service: &ServiceDefinition) -> Option<(&str, Vec<String>)> {
-        let (language, path) = service.web_assembly()?;
-        let source = (language == WebLanguage::Go)
-            .then_some(path)
-            .and_then(|path| std::fs::read_to_string(path).ok())?;
-        let keys = GoTable {
-            source: &source,
-            source_path: &path.to_string_lossy(),
-            class: service.class(),
-            excluded: &[],
-            extra: "",
-            needs: "",
+    fn attribute(
+        &mut self,
+        attribute: &TemplateAttribute,
+        scope: &ViewScope,
+        place: &ViewPlace<'_>,
+    ) -> ViewType {
+        let place = ViewPlace {
+            range: attribute.range,
+            ..*place
+        };
+        match &attribute.value {
+            AttributeValue::Dynamic(expression) => self.expression(expression, scope, &place),
+            AttributeValue::Event(binding) => {
+                self.event(&EventBindingReads::of(binding), scope, &place);
+                ViewType::Unknown
+            }
+            AttributeValue::Static(_) | AttributeValue::Control(_) => ViewType::Unknown,
         }
-        .member_keys()?;
-        Some((service.class(), keys))
     }
 
-    fn near_miss(
-        members: &BTreeMap<&str, (&str, Vec<String>)>,
-        (instance, member): &(String, String),
-        source_path: &str,
-    ) -> Option<Diagnostic> {
-        let (class, exposed) = members.get(instance.as_str())?;
-        let known = exposed.iter().any(|name| name == member);
-        let suggestion = exposed
-            .iter()
-            .find(|name| name.eq_ignore_ascii_case(member))
-            .filter(|_| !known)?;
-        let message = format!(
-            "The view reads {instance}.{member}, but {member} is not a member of {class}; did you mean {suggestion}?"
-        );
-        let help = format!(
-            "A Go service reaches the view with only the first letter of each exported name lowered: {} is {suggestion}. Write {instance}.{suggestion}.",
-            yckr_core::go_source::upper_first(suggestion)
-        );
-        Some(diagnostic(
-            KwyckrCode::from_number(Self::CODE),
-            message,
-            Some(help),
-            source_span(source_path, 0, 0),
-        ))
+    fn event(&mut self, reads: &EventBindingReads<'_>, scope: &ViewScope, place: &ViewPlace<'_>) {
+        for path in &reads.paths {
+            self.expressions.read_owner_path(path, scope, place);
+        }
+        self.expressions(reads.expressions.iter().copied(), scope, place);
+    }
+
+    fn component(
+        &mut self,
+        name: &str,
+        properties: &BTreeMap<String, TemplateAttribute>,
+        scope: &ViewScope,
+        place: &ViewPlace<'_>,
+    ) {
+        let passed = self.attributes(properties, scope, place);
+        let components = self.components;
+        components.get(name).into_iter().for_each(|component| {
+            let program = component.program();
+            self.nodes(
+                program,
+                &program.nodes,
+                &ViewScope::component(passed.clone()),
+            );
+        });
     }
 }
