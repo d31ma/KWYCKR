@@ -8,7 +8,7 @@ struct NativeCompositionCheck;
 
 impl NativeCompositionCheck {
     const ROOT: &str = "#[Service]\nstruct SnapshotReaderService { reader: EndpointService }\nimpl Default for SnapshotReaderService { fn default() -> Self { Self { reader: EndpointService::new(String::from(\"authored endpoint\")) } } }\nimpl SnapshotReaderService { pub fn read(&self) -> i64 { self.reader.read() } }\n";
-    const ENDPOINT: &str = "#[Service]\nstruct EndpointService { endpoint: String }\nimpl EndpointService { fn new(endpoint: String) -> Self { Self { endpoint } }\n pub fn read(&self) -> i64 { self.endpoint.len() as i64 } }\n";
+    const ENDPOINT: &str = "#[Service]\nstruct EndpointService { endpoint: String }\nimpl EndpointService { fn new(endpoint: String) -> Self { Self { endpoint } } fn read(&self) -> i64 { self.endpoint.len() as i64 } }\n";
     const CALLER: &str = r###"
 fn main() {
     let owner = "00000000-0000-4000-8000-000000000001";
@@ -47,7 +47,7 @@ fn main() {
         Self::write(
             root,
             "client/services/native/ClockReaderService.rs",
-            "use crate::ObservationClock as ClockBoundary;\n#[Service]\nstruct ClockReaderService { clock: std::sync::Arc<dyn ClockBoundary> }\nimpl ClockReaderService { fn new(clock: std::sync::Arc<dyn ClockBoundary>) -> Self { Self { clock } }\n pub fn read(&self) -> i64 { self.clock.now() } }\n",
+            "use crate::ObservationClock as ClockBoundary;\n#[Service]\nstruct ClockReaderService { clock: std::sync::Arc<dyn ClockBoundary> }\nimpl ClockReaderService { fn new(clock: std::sync::Arc<dyn ClockBoundary>) -> Self { Self { clock } } fn read(&self) -> i64 { self.clock.now() } }\n",
         );
         Self::write(
             root,
@@ -65,6 +65,12 @@ fn main() {
         let path = root.join("client/services/SnapshotReaderService.rs");
         let source = std::fs::read_to_string(&path).expect("root service");
         std::fs::write(path, source.replace("pub fn read", "fn read")).expect("private root");
+    }
+
+    fn public_read(root: &Path, service: &str) {
+        let path = root.join(format!("client/services/native/{service}.rs"));
+        let source = std::fs::read_to_string(&path).expect("native service");
+        std::fs::write(path, source.replace("} fn read", "}\npub fn read")).expect("public read");
     }
 
     async fn inputs(root: &Path) -> (crate::Project, tempfile::TempDir, Vec<NativeCompanionInput>) {
@@ -110,6 +116,7 @@ async fn native_cli_collection_preserves_explicit_scalar_composition() {
 async fn native_cli_collection_still_refuses_view_bound_automatic_scalar_injection() {
     let root = tempfile::tempdir().expect("fixture");
     NativeCompositionCheck::project(root.path(), "<p>{endpoint.read()}</p>");
+    NativeCompositionCheck::public_read(root.path(), "EndpointService");
     NativeCompositionCheck::unread_root(root.path());
     let (_project, web, inputs) = NativeCompositionCheck::inputs(root.path()).await;
     assert_eq!(
@@ -149,6 +156,7 @@ async fn native_cli_collection_tracks_nested_conditionals_and_exported_elements(
         "client/manifest.json",
         r#"{"tac":{"elements":["exported-reader"]}}"#,
     );
+    NativeCompositionCheck::public_read(root.path(), "EndpointService");
     let (_project, _web, inputs) = NativeCompositionCheck::inputs(root.path()).await;
     assert_eq!(
         inputs
@@ -190,6 +198,7 @@ async fn native_cli_collection_preserves_rust_utility_boundary_imports() {
 async fn native_cli_collection_still_refuses_view_bound_automatic_trait_injection() {
     let root = tempfile::tempdir().expect("fixture");
     NativeCompositionCheck::trait_project(root.path(), "<p>{clockReader.read()}</p>");
+    NativeCompositionCheck::public_read(root.path(), "ClockReaderService");
     NativeCompositionCheck::unread_root(root.path());
     let (_project, web, inputs) = NativeCompositionCheck::inputs(root.path()).await;
     let failure = crate::native::rust::stage(&inputs, web.path(), "org.kwyckr.required-trait")
