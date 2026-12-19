@@ -27,6 +27,9 @@ mod browser_api_permission_build_tests;
 #[cfg(test)]
 mod browser_task_tests;
 mod compiler;
+mod desktop_build_machine;
+#[cfg(test)]
+mod desktop_build_machine_tests;
 mod desktop_host_source;
 mod desktop_menu_items;
 mod desktop_tray_source;
@@ -237,6 +240,9 @@ mod native_swift_page_lifetime_tests;
 mod native_swift_yon_http_tests;
 #[cfg(test)]
 mod native_system_back_tests;
+mod native_timer_note;
+#[cfg(test)]
+mod native_timer_note_tests;
 #[cfg(all(test, target_os = "macos"))]
 mod native_title_bar_host_tests;
 mod native_tray_icon;

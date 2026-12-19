@@ -52,13 +52,13 @@ impl ReleaseToolchains {
             target: AppTarget::Windows,
             command: "makeappx.exe",
             probe: TargetProbe::OnPath("makeappx.exe"),
-            install: "makeappx.exe comes with the Windows SDK in the \"Desktop development with C++\" workload. Run ty from a Visual Studio developer prompt so that it is on PATH. It packs the MSIX package of a release.",
+            install: "makeappx.exe comes with the Windows SDK in the \"Desktop development with C++\" workload. Run `yckr --kw` from a Visual Studio developer prompt so that it is on PATH. It packs the MSIX package of a release.",
         },
         TargetToolchain {
             target: AppTarget::Windows,
             command: "signtool.exe",
             probe: TargetProbe::OnPath("signtool.exe"),
-            install: "signtool.exe comes with the Windows SDK in the \"Desktop development with C++\" workload. Run ty from a Visual Studio developer prompt so that it is on PATH. It signs the MSIX package of a release.",
+            install: "signtool.exe comes with the Windows SDK in the \"Desktop development with C++\" workload. Run `yckr --kw` from a Visual Studio developer prompt so that it is on PATH. It signs the MSIX package of a release.",
         },
         TargetToolchain {
             target: AppTarget::Linux,

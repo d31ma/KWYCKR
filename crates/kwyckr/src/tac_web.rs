@@ -13,6 +13,7 @@ mod cpp_tools_tests;
 pub(crate) use cpp_client_unit::CppClientUnit;
 pub use cpp_tools::CppTools;
 mod service_timers;
+pub(crate) use service_timers::ServiceTimers;
 mod topic_streams;
 mod unprovided_file_picker;
 
@@ -235,7 +236,7 @@ async fn build_language(
     ));
     let topics = TopicStreams::read(snapshot_root, language.model_extension())?;
     for (instance, class, source) in &chosen {
-        let timers = service_timers::ServiceTimers::read(snapshot_root, source, class)?;
+        let timers = ServiceTimers::read(snapshot_root, source, class)?;
         let service_module = module(instance, class, shared, &topics, &timers);
         published.push((format!("{class}.js"), service_module.into_bytes()));
     }
@@ -291,7 +292,7 @@ fn module(
         "resources": [{ "field": "__tachyonPublisher", "name": "applicationEventPublisher" }],
         "listeners": [],
         "topics": topics,
-        "timers": service_timers::ServiceTimers::described(timers),
+        "timers": ServiceTimers::described(timers),
     }] });
     let plan = SortedJson::text(&plan);
     let instance = serde_json::to_string(instance).unwrap_or_default();

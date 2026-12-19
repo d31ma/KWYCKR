@@ -5,6 +5,7 @@ pub(crate) struct BaseFiles;
 impl BaseFiles {
     const GITIGNORE: &'static str = "node_modules\ndist\n.env\n.DS_Store\n.tachyon/\n";
     const TYPESCRIPT: &'static str = "7.0.2";
+    const SHELL_ADVICE: &'static str = "The JavaScript ShellService receives `DocumentTitle` by injection and its test supplies a `Fake`. ";
     const FIELDS_FILLED_LATER: &'static str = "    \"strictPropertyInitialization\": false,\n";
 
     pub(crate) fn for_choices(app_name: &str, choices: &ProjectChoices) -> Vec<(String, String)> {
@@ -18,7 +19,7 @@ impl BaseFiles {
                 String::from("tachyon-behaviors.d.ts"),
                 String::from(include_str!("../../../../types/tachyon-behaviors.d.ts")),
             ),
-            (String::from("README.md"), Self::readme(app_name)),
+            (String::from("README.md"), Self::readme(app_name, choices)),
             (
                 String::from("package.json"),
                 Self::package_json(app_name, choices),
@@ -38,6 +39,13 @@ impl BaseFiles {
             return "";
         }
         Self::FIELDS_FILLED_LATER
+    }
+
+    fn shell_advice(choices: &ProjectChoices) -> &'static str {
+        if choices.tac.contains(&TacLanguage::JavaScript) {
+            return Self::SHELL_ADVICE;
+        }
+        ""
     }
 
     fn package_json(app_name: &str, choices: &ProjectChoices) -> String {
@@ -63,7 +71,8 @@ impl BaseFiles {
         )
     }
 
-    fn readme(app_name: &str) -> String {
+    fn readme(app_name: &str, choices: &ProjectChoices) -> String {
+        let shell = Self::shell_advice(choices);
         format!(
             "# {app_name}\n\n\
              ## Install the CLI\n\n\
@@ -80,7 +89,7 @@ impl BaseFiles {
              ## Application configuration\n\n\
              - `client/manifest.json` is the web app manifest. Its `tac` member is the client's public configuration, and everything in it is sent to the browser.\n\
              - `client/shared/styles/app.css` is declared as foundation CSS in `tac.styleSources`. Keep document colours, fonts and resets there; put component layout and selectors in the component's own `tac.css` beside `tac.html`. Pages compose components and do not have CSS.\n\
-             - Put startup behavior in a registered Service's `OnStart` method. The JavaScript ShellService receives `DocumentTitle` by injection and its test supplies a `Fake`; shared scripts do not run application startup.\n\
+             - Put startup behavior in a registered Service's `OnStart` method. {shell}Shared scripts do not run application startup.\n\
              - Stateless shared utilities belong in `client/shared/utils/TopicUtils.<ext>`, one matching class with static methods. Registered Services own state and lifecycle behavior.\n\
              - `server/application.json` belongs to the server only. Its members are the server's configuration without secrets, read as `yon.*` paths.\n\
              - The server's host and port come from the CLI arguments first, then from `server/application-<profile>.json` (chosen with `YON_PROFILE`), then from `server/application.json`.\n\

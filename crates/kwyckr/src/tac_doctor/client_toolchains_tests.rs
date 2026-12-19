@@ -903,3 +903,13 @@ fn a_project_named_through_dot_dot_reports_its_services() {
         "{rows:?}"
     );
 }
+
+#[test]
+fn the_install_steps_of_the_desktop_targets_name_the_launcher_command() {
+    let rows = DoctorProject::rows(&[DoctorProject::PAGE, DoctorProject::RELEASE_TARGETS]);
+    let old: Vec<&Toolchain> = rows
+        .iter()
+        .filter(|row| row.install.to_lowercase().contains("run ty "))
+        .collect();
+    assert!(old.is_empty(), "{old:?}");
+}

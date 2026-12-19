@@ -54,7 +54,7 @@ impl SystemRecipes {
     const MSVC: [&'static str; 3] = [
         Self::WINDOWS_ONLY,
         Self::WINDOWS_ONLY,
-        "Install the Visual Studio Build Tools from https://visualstudio.microsoft.com/visual-cpp-build-tools/ and choose the \"Desktop development with C++\" workload. It installs cl and the Windows SDK, which has rc.exe.\nRun ty from a Visual Studio developer prompt, so that cl and rc.exe are on PATH. Open the prompt for the architecture you build (x64 or ARM64).",
+        "Install the Visual Studio Build Tools from https://visualstudio.microsoft.com/visual-cpp-build-tools/ and choose the \"Desktop development with C++\" workload. It installs cl and the Windows SDK, which has rc.exe.\nRun `yckr --kw` from a Visual Studio developer prompt, so that cl and rc.exe are on PATH. Open the prompt for the architecture you build (x64 or ARM64).",
     ];
     const WEBVIEW2: [&'static str; 3] = [
         Self::WINDOWS_ONLY,

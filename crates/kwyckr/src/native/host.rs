@@ -21,6 +21,7 @@ pub(super) struct NativeHost;
 impl NativeHost {
     const MAX_SOURCE_BYTES: usize = 4 * 1_024 * 1_024;
     const MAX_TOOL_OUTPUT_BYTES: usize = 64 * 1_024;
+    const FAILED_TOOL_HELP: &'static str = "The tool ran and stopped with the error above. Correct its cause and build again; the previous output is unchanged. An error in companion.rs comes from your own Rust files: the build copies the code in client/ into that one file, so look for the named type or method there.";
     const MAX_BUNDLED_FILE_BYTES: u64 = 16 * 1_024 * 1_024;
     const TOOL_TIME_LIMIT: Duration = Duration::from_mins(2);
     pub(super) const LONG_TOOL_TIME_LIMIT: Duration = Duration::from_mins(15);
@@ -269,10 +270,12 @@ fn failed_tool(
     } else {
         stderr.trim()
     };
-    native_tool_failure(
+    Failure::one(diagnostic(
         KwyckrCode::from_number(1605),
-        &format!("Native tool '{program}' failed with status {status}: {detail}"),
-    )
+        format!("Native tool '{program}' failed with status {status}: {detail}"),
+        Some(String::from(NativeHost::FAILED_TOOL_HELP)),
+        None,
+    ))
 }
 
 pub(super) fn first_line(value: &str, fallback: &str) -> String {
@@ -396,6 +399,19 @@ mod tests {
         assert_eq!(c_string_escape("plain"), "plain");
         assert_eq!(c_string_escape("a\"b\\c\nd\u{1}e"), "a\\\"b\\\\c\\nd e");
         assert_eq!(xml_escape("a&b<c>"), "a&amp;b&lt;c&gt;");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_tool_that_ran_and_failed_is_not_reported_as_missing() {
+        let status =
+            <std::process::ExitStatus as std::os::unix::process::ExitStatusExt>::from_raw(256);
+        let failure = super::failed_tool("cargo", status, "", "error[E0308]: mismatched types");
+        let diagnostic = &failure.diagnostics()[0];
+        assert!(diagnostic.message.contains("error[E0308]"));
+        let help = diagnostic.help.as_deref().expect("help");
+        assert!(!help.contains("Install"), "{help}");
+        assert!(help.contains("companion.rs"), "{help}");
     }
 
     #[test]

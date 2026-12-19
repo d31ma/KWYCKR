@@ -90,13 +90,13 @@ impl TargetToolchains {
             target: AppTarget::Windows,
             command: "cl",
             probe: TargetProbe::OnPath("cl"),
-            install: "Install the Visual Studio Build Tools with the \"Desktop development with C++\" workload, then run ty from a Visual Studio developer prompt so that cl is on PATH. Windows apps build only on Windows.",
+            install: "Install the Visual Studio Build Tools with the \"Desktop development with C++\" workload, then run `yckr --kw` from a Visual Studio developer prompt so that cl is on PATH. Windows apps build only on Windows.",
         },
         TargetToolchain {
             target: AppTarget::Windows,
             command: "rc.exe",
             probe: TargetProbe::OnPath("rc.exe"),
-            install: "rc.exe comes with the Windows SDK in the \"Desktop development with C++\" workload. Run ty from a Visual Studio developer prompt so that rc.exe is on PATH.",
+            install: "rc.exe comes with the Windows SDK in the \"Desktop development with C++\" workload. Run `yckr --kw` from a Visual Studio developer prompt so that rc.exe is on PATH.",
         },
         TargetToolchain {
             target: AppTarget::Windows,

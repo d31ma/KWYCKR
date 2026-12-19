@@ -247,6 +247,18 @@ impl NativeCompiler {
         )
     }
 
+    fn check_packaging(
+        application: &NativeApplication,
+        options: &NativeBuildOptions,
+    ) -> Result<(), Failure> {
+        super::linux_packages::LinuxPackages::check(application, options.target, options.release)?;
+        super::desktop_build_machine::DesktopBuildMachine::check(
+            options.target,
+            options.package,
+            std::env::consts::OS,
+        )
+    }
+
     async fn build_project_in_mode(
         project: &Project,
         options: &NativeBuildOptions,
@@ -273,7 +285,7 @@ impl NativeCompiler {
             .validate_for(options.target)?;
         application.permissions.validate_for(options.target)?;
         application.media.validate_for(options.target)?;
-        super::linux_packages::LinuxPackages::check(&application, options.target, options.release)?;
+        Self::check_packaging(&application, options)?;
         let notes = super::target_support::TargetSupport::native_notes(
             project.snapshot_root(),
             options.target,
@@ -289,6 +301,7 @@ impl NativeCompiler {
             &application.menus,
             &companions,
         )?;
+        let timer_note = super::native_timer_note::NativeTimerNote::note(&companions)?;
         super::native_tray_icon::NativeTrayIcon::check(
             application.tray.as_ref(),
             temporary_web.path(),
@@ -342,6 +355,7 @@ impl NativeCompiler {
                 .into_iter()
                 .chain(AppleIcons::skipped_note(&application, options.target))
                 .chain(icon_note)
+                .chain(timer_note)
                 .chain(yon_note)
                 .chain(release_note)
                 .chain(gradle_note)

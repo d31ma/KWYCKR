@@ -49,6 +49,8 @@ fn scaffold_serializes_the_app_name_and_is_complete() {
     assert!(!target.join("client/components/app/shell/tac.js").exists());
     assert!(script.contains("@Service"));
     assert!(script.contains("export default class ShellService"));
+    let readme = fs::read_to_string(target.join("README.md")).expect("README");
+    assert!(readme.contains("The JavaScript ShellService"), "{readme}");
     assert!(script.contains("brand = 'KWYCKR'"));
     assert!(script.contains("@OnStart"));
     for generated in [&script, &test, &configuration] {
@@ -389,6 +391,8 @@ fn only_the_chosen_realms_languages_and_features_are_generated() {
     );
     let loaded = crate::ApplicationConfig::load(&app).expect("valid application.json");
     assert!(loaded.app_origins().allows("tachyon-app://bundle"));
+    let readme = fs::read_to_string(app.join("README.md")).expect("README");
+    assert!(!readme.contains("ShellService"), "{readme}");
 }
 
 struct ClientStyleFixture;

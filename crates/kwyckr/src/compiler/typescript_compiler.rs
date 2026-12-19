@@ -138,7 +138,7 @@ impl TypeScriptCompiler {
         Err(Self::error(
             portable_source,
             &format!(
-                "found TypeScript '{}', but emitting tac.ts requires TypeScript 6 \
+                "found TypeScript '{}', but compiling a TypeScript service requires TypeScript 6 \
                  or newer.",
                 banner.trim()
             ),
@@ -213,7 +213,7 @@ impl TypeScriptCompiler {
             KwyckrCode::from_number(1009),
             format!("Cannot compile TypeScript companion '{source}': {detail}"),
             Some(String::from(
-                "yckr --kw emits tac.ts with the TypeScript compiler. Install \
+                "yckr --kw compiles TypeScript services with the TypeScript compiler. Install \
                  typescript 6 or newer as a project dependency or on PATH.",
             )),
             None,

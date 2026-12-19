@@ -686,12 +686,6 @@ async fn compile_c(
     resource: Option<&str>,
     architecture: WindowsArchitecture,
 ) -> Result<String, Failure> {
-    if !cfg!(target_os = "windows") {
-        return Err(native_tool_failure(
-            KwyckrCode::from_number(1605),
-            "The Windows host requires a Windows build machine with MSVC and the WebView2 SDK.",
-        ));
-    }
     if let Some(parent) = executable.parent() {
         super::host::native_io(std::fs::create_dir_all(parent), parent)?;
     }

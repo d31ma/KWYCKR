@@ -113,12 +113,6 @@ pub(super) async fn compile_c(
     executable: &Path,
     modules: &[&str],
 ) -> Result<String, Failure> {
-    if !cfg!(target_os = "linux") {
-        return Err(native_tool_failure(
-            KwyckrCode::from_number(1605),
-            "The Linux host requires a Linux build machine with GTK4 and WebKitGTK.",
-        ));
-    }
     if let Some(parent) = executable.parent() {
         super::host::native_io(std::fs::create_dir_all(parent), parent)?;
     }
