@@ -1,4 +1,4 @@
-error[TY1306]: Retired Tac lifecycle and signal decorators are no longer supported.
+error[TY1306]: Retired client lifecycle and signal decorators are no longer supported.
   --> client/services/CatalogService.js:0..0
   help: Use @OnStart/@OnStop for lifecycle, an injected applicationEventPublisher with OnEvent for local events, and @Needs fields named after the owner-bound browser resources.
 

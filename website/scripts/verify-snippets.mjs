@@ -954,7 +954,7 @@ function isStreamingHandler(code) {
 
 /** @param {string} code */
 function usesRelay(code) {
-  return /(?:\b[Rr]elay|Yon(?:::|\.)Relay?)\s*\(/.test(code)
+  return /(?:\b[Rr]elay|The server(?:::|\.)Relay?)\s*\(/.test(code)
 }
 
 /** @param {Response} response */
@@ -1420,16 +1420,16 @@ async function verifyLanguageSnippets() {
  * @param {GuideSection} section
  */
 function expectedGuideValue(slug, section) {
-  if (slug === 'annotations' && section.heading === 'Typed model mapping: Yon') {
+  if (slug === 'annotations' && section.heading === 'Typed model mapping: Server') {
     return (/** @type {Record<string,unknown>} */ value) => assert.deepEqual(value, {
       id: 7, name: 'Anvil', detail: { name: 'detail' }, items: [{ name: 'detail' }], kind: 'product',
     }, 'Typed converters must project nested models and lists, drop secrets and preserve explicit overrides')
   }
-  if (slug === 'application-configuration' && section.heading === 'Access from every Yon language') {
+  if (slug === 'application-configuration' && section.heading === 'Access from every server language') {
     return (/** @type {Record<string,unknown>} */ value) =>
       assert.deepEqual(value, { pageSize: 20, port: 0 }, 'Each language must bind the same private configuration snapshot')
   }
-  if (slug === 'annotations' && section.heading === 'Transactions: Yon') {
+  if (slug === 'annotations' && section.heading === 'Transactions: Server') {
     return (/** @type {{commands:string[],settled:{open:{transaction?:string}[]}}} */ value) => {
       const storeLogged = value.commands.some(command => command.startsWith('find@'))
       const expected = storeLogged ? ['begin', 'find@t1', 'count@t1', 'commit:t1'] : ['begin', 'commit:t1']
@@ -1437,7 +1437,7 @@ function expectedGuideValue(slug, section) {
       if (!storeLogged) assert.equal(value.settled.open[0].transaction, 't1', 'The injected store must query inside the service transaction')
     }
   }
-  if (slug === 'application-events' && section.heading.startsWith('Yon')) {
+  if (slug === 'application-events' && section.heading.startsWith('the server')) {
     return (/** @type {Record<string,unknown>} */ value) => assert.deepEqual(value, { value: 7 }, 'The listener must keep the published ProbeReady')
   }
   if (slug === 'server-data' && section.heading.startsWith('FYLO documents and queue')) {
@@ -1537,7 +1537,7 @@ async function verifyGuideCode(slug, section) {
 async function verifyGuideSection(slug, section, earlierSteps) {
   const files = section.files ?? []
   const label = `${slug} / ${section.heading}`
-  if (slug === 'annotations' && section.heading === 'Configuration binding: Tac') {
+  if (slug === 'annotations' && section.heading === 'Configuration binding: Client') {
     await verifyTacConfiguration(label, files)
     return
   }

@@ -56,7 +56,7 @@
     },
     {
       "name": "client/services/TallyService.rb",
-      "note": "Ruby runs on Tachyon's own mruby WebAssembly runtime (ADR 0049). The first build of a project with a Ruby service builds that runtime once on your machine, with your Ruby and Emscripten, into the Tachyon cache. The page loads the runtime once for all Ruby services. It runs on every target, because native hosts display the application in a web view. Tac uses mruby, not CRuby: `require` accepts only `json`, `set` and `time`; `File`, `IO`, `Socket` and `ENV` do not exist; `sleep` is refused; time is always UTC; and some methods and error texts differ from CRuby (ADR 0049).",
+      "note": "Ruby runs on Tachyon's own mruby WebAssembly runtime (ADR 0049). The first build of a project with a Ruby service builds that runtime once on your machine, with your Ruby and Emscripten, into the Tachyon cache. The page loads the runtime once for all Ruby services. It runs on every target, because native hosts display the application in a web view. The client uses mruby, not CRuby: `require` accepts only `json`, `set` and `time`; `File`, `IO`, `Socket` and `ENV` do not exist; `sleep` is refused; time is always UTC; and some methods and error texts differ from CRuby (ADR 0049).",
       "code": {
         "file": "client/services/TallyService.rb"
       }

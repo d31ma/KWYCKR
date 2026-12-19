@@ -1,6 +1,6 @@
 {
   "title": "Relays and gateways",
-  "summary": "A gateway lets a method in one language call a class that is written in another language. A relay sends a request to a program that Yon does not run itself.",
+  "summary": "A gateway lets a method in one language call a class that is written in another language. A relay sends a request to a program that server does not run itself.",
   "before": [
     "controllers",
     "yon-languages"

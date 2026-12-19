@@ -18,7 +18,7 @@ export class RuleTableParser {
   static reachArguments = /(?:Self::|crate::realm::)?(\w+),\s*(?:Self::|crate::realm::)?(\w+)/
   static reachBuilder = 'reach'
   static codeBuilder = 'code'
-  static realmLists = { tac: 'TAC', yon: 'YON' }
+  static realmLists = { tac: 'CLIENT', yon: 'SERVER' }
   static browserHeldList = 'CLIENT_STREAM'
   static startingReach = { tac: 'CLIENT_BEHAVIOR', yon: 'SERVER_BEHAVIOR', code: '1308' }
   static retiredReach = { tac: 'NOWHERE', yon: 'NOWHERE', code: '1308' }

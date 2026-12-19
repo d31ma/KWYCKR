@@ -11,8 +11,8 @@ class CoverageGate {
 
 class Samples {
   static ruleTable = `
-    const TAC: &'static [&'static str] = &["js", "rs"];
-    const YON: &'static [&'static str] = &["js", "py", "java"];
+    const CLIENT: &'static [&'static str] = &["js", "rs"];
+    const SERVER: &'static [&'static str] = &["js", "py", "java"];
     const CLIENT_BEHAVIOR: &'static [&'static str] = &["js", "rs"];
     const SERVER_BEHAVIOR: &'static [&'static str] = &["js", "py", "java"];
     const SERVER_STREAM: &'static [&'static str] = &["js", "py"];
@@ -27,7 +27,7 @@ class Samples {
         )
         .bare(),
         Rule::new("Delegate", Self::TYPE, "marks a helper")
-        .reach(Self::CLIENT_HELPER, Self::YON),
+        .reach(Self::CLIENT_HELPER, Self::SERVER),
         Rule::new("StreamRoute", Self::METHOD, "streams")
         .route()
         .reach(Self::NOWHERE, Self::SERVER_STREAM),
@@ -45,7 +45,7 @@ class Samples {
         const fn route(self) -> Self {
             Self {
                 tac: AnnotationRules::NOWHERE,
-                yon: AnnotationRules::YON,
+                yon: AnnotationRules::SERVER,
                 code: 2015,
                 ..self
             }
@@ -54,7 +54,7 @@ class Samples {
         const fn access(self) -> Self {
             Self {
                 tac: AnnotationRules::NOWHERE,
-                yon: AnnotationRules::YON,
+                yon: AnnotationRules::SERVER,
                 code: 2015,
                 ..self
             }
@@ -121,7 +121,7 @@ describe('the annotation rule table parser', () => {
 
 describe('the language coverage audit', () => {
   test('a section states its refusals in its summary or its body', () => {
-    const unit = SnippetUnits.sectionUnit('streams', { heading: 'Streaming: Yon', summary: 'Java stays single-response.', body: 'Stream many messages.' })
+    const unit = SnippetUnits.sectionUnit('streams', { heading: 'Streaming: Server', summary: 'Java stays single-response.', body: 'Stream many messages.' })
     expect(unit.text).toContain('Java stays single-response.')
     expect(unit.text).toContain('Stream many messages.')
   })
@@ -210,7 +210,7 @@ describe('language coverage of the published site', () => {
     }
   })
 
-  test('a section that shows every Yon language has no gap', () => {
+  test('a section that shows every server language has no gap', () => {
     const controllers = coverages.find(coverage => coverage.title === 'Annotated controllers and providers')
     expect(controllers?.realms.map(realm => [realm.realm, realm.gaps.length])).toEqual([['yon', 0]])
   })

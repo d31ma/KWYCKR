@@ -247,7 +247,7 @@ describe('language coverage', () => {
     /** @param {DocsSection} section */
     const services = (section) => section.files.filter(file => !views.test(file.name))
     for (const file of [...services(browser), ...services(compiled)]) expect(file.name).toMatch(/^client\/services\/CatalogService\.[a-z]+$/)
-    const yon = Found.required(topic.sections.find(section => section.heading.startsWith('Yon:')))
+    const yon = Found.required(topic.sections.find(section => section.heading.startsWith('the server:')))
     expect(services(browser).map(file => file.name.split('.').pop()).sort()).toEqual(['js', 'ts'])
     expect(services(compiled).map(file => file.name.split('.').pop()).sort()).toEqual(['cs', 'dart', 'fs', 'go', 'hpp', 'java', 'kt', 'rb', 'rs', 'swift'])
     for (const file of compiled.files.filter(file => file.name.startsWith('client/models/'))) expect(file.name).toMatch(/^client\/models\/CatalogCount\.[a-z]+$/)
@@ -302,9 +302,9 @@ describe('language coverage', () => {
     }
   })
 
-  test('Tac configuration binding declares the same settings path in every language', async () => {
+  test('client configuration binding declares the same settings path in every language', async () => {
     const docs = await SiteData.docs()
-    const section = Found.required(docs.topics.annotations.sections.find(section => section.heading === 'Configuration binding: Tac'))
+    const section = Found.required(docs.topics.annotations.sections.find(section => section.heading === 'Configuration binding: Client'))
     const manifest = JSON.parse(Found.required(section.files.find(file => file.name === 'client/manifest.json')).code)
     expect(manifest.tac.catalog).toEqual({ title: 'Catalog', page: { size: 20 }, cache: { enabled: true } })
     const configurations = section.files.filter(file => file.name.startsWith('client/setups/'))
@@ -326,10 +326,10 @@ describe('language coverage', () => {
     expect(go).not.toContain('catalogProperties')
   })
 
-  test('application configuration offers independently runnable examples in every Yon language', async () => {
+  test('application configuration offers independently runnable examples in every server language', async () => {
     const docs = await SiteData.docs()
     const section = Found.required(docs.topics['application-configuration'].sections
-      .find((entry) => entry.heading === 'Access from every Yon language'))
+      .find((entry) => entry.heading === 'Access from every server language'))
     expect(section).toBeDefined()
     expect(section.axis).toBe('language')
     const handlers = section.files.filter((file) => /^server\/controllers\//.test(file.name))
@@ -363,9 +363,9 @@ describe('language coverage', () => {
     expect(lede).toBeLessThan(topicTemplate.indexOf('block of section.blocks'))
   })
 
-  test('storage documents managed resources in every Yon language and browser Client discovery', async () => {
+  test('storage documents managed resources in every server language and browser Client discovery', async () => {
     const docs = await SiteData.docs()
-    const repositories = Found.required(docs.topics['server-data'].sections.find(section => section.heading === 'DataSource in a service, in every Yon language'))
+    const repositories = Found.required(docs.topics['server-data'].sections.find(section => section.heading === 'DataSource in a service, in every server language'))
     expect(repositories.axis).toBe('language')
     const extensions = ['cs', 'dart', 'go', 'groovy', 'java', 'js', 'kt', 'php', 'py', 'rb', 'rs', 'ts']
     expect(repositories.files.filter(file => /\/controllers\//.test(file.name)).map(file => file.name.split('.').pop()).sort()).toEqual([...extensions, 'fs'].sort())
@@ -419,7 +419,7 @@ describe('language coverage', () => {
 
   test('application HTTP recipes use an HTTPClient, and cached reads use Cached on the client', async () => {
     const docs = await SiteData.docs()
-    for (const section of [docs.topics.cookbook.sections[1], Found.required(docs.topics['application-configuration'].sections.find(section => section.heading.startsWith('Public Tac output')))]) {
+    for (const section of [docs.topics.cookbook.sections[1], Found.required(docs.topics['application-configuration'].sections.find(section => section.heading.startsWith('Public client output')))]) {
       expect(section.axis).toBe('language')
       expect(section.files.some(file => /\/remotes\/\w+Client\.js$/.test(file.name))).toBe(true)
       expect(section.files.some(file => /\/remotes\/\w+Client\.ts$/.test(file.name))).toBe(true)
@@ -443,7 +443,7 @@ describe('language coverage', () => {
     }
   })
 
-  test('application examples separate secrets, and Tac configuration lives in the web app manifest', async () => {
+  test('application examples separate secrets, and client configuration lives in the web app manifest', async () => {
     const docs = await SiteData.docs()
     const topic = docs.topics['application-configuration']
     const files = topic.sections[0].files
@@ -463,17 +463,17 @@ describe('language coverage', () => {
     expect(existsSync(`${SiteArtifacts.web(fileURLToPath(new URL('..', import.meta.url)))}/.tachyon/application.json`)).toBe(false)
   })
 
-  test('the Swift configuration example keeps native Tac separate from private Yon configuration', async () => {
+  test('the Swift configuration example keeps native client separate from private server configuration', async () => {
     const docs = await SiteData.docs()
     const section = Found.required(docs.topics['application-configuration'].sections
       .find((entry) => entry.files?.some((file) => file.name.endsWith('Service.swift'))))
     expect(section).toBeDefined()
     const prose = JSON.stringify({ heading: section.heading, body: section.body })
     expect(prose).toMatch(/Swift/)
-    expect(prose).toMatch(/native Tac/i)
+    expect(prose).toMatch(/native client/i)
     expect(prose).toMatch(/public/i)
     expect(prose).toMatch(/private/i)
-    expect(prose).toMatch(/Yon/)
+    expect(prose).toMatch(/the server/)
     expect(section.files.some((file) => /\/yon\./.test(file.name))).toBe(false)
     const swift = Found.required(section.files.find((file) => file.name.endsWith('Service.swift')))
     expect(swift.name).toBe('client/services/SettingsService.swift')
@@ -518,7 +518,7 @@ describe('language coverage', () => {
   test('published test units select separate test-only configuration files in every language', async () => {
     const docs = await SiteData.docs()
     /** @type {[string, number][]} */
-    const realms = [['Yon', 15], ['Tac', 14]]
+    const realms = [['the server', 15], ['the client', 14]]
     for (const [realm, count] of realms) {
       const section = Found.required(docs.topics.annotations.sections.find((entry) => entry.heading === `Test units: ${realm}`))
       const configurations = section.files.filter((file) => /\/tests\/CatalogTestSetup\./.test(file.name))
@@ -643,8 +643,8 @@ describe('feature catalogue', () => {
   test('covers every group and carries a snippet for each feature', async () => {
     const { features } = await SiteData.features()
     const groups = new Set(features.map((feature) => feature.group))
-    for (const group of ['Routing', 'Tac views', 'Browser storage', 'Polyglot',
-                         'Yon server', 'Native', 'Tooling']) {
+    for (const group of ['Routing', 'Client views', 'Browser storage', 'Polyglot',
+                         'server', 'Native', 'Tooling']) {
       expect(groups).toContain(group)
     }
     for (const feature of features) {
@@ -674,7 +674,7 @@ describe('feature catalogue', () => {
     }
   })
 
-  test('documents Yon as a REST boundary, never a renderer', async () => {
+  test('documents the server as a REST boundary, never a renderer', async () => {
     const docs = await SiteData.docs()
     const { features } = await SiteData.features()
     const yon = JSON.stringify(docs.topics.models)
@@ -986,7 +986,7 @@ describe('documentation structure', () => {
     expect(checked).toBeGreaterThan(2)
   })
 
-  test('a Tac example shows its view and its service together', async () => {
+  test('a client example shows its view and its service together', async () => {
     const catalogue = await SiteData.features()
     /** @param {string} name */
     const isServiceFile = (name) => /^client\/services\/[A-Z]\w*Service\.(js|ts|swift|kt|cs|rs|go)$/.test(name)

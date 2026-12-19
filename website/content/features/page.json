@@ -1,10 +1,10 @@
 {
   "groups": [
     "Routing",
-    "Tac views",
+    "Client views",
     "Browser storage",
     "Polyglot",
-    "Yon server",
+    "server",
     "Native",
     "Tooling"
   ],

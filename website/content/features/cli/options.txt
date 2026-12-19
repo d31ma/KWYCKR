@@ -24,9 +24,9 @@ yckr --kw add target <t>                  add a build target and check its tools
 yckr --kw add feature <f>                 add an example with its tests
   --project <dir>, -y/--yes, --skip-tools
 
-yckr --k serve [project]                  the Yon backend; start it first
-yckr --kw serve [project]                 the Tac frontend development server (port 8080)
-  --static                         serve existing files; no build, no Yon
+yckr --k serve [project]                  the server; start it first
+yckr --kw serve [project]                 the client development server (port 8080)
+  --static                         serve existing files; no build, no server
   --watch                          rebuild the selected target on change
                                    (alias --bundle-watch)
   --target <target>                serve a built target's embedded web bundle

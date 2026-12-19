@@ -1,8 +1,8 @@
 {
   "id": "switch",
   "title": "Matching a value",
-  "summary": "A switch compares one value with each case. Tac uses the first case that matches. If no case matches, it uses `<case default>`. The compiler turns a switch into a chain of if and else-if branches. A Python service also needs the `tac.python` runtime setting in `client/manifest.json`.",
-  "group": "Tac views",
+  "summary": "A switch compares one value with each case. The client uses the first case that matches. If no case matches, it uses `<case default>`. The compiler turns a switch into a chain of if and else-if branches. A Python service also needs the `tac.python` runtime setting in `client/manifest.json`.",
+  "group": "Client views",
   "files": [
     {
       "name": "client/manifest.json",

@@ -67,8 +67,8 @@
       ]
     },
     {
-      "title": "Pages (Tac)",
-      "summary": "Tac is the frontend part of Tachyon. Make pages, show values, and keep data in the browser.",
+      "title": "Pages (client)",
+      "summary": "The client is the frontend part of Tachyon. Make pages, show values, and keep data in the browser.",
       "topics": [
         "pages",
         "templates",
@@ -79,8 +79,8 @@
       ]
     },
     {
-      "title": "Server (Yon)",
-      "summary": "Yon is the backend part of Tachyon. Answer requests, return models, check values, and read settings and data.",
+      "title": "Server",
+      "summary": "The server is the backend part of Tachyon. Answer requests, return models, check values, and read settings and data.",
       "topics": [
         "controllers",
         "models",
@@ -155,7 +155,7 @@
     },
     {
       "title": "Cookbook",
-      "summary": "Examples for real applications that use Tac (the frontend) and Yon (the backend) together.",
+      "summary": "Examples for real applications that use the client (the frontend) and the server (the backend) together.",
       "topics": [
         "cookbook"
       ]

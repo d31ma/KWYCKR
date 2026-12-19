@@ -77,7 +77,7 @@
         },
         "/docs": {
           "title": "Documentation — KWYCKR",
-          "description": "Guides for Tac views, Yon endpoints, supported languages and build targets. Every feature has code that shows that it works.",
+          "description": "Guides for Client views, server endpoints, supported languages and build targets. Every feature has code that shows that it works.",
           "canonical": "/docs"
         },
         "/docs/_topic": {
