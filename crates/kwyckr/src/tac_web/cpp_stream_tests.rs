@@ -33,7 +33,7 @@ impl CppStreams {
          class [[Service]] TicksService {\npublic:\n    [[Needs]] TicksClient& ticks;\n    [[Needs]] ChatClient& chat;\n    int level = 0;\n    std::string said;\n\n    \
          [[OnEvent]] void heard(const Tick& tick) { level = tick.level; }\n\n    \
          [[OnEvent]] void answered(const ChatMessage& message) { said = message.text; }\n\n    \
-         tachyon::Task<void> say(std::string text) { co_await chat.send(ChatMessage{text}); }\n};\n",
+         yckr::Task<void> say(std::string text) { co_await chat.send(ChatMessage{text}); }\n};\n",
     );
 
     const DRIVER: &str = "import { readFile } from 'node:fs/promises'\n\

@@ -20,7 +20,7 @@ impl CppStorePartitionProject {
         ),
         (
             "client/stores/MessageStore.hpp",
-            "class [[Store(MessageEntity, {\"fields\":[\"id\",\"room\",\"text\"],\"defaultSize\":20,\"maxSize\":100,\"setup\":\"ChatSetup\"})]] MessageStore : public tachyon::EntityRepository<MessageEntity> {\npublic:\n    std::vector<MessageEntity> findByRoom(const std::string& room);\n};\n",
+            "class [[Store(MessageEntity, {\"fields\":[\"id\",\"room\",\"text\"],\"defaultSize\":20,\"maxSize\":100,\"setup\":\"ChatSetup\"})]] MessageStore : public yckr::EntityRepository<MessageEntity> {\npublic:\n    std::vector<MessageEntity> findByRoom(const std::string& room);\n};\n",
         ),
         (
             "client/services/ChatService.hpp",
@@ -34,7 +34,7 @@ public:
         try {
             messages.load(room);
             return "";
-        } catch (const tachyon::TacCodedError& problem) {
+        } catch (const yckr::TacCodedError& problem) {
             return "error:" + problem.code();
         }
     }
@@ -42,7 +42,7 @@ public:
     bool isOpen(std::string room) {
         try {
             return messages.loaded(room);
-        } catch (const tachyon::TacCodedError&) {
+        } catch (const yckr::TacCodedError&) {
             return false;
         }
     }
@@ -51,7 +51,7 @@ public:
         try {
             messages.unload(room);
             return "";
-        } catch (const tachyon::TacCodedError& problem) {
+        } catch (const yckr::TacCodedError& problem) {
             return "error:" + problem.code();
         }
     }
@@ -60,7 +60,7 @@ public:
         try {
             messages.save(MessageEntity{id, room, text});
             return "";
-        } catch (const tachyon::TacCodedError& problem) {
+        } catch (const yckr::TacCodedError& problem) {
             return "error:" + problem.code();
         }
     }
@@ -77,7 +77,7 @@ public:
                 joined += (joined.empty() ? "" : ",") + id;
             }
             return joined;
-        } catch (const tachyon::TacCodedError& problem) {
+        } catch (const yckr::TacCodedError& problem) {
             return "error:" + problem.code();
         }
     }

@@ -30,7 +30,7 @@ impl<'t, 'a> NativeHttpFix<'t, 'a> {
     const OWN_JSON: [(&'static str, &'static str, &'static str); 1] = [(
         "cpp",
         "The file still uses YonJson, the JSON type of the old C++ runner, which yckr --kw removed (ADR 0099).",
-        "Read the body with a [[FromBody]] parameter of a model struct or tachyon::json::JsonNode, or take `const tachyon::http::HttpRequestMessage& request`. Return a model struct or tachyon::json::JsonNode.",
+        "Read the body with a [[FromBody]] parameter of a model struct or yckr::json::JsonNode, or take `const yckr::http::HttpRequestMessage& request`. Return a model struct or yckr::json::JsonNode.",
     )];
 
     pub(super) fn plan(

@@ -10,6 +10,11 @@ machine contracts have their own, independent major versions.
 
 ### Added
 
+- **A backend route may end with a variable for the rest of the path.** A
+  controller route such as `@GetRoute("/{key...}")` gets every request below
+  its path. `kwyckr` sends such a request to `kyckr`, also when the value is
+  refused (a `..` part, an encoded slash), so the caller gets the 400 answer
+  of `kyckr` with the reason. A page folder cannot have such a variable.
 - **`server.workers` turns off scheduled workers** (ADR 0148, TAC-WK1).
   `"server": {"workers": false}` in an application profile stops `ty start`
   from running the workers under `server/workers` (`@Schedule` and
@@ -737,6 +742,16 @@ machine contracts have their own, independent major versions.
 
 ### Changed
 
+- **Breaking: the C++ namespace is `yckr`.** Write `yckr::Task`,
+  `yckr::json::JsonNode` and `yckr::http::HttpRequestMessage` where C++ code
+  used the old namespace. The old name has no alias: code that still uses it
+  does not compile.
+- **A path variable no longer accepts `.` and `..`.** For the page folder
+  `client/pages/docs/_topic/` and for the backend route `/docs/{topic}`, a
+  request for `/docs/%2e%2e` matches no route and gets 404. Before, the page
+  opened or the method got the value.
+- **The shared crates and the backend have new pins.** YCKR is pinned at
+  `3d605b85` and the `kyckr` engine at `c5961665`.
 - **The internal wire names use `yckr`.** The request id header is
   `x-yckr-request-id`, the other server headers start with `x-yckr-`, and the
   backend ready lines start with `yckr-backend-`. The old names have no alias:

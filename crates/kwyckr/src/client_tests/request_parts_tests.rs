@@ -258,7 +258,7 @@ impl RequestPartsProject {
             ),
             (
                 "client/tests/OrderTestSetup.hpp",
-                "#pragma once\n#include \"../models/OrderEcho.hpp\"\n\nclass [[TestSetup]] OrderTestSetup {\npublic:\n    static BehaviorAdapters configure() {\n        BehaviorAdapters adapters;\n        adapters.http[\"orders\"] = [](const tachyon::http::HttpRequestMessage& request) {\n            return tachyon::json::JsonSerializer::serializeToNode(OrderEcho{request.requestUri});\n        };\n        return adapters;\n    }\n};\n",
+                "#pragma once\n#include \"../models/OrderEcho.hpp\"\n\nclass [[TestSetup]] OrderTestSetup {\npublic:\n    static BehaviorAdapters configure() {\n        BehaviorAdapters adapters;\n        adapters.http[\"orders\"] = [](const yckr::http::HttpRequestMessage& request) {\n            return yckr::json::JsonSerializer::serializeToNode(OrderEcho{request.requestUri});\n        };\n        return adapters;\n    }\n};\n",
             ),
             (
                 "client/tests/OrderServiceTest.hpp",

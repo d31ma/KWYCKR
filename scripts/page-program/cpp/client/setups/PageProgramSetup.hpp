@@ -9,11 +9,11 @@ public:
     static BehaviorAdapters configure(const BehaviorExecution&) {
         auto state = std::make_shared<ProgramState>(ProgramState{identity(), 0});
         BehaviorAdapters adapters;
-        adapters.http["pageprogram"] = [state](const tachyon::http::HttpRequestMessage& request) {
-            if (request.method == tachyon::http::HttpMethod::Post && endsWith(request.requestUri, "/increment")) {
+        adapters.http["pageprogram"] = [state](const yckr::http::HttpRequestMessage& request) {
+            if (request.method == yckr::http::HttpMethod::Post && endsWith(request.requestUri, "/increment")) {
                 state->count += 1;
             }
-            return tachyon::json::JsonSerializer::serializeToNode(*state);
+            return yckr::json::JsonSerializer::serializeToNode(*state);
         };
         return adapters;
     }

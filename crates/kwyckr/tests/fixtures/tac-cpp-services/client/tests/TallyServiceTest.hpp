@@ -17,8 +17,8 @@ public:
     }
 
     void testReadsJson() {
-        PlacedOrder order = tachyon::json::JsonSerializer::deserialize<PlacedOrder>(R"({"status":"open","total":2})");
+        PlacedOrder order = yckr::json::JsonSerializer::deserialize<PlacedOrder>(R"({"status":"open","total":2})");
         Assert::equals("open", order.status);
-        Assert::throws([] { tachyon::json::JsonNode::parse("{nope"); });
+        Assert::throws([] { yckr::json::JsonNode::parse("{nope"); });
     }
 };

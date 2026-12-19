@@ -23,18 +23,18 @@ impl CppClientUnit {
     }
 
     fn main(unit: &CppTestUnit) -> String {
-        let fresh = ["", "tachyon::TacFreshStart::next(); "][usize::from(unit.fresh)];
+        let fresh = ["", "yckr::TacFreshStart::next(); "][usize::from(unit.fresh)];
         let opened = format!("{}{fresh}", unit.opened());
         let mut cases = String::new();
         for case in &unit.cases {
             let _ = writeln!(
                 cases,
-                "    runner.run(\"{}\", [] {{ {opened}{} unit; tachyon::TacTestCase::attach(unit, answers.context()); tachyon::TacTestCase::finish([&unit] {{ return unit.{}; }}); }});",
+                "    runner.run(\"{}\", [] {{ {opened}{} unit; yckr::TacTestCase::attach(unit, answers.context()); yckr::TacTestCase::finish([&unit] {{ return unit.{}; }}); }});",
                 case.name, unit.name, case.call
             );
         }
         format!(
-            "int main() {{\n    tachyon::TacTestRunner runner(\"{}\");\n{cases}    std::puts(runner.text().c_str());\n    return 0;\n}}\n",
+            "int main() {{\n    yckr::TacTestRunner runner(\"{}\");\n{cases}    std::puts(runner.text().c_str());\n    return 0;\n}}\n",
             unit.name
         )
     }

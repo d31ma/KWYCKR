@@ -131,7 +131,7 @@ impl LanguageHooks {
          [[OnEvent]] void connected(const SocketOpened& opened) { opens += 1; reopens += opened.reconnected ? 1 : 0; }\n\n    \
          [[OnEvent]] void disconnected(const SocketClosed& closed) { code = closed.code; retrying = closed.reconnecting; }\n\n    \
          [[Every(\"30s\")]] void refresh() { ticks += 1; }\n\n    \
-         tachyon::Task<void> say(std::string text) { co_await chat.send(ChatMessage{text}); }\n};\n";
+         yckr::Task<void> say(std::string text) { co_await chat.send(ChatMessage{text}); }\n};\n";
 
     async fn verify(ready: bool, case: &SocketHooksCase<'_>) {
         if !ready {

@@ -37,10 +37,10 @@ public:
 
     Task<void> testErrorBodyIsReadIntoAModel() {
         OrderService service = construct<OrderService>();
-        tachyon::http::HttpRequestException failure("none");
+        yckr::http::HttpRequestException failure("none");
         try {
             co_await service.claim();
-        } catch (const tachyon::http::HttpRequestException& error) {
+        } catch (const yckr::http::HttpRequestException& error) {
             failure = error;
         }
         ClaimConflict conflict = failure.readBodyFromJson<ClaimConflict>().value_or(ClaimConflict{});
