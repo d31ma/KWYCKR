@@ -3,6 +3,8 @@ mod asset_cache_policy;
 mod backend_absence;
 mod backend_forwarder;
 #[cfg(test)]
+mod backend_forwarder_large_tests;
+#[cfg(test)]
 #[allow(clippy::expect_used)]
 mod backend_forwarder_tests;
 mod backend_link;
@@ -26,6 +28,7 @@ mod dev_server_options;
 #[allow(clippy::expect_used)]
 mod development_mark_tests;
 mod diagnostic_entry;
+mod early_answer_stream;
 mod error_page;
 mod error_page_server;
 mod error_page_wait;

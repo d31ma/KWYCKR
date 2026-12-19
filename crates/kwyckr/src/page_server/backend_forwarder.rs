@@ -1,6 +1,7 @@
 use super::BackendSwitch;
 use super::backend_absence::BackendAbsence;
 use super::backend_target::BackendTarget;
+use super::early_answer_stream::EarlyAnswerStream;
 use super::forward_attempt::ForwardAttempt;
 use super::guard_refusal::GuardRefusal;
 use super::pooled_body::PooledBody;
@@ -16,6 +17,7 @@ use hyper::upgrade::OnUpgrade;
 use hyper_util::rt::TokioIo;
 use std::sync::Arc;
 use std::time::Duration;
+use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::net::TcpStream;
 
 #[derive(Clone, Debug)]
@@ -227,7 +229,7 @@ impl BackendForwarder {
 
     async fn tunnel(target: &BackendTarget, mut request: Request<Body>) -> Option<Response<Body>> {
         let client = hyper::upgrade::on(&mut request);
-        let mut sender = Self::connect(target).await?;
+        let mut sender = Self::opened(Self::reach(target).await?).await?;
         let mut response = sender.send_request(request).await.ok()?;
         let backend = hyper::upgrade::on(&mut response);
         tokio::spawn(Self::splice(client, backend));
@@ -245,6 +247,13 @@ impl BackendForwarder {
 
     async fn connect(target: &BackendTarget) -> Option<SendRequest<Body>> {
         let stream = Self::reach(target).await?;
+        Self::opened(EarlyAnswerStream::new(stream)).await
+    }
+
+    async fn opened<S>(stream: S) -> Option<SendRequest<Body>>
+    where
+        S: AsyncRead + AsyncWrite + Send + Unpin + 'static,
+    {
         let (sender, connection) = http1::handshake(TokioIo::new(stream)).await.ok()?;
         tokio::spawn(connection.with_upgrades());
         Some(sender)
