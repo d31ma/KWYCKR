@@ -14,6 +14,12 @@ fn repository_root() -> PathBuf {
 }
 
 fn collect_files(root: &Path, extension: &str) -> Result<Vec<PathBuf>, std::io::Error> {
+    let mut files = all_files(root)?;
+    files.retain(|path| path.extension().and_then(|value| value.to_str()) == Some(extension));
+    Ok(files)
+}
+
+fn all_files(root: &Path) -> Result<Vec<PathBuf>, std::io::Error> {
     let mut pending = vec![root.to_path_buf()];
     let mut files = Vec::new();
 
@@ -22,7 +28,7 @@ fn collect_files(root: &Path, extension: &str) -> Result<Vec<PathBuf>, std::io::
             let path = entry?.path();
             if path.is_dir() {
                 pending.push(path);
-            } else if path.extension().and_then(|value| value.to_str()) == Some(extension) {
+            } else {
                 files.push(path);
             }
         }
@@ -1270,10 +1276,9 @@ fn native_host_code_holds_no_retired_shared_name() -> Result<(), Box<dyn std::er
         "scripts/windows",
     ] {
         for path in all_files(&root.join(folder))? {
-            let Ok(contents) = fs::read_to_string(&path) else {
-                continue;
-            };
-            for name in names.lines().filter(|name| !name.is_empty()) {
+            let bytes = fs::read(&path)?;
+            let contents = String::from_utf8_lossy(&bytes);
+            for name in names.lines() {
                 if holds_whole_word(&contents, name) {
                     found.push(format!("{}: {name}", path.display()));
                 }
@@ -1285,22 +1290,6 @@ fn native_host_code_holds_no_retired_shared_name() -> Result<(), Box<dyn std::er
         "retired native names came back: {found:?}"
     );
     Ok(())
-}
-
-fn all_files(root: &Path) -> Result<Vec<PathBuf>, std::io::Error> {
-    let mut pending = vec![root.to_path_buf()];
-    let mut files = Vec::new();
-    while let Some(directory) = pending.pop() {
-        for entry in fs::read_dir(directory)? {
-            let path = entry?.path();
-            if path.is_dir() {
-                pending.push(path);
-            } else {
-                files.push(path);
-            }
-        }
-    }
-    Ok(files)
 }
 
 fn holds_whole_word(contents: &str, word: &str) -> bool {
