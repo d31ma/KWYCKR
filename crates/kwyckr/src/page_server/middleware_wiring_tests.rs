@@ -175,10 +175,10 @@ impl MiddlewareSite {
     const ORIGIN_VARY: [&'static str; 1] = ["vary: origin"];
     const SHARED_PAGE_VARY: [&'static str; 2] =
         ["vary: accept-encoding", "vary: sec-fetch-mode, accept"];
-    const HEADER_LIST: &'static str = "x-tachyon-header-list";
+    const HEADER_LIST: &'static str = "x-yckr-header-list";
     const LEAKED: &'static str = "x-leaked";
-    const BACKEND_CALL: &'static str = "x-tachyon-backend-call";
-    const SHARED_PATH_SEEN: &'static str = "x-tachyon-shared-path: 1\n";
+    const BACKEND_CALL: &'static str = "x-yckr-backend-call";
+    const SHARED_PATH_SEEN: &'static str = "x-yckr-shared-path: 1\n";
 
     fn create(middleware: bool) -> tempfile::TempDir {
         let root = tempfile::tempdir().expect("project");

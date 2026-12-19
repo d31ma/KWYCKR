@@ -106,8 +106,8 @@ impl Servers {
             .keys()
             .map(axum::http::HeaderName::as_str)
             .filter(|name| {
-                ["x-tachyon-backend-call", "x-tachyon-status"].contains(name)
-                    || name.starts_with("x-tachyon-response-")
+                ["x-yckr-backend-call", "x-yckr-status"].contains(name)
+                    || name.starts_with("x-yckr-response-")
             })
             .collect();
         let internal = internal.join(",");
@@ -253,7 +253,7 @@ async fn a_secret_sent_by_the_client_is_replaced_by_the_real_one() {
     let frontend = Servers::frontend(Servers::backend().await).await;
     let answer = Client::exchange(
         frontend,
-        "GET /seen HTTP/1.1\r\nHost: localhost\r\nx-tachyon-backend-secret: guessed\r\n\
+        "GET /seen HTTP/1.1\r\nHost: localhost\r\nx-yckr-backend-secret: guessed\r\n\
          Connection: close\r\n\r\n",
     )
     .await;
@@ -269,8 +269,8 @@ async fn internal_headers_sent_by_the_client_never_reach_the_backend() {
     let answer = Client::exchange(
         frontend,
         "GET /seen HTTP/1.1\r\nHost: localhost\r\nx-client: ada\r\n\
-         x-tachyon-backend-call: middleware-before\r\nx-tachyon-status: 204\r\n\
-         x-tachyon-response-x-after: forged\r\nConnection: close\r\n\r\n",
+         x-yckr-backend-call: middleware-before\r\nx-yckr-status: 204\r\n\
+         x-yckr-response-x-after: forged\r\nConnection: close\r\n\r\n",
     )
     .await;
     assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");

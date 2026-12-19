@@ -28,7 +28,7 @@ impl FakeBackend {
     const ITEMS_BODY: &'static str = "[\"ok\"]";
     const JSON: &'static str = "application/json";
     const TEXT: &'static str = "text/plain";
-    const SECRET_HEADER_START: &'static str = "x-tachyon-backend-secret:";
+    const SECRET_HEADER_START: &'static str = "x-yckr-backend-secret:";
     const CONTENT_LENGTH_START: &'static str = "content-length:";
     const OK: &'static str = "200 OK";
     const UNAUTHORIZED: &'static str = "401 Unauthorized";

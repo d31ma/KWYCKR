@@ -65,7 +65,7 @@ impl CountedBackend {
         format!(
             "connection={} hidden={}",
             named("connection"),
-            named("x-tachyon-framing-connection")
+            named("x-yckr-framing-connection")
         )
     }
 

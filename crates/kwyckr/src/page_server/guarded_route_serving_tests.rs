@@ -114,7 +114,7 @@ impl SharedPathSite {
     const POST_NAVIGATION: &'static str = "POST /orders HTTP/1.1\r\nHost: localhost\r\nSec-Fetch-Mode: navigate\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
     const LOCATION: &'static str = "location";
     const DOCUMENT: &'static str = "<html";
-    const SHARED_PATH_SEEN: &'static str = "x-tachyon-shared-path: 1\n";
+    const SHARED_PATH_SEEN: &'static str = "x-yckr-shared-path: 1\n";
     const POST_SEEN: &'static str = "method: POST\n";
     const UNAUTHORIZED: &'static str = "401";
     const VARY_LINE: &'static str = "vary: sec-fetch-mode, accept";

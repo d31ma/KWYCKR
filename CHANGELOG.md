@@ -737,6 +737,11 @@ machine contracts have their own, independent major versions.
 
 ### Changed
 
+- **The internal wire names use `yckr`.** The request id header is
+  `x-yckr-request-id`, the other server headers start with `x-yckr-`, and the
+  backend ready lines start with `yckr-backend-`. The old names have no alias:
+  a client or a PHP middleware (`HTTP_X_YCKR_STATUS`) that reads one must use
+  the new name.
 - **Breaking: this repository builds only the frontend, `kwyckr`** (B2). The
   crates `tachyon-cli` (the `ty` binary), `tachyon-core`, `kyckr`,
   `kyckr-cli`, `kyckr-handler` and `kyckr-storage` are removed. The backend
