@@ -30,6 +30,7 @@ function hostBridge(platform) {
   assert.ok(begin >= 0, platform + ' host must retain its guarded bridge entry point');
   const end = source.indexOf('\n    }', begin);
   return `final class ${platform}Bridge {\nvar webView: WKWebView?\n${source.slice(begin, end + 6)}\n` +
+    'var trayPage: WKWebView?\nfunc owns(_ page: WKWebView) -> Bool { page === webView }\n' +
     'func handle(_ capability: String, _ payload: String) -> String { tacNativeInvoke(payload) }\n}\n';
 }
 
@@ -70,6 +71,20 @@ final class IosFilePicker {
     }
 }
 final class WKWebView {}
+enum NativeBridge {
+    static func trayRefusal(_ capability: String) -> String? { nil }
+}
+final class MacOsPageOwners {
+    static let shared = MacOsPageOwners()
+    func note(_ page: WKWebView, _ request: [String: Any]) {}
+}
+enum NativeViewMessages {
+    static func handles(_ capability: String) -> Bool { false }
+}
+final class NativeViewLayer {
+    static let shared = NativeViewLayer()
+    func call(_ capability: String, _ payload: String, _ view: WKWebView?) -> String { "{}" }
+}
 struct TestRequest { let url: URL? }
 struct TestFrame { let isMainFrame: Bool; let request: TestRequest }
 struct WKScriptMessage { let webView: WKWebView?; let frameInfo: TestFrame; let body: Any }
