@@ -11,11 +11,11 @@
         "href": "/docs/first-app"
       },
       {
-        "label": "Tac templates",
+        "label": "Client templates",
         "href": "/docs/templates"
       },
       {
-        "label": "Yon controllers",
+        "label": "Server controllers",
         "href": "/docs/controllers"
       }
     ]

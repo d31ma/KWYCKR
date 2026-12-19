@@ -1437,7 +1437,7 @@ function expectedGuideValue(slug, section) {
       if (!storeLogged) assert.equal(value.settled.open[0].transaction, 't1', 'The injected store must query inside the service transaction')
     }
   }
-  if (slug === 'application-events' && section.heading.startsWith('the server')) {
+  if (slug === 'application-events' && section.heading.startsWith('Server')) {
     return (/** @type {Record<string,unknown>} */ value) => assert.deepEqual(value, { value: 7 }, 'The listener must keep the published ProbeReady')
   }
   if (slug === 'server-data' && section.heading.startsWith('FYLO documents and queue')) {

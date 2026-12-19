@@ -22,7 +22,7 @@
     "sockets",
     "topics",
     "service-languages",
-    "yon-languages",
+    "server-languages",
     "native-services",
     "devices",
     "native-hosts",
@@ -106,7 +106,7 @@
       "summary": "Choose the language of each service and controller.",
       "topics": [
         "service-languages",
-        "yon-languages",
+        "server-languages",
         "native-services"
       ]
     },
@@ -175,6 +175,7 @@
     "introduction": "install",
     "routing": "pages",
     "yon": "controllers",
+    "yon-languages": "server-languages",
     "companions": "services",
     "polyglot": "service-languages",
     "native-rendering": "native-hosts",
@@ -249,8 +250,8 @@
     "service-languages": {
       "include": "service-languages/topic.json"
     },
-    "yon-languages": {
-      "include": "yon-languages/topic.json"
+    "server-languages": {
+      "include": "server-languages/topic.json"
     },
     "native-services": {
       "include": "native-services/topic.json"

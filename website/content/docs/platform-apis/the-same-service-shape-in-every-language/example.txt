@@ -6,7 +6,7 @@ final class ThemeService {
 }
 
 // Kotlin
-Tac.setSession("theme", "calm")
+TacStore.setSession("theme", "calm")
 
 // Rust
 tac_set_session("theme", "calm");

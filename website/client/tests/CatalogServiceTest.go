@@ -49,7 +49,7 @@ func (test *CatalogServiceTest) TestContentsAnchorEachGroupAndStartNamesTheData(
 	catalog := &CatalogService{Features: test.catalogue()}
 	contents := catalog.Contents()
 	Assert.Equals(2, len(contents), "one fragment per group")
-	Assert.Equals("#tac-views", contents[0].Anchor)
+	Assert.Equals("#client-views", contents[0].Anchor)
 	catalog.Start()
 	Assert.Equals("website/content/features/page.json", catalog.Source)
 	Assert.Equals(0, (&CatalogService{}).Count(), "no catalogue is no features")

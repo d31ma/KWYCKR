@@ -13,10 +13,10 @@
   <div class="w-row ga-2 mt-8 flex-wrap justify-center" role="group" aria-label="Framework layer">
     <w-btn :variant="showcase.layer === 'tac' ? 'filled' : 'outlined'" size="sm"
            :aria-pressed="showcase.layer === 'tac' ? 'true' : 'false'"
-           on:click="showcase.pickLayer('tac')">The client · browser and native</w-btn>
+           on:click="showcase.pickLayer('tac')">Client · browser and native</w-btn>
     <w-btn :variant="showcase.layer === 'yon' ? 'filled' : 'outlined'" size="sm"
            :aria-pressed="showcase.layer === 'yon' ? 'true' : 'false'"
-           on:click="showcase.pickLayer('yon')">The server · server controllers</w-btn>
+           on:click="showcase.pickLayer('yon')">Server · controllers</w-btn>
   </div>
 
   <p class="mt-4 text-sm opacity-70 max-w-[72ch] mx-auto text-center text-pretty" aria-live="polite"><loop :for="part of inlineCode.parts(showcase.summary())"><logic :if="part.code"><code class="inline-code">{part.text}</code></logic><logic :if="!part.code">{part.text}</logic></loop></p>
@@ -25,7 +25,7 @@
     <docs-snippet :files="data.languages.tac.files" axis="platform" hydrate="load" />
   </div>
 
-  <div id="yon-language-examples" :hidden="showcase.layer !== 'yon'">
+  <div id="server-language-examples" :hidden="showcase.layer !== 'yon'">
     <docs-snippet :files="languages.handlers()" axis="language" hydrate="load" />
   </div>
 </section>

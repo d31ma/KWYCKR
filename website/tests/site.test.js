@@ -247,7 +247,7 @@ describe('language coverage', () => {
     /** @param {DocsSection} section */
     const services = (section) => section.files.filter(file => !views.test(file.name))
     for (const file of [...services(browser), ...services(compiled)]) expect(file.name).toMatch(/^client\/services\/CatalogService\.[a-z]+$/)
-    const yon = Found.required(topic.sections.find(section => section.heading.startsWith('the server:')))
+    const yon = Found.required(topic.sections.find(section => section.heading.startsWith('Server:')))
     expect(services(browser).map(file => file.name.split('.').pop()).sort()).toEqual(['js', 'ts'])
     expect(services(compiled).map(file => file.name.split('.').pop()).sort()).toEqual(['cs', 'dart', 'fs', 'go', 'hpp', 'java', 'kt', 'rb', 'rs', 'swift'])
     for (const file of compiled.files.filter(file => file.name.startsWith('client/models/'))) expect(file.name).toMatch(/^client\/models\/CatalogCount\.[a-z]+$/)
@@ -518,7 +518,7 @@ describe('language coverage', () => {
   test('published test units select separate test-only configuration files in every language', async () => {
     const docs = await SiteData.docs()
     /** @type {[string, number][]} */
-    const realms = [['the server', 15], ['the client', 14]]
+    const realms = [['Server', 15], ['Client', 14]]
     for (const [realm, count] of realms) {
       const section = Found.required(docs.topics.annotations.sections.find((entry) => entry.heading === `Test units: ${realm}`))
       const configurations = section.files.filter((file) => /\/tests\/CatalogTestSetup\./.test(file.name))
@@ -644,7 +644,7 @@ describe('feature catalogue', () => {
     const { features } = await SiteData.features()
     const groups = new Set(features.map((feature) => feature.group))
     for (const group of ['Routing', 'Client views', 'Browser storage', 'Polyglot',
-                         'server', 'Native', 'Tooling']) {
+                         'Server', 'Native', 'Tooling']) {
       expect(groups).toContain(group)
     }
     for (const feature of features) {
