@@ -18,11 +18,11 @@ impl AndroidGradleBuild {
     async fn run_gradle(
         project: &Path,
         tasks: &[&str],
-        environment: &[(&str, &str)],
+        properties: &[&str],
     ) -> Result<(), Failure> {
         let cache = AndroidGradleCache::from_environment(|name| std::env::var_os(name));
         let offline = cache.arguments(AndroidGradleCache::has_kotlin(project));
-        let outcome = Self::gradle(project, [&offline[..], tasks], environment).await;
+        let outcome = Self::gradle(project, [&offline[..], properties, tasks]).await;
         let retry = outcome
             .as_ref()
             .err()
@@ -30,28 +30,23 @@ impl AndroidGradleBuild {
         if !retry {
             return outcome;
         }
-        Self::gradle(project, [&[], tasks], environment).await
+        Self::gradle(project, [&[], properties, tasks]).await
     }
 
     async fn gradle(
         project: &Path,
-        [offline, tasks]: [&[&str]; 2],
-        environment: &[(&str, &str)],
+        [offline, properties, tasks]: [&[&str]; 3],
     ) -> Result<(), Failure> {
         let arguments: Vec<&str> = Self::GRADLE_ARGUMENTS
             .iter()
             .chain(offline)
+            .chain(properties)
             .chain(tasks)
             .copied()
             .collect();
-        NativeReproducibility::run_long_tool_in_with(
-            "gradle",
-            &arguments,
-            Some(project),
-            environment,
-        )
-        .await
-        .map(|_| ())
+        NativeReproducibility::run_long_tool_in("gradle", &arguments, Some(project))
+            .await
+            .map(|_| ())
     }
 
     async fn prepared_gradle(project: &Path) -> Result<String, Failure> {
@@ -99,12 +94,9 @@ impl AndroidGradleBuild {
         let signing =
             AndroidRelease::from_environment(|name| settings.value(name), &working_directory)?;
         let version = Self::prepared_gradle(project).await?;
-        let environment = signing.gradle_environment();
-        let environment: Vec<(&str, &str)> = environment
-            .iter()
-            .map(|(name, value)| (*name, value.as_str()))
-            .collect();
-        Self::run_gradle(project, &AndroidRelease::GRADLE_TASKS, &environment).await?;
+        let properties = signing.gradle_properties();
+        let properties: Vec<&str> = properties.iter().map(String::as_str).collect();
+        Self::run_gradle(project, &AndroidRelease::GRADLE_TASKS, &properties).await?;
         let name = format!("{}.apk", application.executable_name);
         let published_apk = bundle.join(&name);
         let built_apk = project.join(AndroidRelease::BUILT_APK);

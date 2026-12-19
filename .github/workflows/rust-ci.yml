@@ -576,6 +576,7 @@ jobs:
           bun run test:server-probe
           bun run test:product-binaries
           bun run test:install-kyckr
+          bun run test:install-toolchains
 
       - name: Run topic streams, .localhost names, the published socket client and native view HTML in browsers
         run: |

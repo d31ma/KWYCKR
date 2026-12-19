@@ -9,6 +9,8 @@ export class MachineConfig {
   static enginesKey = 'engines'
   static launcherKey = 'launcher'
   static engineCacheKey = 'engineCacheDir'
+  static cacheKey = 'cache'
+  static cacheFolderKey = 'dir'
 
   /** @returns {string} */
   static file() {
@@ -25,6 +27,24 @@ export class MachineConfig {
   static launcherEngineCache() {
     const launcher = MachineConfig.#object(MachineConfig.#settings(MachineConfig.file())[MachineConfig.launcherKey])
     return MachineConfig.#text(launcher[MachineConfig.engineCacheKey])
+  }
+
+  /** @returns {string} */
+  static cacheRoot() {
+    const cache = MachineConfig.#object(MachineConfig.#settings(MachineConfig.file())[MachineConfig.cacheKey])
+    return MachineConfig.#textOr(cache[MachineConfig.cacheFolderKey], MachineConfig.#defaultCacheRoot())
+  }
+
+  /** @returns {string} */
+  static #defaultCacheRoot() {
+    if (process.platform === 'darwin') return join(homedir(), 'Library', 'Caches', 'Yckr')
+    if (process.platform === 'win32') return join(process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'Yckr', 'Cache')
+    return join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'yckr')
+  }
+
+  /** @param {unknown} value @param {string} other @returns {string} */
+  static #textOr(value, other) {
+    return MachineConfig.#text(value) ?? other
   }
 
   /** @param {string} file @returns {Record<string, unknown>} */

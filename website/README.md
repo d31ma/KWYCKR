@@ -95,8 +95,8 @@ a release-extras step updates the file in the same change. When
 WARNING, never a failure, for each step that the file names and the script
 does not contain.
 
-The examples use the same Tachyon cache as `ty` itself: `TAC_CACHE_DIR`, or
-the platform's default cache folder that `ty doctor` shows. A runtime that a
+The examples use the same cache as `kwyckr` itself: `cache.dir` in
+`~/.yckr/config.json`, or the platform's default cache folder. A runtime that a
 setup step installed there, such as Pyodide, is the one the examples use.
 
 Client Rust, Swift, Kotlin and C# examples are compiled for the web, the way the

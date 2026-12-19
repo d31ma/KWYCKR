@@ -2,6 +2,7 @@ use super::signing_password_file::SigningPasswordFile;
 use crate::Failure;
 use crate::KwyckrCode;
 use std::ffi::OsString;
+use std::fmt::Display;
 use std::path::{Path, PathBuf};
 use yckr_core::failure::diagnostic;
 
@@ -99,33 +100,34 @@ impl AndroidRelease {
         SigningPasswordFile::check(key, file, project).map_err(|message| Self::failure(&message))
     }
 
-    pub(super) fn gradle_environment(&self) -> Vec<(&'static str, String)> {
+    pub(super) fn gradle_properties(&self) -> Vec<String> {
         let key_password_file = self
             .key_password_file
             .as_ref()
             .unwrap_or(&self.keystore_password_file);
         vec![
-            (Self::KEYSTORE, self.keystore.display().to_string()),
-            (Self::KEY_ALIAS, self.key_alias.clone()),
-            (
+            Self::gradle_property(Self::KEYSTORE, &self.keystore.display()),
+            Self::gradle_property(Self::KEY_ALIAS, &self.key_alias),
+            Self::gradle_property(
                 Self::KEYSTORE_PASSWORD_FILE,
-                self.keystore_password_file.display().to_string(),
+                &self.keystore_password_file.display(),
             ),
-            (
-                Self::KEY_PASSWORD_FILE,
-                key_password_file.display().to_string(),
-            ),
+            Self::gradle_property(Self::KEY_PASSWORD_FILE, &key_password_file.display()),
         ]
+    }
+
+    fn gradle_property(name: &str, value: &dyn Display) -> String {
+        format!("-P{name}={value}")
     }
 
     pub(super) fn gradle_signing_config() -> String {
         format!(
             r#"  signingConfigs {{
     create("release") {{
-      System.getenv("{keystore}")?.let {{ storeFile = file(it) }}
-      storePassword = System.getenv("{keystore_password_file}")?.let {{ file(it).readText().trimEnd('\r', '\n') }}
-      keyAlias = System.getenv("{key_alias}")
-      keyPassword = System.getenv("{key_password_file}")?.let {{ file(it).readText().trimEnd('\r', '\n') }}
+      providers.gradleProperty("{keystore}").orNull?.let {{ storeFile = file(it) }}
+      storePassword = providers.gradleProperty("{keystore_password_file}").orNull?.let {{ file(it).readText().trimEnd('\r', '\n') }}
+      keyAlias = providers.gradleProperty("{key_alias}").orNull
+      keyPassword = providers.gradleProperty("{key_password_file}").orNull?.let {{ file(it).readText().trimEnd('\r', '\n') }}
     }}
   }}
 "#,
@@ -256,12 +258,12 @@ mod tests {
         let keystore = root.path().join("keys/upload.jks").display().to_string();
         let password = secrets.path().join("store.txt").display().to_string();
         assert_eq!(
-            release.gradle_environment(),
+            release.gradle_properties(),
             vec![
-                (AndroidRelease::KEYSTORE, keystore),
-                (AndroidRelease::KEY_ALIAS, String::from("upload")),
-                (AndroidRelease::KEYSTORE_PASSWORD_FILE, password.clone()),
-                (AndroidRelease::KEY_PASSWORD_FILE, password),
+                format!("-Psigning.android.keystore={keystore}"),
+                String::from("-Psigning.android.keyAlias=upload"),
+                format!("-Psigning.android.keystorePasswordFile={password}"),
+                format!("-Psigning.android.keyPasswordFile={password}"),
             ]
         );
     }
@@ -276,9 +278,10 @@ mod tests {
             AndroidRelease::KEY_ALIAS,
             AndroidRelease::KEY_PASSWORD_FILE,
         ] {
-            assert!(gradle.contains(&format!("System.getenv(\"{name}\")")));
+            assert!(gradle.contains(&format!("providers.gradleProperty(\"{name}\")")));
         }
         assert!(gradle.contains("file(it).readText()"));
+        assert!(!gradle.contains("System.getenv"));
         assert!(!gradle.contains("PASSWORD"));
     }
 }

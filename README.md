@@ -765,8 +765,8 @@ successful cross-build is `buildable`. It is not `native-tested` or
 | `ty doctor [project]` | Report the toolchains the project needs; `--install` offers to install each missing tool that Tachyon can install |
 | `ty migrate check\|fix [project]` | Find what a project must change for this release; `fix` prints the automatic fixes and the manual steps, and `fix --write` applies the fixes (see [Migration](#migration-from-the-released-implementation)) |
 
-`ty cache` manages the installation and runtime cache that `TAC_CACHE_DIR`
-selects, including the shared copies of compiled Kotlin, Rust, Dart, Go and
+`ty cache` manages the installation and runtime cache that `cache.dir` in
+`~/.yckr/config.json` selects, including the shared copies of compiled Kotlin, Rust, Dart, Go and
 Groovy handlers in `runtime/handlers-v1` (ADR 0037 amendment). It does
 **not** inspect or clear a project's compiled handler cache at
 `.tachyon/handlers`. For that cache, use the safe recovery procedure in
@@ -904,7 +904,6 @@ is off by default. The old `TAC_BUILD_JOBS`, `TAC_ALLOW_UNTESTED` and
 | `TAC_SHUTDOWN_GRACE_SECONDS` | How long `serve`, `start` and `preview` let running requests finish after a shutdown signal. Default 10, at most 300. `0` cancels them at once, and a value that is not a whole number keeps the default. |
 | `TAC_HANDLER_STDERR` | `1` or `true` writes each handler call's standard error to `ty`'s standard error as `{"event":"handler.stderr","request_id","route","handler","stderr","truncated"}`. It covers every kind of call, including streams, sockets and calls that fail, and leaves out `YonLog` lines, which are written as `handler.log`. The event holds the handler's own output, so turn it on only where that output may be logged. Off by default. |
 | `TAC_HANDLER_LOG_LEVEL` | The lowest `YonLog` level that `ty` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. Any other value keeps the default. |
-| `TAC_CACHE_DIR` | The installation and runtime cache that `ty cache` manages. |
 | `TAC_CPP_TEST_COMPILER` | The compiler for C++ test units. Default `clang++`. |
 | `YON_EGRESS_ENFORCEMENT` | `os` (the default): the operating system confines handler network access, and `ty start` refuses with `TY2113` where it cannot. `proxy`: only the outgoing request guard, for a platform that limits egress itself. Set it in the environment of `ty`; no project file can set it, and handlers never receive it. Any other value fails with `TY2113`. See [Security boundary](#security-boundary). |
 

@@ -29,8 +29,9 @@ Use a release `kwyckr` for tier 3
 | `scripts/site-deploy.mjs` | `test:site-deploy` |
 | `scripts/ci/install-fylo.mjs` | `test:install-fylo` |
 | `scripts/release/server-probe.mjs`, `scripts/supervised-command.mjs`, `scripts/cargo-artifacts.mjs` | `test:server-probe` |
-| `scripts/product-binaries.mjs`, `scripts/machine-config.mjs` | `test:product-binaries` and `test:install-kyckr` |
+| `scripts/product-binaries.mjs`, `scripts/machine-config.mjs` | `test:product-binaries`, `test:install-kyckr` and `test:install-toolchains` |
 | `scripts/ci/install-kyckr.mjs` | `test:install-kyckr` |
+| `scripts/ci/install-toolchains.mjs` | `test:install-toolchains` |
 | `YCKR crates/yckr-source/src/behavior/polyglot/{java,kotlin}_*`, `YCKR crates/yckr-source/tests/fixtures/behavior/Jvm*` | `test:behavior-jvm` (needs javac, kotlinc) |
 | `YCKR crates/yckr-source/src/behavior/polyglot/{cs,swift}*` | `test:behavior-native-runtime` (needs dotnet, swiftc) |
 

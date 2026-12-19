@@ -15,9 +15,14 @@ impl ReleaseCli {
     #[cfg(unix)]
     const FAKE_GRADLE: &'static str = r#"#!/bin/sh
 if [ "$1" = "--version" ]; then echo "Gradle 8.11.1"; exit 0; fi
-printf '%s\n' "$*" > "$GRADLE_RECORD/arguments.txt"
-printenv signing.android.keystore > "$GRADLE_RECORD/keystore.txt"
-printenv signing.android.keystorePasswordFile > "$GRADLE_RECORD/password-file.txt"
+for argument in "$@"; do
+  case "$argument" in
+    -Psigning.android.keystore=*) printf '%s\n' "${argument#*=}" > "$GRADLE_RECORD/keystore.txt" ;;
+    -Psigning.android.keystorePasswordFile=*) printf '%s\n' "${argument#*=}" > "$GRADLE_RECORD/password-file.txt" ;;
+    -P*) ;;
+    *) printf '%s\n' "$argument" >> "$GRADLE_RECORD/plain-arguments.txt" ;;
+  esac
+done
 mkdir -p app/build/outputs/apk/release app/build/outputs/bundle/release
 printf 'apk' > app/build/outputs/apk/release/app-release.apk
 printf 'aab' > app/build/outputs/bundle/release/app-release.aab
@@ -104,6 +109,15 @@ printf 'aab' > app/build/outputs/bundle/release/app-release.aab
     }
 
     #[cfg(unix)]
+    fn plain_arguments(record: &Path) -> String {
+        fs::read_to_string(record.join("plain-arguments.txt"))
+            .expect("arguments")
+            .lines()
+            .collect::<Vec<_>>()
+            .join(" ")
+    }
+
+    #[cfg(unix)]
     fn fill_gradle_cache(root: &Path) {
         for module in [
             "com.android.tools.build/gradle/8.7.3",
@@ -146,7 +160,7 @@ fn the_staged_android_project_signs_release_builds_from_the_settings() {
             .join("dist/android/ReleaseCheck/project/app/build.gradle.kts"),
     )
     .expect("gradle file");
-    assert!(gradle.contains("System.getenv(\"signing.android.keystore\")"));
+    assert!(gradle.contains("providers.gradleProperty(\"signing.android.keystore\")"));
     assert!(gradle.contains("signingConfig = signingConfigs.getByName(\"release\")"));
     assert!(gradle.contains("versionCode = 3\n"));
 }
@@ -172,7 +186,7 @@ fn a_release_without_a_keystore_stops_before_gradle_builds() {
         message.contains("missing: signing.android.keystore, signing.android.keystorePasswordFile, signing.android.keyAlias."),
         "{message}"
     );
-    assert!(!tools.path().join("arguments.txt").exists());
+    assert!(!tools.path().join("plain-arguments.txt").exists());
 }
 
 #[cfg(unix)]
@@ -194,9 +208,8 @@ fn a_release_publishes_the_signed_apk_and_app_bundle() {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
-    let arguments = fs::read_to_string(tools.path().join("arguments.txt")).expect("arguments");
     assert_eq!(
-        arguments.trim(),
+        ReleaseCli::plain_arguments(tools.path()),
         "--no-daemon --console=plain assembleRelease bundleRelease"
     );
     let keystore = fs::read_to_string(tools.path().join("keystore.txt")).expect("keystore");
@@ -297,9 +310,8 @@ fn a_release_runs_gradle_offline_when_its_cache_holds_the_pinned_modules() {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
-    let arguments = fs::read_to_string(tools.path().join("arguments.txt")).expect("arguments");
     assert_eq!(
-        arguments.trim(),
+        ReleaseCli::plain_arguments(tools.path()),
         "--no-daemon --console=plain --offline assembleRelease bundleRelease"
     );
     let stdout = String::from_utf8_lossy(&output.stdout);

@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { MachineConfig } from '../machine-config.mjs';
 import { MachineToolchains } from '../machine-toolchains.mjs';
 
 class LanguageToolchains {
@@ -200,16 +200,6 @@ class LanguageToolchains {
     console.log(`kotlinWasmStdlib -> ${MachineToolchains.set('kotlinWasmStdlib', file)}`);
   }
 
-  static cacheRoot() {
-    const home = process.env.HOME || process.env.USERPROFILE || homedir();
-    const roots = {
-      darwin: () => join(home, 'Library', 'Caches', 'Tachyon'),
-      win32: () => join(process.env.LOCALAPPDATA || join(home, 'AppData', 'Local'), 'Tachyon', 'Cache'),
-      linux: () => join(process.env.XDG_CACHE_HOME || join(home, '.cache'), 'tachyon'),
-    };
-    return process.env.TAC_CACHE_DIR || (roots[process.platform] ?? roots.linux)();
-  }
-
   /** @param {string} directory */
   static installPyodide(directory) {
     const { url, sha256, version, files } = LanguageToolchains.pyodide;
@@ -217,7 +207,7 @@ class LanguageToolchains {
     const unpacked = join(directory, 'pyodide');
     LanguageToolchains.download(url, file, sha256);
     LanguageToolchains.unpack(file, unpacked);
-    const target = join(LanguageToolchains.cacheRoot(), 'python-web', version);
+    const target = join(MachineConfig.cacheRoot(), 'python-web', version);
     mkdirSync(target, { recursive: true });
     for (const name of files) copyFileSync(join(unpacked, 'pyodide', name), join(target, name));
     console.log(`Pyodide ${version} core files -> ${target}`);

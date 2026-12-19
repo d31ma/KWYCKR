@@ -27,21 +27,16 @@ impl NativeReproducibility {
         program: &str,
         arguments: &[&str],
     ) -> Result<String, Failure> {
-        let epoch = Self::source_date_epoch().to_string();
-        let environment = Self::environment(&epoch);
-        let limit = NativeHost::LONG_TOOL_TIME_LIMIT;
-        NativeHost::run_limited(program, arguments, None, &environment, limit).await
+        Self::run_long_tool_in(program, arguments, None).await
     }
 
-    pub(super) async fn run_long_tool_in_with(
+    pub(super) async fn run_long_tool_in(
         program: &str,
         arguments: &[&str],
         working_directory: Option<&Path>,
-        variables: &[(&str, &str)],
     ) -> Result<String, Failure> {
         let epoch = Self::source_date_epoch().to_string();
-        let mut environment = Self::environment(&epoch).to_vec();
-        environment.extend_from_slice(variables);
+        let environment = Self::environment(&epoch);
         let limit = NativeHost::LONG_TOOL_TIME_LIMIT;
         NativeHost::run_limited(program, arguments, working_directory, &environment, limit).await
     }

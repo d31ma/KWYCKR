@@ -508,6 +508,14 @@ machine contracts have their own, independent major versions.
 
 ### Fixed
 
+- **A signed Android release builds on Linux.** `kwyckr bundle --target android
+  --release` gives Gradle the signing files and the key alias as project
+  properties (`-Psigning.android.keystore=...`), no longer as environment
+  variables with dots in their names, which `/bin/sh` on Debian and Ubuntu
+  drops before Gradle starts. The password itself is never on the command
+  line; only the path of its file is.
+- `scripts/ci/install-toolchains.mjs` puts Pyodide in the cache that `kwyckr`
+  reads: `cache.dir` in `~/.yckr/config.json`, or the default `yckr` folder.
 - **A page that only receives tracks gets `MediaTrackArrived`**
   (TAC-MEDIA-LISTEN-ONLY, ADR 0129 amendment). A page that never called Media,
   such as a listen-only call participant, got no events for the tracks that
