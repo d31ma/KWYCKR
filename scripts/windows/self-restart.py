@@ -15,7 +15,7 @@ import time
 import urllib.request
 from typing import TextIO
 
-READY = "Tachyon preview ready"
+READY = "KWYCKR preview ready"
 RESTARTING = "Restarting the preview"
 WAIT_SECONDS = 90
 STOP_SECONDS = 30

@@ -84,7 +84,7 @@ def check_startup(stdout: queue.Queue[str], stderr: queue.Queue[str]) -> None:
     if startup.get("installed") != ["CTRL_C", "CTRL_BREAK", "CTRL_CLOSE", "CTRL_LOGOFF", "CTRL_SHUTDOWN"]:
         raise RuntimeError(f"unexpected startup event: {startup}")
     ready = next_line(stdout, "server readiness")
-    if "Tachyon server ready" not in ready:
+    if "KWYCKR server ready" not in ready:
         raise RuntimeError(f"unexpected readiness line: {ready}")
 
 
