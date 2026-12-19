@@ -280,6 +280,10 @@ fn a_signed_windows_release_passes_the_signing_check_and_reaches_the_windows_too
     let message = String::from_utf8_lossy(&output.stderr);
     assert!(message.contains("KW1605"), "{message}");
     assert!(
+        message.contains("The Windows host requires a Windows build machine"),
+        "{message}"
+    );
+    assert!(
         !message.contains("signing.windows.certificate"),
         "{message}"
     );

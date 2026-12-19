@@ -253,11 +253,19 @@ impl NativeCompiler {
         options: &NativeBuildOptions,
     ) -> Result<(), Failure> {
         super::linux_packages::LinuxPackages::check(application, options.target, options.release)?;
+        Self::check_windows_signing(options)?;
         super::desktop_build_machine::DesktopBuildMachine::check(
             options.target,
             options.package,
             std::env::consts::OS,
         )
+    }
+
+    fn check_windows_signing(options: &NativeBuildOptions) -> Result<(), Failure> {
+        if options.target == NativeTarget::Windows {
+            WindowsHostGenerator::signing(options)?;
+        }
+        Ok(())
     }
 
     async fn build_project_in_mode(

@@ -240,10 +240,7 @@ impl WindowsHostGenerator {
             .try_for_each(|name| NativeBuildFolders::remove_file(&bin.join(name)))
     }
 
-    fn prepare_release(
-        application: &NativeApplication,
-        web_bundle: &Path,
-        bundle: &Path,
+    pub(super) fn signing(
         options: &super::compiler::NativeBuildOptions,
     ) -> Result<Option<WindowsRelease>, Failure> {
         if !options.release {
@@ -255,10 +252,19 @@ impl WindowsHostGenerator {
                 &format!("Cannot read the working directory: {error}"),
             )
         })?;
-        let release = WindowsRelease::from_environment(
-            |name| options.settings.value(name),
-            &working_directory,
-        )?;
+        WindowsRelease::from_environment(|name| options.settings.value(name), &working_directory)
+            .map(Some)
+    }
+
+    fn prepare_release(
+        application: &NativeApplication,
+        web_bundle: &Path,
+        bundle: &Path,
+        options: &super::compiler::NativeBuildOptions,
+    ) -> Result<Option<WindowsRelease>, Failure> {
+        let Some(release) = Self::signing(options)? else {
+            return Ok(None);
+        };
         release.stage_layout(
             application,
             web_bundle,
