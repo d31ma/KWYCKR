@@ -13,7 +13,7 @@ use axum::http::{HeaderValue, Request, Response, StatusCode};
 use std::sync::Arc;
 use tokio_util::sync::CancellationToken;
 use tower_http::services::ServeDir;
-use yckr_core::routing::{RouteMatch, match_route};
+use yckr_core::routing::RouteMatch;
 use yckr_serve::middleware_outcome::MiddlewareOutcome;
 use yckr_serve::producer_tasks::ProducerTasks;
 use yckr_serve::route_verbs::RouteVerbs;
@@ -88,49 +88,54 @@ impl FrontendDispatch {
         self.found_target(found, request)
     }
 
-    fn find_route(&self, path: &str) -> Option<(Vec<&DeclaredRoute>, RouteMatch)> {
-        let patterns = self.routes.iter().map(|route| route.route.as_str());
-        let matched = match_route(patterns, path)?;
+    fn find_route(&self, path: &str) -> Option<(Vec<&DeclaredRoute>, String)> {
+        let pattern = self.found_pattern(path)?;
         let entries: Vec<&DeclaredRoute> = self
             .routes
             .iter()
-            .filter(|route| route.route == matched.route)
+            .filter(|route| route.route == pattern)
             .collect();
         let found = !entries.is_empty();
-        found.then_some((entries, matched))
+        found.then_some((entries, pattern))
+    }
+
+    fn found_pattern(&self, path: &str) -> Option<String> {
+        let patterns = self.routes.iter().map(|route| route.route.as_str());
+        let found = RouteMatch::find(patterns, path)?;
+        Some(found.map_or_else(|refusal| refusal.route, |matched| matched.route))
     }
 
     fn found_target(
         &self,
-        found: Option<(Vec<&DeclaredRoute>, RouteMatch)>,
+        found: Option<(Vec<&DeclaredRoute>, String)>,
         request: &Request<Body>,
     ) -> FrontendTarget {
         match found {
             None => FrontendTarget::File,
-            Some((entries, matched)) => self.mapped_target(&entries, &matched, request),
+            Some((entries, pattern)) => self.mapped_target(&entries, &pattern, request),
         }
     }
 
     fn mapped_target(
         &self,
         entries: &[&DeclaredRoute],
-        matched: &RouteMatch,
+        pattern: &str,
         request: &Request<Body>,
     ) -> FrontendTarget {
         let socket = entries.iter().any(|entry| entry.mapping.socket.is_some());
         if socket {
             return FrontendTarget::Backend;
         }
-        self.http_target(entries, matched, request)
+        self.http_target(entries, pattern, request)
     }
 
     fn http_target(
         &self,
         entries: &[&DeclaredRoute],
-        matched: &RouteMatch,
+        pattern: &str,
         request: &Request<Body>,
     ) -> FrontendTarget {
-        let shared = self.page_routes.contains(&matched.route);
+        let shared = self.page_routes.iter().any(|route| route == pattern);
         let page = [shared, Self::asks_for_page(entries, request)] == [true, true];
         FrontendTarget::of_http_route(shared, page)
     }

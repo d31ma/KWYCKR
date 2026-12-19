@@ -15,15 +15,26 @@ impl HandlerSite {
     const HOME_TEXT: &'static str = "Home";
     const CONTROLLER_PATH: &'static str = "server/controllers/ItemsController.js";
     const CONTROLLER: &'static str = "@RequestRoute('/items/{id}')\n@Public\nexport class ItemsController {\n  @GetRoute\n  get(@FromPath id, request) {\n    return { id, method: request.method }\n  }\n  @PostRoute\n  async post(@FromPath id, request) {\n    return { created: id, body: await request.text() }\n  }\n}\n";
+    const FILES_PATH: &'static str = "server/controllers/FilesController.js";
+    const FILES: &'static str = "@RequestRoute('/files')\n@Public\nexport class FilesController {\n  @GetRoute('/{key...}')\n  get(@FromPath key) {\n    return { key }\n  }\n}\n";
     const HOST: &'static str = "127.0.0.1";
     const HOME: &'static str = "/";
+    const NOT_FOUND: &'static str = "404";
 
     fn create() -> tempfile::TempDir {
         let root = tempfile::tempdir().expect("project");
         TestSite::write(root.path(), Self::PAGE, Self::PAGE_TAG);
         TestSite::write(root.path(), Self::VIEW_PATH, Self::VIEW);
         TestSite::write(root.path(), Self::CONTROLLER_PATH, Self::CONTROLLER);
+        TestSite::write(root.path(), Self::FILES_PATH, Self::FILES);
         root
+    }
+
+    async fn status_linked(path: &str) -> String {
+        let root = Self::create();
+        let link = RecordingBackend::start(RecordingBackend::echo()).await;
+        let answer = Self::ask_linked(root.path(), link, path).await;
+        String::from(TestSite::status(&answer))
     }
 
     async fn ask_linked(root: &Path, link: BackendLink, path: &str) -> String {
@@ -74,6 +85,18 @@ impl PagesOnlySite {
         }
         root
     }
+
+    async fn ask(path: &str) -> String {
+        let root = Self::create();
+        let server = TestSite::bind(root.path(), &TestSite::options(false))
+            .await
+            .expect("frontend");
+        let port = server.address().port();
+        let stop = TestSite::serve(server);
+        let answer = TestSite::ask(port, path, HandlerSite::HOST, "").await;
+        let _stopped = stop.send(());
+        answer
+    }
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -112,4 +135,40 @@ async fn a_project_without_handlers_still_serves_generated_output() {
     );
     assert!(service.contains(PagesOnlySite::SERVICE_TEXT), "{service}");
     assert!(!service.contains(PagesOnlySite::TEMPLATE_TEXT), "{service}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_parent_folder_value_matches_no_page() {
+    let answer = PagesOnlySite::ask("/docs/..").await;
+    assert_eq!(TestSite::status(&answer), HandlerSite::NOT_FOUND);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_encoded_parent_folder_value_matches_no_page() {
+    let answer = PagesOnlySite::ask("/docs/%2e%2e").await;
+    assert_eq!(TestSite::status(&answer), HandlerSite::NOT_FOUND);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_current_folder_value_never_opens_the_dynamic_page() {
+    let answer = PagesOnlySite::ask("/docs/%2e").await;
+    assert!(!answer.contains(PagesOnlySite::TEMPLATE_TEXT), "{answer}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_parent_folder_value_matches_no_backend_route() {
+    let status = HandlerSite::status_linked("/items/%2e%2e").await;
+    assert_eq!(status, HandlerSite::NOT_FOUND);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_rest_of_a_path_reaches_the_backend() {
+    let status = HandlerSite::status_linked("/files/2026/report.txt").await;
+    assert_eq!(status, RecordingBackend::OK);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_refused_rest_of_a_path_gets_its_answer_from_the_backend() {
+    let status = HandlerSite::status_linked("/files/2026/%2e%2e/secret").await;
+    assert_eq!(status, RecordingBackend::OK);
 }
