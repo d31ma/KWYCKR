@@ -150,7 +150,7 @@ class ScaffoldBrowserGate {
   static async _checkShell(page, scaffold) {
     await page.locator('.hero h1').waitFor({ timeout: ScaffoldBrowserGate._timeout })
     const brand = await page.locator('.shell .brand strong').textContent()
-    assert.equal(brand, 'Tachyon')
+    assert.equal(brand, 'KWYCKR')
     const heroBackground = await page.locator('.hero').evaluate((hero) => getComputedStyle(hero).backgroundImage)
     assert.match(heroBackground, /linear-gradient/)
     if (!scaffold.shellService) return
