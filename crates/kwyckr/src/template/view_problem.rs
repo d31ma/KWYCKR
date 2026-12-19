@@ -39,7 +39,11 @@ impl ViewProblem {
                 "The view reads {path}, but {word} is not a member of {class}{}",
                 Self::question(nearest)
             ),
-            help: Self::help(&path, word, (class, &rule), nearest, names),
+            help: format!(
+                "{}{}",
+                Self::help(&path, word, (class, &rule), nearest, names),
+                Self::type_rule(nearest, names)
+            ),
             word: word.to_owned(),
             path,
         }
@@ -92,6 +96,15 @@ impl ViewProblem {
                 "A view writes a member of a service in camel case: `cpu_text` is cpuText.",
             ),
             _ => String::from("A view reads only the public members of a service."),
+        }
+    }
+
+    fn type_rule(nearest: Option<&str>, names: &[String]) -> &'static str {
+        match (nearest, names) {
+            (None, [_, ..]) => {
+                " A member reaches the view only when its type is text, a number, true or false, a model, or a list of these."
+            }
+            _ => "",
         }
     }
 

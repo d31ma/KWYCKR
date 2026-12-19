@@ -53,9 +53,9 @@ impl<'a> ViewExpressionCheck<'a> {
     pub(super) fn read_owner_path(&mut self, path: &str, scope: &ViewScope, place: &ViewPlace<'_>) {
         let parts = path.split_once('.');
         let owned = parts.filter(|(owner, _)| scope.property(owner).is_none());
-        owned.into_iter().for_each(|(owner, member)| {
+        if let Some((owner, member)) = owned {
             self.service_member(owner, member, path.to_owned(), place);
-        });
+        }
     }
 
     fn text<'b>(value: &'b Value, key: &str) -> &'b str {
@@ -149,10 +149,14 @@ impl<'a> ViewExpressionCheck<'a> {
             return ViewType::value(members.extension(), members.shape(member));
         }
         let problem = self.missing_member(instance, member, path, members);
-        problem
-            .into_iter()
-            .for_each(|problem| self.report(&problem, place));
+        self.report_missing(problem.as_ref(), place);
         ViewType::Unknown
+    }
+
+    fn report_missing(&mut self, problem: Option<&ViewProblem>, place: &ViewPlace<'_>) {
+        if let Some(problem) = problem {
+            self.report(problem, place);
+        }
     }
 
     fn load_members(&mut self, instance: &str) {

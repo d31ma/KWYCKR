@@ -107,6 +107,7 @@ fn an_unknown_service_member_names_the_view_the_line_and_the_word() {
             "client/components/monitor/overview/tac.html line 2: The view reads monitor.nosuch, but nosuch is not a member of MonitorService.",
             "tac.html:24..30",
             "MonitorService has cpuText, drive, drives, main.",
+            "A member reaches the view only when its type is text",
         ],
     );
 }

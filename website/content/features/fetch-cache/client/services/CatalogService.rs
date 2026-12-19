@@ -10,8 +10,9 @@ impl CatalogService {
         self.count = Self::count_items(self.products_client.list());
     }
 
-    pub fn add(&self) -> BehaviorResult<BehaviorValue> {
-        self.products_client.save(BehaviorValue::object([("name", "anvil".into())]))
+    pub fn add(&self) -> BehaviorResult<()> {
+        self.products_client.save(BehaviorValue::object([("name", "anvil".into())]))?;
+        Ok(())
     }
 
     fn count_items(answer: BehaviorResult<BehaviorValue>) -> usize {

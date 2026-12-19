@@ -3,7 +3,8 @@
 struct CatalogService {
     behaviors: BehaviorContext,
     sku: String,
-    reads: std::cell::Cell<f64>,
+    reads: f64,
+    counted: std::cell::Cell<f64>,
 }
 impl CatalogService {
     fn new() -> Self {
@@ -11,14 +12,15 @@ impl CatalogService {
         Self {
             behaviors: Behaviors::create::<CatalogSetup>(options).expect("behavior context"),
             sku: "anvil".into(),
-            reads: std::cell::Cell::new(0.0),
+            reads: 0.0,
+            counted: std::cell::Cell::new(0.0),
         }
     }
 
     #[Cached]
     fn find(&self, sku: BehaviorValue) -> BehaviorResult<BehaviorValue> {
-        let reads = self.reads.get() + 1.0;
-        self.reads.set(reads);
+        let reads = self.counted.get() + 1.0;
+        self.counted.set(reads);
         Ok(Self::entry(sku, BehaviorValue::Number(reads)))
     }
 
@@ -29,7 +31,7 @@ impl CatalogService {
 
     #[ClearCache({"method":"find"})]
     fn invalidate(&self, sku: BehaviorValue) -> BehaviorResult<BehaviorValue> {
-        Ok(Self::entry(sku, BehaviorValue::Number(self.reads.get())))
+        Ok(Self::entry(sku, BehaviorValue::Number(self.counted.get())))
     }
 
     fn entry(sku: BehaviorValue, reads: BehaviorValue) -> BehaviorValue {

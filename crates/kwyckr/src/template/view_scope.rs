@@ -29,12 +29,19 @@ impl ViewScope {
             .split(|letter: char| !(letter.is_alphanumeric() || letter == '_'))
             .filter(|name| !name.is_empty())
             .collect();
-        let item = (names.len() == 1).then_some(item).unwrap_or_default();
+        let item = Self::only_item(names.len(), item);
         let bindings = names
             .into_iter()
             .map(|name| (name.to_owned(), item.clone()));
         inner.loops.extend(bindings);
         inner
+    }
+
+    fn only_item(names: usize, item: ViewType) -> ViewType {
+        match names {
+            1 => item,
+            _ => ViewType::Unknown,
+        }
     }
 
     pub(super) fn name(&self, name: &str) -> Option<&ViewType> {
