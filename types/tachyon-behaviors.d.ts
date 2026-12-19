@@ -102,7 +102,7 @@ declare global {
   }
 
   interface BehaviorEntityOptions {
-    /** The entity adapter that stores this class. In Tac, "indexeddb" keeps the rows in the browser's IndexedDB with no adapter code; any other name comes from the Setup's `entities`. */
+    /** The entity adapter that stores this class. In the client, "indexeddb" keeps the rows in the browser's IndexedDB with no adapter code; any other name comes from the Setup's `entities`. */
     adapter: 'indexeddb' | (string & {});
     /** The partition field of an "indexeddb" Entity (ADR 0125). Every Store query must compare it with Equals. A JavaScript or TypeScript service reads one partition through the field's index; a WebAssembly or Dart service loads a partition with the repository's `load` before it reads it. */
     partition?: string;
@@ -712,7 +712,7 @@ declare global {
   const OnStop: BehaviorBareMarker<ApplicationLifecycleAnnotation>;
   /** An `@Every` interval: a whole number followed by `ms`, `s`, `m` or `h`, from 1 second to 24 hours, such as `'60s'`. */
   type BehaviorEveryInterval = `${number}${'ms' | 's' | 'm' | 'h'}`;
-  /** Every: the page calls this method of a Tac service again after each interval, like `@Every('60s')`, while the page is shown. The method takes no parameters, and runs never overlap (ADR 0120). */
+  /** Every: the page calls this method of a client service again after each interval, like `@Every('60s')`, while the page is shown. The method takes no parameters, and runs never overlap (ADR 0120). */
   function Every(interval: BehaviorEveryInterval): ApplicationLifecycleAnnotation;
 
   const Setup: BehaviorBareMarker<BehaviorConfigurationAnnotation>;
@@ -786,7 +786,7 @@ declare global {
   function Allow(...roles: [BehaviorConstructor, ...BehaviorConstructor[]]): BehaviorAccessAnnotation;
   /** IdentityProvider: the one class that says who is signed in. Its method `identify(request)` returns `{ user, roles }`, or `null` when nobody is signed in. Put it in server/controllers/<Name>IdentityProvider. */
   const IdentityProvider: BehaviorBareMarker<BehaviorClassAnnotation>;
-  /** ErrorHandler: this class handles errors from same-language Yon controllers. Put it in server/controllers/<Name>ErrorHandler. */
+  /** ErrorHandler: this class handles errors from same-language server controllers. Put it in server/controllers/<Name>ErrorHandler. */
   const ErrorHandler: BehaviorBareMarker<BehaviorClassAnnotation>;
   /** HandlesError: handle the native error type declared on the first parameter, with an optional request parameter. This marker takes no arguments. */
   const HandlesError: BehaviorBareMarker<BehaviorErrorMethodAnnotation>;
@@ -863,11 +863,11 @@ declare global {
   const Id: BehaviorBareMarker<BehaviorFieldAnnotation>;
   const Needs: BehaviorBareMarker<BehaviorFieldAnnotation> & ((...providers: [BehaviorConstructor, ...BehaviorConstructor[]]) => BehaviorClassAnnotation);
   function Named(provider: string): BehaviorFieldAnnotation;
-  /** LocalState: keep this Tac service field in the browser's localStorage. The value comes back after a reload and in later visits on this device. Values are JSON, at most 64 KiB. Never keep a secret here. */
+  /** LocalState: keep this client service field in the browser's localStorage. The value comes back after a reload and in later visits on this device. Values are JSON, at most 64 KiB. Never keep a secret here. */
   const LocalState: BehaviorBareMarker<BehaviorFieldAnnotation>;
-  /** SessionState: keep this Tac service field in the browser's sessionStorage. The value comes back after a reload in the same tab only. Values are JSON, at most 64 KiB. Never keep a secret here. */
+  /** SessionState: keep this client service field in the browser's sessionStorage. The value comes back after a reload in the same tab only. Values are JSON, at most 64 KiB. Never keep a secret here. */
   const SessionState: BehaviorBareMarker<BehaviorFieldAnnotation>;
-  /** CacheSettings: names the cache that this class's Cached methods use, and sets its limits. In Tac, a cache that the Setup does not configure is kept in the browser Cache API (in memory only where that API is missing). */
+  /** CacheSettings: names the cache that this class's Cached methods use, and sets its limits. In the client, a cache that the Setup does not configure is kept in the browser Cache API (in memory only where that API is missing). */
   function CacheSettings(options: BehaviorCacheConfigOptions): BehaviorClassAnnotation;
   /** Cached: keep this method's answer in the class cache, on a service or an HTTPClient method (ADR 0087). The cache key is the parameters marked @CacheKey, or every parameter when none is marked. */
   const Cached: BehaviorBareMarker<BehaviorCacheMethodAnnotation>;

@@ -6,11 +6,11 @@ module Kernel
 
   def require(name)
     return false if %w[json set time].include?(name.to_s)
-    raise LoadError, "cannot load such file -- #{name} (Tac Ruby services are one file)"
+    raise LoadError, "cannot load such file -- #{name} (client Ruby services are one file)"
   end
 
   def require_relative(name)
-    raise LoadError, "cannot load such file -- #{name} (Tac Ruby services are one file)"
+    raise LoadError, "cannot load such file -- #{name} (client Ruby services are one file)"
   end
 
   def warn(*messages)
@@ -19,7 +19,7 @@ module Kernel
   end
 
   def sleep(*)
-    raise NotImplementedError, "sleep would freeze the page; Tac Ruby calls are synchronous"
+    raise NotImplementedError, "sleep would freeze the page; client Ruby calls are synchronous"
   end
 end
 

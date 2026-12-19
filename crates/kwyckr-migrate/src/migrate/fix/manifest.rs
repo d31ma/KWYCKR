@@ -311,7 +311,7 @@ impl PlannedManifest {
         }));
         self.manual_steps.push(ManualStep::new(
             source,
-            format!("{source} is no longer read; client/manifest.json is the Tac configuration (ADR 0052)."),
+            format!("{source} is no longer read; client/manifest.json is the client configuration (ADR 0052)."),
             format!("Finish the steps for {source} above, then delete it."),
         ));
     }

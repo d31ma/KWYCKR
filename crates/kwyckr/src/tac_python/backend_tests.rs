@@ -601,8 +601,8 @@ fn python_async_methods_settle_through_page_tasks_and_cancel_on_dispose() {
         report["finished"],
         json!([
             [1, {"value": {"total": 5}}],
-            [2, {"error": "Python Tac operation failed."}],
-            [3, {"error": "Python Tac task owner was disposed.", "code": "CANCELLED"}],
+            [2, {"error": "Python client operation failed."}],
+            [3, {"error": "Python client task owner was disposed.", "code": "CANCELLED"}],
         ]),
         "{report}"
     );
@@ -713,7 +713,7 @@ fn python_document_title_field_is_refused_with_ty1605() {
     assert_eq!(diagnostic.code.number(), 1605, "{failure}");
     assert_eq!(
         diagnostic.message,
-        "Python Tac services cannot use `DocumentTitle`: it belongs to the page.",
+        "Python client services cannot use `DocumentTitle`: it belongs to the page.",
         "{failure}"
     );
     let span = &diagnostic.spans[0];

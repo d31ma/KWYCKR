@@ -87,15 +87,15 @@ class _TacPythonRuntime:
         except OverflowError as error:
             return _tac_json.dumps({'error': str(error)})
         except Exception:
-            return _tac_json.dumps({'error': 'Python Tac operation failed.'})
+            return _tac_json.dumps({'error': 'Python client operation failed.'})
 
     def _require_idle(self):
         if self.busy:
-            raise ValueError('Python Tac owner is busy.')
+            raise ValueError('Python client owner is busy.')
 
     def _request(self, text):
         if type(text) is not str or len(text.encode('utf-8')) > self.MAX_REQUEST:
-            raise ValueError('Python Tac request exceeds bounds.')
+            raise ValueError('Python client request exceeds bounds.')
         request = _tac_json.loads(text)
         self._request_identity(request)
         self._member_size(request, text)
@@ -103,18 +103,18 @@ class _TacPythonRuntime:
 
     def _request_identity(self, request):
         if type(request) is not dict or request.get('route') != 'web':
-            raise ValueError('Python Tac requires its owned web request.')
+            raise ValueError('Python client requires its owned web request.')
         self._owner_id(request.get('owner'))
         self._service_name(request.get('service'))
 
     def _owner_id(self, owner):
         valid = type(owner) is str and len(owner) == 36 and str(_tac_uuid.UUID(owner)) == owner
         if not valid:
-            raise ValueError('Python Tac requires a valid owner UUID.')
+            raise ValueError('Python client requires a valid owner UUID.')
 
     def _service_name(self, service):
         if service not in self.metadata['services']:
-            raise ValueError('Python Tac service was not registered.')
+            raise ValueError('Python client service was not registered.')
 
     def _member_size(self, request, text):
         size = len(text.encode('utf-8'))
@@ -155,11 +155,11 @@ class _TacPythonRuntime:
 
     def _owner_capacity(self):
         if len(self.owners) >= self.MAX_OWNERS:
-            raise ValueError('Python Tac owner capacity was exceeded.')
+            raise ValueError('Python client owner capacity was exceeded.')
 
     def _properties(self, properties):
         if type(properties) is not dict:
-            raise ValueError('Python Tac properties must be a JSON object.')
+            raise ValueError('Python client properties must be a JSON object.')
         self.codec.plain(properties)
 
     def _describe(self, owner):
@@ -230,7 +230,7 @@ class _TacPythonRuntime:
 
     def _writable(self, metadata, name):
         if name not in metadata['writable']:
-            raise ValueError('Python Tac field is not writable.')
+            raise ValueError('Python client field is not writable.')
 
     def _call(self, request):
         owner = self._owner(request)
@@ -251,7 +251,7 @@ class _TacPythonRuntime:
     async def _after_start(self, owner, method, arguments):
         await _tac_asyncio.gather(owner.starting, return_exceptions=True)
         if not self.graph.started(owner.root):
-            raise ValueError('Python Tac service did not start.')
+            raise ValueError('Python client service did not start.')
         value = getattr(owner.root, method['name'])(*arguments)
         if _tac_inspect.isawaitable(value):
             value = await value
@@ -263,13 +263,13 @@ class _TacPythonRuntime:
 
     def _arguments(self, method, values):
         if type(values) is not list or len(values) != len(method['arguments']):
-            raise ValueError('Python Tac method argument count does not match.')
+            raise ValueError('Python client method argument count does not match.')
         return [self.codec.read(shape, value) for shape, value in zip(method['arguments'], values)]
 
     def _synchronous(self, value):
         if _tac_inspect.isawaitable(value):
             self.graph.require_synchronous([value])
-            raise ValueError('Python Tac synchronous method returned an awaitable.')
+            raise ValueError('Python client synchronous method returned an awaitable.')
 
     def _event(self, request):
         owner = self._owner(request)
@@ -298,7 +298,7 @@ class _TacPythonRuntime:
 
     def publish(self, owner, name, value, retain):
         if owner.disposed or self.emit is None:
-            raise ValueError('Python Tac events need a live owner on the page.')
+            raise ValueError('Python client events need a live owner on the page.')
         signal = {'route': owner.route, 'service': owner.service, 'owner': owner.id,
                   'name': name, 'value': self.codec.result({'model': name}, value), 'retain': retain}
         self.emit(_tac_json.dumps(signal, allow_nan=False))
@@ -330,5 +330,5 @@ class _TacPythonRuntime:
             return _tac_json.dumps({'task': value.task_id})
         answer = _tac_json.dumps({'value': self.codec.plain(value)}, allow_nan=False)
         if len(answer.encode('utf-8')) > self.MAX_REQUEST:
-            raise ValueError('Python Tac response exceeds bounds.')
+            raise ValueError('Python client response exceeds bounds.')
         return answer

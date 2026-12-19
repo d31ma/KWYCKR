@@ -4,8 +4,8 @@ import json as _tac_json
 class _TacPythonTasks:
     MAX_TASKS = 256
     MAX_ANSWER = 1048576
-    FAILED = 'Python Tac operation failed.'
-    CANCELLED = 'Python Tac task owner was disposed.'
+    FAILED = 'Python client operation failed.'
+    CANCELLED = 'Python client task owner was disposed.'
 
     def __init__(self, codec):
         self.codec = codec
@@ -15,7 +15,7 @@ class _TacPythonTasks:
 
     def require_capacity(self):
         if len(self.running) >= self.MAX_TASKS:
-            raise ValueError('Python Tac task capacity was exceeded.')
+            raise ValueError('Python client task capacity was exceeded.')
 
     def start(self, owner, returns, awaitable):
         self.next_id += 1

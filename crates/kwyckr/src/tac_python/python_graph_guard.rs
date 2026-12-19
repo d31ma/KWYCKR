@@ -45,7 +45,7 @@ impl PythonGraphGuard {
         if count > 4096 {
             return Err(PythonProviderSource::failure(
                 Path::new("client/services"),
-                "Python Tac dependency graph exceeds 4096 provider acquisitions.",
+                "Python client dependency graph exceeds 4096 provider acquisitions.",
             ));
         }
         Ok(())
@@ -55,7 +55,7 @@ impl PythonGraphGuard {
         if ancestors.contains(name) || ancestors.len() >= 32 {
             return Err(PythonProviderSource::failure(
                 Path::new("client/services"),
-                "Python Tac dependency graph contains a cycle or exceeds 32 levels.",
+                "Python client dependency graph contains a cycle or exceeds 32 levels.",
             ));
         }
         Ok(())

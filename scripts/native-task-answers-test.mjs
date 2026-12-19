@@ -60,7 +60,7 @@ class NativeTaskAnswersCheck {
     const pending = NativeTaskAnswersCheck.call(environment)
     await new Promise((resolve) => setTimeout(resolve, 10))
     environment.tasks.done(NativeTaskAnswersCheck.signal(3, { error: 'Web service task failed.', code: 'HTTP_STATUS' }))
-    await assert.rejects(pending, /Tac native call failed/)
+    await assert.rejects(pending, /Native call failed/)
   }
 
   static async disposedOwnerRejects(environment) {
@@ -88,7 +88,7 @@ class NativeTaskAnswersCheck {
     environment.__tachyonNativeHostCall = () => JSON.stringify({ value: 7 })
     assert.equal(await NativeTaskAnswersCheck.call(environment), 7)
     environment.__tachyonNativeHostCall = () => JSON.stringify({ error: 'Native companion operation failed.' })
-    await assert.rejects(NativeTaskAnswersCheck.call(environment), /Tac native call failed/)
+    await assert.rejects(NativeTaskAnswersCheck.call(environment), /Native call failed/)
   }
 
   static async busyAnswersAreRetried(environment) {
@@ -99,7 +99,7 @@ class NativeTaskAnswersCheck {
     assert.equal(calls, 3)
     environment.NativeState.busyDeadline = 30
     environment.__tachyonNativeHostCall = () => busy
-    await assert.rejects(NativeTaskAnswersCheck.call(environment), /Tac native call failed/)
+    await assert.rejects(NativeTaskAnswersCheck.call(environment), /Native call failed/)
   }
 }
 

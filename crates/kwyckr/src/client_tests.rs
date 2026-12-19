@@ -235,7 +235,7 @@ pub fn run_with(
         other => Err(fail(
             &portable,
             format!(
-                "A Tac test unit is written in one of the realm's own languages; '{other}' is not one of them."
+                "A client test unit is written in one of the realm's own languages; '{other}' is not one of them."
             ),
         )),
     }?;
@@ -1066,7 +1066,7 @@ fn fail(portable: &str, message: impl Into<String>) -> Failure {
         KwyckrCode::from_number(2021),
         message,
         Some(String::from(
-            "A Tac test unit is client/tests/<Name>Test.<ext> declaring one Test class.",
+            "A client test unit is client/tests/<Name>Test.<ext> declaring one Test class.",
         )),
         source_span(portable, 0, 0),
     ))

@@ -10,8 +10,8 @@ private suspend fun behaviorDefaultExchange(request: Map<String, Any?>): Any? = 
 
 private object TacYonHttp {
     private const val ORIGIN = "__YON_ORIGIN__"
-    private const val FAILED = "The native HTTP request to Yon failed."
-    private const val MISSING = "This Android app declares no tac.yon.origin, so its Kotlin HTTP clients have no Yon to call. Set tac.yon.origin in client/manifest.json, or give this client an HTTP adapter in its Setup."
+    private const val FAILED = "The native HTTP request to the server failed."
+    private const val MISSING = "This Android app declares no tac.yon.origin, so its Kotlin HTTP clients have no server to call. Set tac.yon.origin in client/manifest.json, or give this client an HTTP adapter in its Setup."
     private const val MOST_BYTES = 1048576
     private const val MOST_PATH_BYTES = 2048
     private const val MOST_URL_BYTES = 8192

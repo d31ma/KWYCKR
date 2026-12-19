@@ -240,7 +240,7 @@ async function checkPages(browser, origin) {
   await page.goto(`${origin}/drawer/missing`)
   await page.waitForFunction(() => document.documentElement.dataset.tachyonRenderError === 'render_failed')
   assert.equal(await page.locator('#drawer').count(), 0, 'a null required prop never creates the service')
-  assert.ok(errors.some((message) => message.includes("Tac service 'drawer' needs 'open'")), errors.join('\n'))
+  assert.ok(errors.some((message) => message.includes("Client service 'drawer' needs 'open'")), errors.join('\n'))
   page.removeAllListeners('pageerror')
   await page.goto(`${origin}/toggles`)
   await page.waitForFunction(() => document.querySelector('#backdrop')?.hasAttribute('hidden'))

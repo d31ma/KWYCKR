@@ -26,6 +26,6 @@ class TacStreamReport {
 
   /** @param {string} path @param {string} event @param {number} size @returns {string} */
   static #text(path, event, size) {
-    return `Tac dropped a message on the stream ${path}. Its '${event}' event has ${size} bytes, and the limit is ${TacStreamReport.#limit} bytes. Tac kept the stream open and does not report this again for this stream and event. Send smaller messages, for example fewer items or a shorter time window.`
+    return `The page dropped a message on the stream ${path}. Its '${event}' event has ${size} bytes, and the limit is ${TacStreamReport.#limit} bytes. The page kept the stream open and does not report this again for this stream and event. Send smaller messages, for example fewer items or a shorter time window.`
   }
 }

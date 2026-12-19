@@ -35,7 +35,7 @@ pub enum KwyckrCommand {
     #[command(about = "Generate a native host application", display_order = 4)]
     NativeBundle(NativeBundleArgs),
     #[command(
-        about = "Run the Tac development frontend; it links to a running kyckr backend and never starts one",
+        about = "Run the development frontend; it links to a running kyckr backend and never starts one",
         name = "serve",
         alias = "dev",
         display_order = 2,
@@ -47,7 +47,7 @@ pub enum KwyckrCommand {
     )]
     Start(Box<StartArgs>),
     #[command(
-        about = "Run the Tac development frontend for a target, or preview an existing static bundle",
+        about = "Run the development frontend for a target, or preview an existing static bundle",
         display_order = 5,
         after_help = CommandWords::TWO_COMMAND_FLOW
     )]

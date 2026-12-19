@@ -4,10 +4,10 @@ use clap::Subcommand;
 #[derive(Clone, Debug, Subcommand)]
 pub enum AddWhat {
     #[command(
-        about = "Add a Tac or Yon language with an example and its test, for example: yckr --kw add language client ts"
+        about = "Add a client or server language with an example and its test, for example: yckr --kw add language client ts"
     )]
     Language {
-        #[arg(help = "client (Tac) or server (Yon)")]
+        #[arg(help = "client or server")]
         realm: String,
         #[arg(
             help = "Language: js, ts, dart, rs, cs, fs, go, rb, lua, cpp, swift, kt, java, py for client; js, ts, py, go, java, groovy, kt, cs, fs, php, rb, lua, rs, dart, cpp for server"

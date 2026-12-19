@@ -573,7 +573,7 @@ class TacEntityMirror {
     TacEntityStorage.checkPartition(table, TacEntityPartitions.tables.get(table)?.field ?? '', '')
     const rows = TacEntityMirror.tables.get(table) ?? new Map()
     if (TacEntityMirror.oversized.has(table) || rows.size > TacEntityStorage.scanLimit) {
-      throw new TacStorageError(`The IndexedDB store '${table}' has more than ${TacEntityStorage.scanLimit} rows. A WebAssembly or native Tac service reads its Store from memory, so keep this Table below that size or move the Store to a JavaScript or TypeScript service.`)
+      throw new TacStorageError(`The IndexedDB store '${table}' has more than ${TacEntityStorage.scanLimit} rows. A WebAssembly or native client service reads its Store from memory, so keep this Table below that size or move the Store to a JavaScript or TypeScript service.`)
     }
     TacEntityStorage.declare(table, command.idField, [])
     TacEntityMirror.tables.set(table, rows)

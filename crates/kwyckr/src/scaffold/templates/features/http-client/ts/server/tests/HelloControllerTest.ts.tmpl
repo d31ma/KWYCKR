@@ -2,6 +2,6 @@
 export default class HelloControllerTest {
   async testGetHelloSaysHello(): Promise<void> {
     const hello = this.construct(HelloController).getHello();
-    Assert.equals('Hello from Yon', hello.message);
+    Assert.equals('Hello from the server', hello.message);
   }
 }

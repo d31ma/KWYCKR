@@ -118,7 +118,7 @@ impl Choice for TacLanguage {
         Self::Python,
     ];
     const QUESTION: &'static str =
-        "Which languages do you want for the pages (Tac)? You can choose more than one.";
+        "Which languages do you want for the pages? You can choose more than one.";
 
     fn names(self) -> &'static str {
         self.row().0

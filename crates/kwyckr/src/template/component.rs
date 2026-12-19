@@ -467,7 +467,7 @@ fn cycle_diagnostic(
         source,
         0,
         0,
-        &format!("Tac component cycle detected: {}.", cycle.join(" -> ")),
+        &format!("Client component cycle detected: {}.", cycle.join(" -> ")),
         "Remove one component invocation from the cycle.",
     )
 }

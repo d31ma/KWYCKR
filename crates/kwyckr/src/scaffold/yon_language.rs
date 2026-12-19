@@ -80,7 +80,7 @@ impl Choice for YonLanguage {
         Self::Cpp,
     ];
     const QUESTION: &'static str =
-        "Which languages do you want for the server (Yon)? You can choose more than one.";
+        "Which languages do you want for the server? You can choose more than one.";
 
     fn names(self) -> &'static str {
         Self::NAMES[self as usize]

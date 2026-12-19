@@ -13,7 +13,7 @@ class _TacPythonOwner:
 
     def require_identity(self, request):
         if self.service != request['service'] or self.route != request['route']:
-            raise ValueError('Python Tac owner does not match this service.')
+            raise ValueError('Python client owner does not match this service.')
 
     def retain(self, name, instance, metadata):
         self.retained.add(name)

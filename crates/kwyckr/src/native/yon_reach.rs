@@ -32,13 +32,13 @@ impl YonReach {
 
     fn refusal(platform: &str) -> Failure {
         config_failure(&format!(
-            "The {platform} app calls Yon through client/remotes, but a native app has no Yon on its own origin. Add tac.yon.origin to client/manifest.json, such as {{\"tac\": {{\"yon\": {{\"origin\": \"https://api.example.com\"}}}}}}, and list the app origin in server.origins in server/application.json (ADR 0103)."
+            "The {platform} app calls the server through client/remotes, but a native app has no server on its own origin. Add tac.yon.origin to client/manifest.json, such as {{\"tac\": {{\"yon\": {{\"origin\": \"https://api.example.com\"}}}}}}, and list the app origin in server.origins in server/application.json (ADR 0103)."
         ))
     }
 
     fn offline_note(platform: &str) -> String {
         format!(
-            "Note: the {platform} app is offline-only. The project has Yon routes, but client/manifest.json declares no tac.yon.origin, so the app cannot reach them (ADR 0103)."
+            "Note: the {platform} app is offline-only. The project has server routes, but client/manifest.json declares no tac.yon.origin, so the app cannot reach them (ADR 0103)."
         )
     }
 

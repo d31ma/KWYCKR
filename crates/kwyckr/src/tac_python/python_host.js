@@ -56,7 +56,7 @@ class TacPythonHost {
   }
 
   requireActive() {
-    if (this.disposed) throw new Error('Python Tac host is disposed.')
+    if (this.disposed) throw new Error('Python client host is disposed.')
   }
 
   releaseForPage(persisted) {

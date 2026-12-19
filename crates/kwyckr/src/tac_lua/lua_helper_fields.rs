@@ -108,7 +108,7 @@ impl LuaHelperFields {
     fn hook_failure(helper: &str, path: &Path, at: usize, hook: &str) -> Failure {
         let portable = path.to_string_lossy().replace('\\', "/");
         let message = format!(
-            "The Lua Delegate {helper} has an OnStart, OnStop or OnEvent method. A Lua Tac Delegate is built with the service that needs it, so the page never runs those hooks."
+            "The Lua Delegate {helper} has an OnStart, OnStop or OnEvent method. A Lua client Delegate is built with the service that needs it, so the page never runs those hooks."
         );
         let help = format!(
             "Move the hook from {portable} to the service that needs the Delegate, and let it call plain Delegate methods."

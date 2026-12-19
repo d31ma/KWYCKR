@@ -60,7 +60,7 @@ class _TacPythonCodec:
 
     def _require_model(self, name, value):
         if type(value) is not dict and type(value) is not self.types.get(name):
-            raise ValueError('Python Tac result does not match its declared model.')
+            raise ValueError('Python client result does not match its declared model.')
 
     def _field_value(self, value, name):
         if type(value) is dict:
@@ -70,11 +70,11 @@ class _TacPythonCodec:
     def _bounded(self, value):
         encoded = _tac_json.dumps(value, allow_nan=False, ensure_ascii=False)
         if len(encoded.encode('utf-8')) > self.MAX_BYTES:
-            raise ValueError('Python Tac JSON exceeds byte bounds.')
+            raise ValueError('Python client JSON exceeds byte bounds.')
 
     def _depth(self, depth):
         if depth > self.MAX_DEPTH:
-            raise ValueError('Python Tac JSON exceeds depth bounds.')
+            raise ValueError('Python client JSON exceeds depth bounds.')
 
     def _read(self, shape, value, depth):
         self._depth(depth)
@@ -94,12 +94,12 @@ class _TacPythonCodec:
 
     def _text(self, value):
         if type(value) is not str:
-            raise ValueError('Python Tac requires text.')
+            raise ValueError('Python client requires text.')
         return value
 
     def _integer(self, value):
         if type(value) is not int or abs(value) > self.MAX_INTEGER:
-            raise ValueError('Python Tac requires a safe whole number.')
+            raise ValueError('Python client requires a safe whole number.')
         return value
 
     def _number(self, value):
@@ -109,12 +109,12 @@ class _TacPythonCodec:
 
     def _finite_float(self, value):
         if type(value) is not float or not _tac_math.isfinite(value):
-            raise ValueError('Python Tac requires a finite number.')
+            raise ValueError('Python client requires a finite number.')
         return value
 
     def _boolean(self, value):
         if type(value) is not bool:
-            raise ValueError('Python Tac requires true or false.')
+            raise ValueError('Python client requires true or false.')
         return value
 
     def _structured(self, shape, value, depth):
@@ -133,7 +133,7 @@ class _TacPythonCodec:
 
     def _require_list(self, value):
         if type(value) is not list or len(value) > self.MAX_ITEMS:
-            raise ValueError('Python Tac requires a bounded list.')
+            raise ValueError('Python client requires a bounded list.')
 
     def _model(self, name, value, depth):
         schema = self.schemas[name]
@@ -150,14 +150,14 @@ class _TacPythonCodec:
 
     def _require_record(self, schema, value):
         if type(value) is not dict or len(value) > self.MAX_ITEMS:
-            raise ValueError('Python Tac requires a bounded model object.')
+            raise ValueError('Python client requires a bounded model object.')
         self._record_keys(schema, value)
 
     def _record_keys(self, schema, value):
         fields = schema['properties']
         valid = set(value).issubset(fields) and set(schema.get('required', [])).issubset(value)
         if not valid:
-            raise ValueError('Python Tac model has unknown or missing fields.')
+            raise ValueError('Python client model has unknown or missing fields.')
 
     def _schema_read(self, schema, value, depth):
         return self._read(self._shape(schema), value, depth)
@@ -208,11 +208,11 @@ class _TacPythonCodec:
     def _dictionary_keys(self, value):
         valid = len(value) <= self.MAX_ITEMS and all(type(key) is str for key in value)
         if not valid:
-            raise ValueError('Python Tac requires bounded string-keyed JSON objects.')
+            raise ValueError('Python client requires bounded string-keyed JSON objects.')
 
     def _plain_model(self, value, depth):
         name = type(value).__name__
         if self.types.get(name) is not type(value):
-            raise ValueError('Python Tac result is not a declared JSON model.')
+            raise ValueError('Python client result is not a declared JSON model.')
         return {field: self._plain(getattr(value, field), depth + 1)
                 for field in self.schemas[name]['properties']}

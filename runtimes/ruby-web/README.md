@@ -1,15 +1,15 @@
-# Tac Ruby WebAssembly runtime
+# Client Ruby WebAssembly runtime
 
-This directory holds the source of the browser runtime for Tac Ruby services,
+This directory holds the source of the browser runtime for client Ruby services,
 not Ruby annotation or service integration. See
 [ADR 0049](../../docs/adr/0049-tac-ruby-uses-a-pinned-mruby-runtime.md).
 The runtime embeds mruby and the Prism source compiler.
 
 The built `ruby-runtime.wasm` is not in git and not inside `ty`. `ty` carries
 this source text and builds the runtime on the developer's machine the first
-time a project with a Tac Ruby service builds. The result goes into the
+time a project with a client Ruby service builds. The result goes into the
 per-user yckr --kw cache at `ruby-web/<SHA-256 of these sources>/`, and later
-builds reuse it. A project without Tac Ruby services never needs these tools.
+builds reuse it. A project without client Ruby services never needs these tools.
 
 ## What the developer's machine needs
 

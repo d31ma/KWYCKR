@@ -265,7 +265,7 @@ class NativeTasks {
     const early = NativeTasks.early.get(key)
     NativeTasks.early.delete(key)
     if (early !== undefined) return Promise.resolve(early)
-    if (NativeTasks.waiting.size >= NativeTasks.mostWaiting) return Promise.reject(new RangeError('Tac native tasks exceed 256 at once.'))
+    if (NativeTasks.waiting.size >= NativeTasks.mostWaiting) return Promise.reject(new RangeError('Native tasks exceed 256 at once.'))
     return new Promise((resolve, reject) => { NativeTasks.waiting.set(key, { owner, resolve, reject }) })
   }
 
@@ -282,7 +282,7 @@ class NativeTasks {
     for (const [key, waiting] of NativeTasks.waiting) {
       if (waiting.owner !== owner) continue
       NativeTasks.waiting.delete(key)
-      waiting.reject(new Error('Tac native owner disposed.'))
+      waiting.reject(new Error('Native owner disposed.'))
     }
     for (const key of NativeTasks.early.keys()) {
       if (key.startsWith(`${owner}:`)) NativeTasks.early.delete(key)
@@ -422,7 +422,7 @@ const bindEvent = (element, type, binding, environment, key) => {
       } else {
         const [holder, name] = memberTarget(environment.owner, binding.handler)
         const handler = holder?.[name]
-        if (typeof handler !== 'function') throw new TypeError(`Tac handler '${binding.handler}' is not available.`)
+        if (typeof handler !== 'function') throw new TypeError(`Handler '${binding.handler}' is not available.`)
         await handler.call(holder, ...(NativeState.methods.has(handler) ? arguments_ : [event, ...arguments_]))
       }
       await render()
@@ -550,7 +550,7 @@ class BoundProperty {
   /** @param {Element} element @param {string} property @param {unknown} error @returns {string} */
   static #refusal(element, property, error) {
     const binding = property.replace(BoundProperty.#capital, BoundProperty.#dashed)
-    return `Tac could not give :${binding} to ${BoundProperty.#describe(element)}. The element refused its '${property}' property (${String(error)}). Tac skipped this binding and rendered the rest of the page. Give the element a setter for '${property}', or bind text instead.`
+    return `The page could not give :${binding} to ${BoundProperty.#describe(element)}. The element refused its '${property}' property (${String(error)}). The page skipped this binding and rendered the rest of the page. Give the element a setter for '${property}', or bind text instead.`
   }
 
   /** @param {Element} element @returns {string} */
@@ -614,7 +614,7 @@ const storableResponse = (response) => response.ok && response.type === 'basic'
 const precacheAssets = async (urls) => {
   const cache = await openStaticCache()
   if (!cache) return
-  if (!Array.isArray(urls) || urls.length > 512) throw new RangeError('Tac precache exceeds 512 assets.')
+  if (!Array.isArray(urls) || urls.length > 512) throw new RangeError('Precache exceeds 512 assets.')
   const deadline = Date.now() + 30000
   let warmedBytes = 0
   for (const raw of new Set(urls)) {
@@ -710,7 +710,7 @@ class StoredFields {
   }
 
   static tooLarge(key, raw) {
-    return `Tac did not save the stored field '${key}': its JSON is ${StoredFields.bytes(raw)} bytes, ` +
+    return `The page did not save the stored field '${key}': its JSON is ${StoredFields.bytes(raw)} bytes, ` +
       `and a @LocalState or @SessionState value holds at most ${StoredFields.mostBytes} bytes (64 KiB). ` +
       'Keep large data in a Store table.'
   }
@@ -954,7 +954,7 @@ const importAsset = (raw) => {
   const folders = [new URL('./services/', import.meta.url).pathname, ...ShellView.serviceFolders]
   const web = sameOrigin && folders.some((folder) => url.pathname.startsWith(folder))
   const native = sameOrigin && url.pathname.includes('/WebBundle/tachyon-runtime/services/')
-  if (!web && !native) throw new TypeError('Tac service asset is not a generated same-origin URL.')
+  if (!web && !native) throw new TypeError('Client service asset is not a generated same-origin URL.')
   return import(url.href)
 }
 
@@ -1004,7 +1004,7 @@ class Services {
 const requireProperties = (name, service, properties) => {
   for (const field of service.required || []) {
     if (properties?.[field] !== undefined && properties?.[field] !== null) continue
-    throw new TypeError(`Tac service '${name}' needs '${field}'; pass :${field}="..." to the component that uses it.`)
+    throw new TypeError(`Client service '${name}' needs '${field}'; pass :${field}="..." to the component that uses it.`)
   }
 }
 
@@ -1014,12 +1014,12 @@ const createServiceInstance = async (name, service, properties, scope) => {
   let instance
   if (service.module) {
     const module = await importAsset(service.module)
-    if (typeof module.default !== 'function') throw new TypeError(`Tac service '${name}' must default-export its class.`)
+    if (typeof module.default !== 'function') throw new TypeError(`Client service '${name}' must default-export its class.`)
     instance = await createOwner(module, given)
   } else if (service.native && nativeHost()) {
     instance = {}
   } else {
-    throw new TypeError(`Tac service '${name}' has no browser module.`)
+    throw new TypeError(`Client service '${name}' has no browser module.`)
   }
   if (service.native && nativeHost()) await bindNativeInstance(instance, name, given)
   Owners.stored.set(instance, service.stored || {})
@@ -1044,10 +1044,10 @@ const disposeSharedInstance = (instance) => {
   releaseOwner(instance)
 }
 const serviceSingleton = (name) => {
-  if (Services.creating.has(name)) throw new Error(`Tac services '${name}' depend on each other in a cycle.`)
+  if (Services.creating.has(name)) throw new Error(`Client services '${name}' depend on each other in a cycle.`)
   if (Services.singletons.has(name)) return Services.singletons.get(name)
   const service = Services.catalog[name]
-  if (!service) throw new TypeError(`Tac service '${name}' is not declared.`)
+  if (!service) throw new TypeError(`Client service '${name}' is not declared.`)
   Services.creating.add(name)
   const promise = createServiceInstance(name, service, {}, `service:${name}:${storedPath()}`)
     .then((instance) => {
@@ -1301,7 +1301,7 @@ const plainLoopData = (_key, value) => {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return value
   const prototype = Object.getPrototypeOf(value)
   if (prototype === Object.prototype || prototype === null) return value
-  throw new TypeError('Tac loop item is not plain data.')
+  throw new TypeError('Loop item is not plain data.')
 }
 
 const loopContent = (value) => {
@@ -1608,7 +1608,7 @@ const renderComponent = async (node, environment, path) => {
 }
 
 const countIteration = () => {
-  if (++Rendering.iterationCount > 100000) throw new RangeError('Tac client view exceeds 100,000 iterations.')
+  if (++Rendering.iterationCount > 100000) throw new RangeError('Client view exceeds 100,000 iterations.')
 }
 
 /** @param {RenderContext} context */
@@ -1616,7 +1616,7 @@ const renderIteration = async (node, environment, path, context) => {
   const fragment = document.createDocumentFragment()
   const values = await evaluate(node.iterable, environment)
   if (!Array.isArray(values)) return fragment
-  if (values.length > 10000) throw new RangeError('Tac iteration exceeds 10,000 items.')
+  if (values.length > 10000) throw new RangeError('Iteration exceeds 10,000 items.')
   for (let index = 0; index < values.length; index += 1) {
     countIteration()
     const local = childEnvironment(environment, { [node.binding]: values[index], $index: index })
@@ -1644,11 +1644,11 @@ const renderCounted = async (node, environment, path, context) => {
   let index = 0
   for (let counter = from; countedLoopContinues(node.comparison, counter, to); counter += step) {
     countIteration()
-    if (index >= 10000) throw new RangeError('Tac iteration exceeds 10,000 items.')
+    if (index >= 10000) throw new RangeError('Iteration exceeds 10,000 items.')
     const local = childEnvironment(environment, { [node.binding]: counter, $index: index })
     fragment.append(await renderNodes(node.children || [], local, `${path}.${index}`, context))
     index += 1
-    if (counter + step === counter) throw new RangeError('Tac iteration step makes no progress.')
+    if (counter + step === counter) throw new RangeError('Iteration step makes no progress.')
   }
   return fragment
 }
@@ -1671,7 +1671,7 @@ const renderSwitch = async (node, environment, path, context) => {
 /** @param {RenderContext} context */
 const renderNode = async (node, environment, path, context) => {
   Rendering.nodeCount += 1
-  if (Rendering.nodeCount > 100000) throw new RangeError('Tac client view exceeds 100,000 nodes.')
+  if (Rendering.nodeCount > 100000) throw new RangeError('Client view exceeds 100,000 nodes.')
   if (node.k === 'text') return renderText(node.parts, environment)
   if (node.k === 'comment') return document.createComment(node.value || '')
   if (node.k === 'outlet') return ShellView.module.renderOutlet(context)
@@ -1989,7 +1989,7 @@ const nativeCall = async (request, ownerId, service) => {
     await new Promise((resolve) => { setTimeout(resolve, NativeState.busyWait) })
     answer = await nativeAnswer(request, ownerId, service)
   }
-  if (!answer || answer.error || answer.ok === false) throw new Error('Tac native call failed.')
+  if (!answer || answer.error || answer.ok === false) throw new Error('Native call failed.')
   return answer.value
 }
 const nativeAnswer = async (request, ownerId, service) => {
@@ -2001,10 +2001,10 @@ const nativeAnswer = async (request, ownerId, service) => {
   try {
     raw = await Promise.race([
       Promise.resolve(globalThis.__tachyonNativeHostCall('companion.invoke', payload)),
-      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Tac native call timed out.')), NativeState.timeout(request)) }),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Native call timed out.')), NativeState.timeout(request)) }),
     ])
   } finally { clearTimeout(timer) }
-  if (typeof raw === 'string' && (raw.length > 65536 || new TextEncoder().encode(raw).byteLength > 65536)) throw new RangeError('Tac native response exceeds 64 KiB.')
+  if (typeof raw === 'string' && (raw.length > 65536 || new TextEncoder().encode(raw).byteLength > 65536)) throw new RangeError('Native response exceeds 64 KiB.')
   return NativeTasks.settle(ownerId, typeof raw === 'string' ? JSON.parse(raw) : raw)
 }
 const nativeMember = (name) => typeof name === 'string'
@@ -2030,7 +2030,7 @@ const bindNativeFields = (owner, names, call) => {
       enumerable: true,
       get: () => state.get(name),
       set: (value) => {
-        if (NativeState.writeCount >= 128) throw new RangeError('Tac native assignment queue exceeds 128 writes.')
+        if (NativeState.writeCount >= 128) throw new RangeError('Native assignment queue exceeds 128 writes.')
         NativeState.writeCount += 1
         const revision = (revisions.get(name) ?? 0) + 1
         revisions.set(name, revision)
@@ -2057,7 +2057,7 @@ const drainCompanionQueue = () => {
 }
 const nativeRecord = (service) => ({ ownerId: TacRandomId.next(), service, disposed: false })
 const nativeOwnerCall = (record) => (request) => {
-  if (record.disposed && request.op !== 'dispose') throw new Error('Tac native owner disposed.')
+  if (record.disposed && request.op !== 'dispose') throw new Error('Native owner disposed.')
   return nativeCall(request, record.ownerId, record.service)
 }
 const nativeFields = (declared) => (Array.isArray(declared?.fields) ? declared.fields : []).slice(0, 128).filter(nativeMember)

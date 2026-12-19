@@ -23,14 +23,14 @@ class TacSafeHtml {
 
   /** @param {Element} host @param {unknown} html @returns {DocumentFragment} */
   static fill(host, html) {
-    if (TacSafeHtml.refusedHosts.has(host.localName)) throw new TypeError(`Tac safe-html cannot fill <${host.localName}>.`)
+    if (TacSafeHtml.refusedHosts.has(host.localName)) throw new TypeError(`safe-html cannot fill <${host.localName}>.`)
     return TacSafeHtml.fragment(html)
   }
 
   /** @param {unknown} html @returns {DocumentFragment} */
   static fragment(html) {
     const text = String(html ?? '')
-    if (text.length > TacSafeHtml.mostCharacters) throw new RangeError('Tac safe-html content exceeds 1 MiB.')
+    if (text.length > TacSafeHtml.mostCharacters) throw new RangeError('safe-html content exceeds 1 MiB.')
     const parsed = new DOMParser().parseFromString(text, 'text/html')
     const fragment = document.createDocumentFragment()
     const budget = { nodes: 0 }
@@ -41,7 +41,7 @@ class TacSafeHtml {
   /** @param {Node} source @param {Node} target @param {{nodes: number}} budget */
   static #copy(source, target, budget) {
     budget.nodes += 1
-    if (budget.nodes > TacSafeHtml.mostNodes) throw new RangeError('Tac safe-html content exceeds 20,000 nodes.')
+    if (budget.nodes > TacSafeHtml.mostNodes) throw new RangeError('safe-html content exceeds 20,000 nodes.')
     if (source.nodeType === Node.TEXT_NODE) {
       target.appendChild(document.createTextNode(source.nodeValue ?? ''))
       return

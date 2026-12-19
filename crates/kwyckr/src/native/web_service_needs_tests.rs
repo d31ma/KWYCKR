@@ -65,7 +65,7 @@ impl WebNeedsFixture {
         assert!(
             diagnostic
                 .message
-                .contains("TallyService needs CounterService, another Tac service"),
+                .contains("TallyService needs CounterService, another client service"),
             "{failure}"
         );
         assert!(

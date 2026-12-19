@@ -429,7 +429,7 @@ struct NeededServicePage;
 impl NeededServicePage {
     const COUNTER: &str = "// @Service\nexport default class CounterService {\n  count = 0\n\n  increment() {\n    this.count += 1\n  }\n}\n";
     const TALLY: &str = "-- @Service\n---@class TallyService\nTallyService = {\n  -- @Needs\n  ---@type CounterService\n  counter = nil,\n}\n\n---@return nil\nfunction TallyService:bump()\n  self.counter:increment()\nend\n";
-    const MESSAGE: &str = "The `-- @Needs` field 'counter' names CounterService, another Tac service. A Lua Tac service cannot need another service yet (ADR 0085): the page does not fill the field, so it would stay nil and the first call through it would fail.";
+    const MESSAGE: &str = "The `-- @Needs` field 'counter' names CounterService, another client service. A Lua client service cannot need another service yet (ADR 0085): the page does not fill the field, so it would stay nil and the first call through it would fail.";
 }
 
 #[tokio::test]
@@ -531,7 +531,7 @@ impl DelegateHooks {
     const ON_EVENT: &'static str = "---@param reset LevelReset\n-- @OnEvent\nfunction ScaleDelegate:reset(reset)\n  self.factor = reset.level\nend\n";
     const HOOKS: [&'static str; 3] = [Self::ON_START, Self::ON_STOP, Self::ON_EVENT];
     const SERVICE: &'static str = "-- @Service\n---@class LevelService\nLevelService = {\n  -- @Needs\n  ---@type ScaleDelegate\n  scale = nil,\n}\n\n---@param level integer\n---@return integer\nfunction LevelService:raised(level)\n  return self.scale:times(level)\nend\n";
-    const MESSAGE: &'static str = "The Lua Delegate ScaleDelegate has an OnStart, OnStop or OnEvent method. A Lua Tac Delegate is built with the service that needs it, so the page never runs those hooks.";
+    const MESSAGE: &'static str = "The Lua Delegate ScaleDelegate has an OnStart, OnStop or OnEvent method. A Lua client Delegate is built with the service that needs it, so the page never runs those hooks.";
 }
 
 fn a_lua_delegate_with_a_lifecycle_hook_is_refused(hook: &str) {

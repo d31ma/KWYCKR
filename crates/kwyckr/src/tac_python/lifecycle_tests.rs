@@ -141,7 +141,7 @@ async fn a_python_needs_all_service_takes_its_properties_and_its_helper() {
     );
     assert_eq!(report["hidden"], true, "{report}");
     assert_eq!(
-        report["missing"], "Web service label: Python Tac operation failed.",
+        report["missing"], "Web service label: Python client operation failed.",
         "{report}"
     );
 }

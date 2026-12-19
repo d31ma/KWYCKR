@@ -166,7 +166,7 @@ impl FsharpServiceNeeds {
         Failure::one(yckr_core::failure::diagnostic(
             KwyckrCode::from_number(Self::CODE),
             format!(
-                "F# Tac Delegate {} needs {}, but the Needs property of an F# Tac Delegate names its base: one service that this page uses (ADR 0112). Give the Delegate other values through method parameters, or let the service that holds it set them.",
+                "F# client Delegate {} needs {}, but the Needs property of an F# client Delegate names its base: one service that this page uses (ADR 0112). Give the Delegate other values through method parameters, or let the service that holds it set them.",
                 base.delegate, base.kind
             ),
             None,

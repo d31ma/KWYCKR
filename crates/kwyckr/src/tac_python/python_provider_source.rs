@@ -134,7 +134,7 @@ impl PythonProviderSource {
         if has_arguments && self.members["inferred"] != true {
             return Err(Self::failure(
                 &self.path,
-                "Managed Python Tac constructors use typed Needs or NeedsAll fields; caller-owned Delegates need a real authored construction.",
+                "Managed Python client constructors use typed Needs or NeedsAll fields; caller-owned Delegates need a real authored construction.",
             ));
         }
         Ok(())
@@ -186,7 +186,7 @@ impl PythonProviderSource {
             .ok_or_else(|| {
                 Self::failure(
                     &self.path,
-                    "Python Tac constructor fields require explicit instance type declarations.",
+                    "Python client constructor fields require explicit instance type declarations.",
                 )
             })?;
         let written = field["type"].as_str().unwrap_or_default();
@@ -218,7 +218,7 @@ impl PythonProviderSource {
         if unknown {
             return Err(Self::failure(
                 &self.path,
-                "Python Tac Named must select a declared managed provider.",
+                "Python client Named must select a declared managed provider.",
             ));
         }
         Ok(())
@@ -241,7 +241,7 @@ impl PythonProviderSource {
         if self.helper || self.roles.required.is_empty() {
             return Err(Self::failure(
                 &self.path,
-                "Python Tac Needs must name a declared same-language provider; only a Service NeedsAll field can be a page property.",
+                "Python client Needs must name a declared same-language provider; only a Service NeedsAll field can be a page property.",
             ));
         }
         Ok(())
@@ -350,9 +350,9 @@ impl PythonProviderSource {
     pub(super) fn failure(path: &Path, message: &str) -> Failure {
         Failure::one(yckr_core::failure::diagnostic(
             KwyckrCode::from_number(1605),
-            format!("Cannot compile Python Tac service: {message}"),
+            format!("Cannot compile Python client service: {message}"),
             Some(
-                "Keep Python Tac OnStop and OnEvent methods synchronous and pass only typed JSON values."
+                "Keep Python client OnStop and OnEvent methods synchronous and pass only typed JSON values."
                     .to_owned(),
             ),
             yckr_core::failure::source_span(&path.to_string_lossy(), 0, 1),

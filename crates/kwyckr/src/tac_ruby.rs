@@ -497,7 +497,7 @@ mod tests {
             let reason = super::RubyRuntimeBuild::unavailable_reason();
             assert!(
                 reason.is_none() || std::env::var_os("CI").is_none(),
-                "CI installs Emscripten and Ruby to build the pinned mruby runtime, so the Ruby Tac tests must run there: {reason:?}"
+                "CI installs Emscripten and Ruby to build the pinned mruby runtime, so the Ruby client tests must run there: {reason:?}"
             );
             reason
         }

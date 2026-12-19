@@ -68,7 +68,7 @@ const transport = (text) => lua.invoke(text)
     const BEHAVIOR_RUNTIMES: [&'static str; 2] = ["", LuaBehaviorEdits::RUNTIME];
     const PUBLISHER: &'static str = "application_event_publisher";
     const TYPE_ANNOTATION: &'static str = "---@type";
-    const CAPABILITY: &'static str = "Lua services do not support {} yet (ADR 0085): the page gives Lua no {} provider, so the field would stay nil. Write the service that needs it in another Tac language, such as JavaScript, TypeScript, Rust, Swift, C# or Kotlin";
+    const CAPABILITY: &'static str = "Lua services do not support {} yet (ADR 0085): the page gives Lua no {} provider, so the field would stay nil. Write the service that needs it in another client language, such as JavaScript, TypeScript, Rust, Swift, C# or Kotlin";
 
     pub(crate) async fn runtime_files() -> Result<Vec<(String, Vec<u8>)>, Failure> {
         let runtime = LuaRuntimeBuild::runtime().await?;

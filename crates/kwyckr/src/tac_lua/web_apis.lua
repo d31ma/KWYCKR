@@ -49,7 +49,7 @@ function Clock:time_zone()
 end
 
 BehaviorHostClock = {
-  NO_WAIT = "Lua services in the browser cannot wait between attempts. Write this service in another Tac language, or leave Retry out.",
+  NO_WAIT = "Lua services in the browser cannot wait between attempts. Write this service in another client language, or leave Retry out.",
 }
 
 function BehaviorHostClock.now_ms()

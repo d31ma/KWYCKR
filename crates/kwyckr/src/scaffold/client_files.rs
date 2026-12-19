@@ -156,7 +156,7 @@ impl ClientFiles {
             (
                 "client/components/app/hero/tac.html",
                 String::from(
-                    "<section class=\"hero\">\n  <h1>Build your next app with KWYCKR.</h1>\n  <p>File-system routes, reactive Tac pages, static export, and preview tooling are already wired in.</p>\n</section>\n",
+                    "<section class=\"hero\">\n  <h1>Build your next app with KWYCKR.</h1>\n  <p>File-system routes, reactive client pages, static export, and preview tooling are already wired in.</p>\n</section>\n",
                 ),
             ),
             (

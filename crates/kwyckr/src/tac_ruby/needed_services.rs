@@ -91,7 +91,7 @@ impl NeededServices {
         let language = self.language;
         let decision = self.decision;
         format!(
-            "The `#[Needs]` field '{name}' names {service}, another Tac service. A {language} Tac service cannot need another service yet ({decision}): the page does not fill the field, so it would stay nil and the first call through it would fail."
+            "The `#[Needs]` field '{name}' names {service}, another client service. A {language} client service cannot need another service yet ({decision}): the page does not fill the field, so it would stay nil and the first call through it would fail."
         )
     }
 
@@ -101,7 +101,7 @@ impl NeededServices {
         let injected = self.injected;
         let supporting = Self::SUPPORTING;
         format!(
-            "A {language} Needs field takes {injected}. Let the view call {service} itself, publish an event that {service} handles in an OnEvent method, or write both services in a Tac language that can need another service: {supporting}."
+            "A {language} Needs field takes {injected}. Let the view call {service} itself, publish an event that {service} handles in an OnEvent method, or write both services in a client language that can need another service: {supporting}."
         )
     }
 
@@ -110,7 +110,7 @@ impl NeededServices {
         let language = self.language;
         let decision = self.decision;
         format!(
-            "The `#[Needs]` field '{name}' has no type. A {language} Tac service fills a Needs field from the `# @return [Type]` comment next to it ({decision}): without one the page does not fill the field, so it would stay nil and the first call through it would fail."
+            "The `#[Needs]` field '{name}' has no type. A {language} client service fills a Needs field from the `# @return [Type]` comment next to it ({decision}): without one the page does not fill the field, so it would stay nil and the first call through it would fail."
         )
     }
 

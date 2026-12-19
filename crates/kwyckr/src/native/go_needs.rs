@@ -182,7 +182,7 @@ impl GoNeeds {
             Self::refused(
                 base,
                 &format!(
-                    "Go Tac Delegate {} needs {target}, but the Needs field of a Go Tac Delegate names its base: one service that this page uses (ADR 0112). Give the Delegate other values through method parameters, or let the service that needs it set them.",
+                    "Go client Delegate {} needs {target}, but the Needs field of a Go client Delegate names its base: one service that this page uses (ADR 0112). Give the Delegate other values through method parameters, or let the service that needs it set them.",
                     base.0
                 ),
             )

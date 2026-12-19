@@ -275,7 +275,7 @@ fn no_answers_mean_both_realms_javascript_and_the_web() {
 fn unknown_and_conflicting_answers_are_refused_with_ty1408() {
     let unknown = error_text(&answers(None, Some("cobol"), None));
     assert!(
-        unknown.contains("KW1408") && unknown.contains("'cobol' is not a Tac language"),
+        unknown.contains("KW1408") && unknown.contains("'cobol' is not a client language"),
         "{unknown}"
     );
     assert!(
@@ -291,7 +291,7 @@ fn unknown_and_conflicting_answers_are_refused_with_ty1408() {
     targets.targets = Some(String::from("ios"));
     assert!(error_text(&targets).contains("no client"));
     let empty = error_text(&answers(Some("both"), Some(" , "), None));
-    assert!(empty.contains("at least one Tac language"), "{empty}");
+    assert!(empty.contains("at least one client language"), "{empty}");
 }
 
 #[test]

@@ -73,7 +73,7 @@ impl PythonBrowserApis {
         let name = &source[range.clone()];
         Failure::one(yckr_core::failure::diagnostic(
             KwyckrCode::from_number(1605),
-            format!("Python Tac services cannot use `{name}`: it belongs to the page."),
+            format!("Python client services cannot use `{name}`: it belongs to the page."),
             Some(String::from(Self::HELP)),
             yckr_core::failure::source_span(&path.to_string_lossy(), range.start, range.end),
         ))

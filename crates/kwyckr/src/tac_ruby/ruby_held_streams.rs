@@ -154,7 +154,7 @@ impl<'a> RubyHeldStreams<'a> {
         let relative = path.strip_prefix(snapshot_root).unwrap_or(path);
         let portable = relative.to_string_lossy().replace('\\', "/");
         let message = format!(
-            "The Ruby Delegate {helper} has an OnStart, OnStop or OnEvent method. A Ruby Tac Delegate is made when its service first uses it, so the page never runs those hooks."
+            "The Ruby Delegate {helper} has an OnStart, OnStop or OnEvent method. A Ruby client Delegate is made when its service first uses it, so the page never runs those hooks."
         );
         let help = format!(
             "Move the hook from {portable} to the service that needs the Delegate, and let it call plain Delegate methods."

@@ -79,7 +79,7 @@ impl DevelopmentOrigin {
 
     fn replaced_note(&self, declared: &str) -> String {
         format!(
-            "Note: the preview app calls Yon on the development server {} instead of tac.yon.origin {declared}. Release builds keep {declared}.",
+            "Note: the preview app calls the development server {} instead of tac.yon.origin {declared}. Release builds keep {declared}.",
             self.origin
         )
     }

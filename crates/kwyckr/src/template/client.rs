@@ -200,7 +200,7 @@ impl<'a> ClientViewRenderer<'a> {
         if plan.len() > Self::MAX_CLIENT_PLAN_BYTES {
             return Err(Failure::one(diagnostic(
                 KwyckrCode::from_number(1305),
-                "Tac client render plan exceeds the 10 MiB limit.",
+                "Client render plan exceeds the 10 MiB limit.",
                 Some(String::from(
                     "Split the view into fewer or smaller components.",
                 )),
@@ -298,7 +298,7 @@ impl<'a> Encoder<'a> {
             return Err(client_failure(
                 node,
                 1305,
-                "Tac client render plan exceeds 100,000 nodes.",
+                "Client render plan exceeds 100,000 nodes.",
             ));
         }
         Ok(())
@@ -416,7 +416,7 @@ impl<'a> Encoder<'a> {
             client_failure(
                 node,
                 ComponentRegistry::UNKNOWN_COMPONENT_CODE,
-                &format!("Unknown Tac component '<{name}>'."),
+                &format!("Unknown client component '<{name}>'."),
             )
         })?;
         let template_nodes = &component.program().nodes;
@@ -758,7 +758,7 @@ fn page_html(plan: &str) -> String {
          <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
          <script id=\"tachyon-view\" type=\"application/json\" data-tachyon-runtime>{plan}</script>\
          <script type=\"module\" src=\"/.tachyon/tac-client.js\" data-tachyon-runtime></script>\
-         </head><body><noscript>Tac requires JavaScript to render this view.</noscript></body></html>"
+         </head><body><noscript>This page needs JavaScript.</noscript></body></html>"
     )
 }
 
@@ -868,7 +868,7 @@ fn expression_value(expression: &Expression) -> Result<Value, Failure> {
     serde_json::from_str(&expression.to_client_json()).map_err(|error| {
         Failure::one(diagnostic(
             KwyckrCode::from_number(1305),
-            format!("Cannot serialize a Tac client expression: {error}"),
+            format!("Cannot serialize a client expression: {error}"),
             None,
             None,
         ))
@@ -1109,7 +1109,7 @@ fn missing_data_failure(program: &TemplateProgram, missing: &str) -> Failure {
 fn serialization_failure(program: &TemplateProgram, error: &serde_json::Error) -> Failure {
     Failure::one(diagnostic(
         KwyckrCode::from_number(1305),
-        format!("Cannot serialize the Tac client view: {error}"),
+        format!("Cannot serialize the client view: {error}"),
         None,
         source_span(&program.source_path, 0, 0),
     ))

@@ -80,14 +80,14 @@ impl ProjectAddition {
     ) -> Result<AdditionResult, Failure> {
         match realm {
             RealmChoice::Client => {
-                Self::tac_language(root, ChoiceList::one(language, "Tac language")?)
+                Self::tac_language(root, ChoiceList::one(language, "client language")?)
             }
             RealmChoice::Server => {
-                Self::yon_language(root, ChoiceList::one(language, "Yon language")?)
+                Self::yon_language(root, ChoiceList::one(language, "server language")?)
             }
             RealmChoice::Both => Err(ChoiceError::conflict(
                 String::from("A language belongs to one realm."),
-                "Write client for a Tac language or server for a Yon language, for example: yckr --kw add language client ts",
+                "Write client for a client language or server for a server language, for example: yckr --kw add language client ts",
             )),
         }
     }
@@ -271,7 +271,7 @@ impl ProjectAddition {
 
     fn origin_note(target: AppTarget, origin: &str, verb: &str) -> String {
         format!(
-            "{verb} {origin} to server.origins in server/application.json so the {} app may call Yon. Set tac.yon.origin in client/manifest.json to the https origin where Yon runs (ADR 0103).",
+            "{verb} {origin} to server.origins in server/application.json so the {} app may call the server. Set tac.yon.origin in client/manifest.json to the https origin where the server runs (ADR 0103).",
             target.flag_name()
         )
     }

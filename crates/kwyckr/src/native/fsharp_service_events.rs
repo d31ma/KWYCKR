@@ -25,10 +25,9 @@ impl FsharpServiceEvents {
     const PUBLISHER_TYPE: &'static str = "ApplicationEventPublisher";
     const PUBLISHER: &'static str = "public sealed class ApplicationEventPublisher {\n    public static System.Action<object, bool> Sink;\n    public void PublishEvent(object value, bool retain = false) => Sink?.Invoke(value, retain);\n    public void publishEvent(object value, bool retain = false) => PublishEvent(value, retain);\n}\n";
     const CONNECTION: &'static str = "static class FsharpEventSetup {\n    [System.Runtime.CompilerServices.ModuleInitializer]\n    internal static void Connect() { ApplicationEventPublisher.Sink = Tac.PublishModel; }\n}\n";
-    const CONSTRUCTOR_REFUSAL: &'static str = "An F# Tac service takes no primary constructor parameter or Needs property except its ApplicationEventPublisher, an HTTPClient from client/remotes, another F# service of the page and, under [<NeedsAll>], the component's props (ADR 0073)";
+    const CONSTRUCTOR_REFUSAL: &'static str = "An F# client service takes no primary constructor parameter or Needs property except its ApplicationEventPublisher, an HTTPClient from client/remotes, another F# service of the page and, under [<NeedsAll>], the component's props (ADR 0073)";
     const MAX_CLIENTS: usize = 5;
-    const TOO_MANY_CLIENTS: &'static str =
-        "An F# Tac service takes at most 5 HTTPClients; split larger responsibilities (ADR 0073)";
+    const TOO_MANY_CLIENTS: &'static str = "An F# client service takes at most 5 HTTPClients; split larger responsibilities (ADR 0073)";
     const COLLABORATOR_SUFFIX: &'static str = "Service";
     const PROP_READER: &'static str = "TacModels.Prop";
 

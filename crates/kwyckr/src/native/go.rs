@@ -1033,13 +1033,13 @@ type PageClient interface {
         );
         PageFixtures::write(root.path(), "client/services/WriterService.go", &writer);
         let failure = program_files(root.path(), &PageFixtures::services(root.path()))
-            .expect_err("a Go Tac Delegate's Needs field names only its base service");
+            .expect_err("a Go client Delegate's Needs field names only its base service");
         let diagnostic = &failure.diagnostics()[0];
         assert_eq!(diagnostic.code.to_string(), "KW1406");
         assert!(
             diagnostic
                 .message
-                .contains("Go Tac Delegate StepDelegate needs PageClient"),
+                .contains("Go client Delegate StepDelegate needs PageClient"),
             "{failure}"
         );
         assert!(diagnostic.message.contains("names its base"), "{failure}");

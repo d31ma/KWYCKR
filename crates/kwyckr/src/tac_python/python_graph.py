@@ -43,7 +43,7 @@ class _TacPythonGraph:
         valid = name not in owner.resolving and len(owner.resolving) < self.MAX_DEPTH
         valid = valid and len(owner.instances) < self.MAX_INSTANCES
         if not valid:
-            raise ValueError('Python Tac dependency graph exceeds bounds or contains a cycle.')
+            raise ValueError('Python client dependency graph exceeds bounds or contains a cycle.')
 
     def _provider(self, name, metadata, owner):
         if metadata['prototype']:
@@ -106,7 +106,7 @@ class _TacPythonGraph:
     def _property(self, binding, owner):
         field = binding['page']
         if field not in owner.properties:
-            raise ValueError('Python Tac required property is missing: ' + field)
+            raise ValueError('Python client required property is missing: ' + field)
         return self.codec.read(binding['shape'], owner.properties[field])
 
     def _release(self, item):
@@ -161,7 +161,7 @@ class _TacPythonGraph:
         pending = [value for value in values if _tac_inspect.isawaitable(value)]
         if pending:
             self._close_pending(pending)
-            raise ValueError('Python Tac asynchronous lifecycle needs its continuation adapter.')
+            raise ValueError('Python client asynchronous lifecycle needs its continuation adapter.')
 
     def _close_pending(self, values):
         closers = [getattr(value, 'close', None) for value in values]
@@ -170,4 +170,4 @@ class _TacPythonGraph:
     def _require_stopped(self, failures):
         errors = [error for error in failures if error is not None]
         if errors:
-            raise ValueError('Python Tac lifecycle disposal failed.') from errors[0]
+            raise ValueError('Python client lifecycle disposal failed.') from errors[0]

@@ -15,8 +15,8 @@ pub struct ProjectChoices {
 
 impl ProjectChoices {
     const REALM: &'static str = "realm";
-    const TAC: &'static str = "Tac language";
-    const YON: &'static str = "Yon language";
+    const TAC: &'static str = "client language";
+    const YON: &'static str = "server language";
     const TARGET: &'static str = "target";
     const FEATURE: &'static str = "feature";
     const BOTH_HELP: &'static str = "Choose --realm both, or remove the option.";
@@ -129,7 +129,7 @@ impl ProjectChoices {
         self.tac.first().map(|language| {
             ChoiceError::conflict(
                 format!(
-                    "{} is a Tac language, but this project has no client.",
+                    "{} is a client language, but this project has no client.",
                     language.label()
                 ),
                 Self::BOTH_HELP,
@@ -144,7 +144,7 @@ impl ProjectChoices {
         self.yon.first().map(|language| {
             ChoiceError::conflict(
                 format!(
-                    "{} is a Yon language, but this project has no server.",
+                    "{} is a server language, but this project has no server.",
                     language.label()
                 ),
                 Self::BOTH_HELP,
@@ -189,7 +189,7 @@ impl ProjectChoices {
         let missing = [self.realm.has_client(), self.tac.is_empty()] == [true, true];
         missing.then(|| {
             ChoiceError::conflict(
-                String::from("A project with a client needs at least one Tac language."),
+                String::from("A project with a client needs at least one client language."),
                 "Choose one, for example --tac js.",
             )
         })
@@ -199,7 +199,7 @@ impl ProjectChoices {
         let missing = [self.realm.has_server(), self.yon.is_empty()] == [true, true];
         missing.then(|| {
             ChoiceError::conflict(
-                String::from("A project with a server needs at least one Yon language."),
+                String::from("A project with a server needs at least one server language."),
                 "Choose one, for example --yon js.",
             )
         })

@@ -78,7 +78,7 @@ fn pages_that_call_yon_without_an_origin_are_refused() {
             .to_string();
         assert!(text.contains("YC1601"), "{text}");
         assert!(
-            text.contains("The linux app calls Yon through client/remotes"),
+            text.contains("The linux app calls the server through client/remotes"),
             "{text}"
         );
         assert!(text.contains("server.origins"), "{text}");

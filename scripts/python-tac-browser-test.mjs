@@ -314,7 +314,7 @@ class PythonTacGate {
       assert.deepEqual(probe.stopped, [1, 1])
       assert.equal(probe.teardown, 'managed conditional unmount via Python service event')
       assert.deepEqual(probe.storage, { local: { loaded: 'atlas' }, session: { shelved: 'atlas' } })
-      assert.deepEqual(probe.asynchronous, { isPromise: true, meanwhile: 0, loaded: { title: 'globe', pages: 5 }, after: { added: 5, loaded: 'globe' }, failed: 'Web service library: Python Tac operation failed.', cancelled: 'CANCELLED' })
+      assert.deepEqual(probe.asynchronous, { isPromise: true, meanwhile: 0, loaded: { title: 'globe', pages: 5 }, after: { added: 5, loaded: 'globe' }, failed: 'Web service library: Python client operation failed.', cancelled: 'CANCELLED' })
     }
   }
 }

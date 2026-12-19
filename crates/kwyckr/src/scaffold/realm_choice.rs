@@ -10,9 +10,9 @@ pub enum RealmChoice {
 impl RealmChoice {
     const NAMES: [&'static str; 3] = ["both", "client,tac", "server,yon"];
     const LABELS: [&'static str; 3] = [
-        "Both: pages (Tac) and a server (Yon)",
-        "Client: pages only (Tac)",
-        "Server: a server only (Yon)",
+        "Both: pages and a server",
+        "Client: pages only",
+        "Server: a server only",
     ];
 
     #[must_use]

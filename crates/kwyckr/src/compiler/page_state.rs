@@ -114,7 +114,7 @@ impl PageState {
         }
         Err(Failure::one(diagnostic(
             KwyckrCode::from_number(1306),
-            "A Tac page state script cannot declare HTML attributes.",
+            "A client page state script cannot declare HTML attributes.",
             Some(String::from(
                 "Use a plain <script> block for state declarations and a colocated tac.js for behavior.",
             )),
@@ -125,7 +125,7 @@ impl PageState {
     fn unclosed_failure(source_path: &str, start: usize, end: usize) -> Failure {
         Failure::one(diagnostic(
             KwyckrCode::from_number(1301),
-            "Tac page state script is not closed.",
+            "Client page state script is not closed.",
             Some(String::from("Add </script>.")),
             source_span(source_path, start, end),
         ))
@@ -181,7 +181,7 @@ impl PageState {
         let end = start.saturating_add(statement.len());
         Failure::one(diagnostic(
             KwyckrCode::from_number(1306),
-            "A Tac page state script may contain only literal variable declarations.",
+            "A client page state script may contain only literal variable declarations.",
             Some(String::from(
                 "Move behavior into the colocated tac.js module; keep only let, const, or var declarations with bounded JSON-like literal values here.",
             )),
@@ -208,7 +208,9 @@ impl PageState {
             return Err(Failure::one(diagnostic(
                 KwyckrCode::from_number(1301),
                 "Template source exceeds the 1 MiB limit.",
-                Some(String::from("Split the view into bounded Tac components.")),
+                Some(String::from(
+                    "Split the view into bounded client components.",
+                )),
                 source_span(source_path, 0, bytes.len()),
             )));
         }

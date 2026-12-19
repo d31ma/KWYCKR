@@ -83,7 +83,7 @@ impl MigrationAnalysis {
             relative,
             "view.control_tags",
             MigrationStatus::Supported,
-            "<logic> conditionals and <loop> iteration are validated by the compiler and rendered exclusively by the Tac client. Yon is REST-only and never renders a view.",
+            "<logic> conditionals and <loop> iteration are validated by the compiler and rendered exclusively by the client. The server is REST-only and never renders a view.",
             None,
         ));
     }
@@ -129,8 +129,8 @@ impl MigrationAnalysis {
             relative,
             "view.legacy_events",
             MigrationStatus::Changed,
-            "Generated data-tac-on-* markers are replaced by on:<event> bindings in the Tac client render plan.",
-            Some("Author an on:<event> binding and let the Tac renderer own dispatch."),
+            "Generated data-tac-on-* markers are replaced by on:<event> bindings in the client render plan.",
+            Some("Author an on:<event> binding and let the client renderer own dispatch."),
         ));
     }
 
@@ -142,8 +142,8 @@ impl MigrationAnalysis {
             relative,
             "view.islands",
             MigrationStatus::Changed,
-            "Tac has no SSR islands; components are created and mounted entirely in the browser.",
-            Some("Use a registered Tac component tag; hydrate= is accepted only as a mount schedule."),
+            "The client has no SSR islands; components are created and mounted entirely in the browser.",
+            Some("Use a registered client component tag; hydrate= is accepted only as a mount schedule."),
         ));
     }
 
@@ -364,7 +364,7 @@ impl ProjectSignals {
             "(project)",
             "client.navigation",
             MigrationStatus::Changed,
-            "Tac renders each page in the client, while route navigation remains a \
+            "Each page renders in the client, while route navigation remains a \
              real cross-document navigation with view transitions and prefetching, \
              so in-memory state does not survive it.",
             Some(
@@ -425,7 +425,7 @@ fn configuration_location_finding(
             relative,
             "config.location",
             MigrationStatus::Changed,
-            "Yon's configuration sits beside the server it configures (ADR 0034); a copy at the project root stops the build.",
+            "The server's configuration sits beside the server it configures (ADR 0034); a copy at the project root stops the build.",
             Some(&format!(
                 "Move {relative} to server/{name}, with the members of its yon section at the top level and no yon key."
             )),
@@ -448,7 +448,7 @@ fn yon_key_finding(relative: &str) -> MigrationFinding {
         relative,
         "config.yon",
         MigrationStatus::Changed,
-        "server/application.json is Yon's namespace itself, so its members are read as yon.* paths without a root key (ADR 0034).",
+        "server/application.json is the server's namespace itself, so its members are read as yon.* paths without a root key (ADR 0034).",
         Some(
             "Remove the yon root key and keep its members at the top level; paths and YON_ names do not change.",
         ),
@@ -460,7 +460,7 @@ fn tac_key_finding(relative: &str) -> MigrationFinding {
         relative,
         "config.tac",
         MigrationStatus::Changed,
-        "server/application.json and its profiles configure Yon only; Tac's public configuration is the tac member of client/manifest.json, the web app manifest (ADR 0034).",
+        "server/application.json and its profiles configure the server only; the client's public configuration is the tac member of client/manifest.json, the web app manifest (ADR 0034).",
         Some(
             "Move the tac section into client/manifest.json as its tac member. Everything in the manifest ships to the client.",
         ),
@@ -560,7 +560,7 @@ fn mark_interpreters_removed(finding: &mut MigrationFinding) {
     );
     finding.action = Some(String::from(
         "Delete every interpreters registration. Keep worker intervals under workers, \
-         move workers to a Yon language, and reach other programs through relay(...).",
+         move workers to a server language, and reach other programs through relay(...).",
     ));
 }
 
@@ -631,9 +631,9 @@ fn classify_other_language_handler(relative: &str) -> MigrationFinding {
         "handler.other_language",
         MigrationStatus::Changed,
         "Arbitrary handler interpreters and executable/shebang handlers were removed. \
-         Routes, middleware and workers must use a framework-owned Yon language.",
+         Routes, middleware and workers must use a framework-owned server language.",
         Some(
-            "Move the endpoint to server/controllers/<Name>Controller in a supported Yon language, \
+            "Move the endpoint to server/controllers/<Name>Controller in a supported server language, \
              mark it @RequestRoute, and call the existing program explicitly through relay(...).",
         ),
     )
@@ -799,7 +799,7 @@ fn service_finding(relative: &str, name: &str) -> Option<MigrationFinding> {
             relative,
             "service.tac",
             MigrationStatus::Supported,
-            "A Tac service is emitted as a browser module and addressed from views by its instance name.",
+            "A client service is emitted as a browser module and addressed from views by its instance name.",
             None,
         ));
     }
@@ -872,7 +872,7 @@ fn classify_view_or_handler(relative: &str, name: &str) -> Option<MigrationFindi
             relative,
             "view.tac",
             MigrationStatus::Supported,
-            "Tac view sources are discovered and compiled.",
+            "Client view sources are discovered and compiled.",
             None,
         ));
     }
@@ -881,7 +881,7 @@ fn classify_view_or_handler(relative: &str, name: &str) -> Option<MigrationFindi
             relative,
             "view.yon",
             MigrationStatus::Unsupported,
-            "Yon is REST-only and does not compile HTML templates.",
+            "The server is REST-only and does not compile HTML templates.",
             Some(
                 "Move application views to client/pages/**/tac.html, or return an explicit text/html response from a RequestRoute controller.",
             ),
@@ -892,7 +892,7 @@ fn classify_view_or_handler(relative: &str, name: &str) -> Option<MigrationFindi
             relative,
             "handler.supervised",
             MigrationStatus::Changed,
-            "Yon route files are no longer read. Controllers in server/controllers/ declare paths with RequestRoute and HTTP methods with GetRoute, PostRoute and related markers (ADR 0048).",
+            "Server route files are no longer read. Controllers in server/controllers/ declare paths with RequestRoute and HTTP methods with GetRoute, PostRoute and related markers (ADR 0048).",
             Some(
                 "Run 'yckr --kw migrate fix --write' to move Handler or Controller routes into server/controllers/; resolve any reported manual steps.",
             ),
@@ -922,7 +922,7 @@ fn classify_companion(relative: &str, name: &str) -> Option<MigrationFinding> {
                 MigrationStatus::Unsupported,
                 "This companion has no supported target at this location. Python is not a service language, and Dart is a browser service language, not a native one.",
                 Some(
-                    "Behaviour lives in client/services/<Name>Service.<ext>: js, ts or dart for the browser (ADR 0033), swift, kt, cs or rs for a native target (ADR 0030); server logic is a Yon handler.",
+                    "Behaviour lives in client/services/<Name>Service.<ext>: js, ts or dart for the browser (ADR 0033), swift, kt, cs or rs for a native target (ADR 0030); server logic is a server handler.",
                 ),
             ))
         }
@@ -964,7 +964,7 @@ fn classify_server_or_configuration(relative: &str, name: &str) -> Option<Migrat
             relative,
             "config.tac",
             MigrationStatus::Changed,
-            "client/manifest.json is the Tac configuration (ADR 0052); a tac.config file stops the build.",
+            "client/manifest.json is the client configuration (ADR 0052); a tac.config file stops the build.",
             Some(
                 "Run `yckr --kw migrate fix --write` to move plain values into the manifest's tac member, then follow its manual steps and delete the file.",
             ),
@@ -994,7 +994,7 @@ fn classify_by_location(relative: &str, name: &str) -> Option<MigrationFinding> 
             relative,
             "server.routes",
             MigrationStatus::Changed,
-            "server/routes/ is no longer read; RequestRoute annotations define Yon paths (ADR 0048).",
+            "server/routes/ is no longer read; RequestRoute annotations define server paths (ADR 0048).",
             Some(
                 "Run 'yckr --kw migrate fix --write' to move controllers into server/controllers/, then resolve any reported manual steps.",
             ),
@@ -1027,7 +1027,7 @@ fn classify_by_location(relative: &str, name: &str) -> Option<MigrationFinding> 
             relative,
             "server.worker",
             MigrationStatus::Supported,
-            "A worker is a supervised Yon handler invoked on a schedule. Declare its interval \
+            "A worker is a supervised server handler invoked on a schedule. Declare its interval \
              under \"workers\" in .yckrrc; arbitrary interpreter registration is removed.",
             None,
         ));
@@ -1056,7 +1056,7 @@ fn classify_layer_dependency(relative: &str) -> Option<MigrationFinding> {
         ),
         "java" | "kt" | "cs" | "rs" | "go" => (
             MigrationStatus::Changed,
-            "Compiled Yon adapters compose same-language annotated roles from the captured server \
+            "Compiled server adapters compose same-language annotated roles from the captured server \
              source snapshot. Unannotated helper files and external packages are not automatically \
              added to that compilation.",
             Some(
@@ -1109,7 +1109,7 @@ fn classify_view_embedded_content(
             MigrationStatus::Unsupported,
             "Inline scripts are not emitted into generated output.",
             Some(
-                "Move behavior into a Tac companion module; keep only bounded literal page-state declarations inline.",
+                "Move behavior into a client companion module; keep only bounded literal page-state declarations inline.",
             ),
         ));
     }

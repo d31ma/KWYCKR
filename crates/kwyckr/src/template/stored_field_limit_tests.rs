@@ -62,7 +62,7 @@ process.exit(0)
 
     fn refused(key: &str, bytes: usize) -> String {
         format!(
-            "RangeError: Tac did not save the stored field '{key}': its JSON is {bytes} bytes, and a @LocalState or @SessionState value holds at most 65536 bytes (64 KiB). Keep large data in a Store table."
+            "RangeError: The page did not save the stored field '{key}': its JSON is {bytes} bytes, and a @LocalState or @SessionState value holds at most 65536 bytes (64 KiB). Keep large data in a Store table."
         )
     }
 }

@@ -157,7 +157,7 @@ impl ComponentScript {
     fn retired_decorator_failure(source_path: &str) -> Failure {
         Failure::one(diagnostic(
             KwyckrCode::from_number(1306),
-            "Retired Tac lifecycle and signal decorators are no longer supported.",
+            "Retired client lifecycle and signal decorators are no longer supported.",
             Some(String::from(
                 "Use @OnStart/@OnStop for lifecycle, an injected applicationEventPublisher with OnEvent for local events, and @Needs fields named after the owner-bound browser resources.",
             )),

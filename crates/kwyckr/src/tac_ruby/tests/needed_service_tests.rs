@@ -10,7 +10,7 @@ impl NeededServicePage {
     const COUNTER: &'static str = "#[Service]\nclass CounterService\n  attr_reader :count\n\n  def initialize\n    @count = 0\n  end\n\n  def increment\n    @count += 1\n  end\nend\n";
     const TALLY: &'static str = "#[Service]\nclass TallyService\n  #[Needs]\n  # @return [CounterService]\n  attr_reader :counter\n\n  def bump\n    counter.increment\n  end\nend\n";
     const STORED: &'static str = "#[Service]\nclass TallyService\n  #[Needs]\n  # @return [CounterStore]\n  attr_reader :counter_store\n\n  # @return [CounterService]\n  attr_reader :counter\nend\n";
-    const MESSAGE: &'static str = "The `#[Needs]` field 'counter' names CounterService, another Tac service. A Ruby Tac service cannot need another service yet (ADR 0054): the page does not fill the field, so it would stay nil and the first call through it would fail.";
+    const MESSAGE: &'static str = "The `#[Needs]` field 'counter' names CounterService, another client service. A Ruby client service cannot need another service yet (ADR 0054): the page does not fill the field, so it would stay nil and the first call through it would fail.";
 
     const PLACE: &'static str = "#[Service]\nclass PlaceService\n  #[Needs]\n  # @return [Clipboard]\n  attr_reader :clipboard\n\n  # @return [Clock]\n  #[Needs]\n  attr_reader :clock\n\n  # @return [String]\n  def filled\n    \"#{clipboard.class.name} #{clock.class.name}\"\n  end\nend\n";
     const PLACE_DRIVER: &'static str = "const { default: PlaceService } = await import('./PlaceService.js')\n\
@@ -18,7 +18,7 @@ impl NeededServicePage {
          console.log(JSON.stringify({ filled: place.filled(), keys: Object.keys(place) }))\n\
          process.exit(0)\n";
     const UNTYPED: &'static str = "#[Service]\nclass TallyService\n  #[Needs]\n  attr_reader :counter_store\n\n  # @return [Integer]\n  def total\n    counter_store.total\n  end\nend\n";
-    const UNTYPED_MESSAGE: &'static str = "The `#[Needs]` field 'counter_store' has no type. A Ruby Tac service fills a Needs field from the `# @return [Type]` comment next to it (ADR 0054): without one the page does not fill the field, so it would stay nil and the first call through it would fail.";
+    const UNTYPED_MESSAGE: &'static str = "The `#[Needs]` field 'counter_store' has no type. A Ruby client service fills a Needs field from the `# @return [Type]` comment next to it (ADR 0054): without one the page does not fill the field, so it would stay nil and the first call through it would fail.";
 
     fn chosen(root: &Path) -> Vec<(String, String, WebLanguage, std::path::PathBuf)> {
         let counter = write(root, "client/services/CounterService.rb", Self::COUNTER);
@@ -210,7 +210,7 @@ impl DelegateHooks {
     const ON_EVENT: &'static str = "  # @param reset [LevelReset]\n  #[OnEvent]\n  def reset(reset)\n    @level = reset.level\n  end\n";
     const HOOKS: [&'static str; 3] = [Self::ON_START, Self::ON_STOP, Self::ON_EVENT];
     const SERVICE: &'static str = "#[Service]\nclass LevelService\n  #[Needs]\n  # @return [LevelDelegate]\n  attr_reader :levels\n\n  # @return [Integer]\n  def level\n    levels.level\n  end\nend\n";
-    const MESSAGE: &'static str = "The Ruby Delegate LevelDelegate has an OnStart, OnStop or OnEvent method. A Ruby Tac Delegate is made when its service first uses it, so the page never runs those hooks.";
+    const MESSAGE: &'static str = "The Ruby Delegate LevelDelegate has an OnStart, OnStop or OnEvent method. A Ruby client Delegate is made when its service first uses it, so the page never runs those hooks.";
 }
 
 fn a_ruby_delegate_with_a_lifecycle_hook_is_refused(hook: &str) {

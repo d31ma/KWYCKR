@@ -301,7 +301,7 @@ fn the_questions_can_be_answered_from_a_script() -> CheckResult {
     assert!(output.status.success(), "{shown}");
     assert!(shown.contains("1. What should the app have?"), "{shown}");
     assert!(
-        shown.contains("Which languages do you want for the pages (Tac)?"),
+        shown.contains("Which languages do you want for the pages?"),
         "{shown}"
     );
     assert!(shown.contains("Where should the app run?"), "{shown}");

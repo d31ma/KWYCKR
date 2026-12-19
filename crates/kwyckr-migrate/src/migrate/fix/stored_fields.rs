@@ -51,7 +51,7 @@ impl StoredFieldEdits {
         self.edits.extend(renamed_uses);
         let line = source[..field.at].matches('\n').count() + 1;
         self.notes.push(format!(
-            "Changed the field `{}` on line {line} to `@{marker} {bare}`: Tac keeps fields through markers, not `$` prefixes (ADR 0059).",
+            "Changed the field `{}` on line {line} to `@{marker} {bare}`: the client keeps fields through markers, not `$` prefixes (ADR 0059).",
             field.written
         ));
     }

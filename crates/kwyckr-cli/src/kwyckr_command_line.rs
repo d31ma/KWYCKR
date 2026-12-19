@@ -17,7 +17,7 @@ use yckr_cli::{CacheCommand, CommandWords, DiagnosticFormat};
     name = "kwyckr",
     bin_name = "yckr --kw",
     version = yckr_contracts::PRODUCT_VERSION,
-    about = "KWYCKR, the Tac frontend command set (run it as `yckr --kw <command>`)",
+    about = "KWYCKR, the frontend command set (run it as `yckr --kw <command>`)",
     disable_version_flag = true
 )]
 pub struct KwyckrCommandLine {
@@ -64,7 +64,7 @@ impl KwyckrCommandLine {
         let words = CommandWords::YCKR.frontend;
         add.mut_subcommand("language", |language| {
             language.about(format!(
-                "Add a Tac or Yon language with an example and its test, for example: {words} add language server py"
+                "Add a client or server language with an example and its test, for example: {words} add language server py"
             ))
         })
         .mut_subcommand("target", |target| {

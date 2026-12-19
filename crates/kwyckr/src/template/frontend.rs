@@ -487,7 +487,7 @@ impl<'a> Parser<'a> {
                 1306,
                 range,
                 "Executable script elements are outside the Phase 3 view contract.",
-                "Use a colocated Tac island companion.",
+                "Use a colocated client island companion.",
             )),
             "slot" => Self::slot_kind(&mut attributes, source_path, range),
             "outlet" => Self::outlet_kind(&mut attributes, source_path, range),
@@ -500,7 +500,7 @@ impl<'a> Parser<'a> {
             _ => Err(self.failure(
                 ComponentRegistry::UNKNOWN_COMPONENT_CODE,
                 range,
-                &format!("Unknown Tac component '<{name}>'."),
+                &format!("Unknown client component '<{name}>'."),
                 "Register a custom-element-shaped component or use standard HTML.",
             )),
         }
@@ -516,7 +516,7 @@ impl<'a> Parser<'a> {
             return Err(self.failure(
                 1404,
                 range,
-                "Only a registered Tac component may declare hydrate.",
+                "Only a registered client component may declare hydrate.",
                 "Remove hydrate or register the component template.",
             ));
         }
@@ -1816,7 +1816,7 @@ mod tests {
         assert!(
             failure.diagnostics()[0]
                 .message
-                .contains("Unknown Tac component '<hero>'")
+                .contains("Unknown client component '<hero>'")
         );
     }
 

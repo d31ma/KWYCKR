@@ -403,7 +403,7 @@ fn stage_companion(
     let origin = serde_json::to_string(yon_origin.unwrap_or_default()).map_err(|_| {
         native_tool_failure(
             KwyckrCode::from_number(1605),
-            "Cannot encode the companion Yon origin.",
+            "Cannot encode the companion server origin.",
         )
     })?;
     let application = format!(

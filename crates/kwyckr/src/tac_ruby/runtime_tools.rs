@@ -87,7 +87,7 @@ impl RubyRuntimeTools {
 
     fn missing_message(missing: &[Toolchain]) -> String {
         let mut message = String::from(
-            "Tac Ruby services need a WebAssembly Ruby runtime, and yckr --kw builds it once on this machine. These tools are missing or too old:",
+            "Client Ruby services need a WebAssembly Ruby runtime, and yckr --kw builds it once on this machine. These tools are missing or too old:",
         );
         for toolchain in missing {
             let _ = write!(message, "\n- {}: {}", toolchain.command, toolchain.install);

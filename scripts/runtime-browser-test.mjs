@@ -1160,12 +1160,12 @@ async function checkLoops(browser, origin) {
   });
   assert.equal(bounded, 'bounded-error', 'iteration cap fails rather than hanging the renderer');
   assert.equal(await loops.getAttribute('html', 'data-tachyon-render-error'), 'render_failed');
-  assert.equal(pageErrors.filter((message) => message.includes('Tac iteration exceeds')).length, 1,
+  assert.equal(pageErrors.filter((message) => message.includes('Iteration exceeds')).length, 1,
     `a failed render reports its cause once, even when its caller handles the error: ${pageErrors.join(' | ')}`);
   await loops.evaluate(async () => { __root('runtimeLoops').limit = 3; await __tachyonTac.render(); });
   assert.deepEqual(await values('#ascending'), ['0', '1', '2'], 'renderer recovers after bounded failure');
   assert.equal(await loops.getAttribute('html', 'data-tachyon-render-error'), null);
-  const capErrors = () => pageErrors.filter((message) => message.includes('Tac iteration exceeds')).length;
+  const capErrors = () => pageErrors.filter((message) => message.includes('Iteration exceeds')).length;
   const beforeFollowUp = capErrors();
   await loops.evaluate(async () => {
     __root('runtimeLoops').limit = 10001;
