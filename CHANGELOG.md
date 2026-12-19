@@ -10,6 +10,11 @@ machine contracts have their own, independent major versions.
 
 ### Added
 
+- **A tray icon opens a page in a small window** (ADR 0152).
+  `tac.application.tray.window` with `page`, `width`, `height` and
+  `closeOnBlur` opens that page under the menu bar icon on macOS. The window
+  closes when it loses the focus or on Escape. A right click opens the tray
+  menu. Windows and Linux do not show the window yet, and the build says so.
 - **A backend route may end with a variable for the rest of the path.** A
   controller route such as `@GetRoute("/{key...}")` gets every request below
   its path. `kwyckr` sends such a request to `kyckr`, also when the value is

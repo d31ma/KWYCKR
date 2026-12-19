@@ -250,6 +250,16 @@
     "android": {"reach": "notApplicable", "note": "tac.application.tray.dock has no meaning on Android, which refuses tac.application.tray."}
   },
   {
+    "member": "tac.application.tray.window",
+    "paths": ["tac.application.tray.window"],
+    "web": {"reach": "notApplicable", "note": "tac.application is read only by native builds. A web build checks its shape and then ignores it."},
+    "macos": {"reach": "honored", "how": "a click on the menu bar icon opens the page in a small window under the icon, and a right click opens the tray menu (ADR 0152)"},
+    "windows": {"reach": "adapted", "note": "tac.application.tray.window is not shown on Windows yet. A click on the icon opens the main window (ADR 0152)."},
+    "linux": {"reach": "adapted", "note": "tac.application.tray.window is not shown on Linux yet. A click on the icon opens the main window, when the desktop sends the click to the app (ADR 0152)."},
+    "ios": {"reach": "notApplicable", "note": "tac.application.tray.window has no meaning on iOS, which refuses tac.application.tray."},
+    "android": {"reach": "notApplicable", "note": "tac.application.tray.window has no meaning on Android, which refuses tac.application.tray."}
+  },
+  {
     "member": "tac.application.rust",
     "paths": ["tac.application.rust.dependencies", "tac.application.rust.platformDependencies"],
     "web": {"reach": "notApplicable", "note": "tac.application is read only by native builds. A web build checks its shape and then ignores it."},

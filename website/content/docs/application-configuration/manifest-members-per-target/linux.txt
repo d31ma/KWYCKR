@@ -75,6 +75,9 @@ tac.application.tray.closeHidesWindow
 tac.application.tray.dock
   adapted: tac.application.tray.dock applies only to the macOS Dock. The Linux desktop shows the app only while its window is open.
 
+tac.application.tray.window
+  adapted: tac.application.tray.window is not shown on Linux yet. A click on the icon opens the main window, when the desktop sends the click to the app (ADR 0152).
+
 tac.application.rust
   honored: vendored crates linked into the app's Rust services
 

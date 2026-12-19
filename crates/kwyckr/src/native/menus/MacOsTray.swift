@@ -7,6 +7,8 @@ final class MacOsTray: NSObject, NSMenuDelegate {
     private let show: (String?) -> Void
     private let pageShown: () -> Bool
     private var declared: [NSMenuItem] = []
+    private var window: MacOsTrayWindow?
+    private var choices: NSMenu?
     let iconEvent: String
 
     init(_ name: String, _ icon: String, _ template: Bool, _ tooltip: String, _ items: [MacOsTrayItem],
@@ -29,6 +31,35 @@ final class MacOsTray: NSObject, NSMenuDelegate {
             statusItem.button?.title = name
         }
         statusItem.menu = menu(name)
+    }
+
+    func attach(_ window: MacOsTrayWindow) {
+        guard let button = statusItem.button else { return }
+        self.window = window
+        choices = statusItem.menu
+        statusItem.menu = nil
+        button.target = self
+        button.action = #selector(clicked(_:))
+        button.sendAction(on: [.leftMouseDown, .rightMouseDown])
+        button.setAccessibilityCustomActions([
+            NSAccessibilityCustomAction(name: "Show menu", target: self, selector: #selector(showChoices)),
+        ])
+    }
+
+    @objc private func clicked(_ button: NSStatusBarButton) {
+        let event = NSApplication.shared.currentEvent
+        if event?.type == .rightMouseDown || event?.modifierFlags.contains(.control) == true {
+            _ = showChoices()
+        } else {
+            window?.toggle(button)
+        }
+    }
+
+    @objc private func showChoices() -> Bool {
+        statusItem.menu = choices
+        statusItem.button?.performClick(nil)
+        statusItem.menu = nil
+        return true
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {

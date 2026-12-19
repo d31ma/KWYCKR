@@ -1,0 +1,21 @@
+client/manifest.json
+
+{
+  "name": "Monitor",
+  "start_url": "/",
+  "tac": {
+    "application": {
+      "id": "com.example.monitor",
+      "tray": {
+        "icon": "/shared/assets/tray.png",
+        "template": true,
+        "window": {
+          "page": "/meters",
+          "width": 600,
+          "height": 700,
+          "closeOnBlur": true
+        }
+      }
+    }
+  }
+}

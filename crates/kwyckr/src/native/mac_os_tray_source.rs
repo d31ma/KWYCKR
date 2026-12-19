@@ -1,6 +1,7 @@
 use yckr_core::native_config::NativeApplication;
 use yckr_core::native_menu_entry::NativeMenuEntry;
 use yckr_core::native_tray::NativeTray;
+use yckr_core::native_tray_window::NativeTrayWindow;
 use yckr_core::quoted_string_escape::quoted_string_escape;
 
 pub(super) struct MacOsTraySource;
@@ -49,11 +50,29 @@ impl MacOsTraySource {
             .collect::<Vec<_>>()
             .join(",\n");
         format!(
-            "tray = MacOsTray(\"{}\", \"{}\", {}, \"{}\", [{items}], kwyckrMenuReady, kwyckrMenuPerform, {{ [weak self] (route: String?) -> Void in self?.showWindow(route) }}, {{ [weak self] () -> Bool in self?.webView != nil }})\n        Telemetry.shared.record(tray?.iconEvent ?? \"tray.icon.missing\")",
+            "tray = MacOsTray(\"{}\", \"{}\", {}, \"{}\", [{items}], kwyckrMenuReady, kwyckrMenuPerform, {{ [weak self] (route: String?) -> Void in self?.showWindow(route) }}, {{ [weak self] () -> Bool in self?.webView != nil }})\n        Telemetry.shared.record(tray?.iconEvent ?? \"tray.icon.missing\"){}",
             quoted_string_escape(name),
             quoted_string_escape(tray.icon_path()),
             tray.template,
             quoted_string_escape(tray.tooltip_or(name)),
+            Self::window(tray, name),
+        )
+    }
+
+    fn window(tray: &NativeTray, name: &str) -> String {
+        tray.window.as_ref().map_or_else(String::new, |window| {
+            Self::attached(window, tray.tooltip_or(name))
+        })
+    }
+
+    fn attached(window: &NativeTrayWindow, label: &str) -> String {
+        format!(
+            "\n        tray?.attach(MacOsTrayWindow(\"{}\", NSSize(width: {}, height: {}), {}, {{ [weak self] () -> WKWebView in self?.trayPage(\"{}\") ?? WKWebView() }}, {{ (event: String) -> Void in Telemetry.shared.record(event) }}))",
+            quoted_string_escape(label),
+            window.width,
+            window.height,
+            window.close_on_blur,
+            quoted_string_escape(&window.page),
         )
     }
 

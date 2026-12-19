@@ -903,6 +903,9 @@ fn tac_handle(raw: &str) -> String {
         tac_dispose_all();
         return String::from("{\"value\":null}");
     }
+    if operation == "page-dispose" {
+        return tac_dispose_page(&request);
+    }
     if operation == "host-resume" {
         TacTasks::run_ready();
         return String::from("{\"value\":null}");
@@ -1672,6 +1675,13 @@ fn tac_dispose_owner(id: &str) {
         tac_dispose_activation(owner);
     }
     NativePageServices::dispose_owner(id);
+}
+
+fn tac_dispose_page(request: &[(String, TacValue)]) -> String {
+    if let Some(route) = tac_entry_text(request, "route") {
+        NativePageServices::dispose_page(route);
+    }
+    String::from("{\"value\":null}")
 }
 
 fn tac_dispose_all() {

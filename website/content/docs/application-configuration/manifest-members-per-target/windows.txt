@@ -75,6 +75,9 @@ tac.application.tray.closeHidesWindow
 tac.application.tray.dock
   adapted: tac.application.tray.dock applies only to the macOS Dock. The Windows taskbar shows the app only while its window is open.
 
+tac.application.tray.window
+  adapted: tac.application.tray.window is not shown on Windows yet. A click on the icon opens the main window (ADR 0152).
+
 tac.application.rust
   honored: vendored crates linked into the app's Rust services
 

@@ -248,6 +248,9 @@ mod native_title_bar_host_tests;
 mod native_tray_icon;
 #[cfg(test)]
 mod native_tray_tests;
+mod native_tray_window_page;
+#[cfg(test)]
+mod native_tray_window_tests;
 mod native_ui_artifact;
 #[cfg(test)]
 mod native_ui_artifact_tests;

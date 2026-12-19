@@ -181,6 +181,7 @@ private func tacHandle(_ raw: String) throws -> String {
         return tacTooLarge("request to " + (name.isEmpty ? operation : name), size, TacNativeState.memberRequestLimit)
     }
     if operation == "host-dispose" { tacDisposeAll(); return "{\"value\":null}" }
+    if operation == "page-dispose" { TacServicePages.disposePage(request["route"] as? String ?? ""); return "{\"value\":null}" }
     guard let route = request["route"] as? String, let owner = request["owner"] as? String,
           tacValidOwner(owner), !TacServicePages.reserved(owner) else { return "{\"error\":\"Missing native owner identity.\",\"code\":\"TY_NATIVE_OWNER\"}" }
     guard let service = request["service"] as? String else {

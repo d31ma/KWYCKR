@@ -125,6 +125,14 @@ impl NativePageServices {
         }
     }
 
+    fn dispose_page(route: &str) {
+        let page = Self::pages().with(|pages| pages.borrow_mut().remove(route));
+        if let Some(page) = page {
+            let nodes = page.borrow_mut().take_since(0);
+            Self::dispose_nodes(nodes);
+        }
+    }
+
     fn dispose_all() {
         Self::pending().with(|pending| pending.borrow_mut().clear());
         let pages = Self::pages().with(|pages| std::mem::take(&mut *pages.borrow_mut()));

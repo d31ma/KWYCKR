@@ -1,0 +1,7 @@
+{
+  "heading": "A page under the tray icon",
+  "body": "`tac.application.tray.window` opens a page of the app in a small window under the menu bar icon on macOS. `page` is the route of the page, without variables. `width` and `height` are 360 and 480 unless you set them, from 64 to 4096, and the window is never larger than the screen. A wrong value, or a page that the app does not have, stops the build with code 1601.\n\nA click on the icon opens the window, and a second click closes it. A right click, or a click with Control, opens the tray menu. The focus goes into the page. Escape closes the window when the page does not use that key. The window also closes when the user clicks elsewhere; set `closeOnBlur` to `false` to keep it open.\n\nThe page loads at the first click and stays loaded, so it keeps its state. While the window is closed the page is hidden, and the timers of a page do not run. The page has its own services, apart from the main window, unless both show the same page. It cannot use window controls, the file picker or native views: these belong to the main window.\n\nWindows and Linux do not show this window yet. There a click on the icon opens the main window, and the build prints a note that says so. iOS and Android have no tray (ADR 0152).",
+  "code": {
+    "file": "example.txt"
+  }
+}

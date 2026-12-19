@@ -83,6 +83,11 @@ private enum TacServicePages {
         }
     }
 
+    static func disposePage(_ route: String) {
+        guard let page = pages.removeValue(forKey: route) else { return }
+        for node in page.take(page.order.reversed()) { node.dispose() }
+    }
+
     static func disposeAll() {
         let disposed = pages
         pages = [:]

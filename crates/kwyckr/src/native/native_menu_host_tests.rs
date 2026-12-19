@@ -123,7 +123,7 @@ fn macos_host_owns_close_window_and_reopens_with_fresh_menu_owners() {
     assert!(source.contains("func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {\n        false"));
     assert!(source.contains("func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool"));
     assert!(source.contains("installMenus(nil, nil)"));
-    assert!(source.contains("guard message.webView === webView, message.frameInfo.isMainFrame"));
+    assert!(source.contains("guard let webView = message.webView, owns(webView),\n              message.frameInfo.isMainFrame"));
     assert!(source.contains("MacOsMenuAction(id: \"show-running\""));
     assert!(source.contains("@_silgen_name(\"tac_native_menu_ready\")"));
     assert!(!source.contains("__NATIVE_MENU_"));

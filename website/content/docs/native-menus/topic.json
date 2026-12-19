@@ -22,6 +22,9 @@
     },
     {
       "include": "tray-icon/section.json"
+    },
+    {
+      "include": "tray-window/section.json"
     }
   ]
 }

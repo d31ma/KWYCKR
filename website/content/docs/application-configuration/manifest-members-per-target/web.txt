@@ -75,6 +75,9 @@ tac.application.tray.closeHidesWindow
 tac.application.tray.dock
   not applicable: tac.application is read only by native builds. A web build checks its shape and then ignores it.
 
+tac.application.tray.window
+  not applicable: tac.application is read only by native builds. A web build checks its shape and then ignores it.
+
 tac.application.rust
   not applicable: tac.application is read only by native builds. A web build checks its shape and then ignores it.
 

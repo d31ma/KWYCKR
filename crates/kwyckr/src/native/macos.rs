@@ -146,7 +146,7 @@ pub(super) const fn companion_prelude() -> &'static str {
 
 pub(super) fn companion_call(swift: Option<&Path>, rust: Option<&Path>) -> &'static str {
     if swift.is_some() && rust.is_some() {
-        "{ () -> String in let request = ((try? JSONSerialization.jsonObject(with: Data(payload.utf8))) as? [String: Any]) ?? [:]; if request[\"op\"] as? String == \"host-dispose\" { _ = tacNativeInvoke(payload); return tacRustInvoke(payload) }; return tacServiceKnown(request[\"service\"] as? String ?? \"\") ? tacNativeInvoke(payload) : tacRustInvoke(payload) }()"
+        "{ () -> String in let request = ((try? JSONSerialization.jsonObject(with: Data(payload.utf8))) as? [String: Any]) ?? [:]; if [\"host-dispose\", \"page-dispose\"].contains(request[\"op\"] as? String) { _ = tacNativeInvoke(payload); return tacRustInvoke(payload) }; return tacServiceKnown(request[\"service\"] as? String ?? \"\") ? tacNativeInvoke(payload) : tacRustInvoke(payload) }()"
     } else if swift.is_some() {
         "tacNativeInvoke(payload)"
     } else if rust.is_some() {
@@ -445,6 +445,8 @@ pub(super) fn swift_source_serving(
                 include_str!("menus/MacOsMenuActions.swift"),
                 include_str!("menus/MacOsTrayItem.swift"),
                 include_str!("menus/MacOsTray.swift"),
+                include_str!("menus/MacOsTrayWindow.swift"),
+                include_str!("menus/MacOsPageOwners.swift"),
             ),
         )
         .replace(
@@ -812,15 +814,18 @@ private final class KwyckrAssetSchemeHandler: NSObject, WKURLSchemeHandler {
 private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
     static let shared = NativeBridge()
     weak var webView: WKWebView?
+    weak var trayPage: WKWebView?
     weak var window: NSWindow?
     weak var titleBar: MacOsTitleBar?
+    var pages: [WKWebView] { [webView, trayPage].compactMap { $0 } }
 
     func userContentController(
         _ controller: WKUserContentController,
         didReceive message: WKScriptMessage,
         replyHandler: @escaping (Any?, String?) -> Void
     ) {
-        guard message.webView === webView, message.frameInfo.isMainFrame,
+        guard let webView = message.webView, owns(webView),
+              message.frameInfo.isMainFrame,
               message.frameInfo.request.url?.scheme == "tachyon-app",
               message.frameInfo.request.url?.host == "bundle",
               message.frameInfo.request.url?.port == nil, message.frameInfo.request.url?.user == nil,
@@ -832,6 +837,10 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
             return
         }
         let payload = body["payload"] as? String ?? "{}"
+        if webView === trayPage, let refusal = NativeBridge.trayRefusal(capability) {
+            replyHandler(refusal, nil)
+            return
+        }
         if NativeViewMessages.handles(capability) {
             replyHandler(NativeViewLayer.shared.call(capability, payload, message.webView), nil)
             return
@@ -851,6 +860,7 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                   let route = kwyckrRoute(path), request["route"] as? String == route else {
                 replyHandler(nil, "companion route does not belong to this page"); return
             }
+            MacOsPageOwners.shared.note(webView, request)
         }
         if capability.hasPrefix("browserApi.") {
             AppleBrowserApis.shared.call(capability, request, webView) { replyHandler($0, nil) }
@@ -862,7 +872,16 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
         replyHandler(handle(capability, canonicalPayload), nil)
     }
 
+    private func owns(_ page: WKWebView) -> Bool {
+        pages.contains { (known: WKWebView) -> Bool in known === page }
+    }
 
+    private static func trayRefusal(_ capability: String) -> String? {
+        if capability == "window.granted" { return "{\"granted\":false}" }
+        if capability.hasPrefix("filePicker.") { return "{\"status\":\"unavailable\"}" }
+        guard capability.hasPrefix("window.") || NativeViewMessages.handles(capability) else { return nil }
+        return "{\"error\":\"Only the main window answers this call.\"}"
+    }
 
     static func resize(_ payload: String) {
         let data = payload.data(using: .utf8) ?? Data()
@@ -917,8 +936,8 @@ private func kwyckrRelayPublish(_ payload: String) {
     guard let quoted = try? JSONSerialization.data(withJSONObject: payload, options: [.fragmentsAllowed]),
           let literal = String(data: quoted, encoding: .utf8) else { return }
     Task { @MainActor in
-        NativeBridge.shared.webView?.evaluateJavaScript(
-            "globalThis.__tachyonCompanionPublish(JSON.parse(" + literal + "))")
+        let script = "globalThis.__tachyonCompanionPublish(JSON.parse(" + literal + "))"
+        NativeBridge.shared.pages.forEach { (page: WKWebView) -> Void in page.evaluateJavaScript(script) }
     }
 }
 
@@ -986,13 +1005,13 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         Telemetry.shared.record("bridge.ready")
     }
 
-    private func openWindow() {
+    private func pageConfiguration(_ settings: String) -> WKWebViewConfiguration {
         let configuration = WKWebViewConfiguration()
         configuration.setURLSchemeHandler(KwyckrAssetSchemeHandler.shared, forURLScheme: "tachyon-app")
         configuration.websiteDataStore = .default()
         AppleMediaCapture.prepare(configuration, AppleBrowserApis.shared.granted)
         let shim = WKUserScript(
-            source: KWYCKR_NATIVE_SHIM + "\nglobalThis.__tachyonNativeFilePicker = true; globalThis.__tachyonNativeFilePickerRoute = true; globalThis.__tachyonNativeGrants = __NATIVE_GRANTS__; globalThis.__nativeViewsEnabled = __NATIVE_VIEWS_ENABLED__;",
+            source: KWYCKR_NATIVE_SHIM + "\nglobalThis.__tachyonNativeFilePicker = true; globalThis.__tachyonNativeFilePickerRoute = true; globalThis.__tachyonNativeGrants = __NATIVE_GRANTS__; globalThis.__nativeViewsEnabled = __NATIVE_VIEWS_ENABLED__;" + settings,
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         )
@@ -1002,12 +1021,35 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
             contentWorld: .page,
             name: "tachyon"
         )
+        return configuration
+    }
 
-        let view = MacOsTitleBarWebView(frame: .zero, configuration: configuration)
+    private func prepare(_ view: WKWebView) {
         view.navigationDelegate = self
         view.uiDelegate = self
         view.allowsBackForwardNavigationGestures = true
         view.setValue(false, forKey: "drawsBackground")
+    }
+
+    private func trayPage(_ route: String) -> WKWebView {
+        let view = WKWebView(frame: .zero, configuration: pageConfiguration(KWYCKR_TRAY_PAGE_SETTINGS))
+        prepare(view)
+        view.setAccessibilityIdentifier("tray-page")
+        NativeBridge.shared.trayPage = view
+        AppleBrowserApis.shared.prepare(view) {
+            if let url = AppDelegate.address(route) { view.load(URLRequest(url: url)) }
+        }
+        return view
+    }
+
+    private static func address(_ route: String) -> URL? {
+        URL(string: "tachyon-app://bundle" + route)
+    }
+
+    private func openWindow() {
+        let configuration = pageConfiguration("")
+        let view = MacOsTitleBarWebView(frame: .zero, configuration: configuration)
+        prepare(view)
         view.setAccessibilityIdentifier("tachyon-application")
         webView = view
         NativeBridge.shared.webView = view
@@ -1054,12 +1096,12 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     }
 
     private func showWindow(_ route: String?) {
-        let target = route.map { (path: String) -> String in "tachyon-app://bundle" + path }
+        let target = route.flatMap(AppDelegate.address)
         if let window, let webView {
-            if let target, let url = URL(string: target) { webView.load(URLRequest(url: url)) }
+            if let target { webView.load(URLRequest(url: target)) }
             window.makeKeyAndOrderFront(nil)
         } else if !terminated {
-            launchTarget = target
+            launchTarget = target?.absoluteString
             openWindow()
         }
         NSApplication.shared.activate(ignoringOtherApps: true)
@@ -1074,9 +1116,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
 
     func windowWillClose(_ notification: Notification) {
         guard let closing = notification.object as? NSWindow, closing === window else { return }
-        kwyckrDisposeCompanions()
-        MacOsFilePicker.shared.disposeAll()
-        NativeViewLayer.shared.removeAll()
+        if let webView { dispose(webView) }
         webView?.navigationDelegate = nil
         webView?.stopLoading()
         closing.delegate = nil
@@ -1135,9 +1175,18 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-        kwyckrDisposeCompanions()
-        MacOsFilePicker.shared.disposeAll()
-        NativeViewLayer.shared.removeAll()
+        dispose(webView)
+    }
+
+    private func dispose(_ page: WKWebView) {
+        if page !== NativeBridge.shared.trayPage { NativeViewLayer.shared.removeAll() }
+        guard NativeBridge.shared.pages.contains(where: { (other: WKWebView) -> Bool in other !== page }) else {
+            kwyckrDisposeCompanions()
+            MacOsFilePicker.shared.disposeAll()
+            return
+        }
+        if page !== NativeBridge.shared.trayPage { MacOsFilePicker.shared.disposeAll() }
+        MacOsPageOwners.shared.release(page).forEach(kwyckrInvokeCompanion)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
@@ -1154,10 +1203,18 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     }
 }
 
+@MainActor
 private func kwyckrDisposeCompanions() {
-    let payload = "{\"op\":\"host-dispose\"}"
+    MacOsPageOwners.shared.forget()
+    kwyckrInvokeCompanion("{\"op\":\"host-dispose\"}")
+}
+
+@MainActor
+private func kwyckrInvokeCompanion(_ payload: String) {
     _ = __TACHYON_COMPANION_CALL__
 }
+
+private let KWYCKR_TRAY_PAGE_SETTINGS = "\nglobalThis.__tachyonNativeFilePicker = false; globalThis.__tachyonNativeFilePickerRoute = false; globalThis.__nativeViewsEnabled = false;"
 
 private let KWYCKR_NATIVE_SHIM = #"""
 __NATIVE_SHIM__
@@ -1301,7 +1358,7 @@ mod tests {
         let call = companion_call(Some(path), Some(path));
         assert!(call.contains("tacServiceKnown"));
         assert!(!call.contains("tacServiceMembers"));
-        assert!(call.contains(r#"if request["op"] as? String == "host-dispose" { _ = tacNativeInvoke(payload); return tacRustInvoke(payload) }"#));
+        assert!(call.contains(r#"if ["host-dispose", "page-dispose"].contains(request["op"] as? String) { _ = tacNativeInvoke(payload); return tacRustInvoke(payload) }"#));
     }
 
     #[test]

@@ -285,7 +285,7 @@ impl NativeCompiler {
         ensure_entry_route_is_a_page(project, &application)?;
         let index =
             NativeRouteIndex::build(project.route_graph().routes(), &application.entry_route)?;
-        application.menus.validate_for(options.target, &index)?;
+        Self::check_menu_pages(&application, options.target, &index)?;
         super::release_packaging::ReleasePackaging::check(options.target, options.release)?;
         Self::refuse_local_named_origin(&application, options.release)?;
         let release_note = Self::release_note(options)?;
@@ -373,6 +373,18 @@ impl NativeCompiler {
                 .chain(development_note)
                 .collect(),
         })
+    }
+
+    fn check_menu_pages(
+        application: &NativeApplication,
+        target: NativeTarget,
+        index: &NativeRouteIndex,
+    ) -> Result<(), Failure> {
+        application.menus.validate_for(target, index)?;
+        super::native_tray_window_page::NativeTrayWindowPage::check(
+            application.tray.as_ref(),
+            index,
+        )
     }
 
     fn declare_development_origin(

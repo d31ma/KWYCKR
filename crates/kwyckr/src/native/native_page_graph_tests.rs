@@ -596,6 +596,23 @@ async fn native_rust_page_graph_joins_owned_workers_at_their_lifetime_boundary()
 }
 
 #[tokio::test]
+async fn a_page_disposal_stops_the_services_of_that_route_only() {
+    let root = tempfile::tempdir().expect("fixture");
+    let source = NativePageGraphCheck::stage(root.path(), NativePageGraphCheck::WORKER_PROVIDER)
+        .expect("worker staging");
+    let host = r#"    let _ = tac_handle("{\"op\":\"host-dispose\"}");"#;
+    let page = r#"    let _ = tac_handle("{\"op\":\"page-dispose\",\"route\":\"/\"}");"#;
+    let other = r#"    let _ = tac_handle("{\"op\":\"page-dispose\",\"route\":\"/other\"}");
+    assert_eq!(Probe::count("probe.worker.joined"), 0, "another route must keep the worker");"#;
+    let caller = NativePageGraphCheck::WORKER_CALLER
+        .replace("PROTOTYPE", "false")
+        .replace(host, page)
+        .replacen(page, &format!("{other}\n{page}"), 1);
+    assert!(!caller.contains("host-dispose"));
+    NativePageGraphCheck::execute(&source, &caller).await;
+}
+
+#[tokio::test]
 async fn native_rust_page_graph_scopes_utility_imports_and_keeps_canonical_calls() {
     let root = tempfile::tempdir().expect("fixture");
     let utilities = root.path().join("client/shared/utils/nested");
