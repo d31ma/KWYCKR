@@ -8,7 +8,7 @@ struct NativeRustCrateTests;
 
 impl NativeRustCrateTests {
     const MODEL: &'static str = "pub struct Greeting {\n    pub text: String,\n}\n";
-    const SERVICE: &'static str = "#[Service]\n#[derive(Default)]\nstruct GreetingService {\n    text: String,\n}\n\nimpl GreetingService {\n    fn greet(&mut self) {\n        self.text = tiny_greeting::hello();\n    }\n}\n";
+    const SERVICE: &'static str = "#[Service]\n#[derive(Default)]\nstruct GreetingService {\n    text: String,\n}\n\nimpl GreetingService {\n    pub fn greet(&mut self) {\n        self.text = tiny_greeting::hello();\n    }\n}\n";
     const COMPONENT: &'static str = "<main>\n  <h1>Greeter</h1>\n  <p>{greeting.text}</p>\n  <button on:click=\"greeting.greet()\">Greet</button>\n</main>\n";
     const PAGE: &'static str = "<greeter-panel hydrate=\"load\" />\n";
     const HELPER: &'static str = "use crate::models::Greeting;\n\npub struct ProbeHelperMain {}\n\nimpl ProbeHelperMain {\n    const SUCCESS: i32 = 0;\n\n    pub fn run() -> i32 {\n        let greeting: Greeting = Greeting { text: tiny_greeting::hello() };\n        let platform: &str = tiny_platform::name();\n        println!(\"{} from {platform}\", greeting.text);\n        Self::SUCCESS\n    }\n}\n";

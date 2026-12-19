@@ -8,7 +8,7 @@ struct NativeCompositionCheck;
 
 impl NativeCompositionCheck {
     const ROOT: &str = "#[Service]\nstruct SnapshotReaderService { reader: EndpointService }\nimpl Default for SnapshotReaderService { fn default() -> Self { Self { reader: EndpointService::new(String::from(\"authored endpoint\")) } } }\nimpl SnapshotReaderService { pub fn read(&self) -> i64 { self.reader.read() } }\n";
-    const ENDPOINT: &str = "#[Service]\nstruct EndpointService { endpoint: String }\nimpl EndpointService { fn new(endpoint: String) -> Self { Self { endpoint } } fn read(&self) -> i64 { self.endpoint.len() as i64 } }\n";
+    const ENDPOINT: &str = "#[Service]\nstruct EndpointService { endpoint: String }\nimpl EndpointService { fn new(endpoint: String) -> Self { Self { endpoint } }\n pub fn read(&self) -> i64 { self.endpoint.len() as i64 } }\n";
     const CALLER: &str = r###"
 fn main() {
     let owner = "00000000-0000-4000-8000-000000000001";
@@ -47,7 +47,7 @@ fn main() {
         Self::write(
             root,
             "client/services/native/ClockReaderService.rs",
-            "use crate::ObservationClock as ClockBoundary;\n#[Service]\nstruct ClockReaderService { clock: std::sync::Arc<dyn ClockBoundary> }\nimpl ClockReaderService { fn new(clock: std::sync::Arc<dyn ClockBoundary>) -> Self { Self { clock } } fn read(&self) -> i64 { self.clock.now() } }\n",
+            "use crate::ObservationClock as ClockBoundary;\n#[Service]\nstruct ClockReaderService { clock: std::sync::Arc<dyn ClockBoundary> }\nimpl ClockReaderService { fn new(clock: std::sync::Arc<dyn ClockBoundary>) -> Self { Self { clock } }\n pub fn read(&self) -> i64 { self.clock.now() } }\n",
         );
         Self::write(
             root,

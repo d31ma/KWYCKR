@@ -3,6 +3,7 @@ use crate::Failure;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
+use yckr_contracts::NativeTarget;
 
 struct MemberViews;
 
@@ -42,9 +43,15 @@ impl MemberViews {
     }
 
     fn render(panel: &str, page: &str) -> Result<(), Failure> {
+        Self::render_for(None, panel, page)
+    }
+
+    fn render_for(target: Option<NativeTarget>, panel: &str, page: &str) -> Result<(), Failure> {
         let root = Self::project(panel);
         let components = ComponentRegistry::discover(root.path()).expect("components");
-        let services = ServiceRegistry::discover(root.path()).expect("services");
+        let services = ServiceRegistry::discover(root.path())
+            .expect("services")
+            .for_target(target);
         let program = TemplateFrontend::compile(page, "client/pages/tac.html", &components.names())
             .expect("page");
         ClientViewRenderer::new(&components, &services, &BTreeSet::new())
@@ -126,6 +133,29 @@ fn a_view_that_reads_a_private_rust_method_is_told_to_make_it_pub() {
         "{text}"
     );
     let rendered = MemberViews::render(
+        "<button on:click=\"drawer.openDrawer()\">Open</button>",
+        "<settings-panel />",
+    );
+    assert!(rendered.is_ok(), "{rendered:?}");
+}
+
+#[test]
+fn a_private_rust_method_is_refused_in_a_native_app_too() {
+    let macos = Some(NativeTarget::Macos);
+    let failure = MemberViews::render_for(
+        macos,
+        "<button on:click=\"drawer.closeDrawer()\">Close</button>",
+        "<settings-panel />",
+    )
+    .expect_err("refused");
+    assert!(
+        failure
+            .to_string()
+            .contains("close_drawer is a private method of DrawerService"),
+        "{failure}"
+    );
+    let rendered = MemberViews::render_for(
+        macos,
         "<button on:click=\"drawer.openDrawer()\">Open</button>",
         "<settings-panel />",
     );
