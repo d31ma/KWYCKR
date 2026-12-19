@@ -463,7 +463,7 @@ describe('language coverage', () => {
     expect(existsSync(`${SiteArtifacts.web(fileURLToPath(new URL('..', import.meta.url)))}/.tachyon/application.json`)).toBe(false)
   })
 
-  test('the Swift configuration example keeps native client separate from private server configuration', async () => {
+  test('the Swift configuration example keeps the native client separate from private server configuration', async () => {
     const docs = await SiteData.docs()
     const section = Found.required(docs.topics['application-configuration'].sections
       .find((entry) => entry.files?.some((file) => file.name.endsWith('Service.swift'))))
@@ -473,7 +473,7 @@ describe('language coverage', () => {
     expect(prose).toMatch(/native client/i)
     expect(prose).toMatch(/public/i)
     expect(prose).toMatch(/private/i)
-    expect(prose).toMatch(/the server/)
+    expect(prose).toMatch(/server configuration/)
     expect(section.files.some((file) => /\/yon\./.test(file.name))).toBe(false)
     const swift = Found.required(section.files.find((file) => file.name.endsWith('Service.swift')))
     expect(swift.name).toBe('client/services/SettingsService.swift')

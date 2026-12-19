@@ -64,7 +64,7 @@ describe('verify-snippets builds the client Ruby runtime once before the first R
     const recorded = new RecordedCommands()
     await recorded.warmUp(async () => '').ready()
     recorded.remove()
-    expect(recorded.reports[0]).toMatch(/^ {2}ok {2}client Ruby runtime, built once before the first Ruby example \[rb\] in \d+\.\ds$/)
+    expect(recorded.reports[0]).toMatch(/^ {2}ok {2}Client Ruby runtime, built once before the first Ruby example \[rb\] in \d+\.\ds$/)
   })
 
   test('a failed warm-up is reported and leaves each Ruby example to report its own result', async () => {

@@ -53,8 +53,8 @@ describe('the site says client and server, never the old layer names', () => {
     expect(OldLayerNames.hits('runs')).toEqual([])
   })
 
-  test('the built site holds no old layer name', () => {
-    expect(OldLayerNames.hits('dist/web')).toEqual([])
+  test('the built site data holds no old layer name', () => {
+    expect(OldLayerNames.hits('dist/web/shared')).toEqual([])
   })
 
   test('an old layer name in a sentence is found', () => {

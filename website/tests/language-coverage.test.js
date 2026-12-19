@@ -11,8 +11,8 @@ class CoverageGate {
 
 class Samples {
   static ruleTable = `
-    const CLIENT: &'static [&'static str] = &["js", "rs"];
-    const SERVER: &'static [&'static str] = &["js", "py", "java"];
+    const TAC: &'static [&'static str] = &["js", "rs"];
+    const YON: &'static [&'static str] = &["js", "py", "java"];
     const CLIENT_BEHAVIOR: &'static [&'static str] = &["js", "rs"];
     const SERVER_BEHAVIOR: &'static [&'static str] = &["js", "py", "java"];
     const SERVER_STREAM: &'static [&'static str] = &["js", "py"];
@@ -27,7 +27,7 @@ class Samples {
         )
         .bare(),
         Rule::new("Delegate", Self::TYPE, "marks a helper")
-        .reach(Self::CLIENT_HELPER, Self::SERVER),
+        .reach(Self::CLIENT_HELPER, Self::YON),
         Rule::new("StreamRoute", Self::METHOD, "streams")
         .route()
         .reach(Self::NOWHERE, Self::SERVER_STREAM),
@@ -45,7 +45,7 @@ class Samples {
         const fn route(self) -> Self {
             Self {
                 tac: AnnotationRules::NOWHERE,
-                yon: AnnotationRules::SERVER,
+                yon: AnnotationRules::YON,
                 code: 2015,
                 ..self
             }
@@ -54,7 +54,7 @@ class Samples {
         const fn access(self) -> Self {
             Self {
                 tac: AnnotationRules::NOWHERE,
-                yon: AnnotationRules::SERVER,
+                yon: AnnotationRules::YON,
                 code: 2015,
                 ..self
             }
