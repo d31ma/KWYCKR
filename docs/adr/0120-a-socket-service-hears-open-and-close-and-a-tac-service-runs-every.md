@@ -3,7 +3,9 @@
 - Status: Accepted
 - Date: 2026-11-10
 - Amended by: [ADR 0124](0124-sockets-and-streams-reconnect-by-a-declared-policy-and-reach-named-origins.md)
-  (`reconnecting` follows the declared policy)
+  (`reconnecting` follows the declared policy) and
+  [ADR 0151](0151-the-macos-host-runs-every-for-an-application-service.md)
+  (`Every` in an application service on macOS)
 - Extends: [ADR 0060](0060-sockets-are-a-route-and-a-request.md) (the page's
   event bus holds the `WebSocket` of a `SocketRequest` client) and
   [ADR 0028](0028-owned-application-events-and-lifecycle.md) (owned
@@ -107,8 +109,9 @@ The socket events need `WebSocket`, as the socket client does; where the page
 has none the client already reports a failure and no event arrives. Where the
 page has no `document`, the page counts as shown. A natively linked service
 (ADR 0108) cannot name the page's built-in event models, as before, so it does
-not hear these events. Its `@Every` methods run only when the service runs in
-the page as WebAssembly.
+not hear these events. Its `@Every` methods run when the service runs in
+the page as WebAssembly, and, since ADR 0151, when it is a Rust service with
+application lifetime in a macOS app.
 
 ## Consequences
 

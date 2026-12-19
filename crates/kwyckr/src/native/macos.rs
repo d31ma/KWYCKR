@@ -415,6 +415,10 @@ pub(super) fn swift_source_serving(
         )
         .replace("__TACHYON_RUST_SHIM__", rust_shim)
         .replace(
+            "__NATIVE_SERVICE_TIMERS__",
+            MacOsHostGenerator::service_timers(companion_call),
+        )
+        .replace(
             "__NATIVE_APPLICATION_START__",
             MacOsHostGenerator::application_start(companion_call),
         )
@@ -531,16 +535,23 @@ impl MacOsHostGenerator {
         ""
     }
 
+    fn service_timers(call: &str) -> &'static str {
+        if call.contains("tacRustInvoke") {
+            return include_str!("MacOsServiceTimers.swift");
+        }
+        ""
+    }
+
     fn application_start(call: &str) -> &'static str {
         if call.contains("tacRustInvoke") {
-            return "guard tacRustNativeApplicationStart() else { Telemetry.shared.record(\"application.start.failed\"); NSApplication.shared.terminate(nil); return }";
+            return "guard tacRustNativeApplicationStart() else { Telemetry.shared.record(\"application.start.failed\"); NSApplication.shared.terminate(nil); return }; MacOsServiceTimers.shared.start()";
         }
         ""
     }
 
     fn application_stop(call: &str) -> &'static str {
         if call.contains("tacRustInvoke") {
-            return "tacRustNativeApplicationShutdown()";
+            return "MacOsServiceTimers.shared.stop(); tacRustNativeApplicationShutdown()";
         }
         ""
     }
@@ -653,6 +664,7 @@ __NATIVE_BROWSER_APIS__
 __NATIVE_MENUS__
 __NATIVE_MENU_MODELS__
 __NATIVE_MENU_CALLS__
+__NATIVE_SERVICE_TIMERS__
 __NATIVE_TITLE_BAR__
 __NATIVE_APPLICATION_STATE__
 __NATIVE_WINDOW_APPEARANCE__
@@ -1243,6 +1255,24 @@ mod tests {
         let origin = source.find("message.frameInfo.isMainFrame");
         let hook = source.find("NativeViewMessages.handles(capability)");
         assert!(matches!((origin, hook), (Some(origin), Some(hook)) if origin < hook));
+    }
+
+    #[test]
+    fn a_rust_host_starts_timers_after_the_services_and_stops_them_first() {
+        let source = catalog_swift_source("tacRustInvoke(payload)");
+        let services = source.find("guard tacRustNativeApplicationStart()");
+        let timers = source.find("; MacOsServiceTimers.shared.start()");
+        assert!(matches!((services, timers), (Some(services), Some(timers)) if services < timers));
+        assert!(
+            source.contains("MacOsServiceTimers.shared.stop(); tacRustNativeApplicationShutdown()")
+        );
+        assert!(!source.contains("__NATIVE_SERVICE_TIMERS__"));
+    }
+
+    #[test]
+    fn a_host_without_rust_services_has_no_timers() {
+        let source = catalog_swift_source("tacNativeInvoke(payload)");
+        assert!(!source.contains("MacOsServiceTimers"));
     }
 
     #[test]

@@ -289,7 +289,7 @@ impl RustPageGraph {
             &mut imports,
         )?;
         let dispatch = self.dispatch(inputs)?;
-        let application = self.application_startup();
+        let application = self.application_startup()?;
         let paths = super::rust_local_paths::RustLocalPaths::read(
             &inputs[0].source,
             &self.source,
@@ -424,11 +424,12 @@ impl RustPageGraph {
         }
         let held = self.held.dispatch(inputs, &self.services);
         Ok(format!(
-            "{held}fn tac_service_members(service: &str) -> Option<Vec<(&'static str, TacMember)>> {{ let activation = NativePageServices::activation()?; let result: Result<Vec<(&'static str, TacMember)>, String> = match service {{ {entries}_ => return None }}; match result {{ Ok(members) => Some(members), Err(failure) => {{ activation.fail(failure); None }} }} }}\nfn tac_service_required(service: &str) -> &'static [&'static str] {{ match service {{ {required}_ => &[] }} }}\n#[unsafe(no_mangle)]\npub extern \"C\" fn tac_native_application_start() -> bool {{ NativeApplicationServices::start(TachyonRustServices::tac_application_providers).is_ok() }}\n#[unsafe(no_mangle)]\npub extern \"C\" fn tac_native_application_shutdown() {{ NativeApplicationServices::host_shutdown(); }}\n"
+            "{held}fn tac_service_members(service: &str) -> Option<Vec<(&'static str, TacMember)>> {{ let activation = NativePageServices::activation()?; let result: Result<Vec<(&'static str, TacMember)>, String> = match service {{ {entries}_ => return None }}; match result {{ Ok(members) => Some(members), Err(failure) => {{ activation.fail(failure); None }} }} }}\nfn tac_service_required(service: &str) -> &'static [&'static str] {{ match service {{ {required}_ => &[] }} }}\n#[unsafe(no_mangle)]\npub extern \"C\" fn tac_native_application_start() -> bool {{ NativeApplicationServices::start(TachyonRustServices::tac_application_providers).is_ok() }}\n#[unsafe(no_mangle)]\npub extern \"C\" fn tac_native_application_shutdown() {{ NativeApplicationServices::host_shutdown(); }}\n{}",
+            super::rust_service_timers::RustServiceTimers::EXPORTS
         ))
     }
 
-    fn application_startup(&self) -> String {
+    fn application_startup(&self) -> Result<String, Failure> {
         let providers = self
             .services
             .values()
@@ -442,9 +443,10 @@ impl RustPageGraph {
             .filter(|service| service.application)
             .map(|service| self.application_caller(&service.name))
             .collect::<String>();
-        format!(
-            "pub(super) fn tac_application_providers(scope: &NativeServiceScope) -> ::core::result::Result<(), ::std::string::String> {{ {providers} Ok(()) }}\n{callers}"
-        )
+        let timers = super::rust_service_timers::RustServiceTimers::table(self.services.values())?;
+        Ok(format!(
+            "pub(super) fn tac_application_providers(scope: &NativeServiceScope) -> ::core::result::Result<(), ::std::string::String> {{ {providers} Ok(()) }}\n{callers}{timers}"
+        ))
     }
 
     fn application_caller(&self, name: &str) -> String {
@@ -454,7 +456,7 @@ impl RustPageGraph {
             "&*value.borrow()"
         };
         format!(
-            "pub(super) fn tac_with_application_{name}(work: impl FnOnce(&{name})) -> ::core::result::Result<(), ::std::string::String> {{ NativeApplicationServices::obtain(&tac_definition_{name}()).map(|value| work({borrowed})) }}\n"
+            "pub(super) fn tac_with_application_{name}<Answer>(work: impl FnOnce(&{name}) -> Answer) -> ::core::result::Result<Answer, ::std::string::String> {{ NativeApplicationServices::obtain(&tac_definition_{name}()).map(|value| work({borrowed})) }}\n"
         )
     }
 }

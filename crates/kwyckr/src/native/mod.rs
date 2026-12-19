@@ -307,6 +307,9 @@ mod rust_local_paths;
 mod rust_page_graph;
 mod rust_service_plan;
 mod rust_service_scopes;
+mod rust_service_timers;
+#[cfg(test)]
+mod rust_service_timers_tests;
 mod rust_standard_library;
 mod rust_web_module;
 mod service_companions;

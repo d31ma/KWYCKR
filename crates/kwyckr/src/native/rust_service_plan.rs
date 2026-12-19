@@ -94,6 +94,14 @@ impl RustServicePlan {
         hook.map_or_else(|| Ok(String::from("Ok(())")), |name| self.hook(arc, name))
     }
 
+    pub(super) fn timers(&self) -> impl Iterator<Item = &crate::events::EventTimer> {
+        self.events
+            .iter()
+            .flat_map(|module| &module.types)
+            .filter(|kind| kind.name == self.name)
+            .flat_map(|kind| &kind.timers)
+    }
+
     fn hook_name(&self, destroy: bool) -> Option<&str> {
         let hook = self
             .events

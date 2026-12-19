@@ -6,6 +6,7 @@ use super::ios::IosHostGenerator;
 use super::linux::LinuxHostGenerator;
 use super::mac_os_architecture::MacOsArchitecture;
 use super::macos::MacOsHostGenerator;
+use super::native_timer_note::NativeTimerNote;
 use super::native_web_stage::NativeWebStage;
 use super::routes::NativeRouteIndexBuild;
 use super::windows::WindowsHostGenerator;
@@ -301,7 +302,7 @@ impl NativeCompiler {
             &application.menus,
             &companions,
         )?;
-        let timer_note = super::native_timer_note::NativeTimerNote::note(&companions)?;
+        let timer_note = NativeTimerNote::note(&companions, options.target)?;
         super::native_tray_icon::NativeTrayIcon::check(
             application.tray.as_ref(),
             temporary_web.path(),

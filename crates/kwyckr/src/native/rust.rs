@@ -32,7 +32,11 @@ impl RustCompanion {
             include_str!("page_graph/native_service_activation.rs"),
             include_str!("page_graph/native_page_services.rs"),
             include_str!("page_graph/native_page_events.rs"),
-            include_str!("page_graph/native_menu_actions.rs"),
+            concat!(
+                include_str!("page_graph/native_menu_actions.rs"),
+                include_str!("page_graph/native_service_timer.rs"),
+                include_str!("page_graph/native_service_timers.rs")
+            ),
             include_str!("capabilities/rust/file_picker_status.rs"),
             include_str!("capabilities/rust/file_picker_result.rs"),
             include_str!("capabilities/rust/file_picker_options.rs"),
