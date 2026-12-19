@@ -107,7 +107,7 @@ fn a_broken_config_after_start_keeps_the_last_good_site_and_shows_the_problem() 
 
     project.write(ResilientPreview::CONFIG, ResilientPreview::BROKEN_CONFIG)?;
     let shown = preview.wait_for_diagnostics("\"code\":\"YC2010\"")?;
-    assert!(shown.contains("configure the server only"), "{shown}");
+    assert!(shown.contains("configure Yon only"), "{shown}");
     preview
         .process
         .wait_for(ResilientPreview::CONFIG_CODE, ResilientPreview::WAIT)?;

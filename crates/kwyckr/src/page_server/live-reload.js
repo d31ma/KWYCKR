@@ -128,7 +128,7 @@ const replaceStyles = async (buildId) => {
 
 const updateIslands = async (message) => {
   const tac = globalThis.__tachyonTac
-  if (!tac?.hotUpdate) throw new Error('The client hot-update runtime is unavailable.')
+  if (!tac?.hotUpdate) throw new Error('The hot-update runtime is unavailable.')
   await tac.hotUpdate(message.boundaries || [], message.build_id || String(message.sequence))
 }
 
