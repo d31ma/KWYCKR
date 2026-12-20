@@ -33,7 +33,8 @@ impl RustGraph {
         name: &str,
         services: &std::collections::BTreeSet<String>,
     ) -> Result<(String, std::collections::BTreeSet<String>), Failure> {
-        RustConstruction::graph_instance(source, path, name, services)
+        let source = crate::rust_host_providers::RustHostProviders::declared(source);
+        RustConstruction::graph_instance(&source, path, name, services)
     }
 
     pub fn constructor_inputs(

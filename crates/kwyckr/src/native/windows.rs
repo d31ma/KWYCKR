@@ -983,6 +983,16 @@ __WEB_VIEW_BACKGROUND__
 
 __PACKAGE_DATA__
 __FILE_PICKER__
+#define KWYCKR_TRAY_VALUE_LIMIT 513
+
+static const char *kwyckr_tray_change(const char *part, const wchar_t *value);
+
+static char *kwyckr_tray_call(const char *part, const char *payload) {
+  uint16_t value[KWYCKR_TRAY_VALUE_LIMIT];
+  if (!tachyon_window_text(payload, "value", value, KWYCKR_TRAY_VALUE_LIMIT)) return _strdup("{\"error\":\"unsupported\"}");
+  return _strdup(kwyckr_tray_change(part, (const wchar_t *)value));
+}
+
 static unsigned char *tachyon_native_capability(const char *capability, const char *payload, size_t *length) {
   if (length == NULL) return NULL;
   *length = 0;
@@ -990,6 +1000,7 @@ static unsigned char *tachyon_native_capability(const char *capability, const ch
   if (capability == NULL || payload == NULL || strnlen(capability, 65) > 64 || strnlen(payload, 65537) > 65536) answer = _strdup("{\"status\":\"invalid\"}");
   else if (strncmp(capability, "window.", 7) == 0) answer = tachyon_window_control(capability, payload);
   else if (strncmp(capability, "filePicker.", 11) == 0) answer = tachyon_file_picker(capability + 11, payload);
+  else if (strncmp(capability, "tray.", 5) == 0) answer = kwyckr_tray_call(capability + 5, payload);
   else answer = _strdup("{\"status\":\"unsupported\"}");
   if (answer != NULL) *length = strlen(answer);
   return (unsigned char *)answer;

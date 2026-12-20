@@ -445,6 +445,7 @@ pub(super) fn swift_source_serving(
                 include_str!("menus/MacOsMenuActions.swift"),
                 include_str!("menus/MacOsTrayItem.swift"),
                 include_str!("menus/MacOsTray.swift"),
+                include_str!("menus/MacOsTrayCalls.swift"),
                 include_str!("menus/MacOsTrayWindow.swift"),
                 include_str!("menus/MacOsPageOwners.swift"),
             ),
@@ -546,7 +547,7 @@ impl MacOsHostGenerator {
 
     fn application_start(call: &str) -> &'static str {
         if call.contains("tacRustInvoke") {
-            return "guard tacRustNativeApplicationStart() else { Telemetry.shared.record(\"application.start.failed\"); NSApplication.shared.terminate(nil); return }; MacOsServiceTimers.shared.start()";
+            return "tacRustNativeSetCapabilityAdapter(tacRustCapabilityCall, tacRustCapabilityFree)\n        guard tacRustNativeApplicationStart() else { Telemetry.shared.record(\"application.start.failed\"); NSApplication.shared.terminate(nil); return }; MacOsServiceTimers.shared.start()";
         }
         ""
     }
@@ -837,6 +838,10 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
             return
         }
         let payload = body["payload"] as? String ?? "{}"
+        if MacOsTrayCalls.handles(capability) {
+            replyHandler("{\"error\":\"Only an application service changes the tray item.\"}", nil)
+            return
+        }
         if webView === trayPage, let refusal = NativeBridge.trayRefusal(capability) {
             replyHandler(refusal, nil)
             return
@@ -906,6 +911,7 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
         if capability.hasPrefix("window."), capability != "window.granted", window == nil {
             return "{\"error\":\"Native window unavailable.\"}"
         }
+        if MacOsTrayCalls.handles(capability) { return MacOsTrayCalls.answer(capability, payload) }
         if capability.hasPrefix("filePicker."), let request = kwyckrParseJSONRequest(payload) {
             return MacOsFilePicker.shared.call(String(capability.dropFirst(11)), request)
         }
@@ -988,8 +994,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         MacOsFilePicker.shared.granted = __NATIVE_FILE_PICKER_GRANTED__
         AppleBrowserApis.shared.granted = __NATIVE_BROWSER_API_GRANTS__
         __NATIVE_CAPABILITY_REGISTER__
-        __NATIVE_APPLICATION_START__
         __NATIVE_TRAY_INSTALL__
+        __NATIVE_APPLICATION_START__
         Telemetry.shared.record("controller.created")
         openWindow()
         AppleApplicationState.shared.watch([

@@ -1,4 +1,5 @@
 static GtkWindow *g_native_window = NULL;
+static const char *kwyckr_tray_change(const char *part, const gchar *value);
 
 typedef unsigned char *(*TachyonCapabilityCall)(const char *, const char *, size_t *);
 typedef void (*TachyonCapabilityFree)(unsigned char *, size_t);
@@ -90,6 +91,10 @@ static unsigned char *kwyckr_capability_call(const char *operation, const char *
       g_free(control);
     } else if (g_str_has_prefix(operation, "window.")) {
       answer = kwyckr_window_action(operation + strlen("window."), request);
+    } else if (g_str_has_prefix(operation, "tray.")) {
+      gchar *value = kwyckr_capability_string(request, "value");
+      if (value != NULL) answer = kwyckr_tray_change(operation + strlen("tray."), value);
+      g_free(value);
     } else if (g_str_has_prefix(operation, "filePicker.")) {
       picked = kwyckr_file_picker_call(operation + strlen("filePicker."), request);
       answer = picked;

@@ -64,6 +64,7 @@ mod published_files;
 mod required_toolchain;
 pub mod rust_companion_output;
 pub mod rust_graph;
+mod rust_host_providers;
 mod scaffold;
 #[cfg(test)]
 mod service_description_tests;

@@ -10,6 +10,14 @@ machine contracts have their own, independent major versions.
 
 ### Added
 
+- **An app can change its tray item while it runs** (ADR 0153). A client Rust
+  service with the application lifetime takes a `TrayItem` in its constructor
+  and calls `set_title`, `set_tooltip` or `set_icon`. Each returns an error
+  that says what is wrong, for example when the manifest declares no tray. The
+  tooltip and the icon work on macOS, Windows and Linux. The title shows
+  beside the icon on macOS and on Linux tray hosts with the Ayatana label;
+  Windows has no such text, so `set_title` returns an error there. A page
+  cannot change the tray item.
 - **A tray icon opens a page in a small window** (ADR 0152).
   `tac.application.tray.window` with `page`, `width`, `height` and
   `closeOnBlur` opens that page under the menu bar icon on macOS. The window
