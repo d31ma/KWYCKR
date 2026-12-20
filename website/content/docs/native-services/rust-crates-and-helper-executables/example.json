@@ -13,6 +13,9 @@
             "features": [
               "derive"
             ]
+          },
+          "probe": {
+            "path": "crates/probe"
           }
         },
         "platformDependencies": {

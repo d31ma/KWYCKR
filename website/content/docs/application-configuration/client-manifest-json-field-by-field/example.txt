@@ -92,6 +92,8 @@ tac.application.menus                           native desktop
 tac.application.rust                            native desktop, iOS
   Rust companion crates and helpers. dependencies lists exact
   versions, or { "version", "features", "defaultFeatures" }.
+  { "path": "crates/probe" } names your own crate in a project
+  folder instead of a version.
   platformDependencies has ios, macos, linux and windows tables.
   iOS refuses executables.
   executables maps up to 8 names, such as "catalog-event", to
