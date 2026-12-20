@@ -22,6 +22,7 @@ use crate::backend_secret::BackendSecret;
 use crate::tool_restart::ToolRestart;
 use crate::{ApplicationConfig, BuildResult, Failure, Project};
 use axum::Router;
+use axum::serve::ListenerExt as _;
 use std::future::{Future, IntoFuture};
 use std::net::SocketAddr;
 use std::path::Path;
@@ -237,7 +238,7 @@ impl FrontendServer {
         };
         let draining = runtime.cancellation.clone();
         let served = axum::serve(
-            LingeringListener::new(listener),
+            LingeringListener::new(listener).tap_io(|_stream| {}),
             router.into_make_service_with_connect_info::<SocketAddr>(),
         )
         .with_graceful_shutdown(async move {
