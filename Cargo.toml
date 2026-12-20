@@ -19,8 +19,8 @@ repository = "https://github.com/d31ma/KWYCKR"
 
 [workspace.dependencies]
 cap-fs-ext = "4.0.2"
-yckr-serve = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "964b6ee3cf2a147abe8576320389c60aee41e0e3" }
-yckr-cli = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "964b6ee3cf2a147abe8576320389c60aee41e0e3" }
+yckr-serve = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "aaadd79024e24409dfc4af4d91b45a48518d949b" }
+yckr-cli = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "aaadd79024e24409dfc4af4d91b45a48518d949b" }
 cohesion-scan = { path = "tools/cohesion-scan", version = "=0.0.0-phase4" }
 kwyckr = { path = "crates/kwyckr", version = "=0.0.0-phase4" }
 kwyckr-cli = { path = "crates/kwyckr-cli", version = "=0.0.0-phase4" }
@@ -31,7 +31,7 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 sha2 = "0.11.0"
 kwyckr-compression = { path = "crates/kwyckr-compression", version = "=0.0.0-phase4" }
-yckr-duplication = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "964b6ee3cf2a147abe8576320389c60aee41e0e3" }
+yckr-duplication = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "aaadd79024e24409dfc4af4d91b45a48518d949b" }
 tempfile = "3.27.0"
 tokio = "1.53.1"
 tokio-util = "0.7.19"
