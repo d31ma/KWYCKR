@@ -258,3 +258,18 @@ fn a_java_needs_all_file_picker_field_is_refused_with_ty1407() {
         "{failure}"
     );
 }
+
+#[test]
+fn a_java_needs_all_login_item_field_is_refused_with_code_1407() {
+    let failure = crate::file_picker_page_tests::FilePickerPage::refusal((
+        "client/services/PickerService.java",
+        "@Service\n@NeedsAll\npublic class PickerService {\n    private final LoginItem item;\n    public String title = \"Files\";\n}\n",
+    ));
+    let diagnostic = &failure.diagnostics()[0];
+    assert_eq!(diagnostic.code.number(), 1407, "{failure}");
+    assert_eq!(
+        diagnostic.message,
+        "PickerService needs a LoginItem, but Java services have no LoginItem provider, so the page could never fill that field.",
+        "{failure}"
+    );
+}

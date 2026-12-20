@@ -10,6 +10,11 @@ machine contracts have their own, independent major versions.
 
 ### Added
 
+- **An app can start at login** (ADR 0153). A service gets an injected
+  `LoginItem` with `status`, `register` and `unregister`, and
+  `tac.nativeCapabilities` must list `loginItem`. It works on macOS 13 and
+  later. Windows, Linux, iOS, Android and the browser answer `unsupported`,
+  and the build says so.
 - **A tray icon opens a page in a small window** (ADR 0152).
   `tac.application.tray.window` with `page`, `width`, `height` and
   `closeOnBlur` opens that page under the menu bar icon on macOS. The window

@@ -12,6 +12,9 @@
       "include": "what-the-host-injects/section.json"
     },
     {
+      "include": "start-the-app-at-login/section.json"
+    },
+    {
       "include": "the-same-service-shape-in-every-language/section.json"
     },
     {

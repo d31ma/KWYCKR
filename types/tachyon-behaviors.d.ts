@@ -507,6 +507,10 @@ declare global {
   interface TacFilePickerResult { status: 'available' | 'selected' | 'cancelled' | 'read' | 'released' | 'denied' | 'unsupported' | 'unavailable' | 'invalid' | 'disposed' | 'tooLarge'; handle?: string; name?: string; text?: string; }
   /** FilePicker: selects one native file and reads UTF-8 text up to 65,536 bytes (ADR 0089). Grant "filePicker" in tac.nativeCapabilities. Handles belong to the owner, and `release` ends access. Picker calls in a browser tab answer `unsupported`. */
   interface TacFilePicker { available(): boolean; open(options?: { multiple?: false; types?: ('text/plain' | 'application/json')[] }): Promise<TacFilePickerResult>; readText(handle: string): Promise<TacFilePickerResult>; release(handle: string): Promise<TacFilePickerResult>; }
+  /** LoginItemStatus: the state of the login item (ADR 0153). `requiresApproval` means that the person must allow the app in the system settings first. */
+  type TacLoginItemStatus = 'enabled' | 'disabled' | 'requiresApproval' | 'denied' | 'unsupported' | 'unavailable' | 'disposed';
+  /** LoginItem: starts the macOS app when the person logs in (ADR 0153). Grant "loginItem" in tac.nativeCapabilities. `register` adds the login item, `unregister` removes it, and each call answers with the state after it. Every other platform and a browser tab answer `unsupported`. */
+  interface TacLoginItem { status(): Promise<TacLoginItemStatus>; register(): Promise<TacLoginItemStatus>; unregister(): Promise<TacLoginItemStatus>; }
   /** WindowControls: the controls of the native app window (ADR 0087). Grant them in tac.application.window.controls. `granted` answers false in a browser tab; a call to a control that is not granted throws. */
   interface TacWindowControls { granted(control: 'close' | 'fullscreen' | 'maximize' | 'minimize' | 'resize' | 'title'): boolean; minimize(): null; maximize(): null; fullscreen(): null; close(): null; resize(width: number, height: number): null; setTitle(text: string): null; }
   /** Focus: moves focus to an element, traps Tab inside a container such as a dialog, and returns focus on release (ADR 0115). Name elements with `data-focus="name"` in the service's own views. Each call waits for the next render; a failure after the call answers with `BrowserCallFailed`. */
@@ -702,6 +706,7 @@ declare global {
     blobs: TacBlobs;
     locks: TacLocks;
     filePicker: TacFilePicker;
+    loginItem: TacLoginItem;
   }
   /** OnEvent: this method listens for one event model, the type of its one parameter (`placed(order: OrderPlaced)`). A payload that does not fit the model is not delivered. When the method's return type is a model, the value it returns is published as that model. Write `@OnEvent`, or `@OnEvent({ condition, id, replay })`. */
   const OnEvent: ApplicationEventListenerAnnotation & ((options?: ApplicationEventListenerOptions) => ApplicationEventListenerAnnotation);

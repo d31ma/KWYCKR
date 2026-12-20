@@ -175,12 +175,31 @@ gates now run one device family at a time with `TAC_IOS_FAMILIES` (`iPhone`,
 `iPad`, or both, the default), because the shared test Mac cannot boot both
 simulators at once.
 
+### Start at login (2026-12-20)
+
+ADR 0153 covers the injected `LoginItem`. An app can register itself to start
+at login, remove that again, and read the state. The manifest must list
+`loginItem` in `tac.nativeCapabilities`. This evidence does not promote any
+tier.
+
+| Target | Supported now | Evidence |
+| --- | --- | --- |
+| macOS 13 and later | yes, with `SMAppService.mainApp` | the host rules run with a fake login service (grant, register, remove, approval needed, failure); the generated host type-checks; Swift, Rust and Kotlin services run with a fake host |
+| Windows | no: `unsupported`, and a build note | Rust and Kotlin services read a host answer without a status as `unsupported` |
+| Linux | no: `unsupported`, and a build note | the same |
+| iOS, Android, browser tab | no: these have no login items; `unsupported` | the page runtime answers without a host call |
+
+Still to run on macOS: a packaged app that registers itself, starts at the
+next login and removes itself again. No test does this, because it would
+change the real login items of the test machine.
+
 ### Application services and declared menus on desktop hosts (2026-10-04)
 
 ADR 0097 and its amendment cover an application-lifetime Rust service and
 `tac.application.menus`. The service lives inside the app process only; no
-host creates an operating system service, daemon, login item or autostart
-entry. This evidence does not promote any tier.
+host creates an operating system service or daemon. A host creates a login
+item only when the app asks for it ("Start at login" below). This evidence
+does not promote any tier.
 
 | Host | Implemented | Validated |
 | --- | --- | --- |

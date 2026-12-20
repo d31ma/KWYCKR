@@ -580,6 +580,16 @@
     "android": {"reach": "honored", "how": "filePicker opens the system document picker (ACTION_OPEN_DOCUMENT) for page, Kotlin and Rust services, and for Swift and C# services, which run as WebAssembly on Android and reach the picker through the page; each chose, read and cancelled on the API 35 emulator (FP2)"}
   },
   {
+    "member": "tac.nativeCapabilities loginItem",
+    "paths": ["tac.nativeCapabilities[loginItem]"],
+    "web": {"reach": "notApplicable", "note": "A web page cannot start when the person logs in. In a browser, LoginItem answers unsupported."},
+    "macos": {"reach": "runOwed", "how": "LoginItem adds the app to the login items with SMAppService and removes it again (ADR 0153)", "run": "a packaged app that registers itself, starts at the next login and removes itself again"},
+    "windows": {"reach": "notApplied", "note": "The Windows app does not start at login yet. LoginItem answers unsupported (ADR 0153)."},
+    "linux": {"reach": "notApplied", "note": "The Linux app does not start at login yet. LoginItem answers unsupported (ADR 0153)."},
+    "ios": {"reach": "notApplicable", "note": "iOS has no login items. LoginItem answers unsupported."},
+    "android": {"reach": "notApplicable", "note": "Android has no login items. LoginItem answers unsupported."}
+  },
+  {
     "member": "tac.elements",
     "paths": ["tac.elements"],
     "web": {"reach": "honored", "how": "custom elements that other sites can load"},

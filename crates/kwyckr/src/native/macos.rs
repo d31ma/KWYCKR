@@ -25,6 +25,8 @@ impl MacOsHostGenerator {
         include_str!("capabilities/FilePickerStatus.swift"),
         include_str!("capabilities/FilePickerOptions.swift"),
         include_str!("capabilities/FilePicker.swift"),
+        include_str!("capabilities/LoginItemStatus.swift"),
+        include_str!("capabilities/LoginItem.swift"),
         include_str!("capabilities/NativeCapabilities.swift"),
         include_str!("capabilities/NativeCapabilityScope.swift"),
         include_str!("capabilities/WindowControls.swift"),
@@ -374,6 +376,7 @@ pub(super) fn swift_source_serving(
             ]
             .concat(),
         );
+    let host = MacOsHostGenerator::with_login_item(&host, application);
     let framed = with_window_settings(&host, &application.window)
         .replace(
             "__NATIVE_TITLE_BAR__",
@@ -465,6 +468,21 @@ pub(super) const fn host_source() -> &'static str {
 }
 
 impl MacOsHostGenerator {
+    const LOGIN_ITEM: &str = concat!(
+        include_str!("capabilities/MacOsLoginService.swift"),
+        include_str!("capabilities/MacOsMainAppLoginService.swift"),
+        include_str!("capabilities/MacOsLoginItem.swift")
+    );
+
+    fn with_login_item(host: &str, application: &NativeApplication) -> String {
+        let granted = application
+            .native_capabilities
+            .iter()
+            .any(|grant| grant == "loginItem");
+        host.replace("__NATIVE_LOGIN_ITEM__", Self::LOGIN_ITEM)
+            .replace("__NATIVE_LOGIN_ITEM_GRANTED__", &granted.to_string())
+    }
+
     fn authored_values(
         host: &str,
         application: &NativeApplication,
@@ -560,7 +578,8 @@ impl MacOsHostGenerator {
 
     pub(super) const CAPABILITY_MODELS: &str = concat!(
         include_str!("capabilities/FilePickerStatus.swift"),
-        include_str!("capabilities/FilePickerResult.swift")
+        include_str!("capabilities/FilePickerResult.swift"),
+        include_str!("capabilities/LoginItemStatus.swift")
     );
 
     fn capability_models(call: &str) -> &'static str {
@@ -655,10 +674,12 @@ private func tacRustNativeHttpAnswer(
 import CoreServices
 import WebKit
 import Foundation
+import ServiceManagement
 import UniformTypeIdentifiers
 
 __NATIVE_CAPABILITY_MODELS__
 __NATIVE_FILE_PICKER__
+__NATIVE_LOGIN_ITEM__
 __NATIVE_CAPABILITY_ROUTE__
 __TACHYON_RUST_SHIM__
 __TACHYON_JSON_REQUEST__
@@ -909,6 +930,9 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
         if capability.hasPrefix("filePicker."), let request = kwyckrParseJSONRequest(payload) {
             return MacOsFilePicker.shared.call(String(capability.dropFirst(11)), request)
         }
+        if capability.hasPrefix(MacOsLoginItem.prefix) {
+            return MacOsMainAppLoginService.item.call(String(capability.dropFirst(MacOsLoginItem.prefix.count)))
+        }
         switch capability {
 __WINDOW_CONTROLS__
         case "companion.invoke":
@@ -986,6 +1010,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         MacOsFilePicker.shared.granted = __NATIVE_FILE_PICKER_GRANTED__
+        MacOsMainAppLoginService.item.granted = __NATIVE_LOGIN_ITEM_GRANTED__
         AppleBrowserApis.shared.granted = __NATIVE_BROWSER_API_GRANTS__
         __NATIVE_CAPABILITY_REGISTER__
         __NATIVE_APPLICATION_START__
@@ -1011,7 +1036,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         configuration.websiteDataStore = .default()
         AppleMediaCapture.prepare(configuration, AppleBrowserApis.shared.granted)
         let shim = WKUserScript(
-            source: KWYCKR_NATIVE_SHIM + "\nglobalThis.__tachyonNativeFilePicker = true; globalThis.__tachyonNativeFilePickerRoute = true; globalThis.__tachyonNativeGrants = __NATIVE_GRANTS__; globalThis.__nativeViewsEnabled = __NATIVE_VIEWS_ENABLED__;" + settings,
+            source: KWYCKR_NATIVE_SHIM + "\nglobalThis.__tachyonNativeFilePicker = true; globalThis.__tachyonNativeFilePickerRoute = true; globalThis.__nativeLoginItemEnabled = true; globalThis.__tachyonNativeGrants = __NATIVE_GRANTS__; globalThis.__nativeViewsEnabled = __NATIVE_VIEWS_ENABLED__;" + settings,
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         )

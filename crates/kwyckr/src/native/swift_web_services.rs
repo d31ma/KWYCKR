@@ -40,7 +40,7 @@ impl SwiftWebServices {
         include_str!("swift_web_services/TacWebHost.swift"),
         include_str!("swift_web_services/TacBrowserError.swift")
     );
-    const WEB_APIS: [(&'static str, &'static str); 23] = [
+    const WEB_APIS: [(&'static str, &'static str); 24] = [
         ("Clock", include_str!("web_apis/Clock.swift")),
         ("SecureRandom", include_str!("web_apis/SecureRandom.swift")),
         ("Connectivity", include_str!("web_apis/Connectivity.swift")),
@@ -79,6 +79,13 @@ impl SwiftWebServices {
                 include_str!("capabilities/FilePickerResult.swift"),
                 include_str!("capabilities/FilePickerOptions.swift"),
                 include_str!("web_apis/FilePicker.swift")
+            ),
+        ),
+        (
+            "LoginItem",
+            concat!(
+                include_str!("web_apis/LoginItemStatus.swift"),
+                include_str!("web_apis/LoginItem.swift")
             ),
         ),
     ];

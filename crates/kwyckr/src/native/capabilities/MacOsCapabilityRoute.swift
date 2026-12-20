@@ -1,11 +1,12 @@
 private enum MacOsCapabilityRoute {
     static let path = "/__tachyon/capability/"
+    static let prefixes = ["filePicker.", "loginItem."]
     nonisolated(unsafe) private static var pending: Set<ObjectIdentifier> = []
 
     static func start(_ webView: WKWebView, _ task: WKURLSchemeTask) -> Bool {
         guard let url = task.request.url, url.host == "bundle", url.path.hasPrefix(path) else { return false }
         let capability = String(url.path.dropFirst(path.count))
-        guard task.request.httpMethod == "POST", capability.hasPrefix("filePicker."), capability.utf8.count <= 64,
+        guard task.request.httpMethod == "POST", prefixes.contains(where: capability.hasPrefix), capability.utf8.count <= 64,
               task.request.value(forHTTPHeaderField: "X-Tachyon-Capability") == capability,
               task.request.mainDocumentURL.map({ $0.scheme == "tachyon-app" && $0.host == "bundle" }) ?? false,
               let body = task.request.httpBody, body.count <= 65536,
@@ -18,12 +19,17 @@ private enum MacOsCapabilityRoute {
         pending.insert(key)
         DispatchQueue.main.async {
             let answer = MainActor.assumeIsolated {
-                NativeBridge.shared.webView === webView ? NativeBridge.shared.handle(capability, payload) : "{\"status\":\"unavailable\"}"
+                answers(webView, capability) ? NativeBridge.shared.handle(capability, payload) : "{\"status\":\"unavailable\"}"
             }
             guard pending.remove(key) != nil else { return }
             respond(task, answer)
         }
         return true
+    }
+
+    @MainActor
+    private static func answers(_ webView: WKWebView, _ capability: String) -> Bool {
+        NativeBridge.shared.webView === webView || capability.hasPrefix(MacOsLoginItem.prefix)
     }
 
     static func stop(_ task: WKURLSchemeTask) {

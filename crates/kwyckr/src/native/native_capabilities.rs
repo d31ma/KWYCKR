@@ -6,11 +6,13 @@ pub(super) struct NativeCapabilities {
 }
 
 impl NativeCapabilities {
-    const NATIVE_PROVIDERS: [(&'static str, &'static str); 2] = [
+    const NATIVE_PROVIDERS: [(&'static str, &'static str); 3] = [
         ("FilePicker", "NativeCapabilities.filePicker()"),
         ("WindowControls", "NativeCapabilities.windowControls()"),
+        ("LoginItem", "NativeCapabilities.loginItem()"),
     ];
-    const PAGE_PROVIDERS: [(&'static str, &'static str); 1] = [("FilePicker", "FilePicker()")];
+    const PAGE_PROVIDERS: [(&'static str, &'static str); 2] =
+        [("FilePicker", "FilePicker()"), ("LoginItem", "LoginItem()")];
 
     pub(super) fn swift_service(source: &str, path: &Path, class: &str) -> (String, Vec<String>) {
         Self::rewritten(source, path, class, &Self::NATIVE_PROVIDERS)

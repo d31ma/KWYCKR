@@ -1944,6 +1944,7 @@ const ownerResources = (element, signal, owner) => ({
   blobs: TacWebApis.apis.blobs,
   locks: TacWebApis.apis.locks,
   filePicker: TacNativeCapabilities.filePicker(signal),
+  loginItem: TacNativeCapabilities.loginItem(signal),
 })
 const attachRuntime = (owner, scope, element) => {
   if (!owner || typeof owner !== 'object') return owner

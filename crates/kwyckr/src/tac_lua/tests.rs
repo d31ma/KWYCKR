@@ -259,7 +259,7 @@ fn a_behavior_annotation_on_a_lua_service_wraps_the_method_for_the_page() {
 
 #[test]
 fn a_lua_service_refuses_a_native_capability_field_instead_of_leaving_it_nil() {
-    for capability in ["WindowControls", "FilePicker"] {
+    for capability in ["WindowControls", "FilePicker", "LoginItem"] {
         let root = tempfile::tempdir().expect("project");
         let service = Page::write(
             root.path(),

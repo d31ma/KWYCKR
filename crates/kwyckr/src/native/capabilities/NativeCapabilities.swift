@@ -24,6 +24,10 @@ enum NativeCapabilities {
         WindowControls(scope: scope())
     }
 
+    static func loginItem() -> LoginItem {
+        LoginItem(scope: scope())
+    }
+
     static func dispose(_ owner: String) {
         owners.removeValue(forKey: owner)?.dispose()
     }

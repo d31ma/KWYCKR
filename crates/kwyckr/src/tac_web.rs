@@ -15,7 +15,7 @@ pub use cpp_tools::CppTools;
 mod service_timers;
 pub(crate) use service_timers::ServiceTimers;
 mod topic_streams;
-mod unprovided_file_picker;
+mod unprovided_capability;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum WebLanguage {
@@ -152,7 +152,7 @@ async fn build_language(
     ),
     Failure,
 > {
-    unprovided_file_picker::UnprovidedFilePicker::refuse(snapshot_root, language, &chosen)?;
+    unprovided_capability::UnprovidedCapability::refuse(snapshot_root, language, &chosen)?;
     let started = Instant::now();
     let mut published = Vec::new();
     let mut note = None;

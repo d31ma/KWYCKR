@@ -1,11 +1,13 @@
 class TacNativeCapabilities {
-  static statuses = new Set(['available', 'selected', 'cancelled', 'read', 'released', 'denied', 'unsupported', 'unavailable', 'invalid', 'disposed', 'tooLarge'])
+  static statuses = new Set(['available', 'selected', 'cancelled', 'read', 'released', 'denied', 'unsupported', 'unavailable', 'invalid', 'disposed', 'tooLarge', 'enabled', 'disabled', 'requiresApproval'])
+  static loginItemCalls = new Set(['loginItem.status', 'loginItem.register', 'loginItem.unregister'])
   static operations = new Set(['available', 'open', 'readText', 'release', 'dispose'])
   static route = '/__tachyon/capability/'
   static mostOwners = 1024
   static owners = new Map()
 
   static now(language, capability, request) {
+    if (TacNativeCapabilities.loginItemCalls.has(capability)) return TacNativeCapabilities.loginItemNow(capability)
     const operation = /^filePicker\.(\w+)$/.exec(capability)?.[1]
     let values
     try { values = JSON.parse(request) } catch { values = null }
@@ -24,6 +26,37 @@ class TacNativeCapabilities {
   static disposeNow(key, owner) {
     TacNativeCapabilities.owners.delete(key)
     return owner && globalThis.__tachyonNativeFilePickerRoute === true ? TacNativeCapabilities.send('filePicker.dispose', { owner }) : '{"status":"disposed"}'
+  }
+
+  static loginItemNow(capability) {
+    const refusal = TacNativeCapabilities.loginItemRefusal()
+    return refusal ? JSON.stringify({ status: refusal }) : TacNativeCapabilities.send(capability, {})
+  }
+
+  static loginItemRefusal() {
+    if (globalThis.__nativeLoginItemEnabled !== true) return 'unsupported'
+    return globalThis.__tachyonNativeGrants?.includes('loginItem') ? '' : 'denied'
+  }
+
+  static async loginItemStatus(capability) {
+    try {
+      const { status } = JSON.parse(await globalThis.__tachyonNativeHostCall(capability, '{}'))
+      return TacNativeCapabilities.statuses.has(status) ? status : 'unavailable'
+    } catch {
+      return 'unavailable'
+    }
+  }
+
+  static loginItem(signal) {
+    const call = async (operation) => {
+      if (signal?.aborted) return 'disposed'
+      return TacNativeCapabilities.loginItemRefusal() || TacNativeCapabilities.loginItemStatus(`loginItem.${operation}`)
+    }
+    return Object.freeze({
+      status: () => call('status'),
+      register: () => call('register'),
+      unregister: () => call('unregister'),
+    })
   }
 
   static send(capability, values) {

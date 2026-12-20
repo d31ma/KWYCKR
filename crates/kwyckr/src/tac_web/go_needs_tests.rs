@@ -237,3 +237,18 @@ fn a_go_needs_all_file_picker_field_is_refused_with_ty1407() {
         "{failure}"
     );
 }
+
+#[test]
+fn a_go_needs_all_login_item_field_is_refused_with_code_1407() {
+    let failure = crate::file_picker_page_tests::FilePickerPage::refusal((
+        "client/services/StartupService.go",
+        "// @Service\n// @NeedsAll\ntype StartupService struct {\n\tItem LoginItem\n}\n",
+    ));
+    let diagnostic = &failure.diagnostics()[0];
+    assert_eq!(diagnostic.code.number(), 1407, "{failure}");
+    assert_eq!(
+        diagnostic.message,
+        "StartupService needs a LoginItem, but Go services have no LoginItem provider, so the page could never fill that field.",
+        "{failure}"
+    );
+}

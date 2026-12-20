@@ -174,6 +174,9 @@ tac.browserApis preferenceStrings
 tac.nativeCapabilities
   not applicable: tac.nativeCapabilities is read only by native builds. In a browser, FilePicker answers unsupported.
 
+tac.nativeCapabilities loginItem
+  not applicable: A web page cannot start when the person logs in. In a browser, LoginItem answers unsupported.
+
 tac.elements
   honored: custom elements that other sites can load
 

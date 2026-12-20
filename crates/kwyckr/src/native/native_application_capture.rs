@@ -106,7 +106,7 @@ impl NativeApplicationCapture {
             .split(|character: char| !character.is_ascii_alphanumeric() && character != '_')
             .any(Self::page_provider);
         (!captures).then_some(()).ok_or_else(|| service.failure(
-            "An application Service cannot use page-scoped synthetic providers or activation-owned capabilities, including ApplicationEventPublisher, FilePicker and WindowControls. Keep those providers in a fresh page Service."))
+            "An application Service cannot use page-scoped synthetic providers or activation-owned capabilities, including ApplicationEventPublisher, FilePicker, LoginItem and WindowControls. Keep those providers in a fresh page Service."))
     }
 
     fn page_provider(name: &str) -> bool {

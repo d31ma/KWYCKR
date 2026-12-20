@@ -14,7 +14,9 @@ impl FilePickerSources {
             include_str!("../native/capabilities/FilePickerOptions.cs"),
             include_str!("../native/capabilities/NativeCapabilityOwner.cs"),
             include_str!("../native/capabilities/NativeCapabilities.cs"),
-            include_str!("../native/capabilities/FilePicker.cs")
+            include_str!("../native/capabilities/FilePicker.cs"),
+            include_str!("../native/capabilities/LoginItemStatus.cs"),
+            include_str!("../native/capabilities/LoginItem.cs")
         )
     }
 
@@ -51,6 +53,8 @@ impl FilePickerSources {
             include_str!("../native/capabilities/NativeCapabilityOwner.kt"),
             include_str!("../native/capabilities/NativeCapabilities.kt"),
             include_str!("../native/capabilities/FilePicker.kt"),
+            include_str!("../native/capabilities/LoginItemStatus.kt"),
+            include_str!("../native/capabilities/LoginItem.kt"),
             include_str!("../native/web_apis/DocumentTitle.kt"),
             include_str!("../native/web_apis/DocumentTitleBounds.kt"),
             include_str!("../native/web_apis/TacPageScope.kt"),

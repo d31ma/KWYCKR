@@ -13,6 +13,8 @@ impl ManagedNativeCapabilities {
         include_str!("capabilities/NativeCapabilityOwner.kt"),
         include_str!("capabilities/NativeCapabilities.kt"),
         include_str!("capabilities/FilePicker.kt"),
+        include_str!("capabilities/LoginItemStatus.kt"),
+        include_str!("capabilities/LoginItem.kt"),
         include_str!("web_apis/DocumentTitle.kt"),
         include_str!("web_apis/DocumentTitleBounds.kt"),
         include_str!("web_apis/TacPageScope.kt"),
@@ -21,7 +23,7 @@ impl ManagedNativeCapabilities {
     #[cfg(test)]
     pub(super) const KOTLIN_WINDOWS: &'static str = include_str!("capabilities/WindowControls.kt");
 
-    const PAGE_KINDS: [&'static str; 1] = ["FilePicker"];
+    const PAGE_KINDS: [&'static str; 2] = ["FilePicker", "LoginItem"];
 
     pub(super) fn service(
         language: NativeCompanion,
