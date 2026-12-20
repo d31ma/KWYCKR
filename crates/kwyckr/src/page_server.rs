@@ -69,6 +69,8 @@ mod hot_update_hub_tests;
 mod idle_sender;
 #[cfg(test)]
 mod internal_header_wiring_tests;
+mod lingering_listener;
+mod lingering_stream;
 mod listener_retry;
 #[cfg(test)]
 mod listener_retry_tests;

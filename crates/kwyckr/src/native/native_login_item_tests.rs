@@ -2,7 +2,9 @@
 
 use super::managed_capability_tests::ManagedCapabilityCheck;
 use super::registry::NativeCompanionInput;
-use std::path::{Path, PathBuf};
+use std::path::Path;
+#[cfg(target_os = "macos")]
+use std::path::PathBuf;
 use yckr_core::native_companion::NativeCompanion;
 
 struct LoginItemCheck;

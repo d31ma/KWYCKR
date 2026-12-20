@@ -16,7 +16,8 @@ const { default: StampService, __tachyon_event_plan__: plan } = await import('./
 __GRANT_STUBS__
 grants.content = 'crypto'
 globalThis.isSecureContext = true
-const settle = async () => { for (let round = 0; round < 50; round += 1) await new Promise((resolve) => setTimeout(resolve, 2)) }
+const answered = (stamp) => stamp.made && stamp.derived && stamp.failure
+const settle = async (stamp) => { for (let round = 0; round < 2000 && !answered(stamp); round += 1) await new Promise((resolve) => setTimeout(resolve, 5)) }
 const bus = new TacApplicationEvents({ changed: () => {}, failed: () => { throw new Error('Event delivery failed') } })
 TacWebApis.events = { publish: (name, value) => bus.publish(name, value), send: (owner, name, value) => bus.send(owner, name, value) }
 const stamp = new StampService({})
@@ -24,7 +25,7 @@ bus.attach(stamp, plan.types[0], { applicationEventPublisher: null })
 await bus.initialize(stamp)
 const ready = stamp.available()
 stamp.start()
-await settle()
+await settle(stamp)
 console.log(JSON.stringify({ ready, request: stamp.request, made: stamp.made, derived: stamp.derived, failure: stamp.failure }))
 process.exit(0)
 ";

@@ -327,6 +327,7 @@ struct Upload;
 impl Upload {
     const LIMIT: Duration = Duration::from_mins(4);
     const ATTEMPTS: usize = 300;
+    const RESET_ARRIVAL: Duration = Duration::from_millis(100);
 
     async fn statuses(port: u16) -> Vec<String> {
         let mut statuses = Vec::new();
@@ -354,6 +355,16 @@ impl Upload {
             .expect("answer within the limit");
         writing.abort();
         String::from_utf8_lossy(&answer).into_owned()
+    }
+
+    async fn after_the_answer(port: u16) -> std::io::Result<()> {
+        let mut stream = TcpStream::connect(("127.0.0.1", port)).await?;
+        let head = Site::head("PUT", &format!("Content-Length: {}\r\n", Pattern::LENGTH));
+        stream.write_all(head.as_bytes()).await?;
+        stream.read_to_end(&mut Vec::new()).await?;
+        stream.write_all(&Pattern::bytes()).await?;
+        tokio::time::sleep(Self::RESET_ARRIVAL).await;
+        stream.write_all(&Pattern::bytes()).await
     }
 
     async fn write_body(
@@ -496,6 +507,13 @@ async fn a_413_sent_before_the_body_is_read_reaches_the_client() {
     let site = Site::before(Backend::refusing()).await;
     let statuses = Upload::statuses(site.port).await;
     assert_eq!(statuses, ["413"; Upload::ATTEMPTS]);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_client_that_still_sends_after_the_answer_is_not_reset() {
+    let site = Site::before(Backend::refusing()).await;
+    let sent = Upload::after_the_answer(site.port).await;
+    assert!(sent.is_ok(), "{sent:?}");
 }
 
 #[tokio::test(flavor = "multi_thread")]

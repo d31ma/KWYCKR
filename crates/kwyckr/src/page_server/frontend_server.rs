@@ -10,6 +10,7 @@ use super::frontend_dispatch::FrontendDispatch;
 use super::frontend_links::FrontendLinks;
 use super::frontend_middleware::FrontendMiddleware;
 use super::frontend_runtime::FrontendRuntime;
+use super::lingering_listener::LingeringListener;
 use super::page_routes::PageRoutes;
 use super::site_address::SiteAddress;
 use super::site_output::SiteOutput;
@@ -236,7 +237,7 @@ impl FrontendServer {
         };
         let draining = runtime.cancellation.clone();
         let served = axum::serve(
-            listener,
+            LingeringListener::new(listener),
             router.into_make_service_with_connect_info::<SocketAddr>(),
         )
         .with_graceful_shutdown(async move {

@@ -1,6 +1,7 @@
 #![allow(clippy::expect_used)]
 
 use super::BackendLink;
+use super::lingering_listener::LingeringListener;
 use super::test_site::TestSite;
 use axum::Router;
 use axum::http::HeaderMap;
@@ -20,6 +21,7 @@ impl RecordingBackend {
     pub(super) async fn start(application: Router) -> BackendLink {
         let listener = TcpListener::bind(Self::ANY_PORT).await.expect("bind");
         let port = listener.local_addr().expect("address").port();
+        let listener = LingeringListener::new(listener);
         tokio::spawn(async move { axum::serve(listener, application).await });
         BackendLink {
             port,
