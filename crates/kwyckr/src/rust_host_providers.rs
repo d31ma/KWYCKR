@@ -1,7 +1,7 @@
 pub struct RustHostProviders;
 
 impl RustHostProviders {
-    const NAMES: [&'static str; 1] = ["LoginItem"];
+    const NAMES: [&'static str; 2] = ["TrayItem", "LoginItem"];
 
     pub fn declared(source: &str) -> String {
         let own = crate::rust_graph::RustGraph::type_names(source);

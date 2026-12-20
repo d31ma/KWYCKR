@@ -18,7 +18,7 @@ impl UnprovidedCapability {
     const LOGIN_ITEM: &'static str = "LoginItem";
     const HELP: &'static str = "Open the file picker from a JavaScript, TypeScript, Rust, Swift, C# or Kotlin service (ADR 0089), and pass what it reads to this service.";
     const GO_HELP: &'static str = "Use the Files browser API in Go instead (ADR 0116): grant \"files\" in tac.browserApis, add a `// @Needs` field `files Files`, and call files.Pick.";
-    const LOGIN_ITEM_HELP: &'static str = "Use the login item from a JavaScript, TypeScript, Rust, Swift, C# or Kotlin service (ADR 0153), and pass its status to this service.";
+    const LOGIN_ITEM_HELP: &'static str = "Use the login item from a JavaScript, TypeScript, Rust, Swift, C# or Kotlin service (ADR 0154), and pass its status to this service.";
     const REFUSED: [Self; 4] = [
         Self::java(Self::FILE_PICKER, Self::HELP),
         Self::java(Self::LOGIN_ITEM, Self::LOGIN_ITEM_HELP),

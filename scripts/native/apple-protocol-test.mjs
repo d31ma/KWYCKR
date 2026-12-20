@@ -78,6 +78,9 @@ final class MacOsPageOwners {
     static let shared = MacOsPageOwners()
     func note(_ page: WKWebView, _ request: [String: Any]) {}
 }
+enum MacOsTrayCalls {
+    static func handles(_ capability: String) -> Bool { false }
+}
 enum NativeViewMessages {
     static func handles(_ capability: String) -> Bool { false }
 }

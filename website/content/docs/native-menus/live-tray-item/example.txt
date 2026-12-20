@@ -1,0 +1,21 @@
+client/services/MeterService.rs
+
+#[Service]
+#[Lifetime({"value":"application"})]
+struct MeterService {
+    tray: TrayItem,
+    seconds: std::sync::atomic::AtomicU64,
+}
+
+impl MeterService {
+    fn new(tray: TrayItem) -> Self {
+        Self { tray, seconds: std::sync::atomic::AtomicU64::new(0) }
+    }
+
+    #[Every("1s")]
+    fn show(&self) -> Result<(), String> {
+        let seconds = self.seconds.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        self.tray.set_title(&format!("{seconds} s"))?;
+        self.tray.set_tooltip(&format!("Running for {seconds} seconds"))
+    }
+}

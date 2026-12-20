@@ -25,6 +25,9 @@
     },
     {
       "include": "tray-window/section.json"
+    },
+    {
+      "include": "live-tray-item/section.json"
     }
   ]
 }

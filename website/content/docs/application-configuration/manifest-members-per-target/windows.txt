@@ -64,7 +64,7 @@ tac.application.menus
   honored: items in the File, View and Help menus of the window's menu bar, or of the window menu under an integrated title bar; a route item opened its page, and a menu action and its shortcut reached the page inside WebView2 on a signed-in Windows desktop (N1, SD1)
 
 tac.application.tray
-  honored: a notification-area icon: a click opens the window, the context menu holds Open, the declared items and Exit, and a declared item's event reaches the page (ADR 0107, SD1)
+  honored: a notification-area icon: a click opens the window, the context menu holds Open, the declared items and Exit, and a declared item's event reaches the page (ADR 0107, SD1); an application service changes its tooltip and icon, and Windows has no title there (ADR 0153)
 
 tac.application.tray.template
   adapted: tac.application.tray.template applies only to the macOS menu bar. The Windows notification area shows the icon in its own colors.
@@ -175,7 +175,7 @@ tac.nativeCapabilities
   honored: filePicker opens the Windows file dialog (IFileOpenDialog) for page, linked Rust and linked C# services, and for Swift and Kotlin services, which run as WebAssembly on Windows and reach the dialog through the page; the MSVC build selected a file in the Windows dialog and closed an unanswered one (SD1), a page, a linked C# and a WebAssembly Kotlin FilePicker field chose, read and cancelled from a WebView2 page on a signed-in Windows 11 desktop (FP5), and a WebAssembly Swift field (SW3) and a linked Rust field (SW1) did the same
 
 tac.nativeCapabilities loginItem
-  not applied: The Windows app does not start at login yet. LoginItem answers unsupported (ADR 0153).
+  not applied: The Windows app does not start at login yet. LoginItem answers unsupported (ADR 0154).
 
 tac.elements
   adapted: tac.elements are bundled into the Windows app for its own pages only. Other sites cannot load them from the app.

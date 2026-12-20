@@ -64,7 +64,7 @@ tac.application.menus
   honored: items in the File, View and Help menus of the menu bar
 
 tac.application.tray
-  honored: a status item in the menu bar with Open, the declared items and Quit (ADR 0107)
+  honored: a status item in the menu bar with Open, the declared items and Quit (ADR 0107); an application service changes its title, tooltip and icon (ADR 0153)
 
 tac.application.tray.template
   honored: a template image that the menu bar tints for light and dark mode
@@ -175,7 +175,7 @@ tac.nativeCapabilities
   honored: filePicker opens the system file panel (NSOpenPanel) for page, Swift and Rust services, and for C# and Kotlin services, which run as WebAssembly on macOS and reach the panel through the page; C# and Kotlin fields chose, read and cancelled in the panel on macOS 26 (FP5), and so did a linked Rust field (MA1) and a linked Swift field (MA7)
 
 tac.nativeCapabilities loginItem
-  run owed: LoginItem adds the app to the login items with SMAppService and removes it again (ADR 0153); still to run: a packaged app that registers itself, starts at the next login and removes itself again
+  run owed: LoginItem adds the app to the login items with SMAppService and removes it again (ADR 0154); still to run: a packaged app that registers itself, starts at the next login and removes itself again
 
 tac.elements
   adapted: tac.elements are bundled into the macOS app for its own pages only. Other sites cannot load them from the app.

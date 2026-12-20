@@ -127,7 +127,7 @@ tac.application.links                            build, native
 tac.nativeCapabilities                                 native
   ["filePicker", "loginItem"]: native capabilities a service may use.
   Without a name, the calls of that capability answer denied.
-  loginItem starts a macOS app at login (ADR 0153).
+  loginItem starts a macOS app at login (ADR 0154).
 
 tac.origin                                              build
   The public address, such as https://example.com, without a path.

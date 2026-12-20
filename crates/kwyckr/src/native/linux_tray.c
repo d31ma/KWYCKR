@@ -22,6 +22,8 @@ static const gchar KWYCKR_TRAY_INTERFACES[] =
     "<property name='ToolTip' type='(sa(iiay)ss)' access='read'/>"
     "<property name='ItemIsMenu' type='b' access='read'/>"
     "<property name='Menu' type='o' access='read'/>"
+    "<property name='XAyatanaLabel' type='s' access='read'/>"
+    "<property name='XAyatanaLabelGuide' type='s' access='read'/>"
     "<method name='Activate'><arg type='i' direction='in'/><arg type='i' direction='in'/></method>"
     "<method name='SecondaryActivate'><arg type='i' direction='in'/><arg type='i' direction='in'/></method>"
     "<method name='ContextMenu'><arg type='i' direction='in'/><arg type='i' direction='in'/></method>"
@@ -29,6 +31,7 @@ static const gchar KWYCKR_TRAY_INTERFACES[] =
     "<signal name='NewIcon'/>"
     "<signal name='NewToolTip'/>"
     "<signal name='NewStatus'><arg type='s'/></signal>"
+    "<signal name='XAyatanaNewLabel'><arg type='s'/><arg type='s'/></signal>"
     "</interface>"
     "<interface name='com.canonical.dbusmenu'>"
     "<property name='Version' type='u' access='read'/>"
@@ -53,6 +56,8 @@ static GDBusConnection *g_tray_bus = NULL;
 static GDBusNodeInfo *g_tray_node = NULL;
 static GVariant *g_tray_pixmap = NULL;
 static gchar *g_tray_service = NULL;
+static gchar *g_tray_title = NULL;
+static gchar *g_tray_tooltip = NULL;
 static guint g_tray_objects[2] = {0, 0};
 static guint g_tray_owner = 0;
 static guint g_tray_watch = 0;
@@ -63,9 +68,9 @@ static gboolean g_tray_quitting = FALSE;
 
 static gchar *kwyckr_resource_root(void);
 
-static GVariant *kwyckr_tray_pixmap(void) {
+static GVariant *kwyckr_tray_pixmap(const gchar *icon) {
   gchar *resources = kwyckr_resource_root();
-  gchar *path = g_build_filename(resources, "WebBundle", KWYCKR_TRAY_ICON, NULL);
+  gchar *path = g_build_filename(resources, "WebBundle", icon, NULL);
   GFile *file = g_file_new_for_path(path);
   GdkTexture *texture = gdk_texture_new_from_file(file, NULL);
   GVariantBuilder pixmaps;
@@ -89,6 +94,42 @@ static GVariant *kwyckr_tray_pixmap(void) {
   g_free(path);
   g_free(resources);
   return g_variant_ref_sink(g_variant_builder_end(&pixmaps));
+}
+
+static const gchar *kwyckr_tray_label(void) {
+  return g_tray_title != NULL ? g_tray_title : "";
+}
+
+static void kwyckr_tray_announce(const gchar *signal, GVariant *values) {
+  if (g_tray_bus != NULL) g_dbus_connection_emit_signal(g_tray_bus, NULL, KWYCKR_TRAY_ITEM_PATH, "org.kde.StatusNotifierItem", signal, values, NULL);
+  else if (values != NULL) g_variant_unref(g_variant_ref_sink(values));
+}
+
+static const char *kwyckr_tray_change_icon(const gchar *icon) {
+  GVariant *pixmap = kwyckr_tray_pixmap(icon);
+  if (g_variant_n_children(pixmap) != 1) {
+    g_variant_unref(pixmap);
+    return "{\"error\":\"icon\"}";
+  }
+  g_clear_pointer(&g_tray_pixmap, g_variant_unref);
+  g_tray_pixmap = pixmap;
+  kwyckr_tray_announce("NewIcon", NULL);
+  kwyckr_tray_announce("NewToolTip", NULL);
+  return "{\"ok\":true}";
+}
+
+static const char *kwyckr_tray_change(const char *part, const gchar *value) {
+  if (strcmp(part, "icon") == 0) return kwyckr_tray_change_icon(value);
+  if (strcmp(part, "title") == 0) {
+    g_free(g_tray_title);
+    g_tray_title = g_strdup(value);
+    kwyckr_tray_announce("XAyatanaNewLabel", g_variant_new("(ss)", value, ""));
+  } else if (strcmp(part, "tooltip") == 0) {
+    g_free(g_tray_tooltip);
+    g_tray_tooltip = g_strdup(value);
+    kwyckr_tray_announce("NewToolTip", NULL);
+  } else return "{\"error\":\"unsupported\"}";
+  return "{\"ok\":true}";
 }
 
 static guint64 kwyckr_tray_enabled_items(void) {
@@ -177,7 +218,9 @@ static GVariant *kwyckr_tray_property(const gchar *name) {
   if (g_strcmp0(name, "Status") == 0) return g_variant_new_string("Active");
   if (g_strcmp0(name, "IconName") == 0) return g_variant_new_string("");
   if (g_strcmp0(name, "IconPixmap") == 0) return g_variant_ref(g_tray_pixmap);
-  if (g_strcmp0(name, "ToolTip") == 0) return g_variant_new("(s@a(iiay)ss)", "", g_tray_pixmap, KWYCKR_TRAY_TOOLTIP, "");
+  if (g_strcmp0(name, "ToolTip") == 0) return g_variant_new("(s@a(iiay)ss)", "", g_tray_pixmap, g_tray_tooltip != NULL ? g_tray_tooltip : KWYCKR_TRAY_TOOLTIP, "");
+  if (g_strcmp0(name, "XAyatanaLabel") == 0) return g_variant_new_string(kwyckr_tray_label());
+  if (g_strcmp0(name, "XAyatanaLabelGuide") == 0) return g_variant_new_string("");
   if (g_strcmp0(name, "ItemIsMenu") == 0) return g_variant_new_boolean(FALSE);
   if (g_strcmp0(name, "Menu") == 0) return g_variant_new_object_path(KWYCKR_TRAY_MENU_PATH);
   return NULL;
@@ -330,7 +373,7 @@ static void kwyckr_tray_install(void) {
   if (g_tray_bus == NULL) { kwyckr_record("tray.unavailable"); return; }
   g_tray_node = g_dbus_node_info_new_for_xml(KWYCKR_TRAY_INTERFACES, NULL);
   if (g_tray_node == NULL) { g_tray_bus = NULL; return; }
-  g_tray_pixmap = kwyckr_tray_pixmap();
+  if (g_tray_pixmap == NULL) g_tray_pixmap = kwyckr_tray_pixmap(KWYCKR_TRAY_ICON);
   kwyckr_record(g_variant_n_children(g_tray_pixmap) == 1 ? "tray.icon.loaded" : "tray.icon.missing");
   g_tray_enabled = kwyckr_tray_enabled_items();
   g_tray_objects[0] = g_dbus_connection_register_object(g_tray_bus, KWYCKR_TRAY_ITEM_PATH, g_tray_node->interfaces[0],
@@ -356,6 +399,8 @@ static void kwyckr_tray_remove(void) {
   g_clear_pointer(&g_tray_pixmap, g_variant_unref);
   g_clear_pointer(&g_tray_node, g_dbus_node_info_unref);
   g_clear_pointer(&g_tray_service, g_free);
+  g_clear_pointer(&g_tray_title, g_free);
+  g_clear_pointer(&g_tray_tooltip, g_free);
 }
 
 static gboolean kwyckr_tray_close_request(GtkWindow *window, gpointer data) {
@@ -371,6 +416,12 @@ static gboolean kwyckr_tray_close_request(GtkWindow *window, gpointer data) {
 #endif
 }
 #else
+static const char *kwyckr_tray_change(const char *part, const gchar *value) {
+  (void)part;
+  (void)value;
+  return "{\"error\":\"undeclared\"}";
+}
+
 static void kwyckr_tray_install(void) {}
 
 static void kwyckr_tray_remove(void) {}

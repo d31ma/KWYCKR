@@ -64,7 +64,7 @@ tac.application.menus
   honored: items in the File, View and Help menus of the window's menu bar
 
 tac.application.tray
-  adapted: tac.application.tray is shown as a StatusNotifierItem with a D-Bus menu. Desktops without a tray host, such as GNOME without the AppIndicator extension, show nothing, and the app keeps its window (ADR 0107). In a live Ubuntu GNOME X11 desktop session on WSL aarch64, whose AppIndicator extension is the tray host, the icon and its menu showed, closing the window hid it, Activate showed it again, a route item opened its page and Quit ended the app (LD1).
+  adapted: tac.application.tray is shown as a StatusNotifierItem with a D-Bus menu. Desktops without a tray host, such as GNOME without the AppIndicator extension, show nothing, and the app keeps its window (ADR 0107). In a live Ubuntu GNOME X11 desktop session on WSL aarch64, whose AppIndicator extension is the tray host, the icon and its menu showed, closing the window hid it, Activate showed it again, a route item opened its page and Quit ended the app (LD1). An application service changes its tooltip and icon, and the title on a tray host that shows the Ayatana label (ADR 0153).
 
 tac.application.tray.template
   adapted: tac.application.tray.template applies only to the macOS menu bar. The Linux tray shows the icon in its own colors.
@@ -175,7 +175,7 @@ tac.nativeCapabilities
   honored: filePicker opens the GTK file dialog, or the desktop portal's chooser where one runs, for page and Rust services, and for Swift, C# and Kotlin services, which run as WebAssembly on Linux and reach the dialog through the page
 
 tac.nativeCapabilities loginItem
-  not applied: The Linux app does not start at login yet. LoginItem answers unsupported (ADR 0153).
+  not applied: The Linux app does not start at login yet. LoginItem answers unsupported (ADR 0154).
 
 tac.elements
   adapted: tac.elements are bundled into the Linux app for its own pages only. Other sites cannot load them from the app.

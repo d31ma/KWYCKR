@@ -387,6 +387,9 @@ async fn windows_tray_code_adds_an_icon_hides_on_close_and_quits_under_wine() {
         &root.path().join("resources"),
     )
     .expect("tray.ico");
+    let shared = root.path().join("resources/WebBundle/shared");
+    std::fs::create_dir_all(&shared).expect("shared");
+    std::fs::write(shared.join("tray.png"), TrayFixture::ICON).expect("tray.png");
     super::host::run_tool(
         super::windows_host_tests::WindowsHostTests::MINGW_FOR_WINE,
         &[

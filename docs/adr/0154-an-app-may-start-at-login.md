@@ -1,4 +1,4 @@
-# ADR 0153: An App May Start at Login
+# ADR 0154: An App May Start at Login
 
 - Status: Accepted
 - Date: 2026-12-20

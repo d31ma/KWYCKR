@@ -177,7 +177,7 @@ simulators at once.
 
 ### Start at login (2026-12-20)
 
-ADR 0153 covers the injected `LoginItem`. An app can register itself to start
+ADR 0154 covers the injected `LoginItem`. An app can register itself to start
 at login, remove that again, and read the state. The manifest must list
 `loginItem` in `tac.nativeCapabilities`. This evidence does not promote any
 tier.
