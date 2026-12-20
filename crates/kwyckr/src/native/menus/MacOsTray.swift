@@ -1,6 +1,9 @@
 @MainActor
 final class MacOsTray: NSObject, NSMenuDelegate {
     private let statusItem: NSStatusItem
+    private let name: String
+    private let template: Bool
+    private var title = ""
     private let items: [MacOsTrayItem]
     private let ready: (String) -> Bool
     private let perform: (String) -> Bool
@@ -10,11 +13,14 @@ final class MacOsTray: NSObject, NSMenuDelegate {
     private var window: MacOsTrayWindow?
     private var choices: NSMenu?
     let iconEvent: String
+    var button: NSStatusBarButton? { statusItem.button }
 
     init(_ name: String, _ icon: String, _ template: Bool, _ tooltip: String, _ items: [MacOsTrayItem],
          _ ready: @escaping (String) -> Bool, _ perform: @escaping (String) -> Bool,
          _ show: @escaping (String?) -> Void, _ pageShown: @escaping () -> Bool) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        self.name = name
+        self.template = template
         self.items = items
         self.ready = ready
         self.perform = perform
@@ -23,14 +29,35 @@ final class MacOsTray: NSObject, NSMenuDelegate {
         let image = MacOsTray.image(icon, template)
         iconEvent = image == nil ? "tray.icon.missing" : "tray.icon.loaded"
         super.init()
-        statusItem.button?.toolTip = tooltip
-        statusItem.button?.setAccessibilityLabel(tooltip)
-        if let image {
-            statusItem.button?.image = image
-        } else {
-            statusItem.button?.title = name
-        }
+        button?.font = .monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .regular)
+        button?.image = image
+        setTooltip(tooltip)
+        setTitle("")
         statusItem.menu = menu(name)
+        MacOsTrayCalls.tray = self
+    }
+
+    func setTitle(_ title: String) {
+        self.title = title
+        button?.setAccessibilityValue(title)
+        guard button?.image != nil else {
+            button?.title = title.isEmpty ? name : title
+            return
+        }
+        button?.title = title
+        button?.imagePosition = title.isEmpty ? .imageOnly : .imageLeading
+    }
+
+    func setTooltip(_ tooltip: String) {
+        button?.toolTip = tooltip
+        button?.setAccessibilityLabel(tooltip)
+    }
+
+    func setIcon(_ icon: String) -> Bool {
+        guard let image = MacOsTray.image(icon, template) else { return false }
+        button?.image = image
+        setTitle(title)
+        return true
     }
 
     func attach(_ window: MacOsTrayWindow) {

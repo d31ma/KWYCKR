@@ -126,12 +126,31 @@ static void kwyckr_fixture_check_pixmap(void) {
   g_variant_unref(pixmaps);
 }
 
-static void kwyckr_fixture_check_tooltip(void) {
+static void kwyckr_fixture_check_tooltip(const gchar *expected) {
   GVariant *tooltip = kwyckr_fixture_value();
   const gchar *title = NULL;
   g_variant_get(tooltip, "(&s@a(iiay)&s&s)", NULL, NULL, &title, NULL);
-  kwyckr_fixture_require(g_strcmp0(title, "Tray tooltip é") == 0, "the tooltip is not the declared one");
+  kwyckr_fixture_require(g_strcmp0(title, expected) == 0, "the tooltip is not the expected one");
   g_variant_unref(tooltip);
+}
+
+static void kwyckr_fixture_change(const char *operation, const char *request, const char *expected) {
+  gchar *answer = kwyckr_capability_page_call(operation, request);
+  kwyckr_fixture_require(g_strcmp0(answer, expected) == 0, operation);
+  g_free(answer);
+}
+
+static void kwyckr_fixture_change_item(void) {
+  kwyckr_fixture_change("tray.title", "{\"value\":\"42%\"}", "{\"ok\":true}");
+  kwyckr_fixture_change("tray.tooltip", "{\"value\":\"Processor 42%\"}", "{\"ok\":true}");
+  kwyckr_fixture_change("tray.icon", "{\"value\":\"shared/none.png\"}", "{\"error\":\"icon\"}");
+  kwyckr_fixture_change("tray.icon", "{\"value\":\"shared/tray.png\"}", "{\"ok\":true}");
+}
+
+static void kwyckr_fixture_check_label(void) {
+  GVariant *label = kwyckr_fixture_value();
+  kwyckr_fixture_require(g_strcmp0(g_variant_get_string(label, NULL), "42%") == 0, "the label is not the new title");
+  g_variant_unref(label);
 }
 
 static void kwyckr_fixture_check_layout(void) {
@@ -178,25 +197,31 @@ static gboolean kwyckr_fixture_tick(gpointer data) {
     }
     case 1: kwyckr_fixture_check_pixmap(); kwyckr_fixture_property("ToolTip"); break;
     case 2:
-      kwyckr_fixture_check_tooltip();
+      kwyckr_fixture_check_tooltip("Tray tooltip é");
+      kwyckr_fixture_change_item();
+      kwyckr_fixture_property("XAyatanaLabel");
+      break;
+    case 3: kwyckr_fixture_check_label(); kwyckr_fixture_property("ToolTip"); break;
+    case 4:
+      kwyckr_fixture_check_tooltip("Processor 42%");
       kwyckr_fixture_call(KWYCKR_TRAY_MENU_PATH, "com.canonical.dbusmenu", "GetLayout", g_variant_new("(ii@as)", 0, -1, g_variant_new_strv(NULL, 0)));
       break;
-    case 3: kwyckr_fixture_check_layout(); kwyckr_fixture_click(kwyckr_fixture_item_id("dashboard")); break;
-    case 4: {
+    case 5: kwyckr_fixture_check_layout(); kwyckr_fixture_click(kwyckr_fixture_item_id("dashboard")); break;
+    case 6: {
       const char *uri = webkit_web_view_get_uri(g_view);
       if (g_strcmp0(uri, "tachyon://app/help/") != 0 || webkit_web_view_is_loading(g_view)) return G_SOURCE_CONTINUE;
       kwyckr_fixture_click(kwyckr_fixture_item_id("tray-refresh"));
       break;
     }
-    case 5:
+    case 7:
       kwyckr_fixture_require(kwyckr_fixture_count("refreshed") == 1, "the tray action did not call the application service");
       gtk_window_close(g_native_window);
       break;
-    case 6:
+    case 8:
       kwyckr_fixture_require(g_native_window != NULL && !kwyckr_fixture_window_visible(), "closing the window did not hide it");
       kwyckr_fixture_call(KWYCKR_TRAY_ITEM_PATH, "org.kde.StatusNotifierItem", "Activate", g_variant_new("(ii)", 0, 0));
       break;
-    case 7:
+    case 9:
       if (!kwyckr_fixture_window_visible()) return G_SOURCE_CONTINUE;
       kwyckr_fixture_click(KWYCKR_TRAY_QUIT_ID);
       break;
@@ -219,8 +244,8 @@ int main(int argc, char **argv) {
   g_timeout_add(20, kwyckr_fixture_tick, NULL);
   g_timeout_add_seconds(110, kwyckr_fixture_deadline, NULL);
   int status = kwyckr_host_main(argc, argv);
-  kwyckr_fixture_require(status == 0 && g_fixture_step == 8, "the host did not finish its run");
+  kwyckr_fixture_require(status == 0 && g_fixture_step == 10, "the host did not finish its run");
   kwyckr_fixture_require(kwyckr_fixture_count("stopped") == 1, "Quit did not stop the application service once");
-  printf("linux tray passed: the StatusNotifierItem registered with the watcher, sent a 192x192 ARGB32 icon and the tooltip, its menu held Open, the declared items and Quit, a route item opened /help, an action item called the application service, closing hid the window, Activate showed it again and Quit stopped the app once\n");
+  printf("linux tray passed: the StatusNotifierItem registered with the watcher, sent a 192x192 ARGB32 icon and the tooltip, the application changed the title, the tooltip and the icon, its menu held Open, the declared items and Quit, a route item opened /help, an action item called the application service, closing hid the window, Activate showed it again and Quit stopped the app once\n");
   return 0;
 }

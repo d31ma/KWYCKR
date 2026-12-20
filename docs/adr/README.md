@@ -165,3 +165,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [150. A Component May Show a Native View That a Service Builds](0150-a-component-may-show-a-native-view-that-a-service-builds.md)
 - [151. The macOS Host Runs Every for an Application Service](0151-the-macos-host-runs-every-for-an-application-service.md)
 - [152. A Tray Icon May Open a Page in a Small Window](0152-a-tray-icon-may-open-a-page-in-a-small-window.md)
+- [153. An Application Service Changes the Tray Item](0153-an-application-service-changes-the-tray-item.md)

@@ -111,6 +111,7 @@ int main(void) {
   kwyckr_fixture_require(tachyon_fixture_grayed(view, running), "the page action stayed enabled after its listener left");
   kwyckr_menus_destroy();
   DestroyWindow(g_window);
+  (void)&kwyckr_tray_change;
   (void)&kwyckr_tray_install;
   (void)&kwyckr_tray_remove;
   (void)&kwyckr_tray_message;

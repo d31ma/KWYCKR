@@ -43,6 +43,7 @@ impl RustCompanion {
             include_str!("capabilities/rust/file_picker.rs"),
             include_str!("capabilities/rust/window_controls.rs"),
             include_str!("capabilities/rust/current_page_events.rs"),
+            include_str!("capabilities/rust/tray_item.rs"),
             include_str!("web_apis/tac_web_host.rs")
         ),
         concat!(

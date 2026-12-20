@@ -247,6 +247,8 @@ mod native_timer_note_tests;
 mod native_title_bar_host_tests;
 mod native_tray_icon;
 #[cfg(test)]
+mod native_tray_item_tests;
+#[cfg(test)]
 mod native_tray_tests;
 mod native_tray_window_page;
 #[cfg(test)]
