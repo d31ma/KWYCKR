@@ -50,7 +50,7 @@ impl WindowsHostGenerator {
         )?;
         let release = Self::prepare_release(application, web_bundle, &bundle, options)?;
         super::native_tray_icon::NativeTrayIcon::stage_for_windows(
-            application.tray.as_ref(),
+            &application.trays,
             web_bundle,
             &resources,
         )?;
@@ -984,13 +984,16 @@ __WEB_VIEW_BACKGROUND__
 __PACKAGE_DATA__
 __FILE_PICKER__
 #define KWYCKR_TRAY_VALUE_LIMIT 513
+#define KWYCKR_TRAY_ID_LIMIT 65
 
-static const char *kwyckr_tray_change(const char *part, const wchar_t *value);
+static const char *kwyckr_tray_change(const char *part, const wchar_t *id, const wchar_t *value);
 
 static char *kwyckr_tray_call(const char *part, const char *payload) {
   uint16_t value[KWYCKR_TRAY_VALUE_LIMIT];
   if (!tachyon_window_text(payload, "value", value, KWYCKR_TRAY_VALUE_LIMIT)) return _strdup("{\"error\":\"unsupported\"}");
-  return _strdup(kwyckr_tray_change(part, (const wchar_t *)value));
+  uint16_t id[KWYCKR_TRAY_ID_LIMIT];
+  BOOL named = tachyon_window_text(payload, "id", id, KWYCKR_TRAY_ID_LIMIT);
+  return _strdup(kwyckr_tray_change(part, named ? (const wchar_t *)id : NULL, (const wchar_t *)value));
 }
 
 static unsigned char *tachyon_native_capability(const char *capability, const char *payload, size_t *length) {
@@ -1989,7 +1992,7 @@ mod tests {
             permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
             minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
-            tray: None,
+            trays: Vec::new(),
             links: yckr_core::native_links::NativeLinks::default(),
             media: yckr_core::media_member::MediaMember::default(),
         }

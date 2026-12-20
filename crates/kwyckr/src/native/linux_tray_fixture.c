@@ -143,6 +143,11 @@ static void kwyckr_fixture_change(const char *operation, const char *request, co
 static void kwyckr_fixture_change_item(void) {
   kwyckr_fixture_change("tray.title", "{\"value\":\"42%\"}", "{\"ok\":true}");
   kwyckr_fixture_change("tray.tooltip", "{\"value\":\"Processor 42%\"}", "{\"ok\":true}");
+  kwyckr_fixture_change("tray.visible", "{\"value\":\"false\",\"id\":\"fan\"}", "{\"error\":\"unknown\"}");
+  kwyckr_fixture_change("tray.visible", "{\"value\":\"false\"}", "{\"ok\":true}");
+  kwyckr_fixture_require(g_strcmp0(kwyckr_tray_status(&g_trays[0]), "Passive") == 0 && !kwyckr_tray_on_screen(), "the item is not hidden");
+  kwyckr_fixture_change("tray.visible", "{\"value\":\"true\"}", "{\"ok\":true}");
+  kwyckr_fixture_require(kwyckr_tray_on_screen(), "the item did not come back");
   kwyckr_fixture_change("tray.icon", "{\"value\":\"shared/none.png\"}", "{\"error\":\"icon\"}");
   kwyckr_fixture_change("tray.icon", "{\"value\":\"shared/tray.png\"}", "{\"ok\":true}");
 }
@@ -190,7 +195,7 @@ static gboolean kwyckr_fixture_tick(gpointer data) {
   switch (g_fixture_step) {
     case 0: {
       const char *uri = g_view != NULL ? webkit_web_view_get_uri(g_view) : NULL;
-      if (g_strcmp0(uri, "tachyon://app/") != 0 || webkit_web_view_is_loading(g_view) || !g_tray_shown) return G_SOURCE_CONTINUE;
+      if (g_strcmp0(uri, "tachyon://app/") != 0 || webkit_web_view_is_loading(g_view) || !g_trays[0].shown) return G_SOURCE_CONTINUE;
       kwyckr_fixture_require(g_str_has_prefix(g_fixture_item, "org.kde.StatusNotifierItem-"), "the item registered an unexpected name");
       kwyckr_fixture_property("IconPixmap");
       break;

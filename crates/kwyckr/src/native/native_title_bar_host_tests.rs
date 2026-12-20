@@ -82,7 +82,7 @@ document.getElementById('action').addEventListener('click', () => { globalThis._
             permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
             minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
-            tray: None,
+            trays: Vec::new(),
             links: yckr_core::native_links::NativeLinks::default(),
             media: yckr_core::media_member::MediaMember::default(),
         };

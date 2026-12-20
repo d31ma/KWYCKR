@@ -53,7 +53,7 @@ impl TrayFixture {
     fn application() -> NativeApplication {
         let mut application =
             super::linux_host_tests::LinuxHostTests::application(Self::menus_with_tray());
-        application.tray = Some(serde_json::from_value(Self::tray()).expect("typed tray"));
+        application.trays = vec![serde_json::from_value(Self::tray()).expect("typed tray")];
         application
     }
 
@@ -103,7 +103,7 @@ fn a_tray_declaration_reaches_the_application_and_its_items_join_the_menu_table(
         "tray": TrayFixture::tray()
     }))
     .expect("valid tray");
-    let tray = application.tray.as_ref().expect("tray");
+    let tray = application.trays.first().expect("tray");
     assert_eq!(tray.icon_path(), "shared/tray.png");
     assert_eq!(tray.tooltip_or("Tray Check"), "Tray tooltip é");
     assert!(tray.close_hides_window);
@@ -118,7 +118,7 @@ fn a_tray_declaration_reaches_the_application_and_its_items_join_the_menu_table(
     assert!(!application.menus.is_empty());
     let quiet =
         TrayFixture::discovered(&json!({"tray": {"icon": "/tray.png"}})).expect("icon only");
-    let tray = quiet.tray.as_ref().expect("tray");
+    let tray = quiet.trays.first().expect("tray");
     assert!(tray.shows_dock_icon());
     assert_eq!(tray.tooltip_or("Tray Check"), "Tray Check");
     assert!(quiet.menus.is_empty());
@@ -169,26 +169,30 @@ fn a_tray_declaration_refuses_bad_icons_text_shortcuts_and_shared_ids() {
 #[test]
 fn the_build_checks_that_the_tray_icon_is_a_png_in_the_bundle() {
     let application = TrayFixture::application();
-    let tray = application.tray.as_ref();
+    let trays = application.trays.as_slice();
     let good = TrayFixture::icon_bundle(TrayFixture::ICON);
-    super::native_tray_icon::NativeTrayIcon::check(tray, good.path()).expect("192 pixel PNG");
-    super::native_tray_icon::NativeTrayIcon::check(None, Path::new("/missing")).expect("no tray");
+    super::native_tray_icon::NativeTrayIcon::check(trays, good.path()).expect("192 pixel PNG");
+    super::native_tray_icon::NativeTrayIcon::check(&[], Path::new("/missing")).expect("no tray");
     let mut tiny = TrayFixture::ICON[..24].to_vec();
     tiny[16..24].copy_from_slice(&[0, 0, 0, 8, 0, 0, 0, 8]);
     let mut huge = TrayFixture::ICON[..24].to_vec();
     huge[16..24].copy_from_slice(&[0, 0, 8, 0, 0, 0, 8, 0]);
     for bytes in [b"GIF89a not a png at all".to_vec(), tiny, huge] {
         let bundle = TrayFixture::icon_bundle(&bytes);
-        let error = super::native_tray_icon::NativeTrayIcon::check(tray, bundle.path())
+        let error = super::native_tray_icon::NativeTrayIcon::check(trays, bundle.path())
             .expect_err("bad icon")
             .to_string();
         assert!(error.contains("16 to 1024 pixels"), "{error}");
     }
     let empty = tempfile::tempdir().expect("empty bundle");
-    assert!(super::native_tray_icon::NativeTrayIcon::check(tray, empty.path()).is_err());
+    assert!(super::native_tray_icon::NativeTrayIcon::check(trays, empty.path()).is_err());
     let resources = tempfile::tempdir().expect("resources");
-    super::native_tray_icon::NativeTrayIcon::stage_for_windows(tray, good.path(), resources.path())
-        .expect("Windows icon");
+    super::native_tray_icon::NativeTrayIcon::stage_for_windows(
+        trays,
+        good.path(),
+        resources.path(),
+    )
+    .expect("Windows icon");
     let ico = std::fs::read(resources.path().join("tray.ico")).expect("tray.ico");
     assert_eq!(&ico[..6], &[0, 0, 1, 0, 1, 0]);
     assert_eq!(&ico[22..30], &TrayFixture::ICON[..8]);
@@ -221,15 +225,14 @@ fn desktop_hosts_get_the_tray_settings_and_rows_only_when_a_tray_is_declared() {
     let index = super::linux_host_tests::LinuxHostTests::index();
     let linux = super::linux::c_source(&application, &index);
     for expected in [
-        "#define KWYCKR_TRAY 1\n",
+        "#define KWYCKR_TRAY_COUNT 1\n",
         "#define KWYCKR_TRAY_CLOSE_HIDES 1\n",
-        "#define KWYCKR_TRAY_ICON \"shared/tray.png\"\n",
-        "#define KWYCKR_TRAY_TOOLTIP \"Tray tooltip \\303\\251\"\n",
+        "{NULL, \"shared/tray.png\", L\"tray.ico\", \"Tray tooltip \\303\\251\", ",
         "#define KWYCKR_TRAY_OPEN_LABEL \"Open Linux Host Check\"\n",
         "#define KWYCKR_TRAY_QUIT_LABEL \"Quit Linux Host Check\"\n",
         "{\"dashboard\", \"Dashboard\", KWYCKR_MENU_TRAY, \"/help\", NULL, 0, 0}",
         "{\"tray-refresh\", \"Refresh\", KWYCKR_MENU_TRAY, NULL, \"\", 0, 0}",
-        "org.kde.StatusNotifierItem-%d-1",
+        "org.kde.StatusNotifierItem-%d-%d",
         "g_signal_connect(window, \"close-request\", G_CALLBACK(kwyckr_tray_close_request), NULL);",
         "if (KWYCKR_MENU_ITEMS[index].group != KWYCKR_MENU_TRAY) kwyckr_menu_item(",
     ] {
@@ -239,8 +242,8 @@ fn desktop_hosts_get_the_tray_settings_and_rows_only_when_a_tray_is_declared() {
     let windows = super::windows::c_source(&application, &index, &[]);
     for expected in [
         "#define KWYCKR_TRAY_QUIT_LABEL \"Exit Linux Host Check\"\n",
-        "#define KWYCKR_TRAY_ICON_FILE L\"tray.ico\"\n",
-        "Shell_NotifyIconW(NIM_ADD, &g_tray)",
+        "{NULL, \"shared/tray.png\", L\"tray.ico\", ",
+        "Shell_NotifyIconW(NIM_ADD, &tray->data)",
         "RegisterWindowMessageW(L\"TaskbarCreated\")",
         "if (kwyckr_tray_message(window, message, wparam, lparam)) return 0;",
         "if (kwyckr_tray_hides_window(window)) return 0;",
@@ -254,8 +257,8 @@ fn desktop_hosts_get_the_tray_settings_and_rows_only_when_a_tray_is_declared() {
         super::linux::c_source(&plain, &index),
         super::windows::c_source(&plain, &index, &[]),
     ] {
-        assert!(source.contains("#define KWYCKR_TRAY 0\n"));
-        assert!(!source.contains("#define KWYCKR_TRAY_ICON"));
+        assert!(source.contains("#define KWYCKR_TRAY_COUNT 0\n"));
+        assert!(!source.contains("KWYCKR_TRAY_ITEMS[]"));
         assert!(!source.contains("__NATIVE_TRAY"));
     }
 }
@@ -267,7 +270,7 @@ fn the_macos_host_builds_a_status_item_and_can_leave_the_dock() {
     let source = super::macos::swift_source(&application, "tacRustInvoke(payload)", &index);
     for expected in [
         "NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)",
-        "tray = MacOsTray(\"Linux Host Check\", \"shared/tray.png\", true, \"Tray tooltip é\", [MacOsTrayItem(id: \"dashboard\", label: \"Dashboard\", route: \"/help\", event: \"\")",
+        "MacOsTrayCalls.trays.append(MacOsTray(\"\", \"Linux Host Check\", \"shared/tray.png\", true, \"Tray tooltip é\", [MacOsTrayItem(id: \"dashboard\", label: \"Dashboard\", route: \"/help\", event: \"\")",
         "MacOsTrayItem(id: \"tray-refresh\", label: \"Refresh\", route: \"\", event: \"\")",
         "private let kwyckrTrayHidesWindow = true",
         "application.setActivationPolicy(.accessory)",
@@ -282,8 +285,10 @@ fn the_macos_host_builds_a_status_item_and_can_leave_the_dock() {
     let quiet = super::macos::swift_source(&plain, "tacRustInvoke(payload)", &index);
     assert!(quiet.contains("application.setActivationPolicy(.regular)"));
     assert!(quiet.contains("private let kwyckrTrayHidesWindow = false"));
-    assert!(!quiet.contains("tray = MacOsTray("));
-    assert!(source.contains("Telemetry.shared.record(tray?.iconEvent ?? \"tray.icon.missing\")"));
+    assert!(!quiet.contains("trays.append(MacOsTray("));
+    assert!(source.contains(
+        "Telemetry.shared.record(MacOsTrayCalls.trays.last?.iconEvent ?? \"tray.icon.missing\")"
+    ));
     assert!(
         source.contains("iconEvent = image == nil ? \"tray.icon.missing\" : \"tray.icon.loaded\"")
     );
@@ -382,7 +387,7 @@ async fn windows_tray_code_adds_an_icon_hides_on_close_and_quits_under_wine() {
     std::fs::create_dir_all(root.path().join("bin")).expect("bin");
     let bundle = TrayFixture::icon_bundle(TrayFixture::ICON);
     super::native_tray_icon::NativeTrayIcon::stage_for_windows(
-        application.tray.as_ref(),
+        &application.trays,
         bundle.path(),
         &root.path().join("resources"),
     )

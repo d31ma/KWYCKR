@@ -30,7 +30,7 @@ function hostBridge(platform) {
   assert.ok(begin >= 0, platform + ' host must retain its guarded bridge entry point');
   const end = source.indexOf('\n    }', begin);
   return `final class ${platform}Bridge {\nvar webView: WKWebView?\n${source.slice(begin, end + 6)}\n` +
-    'var trayPage: WKWebView?\nfunc owns(_ page: WKWebView) -> Bool { page === webView }\n' +
+    'func isTrayPage(_ page: WKWebView) -> Bool { false }\nfunc owns(_ page: WKWebView) -> Bool { page === webView }\n' +
     'func handle(_ capability: String, _ payload: String) -> String { tacNativeInvoke(payload) }\n}\n';
 }
 

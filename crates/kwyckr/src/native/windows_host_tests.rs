@@ -96,7 +96,7 @@ int main(void) {
             permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
             minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
-            tray: None,
+            trays: Vec::new(),
             links: yckr_core::native_links::NativeLinks::default(),
             media: yckr_core::media_member::MediaMember::default(),
         };
@@ -124,7 +124,7 @@ int main(void) {
 
     #[cfg(unix)]
     fn harness(menus: &NativeMenuConfig) -> String {
-        Self::harness_with(menus, "#define KWYCKR_TRAY 0\n", Self::HARNESS_MAIN)
+        Self::harness_with(menus, "#define KWYCKR_TRAY_COUNT 0\n", Self::HARNESS_MAIN)
     }
 
     #[cfg(unix)]

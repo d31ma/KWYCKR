@@ -417,7 +417,7 @@ async fn windows_menu_actions_enable_with_a_live_listener_and_tell_the_page_unde
     WindowsHostTests::stage_wine_runtime(&bin);
     let harness = WindowsHostTests::harness_with(
         &MenuActionFixture::menus(),
-        "#define KWYCKR_TRAY 0\n",
+        "#define KWYCKR_TRAY_COUNT 0\n",
         include_str!("windows_menu_action_fixture.c"),
     );
     let harness_source = root.path().join("menus.c");

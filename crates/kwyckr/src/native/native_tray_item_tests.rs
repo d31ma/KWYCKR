@@ -29,10 +29,13 @@ impl Probe {
     }
 }
 fn show(part: &str, text: &str) -> Result<(), String> {
-    let tray = TrayItem::default();
+    change(TrayItem::default(), part, text)
+}
+fn change(tray: TrayItem, part: &str, text: &str) -> Result<(), String> {
     match part {
         "title" => tray.set_title(text),
         "tooltip" => tray.set_tooltip(text),
+        "visible" => tray.set_visible(text == "true"),
         _ => tray.set_icon(text),
     }
 }
@@ -46,6 +49,8 @@ fn host(operation: &str, payload: &str) -> String {
         r#"{"value":"shared/none.png"}"# => String::from(r#"{"error":"icon"}"#),
         r#"{"value":"nothing declared"}"# => String::from(r#"{"error":"undeclared"}"#),
         r#"{"value":"no text here"}"# => String::from(r#"{"error":"title"}"#),
+        r#"{"value":"which one"}"# => String::from(r#"{"error":"unnamed"}"#),
+        r#"{"value":"cold","id":"disk"}"# => String::from(r#"{"error":"unknown"}"#),
         r#"{"value":"other host"}"# => String::from(r#"{"ok":false,"error":"unknown call"}"#),
         _ => String::from(r#"{"ok":true}"#),
     }
@@ -74,6 +79,24 @@ fn main() {
         r#"tray.tooltip {"value":"Processor 42%"}"#,
         r#"tray.icon {"value":"shared/hot.png"}"#,
     ]);
+    assert_eq!(show("visible", "false"), Ok(()));
+    let memory = TrayItem::default().named("memory");
+    assert_eq!(change(memory, "title", "8 GB"), Ok(()));
+    assert_eq!(change(memory, "visible", "true"), Ok(()));
+    assert_eq!(change(memory.named("processor"), "icon", "/hot.png"), Ok(()));
+    assert_eq!(sent().lock().unwrap()[5..], [
+        r#"tray.visible {"value":"false"}"#,
+        r#"tray.title {"value":"8 GB","id":"memory"}"#,
+        r#"tray.visible {"value":"true","id":"memory"}"#,
+        r#"tray.icon {"value":"hot.png","id":"processor"}"#,
+    ]);
+    assert!(change(memory.named("disk"), "title", "cold").unwrap_err().contains("no tray item with this id"));
+    answered("title", "which one", "Choose one with named");
+    let before = sent().lock().unwrap().len();
+    for id in ["", "two words", "line\nbreak", Box::leak("x".repeat(65).into_boxed_str())] {
+        assert!(change(memory.named(id), "title", "1").unwrap_err().contains("no tray item with this id"), "{id}");
+    }
+    assert_eq!(sent().lock().unwrap().len(), before, "a wrong id never reaches the host");
     let long = "x".repeat(128);
     refused("title", &long, "at most 127 UTF-8 bytes");
     refused("title", "line\nbreak", "no control characters");
@@ -173,7 +196,7 @@ fn the_macos_host_refuses_a_tray_change_from_a_page() {
 #[test]
 fn the_macos_tray_exists_before_the_application_services_start() {
     let source = TrayItemTests::mac_source();
-    let tray = source.find("tray = MacOsTray(").expect("tray");
+    let tray = source.find("trays.append(MacOsTray(").expect("tray");
     let start = source
         .find("guard tacRustNativeApplicationStart()")
         .expect("application start");
@@ -199,6 +222,7 @@ fn linux_takes_tray_changes_only_from_the_linked_services() {
         "\"XAyatanaNewLabel\"",
         "\"NewToolTip\"",
         "\"NewIcon\"",
+        "\"NewStatus\"",
     ] {
         assert!(source.contains(expected), "{expected}");
     }
@@ -219,7 +243,7 @@ fn windows_takes_tray_changes_only_from_the_linked_services() {
         .and_then(|rest| rest.split("\n}\n").next())
         .expect("service entry");
     assert!(adapter.contains(call));
-    assert!(source.contains("Shell_NotifyIconW(NIM_MODIFY, &g_tray)"));
+    assert!(source.contains("Shell_NotifyIconW(NIM_MODIFY, &tray->data)"));
 }
 
 #[cfg(target_os = "macos")]

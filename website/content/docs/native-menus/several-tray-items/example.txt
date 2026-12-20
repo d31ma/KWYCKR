@@ -1,0 +1,67 @@
+client/manifest.json
+
+{
+  "name": "Monitor",
+  "start_url": "/",
+  "tac": {
+    "application": {
+      "id": "com.example.monitor",
+      "tray": [
+        {
+          "id": "processor",
+          "icon": "/shared/assets/processor.png",
+          "tooltip": "Processor",
+          "template": true,
+          "closeHidesWindow": true
+        },
+        {
+          "id": "memory",
+          "icon": "/shared/assets/memory.png",
+          "tooltip": "Memory",
+          "template": true
+        },
+        {
+          "id": "disk",
+          "icon": "/shared/assets/disk.png",
+          "tooltip": "Disk",
+          "template": true,
+          "items": [
+            { "id": "hide-disk", "label": "Hide Disk", "action": { "service": "MonitorTrayService", "method": "hide_disk" } }
+          ]
+        }
+      ]
+    }
+  }
+}
+
+client/services/MonitorTrayService.rs
+
+#[Service]
+#[Lifetime({"value":"application"})]
+struct MonitorTrayService {
+    tray: TrayItem,
+    usage: std::sync::Arc<UsageService>,
+}
+
+impl MonitorTrayService {
+    const DISK: &'static str = "disk";
+
+    fn new(tray: TrayItem, usage: std::sync::Arc<UsageService>) -> Self {
+        Self { tray, usage }
+    }
+
+    #[Every("2s")]
+    fn show(&self) -> Result<(), String> {
+        self.show_percent("processor", self.usage.processor())?;
+        self.show_percent("memory", self.usage.memory())?;
+        self.show_percent(Self::DISK, self.usage.disk())
+    }
+
+    fn show_percent(&self, item: &'static str, value: u64) -> Result<(), String> {
+        self.tray.named(item).set_title(&format!("{value}%"))
+    }
+
+    fn hide_disk(&self) -> Result<(), String> {
+        self.tray.named(Self::DISK).set_visible(false)
+    }
+}

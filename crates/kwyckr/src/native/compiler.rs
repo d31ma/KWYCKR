@@ -311,10 +311,7 @@ impl NativeCompiler {
             &companions,
         )?;
         let timer_note = NativeTimerNote::note(&companions, options.target)?;
-        super::native_tray_icon::NativeTrayIcon::check(
-            application.tray.as_ref(),
-            temporary_web.path(),
-        )?;
+        super::native_tray_icon::NativeTrayIcon::check(&application.trays, temporary_web.path())?;
         let icon_note = super::native_icon_note::NativeIconNote::note(
             &application,
             options.target,
@@ -381,10 +378,7 @@ impl NativeCompiler {
         index: &NativeRouteIndex,
     ) -> Result<(), Failure> {
         application.menus.validate_for(target, index)?;
-        super::native_tray_window_page::NativeTrayWindowPage::check(
-            application.tray.as_ref(),
-            index,
-        )
+        super::native_tray_window_page::NativeTrayWindowPage::check(&application.trays, index)
     }
 
     fn declare_development_origin(

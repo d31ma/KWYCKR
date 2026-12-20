@@ -13,18 +13,16 @@ impl MacOsTraySource {
 
     pub(super) fn install(application: &NativeApplication) -> String {
         application
-            .tray
-            .as_ref()
-            .map_or_else(String::new, |tray| Self::declared(tray, &application.name))
+            .trays
+            .iter()
+            .rev()
+            .map(|tray| Self::declared(tray, &application.name))
+            .collect::<Vec<_>>()
+            .join("\n        ")
     }
 
     pub(super) fn hides_window(application: &NativeApplication) -> &'static str {
-        Self::HIDES[usize::from(
-            application
-                .tray
-                .as_ref()
-                .is_some_and(|tray| tray.close_hides_window),
-        )]
+        Self::HIDES[usize::from(application.trays.iter().any(|tray| tray.close_hides_window))]
     }
 
     pub(super) fn activation_policy(application: &NativeApplication) -> &'static str {
@@ -36,10 +34,7 @@ impl MacOsTraySource {
     }
 
     fn shows_dock_icon(application: &NativeApplication) -> bool {
-        application
-            .tray
-            .as_ref()
-            .is_none_or(NativeTray::shows_dock_icon)
+        application.trays.iter().all(NativeTray::shows_dock_icon)
     }
 
     fn declared(tray: &NativeTray, name: &str) -> String {
@@ -50,7 +45,8 @@ impl MacOsTraySource {
             .collect::<Vec<_>>()
             .join(",\n");
         format!(
-            "tray = MacOsTray(\"{}\", \"{}\", {}, \"{}\", [{items}], kwyckrMenuReady, kwyckrMenuPerform, {{ [weak self] (route: String?) -> Void in self?.showWindow(route) }}, {{ [weak self] () -> Bool in self?.webView != nil }})\n        Telemetry.shared.record(tray?.iconEvent ?? \"tray.icon.missing\"){}",
+            "MacOsTrayCalls.trays.append(MacOsTray(\"{}\", \"{}\", \"{}\", {}, \"{}\", [{items}], kwyckrMenuReady, kwyckrMenuPerform, {{ [weak self] (route: String?) -> Void in self?.showWindow(route) }}, {{ [weak self] () -> Bool in self?.webView != nil }}))\n        Telemetry.shared.record(MacOsTrayCalls.trays.last?.iconEvent ?? \"tray.icon.missing\"){}",
+            quoted_string_escape(tray.id.as_deref().unwrap_or_default()),
             quoted_string_escape(name),
             quoted_string_escape(tray.icon_path()),
             tray.template,
@@ -67,7 +63,7 @@ impl MacOsTraySource {
 
     fn attached(window: &NativeTrayWindow, label: &str) -> String {
         format!(
-            "\n        tray?.attach(MacOsTrayWindow(\"{}\", NSSize(width: {}, height: {}), {}, {{ [weak self] () -> WKWebView in self?.trayPage(\"{}\") ?? WKWebView() }}, {{ (event: String) -> Void in Telemetry.shared.record(event) }}))",
+            "\n        MacOsTrayCalls.trays.last?.attach(MacOsTrayWindow(\"{}\", NSSize(width: {}, height: {}), {}, {{ [weak self] () -> WKWebView in self?.trayPage(\"{}\") ?? WKWebView() }}, {{ (event: String) -> Void in Telemetry.shared.record(event) }}))",
             quoted_string_escape(label),
             window.width,
             window.height,

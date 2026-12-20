@@ -57,4 +57,4 @@ application-service provider".
   a stand-in declaration to the source that the injection check reads.
 - `#[Every]` runs only on macOS today (ADR 0151). On Windows and Linux an app
   changes the item from a menu action or from the constructor.
-- More than one tray item needs a later decision.
+- ADR 0155 adds several tray items, and `set_visible` to hide and show one.

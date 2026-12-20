@@ -167,3 +167,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [152. A Tray Icon May Open a Page in a Small Window](0152-a-tray-icon-may-open-a-page-in-a-small-window.md)
 - [153. An Application Service Changes the Tray Item](0153-an-application-service-changes-the-tray-item.md)
 - [154. An App May Start at Login](0154-an-app-may-start-at-login.md)
+- [155. An App May Have Several Tray Items](0155-an-app-may-have-several-tray-items.md)

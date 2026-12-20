@@ -10,6 +10,12 @@ machine contracts have their own, independent major versions.
 
 ### Added
 
+- **An app can have several tray items** (ADR 0155). `tac.application.tray`
+  takes one item, as before, or a list of 1 to 16 items, each with its own
+  `id`. A missing or repeated id stops the build with `YC1601`. A service picks
+  an item with `tray.named("processor")`, and `set_visible` hides and shows an
+  item on macOS, Windows and Linux. On the other targets `set_visible` returns
+  an error. The window hides on close only while a tray item is on screen.
 - **An app can start at login** (ADR 0154). A service gets an injected
   `LoginItem` with `status`, `register` and `unregister`, and
   `tac.nativeCapabilities` must list `loginItem`. It works on macOS 13 and

@@ -9,30 +9,35 @@ impl NativeTrayIcon {
     const MAX_BYTES: u64 = 1_048_576;
     const MIN_EDGE: u32 = 16;
     const MAX_EDGE: u32 = 1024;
-    pub(super) const WINDOWS_FILE: &'static str = "tray.ico";
+    const WINDOWS_FILE: &'static str = "tray.ico";
 
-    pub(super) fn check(tray: Option<&NativeTray>, web_bundle: &Path) -> Result<(), Failure> {
-        tray.map_or(Ok(()), |tray| {
-            Self::require_png(tray, web_bundle).map(|_| ())
-        })
+    pub(super) fn check(trays: &[NativeTray], web_bundle: &Path) -> Result<(), Failure> {
+        trays
+            .iter()
+            .try_for_each(|tray| Self::require_png(tray, web_bundle).map(|_| ()))
+    }
+
+    pub(super) fn windows_file(index: usize) -> String {
+        match index {
+            0 => Self::WINDOWS_FILE.to_owned(),
+            _ => format!("tray-{}.ico", index + 1),
+        }
     }
 
     pub(super) fn stage_for_windows(
-        tray: Option<&NativeTray>,
+        trays: &[NativeTray],
         web_bundle: &Path,
         resources: &Path,
     ) -> Result<(), Failure> {
-        tray.map_or(Ok(()), |tray| {
-            Self::write_windows_icon(&Self::require_png(tray, web_bundle)?, resources)
+        trays.iter().enumerate().try_for_each(|(index, tray)| {
+            let file = resources.join(Self::windows_file(index));
+            Self::write_windows_icon(&Self::require_png(tray, web_bundle)?, &file)
         })
     }
 
-    fn write_windows_icon(png: &[u8], resources: &Path) -> Result<(), Failure> {
+    fn write_windows_icon(png: &[u8], file: &Path) -> Result<(), Failure> {
         let length = u32::try_from(png.len()).unwrap_or(u32::MAX);
-        super::host::write(
-            &resources.join(Self::WINDOWS_FILE),
-            &super::windows::ico_bytes(png, length),
-        )
+        super::host::write(file, &super::windows::ico_bytes(png, length))
     }
 
     fn require_png(tray: &NativeTray, web_bundle: &Path) -> Result<Vec<u8>, Failure> {

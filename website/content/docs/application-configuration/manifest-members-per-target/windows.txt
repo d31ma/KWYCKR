@@ -64,7 +64,7 @@ tac.application.menus
   honored: items in the File, View and Help menus of the window's menu bar, or of the window menu under an integrated title bar; a route item opened its page, and a menu action and its shortcut reached the page inside WebView2 on a signed-in Windows desktop (N1, SD1)
 
 tac.application.tray
-  honored: a notification-area icon: a click opens the window, the context menu holds Open, the declared items and Exit, and a declared item's event reaches the page (ADR 0107, SD1); an application service changes its tooltip and icon, and Windows has no title there (ADR 0153)
+  honored: a notification-area icon: a click opens the window, the context menu holds Open, the declared items and Exit, and a declared item's event reaches the page (ADR 0107, SD1); an application service changes its tooltip and icon, and Windows has no title there (ADR 0153); a list gives one icon each, and a service hides and shows them (ADR 0155)
 
 tac.application.tray.template
   adapted: tac.application.tray.template applies only to the macOS menu bar. The Windows notification area shows the icon in its own colors.

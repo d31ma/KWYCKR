@@ -1,15 +1,22 @@
 @MainActor
 enum MacOsTrayCalls {
-    static weak var tray: MacOsTray?
+    static var trays: [MacOsTray] = []
+    static var showsItem: Bool { trays.contains { (tray: MacOsTray) -> Bool in tray.isVisible } }
 
     static func handles(_ capability: String) -> Bool {
         capability.hasPrefix("tray.")
     }
 
     static func answer(_ capability: String, _ payload: String) -> String {
-        guard let tray else { return "{\"error\":\"undeclared\"}" }
-        guard let value = kwyckrParseJSONRequest(payload)?["value"] as? String else {
+        guard !trays.isEmpty else { return "{\"error\":\"undeclared\"}" }
+        guard let request = kwyckrParseJSONRequest(payload), let value = request["value"] as? String else {
             return "{\"error\":\"unsupported\"}"
+        }
+        guard let id = request["id"] as? String else {
+            return trays.count == 1 ? change(trays[0], capability, value) : "{\"error\":\"unnamed\"}"
+        }
+        guard let tray = trays.first(where: { (tray: MacOsTray) -> Bool in tray.id == id }) else {
+            return "{\"error\":\"unknown\"}"
         }
         return change(tray, capability, value)
     }
@@ -19,6 +26,7 @@ enum MacOsTrayCalls {
         case "tray.title": tray.setTitle(value)
         case "tray.tooltip": tray.setTooltip(value)
         case "tray.icon": return tray.setIcon(value) ? "{\"ok\":true}" : "{\"error\":\"icon\"}"
+        case "tray.visible": tray.setVisible(value == "true")
         default: return "{\"error\":\"unsupported\"}"
         }
         return "{\"ok\":true}"

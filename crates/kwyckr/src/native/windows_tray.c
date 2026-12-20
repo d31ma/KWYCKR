@@ -1,20 +1,36 @@
 __NATIVE_TRAY_SETTINGS__
 
-#if KWYCKR_TRAY
+#if KWYCKR_TRAY_COUNT
 #define KWYCKR_WM_TRAY (WM_APP + 7)
 #define KWYCKR_TRAY_OPEN_COMMAND 0x7004
 #define KWYCKR_TRAY_QUIT_COMMAND 0x7005
-#define KWYCKR_TRAY_ID 1
+#define KWYCKR_TRAY_FIRST_ID 1
+#define KWYCKR_TRAY_WIDE_ID 65
 #define KWYCKR_TRAY_PICTURE_LIMIT 1048576
 
-static NOTIFYICONDATAW g_tray = {0};
-static BOOL g_tray_shown = FALSE;
+typedef struct {
+  NOTIFYICONDATAW data;
+  BOOL shown;
+  BOOL hidden;
+  BOOL icon_loaded;
+} KwyckrTray;
+
+static KwyckrTray g_trays[KWYCKR_TRAY_COUNT] = {0};
 static BOOL g_tray_quitting = FALSE;
 static UINT g_tray_restarted = 0;
-static BOOL g_tray_icon_loaded = FALSE;
 
 static const char *kwyckr_tray_icon_event(void) {
-  return g_tray_icon_loaded ? "tray.icon.loaded" : "tray.icon.missing";
+  for (int index = 0; index < KWYCKR_TRAY_COUNT; index += 1) {
+    if (!g_trays[index].icon_loaded) return "tray.icon.missing";
+  }
+  return "tray.icon.loaded";
+}
+
+static BOOL kwyckr_tray_on_screen(void) {
+  for (int index = 0; index < KWYCKR_TRAY_COUNT; index += 1) {
+    if (g_trays[index].shown) return TRUE;
+  }
+  return FALSE;
 }
 
 static BOOL kwyckr_tray_resource(wchar_t *path, const wchar_t *folder, const wchar_t *file) {
@@ -29,9 +45,9 @@ static BOOL kwyckr_tray_resource(wchar_t *path, const wchar_t *folder, const wch
   return wcscat_s(path, MAX_PATH, folder) == 0 && wcscat_s(path, MAX_PATH, file) == 0;
 }
 
-static HICON kwyckr_tray_icon(void) {
+static HICON kwyckr_tray_icon(const wchar_t *file) {
   wchar_t path[MAX_PATH];
-  if (!kwyckr_tray_resource(path, L"\\resources\\", KWYCKR_TRAY_ICON_FILE)) return NULL;
+  if (!kwyckr_tray_resource(path, L"\\resources\\", file)) return NULL;
   return (HICON)LoadImageW(NULL, path, IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_LOADFROMFILE);
 }
 
@@ -53,54 +69,95 @@ static HICON kwyckr_tray_picture(const wchar_t *icon) {
   return picture;
 }
 
-static void kwyckr_tray_add(void) {
-  g_tray_shown = Shell_NotifyIconW(NIM_ADD, &g_tray);
-  if (!g_tray_shown) return;
-  g_tray.uVersion = NOTIFYICON_VERSION_4;
-  Shell_NotifyIconW(NIM_SETVERSION, &g_tray);
+static void kwyckr_tray_add(KwyckrTray *tray) {
+  if (tray->hidden || tray->data.hWnd == NULL) return;
+  tray->shown = Shell_NotifyIconW(NIM_ADD, &tray->data);
+  if (!tray->shown) return;
+  tray->data.uVersion = NOTIFYICON_VERSION_4;
+  Shell_NotifyIconW(NIM_SETVERSION, &tray->data);
 }
 
-static const char *kwyckr_tray_changed(void) {
-  if (g_tray_shown) Shell_NotifyIconW(NIM_MODIFY, &g_tray);
+static void kwyckr_tray_take_away(KwyckrTray *tray) {
+  if (tray->shown) Shell_NotifyIconW(NIM_DELETE, &tray->data);
+  tray->shown = FALSE;
+}
+
+static const char *kwyckr_tray_changed(KwyckrTray *tray) {
+  if (tray->shown) Shell_NotifyIconW(NIM_MODIFY, &tray->data);
   return "{\"ok\":true}";
 }
 
-static const char *kwyckr_tray_change_icon(const wchar_t *icon) {
+static const char *kwyckr_tray_change_icon(KwyckrTray *tray, const wchar_t *icon) {
   HICON picture = kwyckr_tray_picture(icon);
   if (picture == NULL) return "{\"error\":\"icon\"}";
-  HICON previous = g_tray_icon_loaded ? g_tray.hIcon : NULL;
-  g_tray.hIcon = picture;
-  g_tray_icon_loaded = TRUE;
-  const char *answer = kwyckr_tray_changed();
+  HICON previous = tray->icon_loaded ? tray->data.hIcon : NULL;
+  tray->data.hIcon = picture;
+  tray->icon_loaded = TRUE;
+  const char *answer = kwyckr_tray_changed(tray);
   if (previous != NULL) DestroyIcon(previous);
   return answer;
 }
 
-static const char *kwyckr_tray_change(const char *part, const wchar_t *value) {
+static const char *kwyckr_tray_change_visible(KwyckrTray *tray, BOOL visible) {
+  tray->hidden = !visible;
+  if (!visible) kwyckr_tray_take_away(tray);
+  else if (!tray->shown) kwyckr_tray_add(tray);
+  return "{\"ok\":true}";
+}
+
+static const char *kwyckr_tray_change_item(KwyckrTray *tray, const char *part, const wchar_t *value) {
   if (strcmp(part, "title") == 0) return "{\"error\":\"title\"}";
-  if (strcmp(part, "icon") == 0) return kwyckr_tray_change_icon(value);
-  if (strcmp(part, "tooltip") != 0 || wcslen(value) >= ARRAYSIZE(g_tray.szTip)) return "{\"error\":\"unsupported\"}";
-  wcscpy_s(g_tray.szTip, ARRAYSIZE(g_tray.szTip), value);
-  return kwyckr_tray_changed();
+  if (strcmp(part, "icon") == 0) return kwyckr_tray_change_icon(tray, value);
+  if (strcmp(part, "visible") == 0) return kwyckr_tray_change_visible(tray, wcscmp(value, L"true") == 0);
+  if (strcmp(part, "tooltip") != 0 || wcslen(value) >= ARRAYSIZE(tray->data.szTip)) return "{\"error\":\"unsupported\"}";
+  wcscpy_s(tray->data.szTip, ARRAYSIZE(tray->data.szTip), value);
+  return kwyckr_tray_changed(tray);
+}
+
+static BOOL kwyckr_tray_is(int index, const wchar_t *id) {
+  wchar_t declared[KWYCKR_TRAY_WIDE_ID];
+  if (KWYCKR_TRAY_ITEMS[index].id == NULL) return FALSE;
+  if (MultiByteToWideChar(CP_UTF8, 0, KWYCKR_TRAY_ITEMS[index].id, -1, declared, KWYCKR_TRAY_WIDE_ID) == 0) return FALSE;
+  return wcscmp(declared, id) == 0;
+}
+
+static const char *kwyckr_tray_change(const char *part, const wchar_t *id, const wchar_t *value) {
+  if (id == NULL) return KWYCKR_TRAY_COUNT == 1 ? kwyckr_tray_change_item(&g_trays[0], part, value) : "{\"error\":\"unnamed\"}";
+  for (int index = 0; index < KWYCKR_TRAY_COUNT; index += 1) {
+    if (kwyckr_tray_is(index, id)) return kwyckr_tray_change_item(&g_trays[index], part, value);
+  }
+  return "{\"error\":\"unknown\"}";
+}
+
+static void kwyckr_tray_install_item(HWND window, int index) {
+  KwyckrTray *tray = &g_trays[index];
+  const KwyckrTraySetting *setting = &KWYCKR_TRAY_ITEMS[index];
+  tray->data.cbSize = sizeof(tray->data);
+  tray->data.hWnd = window;
+  tray->data.uID = (UINT)(KWYCKR_TRAY_FIRST_ID + index);
+  tray->data.uFlags = NIF_ICON | NIF_TIP | NIF_MESSAGE | NIF_SHOWTIP;
+  tray->data.uCallbackMessage = KWYCKR_WM_TRAY;
+  if (!tray->icon_loaded) tray->data.hIcon = kwyckr_tray_icon(setting->icon_file);
+  tray->icon_loaded = tray->data.hIcon != NULL;
+  if (tray->data.hIcon == NULL) tray->data.hIcon = LoadIconW(NULL, (LPCWSTR)IDI_APPLICATION);
+  if (tray->data.szTip[0] == L'\0' && MultiByteToWideChar(CP_UTF8, 0, setting->tooltip, -1, tray->data.szTip, ARRAYSIZE(tray->data.szTip)) == 0) tray->data.szTip[0] = L'\0';
+  kwyckr_tray_add(tray);
 }
 
 static void kwyckr_tray_install(HWND window) {
   g_tray_restarted = RegisterWindowMessageW(L"TaskbarCreated");
-  g_tray.cbSize = sizeof(g_tray);
-  g_tray.hWnd = window;
-  g_tray.uID = KWYCKR_TRAY_ID;
-  g_tray.uFlags = NIF_ICON | NIF_TIP | NIF_MESSAGE | NIF_SHOWTIP;
-  g_tray.uCallbackMessage = KWYCKR_WM_TRAY;
-  if (!g_tray_icon_loaded) g_tray.hIcon = kwyckr_tray_icon();
-  g_tray_icon_loaded = g_tray.hIcon != NULL;
-  if (g_tray.hIcon == NULL) g_tray.hIcon = LoadIconW(NULL, (LPCWSTR)IDI_APPLICATION);
-  if (g_tray.szTip[0] == L'\0' && MultiByteToWideChar(CP_UTF8, 0, KWYCKR_TRAY_TOOLTIP, -1, g_tray.szTip, ARRAYSIZE(g_tray.szTip)) == 0) g_tray.szTip[0] = L'\0';
-  kwyckr_tray_add();
+  for (int index = 0; index < KWYCKR_TRAY_COUNT; index += 1) kwyckr_tray_install_item(window, index);
 }
 
 static void kwyckr_tray_remove(void) {
-  if (g_tray_shown) Shell_NotifyIconW(NIM_DELETE, &g_tray);
-  g_tray_shown = FALSE;
+  for (int index = 0; index < KWYCKR_TRAY_COUNT; index += 1) kwyckr_tray_take_away(&g_trays[index]);
+}
+
+static void kwyckr_tray_return(void) {
+  for (int index = 0; index < KWYCKR_TRAY_COUNT; index += 1) {
+    if (!g_trays[index].hidden) Shell_NotifyIconW(NIM_DELETE, &g_trays[index].data);
+    kwyckr_tray_add(&g_trays[index]);
+  }
 }
 
 static void kwyckr_tray_show_window(HWND window) {
@@ -114,15 +171,12 @@ static void kwyckr_tray_append(HMENU popup, UINT command, const char *label, BOO
   AppendMenuW(popup, MF_STRING | (enabled ? MF_ENABLED : MF_GRAYED), command, text);
 }
 
-static void kwyckr_tray_menu(HWND window) {
+static void kwyckr_tray_menu(HWND window, const KwyckrTraySetting *setting) {
   HMENU popup = CreatePopupMenu();
   kwyckr_tray_append(popup, KWYCKR_TRAY_OPEN_COMMAND, KWYCKR_TRAY_OPEN_LABEL, TRUE);
-  BOOL declared = FALSE;
-  for (int index = 0; index < KWYCKR_MENU_ITEM_COUNT && index < KWYCKR_MENU_LIMIT; index += 1) {
+  if (setting->count > 0) AppendMenuW(popup, MF_SEPARATOR, 0, NULL);
+  for (int index = setting->first; index < setting->first + setting->count && index < KWYCKR_MENU_LIMIT; index += 1) {
     const KwyckrMenuItem *item = &KWYCKR_MENU_ITEMS[index];
-    if (item->group != KWYCKR_MENU_TRAY) continue;
-    if (!declared) AppendMenuW(popup, MF_SEPARATOR, 0, NULL);
-    declared = TRUE;
     kwyckr_tray_append(popup, (UINT)(KWYCKR_MENU_FIRST_COMMAND + index), item->label, kwyckr_menu_enabled(item));
   }
   AppendMenuW(popup, MF_SEPARATOR, 0, NULL);
@@ -138,14 +192,14 @@ static void kwyckr_tray_menu(HWND window) {
 static BOOL kwyckr_tray_message(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
   (void)wparam;
   if (g_tray_restarted != 0 && message == g_tray_restarted) {
-    Shell_NotifyIconW(NIM_DELETE, &g_tray);
-    kwyckr_tray_add();
+    kwyckr_tray_return();
     return TRUE;
   }
   if (message != KWYCKR_WM_TRAY) return FALSE;
   UINT event = LOWORD(lparam);
+  int index = (int)HIWORD(lparam) - KWYCKR_TRAY_FIRST_ID;
   if (event == NIN_SELECT || event == NIN_KEYSELECT) kwyckr_tray_show_window(window);
-  else if (event == WM_CONTEXTMENU) kwyckr_tray_menu(window);
+  else if (event == WM_CONTEXTMENU && index >= 0 && index < KWYCKR_TRAY_COUNT) kwyckr_tray_menu(window, &KWYCKR_TRAY_ITEMS[index]);
   return TRUE;
 }
 
@@ -167,7 +221,7 @@ static BOOL kwyckr_tray_command(HWND window, UINT command) {
 
 static BOOL kwyckr_tray_hides_window(HWND window) {
 #if KWYCKR_TRAY_CLOSE_HIDES
-  if (!g_tray_shown || g_tray_quitting) return FALSE;
+  if (!kwyckr_tray_on_screen() || g_tray_quitting) return FALSE;
   ShowWindow(window, SW_HIDE);
   return TRUE;
 #else
@@ -176,8 +230,9 @@ static BOOL kwyckr_tray_hides_window(HWND window) {
 #endif
 }
 #else
-static const char *kwyckr_tray_change(const char *part, const wchar_t *value) {
+static const char *kwyckr_tray_change(const char *part, const wchar_t *id, const wchar_t *value) {
   (void)part;
+  (void)id;
   (void)value;
   return "{\"error\":\"undeclared\"}";
 }

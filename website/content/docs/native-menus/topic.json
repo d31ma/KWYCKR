@@ -1,6 +1,6 @@
 {
   "title": "Native menus",
-  "summary": "A macOS, Linux or Windows app that Tachyon builds has a menu bar. `tac.application.menus` in `client/manifest.json` adds your own items to the File, View and Help menus, and `tac.application.tray` adds an icon with its own menu to the system tray. An item opens a page of the app, or it runs a menu action: a method of a service that lives as long as the app.",
+  "summary": "A macOS, Linux or Windows app that Tachyon builds has a menu bar. `tac.application.menus` in `client/manifest.json` adds your own items to the File, View and Help menus, and `tac.application.tray` adds one or more icons with their own menus to the system tray. An item opens a page of the app, or it runs a menu action: a method of a service that lives as long as the app.",
   "before": [
     "window-controls"
   ],
@@ -28,6 +28,9 @@
     },
     {
       "include": "live-tray-item/section.json"
+    },
+    {
+      "include": "several-tray-items/section.json"
     }
   ]
 }

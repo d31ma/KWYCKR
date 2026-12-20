@@ -12,13 +12,17 @@ final class MacOsTray: NSObject, NSMenuDelegate {
     private var declared: [NSMenuItem] = []
     private var window: MacOsTrayWindow?
     private var choices: NSMenu?
+    let id: String
     let iconEvent: String
+    var isVisible: Bool { statusItem.isVisible }
     var button: NSStatusBarButton? { statusItem.button }
 
-    init(_ name: String, _ icon: String, _ template: Bool, _ tooltip: String, _ items: [MacOsTrayItem],
+    init(_ id: String, _ name: String, _ icon: String, _ template: Bool, _ tooltip: String, _ items: [MacOsTrayItem],
          _ ready: @escaping (String) -> Bool, _ perform: @escaping (String) -> Bool,
          _ show: @escaping (String?) -> Void, _ pageShown: @escaping () -> Bool) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        if !id.isEmpty { statusItem.autosaveName = "tray." + id }
+        self.id = id
         self.name = name
         self.template = template
         self.items = items
@@ -34,7 +38,7 @@ final class MacOsTray: NSObject, NSMenuDelegate {
         setTooltip(tooltip)
         setTitle("")
         statusItem.menu = menu(name)
-        MacOsTrayCalls.tray = self
+        statusItem.isVisible = true
     }
 
     func setTitle(_ title: String) {
@@ -58,6 +62,11 @@ final class MacOsTray: NSObject, NSMenuDelegate {
         button?.image = image
         setTitle(title)
         return true
+    }
+
+    func setVisible(_ visible: Bool) {
+        if !visible { window?.close() }
+        statusItem.isVisible = visible
     }
 
     func attach(_ window: MacOsTrayWindow) {

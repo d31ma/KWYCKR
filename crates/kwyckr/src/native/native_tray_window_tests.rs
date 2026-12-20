@@ -91,7 +91,7 @@ fn a_tray_window_refuses_unknown_members_and_wrong_types() {
 fn the_macos_host_opens_the_page_under_the_status_item() {
     let source = TrayWindowFixture::mac_source(&TrayWindowFixture::meters());
     for expected in [
-        "tray?.attach(MacOsTrayWindow(\"Meters \\\"now\\\"\", NSSize(width: 600, height: 700), false, ",
+        "MacOsTrayCalls.trays.last?.attach(MacOsTrayWindow(\"Meters \\\"now\\\"\", NSSize(width: 600, height: 700), false, ",
         "self?.trayPage(\"/help\")",
         "popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)",
     ] {
@@ -108,8 +108,8 @@ fn a_tray_window_closes_on_blur_unless_the_manifest_says_no() {
 #[test]
 fn a_tray_without_a_window_keeps_its_menu_on_click() {
     let source = TrayWindowFixture::mac_source(&Value::Null);
-    assert!(source.contains("tray = MacOsTray("));
-    assert!(!source.contains("tray?.attach("));
+    assert!(source.contains("trays.append(MacOsTray("));
+    assert!(!source.contains("trays.last?.attach("));
 }
 
 #[test]
@@ -135,12 +135,10 @@ fn the_build_refuses_a_tray_window_page_that_the_application_does_not_have() {
     let index = super::linux_host_tests::LinuxHostTests::index();
     let application =
         TrayWindowFixture::discovered(&json!({"page": "/missing"})).expect("plain route");
-    let error = super::native_tray_window_page::NativeTrayWindowPage::check(
-        application.tray.as_ref(),
-        &index,
-    )
-    .expect_err("missing page")
-    .to_string();
+    let error =
+        super::native_tray_window_page::NativeTrayWindowPage::check(&application.trays, &index)
+            .expect_err("missing page")
+            .to_string();
     assert!(error.contains("'/missing' is not a page"), "{error}");
 }
 
@@ -149,7 +147,7 @@ fn the_build_accepts_a_tray_window_page_that_the_application_has() {
     let index = super::linux_host_tests::LinuxHostTests::index();
     let application =
         TrayWindowFixture::discovered(&TrayWindowFixture::meters()).expect("known route");
-    super::native_tray_window_page::NativeTrayWindowPage::check(application.tray.as_ref(), &index)
+    super::native_tray_window_page::NativeTrayWindowPage::check(&application.trays, &index)
         .expect("declared page");
 }
 
@@ -159,7 +157,7 @@ fn a_page_change_disposes_only_the_owners_of_that_page_while_the_tray_page_is_lo
     for expected in [
         "MacOsPageOwners.shared.note(webView, request)",
         "MacOsPageOwners.shared.release(page).forEach(kwyckrInvokeCompanion)",
-        "if webView === trayPage, let refusal = NativeBridge.trayRefusal(capability) {",
+        "if isTrayPage(webView), let refusal = NativeBridge.trayRefusal(capability) {",
     ] {
         assert!(source.contains(expected), "{expected}");
     }

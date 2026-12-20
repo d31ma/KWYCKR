@@ -836,10 +836,10 @@ private final class KwyckrAssetSchemeHandler: NSObject, WKURLSchemeHandler {
 private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
     static let shared = NativeBridge()
     weak var webView: WKWebView?
-    weak var trayPage: WKWebView?
+    var trayPages: [WKWebView] = []
     weak var window: NSWindow?
     weak var titleBar: MacOsTitleBar?
-    var pages: [WKWebView] { [webView, trayPage].compactMap { $0 } }
+    var pages: [WKWebView] { [webView].compactMap { $0 } + trayPages }
 
     func userContentController(
         _ controller: WKUserContentController,
@@ -863,7 +863,7 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
             replyHandler("{\"error\":\"Only an application service changes the tray item.\"}", nil)
             return
         }
-        if webView === trayPage, let refusal = NativeBridge.trayRefusal(capability) {
+        if isTrayPage(webView), let refusal = NativeBridge.trayRefusal(capability) {
             replyHandler(refusal, nil)
             return
         }
@@ -896,6 +896,10 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
             replyHandler(nil, "invalid or oversized host call"); return
         }
         replyHandler(handle(capability, canonicalPayload), nil)
+    }
+
+    func isTrayPage(_ page: WKWebView) -> Bool {
+        trayPages.contains { (known: WKWebView) -> Bool in known === page }
     }
 
     private func owns(_ page: WKWebView) -> Bool {
@@ -976,7 +980,6 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     private var window: NSWindow?
     private var webView: WKWebView?
     private var menus: MacOsMenus?
-    private var tray: MacOsTray?
     private var titleBar: MacOsTitleBar?
     private var terminated = false
     private var launchTarget: String?
@@ -1066,7 +1069,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         let view = WKWebView(frame: .zero, configuration: pageConfiguration(KWYCKR_TRAY_PAGE_SETTINGS))
         prepare(view)
         view.setAccessibilityIdentifier("tray-page")
-        NativeBridge.shared.trayPage = view
+        NativeBridge.shared.trayPages.append(view)
         AppleBrowserApis.shared.prepare(view) {
             if let url = AppDelegate.address(route) { view.load(URLRequest(url: url)) }
         }
@@ -1139,7 +1142,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        guard kwyckrTrayHidesWindow, tray != nil, sender === window, !terminated else { return true }
+        guard kwyckrTrayHidesWindow, MacOsTrayCalls.showsItem, sender === window, !terminated else { return true }
         sender.orderOut(nil)
         Telemetry.shared.record("window.hidden")
         return false
@@ -1210,13 +1213,13 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     }
 
     private func dispose(_ page: WKWebView) {
-        if page !== NativeBridge.shared.trayPage { NativeViewLayer.shared.removeAll() }
+        if !NativeBridge.shared.isTrayPage(page) { NativeViewLayer.shared.removeAll() }
         guard NativeBridge.shared.pages.contains(where: { (other: WKWebView) -> Bool in other !== page }) else {
             kwyckrDisposeCompanions()
             MacOsFilePicker.shared.disposeAll()
             return
         }
-        if page !== NativeBridge.shared.trayPage { MacOsFilePicker.shared.disposeAll() }
+        if !NativeBridge.shared.isTrayPage(page) { MacOsFilePicker.shared.disposeAll() }
         MacOsPageOwners.shared.release(page).forEach(kwyckrInvokeCompanion)
     }
 
@@ -1288,7 +1291,7 @@ mod tests {
             permissions: yckr_core::browser_api_permissions::BrowserApiPermissions::default(),
             minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
-            tray: None,
+            trays: Vec::new(),
             links: yckr_core::native_links::NativeLinks::default(),
             media: yckr_core::media_member::MediaMember::default(),
         }

@@ -43,14 +43,28 @@ impl TargetSupportEntry {
 
     fn declares(manifest: &Value, path: &str) -> bool {
         let item = Self::item(path);
-        manifest
-            .pointer(&Self::pointer(path))
-            .is_some_and(|value| Self::holds(value, item))
+        let field = path.split('[').next().unwrap_or(path);
+        field
+            .split('.')
+            .fold(vec![manifest], |values, member| {
+                Self::reached(&values, member)
+            })
+            .into_iter()
+            .any(|value| Self::holds(value, item))
     }
 
-    fn pointer(path: &str) -> String {
-        let field = path.split('[').next().unwrap_or(path);
-        format!("/{}", field.replace('.', "/"))
+    fn reached<'a>(values: &[&'a Value], member: &str) -> Vec<&'a Value> {
+        values
+            .iter()
+            .flat_map(|value| Self::owners(value))
+            .filter_map(|owner| owner.get(member))
+            .collect()
+    }
+
+    fn owners(value: &Value) -> Vec<&Value> {
+        value
+            .as_array()
+            .map_or_else(|| vec![value], |items| items.iter().collect())
     }
 
     fn item(path: &str) -> Option<&str> {

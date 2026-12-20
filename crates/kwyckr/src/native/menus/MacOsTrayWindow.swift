@@ -40,6 +40,10 @@ final class MacOsTrayWindow: NSViewController, NSPopoverDelegate {
         }
     }
 
+    func close() {
+        if popover.isShown { popover.close() }
+    }
+
     override func keyDown(with event: NSEvent) {
         guard event.keyCode == Self.escapeKey else {
             super.keyDown(with: event)

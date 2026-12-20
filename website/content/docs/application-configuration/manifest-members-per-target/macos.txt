@@ -64,7 +64,7 @@ tac.application.menus
   honored: items in the File, View and Help menus of the menu bar
 
 tac.application.tray
-  honored: a status item in the menu bar with Open, the declared items and Quit (ADR 0107); an application service changes its title, tooltip and icon (ADR 0153)
+  honored: a status item in the menu bar with Open, the declared items and Quit (ADR 0107); an application service changes its title, tooltip and icon (ADR 0153); a list gives one status item each, and a service hides and shows them (ADR 0155)
 
 tac.application.tray.template
   honored: a template image that the menu bar tints for light and dark mode
