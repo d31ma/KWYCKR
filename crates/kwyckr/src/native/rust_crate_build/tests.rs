@@ -67,6 +67,36 @@ impl ProbeMain {
         .unwrap_or_else(|error| panic!("declaration: {error}"))
     }
 
+    fn local_declaration(root: &Path) -> RustCompanionCrate {
+        for (folder, name, body) in [
+            (
+                "greeting",
+                "tiny-greeting",
+                "pub fn hello() -> String { String::from(\"hello from a project folder\") }\n",
+            ),
+            (
+                "platform",
+                "tiny-platform",
+                "pub fn name() -> &'static str { \"this project\" }\n",
+            ),
+        ] {
+            let folder = root.join("app/crates").join(folder);
+            Self::write(
+                &folder.join("Cargo.toml"),
+                &format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nedition = \"2024\"\n"),
+            );
+            Self::write(&folder.join("src/lib.rs"), body);
+        }
+        serde_json::from_value(json!({
+            "dependencies": {"tiny-greeting": {"path": "crates/greeting"}},
+            "platformDependencies": {
+                Self::platform(): {"tiny-platform": {"path": "crates/platform"}}
+            },
+            "executables": {"probe-helper": "/shared/native/ProbeMain.rs"}
+        }))
+        .unwrap_or_else(|error| panic!("declaration: {error}"))
+    }
+
     fn vendor_crate(vendor: &Path, name: &str, version: &str, body: &str) {
         let folder = vendor.join(format!("{name}-{version}"));
         Self::write(
@@ -113,6 +143,7 @@ impl ProbeMain {
             source: &paths.0,
             client_root: &paths.1,
             vendor: &paths.2,
+            project_root: paths.1.parent().unwrap_or(&paths.1),
             target,
             linker: None,
         }
@@ -279,6 +310,79 @@ async fn a_vendored_platform_crate_and_a_helper_executable_build_offline_and_run
         String::from_utf8_lossy(&output.stdout).trim(),
         format!("hello from {}", RustCrateBuildTests::platform())
     );
+}
+
+#[tokio::test]
+async fn a_crate_in_a_project_folder_builds_without_a_vendor_folder_and_runs() {
+    let root = tempfile::tempdir().unwrap_or_else(|error| panic!("{error}"));
+    let mut paths = RustCrateBuildTests::project(root.path());
+    paths.2 = root.path().join("app/vendor/missing");
+    let declaration = RustCrateBuildTests::local_declaration(root.path());
+    let build = RustCrateBuildTests::build(&declaration, &paths, root.path().join("target"));
+    build
+        .stage(Linkage::Shared)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let bin = root.path().join("bundle/bin");
+    let placed = build
+        .build(Linkage::Shared, None, &bin.join("companion-library"), &bin)
+        .await
+        .unwrap_or_else(|error| panic!("{error}"));
+    let output = std::process::Command::new(&placed.executables[0])
+        .output()
+        .unwrap_or_else(|error| panic!("helper runs: {error}"));
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout).trim(),
+        "hello from a project folder from this project"
+    );
+}
+
+#[tokio::test]
+async fn a_project_crate_takes_its_own_crates_only_from_the_vendor_folder() {
+    let root = tempfile::tempdir().unwrap_or_else(|error| panic!("{error}"));
+    let mut paths = RustCrateBuildTests::project(root.path());
+    let vendor = std::mem::replace(&mut paths.2, root.path().join("app/vendor/missing"));
+    let declaration = RustCrateBuildTests::local_declaration(root.path());
+    RustCrateBuildTests::write(
+        &root.path().join("app/crates/greeting/Cargo.toml"),
+        "[package]\nname = \"tiny-greeting\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[dependencies]\ntiny-platform = \"=2.1.0\"\n",
+    );
+    let bin = root.path().join("bundle/bin");
+    let library = bin.join("companion-library");
+    let missing = RustCrateBuildTests::build(&declaration, &paths, root.path().join("target"));
+    missing
+        .stage(Linkage::Shared)
+        .unwrap_or_else(|error| panic!("{error}"));
+    let error = missing
+        .build(Linkage::Shared, None, &library, &bin)
+        .await
+        .err()
+        .map(|error| error.to_string())
+        .unwrap_or_default();
+    assert!(error.contains("KW1605"), "{error}");
+    assert!(error.contains("missing"), "{error}");
+    paths.2 = vendor;
+    RustCrateBuildTests::build(&declaration, &paths, root.path().join("target"))
+        .build(Linkage::Shared, None, &library, &bin)
+        .await
+        .unwrap_or_else(|error| panic!("{error}"));
+    assert!(library.is_file());
+}
+
+#[test]
+fn staging_stops_before_cargo_when_a_project_crate_is_missing() {
+    let root = tempfile::tempdir().unwrap_or_else(|error| panic!("{error}"));
+    let paths = RustCrateBuildTests::project(root.path());
+    let declaration = RustCrateBuildTests::local_declaration(root.path());
+    std::fs::remove_dir_all(root.path().join("app/crates/greeting"))
+        .unwrap_or_else(|error| panic!("{error}"));
+    let error = RustCrateBuildTests::build(&declaration, &paths, root.path().join("target"))
+        .stage(Linkage::Shared)
+        .err()
+        .map(|error| error.to_string())
+        .unwrap_or_default();
+    assert!(error.contains("KW1601"), "{error}");
+    assert!(error.contains("crates/greeting"), "{error}");
+    assert!(!root.path().join("stage/project/rust-companion").exists());
 }
 
 #[test]

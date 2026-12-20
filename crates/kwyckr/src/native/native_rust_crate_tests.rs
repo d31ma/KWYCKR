@@ -80,6 +80,34 @@ impl NativeRustCrateTests {
         root
     }
 
+    fn project_with_own_crates(target: NativeTarget) -> tempfile::TempDir {
+        let root = Self::project(target);
+        let path = root.path().join("client/manifest.json");
+        let text = std::fs::read_to_string(&path).expect("manifest");
+        let mut manifest: serde_json::Value = serde_json::from_str(&text).expect("manifest JSON");
+        let rust = &mut manifest["tac"]["application"]["rust"];
+        rust["dependencies"]["tiny-greeting"] = json!({"path": "crates/tiny-greeting"});
+        rust["platformDependencies"][Self::platform(target)]["tiny-platform"] =
+            json!({"path": "crates/tiny-platform"});
+        Self::write(&path, &manifest.to_string());
+        std::fs::rename(root.path().join("vendor/rust"), root.path().join("crates"))
+            .expect("own crates");
+        root
+    }
+
+    async fn staging_refusal(root: &Path) -> String {
+        let options = super::compiler::NativeBuildOptions {
+            output_directory: root.join("dist"),
+            target: NativeTarget::Linux,
+            package: false,
+            ..Default::default()
+        };
+        super::compiler::NativeCompiler::build_async(root, &options)
+            .await
+            .expect_err("a refused crate path")
+            .to_string()
+    }
+
     async fn build(root: &Path, target: NativeTarget, package: bool) -> PathBuf {
         Self::build_for(root, target, package, super::MacOsArchitecture::default()).await
     }
@@ -153,6 +181,76 @@ async fn a_declared_rust_crate_is_staged_beside_the_companion_for_every_desktop(
             std::fs::read_to_string(output.join("project/companion.rs")).expect("companion");
         assert!(companion.contains("pub use crate::TachyonRustServices::*;"));
     }
+}
+
+#[tokio::test]
+async fn a_project_crate_is_staged_with_its_absolute_folder_for_every_desktop() {
+    for target in [
+        NativeTarget::Linux,
+        NativeTarget::Windows,
+        NativeTarget::Macos,
+    ] {
+        let root = NativeRustCrateTests::project_with_own_crates(target);
+        let output = NativeRustCrateTests::build(root.path(), target, false).await;
+        let manifest = std::fs::read_to_string(output.join("project/rust-companion/Cargo.toml"))
+            .expect("Cargo.toml");
+        for name in ["tiny-greeting", "tiny-platform"] {
+            let line = manifest
+                .lines()
+                .find(|line| line.starts_with(&format!("{name} = {{ path = \"")))
+                .unwrap_or_else(|| panic!("{name}: {manifest}"));
+            let folder = line
+                .split('"')
+                .nth(1)
+                .map(|text| PathBuf::from(text.replace("\\\\", "\\")))
+                .expect("crate folder");
+            assert!(folder.is_absolute(), "{line}");
+            assert!(folder.join("Cargo.toml").is_file(), "{line}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_project_crate_path_that_leaves_the_project_is_refused_when_the_manifest_is_read() {
+    let root = NativeRustCrateTests::project_with_own_crates(NativeTarget::Linux);
+    let path = root.path().join("client/manifest.json");
+    let text = std::fs::read_to_string(&path).expect("manifest");
+    NativeRustCrateTests::write(
+        &path,
+        &text.replace("crates/tiny-greeting", "../tiny-greeting"),
+    );
+    let error = NativeRustCrateTests::staging_refusal(root.path()).await;
+    assert!(error.contains("YC1601"), "{error}");
+    assert!(
+        error.contains("tac.application.rust.dependencies.tiny-greeting"),
+        "{error}"
+    );
+    assert!(
+        error.contains("is not a folder inside the project"),
+        "{error}"
+    );
+}
+
+#[tokio::test]
+async fn a_missing_project_crate_stops_the_build_with_its_name_and_path() {
+    let root = NativeRustCrateTests::project_with_own_crates(NativeTarget::Linux);
+    std::fs::remove_dir_all(root.path().join("crates/tiny-greeting")).expect("remove");
+    let error = NativeRustCrateTests::staging_refusal(root.path()).await;
+    assert!(error.contains("KW1601"), "{error}");
+    assert!(
+        error.contains("The Rust crate tiny-greeting has the path crates/tiny-greeting"),
+        "{error}"
+    );
+}
+
+#[cfg(target_os = "macos")]
+#[tokio::test]
+#[ignore = "Builds and signs the full macOS host (swiftc, codesign, cargo); run explicitly on the Mac lane"]
+async fn the_macos_bundle_links_project_crates_without_a_vendor_folder_and_its_helper_runs() {
+    let root = NativeRustCrateTests::project_with_own_crates(NativeTarget::Macos);
+    let output = NativeRustCrateTests::build(root.path(), NativeTarget::Macos, true).await;
+    let helper = output.join("Greeter.app/Contents/MacOS/probe-helper");
+    NativeRustCrateTests::run_helper(&helper, NativeTarget::Macos);
 }
 
 #[tokio::test]

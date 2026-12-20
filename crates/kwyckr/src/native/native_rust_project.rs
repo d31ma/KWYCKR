@@ -13,6 +13,7 @@ pub(super) fn crate_build<'build>(
         source,
         client_root: &project.client_root,
         vendor: &project.vendor,
+        project_root: &project.project_root,
         target: yckr_core::cache::root()?
             .join(NativeRustProject::CACHE_FOLDER)
             .join(cache_key),

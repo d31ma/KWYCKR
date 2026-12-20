@@ -15,6 +15,12 @@ machine contracts have their own, independent major versions.
   `tac.nativeCapabilities` must list `loginItem`. It works on macOS 13 and
   later. Windows, Linux, iOS, Android and the browser answer `unsupported`,
   and the build says so.
+- **An app can use its own Rust crates** (ADR 0019). A dependency in
+  `tac.application.rust` may name a folder of the project instead of a
+  version: `"probe": { "path": "crates/probe" }`. The path starts at the
+  project folder and cannot leave it. A missing folder, a folder without
+  `Cargo.toml` and a link to a folder outside the project stop the build with
+  `KW1601`. An app with only such crates needs no `vendor/rust` folder.
 - **A tray icon opens a page in a small window** (ADR 0152).
   `tac.application.tray.window` with `page`, `width`, `height` and
   `closeOnBlur` opens that page under the menu bar icon on macOS. The window

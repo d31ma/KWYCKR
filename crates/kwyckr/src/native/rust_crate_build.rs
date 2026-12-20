@@ -1,5 +1,6 @@
 use super::host::{native_io, write};
 use super::rust::RustCompanionOutput;
+use super::rust_local_crates::RustLocalCrates;
 use crate::Failure;
 use crate::KwyckrCode;
 use crate::linkage::Linkage;
@@ -15,6 +16,7 @@ pub(super) struct RustCrateBuild<'build> {
     pub(super) source: &'build Path,
     pub(super) client_root: &'build Path,
     pub(super) vendor: &'build Path,
+    pub(super) project_root: &'build Path,
     pub(super) target: PathBuf,
     pub(super) linker: Option<PathBuf>,
 }
@@ -31,6 +33,7 @@ impl RustCrateBuild<'_> {
     const VENDOR_SOURCE: &'static str = "tachyon-vendored";
 
     pub(super) fn stage(&self, linkage: Linkage) -> Result<PathBuf, Failure> {
+        let located = RustLocalCrates::new(self.project_root).locate(self.declaration)?;
         let project = self.project_folder();
         let binaries = self
             .declaration
@@ -48,9 +51,7 @@ impl RustCrateBuild<'_> {
                 .unwrap_or_default()
                 .to_string_lossy()
         ));
-        let text = self
-            .declaration
-            .manifest(&library, Self::crate_types(linkage), &binaries);
+        let text = located.manifest(&library, Self::crate_types(linkage), &binaries);
         write(&manifest, text.as_bytes())?;
         Ok(manifest)
     }
@@ -191,7 +192,7 @@ impl RustCrateBuild<'_> {
     }
 
     fn require_vendored_crates(&self, manifest: &Path) -> Result<(), Failure> {
-        let ready = !self.declaration.has_dependencies() | self.vendor.is_dir();
+        let ready = !self.declaration.has_vendored_dependencies() | self.vendor.is_dir();
         ready.then_some(()).ok_or_else(|| {
             native_tool_failure(
                 KwyckrCode::from_number(Self::FAILURE_CODE),

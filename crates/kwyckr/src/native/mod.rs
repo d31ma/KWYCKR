@@ -308,6 +308,7 @@ mod rust_held_services;
 mod rust_held_stream_tests;
 mod rust_held_streams;
 mod rust_imports;
+mod rust_local_crates;
 mod rust_local_paths;
 mod rust_page_graph;
 mod rust_service_plan;

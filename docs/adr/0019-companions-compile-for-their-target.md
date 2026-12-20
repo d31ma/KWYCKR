@@ -226,3 +226,44 @@ through to the Rust service without DevTools. It passed on the Android 15 (API 3
 Google Play production image (`ro.debuggable=0`), which stands in for a
 device (RM3, `docs/SUPPORT_TIERS.md`, "Android runs owed, RM3"). Still owed: the `x86_64` library on an x86_64 emulator
 or device, and a physical device.
+
+## Amendment (2026-12-20): a dependency may be a crate in the project
+
+An app often has a Rust crate of its own, for example the code that reads the
+system in a command line tool. Until now the only way to use it was to copy
+its code into `client/`. Now a dependency may name its folder:
+
+```json
+"rust": {
+  "dependencies": {
+    "probe": { "path": "crates/probe" },
+    "serde_json": "=1.0.151"
+  }
+}
+```
+
+- A dependency has either `version` or `path`, never both. `features` and
+  `defaultFeatures` work with both. `platformDependencies` accepts `path`
+  too. Git and registry fields stay refused.
+- The path starts at the project folder, beside `client/`. It uses `/` and has
+  at most 256 bytes. An absolute path, a drive, a backslash, an empty folder
+  name, and a folder name that ends with `.` or a space (so also `.` and `..`)
+  are refused when the manifest is read (`YC1601`).
+- The build refuses a folder that is missing, a folder that has no
+  `Cargo.toml`, and a link to a folder outside the project (`KW1601`). It
+  names the crate and the path, and it stops before Cargo starts. The check
+  covers every platform table, because Cargo reads them all.
+- Why a path cannot leave the project: the project must build the same on
+  every machine that has its files, and a manifest from somebody else must not
+  compile other folders of the computer. The rule covers the manifest only. A
+  crate is native code with a build script, so it has the rights of the person
+  who builds; its own `Cargo.toml` may name other folders. Use only crates you
+  trust.
+- The staged `Cargo.toml` holds the absolute path of the crate folder. Build a
+  project made with `--native` on the machine that staged it, or stage it
+  again.
+- Crates from crates.io that a project crate uses must be in `vendor/rust/`
+  too. `cargo vendor` with the staged `Cargo.toml` finds them. The build always
+  points Cargo at `vendor/rust/`, so it never takes them from the Cargo cache
+  of the computer. When every declared crate is a project crate and none needs
+  another crate, `vendor/rust/` is not needed.
