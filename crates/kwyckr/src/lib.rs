@@ -43,6 +43,8 @@ pub mod kotlin_header;
 pub mod kotlin_members;
 mod kwyckr_code;
 pub mod linkage;
+#[cfg(test)]
+mod login_item_page_tests;
 pub mod machine_toolchains;
 #[cfg(test)]
 mod machine_toolchains_tests;
@@ -64,6 +66,7 @@ mod published_files;
 mod required_toolchain;
 pub mod rust_companion_output;
 pub mod rust_graph;
+mod rust_host_providers;
 mod scaffold;
 #[cfg(test)]
 mod service_description_tests;

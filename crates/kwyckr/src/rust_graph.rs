@@ -33,7 +33,8 @@ impl RustGraph {
         name: &str,
         services: &std::collections::BTreeSet<String>,
     ) -> Result<(String, std::collections::BTreeSet<String>), Failure> {
-        RustConstruction::graph_instance(source, path, name, services)
+        let source = crate::rust_host_providers::RustHostProviders::declared(source);
+        RustConstruction::graph_instance(&source, path, name, services)
     }
 
     pub fn constructor_inputs(
@@ -58,7 +59,8 @@ impl RustGraph {
         instance: &str,
         events: (&[String], &str),
     ) -> Result<String, Failure> {
-        let table = rust_owner_table(source, path, events.0, events.1, false)?;
+        let declared = crate::rust_host_providers::RustHostProviders::declared(source);
+        let table = rust_owner_table(&declared, path, events.0, events.1, false)?;
         let name =
             declared_service(path, source).ok_or_else(|| unnamed_service(path, None, "struct"))?;
         let (_, members) = table
