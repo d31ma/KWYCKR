@@ -54,6 +54,8 @@ mod forwarded_headers_wiring_tests;
 #[cfg(test)]
 mod frontend_stop_tests;
 #[cfg(test)]
+mod backend_markers_tests;
+#[cfg(test)]
 mod generated_output_tests;
 #[cfg(test)]
 mod guarded_route_serving_tests;
