@@ -79,6 +79,9 @@ mod listener_retry_tests;
 mod live_reload;
 #[cfg(test)]
 mod middleware_wiring_tests;
+mod operator_path;
+#[cfg(test)]
+mod operator_paths_tests;
 #[cfg(test)]
 mod page_drain_tests;
 mod page_routes;

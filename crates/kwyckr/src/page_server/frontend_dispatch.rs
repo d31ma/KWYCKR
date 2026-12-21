@@ -2,6 +2,7 @@ use super::backend_forwarder::BackendForwarder;
 use super::declared_route::DeclaredRoute;
 use super::frontend_middleware::FrontendMiddleware;
 use super::frontend_target::FrontendTarget;
+use super::operator_path::OperatorPath;
 use super::shutdown_cut::ShutdownCut;
 use super::{AssetCachePolicy, HotUpdateHub, LiveReload, StaticFiles};
 use crate::http_methods::HttpMethods;
@@ -50,6 +51,13 @@ impl FrontendDispatch {
     fn target(&self, path: &str, request: &Request<Body>) -> FrontendTarget {
         if self.is_watched(path) {
             return FrontendTarget::Watched;
+        }
+        self.operator_or_rest(path, request)
+    }
+
+    fn operator_or_rest(&self, path: &str, request: &Request<Body>) -> FrontendTarget {
+        if OperatorPath::is_operator(path) {
+            return FrontendTarget::File;
         }
         self.topic_or_rest(path, request)
     }
