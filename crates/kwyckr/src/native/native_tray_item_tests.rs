@@ -36,6 +36,7 @@ fn change(tray: TrayItem, part: &str, text: &str) -> Result<(), String> {
         "title" => tray.set_title(text),
         "tooltip" => tray.set_tooltip(text),
         "visible" => tray.set_visible(text == "true"),
+        "width" => tray.set_title_width(text),
         _ => tray.set_icon(text),
     }
 }
@@ -49,6 +50,7 @@ fn host(operation: &str, payload: &str) -> String {
         r#"{"value":"shared/none.png"}"# => String::from(r#"{"error":"icon"}"#),
         r#"{"value":"nothing declared"}"# => String::from(r#"{"error":"undeclared"}"#),
         r#"{"value":"no text here"}"# => String::from(r#"{"error":"title"}"#),
+        r#"{"value":"no text here","runs":"red:12"}"# => String::from(r#"{"error":"title"}"#),
         r#"{"value":"which one"}"# => String::from(r#"{"error":"unnamed"}"#),
         r#"{"value":"cold","id":"disk"}"# => String::from(r#"{"error":"unknown"}"#),
         r#"{"value":"other host"}"# => String::from(r#"{"ok":false,"error":"unknown call"}"#),
@@ -64,6 +66,39 @@ fn refused(part: &str, text: &str, expected: &str) {
 fn answered(part: &str, text: &str, expected: &str) {
     let error = show(part, text).unwrap_err();
     assert!(error.contains(expected), "{part} {text}: {error}");
+}
+fn check_runs() {
+    let before = sent().lock().unwrap().len();
+    let runs = [("yellow", "88%"), ("blue", " R:"), ("default", "1 é")];
+    assert_eq!(TrayItem::default().set_title_runs(&runs), Ok(()));
+    assert_eq!(TrayItem::default().named("memory").set_title_runs(&[("secondary", "8 GB")]), Ok(()));
+    assert_eq!(show("width", "100% 12.0 cores"), Ok(()));
+    assert_eq!(show("width", ""), Ok(()), "an empty sample lets the width follow the title");
+    assert_eq!(sent().lock().unwrap()[before..], [
+        r#"tray.runs {"value":"88% R:1 é","runs":"yellow:3,blue:3,default:3"}"#,
+        r#"tray.runs {"value":"8 GB","runs":"secondary:4","id":"memory"}"#,
+        r#"tray.width {"value":"100% 12.0 cores"}"#,
+        r#"tray.width {"value":""}"#,
+    ]);
+    let before = sent().lock().unwrap().len();
+    let many = vec![("red", "x"); 17];
+    let long = "x".repeat(128);
+    for (runs, expected) in [
+        (vec![], "1 to 16 runs"),
+        (many, "1 to 16 runs"),
+        (vec![("pink", "1")], "default, yellow, red, blue, purple, orange, green or secondary"),
+        (vec![("Red", "1")], "default, yellow, red, blue, purple, orange, green or secondary"),
+        (vec![("red", "a\nb")], "at most 127 UTF-8 bytes"),
+        (vec![("red", long.as_str())], "at most 127 UTF-8 bytes"),
+        (vec![("red", "")], "never empty"),
+    ] {
+        let error = TrayItem::default().set_title_runs(&runs).unwrap_err();
+        assert!(error.contains(expected), "{runs:?}: {error}");
+    }
+    refused("width", &long, "at most 127 UTF-8 bytes");
+    assert_eq!(sent().lock().unwrap().len(), before, "wrong runs never reach the host");
+    let error = TrayItem::default().set_title_runs(&[("red", "no text here")]).unwrap_err();
+    assert!(error.contains("Use set_tooltip"), "{error}");
 }
 fn main() {
     NativeCapabilities::register(host);
@@ -113,6 +148,7 @@ fn main() {
     let elsewhere = std::thread::spawn(|| TrayItem::default().set_title("thread")).join().unwrap();
     assert!(elsewhere.unwrap_err().contains("original host thread"));
     assert_eq!(sent().lock().unwrap().len(), before);
+    check_runs();
     NativeCapabilities::set_adapter(NativeCapabilityAdapter::Unsupported);
     answered("title", "web", "has no tray item");
     tac_native_application_shutdown();

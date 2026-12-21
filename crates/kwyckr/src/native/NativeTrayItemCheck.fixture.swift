@@ -36,8 +36,45 @@ private struct TrayItemCheck {
         expect(!tray.isVisible && !MacOsTrayCalls.showsItem, "the item is hidden")
         change("visible", "true")
         expect(tray.isVisible && MacOsTrayCalls.showsItem, "the item shows again")
+        checkRuns(tray)
         checkSeveral(tray)
         print("macos tray item passed")
+    }
+
+    @MainActor
+    private static func checkRuns(_ tray: MacOsTray) {
+        guard let button = tray.button else { return expect(false, "no status button") }
+        let request = "{\"value\":\"88% R:1\",\"runs\":\"yellow:3,blue:3,default:1\"}"
+        expect(MacOsTrayCalls.answer("tray.runs", request) == "{\"ok\":true}", "runs")
+        let text = button.attributedTitle
+        expect(text.string == "88% R:1", "the runs make the title")
+        expect(button.accessibilityValue() as? String == "88% R:1", "a screen reader hears the runs as text")
+        expect(colour(text, 0) == NSColor.systemYellow, "the first run is yellow")
+        expect(colour(text, 4) == NSColor.systemBlue, "the second run is blue")
+        expect(colour(text, 6) == nil, "a default run keeps the menu bar colour")
+        let font = text.attribute(.font, at: 0, effectiveRange: nil) as? NSFont
+        expect(font == button.font, "the runs keep the monospaced digit font")
+        for wrong in ["pink:1", "red:9", "red:x", "", "red:3,blue"] {
+            let bad = "{\"value\":\"88% R:1\",\"runs\":\"" + wrong + "\"}"
+            expect(MacOsTrayCalls.answer("tray.runs", bad) == "{\"error\":\"unsupported\"}", "bad runs " + wrong)
+        }
+        change("title", "1%")
+        expect(colour(button.attributedTitle, 0) == nil, "a plain title drops the colours")
+        let free = tray.length
+        change("width", "100% 12.0 cores")
+        let fixed = tray.length
+        expect(fixed > free, "the sample is wider than the title")
+        change("title", "100%")
+        expect(tray.length == fixed, "a longer title keeps the fixed width")
+        change("title", "1%")
+        expect(tray.length == fixed && button.title == "1%", "a shorter title keeps the fixed width")
+        change("width", "")
+        expect(tray.length == NSStatusItem.variableLength, "an empty sample lets the width follow the title")
+        change("title", "")
+    }
+
+    private static func colour(_ text: NSAttributedString, _ index: Int) -> NSColor? {
+        text.attribute(.foregroundColor, at: index, effectiveRange: nil) as? NSColor
     }
 
     @MainActor
