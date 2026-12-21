@@ -30,6 +30,7 @@ Use a release `kwyckr` for tier 3
 | `scripts/ci/install-fylo.mjs` | `test:install-fylo` |
 | `scripts/release/server-probe.mjs`, `scripts/supervised-command.mjs`, `scripts/cargo-artifacts.mjs` | `test:server-probe` |
 | `scripts/product-binaries.mjs`, `scripts/machine-config.mjs` | `test:product-binaries`, `test:install-kyckr` and `test:install-toolchains` |
+| `scripts/release/release-version.mjs`, `.github/workflows/publish.yml`, `.github/workflows/site-deploy.yml` | `test:release-version` |
 | `scripts/ci/install-kyckr.mjs` | `test:install-kyckr` |
 | `scripts/ci/install-toolchains.mjs` | `test:install-toolchains` |
 | `YCKR crates/yckr-source/src/behavior/polyglot/{java,kotlin}_*`, `YCKR crates/yckr-source/tests/fixtures/behavior/Jvm*` | `test:behavior-jvm` (needs javac, kotlinc) |
