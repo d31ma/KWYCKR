@@ -321,3 +321,67 @@ fn a_page_plan_without_module_saved_fields_has_no_saved_map() {
     let page = render(root.path(), "<reachable />");
     assert!(!page.html.contains(r#""saved""#), "{}", page.html);
 }
+
+#[test]
+fn owner_methods_listed_or_aliased_then_bound_do_not_reach_every_provider() {
+    for body in [
+        "[this.tap, this.pick].map((way) => way.bind(this))",
+        "[this.tap].forEach(way => way.call(this))",
+        "[ this.tap , this.handlers['tap'] ].map( ( way ) => way.apply( this, [] ) )",
+        "const way = this.tap; this.handle = way.bind(this)",
+    ] {
+        let root = project();
+        let source = format!(
+            "@Service\nexport default class RootService {{ middle: MiddleService; count = 1; constructor() {{ {body}; }} tap() {{}} pick() {{ return this.tap; }} }}"
+        );
+        write(root.path(), "client/services/RootService.ts", &source);
+        let page = render(root.path(), "<reachable />");
+        assert_eq!(page.services, names(&["root", "middle", "leaf"]), "{body}");
+    }
+}
+
+#[test]
+fn bound_locals_that_may_hold_outside_code_still_reach_every_provider() {
+    for body in [
+        "[this.tap, helper].map((way) => way.bind(this))",
+        "[this.tap].map((way) => helper.bind(this))",
+        "let way = this.tap; way = helper; this.handle = way.bind(this)",
+        "const way = this.tap || helper; this.handle = way.bind(this)",
+        "[this.tap].map((way, other) => other.bind(this))",
+        "items.map((way) => way.bind(this))",
+    ] {
+        let root = project();
+        let source = format!(
+            "@Service\nexport default class RootService {{ count = 1; constructor(helper, items) {{ {body}; }} tap() {{}} }}"
+        );
+        write(root.path(), "client/services/RootService.ts", &source);
+        let services = ServiceRegistry::discover(root.path()).expect("services");
+        let page = render(root.path(), "<reachable />");
+        assert_eq!(page.services, services.names(), "{body}");
+    }
+}
+
+#[test]
+fn an_escaping_owner_is_named_in_a_build_note() {
+    let root = project();
+    write(
+        root.path(),
+        "client/services/RootService.ts",
+        "@Service\nexport default class RootService {\n  count = 1;\n  constructor(helper) {\n    helper.call(this, 2);\n  }\n}",
+    );
+    let services = ServiceRegistry::discover(root.path()).expect("services");
+    let notes = super::ServiceEscapeNotes::of(&services, root.path());
+    assert_eq!(notes.len(), 1, "{notes:?}");
+    let note = &notes[0];
+    assert!(note.contains("client/services/RootService.ts:5"), "{note}");
+    assert!(note.contains("helper.call(this, 2);"), "{note}");
+    assert!(note.contains("loads all 5 services"), "{note}");
+    assert!(note.contains("4 more"), "{note}");
+}
+
+#[test]
+fn services_that_keep_the_owner_inside_have_no_build_note() {
+    let root = project();
+    let services = ServiceRegistry::discover(root.path()).expect("services");
+    assert!(super::ServiceEscapeNotes::of(&services, root.path()).is_empty());
+}

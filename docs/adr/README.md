@@ -168,3 +168,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [153. An Application Service Changes the Tray Item](0153-an-application-service-changes-the-tray-item.md)
 - [154. An App May Start at Login](0154-an-app-may-start-at-login.md)
 - [155. An App May Have Several Tray Items](0155-an-app-may-have-several-tray-items.md)
+- [156. A Bound Owner Method Keeps the Service Reach Narrow](0156-a-bound-owner-method-keeps-the-service-reach-narrow.md)

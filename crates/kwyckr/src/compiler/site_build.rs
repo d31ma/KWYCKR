@@ -108,6 +108,7 @@ impl<'a> SiteBuild<'a> {
             .for_target(native_target)
             .mounted(project.mount());
         ServiceChecks::validate_all(snapshot_root, &services, native_target)?;
+        let escape_notes = crate::template::ServiceEscapeNotes::of(&services, snapshot_root);
         let shared_data = SharedAssets::data_names(snapshot_root);
         let component_styles = ComponentStyles::collect(&components)?;
         let build_config_digest = BuildStage::config_digest(snapshot_root)?;
@@ -154,7 +155,7 @@ impl<'a> SiteBuild<'a> {
             phase_started,
             timings: Vec::new(),
             service_timings: Vec::new(),
-            service_notes: Vec::new(),
+            service_notes: escape_notes,
         })
     }
 

@@ -22,6 +22,18 @@ impl ScriptServiceReferences {
             .map_or_else(|_| known.clone(), |code| Self::references(&code, known))
     }
 
+    pub(super) fn escape_line(path: &Path, source: &str) -> Option<usize> {
+        let code = yckr_core::source_mask::masked_source(path, source).ok()?;
+        let offset = Self::escape_offset(&code)?;
+        Some(code[..offset].matches('\n').count() + 1)
+    }
+
+    pub(super) fn named(path: &Path, source: &str, known: &BTreeSet<String>) -> BTreeSet<String> {
+        yckr_core::source_mask::masked_source(path, source)
+            .map(|code| Self::identifiers(&code, known))
+            .unwrap_or_default()
+    }
+
     fn references(code: &str, known: &BTreeSet<String>) -> BTreeSet<String> {
         let names = Self::identifiers(code, known);
         let compact = Self::compact(code);
@@ -68,9 +80,13 @@ impl ScriptServiceReferences {
     }
 
     fn escaped_owner(code: &str) -> bool {
+        Self::escape_offset(code).is_some()
+    }
+
+    fn escape_offset(code: &str) -> Option<usize> {
         code.match_indices("this")
-            .map(|(offset, _)| Self::owner_evidence(code, offset))
-            .any(|evidence| evidence == [true, true, false])
+            .map(|(offset, _)| offset)
+            .find(|offset| Self::owner_evidence(code, *offset) == [true, true, false])
     }
 
     fn owner_evidence(code: &str, offset: usize) -> [bool; 3] {
