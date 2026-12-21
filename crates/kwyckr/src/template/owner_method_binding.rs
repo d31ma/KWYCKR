@@ -1,3 +1,5 @@
+use super::owner_alias::OwnerAlias;
+
 pub(super) struct OwnerMethodBinding;
 
 impl OwnerMethodBinding {
@@ -13,7 +15,28 @@ impl OwnerMethodBinding {
         Self::BINDERS
             .iter()
             .find_map(|binder| before.strip_suffix(binder))
-            .is_some_and(|callee| Self::rooted_at_owner(callee.trim_end()))
+            .is_some_and(|callee| Self::owner_callee(code, callee.trim_end()))
+    }
+
+    pub(super) fn is_owner_chain(text: &str) -> bool {
+        [Self::chain_start(text) == 0, Self::rooted_at_owner(text)] == [true, true]
+    }
+
+    pub(super) fn opening_depth(character: char) -> isize {
+        -Self::nesting(character)
+    }
+
+    fn owner_callee(code: &str, callee: &str) -> bool {
+        let chain = &callee[Self::chain_start(callee)..];
+        [Self::rooted_at_owner(callee), Self::aliased(code, chain)].contains(&true)
+    }
+
+    fn aliased(code: &str, chain: &str) -> bool {
+        let plain_name = chain.chars().all(|character| {
+            [character.is_alphanumeric(), "_$".contains(character)].contains(&true)
+        });
+        let candidate = (plain_name & !chain.is_empty()).then_some(chain);
+        candidate.is_some_and(|name| OwnerAlias::holds_owner_member(code, name))
     }
 
     fn rooted_at_owner(callee: &str) -> bool {

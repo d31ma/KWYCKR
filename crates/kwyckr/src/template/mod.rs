@@ -44,6 +44,7 @@ mod native_view_check;
 mod native_view_check_tests;
 mod native_view_use;
 mod nearest_name;
+mod owner_alias;
 mod owner_method_binding;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -56,6 +57,7 @@ mod rust_private_read;
 mod rust_view_members;
 mod script_service_references;
 mod service;
+mod service_escape_notes;
 mod service_reach;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -104,6 +106,7 @@ pub(crate) use model::{
 pub(crate) use native_view_check::NativeViewCheck;
 pub(crate) use native_view_use::NativeViewUse;
 pub(crate) use service::{ServiceDefinition, ServiceRegistry};
+pub(crate) use service_escape_notes::ServiceEscapeNotes;
 pub(crate) use service_reach::ServiceReach;
 pub(crate) use shipped_script::ShippedScript;
 pub(crate) use view_member_check::ViewMemberCheck;

@@ -116,6 +116,8 @@ mod script_stored_state_tests;
 #[cfg(test)]
 mod server_configuration_tests;
 mod service_checks;
+#[cfg(test)]
+mod service_escape_build_tests;
 mod service_script;
 mod service_worker;
 mod setup_class;
