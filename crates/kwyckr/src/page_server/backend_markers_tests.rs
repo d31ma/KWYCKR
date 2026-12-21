@@ -25,7 +25,11 @@ async fn page_server_accepts_controller_with_file_job_and_host_markers() {
     let root = tempfile::tempdir().expect("project");
     TestSite::write(root.path(), MarkerSite::PAGE, MarkerSite::PAGE_TAG);
     TestSite::write(root.path(), MarkerSite::VIEW_PATH, MarkerSite::VIEW);
-    TestSite::write(root.path(), MarkerSite::CONTROLLER_PATH, MarkerSite::CONTROLLER);
+    TestSite::write(
+        root.path(),
+        MarkerSite::CONTROLLER_PATH,
+        MarkerSite::CONTROLLER,
+    );
     TestSite::write(root.path(), MarkerSite::JOB_PATH, MarkerSite::JOB);
     TestSite::write(root.path(), MarkerSite::ROLE_PATH, MarkerSite::ROLE);
     TestSite::write(root.path(), MarkerSite::IDENTITY_PATH, MarkerSite::IDENTITY);
