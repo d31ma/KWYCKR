@@ -169,3 +169,7 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [154. An App May Start at Login](0154-an-app-may-start-at-login.md)
 - [155. An App May Have Several Tray Items](0155-an-app-may-have-several-tray-items.md)
 - [156. A Bound Owner Method Keeps the Service Reach Narrow](0156-a-bound-owner-method-keeps-the-service-reach-narrow.md)
+- [157. Tray Items May Share One Tray Window](0157-tray-items-may-share-one-tray-window.md)
+- [158. A Tray Window May Use the System Popover Material](0158-a-tray-window-may-use-the-system-popover-material.md)
+- [159. A Page or a Service May Quit the App](0159-a-page-or-service-may-quit-the-app.md)
+- [160. A Tray Item May Have No Host Menu](0160-a-tray-item-may-have-no-host-menu.md)
