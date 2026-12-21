@@ -433,9 +433,11 @@ const bindEvent = (element, type, binding, environment, key) => {
   }
   const listener = TacEventOptions.listener(binding, handle, TacEventOptions.holder(element))
   if (TacEventOptions.listensAbove(binding)) return TacEventOptions.defer(key, type, binding, listener)
-  element.addEventListener(type, listener)
+  const entry = { type, listener }
+  entry.deliver = (event) => entry.listener(event)
+  element.addEventListener(type, entry.deliver)
   const listeners = Elements.listeners.get(element) || []
-  listeners.push({ type, listener })
+  listeners.push(entry)
   Elements.listeners.set(element, listeners)
 }
 
@@ -1442,11 +1444,18 @@ const syncControlFlags = (element, fresh, previous, next) => {
 }
 
 const transferEventListeners = (element, fresh) => {
-  for (const { type, listener } of Elements.listeners.get(element) || []) element.removeEventListener(type, listener)
-  const listeners = Elements.listeners.get(fresh) || []
-  for (const { type, listener } of listeners) element.addEventListener(type, listener)
+  const attached = Elements.listeners.get(element) || []
+  const listeners = (Elements.listeners.get(fresh) || []).map((next, index) => keepEventListener(element, attached[index], next))
+  for (const entry of attached.slice(listeners.length)) element.removeEventListener(entry.type, entry.deliver)
   Elements.listeners.set(element, listeners)
   TacEventOptions.moved(element, fresh)
+}
+
+const keepEventListener = (element, entry, next) => {
+  if (entry?.type === next.type) return Object.assign(entry, { listener: next.listener })
+  if (entry) element.removeEventListener(entry.type, entry.deliver)
+  element.addEventListener(next.type, next.deliver)
+  return next
 }
 
 class FocusedRootUpdate {

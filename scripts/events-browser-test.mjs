@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { ProductBinaries } from './product-binaries.mjs'
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import { createServer } from 'node:http';
 import { spawnSync } from 'node:child_process';
 import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync, rmSync } from 'node:fs';
@@ -15,6 +15,8 @@ class EventsGate {
   static binary = ProductBinaries.kwyckr('release');
   static project = path.join(tmpdir(), 'kwyckr-events-gate');
   static models = ['Order', 'Invoice'];
+  static keyBrowsers = { chromium, firefox, webkit };
+  static settle = 200;
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 }
 
@@ -52,6 +54,11 @@ function writeFixture() {
   <p id="sent">{events.sent}</p>
   <div id="custom" on:w-change="events.changed($event.detail)"></div>
   <p id="changed">{events.changedTo}</p>
+  <section id="list" tabindex="0" aria-label="List" on:keydown="events.pressed('any')" on:keydown.escape="events.pressed('escape')" on:keydown.meta="events.pressed('meta')" on:keydown.ctrl="events.pressed('ctrl')">
+    <button id="row">Row</button>
+  </section>
+  <button id="clear-keys" on:click="events.clearKeys()">Clear keys</button>
+  <p id="keys">{events.keys}</p>
 </main>
 `);
   for (const model of EventsGate.models) {
@@ -71,6 +78,9 @@ export default class EventsService {
   menuState = 'closed'
   sent = '-'
   changedTo = '-'
+  keys = ''
+  pressed(_event, name) { this.keys = this.#withKey(name) }
+  clearKeys() { this.keys = '' }
   increment() { this.count += 1 }
   toggleMenu() { this.menuOpen = !this.menuOpen; this.menuState = this.#stateOf(this.menuOpen) }
   closeMenu() { this.menuOpen = false; this.menuState = 'closed' }
@@ -108,6 +118,7 @@ export default class EventsService {
   @OnEvent
   @InBackground()
   async audit(value) { this.#note('audit:' + value.total) }
+  #withKey(name) { return this.keys ? this.keys + ' ' + name : name }
   #stateOf(open) { return open ? 'open' : 'closed' }
   #typeOf(passed) { return passed?.type ?? 'missing' }
   #note(entry) { this.trace = this.trace ? this.trace + ',' + entry : entry }
@@ -219,6 +230,35 @@ async function checkModifiers(page, origin) {
   expect(await page.textContent('#changed'), 'blue', 'hyphenated custom event name');
 }
 
+async function pressKeys(page, focus, keys) {
+  await page.click('#clear-keys');
+  await page.waitForTimeout(EventsGate.settle);
+  await page.focus(focus);
+  await page.keyboard.press(keys);
+  await page.waitForTimeout(EventsGate.settle);
+  return page.textContent('#keys');
+}
+
+async function checkKeyBindings(page, name) {
+  for (const focus of ['#row', '#list']) {
+    expect(await pressKeys(page, focus, 'Escape'), 'any escape', `${name} ${focus} real Escape runs every matching binding in order`);
+    expect(await pressKeys(page, focus, 'Meta+a'), 'any meta any meta', `${name} ${focus} real Meta+A runs every matching binding in order`);
+    expect(await pressKeys(page, focus, 'Control+a'), 'any ctrl any ctrl', `${name} ${focus} real Control+A runs every matching binding in order`);
+  }
+}
+
+async function checkKeyBindingsIn(name, origin) {
+  const browser = await EventsGate.keyBrowsers[name].launch();
+  try {
+    const page = await browser.newPage();
+    await page.goto(`${origin}/`);
+    await page.waitForSelector('#list');
+    await checkKeyBindings(page, name);
+  } finally {
+    await browser.close();
+  }
+}
+
 async function main() {
   writeFixture();
   buildFixture();
@@ -234,6 +274,7 @@ async function main() {
 
   try {
     await checkEvents(page, origin, errors);
+    for (const name of (process.env.EVENTS_KEY_BROWSERS ?? 'chromium,firefox,webkit').split(',')) await checkKeyBindingsIn(name, origin);
   } finally {
     await browser.close();
     server.close();
