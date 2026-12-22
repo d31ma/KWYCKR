@@ -10,6 +10,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::migration::{MigrationFinding, MigrationReport, MigrationStatus};
+use yckr_core::page_file_name::PageFileName;
 
 mod built_client;
 #[cfg(test)]
@@ -600,12 +601,12 @@ fn observe_file_contents(
     signals: &mut ProjectSignals,
     findings: &mut Vec<MigrationFinding>,
 ) -> Result<(), Failure> {
-    if name == "tac.html" {
+    if PageFileName::is_view(name) {
         let source = read_source(root, relative, "view")?;
         signals.observe(&source);
         classify_view(relative, &source, findings);
     }
-    if matches!(name, "tac.js" | "tac.ts") {
+    if matches!(PageFileName::extension(name), Some("js" | "ts")) {
         signals.observe(&read_source(root, relative, "client module")?);
         signals.client_module = true;
     }
@@ -867,7 +868,7 @@ fn classify_name(relative: &str, name: &str) -> Option<MigrationFinding> {
 }
 
 fn classify_view_or_handler(relative: &str, name: &str) -> Option<MigrationFinding> {
-    if name == "tac.html" {
+    if PageFileName::is_view(name) {
         return Some(MigrationFinding::new(
             relative,
             "view.tac",
@@ -883,7 +884,7 @@ fn classify_view_or_handler(relative: &str, name: &str) -> Option<MigrationFindi
             MigrationStatus::Unsupported,
             "The server is REST-only and does not compile HTML templates.",
             Some(
-                "Move application views to client/pages/**/tac.html, or return an explicit text/html response from a RequestRoute controller.",
+                "Move application views to client/pages/**/view.html, or return an explicit text/html response from a RequestRoute controller.",
             ),
         ));
     }
@@ -905,37 +906,42 @@ fn classify_view_or_handler(relative: &str, name: &str) -> Option<MigrationFindi
 }
 
 fn classify_companion(relative: &str, name: &str) -> Option<MigrationFinding> {
-    match name {
-        "tac.js" | "tac.ts" => Some(MigrationFinding::new(
+    if name == "yon.css" {
+        return Some(style_companion(relative));
+    }
+    match PageFileName::extension(name)? {
+        "js" | "ts" => Some(MigrationFinding::new(
             relative,
             "companion.controller",
             MigrationStatus::Changed,
-            "Behaviour is a service (ADR 0030); a tac.js or tac.ts is no longer discovered anywhere.",
+            "Behaviour is a service (ADR 0030); a script file beside a view is no longer discovered anywhere.",
             Some(
                 "Move it to client/services/<Name>Service.js or .ts and annotate the class @Service().",
             ),
         )),
-        "tac.py" | "tac.rs" | "tac.kt" | "tac.swift" | "tac.cs" | "tac.dart" => {
-            Some(MigrationFinding::new(
-                relative,
-                "companion.polyglot",
-                MigrationStatus::Unsupported,
-                "This companion has no supported target at this location. Python is not a service language, and Dart is a browser service language, not a native one.",
-                Some(
-                    "Behaviour lives in client/services/<Name>Service.<ext>: js, ts or dart for the browser (ADR 0033), swift, kt, cs or rs for a native target (ADR 0030); server logic is a server handler.",
-                ),
-            ))
-        }
-        "tac.css" | "yon.css" => Some(MigrationFinding::new(
+        "py" | "rs" | "kt" | "swift" | "cs" | "dart" => Some(MigrationFinding::new(
             relative,
-            "companion.style",
-            MigrationStatus::Supported,
-            "Colocated stylesheets are emitted beside the route and linked from \
-             the document.",
-            None,
+            "companion.polyglot",
+            MigrationStatus::Unsupported,
+            "This companion has no supported target at this location. Python is not a service language, and Dart is a browser service language, not a native one.",
+            Some(
+                "Behaviour lives in client/services/<Name>Service.<ext>: js, ts or dart for the browser (ADR 0033), swift, kt, cs or rs for a native target (ADR 0030); server logic is a server handler.",
+            ),
         )),
+        "css" => Some(style_companion(relative)),
         _ => None,
     }
+}
+
+fn style_companion(relative: &str) -> MigrationFinding {
+    MigrationFinding::new(
+        relative,
+        "companion.style",
+        MigrationStatus::Supported,
+        "Colocated stylesheets are emitted beside the route and linked from \
+         the document.",
+        None,
+    )
 }
 
 fn classify_server_or_configuration(relative: &str, name: &str) -> Option<MigrationFinding> {
@@ -1191,7 +1197,7 @@ fn view_sources(root: &Path) -> Vec<PathBuf> {
                 }
                 continue;
             }
-            if name == "tac.html" {
+            if PageFileName::is_view(&name) {
                 sources.push(entry.path());
             }
         }
@@ -2034,6 +2040,47 @@ mod tests {
                 "{finding:?}"
             );
         }
+    }
+
+    #[test]
+    fn a_page_with_view_names_is_supported() {
+        let root = project();
+        write(root.path(), "client/pages/view.html", "<app-panel />");
+        write(
+            root.path(),
+            "client/components/app/panel/view.html",
+            "<main aria-label=\"Home\"><h1>Home</h1></main>",
+        );
+        write(
+            root.path(),
+            "client/components/app/panel/view.css",
+            "h1 { margin: 0 }",
+        );
+        let report = check(root.path());
+        for (name, feature) in [
+            ("client/pages/view.html", "view.tac"),
+            ("client/components/app/panel/view.html", "view.tac"),
+            ("client/components/app/panel/view.css", "companion.style"),
+        ] {
+            let finding = with_source(&report, name);
+            assert_eq!(finding.feature, feature, "{name}");
+            assert_eq!(finding.status, MigrationStatus::Supported, "{name}");
+        }
+    }
+
+    #[test]
+    fn a_script_named_view_beside_a_page_is_moved_to_a_service() {
+        let root = project();
+        write(root.path(), "client/pages/view.html", "<app-panel />");
+        write(
+            root.path(),
+            "client/pages/view.js",
+            "export default class {}",
+        );
+        let report = check(root.path());
+        let finding = with_source(&report, "client/pages/view.js");
+        assert_eq!(finding.feature, "companion.page");
+        assert_eq!(finding.status, MigrationStatus::Changed);
     }
 
     #[test]

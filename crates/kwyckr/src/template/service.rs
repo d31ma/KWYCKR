@@ -976,7 +976,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn tac_utility_digest_refuses_a_symlinked_shared_parent() {
-        let root = project(&[("client/pages/tac.html", "<probe-panel />")]);
+        let root = project(&[("client/pages/view.html", "<probe-panel />")]);
         let outside = project(&[("utils/TitleUtils.js", "class TitleUtils {}")]);
         std::os::unix::fs::symlink(outside.path(), root.path().join("client/shared"))
             .expect("shared parent symlink");

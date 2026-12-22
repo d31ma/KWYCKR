@@ -110,7 +110,7 @@ fn unchanged_script_declarations_remain_byte_identical_and_other_java_roles_are_
     );
     Fixtures::write(
         root.path(),
-        "client/services/nested/tac.html",
+        "client/services/nested/view.html",
         "<p>Entry</p>\n",
     );
     Fixtures::write(

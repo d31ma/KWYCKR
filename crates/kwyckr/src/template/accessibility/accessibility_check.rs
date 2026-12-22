@@ -3,7 +3,9 @@ use crate::annotation_layout::RuleSwitch;
 use crate::template::{TemplateFrontend, TemplateProgram};
 use cap_std::fs::Dir;
 use std::collections::BTreeSet;
+use std::ffi::OsStr;
 use std::path::Path;
+use yckr_core::page_file_name::PageFileName;
 use yckr_core::portable_path::PortablePath;
 use yckr_diagnostics::Diagnostic;
 
@@ -12,7 +14,6 @@ pub struct AccessibilityCheck;
 impl AccessibilityCheck {
     const SWITCH: &'static str = "accessibility";
     const ON_BY_DEFAULT: bool = true;
-    const VIEW_FILE: &'static str = "tac.html";
     const COMPONENT_ROOT: &'static str = "client/components";
     const COMPONENT_WORD_SEPARATOR: &'static str = "-";
 
@@ -42,7 +43,9 @@ impl AccessibilityCheck {
     }
 
     fn is_view(path: &Path) -> bool {
-        path.file_name().is_some_and(|name| name == Self::VIEW_FILE)
+        path.file_name()
+            .and_then(OsStr::to_str)
+            .is_some_and(PageFileName::is_view)
     }
 
     fn component_name(path: &Path) -> Option<String> {

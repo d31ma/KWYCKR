@@ -2,6 +2,7 @@ use super::component_style_boundary::ComponentStyleBoundary;
 use crate::Failure;
 use crate::KwyckrCode;
 use crate::template::{ComponentDefinition, ComponentRegistry};
+use std::ffi::OsStr;
 use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
@@ -12,7 +13,6 @@ pub(super) struct ComponentStyles;
 
 impl ComponentStyles {
     const MAX_STYLE_BYTES: usize = 1_048_576;
-    const SOURCE_NAME: &'static str = "tac.css";
 
     pub(super) fn collect(components: &ComponentRegistry) -> Result<String, Failure> {
         let mut bundle = String::new();
@@ -38,11 +38,15 @@ impl ComponentStyles {
         component: &ComponentDefinition,
         bundle: &mut String,
     ) -> Result<(), Failure> {
-        let path = Path::new(&component.program().source_path).with_file_name(Self::SOURCE_NAME);
-        let source_path = PortablePath::of(&path);
+        let view = Path::new(&component.program().source_path);
         component.style_path().map_or(Ok(()), |style| {
+            let source_path = PortablePath::of(&view.with_file_name(Self::file_name(style)));
             Self::append_style(name, style, &source_path, bundle)
         })
+    }
+
+    fn file_name(style: &Path) -> &OsStr {
+        style.file_name().unwrap_or_default()
     }
 
     fn append_style(

@@ -116,7 +116,7 @@ impl PageState {
             KwyckrCode::from_number(1306),
             "A client page state script cannot declare HTML attributes.",
             Some(String::from(
-                "Use a plain <script> block for state declarations and a colocated tac.js for behavior.",
+                "Use a plain <script> block for state declarations and a colocated view.js for behavior.",
             )),
             source_span(source_path, start, end),
         )))
@@ -183,7 +183,7 @@ impl PageState {
             KwyckrCode::from_number(1306),
             "A client page state script may contain only literal variable declarations.",
             Some(String::from(
-                "Move behavior into the colocated tac.js module; keep only let, const, or var declarations with bounded JSON-like literal values here.",
+                "Move behavior into the colocated view.js module; keep only let, const, or var declarations with bounded JSON-like literal values here.",
             )),
             source_span(source_path, start, end),
         ))

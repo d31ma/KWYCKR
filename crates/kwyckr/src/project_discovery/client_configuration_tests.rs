@@ -16,10 +16,10 @@ impl ConfigurationProject {
 
     fn project() -> tempfile::TempDir {
         let root = tempfile::tempdir().expect("project");
-        Self::write(root.path(), "client/pages/tac.html", "<test-view1 />");
+        Self::write(root.path(), "client/pages/view.html", "<test-view1 />");
         Self::write(
             root.path(),
-            "client/components/test/view1/tac.html",
+            "client/components/test/view1/view.html",
             "<h1>Public</h1>",
         );
         fs::create_dir_all(root.path().join("server")).expect("server");

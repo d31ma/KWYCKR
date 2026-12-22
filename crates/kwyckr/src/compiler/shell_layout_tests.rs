@@ -21,11 +21,11 @@ impl LayoutFixture {
 
     fn shell(root: &Path, manifest: &str, layout: &str) {
         Self::write(root, "client/manifest.json", manifest);
-        Self::write(root, "client/components/app/shell/tac.html", layout);
-        Self::write(root, "client/pages/tac.html", "<page-home />");
+        Self::write(root, "client/components/app/shell/view.html", layout);
+        Self::write(root, "client/pages/view.html", "<page-home />");
         Self::write(
             root,
-            "client/components/page/home/tac.html",
+            "client/components/page/home/view.html",
             "<h1>Home page</h1>",
         );
     }
@@ -123,7 +123,7 @@ fn a_page_with_an_outlet_is_refused() {
     let root = LayoutFixture::create(LayoutFixture::MANIFEST, LayoutFixture::LAYOUT);
     LayoutFixture::write(
         root.path(),
-        "client/components/page/home/tac.html",
+        "client/components/page/home/view.html",
         "<main><outlet /></main>",
     );
     let error = LayoutFixture::failure(root.path());
@@ -162,10 +162,10 @@ fn an_app_page_of_the_bundle_holds_the_shell_plan() {
         "client/manifest.json",
         r#"{"name":"Chat","tac":{"mount":"/chat"}}"#,
     );
-    LayoutFixture::write(&chat, "client/pages/tac.html", "<chat-home />");
+    LayoutFixture::write(&chat, "client/pages/view.html", "<chat-home />");
     LayoutFixture::write(
         &chat,
-        "client/components/chat/home/tac.html",
+        "client/components/chat/home/view.html",
         "<h1>Chat page</h1>",
     );
     WebCompiler::build(root.path().join("home"), &LayoutFixture::options()).expect("bundle");
@@ -230,7 +230,7 @@ fn the_shell_file_names_the_component_styles() {
     let root = LayoutFixture::create(LayoutFixture::MANIFEST, LayoutFixture::LAYOUT);
     LayoutFixture::write(
         root.path(),
-        "client/components/app/shell/tac.css",
+        "client/components/app/shell/view.css",
         "header { color: navy; }",
     );
     let (_, file) = ShellFileFixture::built(root.path());

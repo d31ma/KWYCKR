@@ -10,9 +10,9 @@ impl DotnetHttpBrowserFixture {
     ];
     const CLIENT_FILES: [(&'static str, &'static str); 6] = [
         (
-            "client/components/http/probe/tac.html",
+            "client/components/http/probe/view.html",
             include_str!(
-                "../../tests/fixtures/tac-dotnet-http/client/components/http/probe/tac.html"
+                "../../tests/fixtures/tac-dotnet-http/client/components/http/probe/view.html"
             ),
         ),
         (
@@ -22,8 +22,8 @@ impl DotnetHttpBrowserFixture {
             ),
         ),
         (
-            "client/pages/tac.html",
-            include_str!("../../tests/fixtures/tac-dotnet-http/client/pages/tac.html"),
+            "client/pages/view.html",
+            include_str!("../../tests/fixtures/tac-dotnet-http/client/pages/view.html"),
         ),
         (
             "client/services/HttpProbeService.cs",

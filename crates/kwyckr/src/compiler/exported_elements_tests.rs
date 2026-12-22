@@ -14,17 +14,17 @@ fn counter_project(elements: &str) -> tempfile::TempDir {
     write(root.path(), "client/manifest.json", &manifest);
     write(
         root.path(),
-        "client/pages/tac.html",
+        "client/pages/view.html",
         "<shop-counter label=\"Page\" start=\"1\" />",
     );
     write(
         root.path(),
-        "client/components/shop/counter/tac.html",
+        "client/components/shop/counter/view.html",
         r#"<section aria-label="Counter"><h2>{label}</h2><p>{counter.count}</p><slot></slot></section>"#,
     );
     write(
         root.path(),
-        "client/components/counter/tac.html",
+        "client/components/counter/view.html",
         "<p>plain</p>",
     );
     write(
@@ -115,7 +115,7 @@ fn publishing_project() -> tempfile::TempDir {
     let root = counter_project(r#"["shop-counter"]"#);
     write(
         root.path(),
-        "client/components/shop/counter/tac.html",
+        "client/components/shop/counter/view.html",
         r#"<section aria-label="Counter"><h2>{label}</h2><button type="button" on:click="counter.add()">{counter.count}</button></section>"#,
     );
     write(
@@ -167,7 +167,7 @@ fn a_named_slot_becomes_a_native_named_slot_in_the_shadow_root() {
     let root = counter_project(r#"["shop-counter"]"#);
     write(
         root.path(),
-        "client/components/shop/counter/tac.html",
+        "client/components/shop/counter/view.html",
         r#"<section aria-label="Counter"><h2><slot name="title"></slot></h2><p>{counter.count}</p></section>"#,
     );
     fs::remove_dir_all(root.path().join("client/pages")).expect("remove pages");

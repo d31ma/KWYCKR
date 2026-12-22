@@ -19,7 +19,7 @@ impl UtilityReachTests {
 
     fn project(utilities: &[(&str, &str)]) -> tempfile::TempDir {
         let root = tempfile::tempdir().unwrap_or_else(|failure| panic!("project: {failure}"));
-        Self::write(root.path(), "client/pages/tac.html", "<p>Ready</p>");
+        Self::write(root.path(), "client/pages/view.html", "<p>Ready</p>");
         for (path, source) in utilities {
             Self::write(root.path(), path, source);
         }

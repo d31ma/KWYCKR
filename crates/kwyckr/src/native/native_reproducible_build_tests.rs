@@ -12,14 +12,14 @@ struct NativeReproducibleBuildTests {
 impl NativeReproducibleBuildTests {
     const MANIFEST: &'static str = r#"{"name":"Repeat Build","start_url":"/","tac":{"application":{"id":"dev.kwyckr.repeat-build","version":"1.2.0"}}}"#;
     const PAGES: [(&'static str, &'static str); 5] = [
-        ("client/pages/tac.html", "<repeat-home />"),
-        ("client/pages/help/tac.html", "<repeat-help />"),
+        ("client/pages/view.html", "<repeat-home />"),
+        ("client/pages/help/view.html", "<repeat-help />"),
         (
-            "client/components/repeat/home/tac.html",
+            "client/components/repeat/home/view.html",
             "<main><h1>Home</h1><a href=\"/help\">Help</a></main>",
         ),
         (
-            "client/components/repeat/help/tac.html",
+            "client/components/repeat/help/view.html",
             "<main><h1>Help</h1></main>",
         ),
         ("client/manifest.json", Self::MANIFEST),
@@ -159,7 +159,7 @@ async fn a_reused_route_keeps_the_native_services_its_page_uses() {
             "@Service\nclass TallyService {\n  var count: Int = 0\n  fun increase(): Int { count += 1; return count }\n}\n",
         ),
         (
-            "client/components/repeat/home/tac.html",
+            "client/components/repeat/home/view.html",
             "<main><button on:click=\"tally.increase()\">Add</button><output>{tally.count}</output></main>",
         ),
     ] {

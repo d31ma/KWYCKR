@@ -92,10 +92,10 @@ mod tests {
         let root = tempfile::tempdir().expect("project");
         let pages = root.path().join("client/pages");
         fs::create_dir_all(&pages).expect("pages");
-        fs::write(pages.join("tac.html"), "<page-ledger />").expect("page");
+        fs::write(pages.join("view.html"), "<page-ledger />").expect("page");
         let component = root.path().join("client/components/page/ledger");
         fs::create_dir_all(&component).expect("component");
-        fs::write(component.join("tac.html"), "<main><h1>Ledger</h1></main>").expect("view");
+        fs::write(component.join("view.html"), "<main><h1>Ledger</h1></main>").expect("view");
         root
     }
 

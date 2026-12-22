@@ -5,9 +5,9 @@ use crate::{BuildOptions, Failure, WebCompiler};
 struct ApplicationQuitPage;
 
 impl ApplicationQuitPage {
-    const PAGE: (&'static str, &'static str) = ("client/pages/tac.html", "<quit-panel />");
+    const PAGE: (&'static str, &'static str) = ("client/pages/view.html", "<quit-panel />");
     const PANEL: (&'static str, &'static str) = (
-        "client/components/quit/panel/tac.html",
+        "client/components/quit/panel/view.html",
         "<button @click=\"leaving.leave()\">Quit</button>",
     );
     const BUILT_SERVICE: &str = ".tachyon/services/LeavingService.js";

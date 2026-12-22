@@ -16,8 +16,8 @@ impl DotnetTaskCollectionBrowserFixture {
         "client/services/CollectionService.cs",
         "client/setups/CollectionSetup.cs",
         "client/manifest.json",
-        "client/pages/tac.html",
-        "client/components/collection/tac.html",
+        "client/pages/view.html",
+        "client/components/collection/view.html",
         "server/controllers/CollectionController.js",
     ];
     const GATE: &'static str = "scripts/dotnet-task-collection-browser-gate.mjs";

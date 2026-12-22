@@ -12,6 +12,12 @@ own, independent major versions.
 
 ### Changed
 
+- **Page and component files are named `view`** (YCKR ADR 0004, the first of
+  three steps). `yckr --kw init` writes `view.html` and `view.css`, and
+  messages name them. The old file names still work for now, and a later
+  release refuses them. A folder that holds the same file under both names
+  stops the build (`YC1309` for a page, `KW1401` for a component), and the
+  message says which file to delete.
 - **A program holds only the utilities it uses** (ADR 0064 and ADR 0069
   amendments; YCKR is pinned at `c6edbd5`, was `159e100`). Before, every
   utility class of `client/shared/utils` was copied into every service and

@@ -39,10 +39,10 @@ impl TacSourceConventionTests {
 
     fn project() -> tempfile::TempDir {
         let root = tempfile::tempdir().unwrap_or_else(|failure| panic!("project: {failure}"));
-        Self::write(root.path(), "client/pages/tac.html", "<card-view />");
+        Self::write(root.path(), "client/pages/view.html", "<card-view />");
         Self::write(
             root.path(),
-            "client/components/card/view/tac.html",
+            "client/components/card/view/view.html",
             "<section aria-label=\"Card\"><p>Card</p></section>",
         );
         root
@@ -219,7 +219,7 @@ fn tac_source_convention_root_page_cannot_own_a_named_stylesheet() {
 
 #[test]
 fn tac_source_convention_nested_page_cannot_own_tac_css() {
-    TacSourceConventionTests::no_page_css("client/pages/docs/deep/tac.css");
+    TacSourceConventionTests::no_page_css("client/pages/docs/deep/view.css");
 }
 
 #[test]

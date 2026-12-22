@@ -797,7 +797,7 @@ impl<'a> SiteBuild<'a> {
                 KwyckrCode::from_number(1306),
                 format!("Route '{route}' binds on:<event> but has no client module."),
                 Some(String::from(
-                    "Add a colocated tac.js or tac.ts exporting the bound handlers.",
+                    "Add a colocated view.js or view.ts exporting the bound handlers.",
                 )),
                 None,
             )));

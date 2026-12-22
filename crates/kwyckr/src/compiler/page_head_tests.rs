@@ -22,10 +22,10 @@ impl PageHeadFixture {
 
     fn home(manifest: &str) -> String {
         let root = tempfile::tempdir().unwrap_or_else(|error| panic!("project: {error}"));
-        Self::write(root.path(), "client/pages/tac.html", "<page-home />");
+        Self::write(root.path(), "client/pages/view.html", "<page-home />");
         Self::write(
             root.path(),
-            "client/components/page/home/tac.html",
+            "client/components/page/home/view.html",
             "<main>Home</main>",
         );
         Self::write(root.path(), "client/manifest.json", manifest);

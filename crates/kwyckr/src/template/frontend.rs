@@ -1567,7 +1567,7 @@ mod tests {
     use std::collections::BTreeSet;
 
     fn compile(source: &str, components: &BTreeSet<String>) -> Result<TemplateProgram, Failure> {
-        TemplateFrontend::compile(source, "client/pages/tac.html", components)
+        TemplateFrontend::compile(source, "client/pages/view.html", components)
     }
 
     fn compile_without_components(source: &str) -> Result<TemplateProgram, Failure> {
@@ -1585,7 +1585,7 @@ mod tests {
     fn bind(event: &str, value: &str) -> Result<(String, EventBinding), &'static str> {
         let range = SourceRange { start: 0, end: 0 };
         let name = EventName::parse(event)?;
-        event_binding(event, name, value, "client/pages/tac.html", range)
+        event_binding(event, name, value, "client/pages/view.html", range)
     }
 
     fn binding_parts(event: &str, value: &str) -> (String, String, Vec<EventArgument>) {
@@ -1741,7 +1741,7 @@ mod tests {
             .expect_err("missing branch marker");
         let diagnostic = &failure.diagnostics()[0];
         assert_eq!(diagnostic.code.number(), 1302);
-        assert_eq!(diagnostic.spans[0].file, "client/pages/tac.html");
+        assert_eq!(diagnostic.spans[0].file, "client/pages/view.html");
         assert!(diagnostic.message.contains("exactly one"));
         assert!(
             diagnostic
@@ -1771,7 +1771,7 @@ mod tests {
         let diagnostic = diagnostic_with_number(&failure, 1304);
         let fallback_start = source.find("<logic :else").expect("fallback tag") as u64;
         assert_eq!(diagnostic.code.number(), 1304);
-        assert_eq!(diagnostic.spans[0].file, "client/pages/tac.html");
+        assert_eq!(diagnostic.spans[0].file, "client/pages/view.html");
         assert!(diagnostic.spans[0].start > fallback_start);
         assert!(diagnostic.spans[0].end <= source.len() as u64);
         assert!(

@@ -12,10 +12,10 @@ struct NativeUiBuildFixture;
 impl NativeUiBuildFixture {
     fn project() -> tempfile::TempDir {
         let root = tempfile::tempdir().expect("project");
-        Self::write(root.path(), "client/pages/tac.html", "<live-panel />");
+        Self::write(root.path(), "client/pages/view.html", "<live-panel />");
         Self::write(
             root.path(),
-            "client/components/live/panel/tac.html",
+            "client/components/live/panel/view.html",
             "<main>{counter.count}</main>",
         );
         Self::write(

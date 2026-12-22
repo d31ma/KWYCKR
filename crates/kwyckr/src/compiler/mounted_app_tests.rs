@@ -22,10 +22,10 @@ impl MountedProject {
     fn create(manifest: &str) -> TempDir {
         let root = tempfile::tempdir().expect("project");
         Self::write(root.path(), "client/manifest.json", manifest);
-        Self::write(root.path(), "client/pages/tac.html", "<page-home />");
+        Self::write(root.path(), "client/pages/view.html", "<page-home />");
         Self::write(
             root.path(),
-            "client/components/page/home/tac.html",
+            "client/components/page/home/view.html",
             "<main><h1>Chat {pageHome.ready}</h1></main>",
         );
         Self::write(
@@ -33,10 +33,10 @@ impl MountedProject {
             "client/services/PageHomeService.js",
             "@Service()\nexport default class PageHomeService { ready = 1 }\n",
         );
-        Self::write(root.path(), "client/pages/_id/tac.html", "<page-item />");
+        Self::write(root.path(), "client/pages/_id/view.html", "<page-item />");
         Self::write(
             root.path(),
-            "client/components/page/item/tac.html",
+            "client/components/page/item/view.html",
             "<main><h1>Item</h1></main>",
         );
         Self::write(root.path(), "client/shared/logo.svg", "<svg></svg>");
@@ -164,7 +164,7 @@ fn the_asset_table_version_changes_with_the_app() {
     let first = MountedProject::table(&root)["version"].clone();
     MountedProject::write(
         root.path(),
-        "client/components/page/item/tac.html",
+        "client/components/page/item/view.html",
         "<main><h1>Changed item</h1></main>",
     );
     WebCompiler::build(root.path(), &MountedProject::options()).expect("rebuild");

@@ -14,15 +14,15 @@ impl TacComponentScopeTests {
 
     fn project(page: &str, parent: &str) -> tempfile::TempDir {
         let root = tempfile::tempdir().unwrap_or_else(|failure| panic!("project: {failure}"));
-        Self::write(root.path(), "client/pages/tac.html", page);
+        Self::write(root.path(), "client/pages/view.html", page);
         Self::write(
             root.path(),
-            "client/components/parent/panel/tac.html",
+            "client/components/parent/panel/view.html",
             parent,
         );
         Self::write(
             root.path(),
-            "client/components/plain/child/tac.html",
+            "client/components/plain/child/view.html",
             "<p class=\"probe\">Unstyled child</p>",
         );
         root
@@ -60,7 +60,7 @@ fn tac_component_scope_parent_selectors_stop_at_nested_component_boundaries() {
     );
     TacComponentScopeTests::write(
         root.path(),
-        "client/components/parent/panel/tac.css",
+        "client/components/parent/panel/view.css",
         ".probe { background: rgb(240, 20, 20); }",
     );
     let output = TacComponentScopeTests::build(root.path());

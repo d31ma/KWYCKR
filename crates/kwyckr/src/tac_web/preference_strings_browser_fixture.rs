@@ -18,13 +18,13 @@ impl PreferenceStringsBrowserFixture {
             ),
         ),
         (
-            "client/pages/tac.html",
-            include_str!("../../tests/fixtures/tac-preference-strings/client/pages/tac.html"),
+            "client/pages/view.html",
+            include_str!("../../tests/fixtures/tac-preference-strings/client/pages/view.html"),
         ),
         (
-            "client/components/preference/choice/tac.html",
+            "client/components/preference/choice/view.html",
             include_str!(
-                "../../tests/fixtures/tac-preference-strings/client/components/preference/choice/tac.html"
+                "../../tests/fixtures/tac-preference-strings/client/components/preference/choice/view.html"
             ),
         ),
         (
@@ -47,9 +47,9 @@ impl PreferenceStringsBrowserFixture {
             ),
         ),
         (
-            "client/components/preference/late/tac.html",
+            "client/components/preference/late/view.html",
             include_str!(
-                "../../tests/fixtures/tac-preference-strings/client/components/preference/late/tac.html"
+                "../../tests/fixtures/tac-preference-strings/client/components/preference/late/view.html"
             ),
         ),
     ];
@@ -62,9 +62,9 @@ impl PreferenceStringsBrowserFixture {
             ),
         ),
         (
-            "client/components/snippet/probe/tac.html",
+            "client/components/snippet/probe/view.html",
             include_str!(
-                "../../tests/fixtures/tac-preference-strings/client/components/snippet/probe/tac.html"
+                "../../tests/fixtures/tac-preference-strings/client/components/snippet/probe/view.html"
             ),
         ),
     ];
@@ -81,7 +81,7 @@ impl PreferenceStringsBrowserFixture {
         "client/models/PlatformChoice.ts",
         "client/models/TaskScheduler.ts",
         "client/shared/utils/PlatformUtils.js",
-        "client/components/docs/snippet/tac.html",
+        "client/components/docs/snippet/view.html",
     ];
 
     async fn run() {

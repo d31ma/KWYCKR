@@ -4,9 +4,9 @@ struct ScriptDelegateBase;
 
 impl ScriptDelegateBase {
     const PAGE: [(&'static str, &'static str); 2] = [
-        ("client/pages/tac.html", "<quote-panel />"),
+        ("client/pages/view.html", "<quote-panel />"),
         (
-            "client/components/quote/panel/tac.html",
+            "client/components/quote/panel/view.html",
             "<p>{quote.rate()} {quote.total()} {quote.extra()} {tax.asked}</p>",
         ),
     ];

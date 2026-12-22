@@ -7,7 +7,7 @@ use std::path::Path;
 struct NamedView;
 
 impl NamedView {
-    const VIEW: &'static str = "client/components/monitor/overview/tac.html";
+    const VIEW: &'static str = "client/components/monitor/overview/view.html";
     const PAGE: &'static str = "<monitor-overview />";
     const MONITOR: &'static str = "use crate::models::DriveReading;\n\n#[Service]\nstruct MonitorService {\n    #[LocalState] cpu_text: String,\n    drives: Vec<DriveReading>,\n    main: Option<DriveReading>,\n}\n\nimpl MonitorService {\n    pub fn drive(&self) -> DriveReading { self.drives[0].clone() }\n}\n";
     const DRIVE: &'static str = "use crate::models::DriveOwner;\n\n#[derive(Clone)]\npub struct DriveReading {\n    pub name: String,\n    pub used_percent: f64,\n    pub owner: DriveOwner,\n}\n";
@@ -36,8 +36,9 @@ impl NamedView {
         let root = Self::project(files);
         let components = ComponentRegistry::discover(root.path()).expect("components");
         let services = ServiceRegistry::discover(root.path()).expect("services");
-        let program = TemplateFrontend::compile(page, "client/pages/tac.html", &components.names())
-            .expect("page");
+        let program =
+            TemplateFrontend::compile(page, "client/pages/view.html", &components.names())
+                .expect("page");
         ClientViewRenderer::new(&components, &services, &BTreeSet::new())
             .render(&program, "index.html", &Scope::new(), "/")
             .map(|_| ())
@@ -53,11 +54,11 @@ impl NamedView {
                 ("client/models/Book.go", Self::GO_MODEL),
                 ("client/models/Novel.go", Self::GO_NOVEL),
                 (
-                    "client/components/drive/row/tac.html",
+                    "client/components/drive/row/view.html",
                     "<p>{drive.usedPercent}</p>",
                 ),
                 (
-                    "client/components/drive/line/tac.html",
+                    "client/components/drive/line/view.html",
                     "<p>{drive.used_percent} {label}</p>",
                 ),
                 (Self::VIEW, view),
@@ -104,8 +105,8 @@ fn an_unknown_service_member_names_the_view_the_line_and_the_word() {
     NamedView::refused(
         "<section>\n  <p>{monitor.nosuch}</p>\n</section>",
         &[
-            "client/components/monitor/overview/tac.html line 2: The view reads monitor.nosuch, but nosuch is not a member of MonitorService.",
-            "tac.html:24..30",
+            "client/components/monitor/overview/view.html line 2: The view reads monitor.nosuch, but nosuch is not a member of MonitorService.",
+            "view.html:24..30",
             "MonitorService has cpuText, drive, drives, main.",
             "A member reaches the view only when its type is text",
         ],
@@ -183,7 +184,7 @@ fn an_indexed_model_is_checked() {
 fn a_model_passed_to_a_component_is_checked_in_the_view_of_that_component() {
     NamedView::refused(
         "<loop :for=\"drive of monitor.drives\"><drive-row :drive=\"drive\" /></loop>",
-        &["client/components/drive/row/tac.html line 1: The view reads drive.usedPercent"],
+        &["client/components/drive/row/view.html line 1: The view reads drive.usedPercent"],
     );
 }
 

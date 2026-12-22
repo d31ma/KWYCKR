@@ -9,7 +9,7 @@ use std::path::Path;
 struct NativeViews;
 
 impl NativeViews {
-    const COMPONENT: &'static str = "client/components/basket/counter/tac.html";
+    const COMPONENT: &'static str = "client/components/basket/counter/view.html";
     const SERVICE: &'static str = "client/services/BasketService.ts";
     const GOOD_SERVICE: &'static str = "@Service\nexport default class BasketService {\n  total = 0;\n  add(): void { this.total += 1; }\n  summary(view: NativeViewBuilder): NativeView {\n    return view.verticalStack(\"root\", [view.text(\"total\", `Total: ${this.total}`), view.button(\"addOne\", \"Add one\").onTap(\"add\")]);\n  }\n}\n";
     const GOOD_COMPONENT: &'static str = "<native-view view=\"basket.summary\"><p>Total: {basket.total}</p><button on:click=\"basket.add()\">Add one</button></native-view>";
@@ -28,7 +28,7 @@ impl NativeViews {
         let services = ServiceRegistry::discover(root.path()).expect("services");
         let program = TemplateFrontend::compile(
             "<basket-counter />",
-            "client/pages/tac.html",
+            "client/pages/view.html",
             &components.names(),
         )
         .expect("page");

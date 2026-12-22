@@ -35,10 +35,10 @@ fn project() -> tempfile::TempDir {
             "@service\nclass ShowcaseService:\n    count: int = 5\n",
         ),
         (
-            "client/components/reachable/tac.html",
+            "client/components/reachable/view.html",
             "<p>{root.count}</p>",
         ),
-        ("client/components/other/tac.html", "<p>{unused.count}</p>"),
+        ("client/components/other/view.html", "<p>{unused.count}</p>"),
     ] {
         write(root.path(), relative, source);
     }
@@ -48,7 +48,7 @@ fn project() -> tempfile::TempDir {
 fn render(root: &Path, view: &str) -> super::client::ClientRenderedView {
     let components = ComponentRegistry::discover(root).expect("components");
     let services = ServiceRegistry::discover(root).expect("services");
-    let program = TemplateFrontend::compile(view, "client/pages/tac.html", &components.names())
+    let program = TemplateFrontend::compile(view, "client/pages/view.html", &components.names())
         .expect("page");
     ClientViewRenderer::new(&components, &services, &BTreeSet::new())
         .render(&program, "index.html", &Scope::new(), "/")
@@ -150,7 +150,7 @@ fn event_only_service_use_keeps_the_dependency_closure_and_prototype_metadata() 
     );
     write(
         root.path(),
-        "client/components/reachable/tac.html",
+        "client/components/reachable/view.html",
         r#"<button type="button" on:click="root.tap()">Tap</button>"#,
     );
     let page = render(root.path(), "<reachable />");

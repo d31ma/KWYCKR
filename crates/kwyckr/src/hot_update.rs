@@ -229,13 +229,13 @@ mod tests {
             "client/services/basket.js",
             "client/services/Basket.js",
             "client/services/nested/DeepService.js",
-            "client/components/card/tac.js",
-            "client/components/card/tac.ts",
+            "client/components/card/view.js",
+            "client/components/card/view.ts",
             "client/components/card/tachyon-island.js",
-            "client/components/card/tac.rs",
-            "client/components/card/tac.swift",
-            "client/pages/tac.js",
-            "client/pages/tac.rs",
+            "client/components/card/view.rs",
+            "client/components/card/view.swift",
+            "client/pages/view.js",
+            "client/pages/view.rs",
             "client/stores/BasketStore.js",
             "client/delegates/PricingDelegate.js",
             "client/remotes/ProductsClient.js",
@@ -268,15 +268,15 @@ mod tests {
     #[test]
     fn stylesheets_are_the_only_css_hot_update_boundary() {
         assert_eq!(
-            action(&["client/components/card/tac.css"]),
+            action(&["client/components/card/view.css"]),
             SourceAction::Css
         );
         assert_eq!(
-            action(&["client/components/card/tac.css", "client/shared/theme.css"]),
+            action(&["client/components/card/view.css", "client/shared/theme.css"]),
             SourceAction::Css
         );
         assert_eq!(
-            action(&["client/components/card/tac.css", "client/pages/tac.html"]),
+            action(&["client/components/card/view.css", "client/pages/view.html"]),
             SourceAction::Reload
         );
     }
@@ -296,13 +296,13 @@ mod tests {
             }
         );
         assert_eq!(
-            action(&["client/components/product/card/tac.html"]),
+            action(&["client/components/product/card/view.html"]),
             SourceAction::Reload
         );
         assert_eq!(
             action(&[
                 "client/services/BasketService.js",
-                "client/components/product/card/tac.html"
+                "client/components/product/card/view.html"
             ]),
             SourceAction::Reload
         );
@@ -326,13 +326,13 @@ mod tests {
             lowercase_script_service => "client/services/basket.js",
             script_service_without_the_service_suffix => "client/services/Basket.js",
             nested_script_service => "client/services/nested/DeepService.js",
-            component_script => "client/components/card/tac.js",
-            component_typescript => "client/components/card/tac.ts",
+            component_script => "client/components/card/view.js",
+            component_typescript => "client/components/card/view.ts",
             component_island_script => "client/components/card/tachyon-island.js",
-            rust_component => "client/components/card/tac.rs",
-            swift_component => "client/components/card/tac.swift",
-            page_script => "client/pages/tac.js",
-            rust_page => "client/pages/tac.rs",
+            rust_component => "client/components/card/view.rs",
+            swift_component => "client/components/card/view.swift",
+            page_script => "client/pages/view.js",
+            rust_page => "client/pages/view.rs",
             store => "client/stores/BasketStore.js",
             delegate => "client/delegates/PricingDelegate.js",
             remote_client => "client/remotes/ProductsClient.js",

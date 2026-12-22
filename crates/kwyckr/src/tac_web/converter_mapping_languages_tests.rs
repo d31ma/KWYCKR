@@ -30,9 +30,9 @@ process.exit(0)
     const NO_PROVIDER_CHECK: &'static str = "";
     const LUA_PROVIDER_CHECK: &'static str = "if (Object.keys(service).some(key => ['converter', 'productConverter'].includes(key))) throw new Error('Converter provider exposed as a page field')\n";
     const PAGE: [(&'static str, &'static str); 2] = [
-        ("client/pages/tac.html", "<catalog-panel />"),
+        ("client/pages/view.html", "<catalog-panel />"),
         (
-            "client/components/catalog/panel/tac.html",
+            "client/components/catalog/panel/view.html",
             "<button on:click=\"catalog.read()\">Map</button>",
         ),
     ];

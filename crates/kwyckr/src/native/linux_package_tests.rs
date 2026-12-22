@@ -13,9 +13,9 @@ struct LinuxPackageTests {
 impl LinuxPackageTests {
     const MANIFEST: &'static str = r#"{"name":"Package Gate","description":"Checks the Linux packages.","start_url":"/","icons":[{"src":"/shared/icon-256.png","sizes":"256x256","type":"image/png"}],"tac":{"application":{"id":"dev.kwyckr.package-gate","version":"0.0.1","build":7}}}"#;
     const FILES: [(&'static str, &'static str); 3] = [
-        ("client/pages/tac.html", "<gate-home />"),
+        ("client/pages/view.html", "<gate-home />"),
         (
-            "client/components/gate/home/tac.html",
+            "client/components/gate/home/view.html",
             "<main><h1>Package Gate</h1></main>",
         ),
         ("client/manifest.json", Self::MANIFEST),

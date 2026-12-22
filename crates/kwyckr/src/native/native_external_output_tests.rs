@@ -13,7 +13,7 @@ struct NativeExternalOutputTests {
 }
 
 impl NativeExternalOutputTests {
-    const COMPONENT: &'static str = "client/components/native/output/tac.html";
+    const COMPONENT: &'static str = "client/components/native/output/view.html";
     const MANIFEST: &'static str = r#"{"name":"External Output","start_url":"/","tac":{"application":{"id":"dev.kwyckr.external-output","version":"1.0.0"}}}"#;
 
     fn new(view: &str) -> io::Result<Self> {
@@ -23,7 +23,7 @@ impl NativeExternalOutputTests {
         };
         let source = fixture.source_root();
         Self::write(&source, "client/manifest.json", Self::MANIFEST.as_bytes())?;
-        Self::write(&source, "client/pages/tac.html", b"<native-output />")?;
+        Self::write(&source, "client/pages/view.html", b"<native-output />")?;
         Self::write(&source, Self::COMPONENT, view.as_bytes())?;
         Ok(fixture)
     }

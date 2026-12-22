@@ -13,8 +13,8 @@ struct DevServerLifecycle;
 
 impl DevServerLifecycle {
     const HOST: &'static str = "127.0.0.1";
-    const PAGE: &'static str = "client/pages/tac.html";
-    const VIEW: &'static str = "client/components/app/view/tac.html";
+    const PAGE: &'static str = "client/pages/view.html";
+    const VIEW: &'static str = "client/components/app/view/view.html";
     const VIEW_TAG: &'static str = "<app-view />";
     const OUTPUT: &'static str = "web-output";
     const INDEX: &'static str = "index.html";
@@ -318,15 +318,19 @@ async fn without_watch_the_server_serves_documents_untouched() {
 async fn the_development_server_marks_every_document_and_a_bundle_never_does() {
     let root = tempfile::tempdir().expect("project");
     TestSite::write(root.path(), DevServerLifecycle::PAGE, "<mark-home />");
-    TestSite::write(root.path(), "client/pages/about/tac.html", "<mark-about />");
     TestSite::write(
         root.path(),
-        "client/components/mark/home/tac.html",
+        "client/pages/about/view.html",
+        "<mark-about />",
+    );
+    TestSite::write(
+        root.path(),
+        "client/components/mark/home/view.html",
         "<main aria-label=\"Home\"><h1>Home</h1></main>",
     );
     TestSite::write(
         root.path(),
-        "client/components/mark/about/tac.html",
+        "client/components/mark/about/view.html",
         "<main aria-label=\"About\"><h1>About</h1></main>",
     );
     let server = DevServerLifecycle::bind(root.path(), true).await;
@@ -355,7 +359,7 @@ async fn startup_serves_the_project_snapshot_it_was_bound_with() {
     TestSite::write(&authored, DevServerLifecycle::PAGE, "<test-owned />");
     TestSite::write(
         &authored,
-        "client/components/test/owned/tac.html",
+        "client/components/test/owned/view.html",
         "<main><h1>Owned startup page</h1></main>",
     );
     let project = crate::ProjectDiscovery::discover(&authored).expect("owned snapshot");
@@ -363,7 +367,7 @@ async fn startup_serves_the_project_snapshot_it_was_bound_with() {
     TestSite::write(&authored, DevServerLifecycle::PAGE, "<test-planted />");
     TestSite::write(
         &authored,
-        "client/components/test/planted/tac.html",
+        "client/components/test/planted/view.html",
         "<main><h1>PLANTED startup page</h1></main>",
     );
     let options = DevServerLifecycle::options(workspace.path(), false);

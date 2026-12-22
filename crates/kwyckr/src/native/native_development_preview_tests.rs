@@ -25,8 +25,8 @@ impl DevelopmentPreviewProject {
         let root = tempfile::tempdir().expect("preview project");
         for (relative, source) in [
             ("client/manifest.json", Self::MANIFEST),
-            ("client/pages/tac.html", "<home />"),
-            ("client/components/home/tac.html", "<main>Preview</main>"),
+            ("client/pages/view.html", "<home />"),
+            ("client/components/home/view.html", "<main>Preview</main>"),
         ] {
             let path = root.path().join(relative);
             std::fs::create_dir_all(path.parent().expect("parent")).expect("directory");

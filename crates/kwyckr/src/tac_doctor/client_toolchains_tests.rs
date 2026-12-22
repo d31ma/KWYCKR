@@ -15,7 +15,7 @@ use yckr_source::toolchain_state::ToolchainState;
 struct DoctorProject;
 
 impl DoctorProject {
-    const PAGE: (&'static str, &'static str) = ("client/pages/tac.html", "<main>x</main>");
+    const PAGE: (&'static str, &'static str) = ("client/pages/view.html", "<main>x</main>");
     const ANDROID: (&'static str, &'static str) =
         ("package.json", "{\"scripts\": {\"bundle:android\": \"\"}}");
     const RUST_SERVICE: (&'static str, &'static str) = (
@@ -469,8 +469,8 @@ fn a_kotlin_web_service_is_ready_when_the_wasm_stdlib_is_installed() {
 #[test]
 fn a_retired_companion_beside_a_view_reports_nothing() {
     let rows = DoctorProject::rows(&[
-        ("client/pages/tac.html", "<div>x</div>"),
-        ("client/pages/tac.rs", "fn main() {}"),
+        ("client/pages/view.html", "<div>x</div>"),
+        ("client/pages/view.rs", "fn main() {}"),
     ]);
     assert!(rows.is_empty(), "{rows:?}");
 }

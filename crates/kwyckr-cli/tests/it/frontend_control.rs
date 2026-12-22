@@ -18,7 +18,7 @@ struct ControlledFrontend {
 impl ControlledFrontend {
     const BACKEND_READY: &'static str = "yckr: kyckr ";
     const READY_AT: &'static str = "ready at ";
-    const BROKEN_PAGE: &'static str = "client/pages/broken/tac.html";
+    const BROKEN_PAGE: &'static str = "client/pages/broken/view.html";
     const BROKEN_MARKUP: &'static str = "<main><h1>Broken</main>\n";
     const BROKEN_CODE: &'static str = "KW1301";
     const CONNECTION_FAILED: &'static str = "The control connection to the launcher failed";

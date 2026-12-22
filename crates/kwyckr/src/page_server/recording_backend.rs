@@ -54,8 +54,8 @@ impl RecordingBackend {
     }
 
     pub(super) fn write_page(root: &Path) {
-        TestSite::write(root, "client/pages/tac.html", Self::PAGE);
-        TestSite::write(root, "client/components/test/view1/tac.html", Self::VIEW);
+        TestSite::write(root, "client/pages/view.html", Self::PAGE);
+        TestSite::write(root, "client/components/test/view1/view.html", Self::VIEW);
     }
 
     pub(super) async fn serve_site(

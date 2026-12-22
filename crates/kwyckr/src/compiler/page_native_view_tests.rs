@@ -16,7 +16,7 @@ impl NativePages {
         let root = tempfile::tempdir().expect("root");
         let path = root
             .path()
-            .join("client/components/basket/counter/tac.html");
+            .join("client/components/basket/counter/view.html");
         Self::write(&path, component);
         ComponentRegistry::discover(root.path()).expect("components")
     }

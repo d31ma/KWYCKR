@@ -24,8 +24,8 @@ impl NativePolicy {
 struct BehaviorProject;
 
 impl BehaviorProject {
-    const PAGE: &'static str = "client/pages/tac.html";
-    const PAGE_VIEW: &'static str = "client/components/page/view/tac.html";
+    const PAGE: &'static str = "client/pages/view.html";
+    const PAGE_VIEW: &'static str = "client/components/page/view/view.html";
     const LOADED_PAGE: &'static str = "<page-view hydrate=\"load\" />";
     const VALUE_VIEW: &'static str = "<main>{pageView.value}</main>";
     const SERVICE: &'static str = "client/services/PageViewService.js";

@@ -54,7 +54,7 @@ impl FirstAppLanguage {
     const STEPS: [&'static str; 3] = ["add-a-service", "call-the-server", "add-tests"];
     const CLIENT_FOLDER: &'static str = "client/";
     const CLIENT_REALM: &'static str = "client";
-    const VIEW_FILE: &'static str = "tac.html";
+    const VIEW_FILE: &'static str = "view.html";
 
     const fn new(
         extension: &'static str,

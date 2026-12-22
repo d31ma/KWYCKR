@@ -88,7 +88,7 @@ impl BaseFiles {
              `yckr --kw serve` finds out whether the app has `client/`, `server/`, or both, and serves the frontend, the backend, or both.\n\n\
              ## Application configuration\n\n\
              - `client/manifest.json` is the web app manifest. Its `tac` member is the client's public configuration, and everything in it is sent to the browser.\n\
-             - `client/shared/styles/app.css` is declared as foundation CSS in `tac.styleSources`. Keep document colours, fonts and resets there; put component layout and selectors in the component's own `tac.css` beside `tac.html`. Pages compose components and do not have CSS.\n\
+             - `client/shared/styles/app.css` is declared as foundation CSS in `tac.styleSources`. Keep document colours, fonts and resets there; put component layout and selectors in the component's own `view.css` beside `view.html`. Pages compose components and do not have CSS.\n\
              - Put startup behavior in a registered Service's `OnStart` method. {shell}Shared scripts do not run application startup.\n\
              - Stateless shared utilities belong in `client/shared/utils/TopicUtils.<ext>`, one matching class with static methods. Registered Services own state and lifecycle behavior.\n\
              - `server/application.json` belongs to the server only. Its members are the server's configuration without secrets, read as `yon.*` paths.\n\

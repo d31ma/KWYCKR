@@ -12,7 +12,7 @@ pub fn plan_native(target: NativeTarget, html: &str) -> Result<(), Failure> {
 }
 
 pub fn compile_tac_annotations(source: &str, extension: &str) -> Result<(), Failure> {
-    let path = format!("client/pages/fuzz/tac.{extension}");
+    let path = format!("client/pages/fuzz/view.{extension}");
     let events = crate::events::extract(std::path::Path::new(&path), source, "tac")?;
     let source = events
         .as_ref()

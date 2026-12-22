@@ -9,13 +9,13 @@ struct DocumentTitleBrowserFixture {
 impl DocumentTitleBrowserFixture {
     const PATHS: [&'static str; 8] = [
         "client/manifest.json",
-        "client/pages/tac.html",
+        "client/pages/view.html",
         "client/services/HarnessService.js",
         "client/services/KotlinTitleService.kt",
         "client/services/ScriptTitleService.ts",
-        "client/components/title/harness/tac.html",
-        "client/components/title/kotlin/tac.html",
-        "client/components/title/script/tac.html",
+        "client/components/title/harness/view.html",
+        "client/components/title/kotlin/view.html",
+        "client/components/title/script/view.html",
     ];
 
     async fn run() {

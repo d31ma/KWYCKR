@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 fn problems(view: &str) -> Vec<String> {
-    let program = TemplateFrontend::compile(view, "client/pages/tac.html", &BTreeSet::new())
+    let program = TemplateFrontend::compile(view, "client/pages/view.html", &BTreeSet::new())
         .expect("the view compiles");
     AccessibilityCheck::program_diagnostics(&program)
         .iter()
@@ -130,11 +130,11 @@ fn a_frame_needs_a_title() {
 fn the_check_reads_pages_and_components_only_when_the_client_switch_is_on() {
     let files = [
         (
-            Path::new("client/pages/tac.html"),
+            Path::new("client/pages/view.html"),
             "<main><product-card></product-card><img src=\"/a.png\"></main>".as_bytes(),
         ),
         (
-            Path::new("client/components/product/card/tac.html"),
+            Path::new("client/components/product/card/view.html"),
             "<button></button>".as_bytes(),
         ),
     ];
@@ -149,8 +149,8 @@ fn the_check_reads_pages_and_components_only_when_the_client_switch_is_on() {
     assert_eq!(
         paths,
         [
-            "client/pages/tac.html",
-            "client/components/product/card/tac.html"
+            "client/pages/view.html",
+            "client/components/product/card/view.html"
         ]
     );
 }
@@ -161,7 +161,7 @@ fn the_build_refuses_an_inaccessible_view_when_the_switch_is_on() {
     let pages = root.path().join("client/pages");
     std::fs::create_dir_all(&pages).expect("pages folder");
     std::fs::write(
-        pages.join("tac.html"),
+        pages.join("view.html"),
         "<main><img src=\"/a.png\"></main>\n",
     )
     .expect("page");

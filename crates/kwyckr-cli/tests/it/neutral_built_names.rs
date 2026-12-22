@@ -12,9 +12,9 @@ impl NeutralBuiltNames {
     const PUBLISHED: &'static str = "dist/web";
     const MANIFEST: &'static str = "client/manifest.json";
     const MANIFEST_TEXT: &'static str = r#"{"name":"Plain","start_url":"/","tac":{"application":{"id":"dev.example.plain","version":"1.0.0"}}}"#;
-    const PAGE: &'static str = "client/pages/tac.html";
+    const PAGE: &'static str = "client/pages/view.html";
     const PAGE_TEXT: &'static str = "<plain-home />";
-    const VIEW: &'static str = "client/components/plain/home/tac.html";
+    const VIEW: &'static str = "client/components/plain/home/view.html";
     const VIEW_TEXT: &'static str = "<main><h1>Home</h1></main>";
     const COMPRESSED: [&'static str; 2] = ["br", "gz"];
     const TOOL_NAME: &'static str = "kwyckr";

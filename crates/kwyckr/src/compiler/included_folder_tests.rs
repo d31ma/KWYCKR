@@ -21,10 +21,10 @@ impl IncludeFixture {
         let app = root.path().join("app");
         let kit = root.path().join("kit");
         Self::write(&app, "client/manifest.json", manifest);
-        Self::write(&app, "client/pages/tac.html", "<kit-banner />");
+        Self::write(&app, "client/pages/view.html", "<kit-banner />");
         Self::write(
             &kit,
-            "client/components/kit/banner/tac.html",
+            "client/components/kit/banner/view.html",
             "<main><h1>Kit banner {kitBanner.ready}</h1></main>",
         );
         Self::write(
@@ -108,7 +108,7 @@ fn an_included_folder_with_pages_is_refused() {
     let root = IncludeFixture::create(IncludeFixture::MANIFEST);
     IncludeFixture::write(
         &root.path().join("kit"),
-        "client/pages/tac.html",
+        "client/pages/view.html",
         "<main></main>",
     );
     let error = IncludeFixture::failure(&root);

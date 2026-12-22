@@ -253,7 +253,7 @@ mod tests {
     #[test]
     fn a_unit_struct_takes_its_members_from_its_impl_alone() {
         let generated =
-            rust_member_table(Sources::UNIT_STRUCT, "tac.rs").expect("a unit struct is a struct");
+            rust_member_table(Sources::UNIT_STRUCT, "view.rs").expect("a unit struct is a struct");
         assert!(generated.contains("\"start\""), "{generated}");
         assert!(
             !generated.contains("\"std\""),
@@ -266,20 +266,20 @@ mod tests {
         let authored = [
             (
                 CompanionLanguage::Swift,
-                "tac.swift",
+                "view.swift",
                 Sources::SWIFT_COMPANION,
             ),
             (
                 CompanionLanguage::Kotlin,
-                "tac.kt",
+                "view.kt",
                 Sources::KOTLIN_COMPANION,
             ),
             (
                 CompanionLanguage::CSharp,
-                "tac.cs",
+                "view.cs",
                 Sources::CSHARP_COMPANION,
             ),
-            (CompanionLanguage::Rust, "tac.rs", Sources::RUST_COMPANION),
+            (CompanionLanguage::Rust, "view.rs", Sources::RUST_COMPANION),
         ];
         for (language, file_name, source) in authored {
             let generated = page_table(language, file_name, source);
@@ -302,13 +302,13 @@ mod tests {
         let cases = [
             (
                 CompanionLanguage::Swift,
-                "tac.swift",
+                "view.swift",
                 "final class CompanionService {\n  let runtime = \"Swift\"\n}\n",
                 "\"runtime\": .field({ tacInstance.runtime }),",
             ),
             (
                 CompanionLanguage::Kotlin,
-                "tac.kt",
+                "view.kt",
                 "class CompanionService {\n  val runtime = \"Kotlin\"\n}\n",
                 "\"runtime\" to TacField({ tacInstance.runtime }),",
             ),
@@ -325,8 +325,8 @@ mod tests {
 
     #[test]
     fn a_platform_width_integer_field_crosses_as_a_number() {
-        let table =
-            rust_member_table(Sources::PLATFORM_WIDTH_FIELD, "client/pages/tac.rs").expect("table");
+        let table = rust_member_table(Sources::PLATFORM_WIDTH_FIELD, "client/pages/view.rs")
+            .expect("table");
         assert!(table.contains("as i64"), "{table}");
         assert!(!table.contains("i64::from"), "{table}");
     }
@@ -336,17 +336,17 @@ mod tests {
         let cases = [
             (
                 CompanionLanguage::Swift,
-                "tac.swift",
+                "view.swift",
                 Sources::SWIFT_PRIVATE_MEMBER,
             ),
             (
                 CompanionLanguage::Kotlin,
-                "tac.kt",
+                "view.kt",
                 Sources::KOTLIN_PRIVATE_MEMBER,
             ),
             (
                 CompanionLanguage::CSharp,
-                "tac.cs",
+                "view.cs",
                 Sources::CSHARP_PRIVATE_MEMBER,
             ),
         ];
@@ -562,8 +562,8 @@ mod tests {
 
     #[test]
     fn a_borrowed_string_field_is_read_only_rather_than_dropped() {
-        let table =
-            rust_member_table(Sources::RUST_BORROWED_STRING, "client/pages/tac.rs").expect("table");
+        let table = rust_member_table(Sources::RUST_BORROWED_STRING, "client/pages/view.rs")
+            .expect("table");
         assert!(table.contains("\"runtime\""), "{table}");
         assert!(table.contains("TacValue::Text"), "{table}");
         assert!(table.contains("write: None"), "{table}");
@@ -649,7 +649,7 @@ mod tests {
     #[test]
     fn a_rust_constructor_is_used_over_default() {
         let table =
-            rust_member_table(Sources::RUST_CONSTRUCTOR, "client/pages/tac.rs").expect("table");
+            rust_member_table(Sources::RUST_CONSTRUCTOR, "client/pages/view.rs").expect("table");
         assert!(
             table.contains("RefCell::new(CompanionService::new())"),
             "{table}"
@@ -661,7 +661,7 @@ mod tests {
     fn a_hand_written_table_is_rejected_without_owner_lifecycle() {
         let source = "class CompanionService { var count: Int = 1 }\n\
                       let tac: [String: TacMember] = [:]\n";
-        assert!(member_table(CompanionLanguage::Swift, source, "x/tac.swift").is_err());
+        assert!(member_table(CompanionLanguage::Swift, source, "x/view.swift").is_err());
     }
 
     #[test]
@@ -690,7 +690,7 @@ mod tests {
         let table = member_table(
             CompanionLanguage::Swift,
             "final class CompanionService { var count: Int = 1 }\n",
-            "client/pages/tac.swift",
+            "client/pages/view.swift",
         )
         .expect("unnamed");
         assert!(table.contains("CompanionService()"), "{table}");
@@ -813,7 +813,7 @@ mod tests {
         let generated = member_table(
             CompanionLanguage::Kotlin,
             Sources::KOTLIN_METHOD_BODY,
-            "x/tac.kt",
+            "x/view.kt",
         )
         .expect("a table");
         assert!(!generated.contains("scratch"), "{generated}");
@@ -830,7 +830,7 @@ mod tests {
             CompanionLanguage::CSharp,
             "public class Companion\n{\n    public int Count = 6;\n    \
              public int Doubled() => Count * 2;\n}\n",
-            "x/tac.cs",
+            "x/view.cs",
         )
         .expect("a table");
         assert!(csharp.contains("[\"count\"]"), "{csharp}");
@@ -842,7 +842,7 @@ mod tests {
         let csharp = member_table(
             CompanionLanguage::CSharp,
             "public class Companion\n{\n    public decimal Price = 6m;\n}\n",
-            "x/tac.cs",
+            "x/view.cs",
         )
         .expect("a table");
         assert!(
@@ -856,7 +856,7 @@ mod tests {
         let generated = member_table(
             CompanionLanguage::CSharp,
             "\u{feff}public class Companion\n{\n    public int Count { get; set; } = 6;\n}\n",
-            "x/tac.cs",
+            "x/view.cs",
         )
         .expect("a table");
         assert!(generated.contains("TacBridge"), "{generated}");
@@ -887,7 +887,7 @@ mod tests {
             owner_table(
                 CompanionLanguage::CSharp,
                 "\u{feff}public class Companion\n{\n    public int Count { get; set; } = 6;\n}\n",
-                "x/tac.cs",
+                "x/view.cs",
                 &[],
                 "",
                 false,
@@ -916,7 +916,7 @@ mod tests {
         let csharp = member_table(
             CompanionLanguage::CSharp,
             Sources::CSHARP_READ_ONLY_FIELDS,
-            "x/tac.cs",
+            "x/view.cs",
         )
         .expect("a table");
         assert!(

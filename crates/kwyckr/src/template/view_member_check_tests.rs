@@ -8,7 +8,7 @@ use yckr_contracts::NativeTarget;
 struct MemberViews;
 
 impl MemberViews {
-    const PANEL: &'static str = "client/components/settings/panel/tac.html";
+    const PANEL: &'static str = "client/components/settings/panel/view.html";
 
     fn write(root: &Path, relative: &str, source: &str) {
         let path = root.join(relative);
@@ -32,7 +32,7 @@ impl MemberViews {
                 "@Service\nexport default class ShellService { oAuthNotice = 'shell'; }",
             ),
             (
-                "client/components/settings/frame/tac.html",
+                "client/components/settings/frame/view.html",
                 "<section><h2>{settings.title}</h2><settings-panel /></section>",
             ),
             (Self::PANEL, panel),
@@ -52,8 +52,9 @@ impl MemberViews {
         let services = ServiceRegistry::discover(root.path())
             .expect("services")
             .for_target(target);
-        let program = TemplateFrontend::compile(page, "client/pages/tac.html", &components.names())
-            .expect("page");
+        let program =
+            TemplateFrontend::compile(page, "client/pages/view.html", &components.names())
+                .expect("page");
         ClientViewRenderer::new(&components, &services, &BTreeSet::new())
             .render(&program, "index.html", &Scope::new(), "/")
             .map(|_| ())

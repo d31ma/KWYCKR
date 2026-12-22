@@ -7,10 +7,10 @@ fn build(source: &str) -> (tempfile::TempDir, Output) {
     let project = tempfile::tempdir().expect("fixture");
     let pages = project.path().join("client/pages");
     fs::create_dir_all(&pages).expect("pages");
-    fs::write(pages.join("tac.html"), "<app-view />").expect("page");
+    fs::write(pages.join("view.html"), "<app-view />").expect("page");
     let component = project.path().join("client/components/app/view");
     fs::create_dir_all(&component).expect("component");
-    fs::write(component.join("tac.html"), source).expect("view");
+    fs::write(component.join("view.html"), source).expect("view");
     let output = Command::new(env!("CARGO_BIN_EXE_kwyckr"))
         .arg("build")
         .arg(project.path())

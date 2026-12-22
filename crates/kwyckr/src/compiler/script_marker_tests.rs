@@ -8,9 +8,9 @@ impl ScriptMarkers {
     const LANGUAGES: [&'static str; 2] = ["js", "ts"];
 
     const CONVERTERS: [(&'static str, &'static str); 9] = [
-        ("client/pages/tac.html", "<catalog-panel />"),
+        ("client/pages/view.html", "<catalog-panel />"),
         (
-            "client/components/catalog/panel/tac.html",
+            "client/components/catalog/panel/view.html",
             "<p><button on:click=\"catalog.plain()\">plain</button><button on:click=\"catalog.typed()\">typed</button></p>",
         ),
         (
@@ -54,13 +54,13 @@ impl ScriptMarkers {
          console.log(JSON.stringify({ typed: await catalog.typed(), plain: await catalog.plain() }))\n";
 
     const LABEL_PAGE: (&'static str, &'static str) = (
-        "client/pages/tac.html",
+        "client/pages/view.html",
         "<label-panel :title=\"'A'\" :start=\"1\" />",
     );
 
     const TYPESCRIPT_LABEL: [(&'static str, &'static str); 3] = [
         (
-            "client/components/label/panel/tac.html",
+            "client/components/label/panel/view.html",
             "<p>{label.shown()} {label.clicks}</p>",
         ),
         (
@@ -82,7 +82,7 @@ impl ScriptMarkers {
 
     const JAVASCRIPT_LABEL: [(&'static str, &'static str); 3] = [
         (
-            "client/components/label/panel/tac.html",
+            "client/components/label/panel/view.html",
             "<p>{label.shown()} {label.clicks}</p>",
         ),
         (
@@ -98,7 +98,7 @@ impl ScriptMarkers {
     ];
 
     const UNFILLED_PAGE: (&'static str, &'static str) =
-        ("client/pages/tac.html", "<label-panel :title=\"'A'\" />");
+        ("client/pages/view.html", "<label-panel :title=\"'A'\" />");
 
     fn label(
         page: (&'static str, &'static str),

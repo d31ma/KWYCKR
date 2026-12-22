@@ -892,10 +892,10 @@ mod tests {
     fn compose(root: &Path, page: &str, name: &str, markup: &str) {
         let pages = root.join("client/pages").join(page);
         fs::create_dir_all(&pages).expect("page directory");
-        fs::write(pages.join("tac.html"), format!("<page-{name} />")).expect("page");
+        fs::write(pages.join("view.html"), format!("<page-{name} />")).expect("page");
         let component = root.join("client/components/page").join(name);
         fs::create_dir_all(&component).expect("component directory");
-        fs::write(component.join("tac.html"), markup).expect("component view");
+        fs::write(component.join("view.html"), markup).expect("component view");
     }
 
     fn service(root: &Path, class: &str, body: &str) {
@@ -910,7 +910,7 @@ mod tests {
 
     fn hydrate_page_view(root: &Path) {
         fs::write(
-            root.join("client/pages/tac.html"),
+            root.join("client/pages/view.html"),
             "<page-view hydrate=\"load\" />",
         )
         .expect("page");
@@ -941,7 +941,7 @@ export default class Counter {
   increment() { this.value += 1; }
 }
 ";
-        let output = ComponentScript::prepare(Path::new("/nonexistent"), source, "tac.js")
+        let output = ComponentScript::prepare(Path::new("/nonexistent"), source, "view.js")
             .expect("plain companion");
         assert_eq!(output, source);
     }
@@ -951,7 +951,7 @@ export default class Counter {
         for decorator in ["@onMount", "@publish", "@subscribe('counter')"] {
             let source = format!("export default class {{\n{decorator}\nvalue = 0;\n}}");
             let failure =
-                ComponentScript::prepare(Path::new("/nonexistent"), source.as_bytes(), "tac.js")
+                ComponentScript::prepare(Path::new("/nonexistent"), source.as_bytes(), "view.js")
                     .expect_err("retired decorator");
             let rendered = failure.to_string();
             assert!(rendered.contains("KW1306"), "{rendered}");
@@ -973,13 +973,13 @@ export default class Counter {
             .to_string();
         assert!(rendered.contains("KW1307"), "{rendered}");
         assert!(
-            rendered.contains("client/components/page/view/tac.html"),
+            rendered.contains("client/components/page/view/view.html"),
             "{rendered}"
         );
 
         compose(root.path(), "", "view", "<p>Hi</p>");
         fs::write(
-            root.path().join("client/pages/tac.html"),
+            root.path().join("client/pages/view.html"),
             "<head><title>Home</title></head><page-view />",
         )
         .expect("page");
@@ -987,14 +987,14 @@ export default class Counter {
             .expect_err("document page")
             .to_string();
         assert!(rendered.contains("KW1307"), "{rendered}");
-        assert!(rendered.contains("client/pages/tac.html"), "{rendered}");
+        assert!(rendered.contains("client/pages/view.html"), "{rendered}");
     }
 
     #[test]
     fn failed_build_preserves_the_previous_output() {
         let root = tempfile::tempdir().expect("project");
         compose(root.path(), "", "view", "<main>Good</main>");
-        let source = root.path().join("client/components/page/view/tac.html");
+        let source = root.path().join("client/components/page/view/view.html");
         let first = build_default(root.path()).expect("build");
         let published = fs::read(root.path().join("dist/index.html")).expect("output");
 
@@ -1015,7 +1015,7 @@ export default class Counter {
             "client/shared/scripts/imports.js",
             "export class Imports {}",
         );
-        let source = root.path().join("client/components/site/header/tac.js");
+        let source = root.path().join("client/components/site/header/view.js");
         let output = Path::new(".tachyon/services/HeaderService.js");
         let mut assets = ScriptAssets::new(root.path(), root.path());
         let emitted = assets
@@ -1043,14 +1043,14 @@ export default class Counter {
     fn inline_page_state_is_literal_only() {
         let (template, _) = PageState::strip_scripts(
             "<script>let count = 0; const labels = ['one', 'two']</script><p>{count}</p>",
-            "client/pages/tac.html",
+            "client/pages/view.html",
         )
         .expect("literal state");
         assert!(!template.contains("<script>"));
 
         let failure = PageState::strip_scripts(
             "<script>let count = globalThis.alert('unsafe')</script><p>{count}</p>",
-            "client/pages/tac.html",
+            "client/pages/view.html",
         )
         .expect_err("executable inline state");
         assert!(failure.to_string().contains("KW1306"));
@@ -1241,7 +1241,7 @@ export default class Products {
         let output = ComponentScript::prepare(
             Path::new("/nonexistent"),
             source.as_bytes(),
-            "client/pages/tac.js",
+            "client/pages/view.js",
         )
         .expect("event and client lowering");
         let output = String::from_utf8(output).expect("utf8");
@@ -1479,15 +1479,15 @@ export default class Chat {
 
     fn required_prop_build(page: &str, layout: &str) -> Result<String, Failure> {
         let root = tempfile::tempdir().expect("project");
-        write_file(root.path(), "client/pages/tac.html", page);
+        write_file(root.path(), "client/pages/view.html", page);
         write_file(
             root.path(),
-            "client/components/docs/layout/tac.html",
+            "client/components/docs/layout/view.html",
             layout,
         );
         write_file(
             root.path(),
-            "client/components/docs/sidebar/tac.html",
+            "client/components/docs/sidebar/view.html",
             "<nav>{drawer.open} {drawer.label}</nav>",
         );
         write_file(
@@ -1586,10 +1586,10 @@ export default class Chat {
 
     fn named_prop_build(page: &str, field: &str) -> Result<String, Failure> {
         let root = tempfile::tempdir().expect("project");
-        write_file(root.path(), "client/pages/tac.html", page);
+        write_file(root.path(), "client/pages/view.html", page);
         write_file(
             root.path(),
-            "client/components/docs/sidebar/tac.html",
+            "client/components/docs/sidebar/view.html",
             "<nav>{sidebar.path}</nav>",
         );
         write_file(
@@ -1706,7 +1706,7 @@ export default class Chat {
         use std::os::unix::fs::symlink;
 
         let root = tempfile::tempdir().expect("project");
-        write_file(root.path(), "client/pages/tac.html", "<main>Good</main>");
+        write_file(root.path(), "client/pages/view.html", "<main>Good</main>");
         let outside = tempfile::tempdir().expect("outside");
         symlink(outside.path(), root.path().join("dist")).expect("symlink");
         let error = build_default(root.path()).expect_err("symlink output");
@@ -1755,11 +1755,15 @@ export default class Chat {
             "<main><h1>Home {pageHome.ready}</h1></main>",
         );
         compose(root, "about", "about", "<main><h2>About</h2></main>");
-        write_file(root, "client/components/page/home/tac.css", "h1{color:red}");
+        write_file(
+            root,
+            "client/components/page/home/view.css",
+            "h1{color:red}",
+        );
         service(root, "PageHomeService", "{ ready = 1 }");
         write_file(
             root,
-            "client/components/page/about/tac.css",
+            "client/components/page/about/view.css",
             "h2{color:teal}",
         );
     }
@@ -1885,7 +1889,7 @@ export default class Chat {
 
         write_file(
             root.path(),
-            "client/components/page/home/tac.css",
+            "client/components/page/home/view.css",
             "h1{color:blue}",
         );
         let changed = build_default(root.path()).expect("third build");
@@ -2116,12 +2120,12 @@ export default class Chat {
         let root = root.path();
         write_file(
             root,
-            "client/components/site/shell/tac.html",
+            "client/components/site/shell/view.html",
             "<main><slot></slot></main>",
         );
         write_file(
             root,
-            "client/components/product/card/tac.html",
+            "client/components/product/card/view.html",
             "<article>{productCard.name}</article>",
         );
         write_file(
@@ -2131,7 +2135,7 @@ export default class Chat {
         );
         write_file(
             root,
-            "client/pages/tac.html",
+            "client/pages/view.html",
             "<!-- the catalog -->\n<site-shell>\n  <product-card hydrate=\"load\" />\n</site-shell>\n",
         );
         build_default(root).expect("a composed page builds");
@@ -2148,7 +2152,7 @@ export default class Chat {
                 "a page state script",
             ),
         ] {
-            write_file(root, "client/pages/tac.html", page);
+            write_file(root, "client/pages/view.html", page);
             let failure = build_default(root).expect_err("a page owns no markup of its own");
             let rendered = format!("{failure:?}");
             assert!(rendered.contains("[49, 51, 48, 57]"), "{page}: {rendered}");
@@ -2160,15 +2164,15 @@ export default class Chat {
     fn component_stylesheets_are_scoped_to_their_own_component() {
         let root = tempfile::tempdir().expect("project");
         let root = root.path();
-        write_file(root, "client/pages/tac.html", "<product-card />");
+        write_file(root, "client/pages/view.html", "<product-card />");
         write_file(
             root,
-            "client/components/product/card/tac.html",
+            "client/components/product/card/view.html",
             r#"<article aria-label="C">C</article>"#,
         );
         write_file(
             root,
-            "client/components/product/card/tac.css",
+            "client/components/product/card/view.css",
             "article { color: rgb(0, 128, 0) }",
         );
 
@@ -2198,17 +2202,17 @@ export default class Chat {
         let root = root.path();
         write_file(
             root,
-            "client/pages/tac.html",
+            "client/pages/view.html",
             r#"<product-card hydrate="load" />"#,
         );
         write_file(
             root,
-            "client/components/product/card/tac.html",
+            "client/components/product/card/view.html",
             r#"<article class="card">{productCard.title}</article>"#,
         );
         write_file(
             root,
-            "client/components/product/card/tac.css",
+            "client/components/product/card/view.css",
             ".card { display: grid }",
         );
         write_file(
@@ -2374,10 +2378,10 @@ export default class Chat {
 
     #[cfg(unix)]
     fn write_card_project(root: &Path, page: &str, section: &str, origin: &str) {
-        write_file(root, "client/pages/tac.html", page);
+        write_file(root, "client/pages/view.html", page);
         write_file(
             root,
-            "client/components/owned/card/tac.html",
+            "client/components/owned/card/view.html",
             &format!("<section>{section} {{ownedCard.marker}}</section>"),
         );
         write_file(

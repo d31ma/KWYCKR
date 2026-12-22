@@ -34,9 +34,9 @@ impl CoveragePreview {
     const FIRST_LINE_WAIT: Duration = Duration::from_mins(3);
     const MANIFEST: &'static str = "client/manifest.json";
     const TEST_ONLY_MANIFEST: &'static str = r#"{"tac":{"visibility":{"check":false}}}"#;
-    const PAGE: &'static str = "client/pages/tac.html";
+    const PAGE: &'static str = "client/pages/view.html";
     const PAGE_MARKUP: &'static str = "<counter-heading />\n";
-    const HEADING: &'static str = "client/components/counter-heading/tac.html";
+    const HEADING: &'static str = "client/components/counter-heading/view.html";
     const HEADING_MARKUP: &'static str = "<h1>Counter</h1>\n";
 
     fn command(subcommand: &str, root: &Path) -> Command {

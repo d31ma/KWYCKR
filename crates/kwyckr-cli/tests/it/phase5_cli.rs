@@ -24,8 +24,8 @@ impl NativeTargetProject {
     ];
     const DIST: &'static str = "dist";
     const MANIFEST: &'static str = "client/manifest.json";
-    const PAGE: &'static str = "client/pages/tac.html";
-    const VIEW: &'static str = "client/components/test/view1/tac.html";
+    const PAGE: &'static str = "client/pages/view.html";
+    const VIEW: &'static str = "client/components/test/view1/view.html";
     const VIEW_PAGE: &'static str = "<test-view1 />";
     const VIEW_MARKUP: &'static str = r#"<main aria-label="Phase Five demo">
   <h1>Phase Five</h1>
@@ -39,7 +39,7 @@ impl NativeTargetProject {
 "#;
     const UNREACHABLE_MANIFEST: &'static str = r#"{"name":"Invalid","start_url":"/nowhere","tac":{"application":{"id":"dev.example.invalid","version":"0.1.0"}}}"#;
     const UNREACHABLE_PAGE: &'static str = "<test-view2 />";
-    const UNREACHABLE_VIEW: &'static str = "client/components/test/view2/tac.html";
+    const UNREACHABLE_VIEW: &'static str = "client/components/test/view2/view.html";
     const UNREACHABLE_MARKUP: &'static str = r#"<main aria-label="Home"><h1>Home</h1></main>"#;
     const UNREACHABLE_CODE: &'static str = "KW1601";
     const DIAGNOSTIC_FORMAT: &'static str = "--diagnostic-format";
@@ -338,7 +338,7 @@ impl NativeServiceProject {
     const READY: &'static str = "ready";
     const CONTINUOUS_INTEGRATION: &'static str = "CI";
     const PAGE: &'static str = "<counter-panel hydrate=\"load\" />";
-    const PANEL: &'static str = "client/components/counter/panel/tac.html";
+    const PANEL: &'static str = "client/components/counter/panel/view.html";
     const PANEL_MARKUP: &'static str = "<main><button type=\"button\" on:click=\"counter.increment()\">Add one</button><output>{counter.count}</output></main>";
     const SERVICES: &'static str = "client/services";
     const SERVICE_MODULE: &'static str = ".tachyon/services/CounterService.js";

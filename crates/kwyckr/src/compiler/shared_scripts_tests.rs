@@ -133,7 +133,7 @@ fn authored_dom_guard_checks_original_component_companion_before_lowering() {
     let failure = super::component_script::ComponentScript::prepare_captured(
         root.path(),
         b"element.innerHTML = html;".to_vec(),
-        "client/components/panel/tac.js",
+        "client/components/panel/view.js",
     )
     .err()
     .unwrap_or_else(|| panic!("accepted component sink"));
@@ -174,10 +174,10 @@ impl CapturedVendorFixture {
     const SOURCE: &'static str = "const panel = document.createElement('section'); panel.innerHTML = '<p>Third-party panel</p>'; document.body.append(panel);";
 
     fn project(root: &Path, source: &str, declared: bool, digest: &str) {
-        SharedScriptFixture::write(root, "client/pages/tac.html", "<vendor-panel />");
+        SharedScriptFixture::write(root, "client/pages/view.html", "<vendor-panel />");
         SharedScriptFixture::write(
             root,
-            "client/components/vendor-panel/tac.html",
+            "client/components/vendor-panel/view.html",
             "<p>Vendor fixture</p>",
         );
         SharedScriptFixture::write(root, "client/shared/vendor/widget.js", source);

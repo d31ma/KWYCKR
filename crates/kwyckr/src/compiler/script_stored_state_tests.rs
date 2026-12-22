@@ -9,11 +9,11 @@ impl ScriptPageServices {
 
     const EDITOR_PAGE: [(&'static str, &'static str); 2] = [
         (
-            "client/pages/tac.html",
+            "client/pages/view.html",
             include_str!("../../../../website/content/features/persisted/client/pages/tac.html"),
         ),
         (
-            "client/components/draft/editor/tac.html",
+            "client/components/draft/editor/view.html",
             include_str!(
                 "../../../../website/content/features/persisted/client/components/draft/editor/tac.html"
             ),
@@ -35,9 +35,9 @@ impl ScriptPageServices {
     )];
 
     const TALLY_PAGE: [(&'static str, &'static str); 2] = [
-        ("client/pages/tac.html", "<tally-card /><tally-card />"),
+        ("client/pages/view.html", "<tally-card /><tally-card />"),
         (
-            "client/components/tally/card/tac.html",
+            "client/components/tally/card/view.html",
             "<p><button on:click=\"tally.add()\">+</button>{tally.count} {ledger.count}<button on:click=\"ledger.add()\">+</button></p>",
         ),
     ];

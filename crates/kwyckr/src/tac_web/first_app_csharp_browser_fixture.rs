@@ -13,8 +13,8 @@ impl FirstAppCsharpBrowserFixture {
     const FSHARP: &'static str = "fs";
     const STEP_FOUR: &'static str = "website/content/docs/first-app/call-the-server";
     const CLIENT_FILES: [&'static str; 6] = [
-        "client/pages/hello/tac.html",
-        "client/components/hello/card/tac.html",
+        "client/pages/hello/view.html",
+        "client/components/hello/card/view.html",
         "client/services/CounterService.cs",
         "client/remotes/GreetingClient.cs",
         "client/models/Greeting.cs",

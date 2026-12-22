@@ -17,8 +17,8 @@ impl DotnetTaskResultBrowserFixture {
         "client/services/ResultService.cs",
         "client/setups/ResultSetup.cs",
         "client/manifest.json",
-        "client/pages/tac.html",
-        "client/components/result/tac.html",
+        "client/pages/view.html",
+        "client/components/result/view.html",
         "server/controllers/ResultController.js",
     ];
     const GATE: &'static str = "scripts/dotnet-task-result-browser-gate.mjs";

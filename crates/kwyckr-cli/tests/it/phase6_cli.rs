@@ -33,11 +33,13 @@ fn repository_root() -> PathBuf {
 fn a_supported_project_passes_the_migration_check() {
     let project = tempfile::tempdir().expect("project");
     write(
-        &project.path().join("client/pages/tac.html"),
+        &project.path().join("client/pages/view.html"),
         "<test-view1 />",
     );
     write(
-        &project.path().join("client/components/test/view1/tac.html"),
+        &project
+            .path()
+            .join("client/components/test/view1/view.html"),
         "<main aria-label=\"Home\"><h1>Home</h1></main>",
     );
     let output = run(kwyckr().arg("migrate").arg("check").arg(project.path()));
@@ -49,11 +51,13 @@ fn a_supported_project_passes_the_migration_check() {
 fn unsupported_constructs_fail_closed_with_a_stable_code() {
     let project = tempfile::tempdir().expect("project");
     write(
-        &project.path().join("client/pages/tac.html"),
+        &project.path().join("client/pages/view.html"),
         "<test-view2 />",
     );
     write(
-        &project.path().join("client/components/test/view2/tac.html"),
+        &project
+            .path()
+            .join("client/components/test/view2/view.html"),
         "<main>x</main>",
     );
     write(&project.path().join("client/pages/tac.py"), "x = 1");
@@ -75,15 +79,17 @@ fn unsupported_constructs_fail_closed_with_a_stable_code() {
 fn the_report_is_deterministic_and_schema_shaped() {
     let project = tempfile::tempdir().expect("project");
     write(
-        &project.path().join("client/pages/tac.html"),
+        &project.path().join("client/pages/view.html"),
         "<test-view3 />",
     );
     write(
-        &project.path().join("client/components/test/view3/tac.html"),
+        &project
+            .path()
+            .join("client/components/test/view3/view.html"),
         "<main>x</main>",
     );
     write(
-        &project.path().join("client/pages/tac.js"),
+        &project.path().join("client/pages/view.js"),
         "export default {}",
     );
     write(
@@ -228,9 +234,9 @@ fn write_project_before_the_breaking_changes(root: &Path) {
         &root.join("scripts/build.js"),
         "import { Service } from 'tachyon:behaviors'\n",
     );
-    write(&root.join("client/pages/tac.html"), "<test-view9 />");
+    write(&root.join("client/pages/view.html"), "<test-view9 />");
     write(
-        &root.join("client/components/test/view9/tac.html"),
+        &root.join("client/components/test/view9/view.html"),
         "<main aria-label=\"Home\"><h1>Home</h1></main>",
     );
     write(

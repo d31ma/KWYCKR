@@ -19,9 +19,11 @@ use page_layout::PageLayout;
 use removed_control_edits::RemovedControlEdits;
 use renames::{AnnotationRename, FileMove, HiddenAnnotation, RoleRename};
 use routes::{RouteEdits, RouteFile, RouteMigration};
+use std::ffi::OsStr;
 use std::fmt::Write as _;
 use std::fs;
 use std::path::{Component, Path, PathBuf};
+use yckr_core::page_file_name::PageFileName;
 
 mod arguments;
 mod braced_attributes;
@@ -474,7 +476,9 @@ impl MigrationFix {
             .any(|folder| relative.starts_with(&format!("{folder}/")));
         let is_client_view = [
             relative.starts_with("client/"),
-            relative.ends_with("/tac.html"),
+            path.file_name()
+                .and_then(OsStr::to_str)
+                .is_some_and(PageFileName::is_view),
         ];
         let is_folder_source = [in_source_folder, Self::is_source(path)];
         [
@@ -1233,7 +1237,7 @@ impl MigrationFixPlan {
     }
 
     fn is_view_file(name: &str, path: &Path) -> Result<bool, Failure> {
-        if name != "tac.html" {
+        if !PageFileName::is_view(name) {
             return Ok(false);
         }
         MigrationFix::is_small_file(path)

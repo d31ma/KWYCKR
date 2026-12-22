@@ -1397,26 +1397,26 @@ mod tests {
             (
                 "swift",
                 NativeCompanion::Swift,
-                include_str!("../../tests/fixtures/native-events/tac.swift"),
+                include_str!("../../tests/fixtures/native-events/view.swift"),
                 super::super::macos::companion_prelude().to_owned(),
             ),
             (
                 "kt",
                 NativeCompanion::Kotlin,
-                include_str!("../../tests/fixtures/native-events/tac.kt"),
+                include_str!("../../tests/fixtures/native-events/view.kt"),
                 super::super::android::companion_prelude(),
             ),
             (
                 "cs",
                 NativeCompanion::CSharp,
-                include_str!("../../tests/fixtures/native-events/tac.cs"),
+                include_str!("../../tests/fixtures/native-events/view.cs"),
                 super::super::windows::companion_prelude().to_owned()
                     + &crate::web_services::CsharpWebApis::native(&[]),
             ),
             (
                 "rs",
                 NativeCompanion::Rust,
-                include_str!("../../tests/fixtures/native-events/tac.rs"),
+                include_str!("../../tests/fixtures/native-events/view.rs"),
                 super::super::rust::companion_prelude().to_owned()
                     + &yckr_core::web_event_sources::WebEventSources::rust(&[]),
             ),

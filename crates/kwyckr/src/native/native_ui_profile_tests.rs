@@ -12,10 +12,10 @@ struct NativeUiProfileFixture;
 impl NativeUiProfileFixture {
     fn project() -> tempfile::TempDir {
         let root = tempfile::tempdir().expect("project");
-        Self::write(root.path(), "client/pages/tac.html", "<ui-panel />");
+        Self::write(root.path(), "client/pages/view.html", "<ui-panel />");
         Self::write(
             root.path(),
-            "client/components/ui/panel/tac.html",
+            "client/components/ui/panel/view.html",
             "<main>Ready</main>",
         );
         Self::write(
@@ -167,7 +167,7 @@ async fn native_ui_profile_retains_strict_document_and_script_changes() {
     let candidate_root = NativeUiProfileFixture::project();
     NativeUiProfileFixture::write(
         candidate_root.path(),
-        "client/components/ui/panel/tac.html",
+        "client/components/ui/panel/view.html",
         "<main>Changed</main>",
     );
     let candidate_build = NativeUiProfileFixture::build(candidate_root.path(), true).await;

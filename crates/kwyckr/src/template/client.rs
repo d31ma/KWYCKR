@@ -1122,7 +1122,7 @@ mod shared_data_tests {
     fn identifiers_in(view: &str) -> BTreeSet<String> {
         let program = super::super::TemplateFrontend::compile(
             view,
-            "client/components/demo/tac.html",
+            "client/components/demo/view.html",
             &BTreeSet::new(),
         )
         .expect("view");

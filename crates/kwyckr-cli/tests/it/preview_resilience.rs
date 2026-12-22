@@ -11,7 +11,7 @@ impl ResilientPreview {
     const WAIT: Duration = Duration::from_mins(1);
     const READY_AT: &'static str = "preview ready at ";
     const CONFIG: &'static str = "server/application.json";
-    const COMPONENT: &'static str = "client/components/test/view1/tac.html";
+    const COMPONENT: &'static str = "client/components/test/view1/view.html";
     const BROKEN_CONFIG: &'static str = "{ \"tac\": {} }\n";
     const GOOD_CONFIG: &'static str = "{}\n";
     const FIRST_VIEW: &'static str = "<main aria-label=\"Resilient\"><h1>First</h1></main>";

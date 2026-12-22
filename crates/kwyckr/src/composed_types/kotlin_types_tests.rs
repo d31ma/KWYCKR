@@ -272,7 +272,7 @@ fn kotlin_other_realms_roles_and_entry_folders_leave_existing_script_java_output
             "client/delegates/OtherDelegate.kt",
             "@Delegate\nclass OtherDelegate {}\n",
         ),
-        ("client/services/nested/tac.html", "<p>Entry</p>\n"),
+        ("client/services/nested/view.html", "<p>Entry</p>\n"),
         (
             "client/services/nested/HiddenService.kt",
             "@Service\nclass HiddenService {\n fun answer(): Int = 42\n}\n",

@@ -30,10 +30,10 @@ fn main() {
 
     async fn execute(names: [&str; 3]) {
         let root = tempfile::tempdir().expect("project");
-        Self::write(root.path(), "client/pages/tac.html", "<label-card />");
+        Self::write(root.path(), "client/pages/view.html", "<label-card />");
         Self::write(
             root.path(),
-            "client/components/label-card/tac.html",
+            "client/components/label-card/view.html",
             "<p>{label.read()}</p>",
         );
         Self::write(

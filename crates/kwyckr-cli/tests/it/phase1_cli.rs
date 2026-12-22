@@ -18,7 +18,7 @@ impl PhaseOneProject {
     const WEB: &'static str = "web";
     const OUT_DIR: &'static str = "--out-dir";
     const SHELL_SERVICE: &'static str = "client/services/ShellService.js";
-    const PAGE: &'static str = "client/pages/tac.html";
+    const PAGE: &'static str = "client/pages/view.html";
     const MANIFEST: &'static str = "client/manifest.json";
     const INDEX: &'static str = "index.html";
     const ARTIFACT_MANIFEST: &'static str = "artifact-manifest.json";
@@ -35,14 +35,14 @@ impl PhaseOneProject {
     const NOTHING_COMPILED: &'static str = " compiled=0 ";
     const INCREMENTAL_MANIFEST: &'static str = r#"{"name":"Incremental","start_url":"/","tac":{"application":{"id":"dev.example.incremental","version":"1.0.0"}}}"#;
     const PLAIN_HOME_PAGE: &'static str = "<plain-home />";
-    const PLAIN_HOME: &'static str = "client/components/plain/home/tac.html";
+    const PLAIN_HOME: &'static str = "client/components/plain/home/view.html";
     const PLAIN_HOME_VIEW: &'static str = "<main><h1>Home</h1></main>";
     const KNOWN_GOOD_PAGE: &'static str = "<known-good />";
-    const KNOWN_GOOD: &'static str = "client/components/known/good/tac.html";
+    const KNOWN_GOOD: &'static str = "client/components/known/good/view.html";
     const KNOWN_GOOD_VIEW: &'static str = "<main>Known good</main>";
     const KEPT_FILE: &'static str = "keep.txt";
     const KEPT_TEXT: &'static str = "keep";
-    const IF_VIEW: &'static str = "client/components/test/view5/tac.html";
+    const IF_VIEW: &'static str = "client/components/test/view5/view.html";
 
     fn command() -> Command {
         Command::new(env!("CARGO_BIN_EXE_kwyckr"))
@@ -181,7 +181,7 @@ fn the_app_name_alias_names_the_generated_app() -> Result<(), Box<dyn Error>> {
         service.contains("this.documentTitle.set(\"Alias Name\")"),
         "{service}"
     );
-    assert!(!project.join("client/components/app/shell/tac.js").exists());
+    assert!(!project.join("client/components/app/shell/view.js").exists());
     Ok(())
 }
 
@@ -533,16 +533,16 @@ fn a_bundle_publishes_the_web_bundle_under_dist_web() -> Result<(), Box<dyn Erro
 fn static_tac_pages_compile_in_canonical_route_order() -> Result<(), Box<dyn Error>> {
     let project = tempfile::tempdir()?;
     let root = project.path();
-    PhaseOneProject::write(root, "client/pages/zeta/tac.html", "<test-view3 />")?;
+    PhaseOneProject::write(root, "client/pages/zeta/view.html", "<test-view3 />")?;
     PhaseOneProject::write(
         root,
-        "client/components/test/view3/tac.html",
+        "client/components/test/view3/view.html",
         "<main>Zeta</main>",
     )?;
-    PhaseOneProject::write(root, "client/pages/about/tac.html", "<test-view4 />")?;
+    PhaseOneProject::write(root, "client/pages/about/view.html", "<test-view4 />")?;
     PhaseOneProject::write(
         root,
-        "client/components/test/view4/tac.html",
+        "client/components/test/view4/view.html",
         "<main>About</main>",
     )?;
     let built = PhaseOneProject::run(&[PhaseOneProject::BUILD], root)?;
@@ -633,7 +633,7 @@ fn a_file_beside_a_page_fails_without_replacing_the_output() -> Result<(), Box<d
         PhaseOneProject::stderr(&first)
     );
     let published = PhaseOneProject::files_below(&project.path().join(PhaseOneProject::DIST))?;
-    PhaseOneProject::write(project.path(), "client/pages/tac.rs", "struct Handler;")?;
+    PhaseOneProject::write(project.path(), "client/pages/view.rs", "struct Handler;")?;
     let refused = PhaseOneProject::run(&[PhaseOneProject::BUILD], project.path())?;
     let message = PhaseOneProject::stderr(&refused);
     assert!(!refused.status.success(), "{message}");

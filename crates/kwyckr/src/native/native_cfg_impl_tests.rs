@@ -25,11 +25,11 @@ impl NativeCfgImplTests {
         Self::write(&client.join("manifest.json"), Self::MANIFEST);
         Self::write(&client.join("services/PlatformService.rs"), Self::SERVICE);
         Self::write(
-            &client.join("components/platform/panel/tac.html"),
+            &client.join("components/platform/panel/view.html"),
             Self::COMPONENT,
         );
         Self::write(
-            &client.join("pages/tac.html"),
+            &client.join("pages/view.html"),
             "<platform-panel hydrate=\"load\" />\n",
         );
         root

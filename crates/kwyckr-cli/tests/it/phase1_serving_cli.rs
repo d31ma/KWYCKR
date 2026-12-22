@@ -16,8 +16,8 @@ impl ServedProject {
     const REBUILD_PAUSE: std::time::Duration = std::time::Duration::from_millis(500);
     const HTML: &'static str = "text/html";
     const PAGE: &'static str = "/";
-    const PAGE_SOURCE: &'static str = "client/pages/tac.html";
-    const VIEW: &'static str = "client/components/test/view1/tac.html";
+    const PAGE_SOURCE: &'static str = "client/pages/view.html";
+    const VIEW: &'static str = "client/components/test/view1/view.html";
     const PUBLISHED: &'static str = "dist/web/index.html";
     const FRESH_VIEW: &'static str = "<main>Fresh preview behavior</main>";
     const FRESH: &'static str = "Fresh preview behavior";
@@ -126,7 +126,7 @@ fn serve_no_bundle_uses_the_existing_web_bundle_without_recompiling_sources() ->
     let published = ServedProject::published(&project)?;
     project.write(ServedProject::PAGE_SOURCE, "<test-view2 />")?;
     project.write(
-        "client/components/test/view2/tac.html",
+        "client/components/test/view2/view.html",
         ServedProject::UNCOMPILED_VIEW,
     )?;
     let mut served = ServedProject::serve(&project, &["--no-bundle"])?;
@@ -146,7 +146,7 @@ fn serve_ignores_the_old_skip_bundle_variable_and_compiles_sources() -> TestResu
     let published = ServedProject::published(&project)?;
     project.write(ServedProject::PAGE_SOURCE, "<test-view2 />")?;
     project.write(
-        "client/components/test/view2/tac.html",
+        "client/components/test/view2/view.html",
         ServedProject::UNCOMPILED_VIEW,
     )?;
     let arguments = [

@@ -24,10 +24,10 @@ impl HostNames {
     const UPGRADE: &'static str = "GET /items/7 HTTP/1.1\r\nHost: evil.example\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nOrigin: http://evil.example\r\n\r\n";
 
     fn write_served_project(root: &Path) {
-        TestSite::write(root, "client/pages/tac.html", "<host-view />");
+        TestSite::write(root, "client/pages/view.html", "<host-view />");
         TestSite::write(
             root,
-            "client/components/host/view/tac.html",
+            "client/components/host/view/view.html",
             "<main aria-label=\"Home\"><h1>Home</h1></main>",
         );
         TestSite::write(
@@ -180,7 +180,7 @@ async fn the_development_frontend_refuses_foreign_host_names_before_routing() {
 #[tokio::test]
 async fn the_error_page_server_refuses_foreign_host_names() {
     let project = tempfile::tempdir().expect("project");
-    TestSite::write(project.path(), "client/pages/tac.html", "<broken-view />");
+    TestSite::write(project.path(), "client/pages/view.html", "<broken-view />");
     let options = DevServerOptions {
         port: 0,
         ..DevServerOptions::default()

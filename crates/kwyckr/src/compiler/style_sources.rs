@@ -120,7 +120,7 @@ impl<'a> StyleSources<'a> {
             KwyckrCode::from_number(1403),
             format!("Cannot publish global stylesheet '{path}': {detail}"),
             Some(String::from(
-                "Keep shared foundation CSS to colors, fonts and resets; move application layout into the owning component's tac.css. Declare exact pinned vendors in tac.styleSources.",
+                "Keep shared foundation CSS to colors, fonts and resets; move application layout into the owning component's view.css. Declare exact pinned vendors in tac.styleSources.",
             )),
             source_span(&path, position, position),
         ))

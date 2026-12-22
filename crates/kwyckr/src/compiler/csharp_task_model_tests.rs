@@ -14,8 +14,8 @@ impl CsharpModelStagingFixture {
         "client/remotes/GreetingClient.cs",
         "client/services/GreetingService.cs",
         "client/setups/GreetingSetup.cs",
-        "client/pages/tac.html",
-        "client/components/greeting/tac.html",
+        "client/pages/view.html",
+        "client/components/greeting/view.html",
     ];
     const SERVICE: &'static str = "client/services/GreetingService.cs";
     const TARGETS: [yckr_contracts::NativeTarget; 5] = [

@@ -100,7 +100,7 @@ impl TypeScriptCompiler {
             .map_err(|error| Self::error(portable_source, &error.to_string()))?;
         let source_name = source
             .file_name()
-            .unwrap_or_else(|| std::ffi::OsStr::new("tac.ts"));
+            .unwrap_or_else(|| std::ffi::OsStr::new("view.ts"));
         let staged_source = staged.path().join(source_name);
         fs::write(&staged_source, source_bytes)
             .map_err(|error| Self::error(portable_source, &error.to_string()))?;
@@ -113,7 +113,7 @@ impl TypeScriptCompiler {
         )
         .await?;
         let stem = source.file_stem().map_or_else(
-            || String::from("tac"),
+            || String::from("view"),
             |stem| stem.to_string_lossy().into_owned(),
         );
         let emitted = staged.path().join(format!("{stem}.js"));

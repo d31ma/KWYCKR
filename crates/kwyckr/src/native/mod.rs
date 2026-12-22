@@ -421,7 +421,7 @@ pub(crate) fn plan_for_fuzzing(
 ) -> Result<(), crate::Failure> {
     crate::template::TemplateFrontend::compile(
         html,
-        "fuzz/tac.html",
+        "fuzz/view.html",
         &std::collections::BTreeSet::new(),
     )
     .map(|_| ())

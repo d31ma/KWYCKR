@@ -434,7 +434,7 @@ fn a_java_page_service_passes_its_tests_with_coverage_and_builds_with_teavm() ->
     );
     assert!(
         project
-            .join("client/components/greeting/java/tac.html")
+            .join("client/components/greeting/java/view.html")
             .is_file()
     );
     if !Wizard::doctor_ready(&project)? {

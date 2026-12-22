@@ -68,9 +68,9 @@ async function checkScaffold() {
   const project = path.join(StandaloneTest.workspace, 'smoke');
   const expectedScaffold = [
     '.env.example', '.gitignore', 'server/application.json', 'client/manifest.json', 'README.md', 'client/jsconfig.json', 'server/jsconfig.json', 'package.json',
-    'tachyon-env.d.ts', 'tachyon-behaviors.d.ts', 'client/pages/tac.html',
-    'client/components/app/shell/tac.html', 'client/services/ShellService.js', 'client/components/app/shell/tac.css',
-    'client/components/app/hero/tac.html', 'client/components/app/hero/tac.css',
+    'tachyon-env.d.ts', 'tachyon-behaviors.d.ts', 'client/pages/view.html',
+    'client/components/app/shell/view.html', 'client/services/ShellService.js', 'client/components/app/shell/view.css',
+    'client/components/app/hero/view.html', 'client/components/app/hero/view.css',
     'client/shared/assets/icon.svg', 'client/shared/assets/icon-192.png', 'client/shared/assets/icon-512.png', 'client/shared/data/.gitkeep',
     'client/shared/styles/app.css',
     'server/controllers/HomeController.js', 'server/data/.gitkeep', 'server/deps/.gitkeep',
@@ -109,9 +109,9 @@ async function checkServer() {
 }
 
 async function writeLifecycleApp(project) {
-  await writeFile(path.join(project, 'client/pages/tac.html'), '<app-lifecycle />\n');
+  await writeFile(path.join(project, 'client/pages/view.html'), '<app-lifecycle />\n');
   await mkdir(path.join(project, 'client/components/app/lifecycle'), { recursive: true });
-  await writeFile(path.join(project, 'client/components/app/lifecycle/tac.html'), `
+  await writeFile(path.join(project, 'client/components/app/lifecycle/view.html'), `
 <main>
   <button on:click="appLifecycle.count += 1">Add</button><p>Count: {appLifecycle.count}</p>
   <p>Required: {appLifecycle.required.join('|')}</p><p>Events: {appLifecycle.events.join('|')}</p>

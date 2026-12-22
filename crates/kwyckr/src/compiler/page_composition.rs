@@ -84,7 +84,7 @@ impl PageComposition {
             KwyckrCode::from_number(1309),
             format!("Pages compose components: {what} cannot appear in a page."),
             Some(String::from(
-                "A page's tac.html holds only component tags (nested as needed), whitespace and comments. Move markup, text and expressions into a component under client/components/ and place its tag here.",
+                "A page's view.html holds only component tags (nested as needed), whitespace and comments. Move markup, text and expressions into a component under client/components/ and place its tag here.",
             )),
             source_span(source_path, start, end),
         )

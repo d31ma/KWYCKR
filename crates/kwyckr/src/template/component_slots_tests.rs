@@ -12,20 +12,20 @@ fn shell_project(page: &str) -> tempfile::TempDir {
     let root = tempfile::tempdir().expect("project");
     write(
         root.path(),
-        "client/components/site/shell/tac.html",
+        "client/components/site/shell/view.html",
         r#"<main><header><slot name="title"></slot></header><slot></slot></main>"#,
     );
     write(
         root.path(),
-        "client/components/page/title/tac.html",
+        "client/components/page/title/view.html",
         "<h1>Shop</h1>",
     );
     write(
         root.path(),
-        "client/components/product/card/tac.html",
+        "client/components/product/card/view.html",
         "<article>Anvil</article>",
     );
-    write(root.path(), "client/pages/tac.html", page);
+    write(root.path(), "client/pages/view.html", page);
     root
 }
 
@@ -69,7 +69,7 @@ fn a_slot_name_must_be_fixed_and_not_empty() {
         let root = shell_project("<site-shell><product-card /></site-shell>\n");
         write(
             root.path(),
-            "client/components/site/shell/tac.html",
+            "client/components/site/shell/view.html",
             template,
         );
 

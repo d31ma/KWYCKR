@@ -170,10 +170,10 @@ fn only_exported_annotated_role_classes_are_declared() {
                 "@Test(ShellTestSetup)\nexport default class ShellServiceTest {}\n",
             ),
             (
-                "client/components/app/tac.js",
+                "client/components/app/view.js",
                 "export default class Shell {}\n",
             ),
-            ("client/services/nested/tac.html", "<p>entry</p>\n"),
+            ("client/services/nested/view.html", "<p>entry</p>\n"),
             (
                 "client/services/nested/HiddenService.js",
                 "@Service\nexport default class HiddenService {}\n",
@@ -510,9 +510,9 @@ fn the_build_writes_the_composed_types() {
     RealmGlobals::write_all(
         root.path(),
         &[
-            ("client/pages/tac.html", "<home-view />\n"),
+            ("client/pages/view.html", "<home-view />\n"),
             (
-                "client/components/home/view/tac.html",
+                "client/components/home/view/view.html",
                 "<main>Home</main>\n",
             ),
             (

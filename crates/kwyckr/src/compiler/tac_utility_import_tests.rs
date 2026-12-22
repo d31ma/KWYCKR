@@ -15,10 +15,10 @@ impl TacUtilityImportTests {
 
     fn project(import: &str, utility: &str) -> tempfile::TempDir {
         let root = tempfile::tempdir().unwrap_or_else(|failure| panic!("project: {failure}"));
-        Self::write(root.path(), "client/pages/tac.html", "<title-panel />");
+        Self::write(root.path(), "client/pages/view.html", "<title-panel />");
         Self::write(
             root.path(),
-            "client/components/title/panel/tac.html",
+            "client/components/title/panel/view.html",
             "<p>{label.text}</p>",
         );
         Self::write(

@@ -6,14 +6,14 @@ struct NativeViewProject;
 
 impl NativeViewProject {
     const BUILD: &'static str = "build";
-    const PAGE: &'static str = "client/pages/tac.html";
+    const PAGE: &'static str = "client/pages/view.html";
     const PAGE_VIEW: &'static str = "<basket-counter /><basket-total />";
-    const TOTAL_COMPONENT: &'static str = "client/components/basket/total/tac.html";
+    const TOTAL_COMPONENT: &'static str = "client/components/basket/total/view.html";
     const TOTAL_VIEW: &'static str =
         r#"<p>{basket.total}</p><button on:click="basket.add()">Add</button>"#;
     const PLAIN_PAGE_VIEW: &'static str = "<plain-greeting />";
-    const PLAIN_COMPONENT: &'static str = "client/components/plain/greeting/tac.html";
-    const COMPONENT: &'static str = "client/components/basket/counter/tac.html";
+    const PLAIN_COMPONENT: &'static str = "client/components/plain/greeting/view.html";
+    const COMPONENT: &'static str = "client/components/basket/counter/view.html";
     const COMPONENT_VIEW: &'static str = r#"<native-view view="basket.summary"><p>Total: {basket.total}</p><button on:click="basket.add()">Add one</button></native-view>"#;
     const SERVICE: &'static str = "client/services/BasketService.ts";
     const SERVICE_SOURCE: &'static str = "@Service\nexport default class BasketService {\n  total = 0;\n  add(): void {\n    this.total += 1;\n  }\n  summary(view: NativeViewBuilder): NativeView {\n    return view.verticalStack(\"root\", [\n      view.text(\"total\", `Total: ${this.total}`),\n      view.button(\"addOne\", \"Add one\").onTap(\"add\"),\n    ]);\n  }\n}\n";
@@ -210,7 +210,7 @@ fn a_code_file_beside_a_native_view_component_still_fails() -> Result<(), Box<dy
     )?;
     NativeViewProject::write(
         root,
-        "client/components/basket/counter/tac.ts",
+        "client/components/basket/counter/view.ts",
         "export {};\n",
     )?;
     let output = NativeViewProject::build(root)?;

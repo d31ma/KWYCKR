@@ -39,9 +39,9 @@ fn write_phase4_project(project: &Path) {
         &project.join("client/manifest.json"),
         r#"{"name":"PhaseFour","start_url":"/","tac":{"application":{"id":"dev.kwyckr.phase-four","version":"0.0.1"},"visibility":{"check":false}}}"#,
     );
-    write(&project.join("client/pages/tac.html"), "<phase-four />");
+    write(&project.join("client/pages/view.html"), "<phase-four />");
     write(
-        &project.join("client/components/phase/four/tac.html"),
+        &project.join("client/components/phase/four/view.html"),
         r#"
     <w-app-bar role="banner" aria-label="Primary navigation"><strong>Native Catalog</strong></w-app-bar>
     <main aria-label="Phase Four demo">
@@ -69,7 +69,7 @@ fn write_phase4_project(project: &Path) {
 "#,
     );
     write(
-        &project.join("client/components/status/card/tac.html"),
+        &project.join("client/components/status/card/view.html"),
         "<article aria-label=\"Status card\"><slot></slot></article>",
     );
 }
@@ -78,11 +78,13 @@ fn write_phase4_project(project: &Path) {
 fn unknown_build_targets_are_rejected_before_project_mutation() {
     let project = tempfile::tempdir().expect("project");
     write(
-        &project.path().join("client/pages/tac.html"),
+        &project.path().join("client/pages/view.html"),
         "<test-view1 />",
     );
     write(
-        &project.path().join("client/components/test/view1/tac.html"),
+        &project
+            .path()
+            .join("client/components/test/view1/view.html"),
         "<main>safe</main>",
     );
     let output = run(kwyckr()
@@ -99,7 +101,9 @@ fn a_mixture_stages_only_the_service_language_that_answers_the_target() {
     let project = tempfile::tempdir().expect("project");
     write_phase4_project(project.path());
     write(
-        &project.path().join("client/components/phase/four/tac.html"),
+        &project
+            .path()
+            .join("client/components/phase/four/view.html"),
         "<main><p>{phaseFour.runtime}</p></main>",
     );
     write(
@@ -182,13 +186,15 @@ fn write_multiple_native_services(project: &tempfile::TempDir) {
         ),
     ] {
         write(
-            &project.path().join(format!("client/pages/{route}tac.html")),
+            &project
+                .path()
+                .join(format!("client/pages/{route}view.html")),
             &format!("<native-{component} />"),
         );
         write(
             &project
                 .path()
-                .join(format!("client/components/native/{component}/tac.html")),
+                .join(format!("client/components/native/{component}/view.html")),
             &format!("<main>{{{instance}.count}} {{{instance}.doubled()}}</main>"),
         );
         write(
@@ -201,13 +207,13 @@ fn write_multiple_native_services(project: &tempfile::TempDir) {
         );
     }
     write(
-        &project.path().join("client/pages/rust/tac.html"),
+        &project.path().join("client/pages/rust/view.html"),
         "<native-rust />",
     );
     write(
         &project
             .path()
-            .join("client/components/native/rust/tac.html"),
+            .join("client/components/native/rust/view.html"),
         "<main>{nativeRust.count}</main>",
     );
     write(
@@ -332,11 +338,13 @@ fn browser_services_keep_constants_inside_their_class() {
         "export {};\n",
     );
     write(
-        &project.path().join("client/components/phase/four/tac.html"),
+        &project
+            .path()
+            .join("client/components/phase/four/view.html"),
         "<main><output>{phaseFour.count}</output></main>",
     );
     write(
-        &project.path().join("client/pages/tac.html"),
+        &project.path().join("client/pages/view.html"),
         "<phase-four hydrate=\"load\" />",
     );
     write(
@@ -423,11 +431,11 @@ fn a_rust_service_links_on_android_instead_of_running_as_webassembly() {
     write(
         &project
             .path()
-            .join("client/components/phase/count/tac.html"),
+            .join("client/components/phase/count/view.html"),
         "<output aria-label=\"Rust count\">{phaseFour.count}</output>",
     );
     write(
-        &project.path().join("client/pages/tac.html"),
+        &project.path().join("client/pages/view.html"),
         "<phase-four />\n<phase-count />",
     );
     let output = run(kwyckr()
@@ -502,7 +510,9 @@ fn bundle_service(language: &str, source: &str, target: &[&str]) -> (tempfile::T
     let project = tempfile::tempdir().expect("project");
     write_phase4_project(project.path());
     write(
-        &project.path().join("client/components/phase/four/tac.html"),
+        &project
+            .path()
+            .join("client/components/phase/four/view.html"),
         "<main><p>{phaseFour.count}</p></main>",
     );
     write(
@@ -682,10 +692,10 @@ fn macos_native_failures_preserve_the_last_complete_application() {
         r#"{"name":"Rollback","start_url":"/","tac":{"application":{"id":"dev.kwyckr.rollback","version":"0.0.1"}}}"#,
     );
     write(
-        &project.path().join("client/pages/tac.html"),
+        &project.path().join("client/pages/view.html"),
         "<app-view />",
     );
-    let source = project.path().join("client/components/app/view/tac.html");
+    let source = project.path().join("client/components/app/view/view.html");
     write(
         &source,
         r#"<main><button aria-label="Increase" data-tachyon-action="increment:count">Increase</button><output data-tachyon-bind="count" data-tachyon-state="0">0</output></main>"#,

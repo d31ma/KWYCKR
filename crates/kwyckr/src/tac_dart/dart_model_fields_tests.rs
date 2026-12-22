@@ -8,9 +8,9 @@ struct DartShop;
 
 impl DartShop {
     const FILES: [(&'static str, &'static str); 5] = [
-        ("client/pages/tac.html", "<shop-view hydrate=\"load\" />\n"),
+        ("client/pages/view.html", "<shop-view hydrate=\"load\" />\n"),
         (
-            "client/components/shop/view/tac.html",
+            "client/components/shop/view/view.html",
             "<p>{shop.product.name} by {shop.product.maker.name}</p>\n<loop :for=\"item of shop.products\">\n  <button on:click=\"shop.choose(item)\">{item.name} from {item.maker.name}</button>\n</loop>\n<p>{shop.picked}</p>\n",
         ),
         (

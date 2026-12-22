@@ -8,9 +8,9 @@ use std::path::Path;
 struct HandlerSite;
 
 impl HandlerSite {
-    const PAGE: &'static str = "client/pages/tac.html";
+    const PAGE: &'static str = "client/pages/view.html";
     const PAGE_TAG: &'static str = "<test-view1 />";
-    const VIEW_PATH: &'static str = "client/components/test/view1/tac.html";
+    const VIEW_PATH: &'static str = "client/components/test/view1/view.html";
     const VIEW: &'static str = "<main aria-label=\"Home\"><h1>Home</h1></main>";
     const HOME_TEXT: &'static str = "Home";
     const CONTROLLER_PATH: &'static str = "server/controllers/ItemsController.js";
@@ -49,26 +49,26 @@ struct PagesOnlySite;
 
 impl PagesOnlySite {
     const FILES: [(&'static str, &'static str); 7] = [
-        ("client/pages/tac.html", "<page-only />"),
+        ("client/pages/view.html", "<page-only />"),
         (
-            "client/components/page/only/tac.html",
+            "client/components/page/only/view.html",
             "<main aria-label=\"Only\"><h1>Only</h1></main>",
         ),
         (
-            "client/pages/docs/tac.html",
+            "client/pages/docs/view.html",
             "<docs-index hydrate=\"load\" />",
         ),
         (
-            "client/components/docs/index/tac.html",
+            "client/components/docs/index/view.html",
             "<main><h1>Documentation index</h1><p>{documentsIndex.marker}</p></main>",
         ),
         (
             "client/services/DocumentsIndexService.js",
             "@Service()\nexport default class DocumentsIndexService { marker = 'STATIC_CLIENT_ASSET' }\n",
         ),
-        ("client/pages/docs/_topic/tac.html", "<docs-topic />"),
+        ("client/pages/docs/_topic/view.html", "<docs-topic />"),
         (
-            "client/components/docs/topic/tac.html",
+            "client/components/docs/topic/view.html",
             "<main><h1>Dynamic documentation template</h1></main>",
         ),
     ];

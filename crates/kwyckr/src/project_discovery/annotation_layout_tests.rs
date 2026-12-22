@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 struct LayoutProject;
 
 impl LayoutProject {
-    const PAGE: &'static str = "client/pages/tac.html";
+    const PAGE: &'static str = "client/pages/view.html";
     const APP_PAGE: &'static str = "<app-view />";
-    const APP_VIEW: &'static str = "client/components/app/view/tac.html";
+    const APP_VIEW: &'static str = "client/components/app/view/view.html";
     const APP_VIEW_TEXT: &'static str = "<main>Public</main>";
     const ORPHAN_MANIFEST: &'static str = "client/shared/old/tac.modules.json";
     const BASKET_MODULE: &'static str = "dist/.tachyon/services/BasketService.js";
@@ -42,7 +42,7 @@ impl LayoutProject {
         "type Guide struct{}\n\nfunc (Guide) Title() string { return \"Guide\" }\n";
     const GO_MODEL_TEXT: &'static str = "Guide struct";
     const OUTPUT_FOLDER: &'static str = "dist";
-    const GUIDE_VIEW: &'static str = "client/components/guide/view/tac.html";
+    const GUIDE_VIEW: &'static str = "client/components/guide/view/view.html";
 
     fn write(root: &Path, relative: &str, source: &str) {
         let path = root.join(relative);
@@ -72,7 +72,7 @@ impl LayoutProject {
         Self::write(root, Self::PAGE, "<basket-view hydrate=\"load\" />");
         Self::write(
             root,
-            "client/components/basket/view/tac.html",
+            "client/components/basket/view/view.html",
             "<main>{basket.total}</main>",
         );
         Self::write(
@@ -122,7 +122,7 @@ impl LayoutProject {
         Self::write(root, Self::PAGE, "<page-view hydrate=\"load\" />");
         Self::write(
             root,
-            "client/components/page/view/tac.html",
+            "client/components/page/view/view.html",
             "<main>{pageView.value}</main>",
         );
         Self::write(
@@ -219,7 +219,7 @@ impl LayoutProject {
         Self::write(root, Self::PAGE, "<bridge-view />");
         Self::write(
             root,
-            "client/components/bridge/view/tac.html",
+            "client/components/bridge/view/view.html",
             "<button on:click=\"bridge.verify()\">Verify</button>",
         );
         Self::write(root, "client/manifest.json", Self::VISIBILITY_ONLY);

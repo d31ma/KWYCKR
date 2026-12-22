@@ -56,10 +56,10 @@ impl LateBackend {
     }
 
     fn project(root: &Path) {
-        TestSite::write(root, "client/pages/tac.html", "<test-view1 />");
+        TestSite::write(root, "client/pages/view.html", "<test-view1 />");
         TestSite::write(
             root,
-            "client/components/test/view1/tac.html",
+            "client/components/test/view1/view.html",
             "<main>Ready</main>",
         );
         TestSite::write(

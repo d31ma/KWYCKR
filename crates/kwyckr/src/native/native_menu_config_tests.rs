@@ -26,14 +26,14 @@ impl NativeMenuTests {
 
     fn views(root: &std::path::Path) {
         for (relative, source) in [
-            ("client/pages/tac.html", "<home />"),
-            ("client/pages/status/tac.html", "<status />"),
+            ("client/pages/view.html", "<home />"),
+            ("client/pages/status/view.html", "<status />"),
             (
-                "client/components/home/tac.html",
+                "client/components/home/view.html",
                 "<main>Browser app</main>",
             ),
             (
-                "client/components/status/tac.html",
+                "client/components/status/view.html",
                 "<main>Status page</main>",
             ),
         ] {

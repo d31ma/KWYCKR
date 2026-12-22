@@ -27,9 +27,9 @@ impl PublishedSite {
         let project = tempfile::tempdir().expect("project");
         let paragraphs = "<p>yckr --kw serves compressed files.</p>".repeat(64);
         for (relative, contents) in [
-            ("client/pages/tac.html", String::from("<page-view />")),
+            ("client/pages/view.html", String::from("<page-view />")),
             (
-                "client/components/page/view/tac.html",
+                "client/components/page/view/view.html",
                 format!("<main>{paragraphs}</main>"),
             ),
         ] {

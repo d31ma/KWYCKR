@@ -5,12 +5,12 @@ use std::path::Path;
 struct ModelPagePlanTests;
 
 impl ModelPagePlanTests {
-    const PAGE_PATH: &'static str = "client/pages/tac.html";
+    const PAGE_PATH: &'static str = "client/pages/view.html";
     const OUTPUT_PATH: &'static str = "index.html";
     const ROUTE: &'static str = "/";
     const SHOP_PAGE: &'static str = "<shop-view hydrate=\"load\" />\n";
     const SHOP_VIEW: (&'static str, &'static str) = (
-        "client/components/shop/view/tac.html",
+        "client/components/shop/view/view.html",
         "<p>{shop.product.name} by {shop.product.maker.name}</p>\n<loop :for=\"item of shop.products\">\n  <button on:click=\"shop.choose(item)\">{item.name} from {item.maker.name}</button>\n</loop>\n<p>{shop.picked}</p>\n",
     );
     const SHOP_MOUNT: &'static str = "shop-view";
@@ -63,7 +63,7 @@ impl ModelPagePlanTests {
             "{ \"files\": [\"index.js\"], \"owner\": \"Ada\" }\n",
         ),
         (
-            "client/components/snippet/list/tac.html",
+            "client/components/snippet/list/view.html",
             "<p>{snippet.owner}</p>\n<loop :for=\"file of snippet.files\">\n  <p>{file}</p>\n</loop>\n",
         ),
         (

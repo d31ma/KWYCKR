@@ -14,8 +14,8 @@ fn write(root: &Path, name: &str, source: &str) {
 
 fn project(markup: &str) -> tempfile::TempDir {
     let root = tempfile::tempdir().expect("component style ownership project");
-    write(root.path(), "client/pages/tac.html", "<card-view />");
-    write(root.path(), "client/components/card/view/tac.html", markup);
+    write(root.path(), "client/pages/view.html", "<card-view />");
+    write(root.path(), "client/components/card/view/view.html", markup);
     root
 }
 
@@ -47,10 +47,10 @@ fn refused(markup: &str) -> String {
     let failure = failure(root.path());
     let text = failure.to_string();
     assert!(
-        text.contains("client/components/card/view/tac.html"),
+        text.contains("client/components/card/view/view.html"),
         "{text}"
     );
-    assert!(text.contains("tac.css"), "{text}");
+    assert!(text.contains("view.css"), "{text}");
     assert!(text.contains("tac.styleSources"), "{text}");
     text
 }
@@ -92,7 +92,7 @@ fn component_style_ownership_diagnostic_retains_real_element_range() {
         .expect("ownership diagnostic");
     assert_eq!(
         problem.spans[0].file,
-        "client/components/card/view/tac.html"
+        "client/components/card/view/view.html"
     );
     assert_eq!(problem.spans[0].start, 13);
     assert_eq!(problem.spans[0].end, markup.len() as u64);
@@ -167,7 +167,7 @@ fn component_style_ownership_projected_slot_content_is_checked() {
         project("<card-shell><style slot=\"title\">.probe{display:grid}</style></card-shell>");
     write(
         root.path(),
-        "client/components/card/shell/tac.html",
+        "client/components/card/shell/view.html",
         "<section><slot name=\"title\" /></section>",
     );
     assert!(failure(root.path()).to_string().contains("style element"));
@@ -178,12 +178,12 @@ fn component_style_ownership_unreachable_components_are_checked() {
     let root = project("<p>Safe card</p>");
     write(
         root.path(),
-        "client/components/unreachable/card/tac.html",
+        "client/components/unreachable/card/view.html",
         "<style>.probe{display:grid}</style>",
     );
     let error = failure(root.path()).to_string();
     assert!(
-        error.contains("client/components/unreachable/card/tac.html"),
+        error.contains("client/components/unreachable/card/view.html"),
         "{error}"
     );
 }
@@ -198,7 +198,7 @@ fn component_style_ownership_export_only_component_cannot_bypass_guard() {
     );
     write(
         root.path(),
-        "client/components/card/view/tac.html",
+        "client/components/card/view/view.html",
         "<style>.probe{display:grid}</style>",
     );
     assert!(failure(root.path()).to_string().contains("style element"));
@@ -221,7 +221,7 @@ fn component_style_ownership_native_build_reuses_same_component_diagnostic() {
     assert!(
         error
             .to_string()
-            .contains("client/components/card/view/tac.html"),
+            .contains("client/components/card/view/view.html"),
         "{error}"
     );
 }
@@ -270,7 +270,7 @@ fn component_style_ownership_dynamic_as_on_static_icon_cannot_make_css_role() {
 fn component_style_ownership_generic_frontend_retains_its_literal_style_contract() {
     let parsed = TemplateFrontend::compile(
         "<style>p[title=\"{name}\"]{color:navy}</style>",
-        "generic/tac.html",
+        "generic/view.html",
         &BTreeSet::new(),
     );
     assert!(parsed.is_ok(), "{parsed:?}");
@@ -281,7 +281,7 @@ fn component_style_ownership_real_component_css_is_still_scoped() {
     let root = project("<p class=\"probe\">Card</p>");
     write(
         root.path(),
-        "client/components/card/view/tac.css",
+        "client/components/card/view/view.css",
         ".probe{display:grid}",
     );
     let result = WebCompiler::build(root.path(), &BuildOptions::default())
@@ -300,7 +300,7 @@ fn component_style_ownership_registry_reports_without_route_reach() {
     let root = tempfile::tempdir().expect("unreached registry");
     write(
         root.path(),
-        "client/components/card/view/tac.html",
+        "client/components/card/view/view.html",
         "<link rel=\"stylesheet\" href=\"/shared/hidden.css\">",
     );
     let error = ComponentRegistry::discover(root.path()).expect_err("registry style ownership");

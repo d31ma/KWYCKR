@@ -154,7 +154,7 @@ impl SetupModuleFixture {
             "client/manifest.json",
             "{\"tac\":{\"visibility\":{\"check\":false},\"duplication\":{\"check\":false}}}",
         );
-        Self::write(root, "client/pages/tac.html", "<size-panel />");
+        Self::write(root, "client/pages/view.html", "<size-panel />");
         let reads = languages
             .iter()
             .flat_map(|language| language.services)
@@ -162,7 +162,7 @@ impl SetupModuleFixture {
             .collect::<Vec<_>>();
         Self::write(
             root,
-            "client/components/size/panel/tac.html",
+            "client/components/size/panel/view.html",
             &format!("<p>{}</p>", reads.join(" ")),
         );
         for (path, source) in languages.iter().flat_map(|language| language.files) {

@@ -9,10 +9,10 @@ struct SiteBinding;
 
 impl SiteBinding {
     fn write_page_project(root: &Path) {
-        TestSite::write(root, "client/pages/tac.html", "<page-view />");
+        TestSite::write(root, "client/pages/view.html", "<page-view />");
         TestSite::write(
             root,
-            "client/components/page/view/tac.html",
+            "client/components/page/view/view.html",
             "<main>Page</main>",
         );
     }

@@ -140,10 +140,10 @@ fn kotlin_does_not_infer_a_return_from_expression_body_colons_or_literals() {
         "",
         " :   = null",
     ] {
-        assert_eq!(Member::returned_type(effects, "tac.kt"), None, "{effects}");
+        assert_eq!(Member::returned_type(effects, "view.kt"), None, "{effects}");
     }
     assert_eq!(
-        Member::returned_type(" : List<String?> = rows", "tac.kt").as_deref(),
+        Member::returned_type(" : List<String?> = rows", "view.kt").as_deref(),
         Some("List<String?>")
     );
 }
@@ -222,15 +222,15 @@ fn kotlin_getter_metadata_never_infers_the_expression_return_type() {
         );
     }
     assert_eq!(
-        Member::property_type(": GetterValue = value", "tac.kt").as_deref(),
+        Member::property_type(": GetterValue = value", "view.kt").as_deref(),
         Some("GetterValue")
     );
     assert_eq!(
-        Member::property_type(": List<GetterValue> = rows", "tac.kt").as_deref(),
+        Member::property_type(": List<GetterValue> = rows", "view.kt").as_deref(),
         Some("List<GetterValue>")
     );
     assert_eq!(
-        Member::property_type(": String { return \"swift\" }", "tac.swift").as_deref(),
+        Member::property_type(": String { return \"swift\" }", "view.swift").as_deref(),
         Some("String { return \"swift\" }")
     );
 }

@@ -7,7 +7,7 @@ use std::path::Path;
 struct RemoteViews;
 
 impl RemoteViews {
-    const PANEL: &'static str = "client/components/orders/panel/tac.html";
+    const PANEL: &'static str = "client/components/orders/panel/view.html";
     const REMOTE: &'static str = "@HTTPClient\nexport default class OrdersClient {\n  @GetRequest(\"/api/orders\")\n  async list() {}\n}\n";
     const WRAPPER: &'static str = "@Service\nexport default class OrderListService {\n  /** @type {OrdersClient} */\n  @Needs\n  ordersClient\n  orders = []\n  async load() {\n    this.orders = await this.ordersClient.list();\n  }\n}\n";
     const PLAIN: &'static str =
@@ -33,7 +33,7 @@ impl RemoteViews {
         let services = ServiceRegistry::discover(root.path()).expect("services");
         let program = TemplateFrontend::compile(
             "<orders-panel />",
-            "client/pages/tac.html",
+            "client/pages/view.html",
             &components.names(),
         )
         .expect("page");
@@ -61,7 +61,7 @@ fn a_view_that_calls_a_remote_is_refused_and_names_the_service_that_wraps_it() {
         .to_string();
     assert!(text.contains("KW1377"), "{text}");
     assert!(
-        text.contains("The view 'client/components/orders/panel/tac.html' names the remote `ordersClient` (OrdersClient in client/remotes). A view reaches only client services, never a remote."),
+        text.contains("The view 'client/components/orders/panel/view.html' names the remote `ordersClient` (OrdersClient in client/remotes). A view reaches only client services, never a remote."),
         "{text}"
     );
     assert!(

@@ -1,7 +1,7 @@
 pub(crate) struct PageFile;
 
 impl PageFile {
-    pub(crate) const PATH: &'static str = "client/pages/tac.html";
+    pub(crate) const PATH: &'static str = "client/pages/view.html";
     const OPENING: &'static str = "<app-shell>\n  <app-hero />\n";
     const CLOSING: &'static str = "</app-shell>\n";
 

@@ -69,7 +69,7 @@ impl SignalLifecycle {
     const SIGINT: &'static str = "SIGINT";
     const SIGTERM_CODE: i64 = 15;
     const SIGINT_CODE: i64 = 2;
-    const VIEW: &'static str = "client/components/test/view1/tac.html";
+    const VIEW: &'static str = "client/components/test/view1/view.html";
     const BEFORE_SHUTDOWN: &'static str = "Watcher rebuild before shutdown";
     const AFTER_SHUTDOWN: &'static str = "Must not publish after shutdown";
     const EXECUTABLE: &'static str = "kwyckr";

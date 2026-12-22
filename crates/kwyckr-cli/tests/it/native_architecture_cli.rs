@@ -14,9 +14,11 @@ impl NativeArchitectureCli {
     fn project() -> tempfile::TempDir {
         let project = tempfile::tempdir().expect("project");
         Self::write(&project.path().join("client/manifest.json"), Self::MANIFEST);
-        Self::write(&project.path().join("client/pages/tac.html"), Self::PAGE);
+        Self::write(&project.path().join("client/pages/view.html"), Self::PAGE);
         Self::write(
-            &project.path().join("client/components/arch/panel/tac.html"),
+            &project
+                .path()
+                .join("client/components/arch/panel/view.html"),
             Self::COMPONENT,
         );
         project

@@ -27,8 +27,8 @@ fn main() {
     }
 
     fn project(root: &Path, view: &str) {
-        Self::write(root, "client/pages/tac.html", "<repro-panel />");
-        Self::write(root, "client/components/repro-panel/tac.html", view);
+        Self::write(root, "client/pages/view.html", "<repro-panel />");
+        Self::write(root, "client/components/repro-panel/view.html", view);
         Self::write(root, "client/services/SnapshotReaderService.rs", Self::ROOT);
         Self::write(
             root,
@@ -143,12 +143,12 @@ async fn native_cli_collection_tracks_nested_conditionals_and_exported_elements(
     );
     NativeCompositionCheck::write(
         root.path(),
-        "client/components/nested-reader/tac.html",
+        "client/components/nested-reader/view.html",
         "<p>{snapshotReader.read()}</p>",
     );
     NativeCompositionCheck::write(
         root.path(),
-        "client/components/exported-reader/tac.html",
+        "client/components/exported-reader/view.html",
         "<p>{endpoint.read()}</p>",
     );
     NativeCompositionCheck::write(

@@ -18,7 +18,7 @@ impl DoctorReport {
         "client/services/CatalogService.rs",
         "#[Service]\nstruct CatalogService;",
     );
-    const PAGE: (&'static str, &'static str) = ("client/pages/tac.html", "<main>x</main>");
+    const PAGE: (&'static str, &'static str) = ("client/pages/view.html", "<main>x</main>");
     const RUST_ROW: &'static str = "macos, windows, linux, ios, android  rustc";
     const OLD_VERSION: &'static str = "go1.26";
     const KOTLIN_VERSION: &'static str = "2.1.10";

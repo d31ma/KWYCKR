@@ -20,12 +20,12 @@ impl SiteFixture {
     fn page(root: &Path, page: &str, name: &str) {
         Self::write(
             root,
-            &format!("client/pages/{page}tac.html"),
+            &format!("client/pages/{page}view.html"),
             &format!("<site-{name} />"),
         );
         Self::write(
             root,
-            &format!("client/components/site/{name}/tac.html"),
+            &format!("client/components/site/{name}/view.html"),
             &format!("<main><h1>{name}</h1></main>"),
         );
     }

@@ -18,7 +18,7 @@ fn project() -> tempfile::TempDir {
             FeatureInputsTests::SERVICE,
         ),
         (
-            "client/components/docs/feature/tac.html",
+            "client/components/docs/feature/view.html",
             "<article>{feature.entry().title}</article>",
         ),
     ] {
@@ -32,7 +32,7 @@ fn project() -> tempfile::TempDir {
 fn render(root: &Path, page: &str) -> Result<String, crate::Failure> {
     let services = ServiceRegistry::discover(root)?;
     let components = ComponentRegistry::discover(root)?;
-    let program = TemplateFrontend::compile(page, "client/pages/tac.html", &components.names())?;
+    let program = TemplateFrontend::compile(page, "client/pages/view.html", &components.names())?;
     let data = BTreeSet::from(["features".to_owned()]);
     ClientViewRenderer::new(&components, &services, &data)
         .render(&program, "index.html", &Scope::new(), "/")
@@ -75,7 +75,7 @@ fn website_feature_inputs_refuse_missing_or_differently_spelled_bindings() {
             "{failure}"
         );
         assert!(
-            failure.to_string().contains("client/pages/tac.html"),
+            failure.to_string().contains("client/pages/view.html"),
             "{failure}"
         );
     }

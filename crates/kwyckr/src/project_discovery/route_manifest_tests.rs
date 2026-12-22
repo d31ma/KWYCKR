@@ -13,7 +13,7 @@ impl RouteProject {
             "server/controllers/ApiController.py",
             "@request_route(\"/api\")\n@public\nclass ApiController:\n    @get_route\n    def get_api(self):\n        return {}\n",
         ),
-        ("client/pages/products/tac.html", "<main>Products</main>"),
+        ("client/pages/products/view.html", "<main>Products</main>"),
         (
             "server/controllers/ProductsController.py",
             "@request_route(\"/products\")\n@public\nclass ProductsController:\n    @get_route\n    def get_products(self):\n        return []\n",

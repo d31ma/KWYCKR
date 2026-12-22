@@ -79,10 +79,10 @@ mod tests {
             fs::write(path, text).expect("file");
         };
         write("client/manifest.json", "{}");
-        write("client/pages/tac.html", "<main></main>");
+        write("client/pages/view.html", "<main></main>");
         write("client/services/Counter.kt", "class Counter");
         let first = NativeAppSources::fingerprint(root.path(), NativeTarget::Linux);
-        write("client/pages/tac.html", "<main>changed page</main>");
+        write("client/pages/view.html", "<main>changed page</main>");
         write(
             "client/services/Counter.kt",
             "class Counter { val changed = 1 }",
@@ -91,7 +91,7 @@ mod tests {
             NativeAppSources::fingerprint(root.path(), NativeTarget::Linux),
             first
         );
-        write("client/services/tac.rs", "pub struct Linked;");
+        write("client/services/view.rs", "pub struct Linked;");
         let linked = NativeAppSources::fingerprint(root.path(), NativeTarget::Linux);
         assert_ne!(linked, first);
         write("client/manifest.json", "{\"name\":\"Renamed app\"}");

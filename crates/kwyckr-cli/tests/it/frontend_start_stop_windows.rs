@@ -13,9 +13,9 @@ impl ConsoleStop {
     const SCRIPT: &'static str = "Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public static class ConsoleEvents { [DllImport(\"kernel32.dll\", SetLastError = true)] public static extern bool GenerateConsoleCtrlEvent(uint ctrlEvent, uint processGroupId); }'; if (-not [ConsoleEvents]::GenerateConsoleCtrlEvent(1, PROCESS_GROUP)) { exit 1 }\n";
     const CONTROLLER: &'static str = "@RequestRoute(\"/items\")\n@Public\nclass ItemsController {\n  @GetRoute\n  getItems() { return [1, 2] }\n}\n";
     const FILES: [(&'static str, &'static str); 3] = [
-        ("client/pages/tac.html", "<test-view1 />"),
+        ("client/pages/view.html", "<test-view1 />"),
         (
-            "client/components/test/view1/tac.html",
+            "client/components/test/view1/view.html",
             "<main>Ready</main>",
         ),
         ("server/controllers/ItemsController.js", Self::CONTROLLER),

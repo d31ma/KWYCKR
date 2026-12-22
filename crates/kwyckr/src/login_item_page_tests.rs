@@ -5,9 +5,9 @@ use crate::{BuildOptions, Failure, WebCompiler};
 struct LoginItemPage;
 
 impl LoginItemPage {
-    const PAGE: (&'static str, &'static str) = ("client/pages/tac.html", "<start-panel />");
+    const PAGE: (&'static str, &'static str) = ("client/pages/view.html", "<start-panel />");
     const PANEL: (&'static str, &'static str) = (
-        "client/components/start/panel/tac.html",
+        "client/components/start/panel/view.html",
         "<button @click=\"startup.add()\">Start at login</button>",
     );
 

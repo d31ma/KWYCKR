@@ -21,8 +21,8 @@ impl PickerProject {
         let root = tempfile::tempdir().expect("project");
         let files = [
             ("client/manifest.json", Self::MANIFEST),
-            ("client/pages/tac.html", Self::PAGE),
-            ("client/components/picker/panel/tac.html", Self::PANEL),
+            ("client/pages/view.html", Self::PAGE),
+            ("client/components/picker/panel/view.html", Self::PANEL),
         ];
         for (relative, contents) in files {
             Self::write(&root.path().join(relative), contents);

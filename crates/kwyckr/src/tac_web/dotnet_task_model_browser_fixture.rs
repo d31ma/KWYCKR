@@ -13,8 +13,8 @@ impl DotnetTaskModelBrowserFixture {
         "client/remotes/GreetingClient.cs",
         "client/services/GreetingService.cs",
         "client/setups/GreetingSetup.cs",
-        "client/pages/tac.html",
-        "client/components/greeting/tac.html",
+        "client/pages/view.html",
+        "client/components/greeting/view.html",
     ];
     const MODEL_FILES: [&'static str; 2] = [
         "client/models/Greeting.cs",

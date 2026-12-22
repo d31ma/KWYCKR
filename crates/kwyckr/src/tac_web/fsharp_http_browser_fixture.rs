@@ -10,9 +10,9 @@ impl FsharpHttpBrowserFixture {
     ];
     const CLIENT_ROOT: &'static str = "crates/kwyckr/tests/fixtures/tac-fsharp-http";
     const CLIENT_FILES: [&'static str; 6] = [
-        "client/components/http/probe/tac.html",
+        "client/components/http/probe/view.html",
         "client/delegates/CustomHttpDelegate.fs",
-        "client/pages/tac.html",
+        "client/pages/view.html",
         "client/services/HttpProbeService.fs",
         "client/setups/BrowserHttpSetup.fs",
         "client/setups/OverrideHttpSetup.fs",

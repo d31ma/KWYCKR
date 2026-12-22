@@ -19,18 +19,18 @@ fn write(path: &Path, contents: &str) {
 }
 
 fn write_project(root: &Path, routes: usize) {
-    write(&root.join("client/pages/tac.html"), "<test-view1 />");
+    write(&root.join("client/pages/view.html"), "<test-view1 />");
     write(
-        &root.join("client/components/test/view1/tac.html"),
+        &root.join("client/components/test/view1/view.html"),
         "<main aria-label=\"Home\"><h1>Home</h1><p>Index route.</p></main>",
     );
     for index in 1..routes {
         write(
-            &root.join(format!("client/pages/page{index}/tac.html")),
+            &root.join(format!("client/pages/page{index}/view.html")),
             &format!("<test-page{index} />"),
         );
         write(
-            &root.join(format!("client/components/test/page{index}/tac.html")),
+            &root.join(format!("client/components/test/page{index}/view.html")),
             &format!(
                 "<main aria-label=\"Page {index}\"><h2>Page {index}</h2>\
                  <p>Generated route {index}.</p></main>"
@@ -133,10 +133,10 @@ fn a_corrupted_incremental_cache_is_detected_rather_than_trusted() {
 fn a_failed_build_preserves_the_previous_application() {
     let project = tempfile::tempdir().expect("project");
     write(
-        &project.path().join("client/pages/tac.html"),
+        &project.path().join("client/pages/view.html"),
         "<app-view />",
     );
-    let source = project.path().join("client/components/app/view/tac.html");
+    let source = project.path().join("client/components/app/view/view.html");
     write(&source, "<main aria-label=\"Good\"><h1>Good</h1></main>");
     let output = project.path().join("dist");
 

@@ -9,8 +9,8 @@ impl ScriptMarkerProofs {
     const FIXTURES: &'static str = "tests/fixtures/tac-script-markers";
     const WEBSITE_SECTIONS: &'static str = "../../website/content/docs/annotations";
     const VIEWS: [&'static str; 3] = [
-        "pages/tac.html",
-        "components/proof/panel/tac.html",
+        "pages/view.html",
+        "components/proof/panel/view.html",
         "manifest.json",
     ];
     const SCRIPTS: [&'static str; 9] = [

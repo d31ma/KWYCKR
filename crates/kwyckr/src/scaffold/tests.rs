@@ -43,10 +43,14 @@ fn scaffold_serializes_the_app_name_and_is_complete() {
     )
     .expect("generated application configuration");
     assert_eq!(application.port(), Some(8080));
-    assert!(target.join("client/components/app/hero/tac.html").is_file());
-    assert!(!target.join("client/pages/tac.js").exists());
-    assert!(!target.join("client/pages/tac.css").exists());
-    assert!(!target.join("client/components/app/shell/tac.js").exists());
+    assert!(
+        target
+            .join("client/components/app/hero/view.html")
+            .is_file()
+    );
+    assert!(!target.join("client/pages/view.js").exists());
+    assert!(!target.join("client/pages/view.css").exists());
+    assert!(!target.join("client/components/app/shell/view.js").exists());
     assert!(script.contains("@Service"));
     assert!(script.contains("export default class ShellService"));
     let readme = fs::read_to_string(target.join("README.md")).expect("README");
@@ -56,7 +60,7 @@ fn scaffold_serializes_the_app_name_and_is_complete() {
     for generated in [&script, &test, &configuration] {
         assert!(!generated.contains("tachyon:behaviors"), "{generated}");
     }
-    let shell = fs::read_to_string(target.join("client/components/app/shell/tac.html"))
+    let shell = fs::read_to_string(target.join("client/components/app/shell/view.html"))
         .expect("shell view");
     assert!(shell.contains("{shell.brand}"));
     assert_eq!(result.app_name(), "A & <B>");
@@ -339,7 +343,7 @@ fn only_the_chosen_realms_languages_and_features_are_generated() {
         "client/services/RustGreetingService.rs",
         "client/services/SwiftGreetingService.swift",
         "client/services/SwiftGreetingService.js",
-        "client/components/greeting/rust/tac.html",
+        "client/components/greeting/rust/view.html",
         "server/controllers/PythonGreetingController.py",
         "server/tests/PhpGreetingControllerTest.php",
         "server/controllers/ChatController.js",
@@ -368,10 +372,10 @@ fn only_the_chosen_realms_languages_and_features_are_generated() {
     );
     assert!(page.contains("<chat-room hydrate=\"load\" />"), "{page}");
     let shell =
-        fs::read_to_string(app.join("client/components/app/shell/tac.html")).expect("shell");
+        fs::read_to_string(app.join("client/components/app/shell/view.html")).expect("shell");
     assert!(!shell.contains("{shell.brand}"), "{shell}");
     let rust_view =
-        fs::read_to_string(app.join("client/components/greeting/rust/tac.html")).expect("view");
+        fs::read_to_string(app.join("client/components/greeting/rust/view.html")).expect("view");
     assert!(
         rust_view.contains("{rustGreeting.message}") && rust_view.contains("rustGreeting.greet()")
     );
@@ -439,7 +443,7 @@ impl ClientStyleFixture {
         );
         assert!(!foundation.contains(".greeting"), "{foundation}");
         assert!(!foundation.contains("data-theme"), "{foundation}");
-        assert!(!app.join("client/pages/tac.css").exists());
+        assert!(!app.join("client/pages/view.css").exists());
     }
 
     fn grants(manifest: &serde_json::Value, language: TacLanguage) {
@@ -451,13 +455,13 @@ impl ClientStyleFixture {
             return;
         }
         let component = app.join(format!("client/components/greeting/{}", language.slug()));
-        let styles = fs::read_to_string(component.join("tac.css")).expect("greeting styles");
+        let styles = fs::read_to_string(component.join("view.css")).expect("greeting styles");
         assert_eq!(
             styles,
             ".greeting { margin-top: 1.5rem; }\n.greeting button { min-height: 44px; padding: 0.5rem 1rem; font: inherit; cursor: pointer; }\n.greeting button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }\n",
             "{language:?}"
         );
-        let view = fs::read_to_string(component.join("tac.html")).expect("greeting view");
+        let view = fs::read_to_string(component.join("view.html")).expect("greeting view");
         assert!(view.contains("class=\"greeting\""), "{language:?}: {view}");
         assert!(!app.join("client/services/ShellService.js").exists());
     }
@@ -726,13 +730,13 @@ fn adding_a_greeting_language_preserves_existing_foundation_styles() {
     assert!(
         added
             .written
-            .contains(&String::from("client/components/greeting/go/tac.css"))
+            .contains(&String::from("client/components/greeting/go/view.css"))
     );
     assert_eq!(
         fs::read_to_string(foundation_path).expect("foundation"),
         foundation
     );
-    let styles = fs::read_to_string(app.join("client/components/greeting/go/tac.css"))
+    let styles = fs::read_to_string(app.join("client/components/greeting/go/view.css"))
         .expect("greeting styles");
     assert_eq!(
         styles,

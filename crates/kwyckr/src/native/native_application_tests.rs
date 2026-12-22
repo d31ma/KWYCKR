@@ -238,13 +238,13 @@ impl ApplicationLifetimeRefusals {
         Self::LUA,
     ];
 
-    const PAGE: (&str, &str) = ("client/pages/tac.html", "<collector-panel />");
+    const PAGE: (&str, &str) = ("client/pages/view.html", "<collector-panel />");
     const MANIFEST: (&str, &str) = (
         "client/manifest.json",
         r#"{"tac":{"python":{"runtime":"pyodide-314.0.7","profile":"offline"}}}"#,
     );
     const PANEL: (&str, &str) = (
-        "client/components/collector/panel/tac.html",
+        "client/components/collector/panel/view.html",
         "<p>{collector.count}</p>",
     );
 

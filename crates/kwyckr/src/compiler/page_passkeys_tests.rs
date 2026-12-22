@@ -398,10 +398,10 @@ fn only_a_build_that_grants_passkeys_ships_the_passkeys_module() {
     let root = tempfile::tempdir().expect("project");
     let pages = root.path().join("client/pages");
     std::fs::create_dir_all(&pages).expect("pages");
-    std::fs::write(pages.join("tac.html"), "<page-home />").expect("page");
+    std::fs::write(pages.join("view.html"), "<page-home />").expect("page");
     let component = root.path().join("client/components/page/home");
     std::fs::create_dir_all(&component).expect("component");
-    std::fs::write(component.join("tac.html"), "<main>Home</main>").expect("component view");
+    std::fs::write(component.join("view.html"), "<main>Home</main>").expect("component view");
     let manifest = |grants: &str, origin: &str| {
         std::fs::write(
             root.path().join("client/manifest.json"),

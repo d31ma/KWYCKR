@@ -468,7 +468,7 @@ fn a_dart_needs_all_file_picker_field_is_refused_with_ty1407() {
         "{failure}"
     );
     assert_eq!(
-        diagnostic.spans[0].file, "client/pages/tac.html",
+        diagnostic.spans[0].file, "client/pages/view.html",
         "{failure}"
     );
     assert_eq!(diagnostic.spans[0].start, 0, "{failure}");

@@ -13,7 +13,7 @@ struct LinkedOutput {
 }
 
 impl LinkedOutput {
-    const VIEW: &'static str = "client/components/test/view1/tac.html";
+    const VIEW: &'static str = "client/components/test/view1/view.html";
     const VIEW_MARKUP: &'static str = "<main>Ready {typed.count} {plain.count}</main>";
     const TYPED_SERVICE: &'static str = "client/services/TypedService.ts";
     const PLAIN_SERVICE: &'static str = "client/services/PlainService.js";

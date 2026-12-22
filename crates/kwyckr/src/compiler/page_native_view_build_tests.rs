@@ -23,15 +23,15 @@ impl NativeViewBuild {
     fn project() -> tempfile::TempDir {
         let root = tempfile::tempdir().expect("project");
         Self::write(root.path(), "client/manifest.json", Self::MANIFEST);
-        Self::write(root.path(), "client/pages/tac.html", Self::PAGE);
+        Self::write(root.path(), "client/pages/view.html", Self::PAGE);
         Self::write(
             root.path(),
-            "client/components/basket/counter/tac.html",
+            "client/components/basket/counter/view.html",
             Self::COUNTER,
         );
         Self::write(
             root.path(),
-            "client/components/basket/total/tac.html",
+            "client/components/basket/total/view.html",
             Self::TOTAL,
         );
         Self::write(

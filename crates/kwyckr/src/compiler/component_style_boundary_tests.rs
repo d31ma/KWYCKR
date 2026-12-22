@@ -13,13 +13,13 @@ fn write(root: &Path, name: &str, source: &str) {
 
 fn project(source: &str) -> tempfile::TempDir {
     let root = tempfile::tempdir().expect("component style boundary project");
-    write(root.path(), "client/pages/tac.html", "<card-view />");
+    write(root.path(), "client/pages/view.html", "<card-view />");
     write(
         root.path(),
-        "client/components/card/view/tac.html",
+        "client/components/card/view/view.html",
         "<main class=\"card\">Card</main>",
     );
-    write(root.path(), "client/components/card/view/tac.css", source);
+    write(root.path(), "client/components/card/view/view.css", source);
     root
 }
 
@@ -32,7 +32,10 @@ fn refused(source: &str) -> Failure {
         .iter()
         .find(|problem| problem.code.number() == 1403)
         .expect("component CSS diagnostic");
-    assert_eq!(problem.spans[0].file, "client/components/card/view/tac.css");
+    assert_eq!(
+        problem.spans[0].file,
+        "client/components/card/view/view.css"
+    );
     assert_eq!(problem.spans[0].start, 0);
     assert_eq!(problem.spans[0].end, source.len() as u64);
     assert!(

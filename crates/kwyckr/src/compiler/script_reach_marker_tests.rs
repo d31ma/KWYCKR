@@ -9,7 +9,7 @@ impl ScriptReach {
 
     const PAGE: [(&'static str, &'static str); 7] = [
         (
-            "client/pages/tac.html",
+            "client/pages/view.html",
             "<ticks-stream /><chat-room /><inventory-feed /><products-list />",
         ),
         (
@@ -17,7 +17,7 @@ impl ScriptReach {
             include_str!("../../../../website/content/features/realtime/client/models/Tick.ts"),
         ),
         (
-            "client/components/ticks/stream/tac.html",
+            "client/components/ticks/stream/view.html",
             include_str!(
                 "../../../../website/content/features/realtime/client/components/ticks/stream/tac.html"
             ),
@@ -29,19 +29,19 @@ impl ScriptReach {
             ),
         ),
         (
-            "client/components/chat/room/tac.html",
+            "client/components/chat/room/view.html",
             include_str!(
                 "../../../../website/content/features/sockets/client/components/chat/room/tac.html"
             ),
         ),
         (
-            "client/components/inventory/feed/tac.html",
+            "client/components/inventory/feed/view.html",
             include_str!(
                 "../../../../website/content/docs/storage/topics/client/components/inventory/feed/tac.html"
             ),
         ),
         (
-            "client/components/products/list/tac.html",
+            "client/components/products/list/view.html",
             "<p>{products.load}</p><button on:click=\"products.add('rope')\">add</button>",
         ),
     ];

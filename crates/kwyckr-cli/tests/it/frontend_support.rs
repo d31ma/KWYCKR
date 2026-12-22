@@ -33,9 +33,9 @@ impl FrontendProject {
             workspace: tempfile::tempdir()?,
             home: Self::home()?,
         };
-        project.write("client/pages/tac.html", "<test-view1 />")?;
+        project.write("client/pages/view.html", "<test-view1 />")?;
         project.write(
-            "client/components/test/view1/tac.html",
+            "client/components/test/view1/view.html",
             "<main>Ready</main>",
         )?;
         project.write("server/controllers/ItemsController.js", Self::CONTROLLER)?;

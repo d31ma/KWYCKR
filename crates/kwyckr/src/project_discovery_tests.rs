@@ -7,7 +7,7 @@ use yckr_source::annotation_layout::single_class::rule_switch::RuleSwitch;
 struct DiscoveryProject;
 
 impl DiscoveryProject {
-    const PAGE: &'static str = "client/pages/tac.html";
+    const PAGE: &'static str = "client/pages/view.html";
     const PAGE_TEXT: &'static str = "<p>Home</p>";
     const MANIFEST: &'static str = "client/manifest.json";
     const BROWSER_CALL_CODE: &'static str = "YC1317";

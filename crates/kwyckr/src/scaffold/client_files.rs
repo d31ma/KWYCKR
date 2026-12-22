@@ -6,7 +6,7 @@ use yckr_core::sorted_json::SortedJson;
 pub(crate) struct ClientFiles;
 
 impl ClientFiles {
-    const SHELL_VIEW: &'static str = "client/components/app/shell/tac.html";
+    const SHELL_VIEW: &'static str = "client/components/app/shell/view.html";
     const SHELL_BRAND: &'static str = "{shell.brand}";
     const PLAIN_BRAND: &'static str = "KWYCKR";
     const ICON_PATH: &'static str = "client/shared/assets/icon.svg";
@@ -100,13 +100,13 @@ impl ClientFiles {
         Self::greeting_tag(language).map_or_else(Vec::new, |_| {
             vec![
                 (
-                    format!("client/components/greeting/{}/tac.html", language.slug()),
+                    format!("client/components/greeting/{}/view.html", language.slug()),
                     format!(
                         "<section class=\"greeting\">\n  <p>{{{instance}.message}}</p>\n  <button on:click=\"{instance}.greet()\">Say hello in {label}</button>\n</section>\n"
                     ),
                 ),
                 (
-                    format!("client/components/greeting/{}/tac.css", language.slug()),
+                    format!("client/components/greeting/{}/view.css", language.slug()),
                     String::from(
                         ".greeting { margin-top: 1.5rem; }\n.greeting button { min-height: 44px; padding: 0.5rem 1rem; font: inherit; cursor: pointer; }\n.greeting button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }\n",
                     ),
@@ -148,19 +148,19 @@ impl ClientFiles {
             (Self::ICON_PATH, String::from(Self::ICON)),
             ("client/shared/data/.gitkeep", String::new()),
             (
-                "client/components/app/shell/tac.css",
+                "client/components/app/shell/view.css",
                 String::from(
                     ".shell { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }\n.brand { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }\n.brand a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.5rem; color: inherit; text-decoration: none; }\n.brand a:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }\n",
                 ),
             ),
             (
-                "client/components/app/hero/tac.html",
+                "client/components/app/hero/view.html",
                 String::from(
                     "<section class=\"hero\">\n  <h1>Build your next app with KWYCKR.</h1>\n  <p>File-system routes, reactive client pages, static export, and preview tooling are already wired in.</p>\n</section>\n",
                 ),
             ),
             (
-                "client/components/app/hero/tac.css",
+                "client/components/app/hero/view.css",
                 String::from(
                     ".hero { padding: 2rem; border-radius: 1.5rem; background: linear-gradient(135deg, #1d4ed8, #115e59); }\n.hero h1 { margin: 0 0 0.75rem; font-size: clamp(2rem, 6vw, 4rem); line-height: 1.1; }\n.hero p { margin: 0; max-width: 42rem; line-height: 1.6; }\n",
                 ),

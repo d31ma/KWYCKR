@@ -273,10 +273,10 @@ mod tests {
         let root = tempfile::tempdir().expect("project");
         let component = root.path().join("client/components/product/card");
         std::fs::create_dir_all(&component).expect("component");
-        std::fs::write(component.join("tac.html"), "<p>card</p>").expect("template");
+        std::fs::write(component.join("view.html"), "<p>card</p>").expect("template");
         let plain = crate::template::ComponentRegistry::discover(root.path()).expect("plain");
         assert!(!SystemFloor::has_component_styles(&plain));
-        std::fs::write(component.join("tac.css"), "p { color: red; }").expect("style");
+        std::fs::write(component.join("view.css"), "p { color: red; }").expect("style");
         let styled = crate::template::ComponentRegistry::discover(root.path()).expect("styled");
         assert!(SystemFloor::has_component_styles(&styled));
     }

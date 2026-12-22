@@ -15,8 +15,8 @@ impl DotnetHttpCacheBrowserFixture {
         "client/remotes/OfflineProbeClient.cs",
         "client/services/CachedHttpService.cs",
         "client/setups/CachedHttpSetup.cs",
-        "client/pages/tac.html",
-        "client/components/cached/http/tac.html",
+        "client/pages/view.html",
+        "client/components/cached/http/view.html",
         "client/manifest.json",
         "server/controllers/CachedProbeController.js",
     ];

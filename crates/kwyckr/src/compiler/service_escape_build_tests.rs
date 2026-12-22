@@ -13,10 +13,10 @@ impl ServiceEscapeBuildTests {
 
     fn project(body: &str) -> tempfile::TempDir {
         let root = tempfile::tempdir().unwrap_or_else(|failure| panic!("project: {failure}"));
-        Self::write(root.path(), "client/pages/tac.html", "<clock-panel />");
+        Self::write(root.path(), "client/pages/view.html", "<clock-panel />");
         Self::write(
             root.path(),
-            "client/components/clock/panel/tac.html",
+            "client/components/clock/panel/view.html",
             "<p>{clock.count}</p>",
         );
         Self::write(

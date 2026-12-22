@@ -12,7 +12,7 @@ fn write(root: &Path, relative: &str, contents: &str) {
 
 fn project(files: &[(&str, &str)]) -> tempfile::TempDir {
     let root = tempfile::tempdir().expect("project");
-    write(root.path(), "client/pages/tac.html", "<main>Home</main>\n");
+    write(root.path(), "client/pages/view.html", "<main>Home</main>\n");
     for (relative, contents) in files {
         write(root.path(), relative, contents);
     }

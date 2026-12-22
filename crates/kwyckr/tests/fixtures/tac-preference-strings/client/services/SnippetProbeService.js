@@ -6,6 +6,6 @@ export default class SnippetProbeService {
   files = [
     { name: 'client/services/PythonExample.py', code: 'Python snippet' },
     { name: 'client/services/KotlinExample.kt', code: 'Kotlin snippet' },
-    { name: 'client/components/probe/tac.html', code: 'Shared view' },
+    { name: 'client/components/probe/view.html', code: 'Shared view' },
   ]
 }

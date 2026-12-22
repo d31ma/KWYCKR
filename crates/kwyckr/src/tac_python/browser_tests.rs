@@ -42,17 +42,19 @@ impl PythonTacFixture {
             include_str!("../../tests/fixtures/tac-python/client/services/CounterService.py"),
         ),
         (
-            "client/pages/tac.html",
-            include_str!("../../tests/fixtures/tac-python/client/pages/tac.html"),
+            "client/pages/view.html",
+            include_str!("../../tests/fixtures/tac-python/client/pages/view.html"),
         ),
         (
-            "client/components/python/probe/tac.html",
-            include_str!("../../tests/fixtures/tac-python/client/components/python/probe/tac.html"),
-        ),
-        (
-            "client/components/python/lifecycle/tac.html",
+            "client/components/python/probe/view.html",
             include_str!(
-                "../../tests/fixtures/tac-python/client/components/python/lifecycle/tac.html"
+                "../../tests/fixtures/tac-python/client/components/python/probe/view.html"
+            ),
+        ),
+        (
+            "client/components/python/lifecycle/view.html",
+            include_str!(
+                "../../tests/fixtures/tac-python/client/components/python/lifecycle/view.html"
             ),
         ),
         (

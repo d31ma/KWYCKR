@@ -14,9 +14,9 @@ impl BuiltPythonApp {
             "client/services/TallyService.py",
             "@service\nclass TallyService:\n    count: int = 6\n",
         ),
-        ("client/pages/tac.html", "<basket-tally />"),
+        ("client/pages/view.html", "<basket-tally />"),
         (
-            "client/components/basket/tally/tac.html",
+            "client/components/basket/tally/view.html",
             "<p>{tally.count} in the basket</p>",
         ),
     ];

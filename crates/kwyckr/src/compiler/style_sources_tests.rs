@@ -15,10 +15,14 @@ fn write_file(root: &Path, name: &str, source: &str) {
 
 fn project(css: &str, declarations: Value) -> tempfile::TempDir {
     let root = tempfile::tempdir().expect("foundation project");
-    write_file(root.path(), "client/pages/tac.html", "<foundation-probe />");
     write_file(
         root.path(),
-        "client/components/foundation/probe/tac.html",
+        "client/pages/view.html",
+        "<foundation-probe />",
+    );
+    write_file(
+        root.path(),
+        "client/components/foundation/probe/view.html",
         "<main>Foundation</main>",
     );
     write_file(root.path(), "client/shared/styles/site.css", css);

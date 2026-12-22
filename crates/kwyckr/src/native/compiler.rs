@@ -1119,10 +1119,10 @@ mod tests {
             r#"{"name":"Coverage","start_url":"/","tac":{"application":{"id":"dev.kwyckr.coverage","version":"1.0.0"}}}"#,
         )
         .expect("manifest");
-        fs::write(pages.join("tac.html"), "<page-view />").expect("view");
+        fs::write(pages.join("view.html"), "<page-view />").expect("view");
         let component = root.path().join("client/components/page/view");
         fs::create_dir_all(&component).expect("component");
-        fs::write(component.join("tac.html"), r#"<main aria-label="Coverage"><h1>Coverage</h1><button aria-label="Add" data-tachyon-action="increment:count">Add</button><output aria-label="Count" data-tachyon-bind="count" data-tachyon-state="0">0</output><input aria-label="Name" data-tachyon-bind="name" data-tachyon-state=""><details aria-label="Details"><summary>Details</summary><p>Open</p></details><x-chart aria-label="Chart">Web</x-chart><iframe aria-label="Report" src="https://reports.example.test/path"></iframe></main>"#).expect("component view");
+        fs::write(component.join("view.html"), r#"<main aria-label="Coverage"><h1>Coverage</h1><button aria-label="Add" data-tachyon-action="increment:count">Add</button><output aria-label="Count" data-tachyon-bind="count" data-tachyon-state="0">0</output><input aria-label="Name" data-tachyon-bind="name" data-tachyon-state=""><details aria-label="Details"><summary>Details</summary><p>Open</p></details><x-chart aria-label="Chart">Web</x-chart><iframe aria-label="Report" src="https://reports.example.test/path"></iframe></main>"#).expect("component view");
 
         let result =
             NativeCompiler::build(root.path(), &NativeBuildOptions::default()).expect("build");
@@ -1143,7 +1143,7 @@ mod tests {
             r#"{"name":"Entry","start_url":"/missing","tac":{"application":{"id":"dev.kwyckr.entry","version":"1"}}}"#,
         )
         .expect("manifest");
-        fs::write(pages.join("tac.html"), "<main>Home</main>").expect("view");
+        fs::write(pages.join("view.html"), "<main>Home</main>").expect("view");
         let error = NativeCompiler::build(root.path(), &NativeBuildOptions::default())
             .expect_err("missing entry");
         assert!(error.to_string().contains("KW1601"));
@@ -1160,7 +1160,7 @@ mod tests {
             r#"{"name":"Labelled","start_url":"/","tac":{"application":{"id":"dev.kwyckr.labelled","version":"1.0-beta","build":3}}}"#,
         )
         .expect("manifest");
-        fs::write(pages.join("tac.html"), "<main>Home</main>").expect("view");
+        fs::write(pages.join("view.html"), "<main>Home</main>").expect("view");
         for target in [
             yckr_contracts::NativeTarget::Macos,
             yckr_contracts::NativeTarget::Ios,
@@ -1219,12 +1219,12 @@ mod tests {
     fn write_owned_project(authored: &std::path::Path) {
         write(
             authored,
-            "client/pages/tac.html",
+            "client/pages/view.html",
             r#"<owned-card hydrate="load" />"#,
         );
         write(
             authored,
-            "client/components/owned/card/tac.html",
+            "client/components/owned/card/view.html",
             "<section>owned native component {ownedCard.marker}</section>",
         );
         write(
@@ -1248,10 +1248,10 @@ mod tests {
 
     #[cfg(unix)]
     fn write_planted_project(planted: &std::path::Path) {
-        write(planted, "client/pages/tac.html", "<owned-card />");
+        write(planted, "client/pages/view.html", "<owned-card />");
         write(
             planted,
-            "client/components/owned/card/tac.html",
+            "client/components/owned/card/view.html",
             "<section>planted native component {ownedCard.marker}</section>",
         );
         write(

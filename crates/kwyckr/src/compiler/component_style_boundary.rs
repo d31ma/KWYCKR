@@ -9,7 +9,7 @@ pub(super) struct ComponentStyleBoundary;
 
 impl ComponentStyleBoundary {
     const CODE: u16 = 1403;
-    const HELP: &'static str = "Keep tac.css blocks, strings and comments closed within this file; the compiler wraps the complete component stylesheet in its owned @scope.";
+    const HELP: &'static str = "Keep view.css blocks, strings and comments closed within this file; the compiler wraps the complete component stylesheet in its owned @scope.";
 
     pub(super) fn validate(path: &str, source: &str) -> Result<(), Failure> {
         let tokens =

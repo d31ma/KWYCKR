@@ -19,9 +19,9 @@ impl LinkedStop {
             "@Service\nexport default class SlowService {{\n  @OnStart\n  initialize(): void {{\n    console.log('{marker}')\n  }}\n}}\n"
         );
         for (relative, text) in [
-            ("client/pages/tac.html", String::from("<test-view1 />")),
+            ("client/pages/view.html", String::from("<test-view1 />")),
             (
-                "client/components/test/view1/tac.html",
+                "client/components/test/view1/view.html",
                 String::from("<main>Ready</main>"),
             ),
             ("client/services/SlowService.ts", service),

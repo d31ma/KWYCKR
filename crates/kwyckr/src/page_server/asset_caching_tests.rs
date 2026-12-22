@@ -16,8 +16,8 @@ impl AssetCaching {
     const NOT_STORED: &'static str = "no-store";
     const CACHE_CONTROL: &'static str = "cache-control";
     const BROTLI: &'static str = "Accept-Encoding: br\r\n";
-    const PAGE: &'static str = "client/pages/tac.html";
-    const LATER_PAGE: &'static str = "client/pages/later/tac.html";
+    const PAGE: &'static str = "client/pages/view.html";
+    const LATER_PAGE: &'static str = "client/pages/later/view.html";
     const PAGE_TEXT: &'static str = "<offline-view />";
     const LATER_PATH: &'static str = "/later/";
     const LISTED: [&'static str; 4] = [Self::RUNTIME, Self::STYLESHEET, "/", "/index.html"];
@@ -35,12 +35,12 @@ impl AssetCaching {
         TestSite::write(root, Self::PAGE, Self::PAGE_TEXT);
         TestSite::write(
             root,
-            "client/components/offline/view/tac.html",
+            "client/components/offline/view/view.html",
             "<main><h1 id=\"title\">Offline</h1></main>",
         );
         TestSite::write(
             root,
-            "client/components/offline/view/tac.css",
+            "client/components/offline/view/view.css",
             "#title { color: green }",
         );
     }

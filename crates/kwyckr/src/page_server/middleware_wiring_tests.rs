@@ -137,7 +137,7 @@ impl MiddlewareBackend {
 struct MiddlewareSite;
 
 impl MiddlewareSite {
-    const ITEMS_PAGE: &'static str = "client/pages/items/tac.html";
+    const ITEMS_PAGE: &'static str = "client/pages/items/view.html";
     const ITEMS_PATH: &'static str = "/items/";
     const ITEMS_CONTROLLER_PATH: &'static str = "server/controllers/ItemsController.js";
     const ITEMS_CONTROLLER: &'static str = "@RequestRoute(\"/items\")\n@Public\nclass ItemsController {\n  @GetRoute\n  getItems() { return [1, 2] }\n\n  @PostRoute\n  postItems() { return { saved: true } }\n}\n";

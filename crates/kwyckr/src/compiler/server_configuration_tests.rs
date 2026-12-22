@@ -12,9 +12,9 @@ impl PrivateConfiguration {
     const CANARY: &'static str = "private-configuration-canary";
     const ENV_NAME: &'static str = "YON_BUILD_MUST_NOT_RESOLVE";
     const FILES: [(&'static str, &'static str); 6] = [
-        ("client/pages/tac.html", "<app-view />"),
+        ("client/pages/view.html", "<app-view />"),
         (
-            "client/components/app/view/tac.html",
+            "client/components/app/view/view.html",
             "<main>Public page</main>",
         ),
         (

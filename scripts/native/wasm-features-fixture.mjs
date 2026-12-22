@@ -390,11 +390,11 @@ class DocumentTitleCheck {
 
   /** @param {string} project */
   static stage(project) {
-    const copied = ['services/KotlinTitleService.kt', 'services/HarnessService.js', 'components/title/kotlin/tac.html']
+    const copied = ['services/KotlinTitleService.kt', 'services/HarnessService.js', 'components/title/kotlin/view.html']
     WasmFeaturesFixture.files(project, {
       ...Object.fromEntries(copied.map((name) => [`client/${name}`, readFileSync(path.join(this.fixture, name), 'utf8')])),
-      'client/components/title/harness/tac.html': this.harness,
-      'client/pages/tac.html': '<title-harness />\n<wasm-probe />\n',
+      'client/components/title/harness/view.html': this.harness,
+      'client/pages/view.html': '<title-harness />\n<wasm-probe />\n',
     })
     return {}
   }

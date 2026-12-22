@@ -193,12 +193,12 @@ async fn apple_builds_link_the_declared_yon_origin_into_the_swift_companion() {
         SwiftYonProject::input(root.path());
         SwiftYonProject::write(
             root.path(),
-            "client/pages/tac.html",
+            "client/pages/view.html",
             "<greeting-panel hydrate=\"load\" />\n",
         );
         SwiftYonProject::write(
             root.path(),
-            "client/components/greeting/panel/tac.html",
+            "client/components/greeting/panel/view.html",
             "<button on:click=\"greeting.ask()\">Ask</button>\n",
         );
         SwiftYonProject::write(

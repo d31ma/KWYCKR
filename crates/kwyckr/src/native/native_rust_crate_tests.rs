@@ -59,10 +59,10 @@ impl NativeRustCrateTests {
         Self::write(&client.join("models/Greeting.rs"), Self::MODEL);
         Self::write(&client.join("services/GreetingService.rs"), Self::SERVICE);
         Self::write(
-            &client.join("components/greeter/panel/tac.html"),
+            &client.join("components/greeter/panel/view.html"),
             Self::COMPONENT,
         );
-        Self::write(&client.join("pages/tac.html"), Self::PAGE);
+        Self::write(&client.join("pages/view.html"), Self::PAGE);
         Self::write(
             &client.join("shared/native/ProbeHelperMain.rs"),
             Self::HELPER,
@@ -258,11 +258,13 @@ async fn a_rust_declaration_without_a_rust_service_is_refused() {
     let root = NativeRustCrateTests::project(NativeTarget::Linux);
     std::fs::remove_file(root.path().join("client/services/GreetingService.rs")).expect("remove");
     NativeRustCrateTests::write(
-        &root.path().join("client/components/greeter/panel/tac.html"),
+        &root
+            .path()
+            .join("client/components/greeter/panel/view.html"),
         "<main><h1>Greeter</h1></main>\n",
     );
     NativeRustCrateTests::write(
-        &root.path().join("client/pages/tac.html"),
+        &root.path().join("client/pages/view.html"),
         "<greeter-panel />\n",
     );
     let options = super::compiler::NativeBuildOptions {

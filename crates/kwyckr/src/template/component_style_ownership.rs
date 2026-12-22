@@ -24,7 +24,7 @@ impl ComponentStyleOwnership {
     const KIND: &'static str = "k";
     const LITERAL: &'static str = "lit";
     const VALUE: &'static str = "v";
-    const HELP: &'static str = "Move component CSS beside its HTML in tac.css. Declare global colors, fonts, resets and pinned vendors through client/manifest.json tac.styles and audited tac.styleSources; component HTML cannot load a separate global stylesheet.";
+    const HELP: &'static str = "Move component CSS beside its HTML in view.css. Declare global colors, fonts, resets and pinned vendors through client/manifest.json tac.styles and audited tac.styleSources; component HTML cannot load a separate global stylesheet.";
 
     pub(super) fn compile(
         path: &Path,
@@ -59,7 +59,7 @@ impl ComponentStyleOwnership {
 
     fn node_failure(node: &TemplateNode) -> Option<Diagnostic> {
         match &node.kind {
-            TemplateNodeKind::Element { tag, .. } if tag == Self::STYLE => Some(Self::failure(node, "Component HTML cannot contain a style element outside its owned tac.css.")),
+            TemplateNodeKind::Element { tag, .. } if tag == Self::STYLE => Some(Self::failure(node, "Component HTML cannot contain a style element outside its owned view.css.")),
             TemplateNodeKind::Element { tag, attributes, .. } if tag == Self::LINK => Self::stylesheet_link(attributes).then(|| Self::failure(node, "Component HTML cannot declare a stylesheet or a link whose dynamic resource role may load stylesheet content.")),
             _ => None,
         }

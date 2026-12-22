@@ -18,13 +18,13 @@ impl DotnetTaskBrowserFixture {
             ),
         ),
         (
-            "client/pages/tac.html",
-            include_str!("../../tests/fixtures/tac-dotnet-tasks/client/pages/tac.html"),
+            "client/pages/view.html",
+            include_str!("../../tests/fixtures/tac-dotnet-tasks/client/pages/view.html"),
         ),
         (
-            "client/components/task/probe/tac.html",
+            "client/components/task/probe/view.html",
             include_str!(
-                "../../tests/fixtures/tac-dotnet-tasks/client/components/task/probe/tac.html"
+                "../../tests/fixtures/tac-dotnet-tasks/client/components/task/probe/view.html"
             ),
         ),
     ];

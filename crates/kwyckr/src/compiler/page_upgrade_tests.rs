@@ -20,10 +20,10 @@ fn a_page_stylesheet_splits_rule_by_rule_and_keeps_its_text() {
 fn page_markup_diagnostics_are_the_ones_bundle_gives() {
     let names = BTreeSet::from([String::from("hero")]);
     let refused =
-        PageUpgrade::markup_diagnostics("<main><hero /></main>", "client/pages/tac.html", &names);
+        PageUpgrade::markup_diagnostics("<main><hero /></main>", "client/pages/view.html", &names);
     assert_eq!(refused.len(), 1, "{refused:?}");
     assert_eq!(refused[0].code.number(), 1309);
     assert!(
-        PageUpgrade::markup_diagnostics("<hero />\n", "client/pages/tac.html", &names).is_empty()
+        PageUpgrade::markup_diagnostics("<hero />\n", "client/pages/view.html", &names).is_empty()
     );
 }

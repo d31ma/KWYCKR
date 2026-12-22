@@ -6,10 +6,10 @@ use std::path::Path;
 #[tokio::test]
 async fn script_assets_share_behavior_code_without_merging_source_contexts() {
     let root = tempfile::tempdir().expect("project");
-    ScriptAssetFixture::write(root.path(), "client/pages/tac.html", "<counter-panel />");
+    ScriptAssetFixture::write(root.path(), "client/pages/view.html", "<counter-panel />");
     ScriptAssetFixture::write(
         root.path(),
-        "client/components/counter-panel/tac.html",
+        "client/components/counter-panel/view.html",
         "<p>{alpha.count} {beta.count}</p>",
     );
     ScriptAssetFixture::write(
@@ -78,10 +78,10 @@ impl ScriptAssetFixture {
     }
 
     fn project(root: &Path, import: &str) {
-        Self::write(root, "client/pages/tac.html", "<label-panel />");
+        Self::write(root, "client/pages/view.html", "<label-panel />");
         Self::write(
             root,
-            "client/components/label-panel/tac.html",
+            "client/components/label-panel/view.html",
             "<main>{label.text}</main>",
         );
         Self::write(

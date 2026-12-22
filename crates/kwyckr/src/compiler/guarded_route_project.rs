@@ -6,10 +6,10 @@ use std::path::Path;
 pub(crate) struct GuardedRouteProject;
 
 impl GuardedRouteProject {
-    const ORDERS_PAGE: &'static str = "client/pages/orders/tac.html";
+    const ORDERS_PAGE: &'static str = "client/pages/orders/view.html";
     const PAGE_TEXT: &'static str = "<test-view1 />";
-    const PAGE: &'static str = "client/pages/tac.html";
-    const VIEW: &'static str = "client/components/test/view1/tac.html";
+    const PAGE: &'static str = "client/pages/view.html";
+    const VIEW: &'static str = "client/components/test/view1/view.html";
     const VIEW_TEXT: &'static str = "<main aria-label=\"Home\"><h1>Home</h1></main>";
     const ROLES: [(&'static str, &'static str); 2] = [
         ("server/roles/Admin.js", "export default class Admin {}\n"),

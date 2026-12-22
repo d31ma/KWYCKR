@@ -13,10 +13,10 @@ impl ModelScriptFixture {
     }
 
     fn project(root: &Path, extension: &str) {
-        Self::write(root, "client/pages/tac.html", "<input-panel />");
+        Self::write(root, "client/pages/view.html", "<input-panel />");
         Self::write(
             root,
-            "client/components/input-panel/tac.html",
+            "client/components/input-panel/view.html",
             "<main>{input.calls}</main>",
         );
         let field = ["name;", "name: string;"][usize::from(extension == "ts")];

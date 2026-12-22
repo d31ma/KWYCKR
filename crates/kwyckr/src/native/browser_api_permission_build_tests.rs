@@ -17,7 +17,7 @@ impl AskingProject {
         )
         .expect("manifest");
         fs::write(
-            root.path().join("client/pages/tac.html"),
+            root.path().join("client/pages/view.html"),
             "<main>Home</main>",
         )
         .expect("view");

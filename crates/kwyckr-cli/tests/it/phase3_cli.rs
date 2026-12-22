@@ -8,16 +8,16 @@ impl PhaseThreeProject {
     const BUILD: &'static str = "build";
     const DIAGNOSTIC_FORMAT: &'static str = "--diagnostic-format";
     const JSON: &'static str = "json";
-    const PAGE: &'static str = "client/pages/tac.html";
+    const PAGE: &'static str = "client/pages/view.html";
     const INDEX: &'static str = "dist/index.html";
     const CLIENT_SCRIPT: &'static str = r#"src="/.tachyon/tac-client.js""#;
     const CLIENT_RUNTIME: &'static str = "dist/.tachyon/tac-client.js";
     const FIRST_BUILD: &'static str = "compiled=1 reused=0";
     const REUSED_BUILD: &'static str = "compiled=0 reused=1";
-    const CARD: &'static str = "client/components/shared/card/tac.html";
+    const CARD: &'static str = "client/components/shared/card/view.html";
     const BUILD_STATE: &'static str = "dist/.tachyon/build-state.json";
     const SERVICE_PAGE: &'static str = "<test-view11 />";
-    const SERVICE_VIEW: &'static str = "client/components/test/view11/tac.html";
+    const SERVICE_VIEW: &'static str = "client/components/test/view11/view.html";
     const SAFE_VIEW: &'static str = "<main>safe</main>";
     const SIZE_LIMIT: usize = 1_048_576;
     const VIEW_CODE: &'static str = "KW1301";
@@ -53,10 +53,10 @@ impl PhaseThreeProject {
     ];
     const PLAIN_VIEW: &'static str = "<main>page</main>";
     const SHAPES_PAGE: &'static str = "<test-view8 />";
-    const SHAPES_VIEW: &'static str = "client/components/test/view8/tac.html";
+    const SHAPES_VIEW: &'static str = "client/components/test/view8/view.html";
     const PATH_CODE: &'static str = "YC1310";
     const BROKEN_PAGE: &'static str = "<test-view6 />";
-    const BROKEN_VIEW: &'static str = "client/components/test/view6/tac.html";
+    const BROKEN_VIEW: &'static str = "client/components/test/view6/view.html";
     #[cfg(unix)]
     const OUTSIDE: &'static str = "outside.html";
 
@@ -136,10 +136,10 @@ impl PhaseThreeProject {
 
     fn write_mount_policy_project(root: &Path) -> Result<(), Box<dyn Error>> {
         Self::write(root, Self::PAGE, Self::MOUNT_PAGE)?;
-        Self::write(root, "client/pages/fragment/tac.html", "<test-view2 />")?;
+        Self::write(root, "client/pages/fragment/view.html", "<test-view2 />")?;
         Self::write(
             root,
-            "client/components/test/view2/tac.html",
+            "client/components/test/view2/view.html",
             r#"<section><demo-load label="Fragment" hydrate="load"></demo-load></section>"#,
         )?;
         for (second, instance, class) in Self::SERVICES {
@@ -147,7 +147,7 @@ impl PhaseThreeProject {
         }
         Self::write(
             root,
-            "client/components/demo/never/tac.html",
+            "client/components/demo/never/view.html",
             "<button data-kind=\"never\">{label}</button>",
         )
     }
@@ -160,7 +160,7 @@ impl PhaseThreeProject {
     ) -> Result<(), Box<dyn Error>> {
         Self::write(
             root,
-            &format!("client/components/demo/{second}/tac.html"),
+            &format!("client/components/demo/{second}/view.html"),
             format!("<button data-kind=\"{second}\">{{{instance}.label}}</button>"),
         )?;
         Self::write(
@@ -212,7 +212,7 @@ export default class {class} {{
         Self::write(root, Self::PAGE, "<test-view3 />")?;
         Self::write(
             root,
-            "client/components/test/view3/tac.html",
+            "client/components/test/view3/view.html",
             "<main><shared-card label=\"One\"></shared-card></main>",
         )?;
         Self::write(root, Self::CARD, "<p>{label}</p>")
@@ -243,7 +243,7 @@ fn client_shared_assets_are_published_at_the_stable_shared_path() -> Result<(), 
     PhaseThreeProject::write(root, PhaseThreeProject::PAGE, "<test-view1 />")?;
     PhaseThreeProject::write(
         root,
-        "client/components/test/view1/tac.html",
+        "client/components/test/view1/view.html",
         r#"<main><img src="/shared/assets/mark.svg" alt="mark"></main>"#,
     )?;
     PhaseThreeProject::write(root, "client/shared/assets/mark.svg", mark)?;
@@ -400,12 +400,12 @@ fn a_component_cycle_fails_closed() -> Result<(), Box<dyn Error>> {
     PhaseThreeProject::write(root, PhaseThreeProject::PAGE, "<cycle-one></cycle-one>")?;
     PhaseThreeProject::write(
         root,
-        "client/components/cycle/one/tac.html",
+        "client/components/cycle/one/view.html",
         "<cycle-two></cycle-two>",
     )?;
     PhaseThreeProject::write(
         root,
-        "client/components/cycle/two/tac.html",
+        "client/components/cycle/two/view.html",
         "<cycle-one></cycle-one>",
     )?;
     let (succeeded, message) = PhaseThreeProject::refusal(root)?;
@@ -425,7 +425,7 @@ fn a_mounted_component_without_a_module_fails_closed() -> Result<(), Box<dyn Err
     )?;
     PhaseThreeProject::write(
         root,
-        "client/components/missing/module/tac.html",
+        "client/components/missing/module/view.html",
         "<p>Client content</p>",
     )?;
     let (succeeded, message) = PhaseThreeProject::refusal(root)?;
@@ -473,12 +473,12 @@ fn hostile_view_markup_reports_every_parser_error() -> Result<(), Box<dyn Error>
 fn a_broken_component_and_a_file_beside_it_both_fail() -> Result<(), Box<dyn Error>> {
     let project = tempfile::tempdir()?;
     let root = project.path();
-    PhaseThreeProject::write(root, "client/components/bad/template/tac.html", "<main>")?;
+    PhaseThreeProject::write(root, "client/components/bad/template/view.html", "<main>")?;
     PhaseThreeProject::write(root, "client/components/bad/template/tac.py", "x = 1")?;
     PhaseThreeProject::write(root, PhaseThreeProject::PAGE, "<test-view7 />")?;
     PhaseThreeProject::write(
         root,
-        "client/components/test/view7/tac.html",
+        "client/components/test/view7/view.html",
         PhaseThreeProject::PLAIN_VIEW,
     )?;
     let (succeeded, message) = PhaseThreeProject::refusal(root)?;
@@ -504,7 +504,7 @@ fn a_component_view_that_is_a_link_fails() -> Result<(), Box<dyn Error>> {
         PhaseThreeProject::PLAIN_VIEW,
     )?;
     PhaseThreeProject::write(root, PhaseThreeProject::OUTSIDE, "<p>linked</p>")?;
-    let link = root.join("client/components/linked/card/tac.html");
+    let link = root.join("client/components/linked/card/view.html");
     std::fs::create_dir_all(link.parent().ok_or("the link has no folder")?)?;
     std::os::unix::fs::symlink(root.join(PhaseThreeProject::OUTSIDE), link)?;
     let (succeeded, message) = PhaseThreeProject::refusal(root)?;
@@ -529,7 +529,7 @@ fn a_component_script_without_a_view_fails() -> Result<(), Box<dyn Error>> {
     )?;
     PhaseThreeProject::write(
         root,
-        "client/components/orphan/script/tac.js",
+        "client/components/orphan/script/view.js",
         "export default class Orphan {}",
     )?;
     let (succeeded, message) = PhaseThreeProject::refusal(root)?;
@@ -538,7 +538,7 @@ fn a_component_script_without_a_view_fails() -> Result<(), Box<dyn Error>> {
         message.contains(PhaseThreeProject::SCRIPT_CODE),
         "{message}"
     );
-    assert!(message.contains("orphan/script/tac.js"), "{message}");
+    assert!(message.contains("orphan/script/view.js"), "{message}");
     Ok(())
 }
 
@@ -549,12 +549,12 @@ fn children_for_a_component_without_a_slot_fail() -> Result<(), Box<dyn Error>> 
     PhaseThreeProject::write(root, PhaseThreeProject::PAGE, "<test-view9 />")?;
     PhaseThreeProject::write(
         root,
-        "client/components/test/view9/tac.html",
+        "client/components/test/view9/view.html",
         "<main><no-slot>child</no-slot></main>",
     )?;
     PhaseThreeProject::write(
         root,
-        "client/components/no/slot/tac.html",
+        "client/components/no/slot/view.html",
         "<p>component</p>",
     )?;
     let (succeeded, message) = PhaseThreeProject::refusal(root)?;
@@ -644,12 +644,12 @@ fn a_script_beside_a_component_view_fails_with_the_service_hint() -> Result<(), 
     PhaseThreeProject::write(root, PhaseThreeProject::PAGE, "<test-view12 />")?;
     PhaseThreeProject::write(
         root,
-        "client/components/test/view12/tac.html",
+        "client/components/test/view12/view.html",
         "<main>{view.count}</main>",
     )?;
     PhaseThreeProject::write(
         root,
-        "client/components/test/view12/tac.js",
+        "client/components/test/view12/view.js",
         "export default class View { count = 0 }",
     )?;
     let (succeeded, message) = PhaseThreeProject::refusal(root)?;
@@ -658,7 +658,7 @@ fn a_script_beside_a_component_view_fails_with_the_service_hint() -> Result<(), 
         message.contains(PhaseThreeProject::SCRIPT_CODE),
         "{message}"
     );
-    assert!(message.contains("test/view12/tac.js"), "{message}");
+    assert!(message.contains("test/view12/view.js"), "{message}");
     assert!(
         message.contains("client/services/<Name>Service.<ext>"),
         "{message}"
@@ -818,10 +818,10 @@ fn diagnostics_from_two_sources_are_reported_together() -> Result<(), Box<dyn Er
         PhaseThreeProject::BROKEN_VIEW,
         "<main>{missing value</main>",
     )?;
-    PhaseThreeProject::write(root, "client/pages/second/tac.html", "<test-view5 />")?;
+    PhaseThreeProject::write(root, "client/pages/second/view.html", "<test-view5 />")?;
     PhaseThreeProject::write(
         root,
-        "client/components/test/view5/tac.html",
+        "client/components/test/view5/view.html",
         "<logic else>orphan</logic>",
     )?;
     let (succeeded, codes) = PhaseThreeProject::json_codes(root)?;

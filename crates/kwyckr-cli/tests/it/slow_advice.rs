@@ -115,9 +115,9 @@ impl SlowAdvice {
     const ANSWER_WAIT: Duration = Duration::from_secs(45);
     const READ_LIMIT: Duration = Duration::from_secs(5);
     const FILES: [(&'static str, &'static str); 2] = [
-        ("client/pages/tac.html", "<app-view />"),
+        ("client/pages/view.html", "<app-view />"),
         (
-            "client/components/app/view/tac.html",
+            "client/components/app/view/view.html",
             "<main aria-label=\"Slow\"><h1>Slow advice</h1></main>",
         ),
     ];

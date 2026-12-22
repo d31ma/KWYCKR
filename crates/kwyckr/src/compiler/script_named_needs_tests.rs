@@ -5,9 +5,9 @@ pub(super) struct ScriptNamedNeeds;
 
 impl ScriptNamedNeeds {
     const PAGE: [(&'static str, &'static str); 2] = [
-        ("client/pages/tac.html", "<greeting-panel />"),
+        ("client/pages/view.html", "<greeting-panel />"),
         (
-            "client/components/greeting/panel/tac.html",
+            "client/components/greeting/panel/view.html",
             "<p>{welcome.welcome()} {hello.hello()}</p>",
         ),
     ];

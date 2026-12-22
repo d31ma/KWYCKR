@@ -12,6 +12,7 @@ use std::fs;
 use std::path::{Component as PathComponent, Path, PathBuf};
 use yckr_core::content_digest::hex_digest;
 use yckr_core::failure::{diagnostic, source_span};
+use yckr_core::page_file_name::PageFileName;
 use yckr_diagnostics::Diagnostic;
 
 #[derive(Clone, Debug, Default)]
@@ -228,10 +229,10 @@ fn inspect_component_file(
         ));
         return;
     };
-    if !matches!(name, "tac.html" | "tac.css") {
+    let Some(extension @ ("html" | "css")) = PageFileName::extension(name) else {
         report_file_beside_view(root, path, name, diagnostics);
         return;
-    }
+    };
     let Some(parent) = path.parent() else {
         return;
     };
@@ -243,18 +244,37 @@ fn inspect_component_file(
             0,
             relative.len(),
             "Component path must name a tag that is not a standard HTML element.",
-            "Rename the directory: client/components/date-picker/tac.html names \
-             <date-picker>, and client/components/product/card/tac.html names \
+            "Rename the directory: client/components/date-picker/view.html names \
+             <date-picker>, and client/components/product/card/view.html names \
              <product-card>.",
         ));
         return;
     };
     let files = components.entry(component_name).or_default();
-    if name == "tac.html" {
-        files.template = Some(path.to_path_buf());
+    let slot = if extension == "html" {
+        &mut files.template
     } else {
-        files.style = Some(path.to_path_buf());
-    }
+        &mut files.style
+    };
+    let earlier = slot.replace(path.to_path_buf());
+    diagnostics.extend(earlier.map(|earlier| two_names_diagnostic(root, &earlier, path)));
+}
+
+fn two_names_diagnostic(root: &Path, first: &Path, second: &Path) -> Diagnostic {
+    let relative = |path: &Path| portable_path(path.strip_prefix(root).unwrap_or(path));
+    let (first, second) = (relative(first), relative(second));
+    let name = |path: &str| String::from(path.rsplit('/').next().unwrap_or(path));
+    let mut names = [name(&first), name(&second)];
+    names.sort_by_key(|name| PageFileName::new_name(name).is_some());
+    let [kept, old] = names;
+    component_diagnostic(
+        1401,
+        &second,
+        0,
+        second.len(),
+        &format!("'{first}' and '{second}' are the same component file under two names."),
+        &format!("Keep {kept} and delete {old}."),
+    )
 }
 
 fn report_file_beside_view(
@@ -275,20 +295,20 @@ fn report_file_beside_view(
             0,
             relative.len(),
             &format!("Components use services: '{relative}' cannot sit beside a component view."),
-            "A component directory holds tac.html and tac.css. Move this file to \
+            "A component directory holds view.html and view.css. Move this file to \
              client/services/<Name>Service.<ext>, annotate the class @Service(), and \
              address it from the view as {<name>.field} (ADR 0030).",
         ));
         return;
     }
-    if name.starts_with("tac.") || name.starts_with("tachyon-wasm.") {
+    if PageFileName::extension(name).is_some() || name.starts_with("tachyon-wasm.") {
         diagnostics.push(component_diagnostic(
             1401,
             &relative,
             0,
             relative.len(),
             "Component companion is not a supported file.",
-            "A component directory holds tac.html and tac.css; behaviour lives in \
+            "A component directory holds view.html and view.css; behaviour lives in \
              client/services (ADR 0030). Browser WASM companions are retired.",
         ));
     }
@@ -338,7 +358,7 @@ fn report_orphan_style(
         &portable_path(style.strip_prefix(project_root).unwrap_or(style)),
         0,
         0,
-        &format!("Component '{name}' has a stylesheet but no tac.html."),
+        &format!("Component '{name}' has a stylesheet but no view.html."),
         "Add the component template or remove the orphan stylesheet.",
     ));
 }
@@ -560,9 +580,9 @@ mod tests {
     fn a_component_directory_names_its_tag_at_any_depth() {
         let root = project();
         for relative in [
-            "client/components/clicker/tac.html",
-            "client/components/date-picker/tac.html",
-            "client/components/product/card/tac.html",
+            "client/components/clicker/view.html",
+            "client/components/date-picker/view.html",
+            "client/components/product/card/view.html",
         ] {
             write(&root.path().join(relative), "<div>x</div>");
         }
@@ -625,7 +645,7 @@ mod tests {
     fn a_component_may_not_shadow_a_standard_html_element() {
         let root = project();
         write(
-            &root.path().join("client/components/section/tac.html"),
+            &root.path().join("client/components/section/view.html"),
             "<div>x</div>",
         );
 
@@ -641,8 +661,8 @@ mod tests {
     fn registry_discovers_components_styles_and_a_stable_digest() {
         let root = project();
         let component = root.path().join("client/components/product/card");
-        write(&component.join("tac.html"), "<p>{label}</p>");
-        write(&component.join("tac.css"), "p { color: red }");
+        write(&component.join("view.html"), "<p>{label}</p>");
+        write(&component.join("view.css"), "p { color: red }");
         let first = ComponentRegistry::discover(root.path()).unwrap_or_else(|_| unreachable!());
         let second = ComponentRegistry::discover(root.path()).unwrap_or_else(|_| unreachable!());
         assert_eq!(first.digest(), second.digest());
@@ -651,9 +671,9 @@ mod tests {
             .and_then(super::ComponentDefinition::style_path)
             .and_then(Path::file_name)
             .and_then(std::ffi::OsStr::to_str);
-        assert_eq!(selected, Some("tac.css"));
+        assert_eq!(selected, Some("view.css"));
 
-        write(&component.join("tac.css"), "p { color: blue }");
+        write(&component.join("view.css"), "p { color: blue }");
         let third = ComponentRegistry::discover(root.path()).unwrap_or_else(|_| unreachable!());
         assert_ne!(first.digest(), third.digest());
     }
@@ -662,9 +682,9 @@ mod tests {
     fn a_browser_script_beside_a_component_view_fails_ty1310() {
         let root = project();
         let component = root.path().join("client/components/product/card");
-        write(&component.join("tac.html"), "<p>{card.label}</p>");
+        write(&component.join("view.html"), "<p>{card.label}</p>");
         write(
-            &component.join("tac.js"),
+            &component.join("view.js"),
             "export default class Card { label = 'x' }",
         );
 
@@ -672,7 +692,7 @@ mod tests {
         let text = failure.to_string();
         assert!(text.contains("KW1310"), "{text}");
         assert!(text.contains("Components use services"), "{text}");
-        assert!(text.contains("product/card/tac.js"), "{text}");
+        assert!(text.contains("product/card/view.js"), "{text}");
         assert!(
             text.contains("client/services/<Name>Service.<ext>"),
             "{text}"
@@ -684,16 +704,16 @@ mod tests {
     fn a_typescript_script_beside_a_component_view_fails_ty1310() {
         let root = project();
         let component = root.path().join("client/components/typed/card");
-        write(&component.join("tac.html"), "<p>{card.label}</p>");
+        write(&component.join("view.html"), "<p>{card.label}</p>");
         write(
-            &component.join("tac.ts"),
+            &component.join("view.ts"),
             "export default class Card { label: string = 'x' }",
         );
 
         let failure = ComponentRegistry::discover(root.path()).expect_err("script beside view");
         assert!(failure.to_string().contains("KW1310"), "{failure}");
         assert!(
-            failure.to_string().contains("typed/card/tac.ts"),
+            failure.to_string().contains("typed/card/view.ts"),
             "{failure}"
         );
     }
@@ -702,21 +722,21 @@ mod tests {
     fn native_companions_beside_a_component_view_fail_ty1310() {
         let root = project();
         let component = root.path().join("client/components/owned/card");
-        write(&component.join("tac.html"), "<p>{card.count}</p>");
+        write(&component.join("view.html"), "<p>{card.count}</p>");
         write(
-            &component.join("tac.swift"),
+            &component.join("view.swift"),
             "final class Companion { var count = 1 }",
         );
         write(
-            &component.join("tac.rs"),
+            &component.join("view.rs"),
             "#[derive(Default)] struct Companion { count: i64 }",
         );
         write(
-            &component.join("tac.kt"),
+            &component.join("view.kt"),
             "class Companion { var count = 1 }",
         );
         write(
-            &component.join("tac.cs"),
+            &component.join("view.cs"),
             "public class Companion { public int Count = 1; }",
         );
 
@@ -728,7 +748,7 @@ mod tests {
             .filter(|diagnostic| diagnostic.code.number() == 1310)
             .count();
         assert_eq!(ty1310, 4, "{text}");
-        for name in ["tac.swift", "tac.rs", "tac.kt", "tac.cs"] {
+        for name in ["view.swift", "view.rs", "view.kt", "view.cs"] {
             assert!(text.contains(&format!("owned/card/{name}")), "{text}");
         }
     }
@@ -737,7 +757,7 @@ mod tests {
     fn island_sidecars_beside_a_component_view_fail_ty1310() {
         let root = project();
         let component = root.path().join("client/components/dual/island");
-        write(&component.join("tac.html"), "<p>{label}</p>");
+        write(&component.join("view.html"), "<p>{label}</p>");
         write(
             &component.join("tachyon-island.js"),
             "export default class RewriteIsland {}",
@@ -757,7 +777,7 @@ mod tests {
     fn wasm_sidecars_beside_a_component_view_are_unsupported_files() {
         let root = project();
         let component = root.path().join("client/components/language/rust");
-        write(&component.join("tac.html"), "<p>{count}</p>");
+        write(&component.join("view.html"), "<p>{count}</p>");
         write(
             &component.join("tachyon-wasm.rs"),
             "#[no_mangle] pub extern \"C\" fn tac_alloc(_: i32) -> i32 { 0 }",
@@ -779,8 +799,8 @@ mod tests {
     fn a_style_is_kept_beside_its_view() {
         let root = project();
         let component = root.path().join("client/components/styled/card");
-        write(&component.join("tac.html"), "<p>{label}</p>");
-        write(&component.join("tac.css"), "p { margin: 0 }");
+        write(&component.join("view.html"), "<p>{label}</p>");
+        write(&component.join("view.css"), "p { margin: 0 }");
 
         let registry = ComponentRegistry::discover(root.path()).expect("registry");
         let card = registry
@@ -794,18 +814,18 @@ mod tests {
         let root = project();
         let components = root.path().join("client/components");
         write(
-            &components.join("one/tac.html"),
+            &components.join("one/view.html"),
             "<p>invalid single segment</p>",
         );
         write(
-            &components.join("cycle/one/tac.html"),
+            &components.join("cycle/one/view.html"),
             "<cycle-two></cycle-two>",
         );
         write(
-            &components.join("cycle/two/tac.html"),
+            &components.join("cycle/two/view.html"),
             "<cycle-one></cycle-one>",
         );
-        write(&components.join("orphan/style/tac.css"), "p { margin: 0 }");
+        write(&components.join("orphan/style/view.css"), "p { margin: 0 }");
         let error = ComponentRegistry::discover(root.path()).expect_err("invalid components");
         assert!(error.to_string().contains("KW1401"), "{error}");
         assert!(error.to_string().contains("KW1403"), "{error}");
@@ -822,7 +842,7 @@ mod tests {
     fn a_malformed_template_and_an_unsupported_companion_fail_closed() {
         let root = project();
         let component = root.path().join("client/components/bad/template");
-        write(&component.join("tac.html"), "<main>");
+        write(&component.join("view.html"), "<main>");
         write(&component.join("tac.py"), "x = 1");
         let error = ComponentRegistry::discover(root.path()).expect_err("malformed");
         assert!(error.to_string().contains("KW1301"));
@@ -833,8 +853,8 @@ mod tests {
     fn a_binary_script_beside_a_view_fails_closed() {
         let root = project();
         let component = root.path().join("client/components/bad/script");
-        write(&component.join("tac.html"), "<p>safe</p>");
-        fs::write(component.join("tac.js"), b"bad\0script").unwrap_or_else(|_| unreachable!());
+        write(&component.join("view.html"), "<p>safe</p>");
+        fs::write(component.join("view.js"), b"bad\0script").unwrap_or_else(|_| unreachable!());
         let error = ComponentRegistry::discover(root.path()).expect_err("script beside view");
         assert!(error.to_string().contains("KW1310"), "{error}");
     }

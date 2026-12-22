@@ -5,9 +5,9 @@ use crate::{BuildOptions, Failure, WebCompiler};
 pub(crate) struct FilePickerPage;
 
 impl FilePickerPage {
-    const PAGE: (&'static str, &'static str) = ("client/pages/tac.html", "<picker-panel />");
+    const PAGE: (&'static str, &'static str) = ("client/pages/view.html", "<picker-panel />");
     const PANEL: (&'static str, &'static str) = (
-        "client/components/picker/panel/tac.html",
+        "client/components/picker/panel/view.html",
         "<p>{picker.title}</p>",
     );
 

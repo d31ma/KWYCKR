@@ -10,9 +10,9 @@ impl ThrowingController {
     const OUTPUT: &'static str = "dist";
     const INDEX: &'static str = "index.html";
     const FILES: [(&'static str, &'static str); 3] = [
-        ("client/pages/tac.html", "<app-view />"),
+        ("client/pages/view.html", "<app-view />"),
         (
-            "client/components/app/view/tac.html",
+            "client/components/app/view/view.html",
             "<main>Client only</main>",
         ),
         (
