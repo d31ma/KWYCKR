@@ -434,26 +434,7 @@ pub(super) fn swift_source_serving(
             include_str!("AppleApplicationState.swift"),
         )
         .replace("__NATIVE_MENUS__", include_str!("menus/MacOsMenus.swift"))
-        .replace(
-            "__NATIVE_MENU_MODELS__",
-            concat!(
-                include_str!("menus/MacOsMenuGroup.swift"),
-                include_str!("menus/MacOsMenuDestination.swift"),
-                include_str!("menus/MacOsMenuShortcut.swift"),
-                include_str!("menus/MacOsMenuRoute.swift"),
-                include_str!("menus/MacOsMenuNavigation.swift"),
-                include_str!("menus/MacOsMenuHistory.swift"),
-                include_str!("menus/MacOsMenuWindow.swift"),
-                include_str!("menus/MacOsMenuAction.swift"),
-                include_str!("menus/MacOsMenuActions.swift"),
-                include_str!("menus/MacOsTrayItem.swift"),
-                include_str!("menus/MacOsTrayRuns.swift"),
-                include_str!("menus/MacOsTray.swift"),
-                include_str!("menus/MacOsTrayCalls.swift"),
-                include_str!("menus/MacOsTrayWindow.swift"),
-                include_str!("menus/MacOsPageOwners.swift"),
-            ),
-        )
+        .replace("__NATIVE_MENU_MODELS__", MacOsHostGenerator::MENU_MODELS)
         .replace(
             "__NATIVE_MENU_CALLS__",
             super::mac_os_menu_action_source::MacOsMenuActionSource::swift_calls(
@@ -470,6 +451,23 @@ pub(super) const fn host_source() -> &'static str {
 }
 
 impl MacOsHostGenerator {
+    const MENU_MODELS: &str = concat!(
+        include_str!("menus/MacOsMenuGroup.swift"),
+        include_str!("menus/MacOsMenuDestination.swift"),
+        include_str!("menus/MacOsMenuShortcut.swift"),
+        include_str!("menus/MacOsMenuRoute.swift"),
+        include_str!("menus/MacOsMenuNavigation.swift"),
+        include_str!("menus/MacOsMenuHistory.swift"),
+        include_str!("menus/MacOsMenuWindow.swift"),
+        include_str!("menus/MacOsMenuAction.swift"),
+        include_str!("menus/MacOsMenuActions.swift"),
+        include_str!("menus/MacOsTrayItem.swift"),
+        include_str!("menus/MacOsTrayRuns.swift"),
+        include_str!("menus/MacOsTray.swift"),
+        include_str!("menus/MacOsTrayCalls.swift"),
+        include_str!("menus/MacOsTrayWindow.swift"),
+        include_str!("menus/MacOsPageOwners.swift"),
+    );
     const LOGIN_ITEM: &str = concat!(
         include_str!("capabilities/MacOsLoginService.swift"),
         include_str!("capabilities/MacOsMainAppLoginService.swift"),

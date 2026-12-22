@@ -1,4 +1,4 @@
-# 0161. A tray title may have coloured runs and a fixed width
+# 0156. A tray title may have coloured runs and a fixed width
 
 Date: 2026-12-21
 
