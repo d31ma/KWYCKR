@@ -1,8 +1,7 @@
-# ADR NNNN: File answers may opt in to same-origin frames
+# ADR 0162: File Answers May Opt In to Same-Origin Frames
 
-## Status
-
-Accepted.
+- Status: Accepted
+- Date: 2026-12-21
 
 ## Context
 
@@ -19,6 +18,9 @@ cannot do it: the browser refuses the frame.
   ```json
   { "tac": { "frames": { "files": ["documents"] } } }
   ```
+
+  Every manifest setting sits under `tac` today, so this one does too; a
+  later rename of the manifest settings moves it with the rest.
 
 - The page server frames an answer only when all of these hold:
   1. it forwarded the request to the backend;
