@@ -1,5 +1,5 @@
 use super::ForwardedHeaders;
-use axum::http::{HeaderMap, HeaderValue};
+use axum::http::{HeaderMap, HeaderName, HeaderValue};
 use std::net::IpAddr;
 use yckr_core::safety::TrustedProxies;
 
@@ -144,7 +144,7 @@ fn a_forwarded_for_value_that_is_not_text_is_named_as_unreadable() {
 
     assert_eq!(
         ForwardedHeaders::unreadable(&headers),
-        Some("x-forwarded-for")
+        Some(HeaderName::from_static("x-forwarded-for"))
     );
 }
 
@@ -154,7 +154,7 @@ fn a_forwarded_proto_value_that_is_not_text_is_named_as_unreadable() {
 
     assert_eq!(
         ForwardedHeaders::unreadable(&headers),
-        Some("x-forwarded-proto")
+        Some(HeaderName::from_static("x-forwarded-proto"))
     );
 }
 
