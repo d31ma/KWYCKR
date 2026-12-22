@@ -335,11 +335,12 @@ fn tac_source_convention_same_language_shared_utilities_participate_in_existing_
         "client/shared/utils/text/TitleUtils.js",
         TacSourceConventionTests::JAVASCRIPT,
     );
-    TacSourceConventionTests::write(root.path(), "client/services/TitleService.js", "");
+    let service = "const title = TitleUtils;\n";
+    TacSourceConventionTests::write(root.path(), "client/services/TitleService.js", service);
     let source = crate::annotation_modules::assemble(
         root.path(),
         Path::new("client/services/TitleService.js"),
-        "",
+        service,
         "tac",
     )
     .unwrap_or_else(|failure| panic!("shared utility composition: {failure}"))

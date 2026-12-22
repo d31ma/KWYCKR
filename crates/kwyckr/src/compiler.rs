@@ -148,6 +148,8 @@ mod tac_component_scope_tests;
 mod tac_source_convention_tests;
 #[cfg(test)]
 mod tac_utility_import_tests;
+#[cfg(test)]
+mod utility_reach_tests;
 mod typescript_cache;
 mod typescript_compiler;
 mod typescript_field_type;

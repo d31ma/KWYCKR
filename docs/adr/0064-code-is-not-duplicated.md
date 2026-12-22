@@ -197,3 +197,15 @@ accepted exception to this ADR, for these reasons:
 
 `runtimes/` is not an application realm, so `TY1315` does not read these
 files. A fix to the shared methods must be made in both loaders.
+
+## Amendment: a program holds only the utilities it reaches (2026-12-21)
+
+This amends decision 4 (YCKR c6edbd5, pinned by KWYCKR on 2026-12-21).
+Every utility class of a realm stays visible to every program of that realm
+and language, with no import. A program is composed only with the utilities
+it reaches: a utility whose class name appears in the program's code
+(comments and strings do not count), or in the code of a role file composed
+with it, and then every utility those utilities name or import, in turn.
+JS/TS utilities a program imports stay shared modules, served once. A utility
+that no program reaches is not composed, so a check that runs on composed
+programs does not see it.
