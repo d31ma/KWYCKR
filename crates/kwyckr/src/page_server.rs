@@ -32,6 +32,7 @@ mod early_answer_stream;
 mod error_page;
 mod error_page_server;
 mod error_page_wait;
+mod file_framing;
 mod forward_attempt;
 mod forwarded_headers;
 #[cfg(test)]

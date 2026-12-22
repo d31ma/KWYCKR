@@ -26,7 +26,8 @@ impl FramingSite {
     const HOST: &'static str = "localhost";
     const API: &'static str = "Accept: application/json\r\nSec-Fetch-Mode: cors\r\n";
     const NAVIGATION: &'static str = "Accept: text/html\r\nSec-Fetch-Mode: navigate\r\n";
-    const PDF: &'static str = "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n";
+    const PDF: &'static str =
+        "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n";
     const DENY: &'static str = "DENY";
     const SAME_ORIGIN: &'static str = "SAMEORIGIN";
     const NO_ANCESTORS: &'static str = "frame-ancestors 'none'";
@@ -35,8 +36,14 @@ impl FramingSite {
     fn backend() -> Router {
         Router::new()
             .route("/files/report.pdf", get(Self::file))
-            .route("/data", get(|| async { ([(CONTENT_TYPE, "application/json")], "{}") }))
-            .route("/events", get(|| async { ([(CONTENT_TYPE, "text/event-stream")], "data: one\n\n") }))
+            .route(
+                "/data",
+                get(|| async { ([(CONTENT_TYPE, "application/json")], "{}") }),
+            )
+            .route(
+                "/events",
+                get(|| async { ([(CONTENT_TYPE, "text/event-stream")], "data: one\n\n") }),
+            )
     }
 
     async fn file() -> ([(axum::http::HeaderName, &'static str); 3], &'static str) {
@@ -83,7 +90,10 @@ impl FramingSite {
 
     fn assert_denied(answer: &str) {
         assert_eq!(Self::frame_option(answer), Self::DENY, "{answer}");
-        assert!(Self::policy(answer).contains(Self::NO_ANCESTORS), "{answer}");
+        assert!(
+            Self::policy(answer).contains(Self::NO_ANCESTORS),
+            "{answer}"
+        );
     }
 }
 

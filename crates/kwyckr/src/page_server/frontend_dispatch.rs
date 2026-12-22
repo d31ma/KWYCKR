@@ -1,5 +1,6 @@
 use super::backend_forwarder::BackendForwarder;
 use super::declared_route::DeclaredRoute;
+use super::file_framing::FileFraming;
 use super::frontend_middleware::FrontendMiddleware;
 use super::frontend_target::FrontendTarget;
 use super::operator_path::OperatorPath;
@@ -29,6 +30,7 @@ pub(crate) struct FrontendDispatch {
     pub(crate) files: ServeDir,
     pub(crate) asset_cache: AssetCachePolicy,
     pub(crate) forwarder: BackendForwarder,
+    pub(crate) framing: FileFraming,
     pub(crate) middleware: FrontendMiddleware,
     pub(crate) watch: bool,
     pub(crate) hot_updates: HotUpdateHub,
@@ -43,9 +45,35 @@ impl FrontendDispatch {
     ) -> Response<Body> {
         let path = request.uri().path().to_owned();
         let target = dispatch.target(&path, &request);
+        let store = dispatch.backend_file_store(target, &path, &request);
         let mut response = dispatch.serve_target(target, &path, request).await;
         InternalHeaders::remove_from_answer(response.headers_mut());
+        dispatch
+            .framing
+            .apply(store.as_deref(), response.headers_mut());
         response
+    }
+
+    fn backend_file_store(
+        &self,
+        target: FrontendTarget,
+        path: &str,
+        request: &Request<Body>,
+    ) -> Option<String> {
+        let forwarded = [FrontendTarget::Backend, FrontendTarget::SharedBackend].contains(&target);
+        if !forwarded {
+            return None;
+        }
+        self.file_store(path, request)
+    }
+
+    fn file_store(&self, path: &str, request: &Request<Body>) -> Option<String> {
+        let (entries, _) = self.find_route(path)?;
+        let wanted = RouteVerbs::wanted(HttpMethods::protocol(request.method())?);
+        let entry = entries
+            .into_iter()
+            .find(|entry| entry.mapping.verb == wanted)?;
+        entry.mapping.file_answer.clone()
     }
 
     fn target(&self, path: &str, request: &Request<Body>) -> FrontendTarget {
