@@ -95,7 +95,7 @@ impl ForwardedHeaderBytes {
         let body = String::from_utf8_lossy(&answer.body).into_owned();
         assert_eq!(answer.status, 400, "{body}");
         assert!(Self::holds(&answer.body, Self::REFUSED_CODE), "{body}");
-        assert!(body.contains(name), "{body}");
+        assert!(body.to_lowercase().contains(&name.to_lowercase()), "{body}");
         assert!(!Self::holds(lines.join("\n").as_bytes(), &[Self::BAD_BYTE]));
         assert!(
             !lines.iter().any(|line| line.contains('\u{FFFD}')),

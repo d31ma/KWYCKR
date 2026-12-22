@@ -45,7 +45,7 @@ impl ForwardedHeaders {
 
     async fn rewrite(State(edge): State<Self>, request: Request, next: Next) -> Response<Body> {
         match Self::unreadable(request.headers()) {
-            Some(name) => Self::refusal(name),
+            Some(name) => Self::refusal(name.as_str()),
             None => edge.forward(request, next).await,
         }
     }
@@ -59,11 +59,10 @@ impl ForwardedHeaders {
         next.run(request).await
     }
 
-    pub(crate) fn unreadable(headers: &HeaderMap) -> Option<&'static str> {
+    pub(crate) fn unreadable(headers: &HeaderMap) -> Option<HeaderName> {
         Self::CHECKED
-            .iter()
+            .into_iter()
             .find(|name| Self::holds_unreadable(headers, name))
-            .map(HeaderName::as_str)
     }
 
     fn holds_unreadable(headers: &HeaderMap, name: &HeaderName) -> bool {
