@@ -6,6 +6,7 @@ use super::backend_link::BackendLink;
 use super::backend_switch::BackendSwitch;
 use super::backend_target::BackendTarget;
 use super::declared_route::DeclaredRoute;
+use super::file_framing::FileFraming;
 use super::frontend_dispatch::FrontendDispatch;
 use super::frontend_links::FrontendLinks;
 use super::frontend_middleware::FrontendMiddleware;
@@ -186,7 +187,9 @@ impl FrontendServer {
         let target = backend
             .map(|link| BackendTarget::new(link.port, BackendSecret::from_text(link.secret)));
         let forwarder = BackendForwarder::with(target, absence);
+        let page_hosts = yckr_core::safety::DeclaredHosts::tac(&project.capability());
         FrontendDispatch {
+            framing: FileFraming::for_project(&project.capability(), &page_hosts),
             routes: Arc::new(DeclaredRoute::discover(project)),
             page_routes: Arc::new(pages),
             files: StaticFiles::directory(output_directory, !options.watch),
