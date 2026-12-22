@@ -45,6 +45,7 @@ impl WindowsWindowFrameTests {
             minimum_system: yckr_core::minimum_system::MinimumSystem::default(),
             description: String::new(),
             trays: Vec::new(),
+            tray_window: None,
             links: yckr_core::native_links::NativeLinks::default(),
             media: yckr_core::media_member::MediaMember::default(),
         };
