@@ -256,25 +256,28 @@ fn inspect_component_file(
     } else {
         &mut files.style
     };
-    let earlier = slot.replace(path.to_path_buf());
-    diagnostics.extend(earlier.map(|earlier| two_names_diagnostic(root, &earlier, path)));
+    let old = slot
+        .replace(path.to_path_buf())
+        .filter(|old| old.parent() == path.parent());
+    diagnostics.extend(old.map(|old| two_names_diagnostic(root, &old, path)));
 }
 
-fn two_names_diagnostic(root: &Path, first: &Path, second: &Path) -> Diagnostic {
+fn two_names_diagnostic(root: &Path, old: &Path, new: &Path) -> Diagnostic {
     let relative = |path: &Path| portable_path(path.strip_prefix(root).unwrap_or(path));
-    let (first, second) = (relative(first), relative(second));
-    let name = |path: &str| String::from(path.rsplit('/').next().unwrap_or(path));
-    let mut names = [name(&first), name(&second)];
-    names.sort_by_key(|name| PageFileName::new_name(name).is_some());
-    let [kept, old] = names;
+    let (old_path, new_path) = (relative(old), relative(new));
+    let (old_name, new_name) = (portable_name(old), portable_name(new));
     component_diagnostic(
         1401,
-        &second,
+        &old_path,
         0,
-        second.len(),
-        &format!("'{first}' and '{second}' are the same component file under two names."),
-        &format!("Keep {kept} and delete {old}."),
+        old_path.len(),
+        &format!("'{old_path}' and '{new_path}' are the same component file under two names."),
+        &format!("Keep {new_name} and delete {old_name}."),
     )
+}
+
+fn portable_name(path: &Path) -> String {
+    portable_path(Path::new(path.file_name().unwrap_or_default()))
 }
 
 fn report_file_beside_view(
@@ -626,6 +629,17 @@ mod tests {
             text.contains("Keep view.html and delete tac.html."),
             "{text}"
         );
+    }
+
+    #[test]
+    fn two_folders_with_one_tag_are_not_two_names() {
+        let root = project();
+        let components = root.path().join("client/components");
+        write(&components.join("product/card/view.html"), "<p>a</p>");
+        write(&components.join("product-card/view.html"), "<p>b</p>");
+
+        let registry = ComponentRegistry::discover(root.path()).expect("registry");
+        assert!(registry.names().contains("product-card"));
     }
 
     #[test]
