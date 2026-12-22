@@ -78,6 +78,15 @@ tac.application.tray.dock
 tac.application.tray.window
   not applicable: tac.application is read only by native builds. A web build checks its shape and then ignores it.
 
+tac.application.trayWindow
+  not applicable: tac.application is read only by native builds. A web build checks its shape and then ignores it.
+
+tac.application.tray.window.material
+  not applicable: tac.application is read only by native builds. A web build checks its shape and then ignores it.
+
+tac.application.tray.menu
+  not applicable: tac.application is read only by native builds. A web build checks its shape and then ignores it.
+
 tac.application.rust
   not applicable: tac.application is read only by native builds. A web build checks its shape and then ignores it.
 

@@ -78,6 +78,15 @@ tac.application.tray.dock
 tac.application.tray.window
   not applicable: tac.application.tray.window has no meaning on iOS, which refuses tac.application.tray.
 
+tac.application.trayWindow
+  not applicable: tac.application.trayWindow has no meaning on iOS, which refuses tac.application.tray.
+
+tac.application.tray.window.material
+  not applicable: tac.application.tray.window.material has no meaning on iOS, which refuses tac.application.tray.
+
+tac.application.tray.menu
+  not applicable: tac.application.tray.menu has no meaning on iOS, which refuses tac.application.tray.
+
 tac.application.rust
   honored: vendored crates linked into the app's Rust services, built for aarch64-apple-ios or the simulator; platformDependencies.ios applies only here. A Rust service using a vendored crate answered the page on the iOS 26.5 simulator (RM2)
 
