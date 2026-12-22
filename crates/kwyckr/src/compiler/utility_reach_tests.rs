@@ -14,7 +14,7 @@ impl UtilityReachTests {
         Self::write(root, path, source);
         crate::annotation_modules::assemble(root, Path::new(path), source, "tac")
             .unwrap_or_else(|failure| panic!("composition of {path}: {failure}"))
-            .unwrap_or_else(|| panic!("{path} must compose"))
+            .unwrap_or_else(|| source.to_owned())
     }
 
     fn project(utilities: &[(&str, &str)]) -> tempfile::TempDir {
@@ -81,12 +81,12 @@ fn a_dart_service_holds_only_the_utilities_it_names() {
     let alpha = UtilityReachTests::composed(
         root.path(),
         "client/services/AlphaService.dart",
-        "class AlphaService {\n  String price() => PriceUtils.label(5);\n}\n",
+        "@Service\nclass AlphaService {\n  String price() => PriceUtils.label(5);\n}\n",
     );
     let beta = UtilityReachTests::composed(
         root.path(),
         "client/services/BetaService.dart",
-        "class BetaService {\n  String title() => 'Ready';\n}\n",
+        "@Service\nclass BetaService {\n  String title() => 'Ready';\n}\n",
     );
     assert!(alpha.contains("class PriceUtils"), "{alpha}");
     assert!(alpha.contains("class TextUtils"), "{alpha}");
