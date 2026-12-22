@@ -84,11 +84,17 @@ class FileFrameBrowserTest {
 
   /** @param {(port:number)=>Promise<void>} use */
   static async listenRaw(use) {
-    const server = createSocketServer(socket => this.backend(socket))
+    const sockets = new Set()
+    const server = createSocketServer(socket => {
+      sockets.add(socket)
+      socket.on('close', () => sockets.delete(socket))
+      this.backend(socket)
+    })
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
     try {
       await use(server.address().port)
     } finally {
+      for (const socket of sockets) socket.destroy()
       await new Promise(resolve => server.close(resolve))
     }
   }
@@ -117,6 +123,13 @@ class FileFrameBrowserTest {
 
   /** @param {import('playwright').Page} page @param {string} route */
   static async framed(page, route) {
+    console.log(`step: frame ${route}`)
+    const limit = new Promise(resolve => setTimeout(() => resolve({ found: true, timedOut: true }), this.timeout))
+    return await Promise.race([this.framedAnswer(page, route), limit])
+  }
+
+  /** @param {import('playwright').Page} page @param {string} route */
+  static async framedAnswer(page, route) {
     await page.evaluate(source => {
       const frame = document.createElement('iframe')
       frame.id = 'probe'
@@ -136,20 +149,31 @@ class FileFrameBrowserTest {
 
   /** @param {import('playwright').Page} page */
   static async foreignFrame(page) {
+    console.log('step: foreign frame')
+    const limit = new Promise(resolve => setTimeout(() => resolve({ image: 0, url: 'timed out' }), this.timeout))
+    return await Promise.race([this.foreignAnswer(page), limit])
+  }
+
+  /** @param {import('playwright').Page} page */
+  static async foreignAnswer(page) {
     await page.waitForTimeout(this.loadWait)
     const frame = page.frames().find(each => each !== page.mainFrame())
     if (!frame) return { image: 0, url: 'none' }
-    const image = await frame.evaluate(() => document.querySelector('img')?.naturalWidth ?? 0).catch(() => 0)
-    return { image, url: frame.url() }
+    const url = frame.url()
+    console.log(`step: foreign frame at ${url}`)
+    const unanswered = new Promise(resolve => setTimeout(() => resolve('no answer'), this.loadWait))
+    const image = await Promise.race([frame.evaluate(() => document.querySelector('img')?.naturalWidth ?? 0).catch(error => String(error.message).split('\n')[0]), unanswered])
+    return { image, url }
   }
 
   static async checkBrowser(name, pageOrigin, foreignOrigin, report) {
-    const browser = await this.browsers[name].launch({ headless: true })
+    console.log(`step: launch ${name}`)
+    const browser = await this.browsers[name].launch({ headless: true, timeout: this.timeout })
     try {
       const page = await browser.newPage()
       const refusals = []
       page.on('console', message => refusals.push(message.text()))
-      await page.goto(`${pageOrigin}/`)
+      await page.goto(`${pageOrigin}/`, { timeout: this.timeout })
       const picture = await this.framed(page, '/files/picture.png')
       assert.equal(picture.image, 1, `${name}: a same-origin frame shows the file: ${JSON.stringify(picture)}`)
       report[name] = {
@@ -159,9 +183,10 @@ class FileFrameBrowserTest {
         sandboxedPdf: await this.framed(page, '/files/sandboxed.pdf'),
       }
       const other = await browser.newPage()
-      await other.goto(`${foreignOrigin}/`)
+      await other.goto(`${foreignOrigin}/`, { timeout: this.timeout })
       const foreign = await this.foreignFrame(other)
       assert.notEqual(foreign.image, 1, `${name}: a frame from another origin is refused: ${JSON.stringify(foreign)}`)
+      assert.ok(!foreign.url.endsWith('/files/picture.png'), `${name}: a frame from another origin never shows the file: ${JSON.stringify(foreign)}`)
       report[name].foreign = foreign
     } finally {
       await browser.close()
@@ -174,6 +199,7 @@ class FileFrameBrowserTest {
     await this.listenRaw(async backendPort => {
       const serve = ['serve', this.fixture, '--host', '127.0.0.1', '--port', '0', '--no-watch', '--backend', `http://127.0.0.1:${backendPort}`, '--key-file', keyFile]
       await withServer(this.binary, serve, async request => {
+        console.log('step: headers')
         const pageOrigin = await this.checkHeaders(request)
         await this.listen(this.foreign(pageOrigin), async foreignPort => {
           const names = (process.env.FILE_FRAME_BROWSERS ?? 'chromium,firefox,webkit').split(',')

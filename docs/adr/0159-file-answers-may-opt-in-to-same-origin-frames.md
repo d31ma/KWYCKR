@@ -36,9 +36,14 @@ cannot do it: the browser refuses the frame.
 - `X-Content-Type-Options: nosniff` stays on file answers.
 - The policy on pages already allows `frame-src 'self'` through
   `default-src 'self'`, so the app sets nothing on its page.
-- `Content-Security-Policy: sandbox` is not added to framed answers. The
-  backend already sandboxes active types (HTML, SVG, XML, scripts) and sends
-  them as attachments, which are never framed.
+- `Content-Security-Policy: sandbox` is not added to framed answers. In
+  headless Chromium and Firefox a framed image still shows with `sandbox`,
+  but neither shows a PDF in a frame at all, so no test can prove that
+  `sandbox` keeps a PDF preview working; Chromium is known to block its PDF
+  viewer in a sandboxed document (not measured here). The backend already sandboxes active types
+  (HTML, SVG, XML, scripts) and sends them as attachments, which are never
+  framed. A backend policy such as `sandbox` is kept, with
+  `frame-ancestors 'self'` added.
 
 ## Consequences
 
