@@ -18,6 +18,8 @@ mod fake_launcher;
 #[cfg(unix)]
 mod first_build_stop;
 #[cfg(unix)]
+mod forwarded_header_bytes;
+#[cfg(unix)]
 mod frontend_bind;
 #[cfg(unix)]
 mod frontend_control;
