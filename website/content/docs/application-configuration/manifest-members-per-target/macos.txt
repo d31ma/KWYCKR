@@ -186,6 +186,9 @@ tac.nativeCapabilities
 tac.nativeCapabilities loginItem
   run owed: LoginItem adds the app to the login items with SMAppService and removes it again (ADR 0154); still to run: a packaged app that registers itself, starts at the next login and removes itself again
 
+tac.nativeCapabilities quit
+  run owed: Application.quit ends the app with NSApplication.terminate, the same path as the Quit entry of the tray menu (ADR 0159); still to run: a packaged app whose tray page button quits it, with no process left
+
 tac.elements
   adapted: tac.elements are bundled into the macOS app for its own pages only. Other sites cannot load them from the app.
 

@@ -186,6 +186,9 @@ tac.nativeCapabilities
 tac.nativeCapabilities loginItem
   not applicable: iOS has no login items. LoginItem answers unsupported.
 
+tac.nativeCapabilities quit
+  not applicable: iOS ends apps itself. Application.quit answers unsupported.
+
 tac.elements
   adapted: tac.elements are bundled into the iOS app for its own pages only. Other sites cannot load them from the app.
 
