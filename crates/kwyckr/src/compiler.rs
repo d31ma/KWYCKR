@@ -148,11 +148,11 @@ mod tac_component_scope_tests;
 mod tac_source_convention_tests;
 #[cfg(test)]
 mod tac_utility_import_tests;
-#[cfg(test)]
-mod utility_reach_tests;
 mod typescript_cache;
 mod typescript_compiler;
 mod typescript_field_type;
+#[cfg(test)]
+mod utility_reach_tests;
 pub(crate) use crate::annotation_modules::utility_module;
 mod web_artifact_manifest;
 mod web_push;
