@@ -82,6 +82,7 @@ Use a release `kwyckr` for tier 3
 | `src/companion/**`, `src/companion.rs` | `test:native-companion` |
 | service worker / offline code in `src/compiler.rs`, `src/server/**`, `compiler/shell_layout.rs` | `test:preview-offline-browser`, `test:service-worker-browser` |
 | `src/server/**` (host, cookies) | `test:localhost-subdomain-browser` |
+| `src/page_server/file_framing.rs`, `src/page_server/frontend_dispatch.rs` | `test:file-frame-browser` |
 | `src/native/capabilities/WindowControls.*`, `template/tac-native.js` | `test:window-controls-browser` |
 
 Every tier-3 path above that has a fixture folder: changing the fixture also means running its gate.

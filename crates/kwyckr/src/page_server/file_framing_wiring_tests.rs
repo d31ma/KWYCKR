@@ -20,6 +20,7 @@ impl FramingSite {
     const OPT_IN: &'static str = "{\"tac\":{\"frames\":{\"files\":[\"documents\"]}}}";
     const OTHER_STORE: &'static str = "{\"tac\":{\"frames\":{\"files\":[\"pictures\"]}}}";
     const FILE: &'static str = "/files/report.pdf";
+    const ATTACHED: &'static str = "/files/attached.pdf";
     const DATA_ROUTE: &'static str = "/data";
     const EVENTS_ROUTE: &'static str = "/events";
     const PAGE: &'static str = "/";
@@ -35,7 +36,8 @@ impl FramingSite {
 
     fn backend() -> Router {
         Router::new()
-            .route("/files/report.pdf", get(Self::file))
+            .route("/files/report.pdf", get(|| async { Self::file() }))
+            .route("/files/attached.pdf", get(|| async { Self::attached() }))
             .route(
                 "/data",
                 get(|| async { ([(CONTENT_TYPE, "application/json")], "{}") }),
@@ -46,7 +48,7 @@ impl FramingSite {
             )
     }
 
-    async fn file() -> ([(axum::http::HeaderName, &'static str); 3], &'static str) {
+    fn file() -> ([(axum::http::HeaderName, &'static str); 3], &'static str) {
         (
             [
                 (CONTENT_TYPE, "application/pdf"),
@@ -55,6 +57,27 @@ impl FramingSite {
             ],
             Self::PDF,
         )
+    }
+
+    fn attached() -> ([(axum::http::HeaderName, &'static str); 3], &'static str) {
+        (
+            [
+                (CONTENT_TYPE, "application/pdf"),
+                (CONTENT_DISPOSITION, "attachment; filename=\"attached.pdf\""),
+                (X_CONTENT_TYPE_OPTIONS, "nosniff"),
+            ],
+            Self::PDF,
+        )
+    }
+
+    async fn attachment_answer() -> String {
+        let root = tempfile::tempdir().expect("project");
+        Self::write(root.path(), Some(Self::OPT_IN));
+        let link = RecordingBackend::start(Self::backend()).await;
+        let (port, stop) = RecordingBackend::serve_site(root.path(), false, link).await;
+        let answer = TestSite::ask(port, Self::ATTACHED, Self::HOST, Self::API).await;
+        let _stopped = stop.send(());
+        answer
     }
 
     fn write(root: &Path, manifest: Option<&str>) {
@@ -132,4 +155,11 @@ async fn with_the_setting_other_answers_still_refuse_all_frames() {
 async fn a_file_answer_of_an_unlisted_store_refuses_all_frames() {
     let [file, ..] = FramingSite::answers(Some(FramingSite::OTHER_STORE)).await;
     FramingSite::assert_denied(&file);
+}
+
+#[tokio::test]
+async fn a_listed_file_sent_as_an_attachment_refuses_all_frames() {
+    let answer = FramingSite::attachment_answer().await;
+    assert_eq!(TestSite::status(&answer), RecordingBackend::OK, "{answer}");
+    FramingSite::assert_denied(&answer);
 }
