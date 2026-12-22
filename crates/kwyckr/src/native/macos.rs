@@ -447,6 +447,7 @@ pub(super) fn swift_source_serving(
                 include_str!("menus/MacOsMenuAction.swift"),
                 include_str!("menus/MacOsMenuActions.swift"),
                 include_str!("menus/MacOsTrayItem.swift"),
+                include_str!("menus/MacOsTrayRuns.swift"),
                 include_str!("menus/MacOsTray.swift"),
                 include_str!("menus/MacOsTrayCalls.swift"),
                 include_str!("menus/MacOsTrayWindow.swift"),

@@ -58,6 +58,7 @@ typedef struct {
   GVariant *pixmap;
   gchar *service;
   gchar *title;
+  gchar *guide;
   gchar *tooltip;
   guint objects[2];
   guint owner;
@@ -133,10 +134,14 @@ static const char *kwyckr_tray_change_icon(KwyckrTray *tray, const gchar *icon) 
 
 static const char *kwyckr_tray_change_item(KwyckrTray *tray, const char *part, const gchar *value) {
   if (strcmp(part, "icon") == 0) return kwyckr_tray_change_icon(tray, value);
-  if (strcmp(part, "title") == 0) {
+  if (strcmp(part, "title") == 0 || strcmp(part, "runs") == 0) {
     g_free(tray->title);
     tray->title = g_strdup(value);
-    kwyckr_tray_announce(tray, "XAyatanaNewLabel", g_variant_new("(ss)", value, ""));
+    kwyckr_tray_announce(tray, "XAyatanaNewLabel", g_variant_new("(ss)", value, tray->guide != NULL ? tray->guide : ""));
+  } else if (strcmp(part, "width") == 0) {
+    g_free(tray->guide);
+    tray->guide = g_strdup(value);
+    kwyckr_tray_announce(tray, "XAyatanaNewLabel", g_variant_new("(ss)", tray->title != NULL ? tray->title : "", value));
   } else if (strcmp(part, "tooltip") == 0) {
     g_free(tray->tooltip);
     tray->tooltip = g_strdup(value);
@@ -241,7 +246,7 @@ static GVariant *kwyckr_tray_property(const KwyckrTray *tray, const gchar *name)
   if (g_strcmp0(name, "Id") == 0) return g_variant_new_take_string(kwyckr_tray_item_id(tray));
   if (g_strcmp0(name, "Title") == 0) return g_variant_new_string(KWYCKR_APP_NAME);
   if (g_strcmp0(name, "Status") == 0) return g_variant_new_string(kwyckr_tray_status(tray));
-  if (g_strcmp0(name, "IconName") == 0) return g_variant_new_string("");
+  if (g_strcmp0(name, "IconName") == 0) return g_variant_new_string(tray->guide != NULL ? tray->guide : "");
   if (g_strcmp0(name, "IconPixmap") == 0) return g_variant_ref(tray->pixmap);
   if (g_strcmp0(name, "ToolTip") == 0) return g_variant_new("(s@a(iiay)ss)", "", tray->pixmap, tray->tooltip != NULL ? tray->tooltip : tray->setting->tooltip, "");
   if (g_strcmp0(name, "XAyatanaLabel") == 0) return g_variant_new_string(tray->title != NULL ? tray->title : "");
@@ -442,6 +447,7 @@ static void kwyckr_tray_remove_item(KwyckrTray *tray) {
   g_clear_pointer(&tray->pixmap, g_variant_unref);
   g_clear_pointer(&tray->service, g_free);
   g_clear_pointer(&tray->title, g_free);
+  g_clear_pointer(&tray->guide, g_free);
   g_clear_pointer(&tray->tooltip, g_free);
 }
 
