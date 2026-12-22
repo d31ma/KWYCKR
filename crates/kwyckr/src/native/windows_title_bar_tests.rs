@@ -49,6 +49,7 @@ impl WindowsTitleBarTests {
             links: yckr_core::native_links::NativeLinks::default(),
             media: yckr_core::media_member::MediaMember::default(),
             trays: Vec::new(),
+            tray_window: None,
         }
     }
 
