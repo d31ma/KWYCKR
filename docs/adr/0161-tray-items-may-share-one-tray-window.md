@@ -1,4 +1,4 @@
-# ADR 0159: Tray Items May Share One Tray Window
+# ADR 0161: Tray Items May Share One Tray Window
 
 - Status: Accepted
 - Date: 2026-12-21
@@ -22,7 +22,7 @@ services. A person sees one popover that moves under the clicked item.
 
 1. **An app-level window.** `tac.application.trayWindow` has the same members
    as an item's `window` (ADR 0152): `page`, `width`, `height`,
-   `closeOnBlur`, and `material` (ADR 0160).
+   `closeOnBlur`, and `material` (ADR 0162).
 2. **An item says it uses it.** An item sets `"window": "shared"`. An item may
    still have its own window object, as before. `"shared"` without
    `trayWindow` stops the build. A `trayWindow` that no item uses stops the

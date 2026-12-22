@@ -1,4 +1,4 @@
-# ADR 0160: A Tray Window May Use the System Popover Material
+# ADR 0162: A Tray Window May Use the System Popover Material
 
 - Status: Accepted
 - Date: 2026-12-21
@@ -13,7 +13,7 @@ opaque web page, so it never looks like a native popover.
 
 ## Decision
 
-1. **`material`** on a tray window (and on `trayWindow`, ADR 0159) is
+1. **`material`** on a tray window (and on `trayWindow`, ADR 0161) is
    `"opaque"` (default) or `"popover"`. `"opaque"` keeps today's drawing: the
    web view already draws no background of its own, so the page's own CSS
    background is what a person sees.

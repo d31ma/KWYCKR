@@ -79,13 +79,13 @@ tac.application.tray.window
   adapted: tac.application.tray.window is not shown on Windows yet. A click on the icon opens the main window (ADR 0152).
 
 tac.application.trayWindow
-  adapted: tac.application.trayWindow is not shown on Windows yet. A click on the icon opens the main window (ADR 0159).
+  adapted: tac.application.trayWindow is not shown on Windows yet. A click on the icon opens the main window (ADR 0161).
 
 tac.application.tray.window.material
-  adapted: tac.application.tray.window.material is not used on Windows yet: there is no tray window, so nothing is drawn (ADR 0160).
+  adapted: tac.application.tray.window.material is not used on Windows yet: there is no tray window, so nothing is drawn (ADR 0162).
 
 tac.application.tray.menu
-  adapted: tac.application.tray.menu is not used on Windows yet: the icon keeps Open and Quit (ADR 0162).
+  adapted: tac.application.tray.menu is not used on Windows yet: the icon keeps Open and Quit (ADR 0164).
 
 tac.application.rust
   honored: vendored crates linked into the app's Rust services
@@ -187,7 +187,7 @@ tac.nativeCapabilities loginItem
   not applied: The Windows app does not start at login yet. LoginItem answers unsupported (ADR 0154).
 
 tac.nativeCapabilities quit
-  not applied: On Windows, quit is not built yet. Application.quit answers unsupported, and the tray menu keeps Quit (ADR 0161).
+  not applied: On Windows, quit is not built yet. Application.quit answers unsupported, and the tray menu keeps Quit (ADR 0163).
 
 tac.elements
   adapted: tac.elements are bundled into the Windows app for its own pages only. Other sites cannot load them from the app.
