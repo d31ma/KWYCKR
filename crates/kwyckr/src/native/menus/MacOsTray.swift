@@ -113,7 +113,14 @@ final class MacOsTray: NSObject, NSMenuDelegate {
         }
     }
 
+    func removeMenu() {
+        choices = nil
+        statusItem.menu = nil
+        button?.setAccessibilityCustomActions([])
+    }
+
     @objc private func showChoices() -> Bool {
+        guard let choices else { return false }
         statusItem.menu = choices
         statusItem.button?.performClick(nil)
         statusItem.menu = nil

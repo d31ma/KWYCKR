@@ -46,6 +46,7 @@ impl RustCompanion {
                 include_str!("capabilities/rust/login_item_status.rs"),
                 include_str!("capabilities/rust/login_item.rs")
             ),
+            include_str!("capabilities/rust/application.rs"),
             include_str!("capabilities/rust/current_page_events.rs"),
             include_str!("capabilities/rust/tray_item.rs"),
             include_str!("web_apis/tac_web_host.rs")
