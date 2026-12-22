@@ -256,6 +256,8 @@ mod native_tray_list_tests;
 mod native_tray_tests;
 mod native_tray_window_page;
 #[cfg(test)]
+mod native_tray_shared_window_tests;
+#[cfg(test)]
 mod native_tray_window_tests;
 mod native_ui_artifact;
 #[cfg(test)]
