@@ -22,6 +22,8 @@ use yckr_source::tac_cpp;
 use yckr_source::tool_restart;
 use yckr_source::yon;
 mod android_ndk;
+#[cfg(test)]
+mod application_quit_page_tests;
 pub mod client_tests;
 mod companion;
 mod compiler;
