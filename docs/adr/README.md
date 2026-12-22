@@ -169,4 +169,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [154. An App May Start at Login](0154-an-app-may-start-at-login.md)
 - [155. An App May Have Several Tray Items](0155-an-app-may-have-several-tray-items.md)
 - [156. A Bound Owner Method Keeps the Service Reach Narrow](0156-a-bound-owner-method-keeps-the-service-reach-narrow.md)
-- [162. Route Streams Resume After Their Last Event Id](0162-route-streams-resume-after-their-last-event-id.md)
+- [157. Route Streams Resume After Their Last Event Id](0157-route-streams-resume-after-their-last-event-id.md)

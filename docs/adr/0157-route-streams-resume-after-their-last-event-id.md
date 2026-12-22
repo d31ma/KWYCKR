@@ -1,4 +1,4 @@
-# ADR 0162: Route Streams Resume After Their Last Event Id
+# ADR 0157: Route Streams Resume After Their Last Event Id
 
 - Status: Accepted
 - Date: 2026-12-21
@@ -53,5 +53,5 @@ started again from its first event.
 - A refused connection for another reason, such as `503`, also drops the id
   once. The stream then starts from its first event, and the page is told.
 - Every client language reaches streams through this one helper, so the
-  change covers them all. The helper grows by 458 bytes (19,910 to 20,368,
+  change covers them all. The helper grows by 465 bytes (19,910 to 20,375,
   under its 20,480-byte budget).

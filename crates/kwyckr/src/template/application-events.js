@@ -341,7 +341,7 @@ class TacApplicationEvents {
     const resume = () => { if (!state.disposed && !source && !ended && !offline() && !TacApplicationEvents.hidden()) { tries = 0; clearTimeout(timer); open() } }
     const end = () => { ended = true; last = null; close() }
     const lost = (event) => {
-      if (!('data' in event) && source?.readyState === 0) return
+      if (event?.data === undefined && source?.readyState === 0) return
       if (source?.readyState === 2 && last !== null && !stream.topic) { last = null; this.failed() }
       retry()
     }
