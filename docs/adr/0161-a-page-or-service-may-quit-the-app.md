@@ -1,4 +1,4 @@
-# ADR 0159: A Page or a Service May Quit the App
+# ADR 0161: A Page or a Service May Quit the App
 
 - Status: Accepted
 - Date: 2026-12-21
@@ -31,11 +31,11 @@ A tray page has a Quit button. Today it cannot end the app.
    no child process stays (the checks of KW-TIMER1 and KW-GUI1 apply).
 4. **Reach.** macOS is built. On Windows and Linux the call answers
    `unsupported` (a Rust service gets an error), the build prints a note, and
-   the tray menu keeps Quit, so ADR 0160 does not remove it there. Web, iOS
+   the tray menu keeps Quit, so ADR 0162 does not remove it there. Web, iOS
    and Android answer `unsupported`: a system ends those apps. Swift, C# and
    Kotlin services do not have the resource yet.
 
 ## Consequences
 
 - A tray-only app can end itself from its own page.
-- It makes ADR 0160 possible.
+- It makes ADR 0162 possible.
