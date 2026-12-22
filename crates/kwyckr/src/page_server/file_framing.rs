@@ -39,7 +39,8 @@ impl FileFraming {
     pub(crate) fn apply(&self, store: Option<&str>, headers: &mut HeaderMap) {
         let framed = self.frames(store, headers);
         let policy = Self::framed_policy(self.policy.clone(), headers);
-        Self::mark(framed, policy, headers);
+        let changes = Self::changes(framed, policy);
+        Self::write(changes, headers);
     }
 
     fn manifest(project: &Dir) -> Value {
@@ -104,15 +105,25 @@ impl FileFraming {
         headers.get(name).and_then(|value| value.to_str().ok())
     }
 
-    fn mark(framed: bool, policy: Option<HeaderValue>, headers: &mut HeaderMap) {
+    fn changes(
+        framed: bool,
+        policy: Option<HeaderValue>,
+    ) -> Vec<(axum::http::HeaderName, HeaderValue)> {
         if !framed {
-            return;
+            return Vec::new();
         }
-        headers.insert(
+        let option = (
             HeaderNames::X_FRAME_OPTIONS,
             HeaderValue::from_static(Self::SAME_ORIGIN),
         );
-        headers.extend(policy.map(|value| (HeaderNames::CONTENT_SECURITY_POLICY, value)));
+        let policy = policy.map(|value| (HeaderNames::CONTENT_SECURITY_POLICY, value));
+        std::iter::once(option).chain(policy).collect()
+    }
+
+    fn write(changes: Vec<(axum::http::HeaderName, HeaderValue)>, headers: &mut HeaderMap) {
+        for (name, value) in changes {
+            headers.insert(name, value);
+        }
     }
 
     fn framed_policy(default: Option<HeaderValue>, headers: &HeaderMap) -> Option<HeaderValue> {
