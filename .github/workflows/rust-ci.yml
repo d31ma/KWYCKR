@@ -406,6 +406,9 @@ jobs:
       - name: Run the real-browser Tac event contract
         run: bun run test:events-browser
 
+      - name: Run the real-browser same-origin file frame contract
+        run: bun run test:file-frame-browser
+
       - name: Run the real-browser Tac stream contract
         run: bun run test:streams-browser
 
