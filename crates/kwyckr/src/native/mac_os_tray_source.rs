@@ -1,6 +1,7 @@
 use yckr_core::native_config::NativeApplication;
 use yckr_core::native_menu_entry::NativeMenuEntry;
 use yckr_core::native_tray::NativeTray;
+use yckr_core::native_tray_material::NativeTrayMaterial;
 use yckr_core::native_tray_window::NativeTrayWindow;
 use yckr_core::quoted_string_escape::quoted_string_escape;
 
@@ -11,14 +12,30 @@ impl MacOsTraySource {
     const HIDES: [&'static str; 2] = ["false", "true"];
     const AGENT: [&'static str; 2] = ["\n<key>LSUIElement</key><true/>", ""];
 
+    const SHARED_WINDOW: &'static str = "kwyckrSharedTrayWindow";
+
     pub(super) fn install(application: &NativeApplication) -> String {
-        application
+        let trays = application
             .trays
             .iter()
             .rev()
             .map(|tray| Self::declared(tray, &application.name))
             .collect::<Vec<_>>()
-            .join("\n        ")
+            .join("\n        ");
+        format!("{}{trays}", Self::shared_window(application))
+    }
+
+    fn shared_window(application: &NativeApplication) -> String {
+        application
+            .tray_window
+            .as_ref()
+            .map_or_else(String::new, |window| {
+                format!(
+                    "let {} = {}\n        ",
+                    Self::SHARED_WINDOW,
+                    Self::created(window, &application.name)
+                )
+            })
     }
 
     pub(super) fn hides_window(application: &NativeApplication) -> &'static str {
@@ -56,18 +73,35 @@ impl MacOsTraySource {
     }
 
     fn window(tray: &NativeTray, name: &str) -> String {
-        tray.window.as_ref().map_or_else(String::new, |window| {
-            Self::attached(window, tray.tooltip_or(name))
-        })
+        let attached = tray.own_window().map_or_else(
+            || Self::shared_attachment(tray),
+            |window| Self::created(window, tray.tooltip_or(name)),
+        );
+        Self::attach(&attached)
     }
 
-    fn attached(window: &NativeTrayWindow, label: &str) -> String {
+    fn shared_attachment(tray: &NativeTray) -> String {
+        if tray.uses_shared_window() {
+            return Self::SHARED_WINDOW.to_owned();
+        }
+        String::new()
+    }
+
+    fn attach(window: &str) -> String {
+        if window.is_empty() {
+            return String::new();
+        }
+        format!("\n        MacOsTrayCalls.trays.last?.attach({window})")
+    }
+
+    fn created(window: &NativeTrayWindow, label: &str) -> String {
         format!(
-            "\n        MacOsTrayCalls.trays.last?.attach(MacOsTrayWindow(\"{}\", NSSize(width: {}, height: {}), {}, {{ [weak self] () -> WKWebView in self?.trayPage(\"{}\") ?? WKWebView() }}, {{ (event: String) -> Void in Telemetry.shared.record(event) }}))",
+            "MacOsTrayWindow(\"{}\", NSSize(width: {}, height: {}), {}, {}, {{ [weak self] () -> WKWebView in self?.trayPage(\"{}\") ?? WKWebView() }}, {{ (event: String) -> Void in Telemetry.shared.record(event) }})",
             quoted_string_escape(label),
             window.width,
             window.height,
             window.close_on_blur,
+            window.material == NativeTrayMaterial::Popover,
             quoted_string_escape(&window.page),
         )
     }

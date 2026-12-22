@@ -378,7 +378,11 @@ impl NativeCompiler {
         index: &NativeRouteIndex,
     ) -> Result<(), Failure> {
         application.menus.validate_for(target, index)?;
-        super::native_tray_window_page::NativeTrayWindowPage::check(&application.trays, index)
+        super::native_tray_window_page::NativeTrayWindowPage::check(
+            &application.trays,
+            application.tray_window.as_ref(),
+            index,
+        )
     }
 
     fn declare_development_origin(

@@ -16,9 +16,10 @@ actions. ADR 0107 always adds Open and Quit, so a person can always end an app.
 
 1. **`"menu": false`** on a tray item removes the host menu (and its
    right-click and accessibility "Show menu" action).
-2. **Only with a way out.** The build stops unless the app grants
-   `application.quit` (ADR 0159) and the item opens a tray window. The message
-   says to grant `application.quit` and put a Quit control in the page.
+2. **Only with a way out.** The build stops (`YC1601`) unless
+   `tac.nativeCapabilities` grants `quit` (ADR 0159) and the item opens a tray
+   window (its own or the shared one). The message says to grant `quit` and
+   put a Quit control in the page.
 3. **Declared entries.** An item with `menu: false` may not declare `items`.
 4. **Reach.** macOS built. Windows and Linux: a build note; the menu stays
    there until their hosts are built.
