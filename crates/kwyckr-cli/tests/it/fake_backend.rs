@@ -26,7 +26,7 @@ impl FakeBackend {
     const LOOPBACK: &'static str = "127.0.0.1:0";
     const ITEMS_PATH: &'static str = "/items";
     const ITEMS_BODY: &'static str = "[\"ok\"]";
-    pub(crate) const ECHO_PATH: &'static str = "/echo-head";
+    pub(crate) const ECHO_PATH: &'static str = "/items?echo-head";
     const JSON: &'static str = "application/json";
     const TEXT: &'static str = "text/plain";
     const SECRET_HEADER_START: &'static str = "x-yckr-backend-secret:";
