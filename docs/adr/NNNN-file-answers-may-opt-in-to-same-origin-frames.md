@@ -1,0 +1,45 @@
+# ADR NNNN: File answers may opt in to same-origin frames
+
+## Status
+
+Accepted.
+
+## Context
+
+The page server adds `X-Frame-Options: DENY` and a policy with
+`frame-ancestors 'none'` to every answer that does not set them. An app
+that shows a stored file (for example a PDF) in a frame on its own page
+cannot do it: the browser refuses the frame.
+
+## Decision
+
+- The default does not change. Every answer refuses all frames.
+- An app lists `@FileAnswer` names in `client/manifest.json`:
+
+  ```json
+  { "tac": { "frames": { "files": ["documents"] } } }
+  ```
+
+- The page server frames an answer only when all of these hold:
+  1. it forwarded the request to the backend;
+  2. the matched route method has `@FileAnswer('<name>')` and the name is
+     listed;
+  3. the answer says `Content-Disposition: inline`;
+  4. the backend set no `X-Frame-Options` other than `SAMEORIGIN`, and no
+     `frame-ancestors` rule. A backend value is never made weaker.
+- A framed answer gets `X-Frame-Options: SAMEORIGIN` and
+  `frame-ancestors 'self'`. The rest of the policy stays as it was. There is
+  no host list and no wildcard. Pages, other backend answers, sockets and
+  event streams keep `DENY` and `'none'`.
+- `X-Content-Type-Options: nosniff` stays on file answers.
+- The policy on pages already allows `frame-src 'self'` through
+  `default-src 'self'`, so the app sets nothing on its page.
+- `Content-Security-Policy: sandbox` is not added to framed answers. The
+  backend already sandboxes active types (HTML, SVG, XML, scripts) and sends
+  them as attachments, which are never framed.
+
+## Consequences
+
+- The setting is safe only for passive types: PDF, images, media and plain
+  text. The backend must serve active types as attachments.
+- A route without `@FileAnswer` can never be framed.
