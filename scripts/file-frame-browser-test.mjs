@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
+import { createServer as createSocketServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { chromium, firefox, webkit } from 'playwright'
@@ -56,15 +57,40 @@ class FileFrameBrowserTest {
     }
   }
 
-  /** @type {import('node:http').RequestListener} */
-  static backend(request, response) {
+  /** @param {string} target @returns {{status:number, headers:Record<string,string>, body:Buffer}} */
+  static backendAnswer(target) {
     const status = { product: 'kyckr', version: '0.0.0', state: 'serving', since_ms: 1 }
-    if (request.url === '/.yckr/status') return response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(status))
-    const file = FileFrameBrowserTest.files[request.url]
-    if (!file) return response.writeHead(404).end()
+    if (target === '/.yckr/status') return { status: 200, headers: { 'content-type': 'application/json' }, body: Buffer.from(JSON.stringify(status)) }
+    const file = FileFrameBrowserTest.files[target]
+    if (!file) return { status: 404, headers: {}, body: Buffer.alloc(0) }
     const headers = { 'content-type': file.type, 'content-disposition': 'inline', 'x-content-type-options': 'nosniff' }
     if (file.policy) headers['content-security-policy'] = file.policy
-    response.writeHead(200, headers).end(file.body)
+    return { status: 200, headers, body: file.body }
+  }
+
+  /** @param {import('node:net').Socket} socket */
+  static backend(socket) {
+    let request = ''
+    socket.on('data', chunk => {
+      request += chunk
+      if (!request.includes('\r\n\r\n')) return
+      const target = request.split(' ')[1] ?? '/'
+      const answer = FileFrameBrowserTest.backendAnswer(target)
+      const lines = Object.entries({ ...answer.headers, 'content-length': String(answer.body.length), connection: 'close' }).map(([name, value]) => `${name}: ${value}`)
+      socket.end(Buffer.concat([Buffer.from(`HTTP/1.1 ${answer.status} OK\r\n${lines.join('\r\n')}\r\n\r\n`), answer.body]))
+    })
+    socket.on('error', () => {})
+  }
+
+  /** @param {(port:number)=>Promise<void>} use */
+  static async listenRaw(use) {
+    const server = createSocketServer(socket => this.backend(socket))
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+    try {
+      await use(server.address().port)
+    } finally {
+      await new Promise(resolve => server.close(resolve))
+    }
   }
 
   /** @param {string} pageOrigin @returns {import('node:http').RequestListener} */
@@ -145,7 +171,7 @@ class FileFrameBrowserTest {
   static async run() {
     const keyFile = this.writeFixture()
     const report = {}
-    await this.listen(this.backend, async backendPort => {
+    await this.listenRaw(async backendPort => {
       const serve = ['serve', this.fixture, '--host', '127.0.0.1', '--port', '0', '--no-watch', '--backend', `http://127.0.0.1:${backendPort}`, '--key-file', keyFile]
       await withServer(this.binary, serve, async request => {
         const pageOrigin = await this.checkHeaders(request)
