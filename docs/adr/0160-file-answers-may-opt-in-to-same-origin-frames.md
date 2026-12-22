@@ -1,4 +1,4 @@
-# ADR 0159: File Answers May Opt In to Same-Origin Frames
+# ADR 0160: File Answers May Opt In to Same-Origin Frames
 
 - Status: Accepted
 - Date: 2026-12-21
