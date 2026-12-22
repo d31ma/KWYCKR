@@ -510,6 +510,8 @@ declare global {
   /** LoginItemStatus: the state of the login item (ADR 0154). `requiresApproval` means that the person must allow the app in the system settings first. */
   type TacLoginItemStatus = 'enabled' | 'disabled' | 'requiresApproval' | 'denied' | 'unsupported' | 'unavailable' | 'disposed';
   /** LoginItem: starts the macOS app when the person logs in (ADR 0154). Grant "loginItem" in tac.nativeCapabilities. `register` adds the login item, `unregister` removes it, and each call answers with the state after it. Every other platform and a browser tab answer `unsupported`. */
+  type TacApplicationStatus = 'quitting' | 'denied' | 'unsupported' | 'unavailable' | 'disposed';
+  interface TacApplication { quit(): Promise<TacApplicationStatus>; }
   interface TacLoginItem { status(): Promise<TacLoginItemStatus>; register(): Promise<TacLoginItemStatus>; unregister(): Promise<TacLoginItemStatus>; }
   /** WindowControls: the controls of the native app window (ADR 0087). Grant them in tac.application.window.controls. `granted` answers false in a browser tab; a call to a control that is not granted throws. */
   interface TacWindowControls { granted(control: 'close' | 'fullscreen' | 'maximize' | 'minimize' | 'resize' | 'title'): boolean; minimize(): null; maximize(): null; fullscreen(): null; close(): null; resize(width: number, height: number): null; setTitle(text: string): null; }
@@ -707,6 +709,7 @@ declare global {
     locks: TacLocks;
     filePicker: TacFilePicker;
     loginItem: TacLoginItem;
+    application: TacApplication;
   }
   /** OnEvent: this method listens for one event model, the type of its one parameter (`placed(order: OrderPlaced)`). A payload that does not fit the model is not delivered. When the method's return type is a model, the value it returns is published as that model. Write `@OnEvent`, or `@OnEvent({ condition, id, replay })`. */
   const OnEvent: ApplicationEventListenerAnnotation & ((options?: ApplicationEventListenerOptions) => ApplicationEventListenerAnnotation);

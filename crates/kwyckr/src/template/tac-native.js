@@ -1,5 +1,5 @@
 class TacNativeCapabilities {
-  static statuses = new Set(['available', 'selected', 'cancelled', 'read', 'released', 'denied', 'unsupported', 'unavailable', 'invalid', 'disposed', 'tooLarge', 'enabled', 'disabled', 'requiresApproval'])
+  static statuses = new Set(['available', 'selected', 'cancelled', 'read', 'released', 'denied', 'unsupported', 'unavailable', 'invalid', 'disposed', 'tooLarge', 'enabled', 'disabled', 'requiresApproval', 'quitting'])
   static loginItemCalls = new Set(['loginItem.status', 'loginItem.register', 'loginItem.unregister'])
   static operations = new Set(['available', 'open', 'readText', 'release', 'dispose'])
   static route = '/__tachyon/capability/'
@@ -45,6 +45,31 @@ class TacNativeCapabilities {
     } catch {
       return 'unavailable'
     }
+  }
+
+  static applicationRefusal() {
+    if (globalThis.__nativeApplicationQuit !== true) return 'unsupported'
+    return globalThis.__tachyonNativeGrants?.includes('quit') ? '' : 'denied'
+  }
+
+  static async applicationQuit() {
+    try {
+      const answer = JSON.parse(await globalThis.__tachyonNativeHostCall('application.quit', '{}'))
+      if (answer?.ok === true) return 'quitting'
+      return answer?.error === 'denied' ? 'denied' : 'unavailable'
+    } catch {
+      return 'unavailable'
+    }
+  }
+
+  static application(signal) {
+    const call = async () => {
+      if (signal?.aborted) return 'disposed'
+      return TacNativeCapabilities.applicationRefusal() || TacNativeCapabilities.applicationQuit()
+    }
+    return Object.freeze({
+      quit: () => call(),
+    })
   }
 
   static loginItem(signal) {

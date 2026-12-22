@@ -17,15 +17,23 @@ A tray page has a Quit button. Today it cannot end the app.
 
 1. **A grant.** `tac.nativeCapabilities` accepts `"quit"`, next to
    `filePicker` and `loginItem`. Without it the call is refused.
-2. **The call.** A page calls `application.quit()`. A service takes an
-   `Application` value and calls `quit()`. Both return before the app ends.
+2. **The call.** A JavaScript or TypeScript service asks for the resource
+   with `/** @type {TacApplication} */ @Needs application;`, and a page calls
+   the service, such as `<button @click="app.quit()">Quit</button>`. `quit()`
+   answers `quitting`, `denied`, `unsupported`, `unavailable` or `disposed`.
+   A Rust service takes an `Application` value and calls `quit()`, which
+   returns `Result<(), String>`. Both return before the app ends. A tray page
+   may call it, like the login item (ADR 0154); window controls stay limited
+   to the main window.
 3. **The same end as the host menu.** On macOS the host calls
    `NSApplication.shared.terminate(nil)`, the same selector as the host menu's
    Quit. So services and timers stop through the existing shutdown path, and
    no child process stays (the checks of KW-TIMER1 and KW-GUI1 apply).
-4. **Reach.** macOS, Windows and Linux desktop hosts end the process through
-   their normal close path. Web, iOS and Android: the call returns an error
-   (a system ends those apps, not the app).
+4. **Reach.** macOS is built. On Windows and Linux the call answers
+   `unsupported` (a Rust service gets an error), the build prints a note, and
+   the tray menu keeps Quit, so ADR 0160 does not remove it there. Web, iOS
+   and Android answer `unsupported`: a system ends those apps. Swift, C# and
+   Kotlin services do not have the resource yet.
 
 ## Consequences
 

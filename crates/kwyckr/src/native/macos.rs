@@ -472,7 +472,8 @@ impl MacOsHostGenerator {
     const LOGIN_ITEM: &str = concat!(
         include_str!("capabilities/MacOsLoginService.swift"),
         include_str!("capabilities/MacOsMainAppLoginService.swift"),
-        include_str!("capabilities/MacOsLoginItem.swift")
+        include_str!("capabilities/MacOsLoginItem.swift"),
+        include_str!("capabilities/MacOsApplicationQuit.swift")
     );
 
     fn with_login_item(host: &str, application: &NativeApplication) -> String {
@@ -480,8 +481,13 @@ impl MacOsHostGenerator {
             .native_capabilities
             .iter()
             .any(|grant| grant == "loginItem");
+        let quit = application
+            .native_capabilities
+            .iter()
+            .any(|grant| grant == "quit");
         host.replace("__NATIVE_LOGIN_ITEM__", Self::LOGIN_ITEM)
             .replace("__NATIVE_LOGIN_ITEM_GRANTED__", &granted.to_string())
+            .replace("__NATIVE_QUIT_GRANTED__", &quit.to_string())
     }
 
     fn authored_values(
@@ -940,6 +946,7 @@ private final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
         if capability.hasPrefix("filePicker."), let request = kwyckrParseJSONRequest(payload) {
             return MacOsFilePicker.shared.call(String(capability.dropFirst(11)), request)
         }
+        if capability == MacOsApplicationQuit.capability { return MacOsApplicationQuit.shared.call() }
         if capability.hasPrefix(MacOsLoginItem.prefix) {
             return MacOsMainAppLoginService.item.call(String(capability.dropFirst(MacOsLoginItem.prefix.count)))
         }
@@ -1020,6 +1027,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
     func applicationDidFinishLaunching(_ notification: Notification) {
         MacOsFilePicker.shared.granted = __NATIVE_FILE_PICKER_GRANTED__
         MacOsMainAppLoginService.item.granted = __NATIVE_LOGIN_ITEM_GRANTED__
+        MacOsApplicationQuit.shared.granted = __NATIVE_QUIT_GRANTED__
         AppleBrowserApis.shared.granted = __NATIVE_BROWSER_API_GRANTS__
         __NATIVE_CAPABILITY_REGISTER__
         __NATIVE_TRAY_INSTALL__
@@ -1045,7 +1053,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelega
         configuration.websiteDataStore = .default()
         AppleMediaCapture.prepare(configuration, AppleBrowserApis.shared.granted)
         let shim = WKUserScript(
-            source: KWYCKR_NATIVE_SHIM + "\nglobalThis.__tachyonNativeFilePicker = true; globalThis.__tachyonNativeFilePickerRoute = true; globalThis.__nativeLoginItemEnabled = true; globalThis.__tachyonNativeGrants = __NATIVE_GRANTS__; globalThis.__nativeViewsEnabled = __NATIVE_VIEWS_ENABLED__;" + settings,
+            source: KWYCKR_NATIVE_SHIM + "\nglobalThis.__tachyonNativeFilePicker = true; globalThis.__tachyonNativeFilePickerRoute = true; globalThis.__nativeLoginItemEnabled = true; globalThis.__nativeApplicationQuit = true; globalThis.__tachyonNativeGrants = __NATIVE_GRANTS__; globalThis.__nativeViewsEnabled = __NATIVE_VIEWS_ENABLED__;" + settings,
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         )

@@ -620,6 +620,16 @@
     "android": {"reach": "notApplicable", "note": "Android has no login items. LoginItem answers unsupported."}
   },
   {
+    "member": "tac.nativeCapabilities quit",
+    "paths": ["tac.nativeCapabilities[quit]"],
+    "web": {"reach": "notApplicable", "note": "A web page does not end a browser. In a browser, Application.quit answers unsupported."},
+    "macos": {"reach": "runOwed", "how": "Application.quit ends the app with NSApplication.terminate, the same path as the Quit entry of the tray menu (ADR 0159)", "run": "a packaged app whose tray page button quits it, with no process left"},
+    "windows": {"reach": "notApplied", "note": "On Windows, quit is not built yet. Application.quit answers unsupported, and the tray menu keeps Quit (ADR 0159)."},
+    "linux": {"reach": "notApplied", "note": "On Linux, quit is not built yet. Application.quit answers unsupported, and the tray menu keeps Quit (ADR 0159)."},
+    "ios": {"reach": "notApplicable", "note": "iOS ends apps itself. Application.quit answers unsupported."},
+    "android": {"reach": "notApplicable", "note": "Android ends apps itself. Application.quit answers unsupported."}
+  },
+  {
     "member": "tac.elements",
     "paths": ["tac.elements"],
     "web": {"reach": "honored", "how": "custom elements that other sites can load"},

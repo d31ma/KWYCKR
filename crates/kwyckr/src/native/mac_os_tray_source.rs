@@ -69,7 +69,14 @@ impl MacOsTraySource {
             tray.template,
             quoted_string_escape(tray.tooltip_or(name)),
             Self::window(tray, name),
-        )
+        ) + Self::menu_removal(tray)
+    }
+
+    fn menu_removal(tray: &NativeTray) -> &'static str {
+        if tray.menu {
+            return "";
+        }
+        "\n        MacOsTrayCalls.trays.last?.removeMenu()"
     }
 
     fn window(tray: &NativeTray, name: &str) -> String {

@@ -1,6 +1,6 @@
 private enum MacOsCapabilityRoute {
     static let path = "/__tachyon/capability/"
-    static let prefixes = ["filePicker.", "loginItem."]
+    static let prefixes = ["filePicker.", "loginItem.", "application."]
     nonisolated(unsafe) private static var pending: Set<ObjectIdentifier> = []
 
     static func start(_ webView: WKWebView, _ task: WKURLSchemeTask) -> Bool {
@@ -29,7 +29,7 @@ private enum MacOsCapabilityRoute {
 
     @MainActor
     private static func answers(_ webView: WKWebView, _ capability: String) -> Bool {
-        NativeBridge.shared.webView === webView || capability.hasPrefix(MacOsLoginItem.prefix)
+        NativeBridge.shared.webView === webView || capability.hasPrefix(MacOsLoginItem.prefix) || capability.hasPrefix(MacOsApplicationQuit.prefix)
     }
 
     static func stop(_ task: WKURLSchemeTask) {
