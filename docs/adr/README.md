@@ -170,3 +170,4 @@ design. Decide routine implementation choices in code review, not in an ADR.
 - [155. An App May Have Several Tray Items](0155-an-app-may-have-several-tray-items.md)
 - [156. A Bound Owner Method Keeps the Service Reach Narrow](0156-a-bound-owner-method-keeps-the-service-reach-narrow.md)
 - [157. Route Streams Resume After Their Last Event Id](0157-route-streams-resume-after-their-last-event-id.md)
+- [159. The Forwarder Refuses Forwarding Headers That Are Not Text](0159-the-forwarder-refuses-forwarding-headers-that-are-not-text.md)
