@@ -575,6 +575,53 @@ mod tests {
     }
 
     #[test]
+    fn a_component_view_and_style_are_named_view() {
+        let root = project();
+        let component = root.path().join("client/components/product/card");
+        write(&component.join("view.html"), "<p>{label}</p>");
+        write(&component.join("view.css"), "p { margin: 0 }");
+
+        let registry = ComponentRegistry::discover(root.path()).expect("registry");
+        let style = registry
+            .get("product-card")
+            .and_then(super::ComponentDefinition::style_path)
+            .and_then(Path::file_name)
+            .and_then(std::ffi::OsStr::to_str);
+        assert_eq!(style, Some("view.css"));
+    }
+
+    #[test]
+    fn a_component_file_under_two_names_is_refused() {
+        let root = project();
+        let component = root.path().join("client/components/product/card");
+        write(&component.join("view.html"), "<p>new</p>");
+        write(&component.join("tac.html"), "<p>old</p>");
+
+        let failure = ComponentRegistry::discover(root.path()).expect_err("two names");
+        let text = failure.to_string();
+        assert!(text.contains("KW1401"), "{text}");
+        assert!(text.contains("product/card/view.html"), "{text}");
+        assert!(text.contains("product/card/tac.html"), "{text}");
+        assert!(
+            text.contains("Keep view.html and delete tac.html."),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn a_script_named_view_beside_a_component_view_is_refused() {
+        let root = project();
+        let component = root.path().join("client/components/product/card");
+        write(&component.join("view.html"), "<p>{card.label}</p>");
+        write(&component.join("view.js"), "export default class Card {}");
+
+        let failure = ComponentRegistry::discover(root.path()).expect_err("script beside view");
+        let text = failure.to_string();
+        assert!(text.contains("KW1310"), "{text}");
+        assert!(text.contains("holds view.html and view.css"), "{text}");
+    }
+
+    #[test]
     fn a_component_may_not_shadow_a_standard_html_element() {
         let root = project();
         write(
