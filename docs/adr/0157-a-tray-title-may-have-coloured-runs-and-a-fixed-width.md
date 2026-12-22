@@ -1,10 +1,9 @@
-# 0156. A tray title may have coloured runs and a fixed width
+# ADR 0157: A Tray Title May Have Coloured Runs and a Fixed Width
 
-Date: 2026-12-21
-
-## Status
-
-Accepted
+- Status: Accepted
+- Date: 2026-12-21
+- Amends: [ADR 0153](0153-an-application-service-changes-the-tray-item.md)
+  (`TrayItem` gains `set_title_runs` and `set_title_width`).
 
 ## Context
 
