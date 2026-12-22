@@ -10,6 +10,18 @@ own, independent major versions.
 
 ## [Unreleased]
 
+### Changed
+
+- **A program holds only the utilities it uses** (ADR 0064 and ADR 0069
+  amendments; YCKR is pinned at `c6edbd5`, was `159e100`). Before, every
+  utility class of `client/shared/utils` was copied into every service and
+  other program of the same language, used or not. Now a program gets a
+  utility only when its code names the class (comments and strings do not
+  count), or imports it, directly or through another utility it uses.
+  Utilities stay visible by name everywhere, with no import. Known change: a
+  broken utility that no program names is no longer reported by a program's
+  checks, because it is not composed into any program.
+
 ### Added
 
 - **An app can have several tray items** (ADR 0155). `tac.application.tray`

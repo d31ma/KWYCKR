@@ -727,7 +727,9 @@ fn native_rust_page_graph_rejects_duplicate_imports_inside_one_utility() {
     std::fs::create_dir_all(&utilities).expect("utilities");
     std::fs::write(utilities.join("ComparisonUtils.rs"), "use std::cmp::Ordering;\nuse std::sync::atomic::Ordering;\nstruct ComparisonUtils;\nimpl ComparisonUtils { fn equal() -> bool { true } }\n")
         .expect("invalid imports");
-    let error = NativePageGraphCheck::stage(root.path(), NativePageGraphCheck::PROVIDER)
+    let provider =
+        "use crate::utils::ComparisonUtils;\n".to_owned() + NativePageGraphCheck::PROVIDER;
+    let error = NativePageGraphCheck::stage(root.path(), &provider)
         .expect_err("same-file conflicting imports remain invalid");
     assert!(error.to_string().contains("KW1406"), "{error}");
 }

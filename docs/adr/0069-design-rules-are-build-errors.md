@@ -167,3 +167,9 @@ dictionary (2020.12.07) with its affix rules; its notice is in `NOTICE`.
 helpers now apply to `@Delegate` classes in `delegates/`, and the files that
 stay in `helpers/` are not checked. The layer order is unchanged until ADR 0112
 lets a delegate need its one base service.
+
+## Amendment (2026-12-21): a program contains only the utilities it uses
+
+The line "utilities may be used anywhere (they are not injected)" now reads:
+utilities may be used anywhere by name (they are not injected); a program
+contains only the utilities it uses (ADR 0064 amendment, YCKR c6edbd5).
