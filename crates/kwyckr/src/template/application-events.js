@@ -339,11 +339,19 @@ class TacApplicationEvents {
       else if (!socket && !policy.declared) timer = setTimeout(later, TacApplicationEvents.delay(TacApplicationEvents.slow, 0))
     }
     const resume = () => { if (!state.disposed && !source && !ended && !offline() && !TacApplicationEvents.hidden()) { tries = 0; clearTimeout(timer); open() } }
-    const end = () => { ended = true; close() }
+    const end = () => { ended = true; last = null; close() }
+    const lost = (event) => {
+      if (!('data' in event) && source?.readyState === 0) return
+      if (source?.readyState === 2 && last !== null && !stream.topic) { last = null; this.failed() }
+      retry()
+    }
     const beat = () => { tries = 0; wait() }
     const receive = ({ data, lastEventId }) => {
       beat()
-      if (lastEventId) last = Number(lastEventId)
+      if (/^\d{1,20}$/.test(lastEventId)) {
+        if (!stream.topic && last !== null && BigInt(lastEventId) <= BigInt(last)) return
+        last = lastEventId
+      }
       try {
         const message = this.snapshot(JSON.parse(data))
         if (!stream.topic) this.deliver(entry, message)
@@ -373,9 +381,10 @@ class TacApplicationEvents {
           else retry()
         }
       } else {
-        source = new Kind(this.yonPath(stream.topic && last !== null ? `${path}?position=${last + 1}` : path))
+        const resume = last === null ? '' : stream.topic ? `?position=${BigInt(last) + 1n}` : `${path.includes('?') ? '&' : '?'}lastEventId=${last}`
+        source = new Kind(this.yonPath(path + resume))
         source.onopen = () => { tries = 0 }
-        source.onerror = retry
+        source.onerror = lost
         source.addEventListener('end', end)
         source.addEventListener('heartbeat', beat)
       }
@@ -391,6 +400,7 @@ class TacApplicationEvents {
       const next = TacStreamQuery.address(policy.path, value)
       if (next === path && source) return
       path = next
+      last = null
       tries = 0
       ended = false
       close()

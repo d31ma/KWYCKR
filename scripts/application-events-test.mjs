@@ -216,6 +216,8 @@ class FakeEventSource {
   send(data, lastEventId = '') { this.onmessage({ data, lastEventId }) }
   emit(type, data) { this.listeners.get(type)?.({ data, lastEventId: '' }) }
   fail() { this.onerror({}) }
+  drop(readyState) { this.readyState = readyState; this.onerror({}) }
+  emitError() { this.readyState = 1; this.onerror({ data: '{"code":"KY0000"}' }) }
   end() { this.listeners.get('end')({}) }
 }
 
@@ -227,6 +229,63 @@ class TicksClient {
 class TicksListener {
   static heard = []
   heard(tick) { TicksListener.heard.push(tick.level) }
+}
+
+class ResumeClient {
+  static received = []
+  streamTicks(tick) { ResumeClient.received.push(tick.level) }
+}
+
+async function checkResumeIds(TacApplicationEvents, resources) {
+  const timers = []
+  const realSetTimeout = globalThis.setTimeout
+  globalThis.EventSource = FakeEventSource
+  globalThis.setTimeout = (run, delay) => { timers.push({ run, delay }); return timers.length }
+  try {
+    let failures = 0
+    const bus = new TacApplicationEvents({ changed: () => {}, failed: () => { failures++ } })
+    const models = { Tick: { open: false, fields: { sku: '!string', level: '!integer' } } }
+    const client = new ResumeClient()
+    bus.attach(client, { streams: [{ method: 'streamTicks', path: '/feed?room=a', event: 'Tick', models }] }, resources)
+    await bus.initialize(client)
+    const first = FakeEventSource.opened.at(-1)
+    assert.equal(first.url, '/feed?room=a', 'the first connection sends no event id')
+    first.send('{"sku":"A","level":1}', '9007199254740993')
+    first.send('{"sku":"A","level":1}', '9007199254740993')
+    first.send('{"sku":"A","level":0}', '5')
+    assert.deepEqual(ResumeClient.received, [1], 'an event with an id at or below the last id is not delivered again')
+    first.drop(0)
+    assert.equal(first.closed, false, 'a clean close lets the browser reconnect the same EventSource')
+    first.emitError()
+    assert.equal(first.closed, true, 'a server error event closes the stream')
+    timers.at(-1).run()
+    const second = FakeEventSource.opened.at(-1)
+    assert.equal(second.url, '/feed?room=a&lastEventId=9007199254740993', 'the reconnect after an error sends the last id as a query value, digit for digit')
+    second.send('{"sku":"A","level":2}', '<b>2</b>')
+    timers.filter((timer) => timer.delay === 60000).at(-1).run()
+    timers.at(-1).run()
+    const third = FakeEventSource.opened.at(-1)
+    assert.equal(third.url, '/feed?room=a&lastEventId=9007199254740993', 'only a whole number is kept as the last id, and the silence timer reconnect sends it')
+    third.drop(2)
+    assert.equal(failures, 1, 'a refused connection with an id tells the page once')
+    timers.at(-1).run()
+    assert.equal(FakeEventSource.opened.at(-1).url, '/feed?room=a', 'after a refused connection the id is dropped and the stream starts again')
+    const plain = new ResumeClient()
+    bus.attach(plain, { streams: [{ method: 'streamTicks', path: '/plain', event: 'Tick', models }] }, resources)
+    await bus.initialize(plain)
+    const quiet = FakeEventSource.opened.at(-1)
+    quiet.send('{"sku":"A","level":3}')
+    quiet.fail()
+    timers.at(-1).run()
+    assert.equal(FakeEventSource.opened.at(-1).url, '/plain', 'a stream without ids reconnects as before')
+    const ending = FakeEventSource.opened.at(-1)
+    ending.send('{"sku":"A","level":4}', '4')
+    ending.end()
+    assert.equal(ending.closed, true, 'an end event stops the stream')
+  } finally {
+    globalThis.setTimeout = realSetTimeout
+    delete globalThis.EventSource
+  }
 }
 
 async function checkStreamRequests(TacApplicationEvents, resources) {
@@ -459,6 +518,7 @@ async function main() {
   checkBounds(TacApplicationEvents, resources)
   checkModelPayloads(TacApplicationEvents, resources)
   await checkStreamRequests(TacApplicationEvents, resources)
+  await checkResumeIds(TacApplicationEvents, resources)
   await checkTopicStreams(TacApplicationEvents, resources)
   await checkSocketRequests(TacApplicationEvents, resources)
   console.log('Application events runtime passed: lifecycle, resources, publication, isolation, replay, disposal, cancellation, payload and recursion bounds, model payloads, returned models, StreamRequest streams with named events, heartbeats and query parameters, shared topic streams and SocketRequest sockets.')

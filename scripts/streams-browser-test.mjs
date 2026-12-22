@@ -42,6 +42,12 @@ class StreamsBrowserCheck {
         bus.attach(largeClient, { streams: [{ method: 'streamLarge', path: '/.tachyon/event/stats/live/stats', event: 'JobState', models }] }, resources)
         bus.initialize(largeClient)
       }
+      window.resumed = []
+      window.openResume = () => {
+        const resumeClient = { streamResume: (state) => window.resumed.push(state.running) }
+        bus.attach(resumeClient, { streams: [{ method: 'streamResume', path: '/.tachyon/reconnect/3/100/1000/0/.tachyon/event/state/resume/feed?room=a', event: 'JobState', models }] }, resources)
+        bus.initialize(resumeClient)
+      }
     </script>
   </body></html>`
 
@@ -61,6 +67,14 @@ class StreamsBrowserCheck {
     `event: stats\ndata: ${StreamsBrowserCheck.largeData}\n\n`,
     'event: stats\ndata: {"running": 7}\n\n',
   ]
+
+  static resumeFrames = [
+    'retry: 100\nid: 1\nevent: state\ndata: {"running": 1}\n\nid: 2\nevent: state\ndata: {"running": 2}\n\n',
+    'id: 3\nevent: state\ndata: {"running": 3}\n\nevent: error\ndata: {"code": "KY0000"}\n\n',
+    'id: 4\nevent: state\ndata: {"running": 4}\n\nevent: end\ndata:\n\n',
+  ]
+
+  static resumes = []
 
   static opened = []
 
@@ -95,6 +109,13 @@ class StreamsBrowserCheck {
       response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' })
       response.write(`event: state\ndata: {"running": ${running}}\n\n`)
       request.on('close', () => StreamsBrowserCheck.closed.push(request.url))
+      return
+    }
+    if (request.url.startsWith('/resume/feed')) {
+      const frames = StreamsBrowserCheck.resumeFrames[StreamsBrowserCheck.resumes.length] ?? ''
+      StreamsBrowserCheck.resumes.push({ url: request.url, header: request.headers['last-event-id'] ?? null })
+      response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' })
+      response.end(frames)
       return
     }
     if (request.url.startsWith('/jobs/state')) {
@@ -141,6 +162,19 @@ class StreamsBrowserCheck {
     assert.equal(await page.evaluate(() => window.failures), failuresBefore + 2, `${name}: each dropped message still counts as a failure`)
   }
 
+  static async checkResume(page, name) {
+    StreamsBrowserCheck.resumes.length = 0
+    await page.evaluate(() => window.openResume())
+    await page.waitForFunction(() => window.resumed.length >= 4, null, { timeout: 10000 })
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    const asked = StreamsBrowserCheck.resumes
+    assert.deepEqual(asked[0], { url: '/resume/feed?room=a', header: null }, `${name}: the first connection sends no event id`)
+    assert.deepEqual(asked[1], { url: '/resume/feed?room=a', header: '2' }, `${name}: after a clean close the browser reconnects by itself and sends Last-Event-ID`)
+    assert.deepEqual(asked[2], { url: '/resume/feed?room=a&lastEventId=3', header: null }, `${name}: after a server error the helper reconnects with the last event id as a query value`)
+    assert.equal(asked.length, 3, `${name}: an end event stops reconnecting`)
+    assert.deepEqual(await page.evaluate(() => window.resumed), [1, 2, 3, 4], `${name}: no event is repeated and none is missed`)
+  }
+
   static async runEngine(engine, url) {
     const browser = await engine.launch()
     try {
@@ -167,6 +201,7 @@ class StreamsBrowserCheck {
       assert.deepEqual(StreamsBrowserCheck.closed, ['/stats/1h?limit=5'], `${name}: the old stream is closed when the parameters change`)
       assert.deepEqual(await page.evaluate(() => window.windowed), [1, 24], `${name}: each stream delivers its own messages once`)
       await StreamsBrowserCheck.checkLargeMessage(page, errors, name)
+      await StreamsBrowserCheck.checkResume(page, name)
     } finally {
       await browser.close()
     }
@@ -174,4 +209,4 @@ class StreamsBrowserCheck {
 }
 
 await StreamsBrowserCheck.run()
-console.log('Streams browser check passed in Chromium, Firefox and WebKit: named events, heartbeats, a parameter change and one report for messages over 384 KiB.')
+console.log('Streams browser check passed in Chromium, Firefox and WebKit: named events, heartbeats, a parameter change and one report for messages over 384 KiB, and a stream that resumes after its last event id.')
