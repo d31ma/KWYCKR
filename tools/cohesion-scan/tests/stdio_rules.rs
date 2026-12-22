@@ -39,7 +39,7 @@ impl StdioRules {
     const MODULE_STARTS: [&'static str; 3] = ["mod ", "pub mod ", "pub(crate) mod "];
     const NEGATION: &'static str = "not(";
     const FUNCTION: &'static str = "fn ";
-    const STDOUT_FILES: [(&'static str, &'static str); 14] = [
+    const STDOUT_FILES: [(&'static str, &'static str); 16] = [
         (
             "crates/kwyckr-cli/src/add_command.rs",
             "add command, run without a link",
@@ -51,6 +51,10 @@ impl StdioRules {
         (
             "crates/kwyckr-cli/src/bundle_command.rs",
             "bundle command, run without a link",
+        ),
+        (
+            "crates/kwyckr-cli/src/client_results.rs",
+            "test command results, run without a link",
         ),
         (
             "crates/kwyckr-cli/src/client_test_command.rs",
@@ -71,6 +75,10 @@ impl StdioRules {
         (
             "crates/kwyckr-cli/src/migrate_command.rs",
             "migrate command, run without a link",
+        ),
+        (
+            "crates/kwyckr-cli/src/realm_coverage.rs",
+            "test command coverage report, run without a link",
         ),
         (
             "crates/kwyckr-cli/src/static_preview.rs",
