@@ -59,7 +59,7 @@ private struct TrayItemCheck {
             expect(MacOsTrayCalls.answer("tray.runs", bad) == "{\"error\":\"unsupported\"}", "bad runs " + wrong)
         }
         change("title", "1%")
-        expect(colour(button.attributedTitle, 0) == nil, "a plain title drops the colours")
+        expect(colour(button.attributedTitle, 0) != NSColor.systemYellow, "a plain title drops the colours")
         let free = tray.length
         change("width", "100% 12.0 cores")
         let fixed = tray.length

@@ -259,6 +259,8 @@ fn linux_takes_tray_changes_only_from_the_linked_services() {
         "\"NewToolTip\"",
         "\"NewIcon\"",
         "\"NewStatus\"",
+        "if (strcmp(part, \"title\") == 0 || strcmp(part, \"runs\") == 0) {",
+        "g_variant_new_string(tray->guide != NULL ? tray->guide : \"\")",
     ] {
         assert!(source.contains(expected), "{expected}");
     }
@@ -280,6 +282,10 @@ fn windows_takes_tray_changes_only_from_the_linked_services() {
         .expect("service entry");
     assert!(adapter.contains(call));
     assert!(source.contains("Shell_NotifyIconW(NIM_MODIFY, &tray->data)"));
+    assert!(
+        source.contains("strcmp(part, \"runs\") == 0 || strcmp(part, \"width\") == 0) return \"{\\\"error\\\":\\\"title\\\"}\";"),
+        "runs and width return the title error on Windows"
+    );
 }
 
 #[cfg(target_os = "macos")]
@@ -300,6 +306,7 @@ async fn the_macos_status_item_shows_the_title_tooltip_and_icon_of_the_applicati
         include_str!("NativeTrayItemCheck.fixture.swift"),
         include_str!("apple_json.swift"),
         include_str!("menus/MacOsTrayItem.swift"),
+        include_str!("menus/MacOsTrayRuns.swift"),
         include_str!("menus/MacOsTray.swift"),
         include_str!("menus/MacOsTrayWindow.swift"),
         include_str!("menus/MacOsTrayCalls.swift"),

@@ -15,6 +15,7 @@ final class MacOsTray: NSObject, NSMenuDelegate {
     let id: String
     let iconEvent: String
     var isVisible: Bool { statusItem.isVisible }
+    var length: CGFloat { statusItem.length }
     var button: NSStatusBarButton? { statusItem.button }
 
     init(_ id: String, _ name: String, _ icon: String, _ template: Bool, _ tooltip: String, _ items: [MacOsTrayItem],
@@ -50,6 +51,27 @@ final class MacOsTray: NSObject, NSMenuDelegate {
         }
         button?.title = title
         button?.imagePosition = title.isEmpty ? .imageOnly : .imageLeading
+    }
+
+    func setRuns(_ text: String, _ layout: String) -> Bool {
+        guard let coloured = MacOsTrayRuns.text(text, layout, button?.font) else { return false }
+        setTitle(text)
+        button?.attributedTitle = coloured
+        return true
+    }
+
+    func setWidth(_ sample: String) {
+        guard let button = button, !sample.isEmpty else {
+            statusItem.length = NSStatusItem.variableLength
+            return
+        }
+        let shown = title
+        let coloured = button.attributedTitle
+        setTitle(sample)
+        let width = ceil(button.fittingSize.width)
+        setTitle(shown)
+        button.attributedTitle = coloured
+        statusItem.length = width
     }
 
     func setTooltip(_ tooltip: String) {
