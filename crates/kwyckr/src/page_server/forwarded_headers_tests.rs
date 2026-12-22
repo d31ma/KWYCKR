@@ -131,3 +131,49 @@ fn an_unknown_peer_removes_forwarding_headers_and_adds_none() {
 
     assert!(headers.is_empty(), "{headers:?}");
 }
+
+fn with_raw(name: &'static str, bytes: &[u8]) -> HeaderMap {
+    let mut headers = HeaderMap::new();
+    headers.insert(name, HeaderValue::from_bytes(bytes).expect("raw value"));
+    headers
+}
+
+#[test]
+fn a_forwarded_for_value_that_is_not_text_is_named_as_unreadable() {
+    let headers = with_raw("x-forwarded-for", b"10.0.0.\xeb");
+
+    assert_eq!(
+        ForwardedHeaders::unreadable(&headers),
+        Some("x-forwarded-for")
+    );
+}
+
+#[test]
+fn a_forwarded_proto_value_that_is_not_text_is_named_as_unreadable() {
+    let headers = with_raw("x-forwarded-proto", b"htt\xebp");
+
+    assert_eq!(
+        ForwardedHeaders::unreadable(&headers),
+        Some("x-forwarded-proto")
+    );
+}
+
+#[test]
+fn an_ordinary_header_that_is_not_text_is_not_the_forwarders_concern() {
+    let headers = with_raw("x-caller-name", b"Zo\xebx");
+
+    assert_eq!(ForwardedHeaders::unreadable(&headers), None);
+}
+
+#[test]
+fn a_trusted_proxy_keeps_an_earlier_hop_written_as_utf8_text() {
+    let mut headers = with_raw("forwarded", "for=\"_caf\u{e9}\"".as_bytes());
+
+    edge(&["10.0.0.1"]).apply(&mut headers, Some(address("10.0.0.1")));
+
+    let forwarded = headers.get("forwarded").expect("forwarded").as_bytes();
+    assert_eq!(
+        forwarded,
+        "for=\"_caf\u{e9}\", for=10.0.0.1;proto=http".as_bytes()
+    );
+}
