@@ -186,6 +186,9 @@ tac.nativeCapabilities
 tac.nativeCapabilities loginItem
   not applicable: A web page cannot start when the person logs in. In a browser, LoginItem answers unsupported.
 
+tac.nativeCapabilities quit
+  not applicable: A web page does not end a browser. In a browser, Application.quit answers unsupported.
+
 tac.elements
   honored: custom elements that other sites can load
 

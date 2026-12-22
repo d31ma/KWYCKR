@@ -186,6 +186,9 @@ tac.nativeCapabilities
 tac.nativeCapabilities loginItem
   not applicable: Android has no login items. LoginItem answers unsupported.
 
+tac.nativeCapabilities quit
+  not applicable: Android ends apps itself. Application.quit answers unsupported.
+
 tac.elements
   adapted: tac.elements are bundled into the Android app for its own pages only. Other sites cannot load them from the app.
 
