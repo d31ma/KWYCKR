@@ -1,4 +1,4 @@
-# ADR 0157: A Tray Title May Have Coloured Runs and a Fixed Width
+# ADR 0158: A Tray Title May Have Coloured Runs and a Fixed Width
 
 - Status: Accepted
 - Date: 2026-12-21
