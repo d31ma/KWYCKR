@@ -598,19 +598,18 @@ mod tests {
     }
 
     #[test]
-    fn a_component_view_and_style_are_named_view() {
+    fn a_component_under_the_old_names_is_still_read() {
         let root = project();
         let component = root.path().join("client/components/product/card");
-        write(&component.join("view.html"), "<p>{label}</p>");
-        write(&component.join("view.css"), "p { margin: 0 }");
+        write(&component.join("tac.html"), "<p>{label}</p>");
+        write(&component.join("tac.css"), "p { margin: 0 }");
 
         let registry = ComponentRegistry::discover(root.path()).expect("registry");
         let style = registry
             .get("product-card")
             .and_then(super::ComponentDefinition::style_path)
-            .and_then(Path::file_name)
-            .and_then(std::ffi::OsStr::to_str);
-        assert_eq!(style, Some("view.css"));
+            .and_then(Path::file_name);
+        assert_eq!(style, Some("tac.css".as_ref()));
     }
 
     #[test]
@@ -640,19 +639,6 @@ mod tests {
 
         let registry = ComponentRegistry::discover(root.path()).expect("registry");
         assert!(registry.names().contains("product-card"));
-    }
-
-    #[test]
-    fn a_script_named_view_beside_a_component_view_is_refused() {
-        let root = project();
-        let component = root.path().join("client/components/product/card");
-        write(&component.join("view.html"), "<p>{card.label}</p>");
-        write(&component.join("view.js"), "export default class Card {}");
-
-        let failure = ComponentRegistry::discover(root.path()).expect_err("script beside view");
-        let text = failure.to_string();
-        assert!(text.contains("KW1310"), "{text}");
-        assert!(text.contains("holds view.html and view.css"), "{text}");
     }
 
     #[test]
@@ -707,6 +693,7 @@ mod tests {
         assert!(text.contains("KW1310"), "{text}");
         assert!(text.contains("Components use services"), "{text}");
         assert!(text.contains("product/card/view.js"), "{text}");
+        assert!(text.contains("holds view.html and view.css"), "{text}");
         assert!(
             text.contains("client/services/<Name>Service.<ext>"),
             "{text}"
