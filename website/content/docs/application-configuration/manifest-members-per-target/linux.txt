@@ -78,6 +78,15 @@ tac.application.tray.dock
 tac.application.tray.window
   adapted: tac.application.tray.window is not shown on Linux yet. A click on the icon opens the main window, when the desktop sends the click to the app (ADR 0152).
 
+tac.application.trayWindow
+  adapted: tac.application.trayWindow is not shown on Linux yet. A click on the icon opens the main window, when the desktop sends the click to the app (ADR 0157).
+
+tac.application.tray.window.material
+  adapted: tac.application.tray.window.material is not used on Linux yet: there is no tray window, so nothing is drawn (ADR 0158).
+
+tac.application.tray.menu
+  adapted: tac.application.tray.menu is not used on Linux yet: the icon keeps Open and Quit (ADR 0160).
+
 tac.application.rust
   honored: vendored crates linked into the app's Rust services
 

@@ -78,6 +78,15 @@ tac.application.tray.dock
 tac.application.tray.window
   honored: a click on the menu bar icon opens the page in a small window under the icon, and a right click opens the tray menu (ADR 0152)
 
+tac.application.trayWindow
+  honored: one page in one small window; it opens under whichever item with "window": "shared" was clicked (ADR 0157)
+
+tac.application.tray.window.material
+  honored: "popover" draws the page over the system popover material (ADR 0158)
+
+tac.application.tray.menu
+  honored: "menu": false removes Open and Quit; the page quits through application.quit (ADR 0160)
+
 tac.application.rust
   honored: vendored crates linked into the app's Rust services
 
