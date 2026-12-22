@@ -13,8 +13,11 @@ impl SharedTrayWindowFixture {
         let root = tempfile::tempdir().expect("shared tray window project");
         std::fs::create_dir_all(root.path().join("client")).expect("client directory");
         let manifest = json!({"name": "Meter Check", "tac": {"application": application}});
-        std::fs::write(root.path().join("client/manifest.json"), manifest.to_string())
-            .expect("manifest");
+        std::fs::write(
+            root.path().join("client/manifest.json"),
+            manifest.to_string(),
+        )
+        .expect("manifest");
         NativeApplication::discover(root.path()).expect("valid manifest")
     }
 
@@ -40,7 +43,8 @@ impl SharedTrayWindowFixture {
 
 #[test]
 fn two_items_attach_one_shared_tray_window() {
-    let source = SharedTrayWindowFixture::mac_source(&SharedTrayWindowFixture::two_shared_items("opaque"));
+    let source =
+        SharedTrayWindowFixture::mac_source(&SharedTrayWindowFixture::two_shared_items("opaque"));
     assert_eq!(source.matches(SharedTrayWindowFixture::CREATED).count(), 1);
     assert_eq!(source.matches(SharedTrayWindowFixture::ATTACHED).count(), 2);
     assert!(source.contains(
@@ -50,9 +54,14 @@ fn two_items_attach_one_shared_tray_window() {
 
 #[test]
 fn the_shared_window_is_made_before_the_items_attach_it() {
-    let source = SharedTrayWindowFixture::mac_source(&SharedTrayWindowFixture::two_shared_items("opaque"));
-    let created = source.find(SharedTrayWindowFixture::CREATED).expect("created");
-    let attached = source.find(SharedTrayWindowFixture::ATTACHED).expect("attached");
+    let source =
+        SharedTrayWindowFixture::mac_source(&SharedTrayWindowFixture::two_shared_items("opaque"));
+    let created = source
+        .find(SharedTrayWindowFixture::CREATED)
+        .expect("created");
+    let attached = source
+        .find(SharedTrayWindowFixture::ATTACHED)
+        .expect("attached");
     assert!(created < attached);
 }
 
@@ -68,13 +77,15 @@ fn an_item_with_its_own_window_does_not_use_the_shared_one() {
 
 #[test]
 fn the_popover_material_reaches_the_macos_window() {
-    let source = SharedTrayWindowFixture::mac_source(&SharedTrayWindowFixture::two_shared_items("popover"));
+    let source =
+        SharedTrayWindowFixture::mac_source(&SharedTrayWindowFixture::two_shared_items("popover"));
     assert!(source.contains("NSSize(width: 600, height: 900), true, true, "));
 }
 
 #[test]
 fn the_macos_window_moves_under_the_clicked_item_and_tells_the_page() {
-    let source = SharedTrayWindowFixture::mac_source(&SharedTrayWindowFixture::two_shared_items("opaque"));
+    let source =
+        SharedTrayWindowFixture::mac_source(&SharedTrayWindowFixture::two_shared_items("opaque"));
     for expected in [
         "window?.toggle(button, id)",
         "if !sameItem { open(button, item) }",
@@ -89,7 +100,8 @@ fn the_macos_window_moves_under_the_clicked_item_and_tells_the_page() {
 
 #[test]
 fn the_popover_material_draws_the_page_over_a_visual_effect_view() {
-    let source = SharedTrayWindowFixture::mac_source(&SharedTrayWindowFixture::two_shared_items("popover"));
+    let source =
+        SharedTrayWindowFixture::mac_source(&SharedTrayWindowFixture::two_shared_items("popover"));
     for expected in [
         "effect.material = .popover",
         "effect.blendingMode = .behindWindow",

@@ -165,6 +165,8 @@ mod native_application_capture;
 mod native_application_host_tests;
 mod native_application_inputs;
 #[cfg(test)]
+mod native_application_quit_tests;
+#[cfg(test)]
 mod native_application_tests;
 #[cfg(test)]
 mod native_browser_api_host_tests;
@@ -253,14 +255,12 @@ mod native_tray_item_tests;
 #[cfg(test)]
 mod native_tray_list_tests;
 #[cfg(test)]
-mod native_tray_tests;
-#[cfg(test)]
-mod native_application_quit_tests;
-#[cfg(test)]
 mod native_tray_menu_less_tests;
-mod native_tray_window_page;
 #[cfg(test)]
 mod native_tray_shared_window_tests;
+#[cfg(test)]
+mod native_tray_tests;
+mod native_tray_window_page;
 #[cfg(test)]
 mod native_tray_window_tests;
 mod native_ui_artifact;
