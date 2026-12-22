@@ -14,11 +14,14 @@ opaque web page, so it never looks like a native popover.
 ## Decision
 
 1. **`material`** on a tray window (and on `trayWindow`, ADR 0157) is
-   `"opaque"` (default, today's look) or `"popover"`.
+   `"opaque"` (default) or `"popover"`. `"opaque"` keeps today's drawing: the
+   web view already draws no background of its own, so the page's own CSS
+   background is what a person sees.
 2. **macOS.** `"popover"` puts the web view over an `NSVisualEffectView` with
    material `.popover`, blending `.behindWindow`, state `.followsWindowActiveState`.
-   The web view draws no background (`drawsBackground = false`,
-   `underPageBackgroundColor = .clear`).
+   The web view draws no background (`drawsBackground = false`, as for every
+   page, and `underPageBackgroundColor = .clear`). The material then shows
+   wherever the page is transparent, also when overscrolling.
 3. **The page's part.** The page sets `background: transparent` on `html` and
    `body`. Text uses system colours (`color: CanvasText` or
    `-apple-system-label`) or a `prefers-color-scheme` pair, because the

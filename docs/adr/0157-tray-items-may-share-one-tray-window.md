@@ -32,10 +32,11 @@ services. A person sees one popover that moves under the clicked item.
 4. **It opens under the clicked item.** A click on a second item while the
    window is open moves it under that item; a click on the same item closes
    it (as ADR 0152).
-5. **The page learns which item opened it.** Before each open, the host sets
-   `application.trayItem` (the item `id`) and sends the event `trayopen` with
-   `{ item: "<id>" }`. The page may show a different section per item. The
-   value stays until the next open.
+5. **The page learns which item opened it.** On each open, the host sets
+   `globalThis.__kwyckrTrayItem` to the item `id` and sends the window event
+   `trayopen` with `detail: { item: "<id>" }`. The page may show a different
+   section per item. The value stays until the next open. Ids hold only
+   letters, digits, `.`, `_` and `-` (ADR 0155), so they need no escaping.
 6. **Reach.** macOS: built. Windows and Linux: tray windows are not built
    (ADR 0152); `"shared"` there gets the same build note as a `window` object.
 
@@ -48,4 +49,4 @@ services. A person sees one popover that moves under the clicked item.
 ## Consequences
 
 - One page and one set of services for any number of items.
-- A page that wants per-item content reads `application.trayItem`.
+- A page that wants per-item content reads `__kwyckrTrayItem` or listens for `trayopen`.

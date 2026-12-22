@@ -15,8 +15,8 @@ A tray page has a Quit button. Today it cannot end the app.
 
 ## Decision
 
-1. **A grant.** `tac.application.permissions` gains `"application.quit"`,
-   granted like the window controls. Without it the call is refused.
+1. **A grant.** `tac.nativeCapabilities` accepts `"quit"`, next to
+   `filePicker` and `loginItem`. Without it the call is refused.
 2. **The call.** A page calls `application.quit()`. A service takes an
    `Application` value and calls `quit()`. Both return before the app ends.
 3. **The same end as the host menu.** On macOS the host calls
