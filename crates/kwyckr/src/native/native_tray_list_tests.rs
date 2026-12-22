@@ -173,6 +173,7 @@ fn the_build_checks_the_window_page_of_every_item() {
     ]));
     let error = super::native_tray_window_page::NativeTrayWindowPage::check(
         &application.trays,
+        None,
         &super::linux_host_tests::LinuxHostTests::index(),
     )
     .expect_err("missing page")

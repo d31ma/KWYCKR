@@ -1,6 +1,6 @@
 # ADR 0157: Tray Items May Share One Tray Window
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-21
 - Amends: [ADR 0152](0152-a-tray-icon-may-open-a-page-in-a-small-window.md)
   (a tray window may belong to the app, not to one item) and

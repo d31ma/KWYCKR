@@ -1,6 +1,6 @@
 # ADR 0160: A Tray Item May Have No Host Menu
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-21
 - Amends: [ADR 0107](0107-a-tray-icon-is-declared-in-the-manifest.md) (the
   host menu with Open and Quit may be turned off).
