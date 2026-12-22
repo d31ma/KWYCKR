@@ -136,7 +136,7 @@ fn the_build_refuses_a_tray_window_page_that_the_application_does_not_have() {
     let application =
         TrayWindowFixture::discovered(&json!({"page": "/missing"})).expect("plain route");
     let error =
-        super::native_tray_window_page::NativeTrayWindowPage::check(&application.trays, &index)
+        super::native_tray_window_page::NativeTrayWindowPage::check(&application.trays, None, &index)
             .expect_err("missing page")
             .to_string();
     assert!(error.contains("'/missing' is not a page"), "{error}");
@@ -147,7 +147,7 @@ fn the_build_accepts_a_tray_window_page_that_the_application_has() {
     let index = super::linux_host_tests::LinuxHostTests::index();
     let application =
         TrayWindowFixture::discovered(&TrayWindowFixture::meters()).expect("known route");
-    super::native_tray_window_page::NativeTrayWindowPage::check(&application.trays, &index)
+    super::native_tray_window_page::NativeTrayWindowPage::check(&application.trays, None, &index)
         .expect("declared page");
 }
 

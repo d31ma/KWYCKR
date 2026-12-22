@@ -1,6 +1,6 @@
 # ADR 0158: A Tray Window May Use the System Popover Material
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-21
 - Amends: [ADR 0152](0152-a-tray-icon-may-open-a-page-in-a-small-window.md)
   (a new `material` member on a tray window).
