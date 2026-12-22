@@ -199,7 +199,7 @@ fn the_macos_host_answers_webassembly_pickers_through_the_page_route() {
     for check in [
         "MacOsCapabilityRoute.stop(task)",
         "static let path = \"/__tachyon/capability/\"",
-        "static let prefixes = [\"filePicker.\", \"loginItem.\"]",
+        "static let prefixes = [\"filePicker.\", \"loginItem.\", \"application.\"]",
         "task.request.value(forHTTPHeaderField: \"X-Tachyon-Capability\") == capability",
         "task.request.httpMethod == \"POST\", prefixes.contains(where: capability.hasPrefix)",
         "answers(webView, capability) ? NativeBridge.shared.handle(capability, payload)",

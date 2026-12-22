@@ -79,10 +79,10 @@ tac.application.tray.window
   honored: a click on the menu bar icon opens the page in a small window under the icon, and a right click opens the tray menu (ADR 0152)
 
 tac.application.trayWindow
-  honored: one page in one small window; it opens under whichever item with "window": "shared" was clicked (ADR 0157)
+  honored: one page in one small window; it opens under whichever item with "window": "shared" was clicked (ADR 0159)
 
 tac.application.tray.window.material
-  honored: "popover" draws the page over the system popover material (ADR 0158)
+  honored: "popover" draws the page over the system popover material (ADR 0160)
 
 tac.application.tray.menu
   honored: "menu": false removes Open and Quit; the page quits through application.quit (ADR 0160)
@@ -187,7 +187,7 @@ tac.nativeCapabilities loginItem
   run owed: LoginItem adds the app to the login items with SMAppService and removes it again (ADR 0154); still to run: a packaged app that registers itself, starts at the next login and removes itself again
 
 tac.nativeCapabilities quit
-  run owed: Application.quit ends the app with NSApplication.terminate, the same path as the Quit entry of the tray menu (ADR 0159); still to run: a packaged app whose tray page button quits it, with no process left
+  run owed: Application.quit ends the app with NSApplication.terminate, the same path as the Quit entry of the tray menu (ADR 0161); still to run: a packaged app whose tray page button quits it, with no process left
 
 tac.elements
   adapted: tac.elements are bundled into the macOS app for its own pages only. Other sites cannot load them from the app.

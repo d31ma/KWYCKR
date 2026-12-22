@@ -79,13 +79,13 @@ tac.application.tray.window
   adapted: tac.application.tray.window is not shown on Linux yet. A click on the icon opens the main window, when the desktop sends the click to the app (ADR 0152).
 
 tac.application.trayWindow
-  adapted: tac.application.trayWindow is not shown on Linux yet. A click on the icon opens the main window, when the desktop sends the click to the app (ADR 0157).
+  adapted: tac.application.trayWindow is not shown on Linux yet. A click on the icon opens the main window, when the desktop sends the click to the app (ADR 0159).
 
 tac.application.tray.window.material
-  adapted: tac.application.tray.window.material is not used on Linux yet: there is no tray window, so nothing is drawn (ADR 0158).
+  adapted: tac.application.tray.window.material is not used on Linux yet: there is no tray window, so nothing is drawn (ADR 0160).
 
 tac.application.tray.menu
-  adapted: tac.application.tray.menu is not used on Linux yet: the icon keeps Open and Quit (ADR 0160).
+  adapted: tac.application.tray.menu is not used on Linux yet: the icon keeps Open and Quit (ADR 0162).
 
 tac.application.rust
   honored: vendored crates linked into the app's Rust services
@@ -187,7 +187,7 @@ tac.nativeCapabilities loginItem
   not applied: The Linux app does not start at login yet. LoginItem answers unsupported (ADR 0154).
 
 tac.nativeCapabilities quit
-  not applied: On Linux, quit is not built yet. Application.quit answers unsupported, and the tray menu keeps Quit (ADR 0159).
+  not applied: On Linux, quit is not built yet. Application.quit answers unsupported, and the tray menu keeps Quit (ADR 0161).
 
 tac.elements
   adapted: tac.elements are bundled into the Linux app for its own pages only. Other sites cannot load them from the app.

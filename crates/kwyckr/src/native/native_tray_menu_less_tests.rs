@@ -12,8 +12,11 @@ impl MenuLessTrayFixture {
         let root = tempfile::tempdir().expect("menu-less tray project");
         std::fs::create_dir_all(root.path().join("client")).expect("client directory");
         let manifest = json!({"name": "Meter Check", "tac": {"nativeCapabilities": ["quit"], "application": {"tray": tray}}});
-        std::fs::write(root.path().join("client/manifest.json"), manifest.to_string())
-            .expect("manifest");
+        std::fs::write(
+            root.path().join("client/manifest.json"),
+            manifest.to_string(),
+        )
+        .expect("manifest");
         let application = NativeApplication::discover(root.path()).expect("valid manifest");
         super::macos::swift_source(
             &application,
@@ -28,14 +31,17 @@ fn an_item_with_menu_false_removes_its_host_menu_after_the_window_is_attached() 
     let source = MenuLessTrayFixture::mac_source(
         &json!({"icon": "/tray.png", "window": {"page": "/"}, "menu": false}),
     );
-    let attached = source.find("MacOsTrayCalls.trays.last?.attach(").expect("attached");
+    let attached = source
+        .find("MacOsTrayCalls.trays.last?.attach(")
+        .expect("attached");
     let removed = source.find(MenuLessTrayFixture::REMOVED).expect("removed");
     assert!(attached < removed);
 }
 
 #[test]
 fn an_item_keeps_its_host_menu_by_default() {
-    let source = MenuLessTrayFixture::mac_source(&json!({"icon": "/tray.png", "window": {"page": "/"}}));
+    let source =
+        MenuLessTrayFixture::mac_source(&json!({"icon": "/tray.png", "window": {"page": "/"}}));
     assert!(!source.contains(MenuLessTrayFixture::REMOVED));
 }
 

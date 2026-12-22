@@ -16,8 +16,11 @@ impl ApplicationQuitFixture {
         let root = tempfile::tempdir().expect("quit project");
         std::fs::create_dir_all(root.path().join("client")).expect("client directory");
         let manifest = json!({"name": "Meter Check", "tac": {"nativeCapabilities": grants, "application": {}}});
-        std::fs::write(root.path().join("client/manifest.json"), manifest.to_string())
-            .expect("manifest");
+        std::fs::write(
+            root.path().join("client/manifest.json"),
+            manifest.to_string(),
+        )
+        .expect("manifest");
         root
     }
 
@@ -68,23 +71,35 @@ fn a_tray_page_may_call_quit_like_the_login_item() {
 
 #[test]
 fn a_page_service_gets_the_application_resource() {
-    assert!(ApplicationQuitFixture::CLIENT_SCRIPT.contains("application: TacNativeCapabilities.application(signal),"));
+    assert!(
+        ApplicationQuitFixture::CLIENT_SCRIPT
+            .contains("application: TacNativeCapabilities.application(signal),")
+    );
     for expected in [
         "if (globalThis.__nativeApplicationQuit !== true) return 'unsupported'",
         "return globalThis.__tachyonNativeGrants?.includes('quit') ? '' : 'denied'",
         "globalThis.__tachyonNativeHostCall('application.quit', '{}')",
         "quit: () => call(),",
     ] {
-        assert!(ApplicationQuitFixture::PAGE_SCRIPT.contains(expected), "{expected}");
+        assert!(
+            ApplicationQuitFixture::PAGE_SCRIPT.contains(expected),
+            "{expected}"
+        );
     }
 }
 
 #[test]
 fn a_rust_service_gets_the_application_type() {
-    assert!(ApplicationQuitFixture::RUST_RUNTIME.contains("include_str!(\"capabilities/rust/application.rs\")"));
+    assert!(
+        ApplicationQuitFixture::RUST_RUNTIME
+            .contains("include_str!(\"capabilities/rust/application.rs\")")
+    );
     assert!(ApplicationQuitFixture::RUST_TYPE.contains("pub fn quit(&self) -> Result<(), String>"));
     assert!(ApplicationQuitFixture::RUST_TYPE.contains("\"application.quit\""));
-    assert!(crate::rust_host_providers::RustHostProviders::declared("").contains("struct Application {}"));
+    assert!(
+        crate::rust_host_providers::RustHostProviders::declared("")
+            .contains("struct Application {}")
+    );
 }
 
 #[test]
