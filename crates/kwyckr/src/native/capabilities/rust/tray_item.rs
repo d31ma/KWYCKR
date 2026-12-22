@@ -6,6 +6,14 @@ pub struct TrayItem {
 impl TrayItem {
     const TEXT_LIMIT: usize = 127;
     const ICON_LIMIT: usize = 512;
+    const RUN_LIMIT: usize = 16;
+    const COLOURS: [&'static str; 8] = [
+        "default", "yellow", "red", "blue", "purple", "orange", "green", "secondary",
+    ];
+    const WRONG_RUNS: &'static str =
+        "A tray title needs 1 to 16 runs, and the text of a run is never empty.";
+    const WRONG_COLOUR: &'static str =
+        "A run colour must be default, yellow, red, blue, purple, orange, green or secondary.";
     const ID_LIMIT: usize = 64;
     const ICON_ENDING: &'static str = ".png";
     const REFUSED_IN_ICON: [char; 5] = ['\\', ':', '?', '#', '%'];
@@ -33,6 +41,19 @@ impl TrayItem {
         self.change("tray.title", title)
     }
 
+    pub fn set_title_runs(&self, runs: &[(&str, &str)]) -> Result<(), String> {
+        Self::checked(Self::are_runs(runs), Self::WRONG_RUNS)?;
+        Self::checked(runs.iter().all(Self::is_coloured), Self::WRONG_COLOUR)?;
+        let text = Self::joined(runs);
+        Self::checked(Self::is_text(&text), Self::WRONG_TITLE)?;
+        self.send("tray.runs", &text, Some(&Self::layout(runs)))
+    }
+
+    pub fn set_title_width(&self, sample: &str) -> Result<(), String> {
+        Self::checked(Self::is_text(sample), Self::WRONG_TITLE)?;
+        self.change("tray.width", sample)
+    }
+
     pub fn set_tooltip(&self, tooltip: &str) -> Result<(), String> {
         Self::checked(Self::is_tooltip(tooltip), Self::WRONG_TOOLTIP)?;
         self.change("tray.tooltip", tooltip)
@@ -57,6 +78,28 @@ impl TrayItem {
             text.len() <= Self::TEXT_LIMIT,
             !text.contains(char::is_control),
         ] == [true; 2]
+    }
+
+    fn are_runs(runs: &[(&str, &str)]) -> bool {
+        [
+            (1..=Self::RUN_LIMIT).contains(&runs.len()),
+            runs.iter().all(|(_, text)| !text.is_empty()),
+        ] == [true; 2]
+    }
+
+    fn is_coloured(run: &(&str, &str)) -> bool {
+        Self::COLOURS.contains(&run.0)
+    }
+
+    fn joined(runs: &[(&str, &str)]) -> String {
+        runs.iter().map(|(_, text)| *text).collect()
+    }
+
+    fn layout(runs: &[(&str, &str)]) -> String {
+        runs.iter()
+            .map(|(colour, text)| format!("{colour}:{}", text.chars().count()))
+            .collect::<Vec<_>>()
+            .join(",")
     }
 
     fn is_tooltip(text: &str) -> bool {
@@ -86,8 +129,8 @@ impl TrayItem {
         byte.is_ascii_alphanumeric() || b"._-".contains(&byte)
     }
 
-    fn request(&self, value: &str) -> TacValue {
-        let members = [("value", Some(value)), ("id", self.id)];
+    fn request(&self, value: &str, runs: Option<&str>) -> TacValue {
+        let members = [("value", Some(value)), ("runs", runs), ("id", self.id)];
         TacValue::Object(
             members
                 .into_iter()
@@ -97,10 +140,14 @@ impl TrayItem {
     }
 
     fn change(&self, operation: &str, value: &str) -> Result<(), String> {
+        self.send(operation, value, None)
+    }
+
+    fn send(&self, operation: &str, value: &str, runs: Option<&str>) -> Result<(), String> {
         Self::checked(self.id.is_none_or(Self::is_id), Self::UNKNOWN)?;
         let host = Self::host()?;
         NativeApplicationServices::require_thread()?;
-        Self::answered(&host.invoke(operation, &tac_write(&self.request(value))))
+        Self::answered(&host.invoke(operation, &tac_write(&self.request(value, runs))))
     }
 
     fn host() -> Result<NativeCapabilityAdapter, String> {

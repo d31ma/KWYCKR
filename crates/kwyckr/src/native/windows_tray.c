@@ -106,7 +106,7 @@ static const char *kwyckr_tray_change_visible(KwyckrTray *tray, BOOL visible) {
 }
 
 static const char *kwyckr_tray_change_item(KwyckrTray *tray, const char *part, const wchar_t *value) {
-  if (strcmp(part, "title") == 0) return "{\"error\":\"title\"}";
+  if (strcmp(part, "title") == 0 || strcmp(part, "runs") == 0 || strcmp(part, "width") == 0) return "{\"error\":\"title\"}";
   if (strcmp(part, "icon") == 0) return kwyckr_tray_change_icon(tray, value);
   if (strcmp(part, "visible") == 0) return kwyckr_tray_change_visible(tray, wcscmp(value, L"true") == 0);
   if (strcmp(part, "tooltip") != 0 || wcslen(value) >= ARRAYSIZE(tray->data.szTip)) return "{\"error\":\"unsupported\"}";
