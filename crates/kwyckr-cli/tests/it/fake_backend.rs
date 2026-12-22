@@ -26,6 +26,7 @@ impl FakeBackend {
     const LOOPBACK: &'static str = "127.0.0.1:0";
     const ITEMS_PATH: &'static str = "/items";
     const ITEMS_BODY: &'static str = "[\"ok\"]";
+    pub(crate) const ECHO_PATH: &'static str = "/echo-head";
     const JSON: &'static str = "application/json";
     const TEXT: &'static str = "text/plain";
     const SECRET_HEADER_START: &'static str = "x-yckr-backend-secret:";
@@ -130,39 +131,41 @@ impl FakeBackend {
 
     fn answer(stream: TcpStream, expected: &str, refuse: bool) -> Result<(), Box<dyn Error>> {
         let mut reader = BufReader::new(stream.try_clone()?);
-        let mut request_line = String::new();
-        reader.read_line(&mut request_line)?;
-        let (secret, length) = Self::read_head(&mut reader)?;
-        let mut body = vec![0_u8; length];
+        let mut request_line = Vec::new();
+        reader.read_until(b'\n', &mut request_line)?;
+        let head = Self::read_head(&mut reader)?;
+        let mut body = vec![0_u8; head.length];
         reader.read_exact(&mut body)?;
+        let request_line = String::from_utf8_lossy(&request_line);
         let path = request_line.split_whitespace().nth(1).unwrap_or_default();
-        let (status, kind, text) = Self::reply(path, secret.as_deref() == Some(expected), refuse)?;
+        let signed = head.secret.as_deref() == Some(expected);
+        let (status, kind, text) = Self::reply(path, signed, refuse, head.raw)?;
         let mut stream = stream;
         write!(
             stream,
-            "HTTP/1.1 {status}\r\ncontent-type: {kind}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{text}",
+            "HTTP/1.1 {status}\r\ncontent-type: {kind}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n",
             text.len()
         )?;
+        stream.write_all(&text)?;
         stream.flush()?;
         Ok(())
     }
 
-    fn read_head(
-        reader: &mut BufReader<TcpStream>,
-    ) -> Result<(Option<String>, usize), Box<dyn Error>> {
-        let mut secret = None;
-        let mut length = 0;
+    fn read_head(reader: &mut BufReader<TcpStream>) -> Result<FakeHead, Box<dyn Error>> {
+        let mut head = FakeHead::default();
         loop {
-            let mut line = String::new();
-            reader.read_line(&mut line)?;
-            let line = line.trim_end();
+            let mut raw_line = Vec::new();
+            reader.read_until(b'\n', &mut raw_line)?;
+            head.raw.extend_from_slice(&raw_line);
+            let text = String::from_utf8_lossy(&raw_line);
+            let line = text.trim_end();
             if line.is_empty() {
-                return Ok((secret, length));
+                return Ok(head);
             }
             if let Some(value) = Self::value_after(line, Self::SECRET_HEADER_START) {
-                secret = Some(value.trim().to_owned());
+                head.secret = Some(value.trim().to_owned());
             } else if let Some(value) = Self::value_after(line, Self::CONTENT_LENGTH_START) {
-                length = value.trim().parse()?;
+                head.length = value.trim().parse()?;
             }
         }
     }
@@ -178,20 +181,24 @@ impl FakeBackend {
         path: &str,
         signed: bool,
         refuse: bool,
-    ) -> Result<(&'static str, &'static str, String), Box<dyn Error>> {
+        head: Vec<u8>,
+    ) -> Result<(&'static str, &'static str, Vec<u8>), Box<dyn Error>> {
         if !signed {
-            return Ok((Self::UNAUTHORIZED, Self::TEXT, String::new()));
+            return Ok((Self::UNAUTHORIZED, Self::TEXT, Vec::new()));
         }
         if refuse {
-            return Ok((Self::UNAVAILABLE, Self::TEXT, String::new()));
+            return Ok((Self::UNAVAILABLE, Self::TEXT, Vec::new()));
         }
         if StatusRoute::is_path(path) {
-            return Ok((Self::OK, Self::JSON, Self::status()?));
+            return Ok((Self::OK, Self::JSON, Self::status()?.into_bytes()));
         }
         if path == Self::ITEMS_PATH {
-            return Ok((Self::OK, Self::JSON, Self::ITEMS_BODY.to_owned()));
+            return Ok((Self::OK, Self::JSON, Self::ITEMS_BODY.as_bytes().to_vec()));
         }
-        Ok((Self::NOT_FOUND, Self::TEXT, String::new()))
+        if path == Self::ECHO_PATH {
+            return Ok((Self::OK, Self::TEXT, head));
+        }
+        Ok((Self::NOT_FOUND, Self::TEXT, Vec::new()))
     }
 
     fn status() -> Result<String, Box<dyn Error>> {
@@ -213,4 +220,11 @@ fn serve_as_the_fake_backend() -> Result<(), Box<dyn Error>> {
         Some(root) => FakeBackend::serve(Path::new(&root)),
         None => Ok(()),
     }
+}
+
+#[derive(Default)]
+struct FakeHead {
+    secret: Option<String>,
+    length: usize,
+    raw: Vec<u8>,
 }
