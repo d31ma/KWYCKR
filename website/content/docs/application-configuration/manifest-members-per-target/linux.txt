@@ -186,6 +186,9 @@ tac.nativeCapabilities
 tac.nativeCapabilities loginItem
   not applied: The Linux app does not start at login yet. LoginItem answers unsupported (ADR 0154).
 
+tac.nativeCapabilities quit
+  not applied: On Linux, quit is not built yet. Application.quit answers unsupported, and the tray menu keeps Quit (ADR 0159).
+
 tac.elements
   adapted: tac.elements are bundled into the Linux app for its own pages only. Other sites cannot load them from the app.
 
