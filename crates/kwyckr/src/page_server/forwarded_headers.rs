@@ -75,7 +75,7 @@ impl ForwardedHeaders {
 
     fn refusal(name: &str) -> Response<Body> {
         let message = format!(
-            "KW1378: yckr --kw refused this request because its {name} header is not valid UTF-8 text. yckr --kw rewrites this header before it forwards a request, so it cannot pass the value on unchanged. Send the header as valid text, or leave it out (ADR NNNN)."
+            "KW1378: yckr --kw refused this request because its {name} header is not valid UTF-8 text. yckr --kw rewrites this header before it forwards a request, so it cannot pass the value on unchanged. Send the header as valid text, or leave it out (ADR 0159)."
         );
         ServerResponse::text(StatusCode::BAD_REQUEST, &message)
     }

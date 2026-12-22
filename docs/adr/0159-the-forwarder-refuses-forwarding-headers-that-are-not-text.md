@@ -1,4 +1,4 @@
-# ADR NNNN: The Forwarder Refuses Forwarding Headers That Are Not Text
+# ADR 0159: The Forwarder Refuses Forwarding Headers That Are Not Text
 
 - Status: Accepted
 - Date: 2026-12-21
