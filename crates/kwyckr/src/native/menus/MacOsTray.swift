@@ -109,7 +109,7 @@ final class MacOsTray: NSObject, NSMenuDelegate {
         if event?.type == .rightMouseDown || event?.modifierFlags.contains(.control) == true {
             _ = showChoices()
         } else {
-            window?.toggle(button)
+            window?.toggle(button, id)
         }
     }
 
