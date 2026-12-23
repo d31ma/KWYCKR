@@ -177,3 +177,78 @@ fn a_trusted_proxy_keeps_an_earlier_hop_written_as_utf8_text() {
         "for=\"_caf\u{e9}\", for=10.0.0.1;proto=http".as_bytes()
     );
 }
+
+fn identity() -> HeaderMap {
+    let mut headers = HeaderMap::new();
+    for (name, value) in [
+        ("x-forwarded-user", "admin"),
+        ("x-forwarded-email", "admin@example.com"),
+        ("x-forwarded-groups", "owners"),
+        ("x_forwarded_user", "admin"),
+        ("x-forwarded_user", "admin"),
+        ("x_forwarded_for", "6.6.6.6"),
+        ("x_real_ip", "6.6.6.6"),
+    ] {
+        headers.append(name, HeaderValue::from_static(value));
+        headers.append(name, HeaderValue::from_static(value));
+    }
+    headers
+}
+
+#[test]
+fn a_direct_client_cannot_name_a_user_with_any_forwarding_name() {
+    let mut headers = identity();
+
+    edge(&["10.0.0.0/8"]).apply(&mut headers, Some(address("203.0.113.9")));
+
+    let mut names: Vec<&str> = headers.keys().map(HeaderName::as_str).collect();
+    names.sort_unstable();
+    assert_eq!(
+        names,
+        [
+            "forwarded",
+            "x-forwarded-for",
+            "x-forwarded-proto",
+            "x-real-ip"
+        ]
+    );
+}
+
+#[test]
+fn an_unknown_peer_cannot_name_a_user() {
+    let mut headers = identity();
+
+    edge(&["10.0.0.0/8"]).apply(&mut headers, None);
+
+    assert!(headers.is_empty(), "{headers:?}");
+}
+
+#[test]
+fn a_trusted_proxy_names_the_user_only_with_dashes() {
+    let mut headers = identity();
+
+    edge(&["10.0.0.0/8"]).apply(&mut headers, Some(address("10.1.2.3")));
+
+    assert_eq!(value(&headers, "x-forwarded-user"), Some("admin"));
+    assert_eq!(
+        value(&headers, "x-forwarded-email"),
+        Some("admin@example.com")
+    );
+    assert_eq!(value(&headers, "x-forwarded-groups"), Some("owners"));
+    assert_eq!(value(&headers, "x_forwarded_user"), None);
+    assert_eq!(value(&headers, "x-forwarded_user"), None);
+    assert_eq!(value(&headers, "x_forwarded_for"), None);
+    assert_eq!(value(&headers, "x_real_ip"), None);
+}
+
+#[test]
+fn an_ordinary_name_near_a_forwarding_name_stays() {
+    let mut headers = HeaderMap::new();
+    headers.insert("x-forwardedness", HeaderValue::from_static("kept"));
+    headers.insert("x_caller_name", HeaderValue::from_static("kept"));
+
+    edge(&[]).apply(&mut headers, Some(address("203.0.113.9")));
+
+    assert_eq!(value(&headers, "x-forwardedness"), Some("kept"));
+    assert_eq!(value(&headers, "x_caller_name"), Some("kept"));
+}
