@@ -1,4 +1,4 @@
-# Phase 3 Tac View Evidence
+# Phase 3 Client View Evidence
 
 > This is a historical record. On 2026-08-10, ADR (architecture decision
 > record) 0015 replaced the SSR-island (server-side rendering island) checks in
@@ -15,12 +15,12 @@ explicit deferrals are in [`PHASE_3_SPEC.md`](PHASE_3_SPEC.md).
 
 The current `ty build` command does these things:
 
-- parses bounded Tac templates;
+- parses bounded Client templates;
 - lowers them to View IR (intermediate representation) v1;
 - emits client render plans and View Source Map v1;
 - reuses only route artifacts that it has verified.
 
-The build discovers Yon handlers for the manifests, but it never executes them.
+The build discovers Server handlers for the manifests, but it never executes them.
 
 The `<logic>/<loop>` controls are compiler syntax and never appear in the
 emitted HTML. The `<if>/<else>/<for>` aliases this record once covered were
@@ -43,7 +43,7 @@ The normal workspace gate has 90 deterministic Rust tests:
 
 The current Phase 3 corpus proves these results:
 
-- The build discovers JavaScript and Python Yon handlers without executing
+- The build discovers JavaScript and Python Server handlers without executing
   static fields or `GET()`. It rejects `yon.html`.
 - These lower to a bounded client render plan: condition chains, loops,
   escaped interpolation, dynamic attributes, component properties, slots and
@@ -56,7 +56,7 @@ The current Phase 3 corpus proves these results:
 - All component mount policies run after the browser creates the DOM.
   Activating policies copy only their registered companion modules.
 - Incremental builds behave correctly:
-  - unchanged Tac routes reuse artifacts that pass digest verification;
+  - unchanged Client routes reuse artifacts that pass digest verification;
   - a component change invalidates routes;
   - corrupt state is treated as a safe cache miss;
   - `--no-incremental` forces compilation;
@@ -137,4 +137,4 @@ does not add any of these:
 - stable release packaging;
 - handler sandboxing at the operating-system level.
 
-Yon stays outside this pipeline.
+Server stays outside this pipeline.

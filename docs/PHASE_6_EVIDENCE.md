@@ -48,7 +48,7 @@ compare artifacts, because the two builds emit different files:
 - The legacy build emits a single-page shell with a client router, a service
   worker, and one chunk per page.
 - The Rust build emits bootstrap HTML for each route, a compiled render plan,
-  and the Tac client runtime.
+  and the Client client runtime.
 
 ### 2.1 Declared Divergence
 
@@ -71,8 +71,8 @@ assume them.
 | Finding | Direction |
 | --- | --- |
 | The legacy HTML parser rejects standard void elements. `<img>`, `<hr>`, `<br>`, and `<input>` all fail with "No end tag." The legacy parser requires the self-closing form. The Rust parser accepts both forms. | The Rust implementation accepts everything the legacy one accepts, and more. Corpus fixtures use the self-closing form so that both implementations can be compared on the same input. |
-| The legacy implementation has no `yon.html` convention. It treats every file under `server/routes/**` as a handler and rejects `yon.html`. | The Rust rewrite also rejects `yon.html`. ADR 0016 (architecture decision record 0016) defines Yon as REST endpoints only. |
-| In the legacy output, Tac components use the custom-element boundary that the author wrote. In the Rust client, they use the `tachyon-component` runtime boundary that the framework owns. | Intentional; declared and recorded. |
+| The legacy implementation has no `yon.html` convention. It treats every file under `server/routes/**` as a handler and rejects `yon.html`. | The Rust rewrite also rejects `yon.html`. ADR 0016 (architecture decision record 0016) defines Server as REST endpoints only. |
+| In the legacy output, Client components use the custom-element boundary that the author wrote. In the Rust client, they use the `tachyon-component` runtime boundary that the framework owns. | Intentional; declared and recorded. |
 
 ## 4. `ty migrate check` Against the Archived Migration Fixture
 
@@ -89,7 +89,7 @@ Result: **18 supported, 6 changed, 20 unsupported**, exit `TY1702`.
 
 | Classification | Examples |
 | --- | --- |
-| `supported` | Tac views and bindings, JavaScript/Python handlers, middleware, workers, and controller companions |
+| `supported` | Client views and bindings, JavaScript/Python handlers, middleware, workers, and controller companions |
 | `changed` | Handlers in other languages that have no interpreter registration; client navigation between documents |
 | `unsupported` | Legacy handler dependency imports, `OPTIONS.schema.json`, and built-in server telemetry |
 
@@ -141,7 +141,7 @@ need two implementations run directly against the Rust executable.
 
 | Gap | What closes it |
 | --- | --- |
-| Corpus coverage of conditionals, iteration, and mounted components | Add neutral fixtures whose inputs come from literal client state that both implementations accept. Yon route context is not available under ADR 0016. |
+| Corpus coverage of conditionals, iteration, and mounted components | Add neutral fixtures whose inputs come from literal client state that both implementations accept. Server route context is not available under ADR 0016. |
 | Comparison of handler behavior between implementations | A handler differential that calls the same `yon.js` and `yon.py` through both supervisors and compares the responses. |
 | Diagnostic parity | The legacy implementation raises runtime errors without types. Today we compare only whether both accept or both reject, not the messages. |
 

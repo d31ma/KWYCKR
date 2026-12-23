@@ -1,6 +1,6 @@
-# Phase 2 Yon Handler Boundary
+# Phase 2 Server Handler Boundary
 
-> Current Yon addition (2026-09-11): ADR 0021 (ADR means Architecture Decision
+> Current Server addition (2026-09-11): ADR 0021 (ADR means Architecture Decision
 > Record) adds two optional features across the eight owned adapters:
 > compile-time annotated controllers and constructor injection that is local to
 > one source file. The plain Handler is still supported. See
@@ -9,13 +9,13 @@
 
 > Historical milestone: this document records the original Phase 2 gate for
 > JavaScript and Python. ADR 0020 replaces its scope for handler authoring and
-> streaming. ADR 0020 adds a plain Handler convention, eight owned Yon
+> streaming. ADR 0020 adds a plain Handler convention, eight owned Server
 > languages, explicit relay, and multi-frame streaming with native generators.
 > For current authoring behavior, use the README and ADR 0020.
 
 ## Outcome
 
-A developer can call a JavaScript or Python Yon handler through the compiled
+A developer can call a JavaScript or Python Server handler through the compiled
 Rust `ty` executable. For each invocation, KYCKR:
 
 1. starts one isolated child process directly and supervises it;
@@ -23,7 +23,7 @@ Rust `ty` executable. For each invocation, KYCKR:
 3. returns a validated response or a stable diagnostic.
 
 Phase 2 sets up execution and isolation. It does not inject handler values into
-HTML. It does not merge route context. Under ADR 0016, Yon is a REST-only
+HTML. It does not merge route context. Under ADR 0016, the Server is a REST-only
 boundary.
 
 ## Public Workflow
@@ -122,7 +122,7 @@ This output never shares stdout with the protocol.
 - Both files may exist at the same route. KYCKR orders them by their portable
   source path.
 - A route with only a handler is an API route.
-- A handler may share a route with a Tac page. For the methods the handler owns,
+- A handler may share a route with a Client page. For the methods the handler owns,
   the handler runs first.
 - KYCKR still rejects other `yon.*` companions until their adapter phase.
 - Handler files and their parent directories must be regular paths inside the
@@ -178,7 +178,7 @@ back to another language or to a shell command.
 - `TY2101`–`TY2109`: failures in spawn, framing, protocol, exit, or stderr.
 - `TY2110`: deadline exceeded.
 - `TY2111`: invocation cancelled.
-- `TY2112`: a required Yon runtime executable is missing. This can happen
+- `TY2112`: a required Server runtime executable is missing. This can happen
   during the readiness check, or in the race when the process is spawned after
   readiness. KYCKR hides (redacts) configured executable paths.
 - `TY2113`: the operating system cannot confine handler network access, so

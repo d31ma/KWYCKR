@@ -1,4 +1,4 @@
-# Phase 2 Yon Handler Boundary Evidence
+# Phase 2 Server Handler Boundary Evidence
 
 > Historical evidence: the counts and claims in this file describe the original
 > Phase 2 gate for JavaScript and Python. ADR 0017 (architecture decision
@@ -14,7 +14,7 @@ features that were explicitly postponed are in
 
 ## Delivered Outcome
 
-The compiled Rust `ty` executable finds JavaScript and Python Yon handlers. It
+The compiled Rust `ty` executable finds JavaScript and Python Server handlers. It
 calls handlers in either language through Handler Protocol v1. For each call,
 the implementation:
 
@@ -27,7 +27,7 @@ the implementation:
 Route Manifest v1 records two kinds of routes in a fixed order:
 
 - routes that have only a handler;
-- routes where a handler is in the same place as a Tac view.
+- routes where a handler is in the same place as a Client view.
 
 Handler values are HTTP responses. The build never merges them into the
 context of a view.

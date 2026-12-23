@@ -325,10 +325,10 @@ The tools just changed to a new generation:
 **YCKR's position.** Swift is Client-only (macOS/iOS). KWYCKR's `@Autowired`
 works like Factory's `@Injected` and like Hilt's annotation. Swift's ecosystem
 arrived at the same place: injection at the property level through a
-declarative marker. The MVVM note is the same as for Kotlin: Tac has no
+declarative marker. The MVVM note is the same as for Kotlin: the Client has no
 ViewModel tier, by design.
 
-## Dart — Flutter *(tenth language: Yon shipped, Tac web pending)*
+## Dart — Flutter *(tenth language: Server shipped, Client web pending)*
 
 **Framework.** **Flutter**. It is the reason most developers write Dart at all.
 Stack Overflow's 2024 survey put Flutter at 9.4% of all respondents, ahead of
@@ -396,16 +396,16 @@ native host:
 Dart has no such host in YCKR. Flutter is its own engine, not something that
 a WebView host can embed. So Dart fits in these places:
 
-1. **Yon**, as a handler language next to Java and Python, with `dart run` or
+1. **Server**, as a handler language next to Java and Python, with `dart run` or
    `dart compile exe`. It reuses the handler supervisor. The toolchain is
    already on the ANNEX volume (Dart 3.13.1).
-2. **Tac on the web**, by compiling a browser service with `dart compile js` or
+2. **Client on the web**, by compiling a browser service with `dart compile js` or
    `dart compile wasm`. `env.sh` and `migrate.rs` show that a Dart-to-wasm
    companion existed once and was retired. So this would bring back an old
    design. Read its history first.
-3. Tac native targets do not fit well, because there is no host to link into.
+3. Client native targets do not fit well, because there is no host to link into.
 
-**Status (2026-09-23).** Option 1 shipped. Dart is a Yon language with the full
+**Status (2026-09-23).** Option 1 shipped. Dart is a Server language with the full
 annotation vocabulary, including streaming. Handlers compile with
 `dart compile aot-snapshot` and run under `dartaotruntime`, not with
 `dart compile exe`. The reason: macOS checks every newly linked executable the
@@ -464,7 +464,7 @@ someone's memory.
 **One non-goal.** MVVM is the most used client pattern in both mobile
 ecosystems that YCKR targets (Kotlin/Android, Swift/Apple). KWYCKR's Client
 realm has no ViewModel tier on purpose: a view addresses a service (ADR 0030).
-This is a design decision, not something missing. Say so wherever Tac is
+This is a design decision, not something missing. Say so wherever the Client is
 compared with native app architecture.
 
 ## Sources

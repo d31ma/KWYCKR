@@ -82,7 +82,7 @@ and the development server use `build_async`.
    syntax, but do not evaluate it during the build.
 3. Discover, parse and lower components. Support properties and slots, check
    for cycles and enforce expansion budgets.
-4. Keep Yon handler execution outside the build and the view pipeline.
+4. Keep Server handler execution outside the build and the view pipeline.
 5. Emit deterministic component mount metadata, component modules and the
    external client renderer.
 6. Emit View IR and source maps. Then add verified incremental reuse and atomic
@@ -97,7 +97,7 @@ If a slice fails, the previously published output stays unchanged.
 
 The compiled `ty` executable must prove all of these:
 
-- The build discovers JavaScript and Python Yon handlers without executing
+- The build discovers JavaScript and Python Server handlers without executing
   `GET`. It rejects `yon.html`.
 - These render correctly: both control syntaxes, nested loops, escaped
   bindings, dynamic attributes, web components, component properties and slots.
@@ -110,7 +110,7 @@ The compiled `ty` executable must prove all of these:
   invalid slots and islands, expansion limits and missing values.
 - Two independent source errors appear in one Diagnostics v1 report.
 - Incremental builds behave correctly:
-  - unchanged Tac routes reuse verified output;
+  - unchanged Client routes reuse verified output;
   - a component change invalidates the routes that use the component;
   - routes with only a handler emit no view;
   - corrupt state is treated as a safe cache miss;
@@ -122,7 +122,7 @@ The compiled `ty` executable must prove all of these:
 - No template path can lead to JavaScript evaluation or a shell.
 - The browser escapes each render value for the context where it is output.
 - View IR, source maps, manifests, diagnostics and incremental state do not
-  include Yon response values or secrets.
+  include Server response values or secrets.
 - The compiler generates component module URLs and checks that they are
   same-origin.
 - Props are public. A prop cannot authorize a request.

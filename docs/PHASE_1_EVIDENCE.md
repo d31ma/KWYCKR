@@ -12,7 +12,7 @@ features that were explicitly postponed are in
 The compiled Rust `ty` executable does these things:
 
 - it initializes a project;
-- it finds static Tac views and Yon REST-handler routes;
+- it finds static Client views and Server REST-handler routes;
 - it writes web output and Route Manifest v1, and the output is the same every
   time;
 - it serves the generated files from a development server that is safe on
@@ -57,7 +57,7 @@ The acceptance suite proves these things:
 
 - `ty init`, `build`, `bundle`, `dev`, and `serve` use the compiled binary.
 - Two builds of the generated project are identical byte for byte.
-- Static Tac views and Yon handler routes appear in the manifest in the
+- Static Client views and Server handler routes appear in the manifest in the
   canonical order.
 - Failures give stable human and JSON diagnostics.
 - After a collision or an unsupported companion, the last good output stays in

@@ -1,4 +1,4 @@
-# Phase 3 Tac View Semantics
+# Phase 3 Client View Semantics
 
 > ADR 0015 and ADR 0016 supersede this document. Client is exclusively
 > client-rendered. Server is REST-only and never enters the view pipeline.
@@ -11,13 +11,13 @@
 
 The compiled Rust `ty build` command does four things:
 
-- it lowers dynamic Tac HTML into deterministic View IR v1 (intermediate
+- it lowers dynamic Client HTML into deterministic View IR v1 (intermediate
   representation);
 - it emits bounded client render plans;
 - it publishes source maps;
 - it reuses verified route artifacts that did not change.
 
-It never invokes Yon handlers.
+It never invokes Server handlers.
 
 Phase 3 is a milestone for the build and for client render plans. It does not
 add any of these:
@@ -38,7 +38,7 @@ Application developers still write HTML. A component template may use:
   `<logic else>`;
 - canonical iteration controls:
   `<loop :for="product of products">`;
-- registered Tac components that use tags shaped like custom elements;
+- registered Client components that use tags shaped like custom elements;
 - component `hydrate` policies: `load`, `idle`, `visible`, `interaction`, and
   `never`;
 - `<slot>` inside a component template.
@@ -106,7 +106,7 @@ These produce a diagnostic that points to the source location:
 - a type mismatch.
 
 Every web view receives the immutable browser built-ins `platform`,
-`environment`, `os`, and `target`. Each one is set to `"web"`. Yon does not
+`environment`, `os`, and `target`. Each one is set to `"web"`. Server does not
 contribute view values.
 
 Escaping and output rules:
@@ -122,16 +122,16 @@ Escaping and output rules:
 The compiler rejects raw HTML interpolation, function calls, assignment,
 constructors, prototype access, and executable event attributes.
 
-## Yon Boundary
+## Server Boundary
 
-Yon is REST-only under ADR 0016. `ty build` discovers handler routes for
+the Server is REST-only under ADR 0016. `ty build` discovers handler routes for
 Route Manifest v1, but it does not invoke them. `yon.html`, route-context
 composition, and the private `view.context` operation are unsupported.
 
 A handler can explicitly return `Content-Type: text/html`. Then it supplies
 opaque response bytes. KYCKR does not evaluate that body as a template.
 
-## Tac Components
+## Client Components
 
 Components live below `client/components/**/view.html`.
 
@@ -155,7 +155,7 @@ Component properties:
 - The reserved `hydrate` attribute is not a property.
 
 The component template sees its properties and the render scope that the
-browser owns. It gets Yon data through REST requests, never through an
+browser owns. It gets Server data through REST requests, never through an
 implicit route context.
 
 Invocation children replace `<slot>`. A component without a slot rejects
@@ -227,16 +227,16 @@ portable, project-relative source files. It may name a page or component
 source. Its order is canonical. Generated wrapper markup has no invented source
 mapping.
 
-View IR and source maps never include Yon response values, runtime component
+View IR and source maps never include Server response values, runtime component
 state, environment values, or application secrets.
 
 ## Incremental Build
 
 Incremental reuse is on by default. The published `.tachyon/build-state.json`
-records only canonical input digests and output digests. It never records Yon
+records only canonical input digests and output digests. It never records Server
 response values.
 
-A Tac route may reuse its verified bootstrap document, client render plan,
+A Client route may reuse its verified bootstrap document, client render plan,
 View IR, and source map when all of these are unchanged:
 
 - its view;
@@ -245,7 +245,7 @@ View IR, and source map when all of these are unchanged:
 - the target;
 - the relevant options.
 
-Routes that have only a Yon handler produce no view artifact. They never run
+Routes that have only a Server handler produce no view artifact. They never run
 during a build.
 
 Reuse reads only regular files under the previous output. It verifies every
@@ -260,7 +260,7 @@ byte-identical published artifacts.
 
 ## Diagnostic Recovery
 
-These steps never run a Yon handler: discovery, parsing, structural
+These steps never run a Server handler: discovery, parsing, structural
 validation, expression validation, component resolution, and cycle checking.
 
 The compiler collects independent source failures in canonical source/span
@@ -274,7 +274,7 @@ assets, or incremental state.
   interpolation, attributes, or expansion;
 - `TY1401`-`TY1499`: failures in component discovery, properties, slots,
   cycles, companions, or islands;
-- `TY1501`-`TY1599`: reserved historical diagnostics; Yon has no view-context
+- `TY1501`-`TY1599`: reserved historical diagnostics; Server has no view-context
   operation;
 - `TY1601`-`TY1699`: failures in View IR, source maps, generated assets, or
   incremental state.
@@ -285,7 +285,7 @@ assets, or incremental state.
   compatibility control tags, escaped interpolation, dynamic attributes, nested
   loops, condition chains, component properties, slots, web components, and all
   island policies.
-- JavaScript and Python Yon handlers are discovered without execution.
+- JavaScript and Python Server handlers are discovered without execution.
   `yon.html` is rejected.
 - These fail with stable diagnostics that point to the source: invalid handler
   response shapes, handler failures, component cycles, missing components,
@@ -296,9 +296,9 @@ assets, or incremental state.
 - Island IDs, HTML, View IR, source maps, manifests, assets, and build state are
   byte-identical for identical inputs.
 - Incremental builds behave correctly:
-  - an unchanged eligible Tac route is reused, and the reuse is verified;
+  - an unchanged eligible Client route is reused, and the reuse is verified;
   - a changed component invalidates the routes that use it;
-  - Yon handler routes are not rendered;
+  - Server handler routes are not rendered;
   - corrupted state recompiles safely.
 - Multiple independent template errors are reported together. Failed builds
   keep the last known-good output.
@@ -317,7 +317,7 @@ Later compatibility or platform phases own these items:
 - event bindings;
 - general-purpose reactivity;
 - two-way binding;
-- Tac TypeScript/polyglot companions;
+- Client TypeScript/polyglot companions;
 - component CSS scoping;
 - SPA routing;
 - production HTTP handler dispatch;
