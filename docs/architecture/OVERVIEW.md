@@ -26,7 +26,7 @@ flowchart LR
     H --> V["View IR"]
     V --> W["Web code generation"]
     V --> N["Native render planning"]
-    D --> P["Yon endpoint dispatch"]
+    D --> P["Server endpoint dispatch"]
     P --> HS["Handler supervisor"]
     HS --> A["Process language adapters"]
     HS --> I["Firecracker control driver"]
@@ -139,7 +139,7 @@ sequenceDiagram
     participant C as "CLI or library caller"
     participant S as "Handler supervisor"
     participant A as "Embedded language adapter"
-    participant H as "Plain Yon Handler"
+    participant H as "Plain Server Handler"
     C->>S: "Typed HandlerRequest"
     S->>S: "Validate source, request, deadline, environment"
     S->>A: "Direct spawn + length-prefixed request"
@@ -444,9 +444,9 @@ from the optional helpers for HTTP status, headers, and raw-body responses.
 flowchart LR
     D["Route + component discovery"] --> T["Bounded template AST"]
     T --> I["View IR v1"]
-    T --> R["Tac JSON render plan"]
-    R --> B["External Tac browser renderer + modules"]
-    R --> O2["Tac bootstrap + source map"]
+    T --> R["Client JSON render plan"]
+    R --> B["External Client browser renderer + modules"]
+    R --> O2["Client bootstrap + source map"]
     O2 --> V
     V["Digest-verified route cache"] --> P["Atomic publication"]
     B --> P["Atomic publication"]
@@ -454,17 +454,17 @@ flowchart LR
 
 `kwyckr::template` owns expression parsing, control validation, component
 resolution, client-plan encoding, and source mapping. The compiler validates
-every view without running handlers. It treats earlier build state as
-untrusted and publishes only a complete staged output. At runtime, the bounded
-Client renderer creates the whole Client DOM and owns structural rerenders. Server stays
-a separate HTTP dispatch path. Navigation between documents stays native to the
-browser. See ADR 0015.
+every view without running handlers. It treats earlier build state as untrusted
+and publishes only a complete staged output. At runtime, the bounded Client
+renderer creates the whole Client DOM and owns structural rerenders. The Server
+stays a separate HTTP dispatch path. Navigation between documents stays native
+to the browser. See ADR 0015.
 
 ## Native Data Path
 
 ```mermaid
 flowchart LR
-    W["Authored Tac declarations"] --> P["Client render-plan compiler"]
+    W["Authored Client declarations"] --> P["Client render-plan compiler"]
     P --> N["Staged web bundle"]
     C["Native services, one language per target"] --> S["Generated platform web-view host"]
     N --> S

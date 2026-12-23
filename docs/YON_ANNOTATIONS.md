@@ -1,8 +1,9 @@
-# Yon Controllers and Required Constructor Dependencies
+# Server Controllers and Required Constructor Dependencies
 
-Yon supports controller and provider annotations at compile time. It does not
-need a NestJS or Spring runtime dependency. Controllers in `server/controllers/`
-are route entry points. Workers keep their separate `Handler` protocol.
+The Server supports controller and provider annotations at compile time. It does
+not need a NestJS or Spring runtime dependency. Controllers in
+`server/controllers/` are route entry points. Workers keep their separate
+`Handler` protocol.
 
 Managed types use strict role names. KYCKR looks for them only in captured
 entry scopes of the same language. There is no runtime package scanner and no
@@ -60,7 +61,7 @@ class ProductsController {
 ```
 
 A provider outside its shared role folder fails validation. Put services in
-`server/services/`, not under a controller or URL folder. `ty migrate fix --write`
+`server/services/`, not under a controller or URL folder. `yckr --kw migrate fix --write`
 converts safe old routing forms and reports any remaining manual steps.
 
 These modules have no authored `Needs` list, no constructor and no import between
@@ -71,18 +72,19 @@ them. KYCKR does the following:
 3. It infers the required provider fields.
 4. It lowers them into its existing explicit constructor-call plan.
 
-A shared service is one class. Each Yon invocation still owns its own graph of
-instances. The leaf store also uses an empty constructor marker.
+A shared service is one class. Each Server invocation still owns its own graph
+of instances. The leaf store also uses an empty constructor marker.
 
 A Store is a contract that names its Entity, and KYCKR writes each of its
-queries (ADR 0022 amendment). A service can inject configured Yon resources
+queries (ADR 0022 amendment). A service can inject configured Server resources
 through DataSource, Redis or ApplicationEventPublisher fields. See [managed storage](MANAGED_STORAGE.md) and
 [application events](APPLICATION_EVENTS.md).
 
-Run source annotations through `ty`, not directly through the language runtime.
+Run source annotations through `yckr`, not directly through the language
+runtime.
 
 Provider roles are shared by both realms. Controller route annotations,
-`StreamRoute` included, belong to Yon. `client/services/<Name>Service.js` is the behaviour that
+`StreamRoute` included, belong to the Server. `client/services/<Name>Service.js` is the behaviour that
 a component view addresses by instance name (ADR 0030, ADR 0031).
 
 You do not need a runtime annotation package. Ordinary dependencies must still
@@ -100,9 +102,9 @@ Delegate types:
 - `NeedsAll` takes no field list (ADR 0056). A list such as
   `NeedsAll('right', 'left')` is refused. The class declares no constructor.
 - Initialized fields and static state are not selected. Defaults are kept.
-  This is the same rule as Tac (ADR 0057): a field without an initial value
-  is required, and a field with one is plain state. Yon has no props, so
-  every required field is a dependency.
+  This is the same rule as the Client (ADR 0057): a field without an initial
+  value is required, and a field with one is plain state. The Server has no
+  props, so every required field is a dependency.
 - A required field and a `Needs` field are never null, so the build refuses
   one that is declared nullable with `TY1331` (ADR 0057 amendment): a
   TypeScript `store?:` or `store: T | undefined`, a Python `T | None` or
@@ -110,7 +112,8 @@ Delegate types:
   `Option<Arc<T>>`. Write `store!: T`, `store: T`, `T $store`,
   `lateinit var store: T` (Kotlin), `late final T store;` (Dart) or
   `readonly T _store;` (C#). A field that may stay empty is plain state and
-  has a starting value. `ty migrate fix --write` rewrites the simple cases.
+  has a starting value. `yckr --kw migrate fix --write` rewrites the simple
+  cases.
 - A field that holds an injected class uses the language's variable case
   (`TY1332`, ADR 0057 amendment): `orderStore` in JavaScript, TypeScript,
   Java, Kotlin, Dart and Go, `$orderStore` in PHP, `order_store` in Python,
@@ -156,7 +159,7 @@ Constructor inference does not:
 - inject primitive settings;
 - instantiate DTOs (data transfer objects).
 
-Separately, the reserved Yon provider tokens are `DataSource`, `Redis` and
+Separately, the reserved Server provider tokens are `DataSource`, `Redis` and
 `ApplicationEventPublisher` (ADR 0027, ADR 0031). JavaScript binds them by
 field name. Every other language binds them by field type. Keep the explicit
 ownership of `Behaviors.values`, `Behaviors.properties` and custom behavior
@@ -198,7 +201,7 @@ you choose them instead of generated constructors. Their spellings are:
 An explicit `Needs` list together with an explicit NeedsAll field
 list keeps its earlier positional contract.
 
-C++ is a Yon language for route controllers
+C++ is a Server language for route controllers
 ([ADR 0099](adr/0099-cpp-is-a-tac-webassembly-service-language.md),
 amendment of 2026-10-16). A C++ controller is a header-only `.hpp` file in
 `server/controllers`, and its models are structs or `enum class` types in
@@ -244,8 +247,8 @@ A C++ `[[Setup]]` is one class in `server/setups/<Name>.hpp` with
 `static BehaviorAdapters configure(const BehaviorExecution& execution)`, and
 it may add `[[WhenProfile]]` and `[[WhenSetting]]` (ADR 0099 amendment of
 2026-10-18, "Yon C++ Setup and settings"). `[[Settings]]` and `[[Setting]]`
-go on models in `server/models`, as in C++ Tac code. A route binds the private
-snapshot and opens a behavior context:
+go on models in `server/models`, as in C++ Client code. A route binds the
+private snapshot and opens a behavior context:
 
 ```cpp
 yckr::json::JsonNode application = yckr::yon::YonApplication::snapshot();
@@ -263,9 +266,9 @@ rule answers 422 with every broken field and rule (ADR 0101). A
 `[[Converter]]` class in `server/converters/<Name>.hpp` declares bodiless
 `[[Convert]]` methods, and a `[[Needs]]` field reaches it.
 
-C++ has the caching, retry, transaction and store markers in Yon (ADR 0099
-amendment of 2026-10-18, "Yon caching, policies and stores"). They follow the
-C++ Tac rules: synchronous instance methods with a body, and
+C++ has the caching, retry, transaction and store markers on the Server (ADR
+0099 amendment of 2026-10-18, "Yon caching, policies and stores"). They follow
+the C++ Client rules: synchronous instance methods with a body, and
 `[[CacheSettings]]` on the class. A class whose methods carry `[[Cached]]`,
 `[[UpdateCache]]`, `[[ClearCache]]` or `[[AllOrNothing]]` keeps its adapters
 in a `BehaviorContext behaviors;` field and opens it from a Setup; without the
@@ -308,7 +311,7 @@ KYCKR opens the Store's behavior context from its Setup (`ProductSetup` for
 it with `[[Needs]] ProductStore& products;`.
 
 A C++ `[[HTTPClient]]` is one bodiless class in `server/remotes/<Name>.hpp`.
-Its request methods return the answer, because Yon C++ code is synchronous,
+Its request methods return the answer, because Server C++ code is synchronous,
 and they send through the `adapters.http` entry of the client's Setup
 (`CatalogClient` uses `CatalogSetup` and the adapter `"catalog"`). A
 `[[Gateway]]` method of the client takes and returns
@@ -330,9 +333,9 @@ public:
 A C++ test unit is `server/tests/<Name>Test.hpp` with one class marked
 `[[Test(<Name>TestSetup)]]`, and its TestSetup is
 `server/tests/<Name>TestSetup.hpp` (ADR 0099 amendment of 2026-10-18, "Yon
-C++ test units"). `ty test` builds it with `clang++` and runs it once. Each
-case starts with new objects, and `construct<PriceService>()` gives the
-class's `[[Needs]]` fields the `[[Fake]]` objects of the test. The markers
+C++ test units"). `yckr --kw --k test` builds it with `clang++` and runs it
+once. Each case starts with new objects, and `construct<PriceService>()` gives
+the class's `[[Needs]]` fields the `[[Fake]]` objects of the test. The markers
 follow the [test-unit rules](BEHAVIOR_ANNOTATIONS.md#test-units).
 
 A `[[StreamRoute]]` method returns `yckr::Generator<Model>` and a
@@ -341,7 +344,7 @@ A `[[StreamRoute]]` method returns `yckr::Generator<Model>` and a
 ## Calling another language
 
 A managed role may declare a method that another language answers. The
-method has no body. Its configuration names a class in another Yon language
+method has no body. Its configuration names a class in another Server language
 or a program under `server/helpers/`:
 
 | Language | Gateway spelling |
@@ -433,8 +436,8 @@ return `yckr::http::HttpResponseMessage`, which sets its own status,
 headers and content, and `[[ResponseStatus(201)]]` sets another success
 status for a plain value (ADR 0099). Rust handlers build with Cargo and the `http` crate; Dart
 handlers fetch `shelf`. An explicit Content-Type: text/html passes through
-without interpolation or rendering. Tac stays client-rendered. Support for
-ordinary asynchronous methods in compiled languages is separate from
+without interpolation or rendering. The Client still renders in the browser.
+Support for ordinary asynchronous methods in compiled languages is separate from
 generator streams.
 
 Use standard JSON codecs where they exist:
@@ -460,8 +463,8 @@ and `yckr::Generator<Model>` with `co_yield` in C++.
 `StreamRoute` marks the method: it answers GET requests with server-sent events,
 and the method name starts with `stream` (`streamTicks`, `StreamTicks`,
 `stream_ticks`). A generator under `GetRoute` is refused, and so is the retired
-`Stream`; `ty migrate fix --write` converts `GetRoute` with `Stream`. The server
-sends `event: end` when the method finishes (ADR 0058). Python supports
+`Stream`; `yckr --kw migrate fix --write` converts `GetRoute` with `Stream`. The
+server sends `event: end` when the method finishes (ADR 0058). Python supports
 synchronous generators, not async generators. Java and Groovy return a `Stream` or an `Iterator`. The existing limits for
 deadline, output, cancellation and process-tree cleanup apply. Delegate
 grants no extra process permissions. Outside programs use explicit relay
@@ -482,7 +485,7 @@ binary, 1007 for a message that does not fit), 64 KiB per message (1009),
 connection, the page's own origin only (403), and 426 for a plain request.
 When OnOpen or OnMessage fails, OnError runs and the socket stays open, as in
 Jakarta; the error text goes to the server log, not to the browser.
-Every Yon language holds a socket, because its runner or prelude reads the
+Every Server language holds a socket, because its runner or prelude reads the
 socket frames while the class runs. Each language names the session methods in
 its own style: `open_sessions()` in Python, Ruby and Rust, `OpenSessions()` in
 Go and C#, Jakarta's `getOpenSessions()` in Java, and `openSessions()` in
@@ -684,7 +687,7 @@ Safety:
   Only the value that the handler returns does.
 - The order is: controller, then the error handler, then middleware `after`.
 - Error handlers cover controller methods and the services they call. They
-  do not cover middleware, workers, provider construction or Tac code.
+  do not cover middleware, workers, provider construction or Client code.
 
 ### Answers that KYCKR makes itself
 
@@ -759,15 +762,16 @@ parameters; a route annotation on a handler method.
 - Invalid graphs and inferred dependencies report TY2015. An invalid role
   layout reports TY1310. The compiler does not call providers to infer
   dependencies.
-- Handler and generated Yon-prefixed names are reserved in annotated units.
-  Do not mix a plain Handler and an annotated controller in the same unit.
+- Handler and generated names that start with `Yon` are reserved in annotated
+  units. Do not mix a plain Handler and an annotated controller in the same
+  unit.
 - KYCKR does not add guards, interceptors, filters or implicit module
   visibility.
 
 Unmanaged behavior types keep their explicit construction contract, including
-`Behaviors.construct(Type, values)`. Browser Tac Client graphs use generated
-owner construction. Native Tac page construction and explicit context disposal
-do not change. KWYCKR adds no global Client dependency container.
+`Behaviors.construct(Type, values)`. Browser Client graphs use generated
+owner construction. Native Client page construction and explicit context
+disposal do not change. KWYCKR adds no global Client dependency container.
 
 See [project structure](BEHAVIOR_PROJECT_STRUCTURE.md),
 [shared behavior APIs](BEHAVIOR_ANNOTATIONS.md),

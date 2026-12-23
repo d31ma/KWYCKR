@@ -1,9 +1,10 @@
-# Managed Yon Storage
+# Managed Server Storage
 
-Yon can initialize one datasource and one Redis connection resource. It reads
-them from its private startup configuration.
+The Server can initialize one datasource and one Redis connection resource. It
+reads them from its private startup configuration.
 
-- Tac never initializes these resources. Tac never receives their credentials.
+- The Client never initializes these resources. The Client never receives their
+  credentials.
 - If a configured resource cannot connect, the server fails at startup. There
   is no silent in-memory fallback.
 
@@ -95,8 +96,8 @@ How the server runs BYCKR:
   JSON) machine protocol. The subprocess closes when the server closes.
 - The startup, admission and operation deadlines are the managed storage
   bounds listed below.
-- When a project configures the driver, `ty doctor` reports the requirement
-  "fylo datasource".
+- When a project configures the driver, `yckr --k doctor` reports the
+  requirement "fylo datasource".
 - One BYCKR process owns a root at a time. It takes the root on its first
   request after the handshake and keeps it until it exits. When another
   process holds the root, BYCKR answers `EROOTLOCKED`. KYCKR then treats the
@@ -118,8 +119,8 @@ How the server runs BYCKR:
   `{"event":"storage.fylo_process_stopped","exit_ms":N,"operation":"putData","stop":"closed","wait_ms":M}`
   to its standard error: `exit_ms` is the time from closing the input until
   KYCKR saw the exit, which happens only when the next store call (or the
-  stop of `ty`) needs the process, so it can be much longer than BYCKR took to
-  exit; `wait_ms` is how long that call waited for the exit; and `stop` is
+  stop of `kyckr`) needs the process, so it can be much longer than BYCKR took
+  to exit; `wait_ms` is how long that call waited for the exit; and `stop` is
   `closed` when the process exited by itself or `killed` when it had to be
   killed.
 - A handler's store client waits for the server's answer until the
@@ -132,7 +133,7 @@ How the server runs BYCKR:
   the call fails at once with `TY2160` "Managed storage operation deadline
   exceeded before the FYLO request was sent; nothing was written." and the
   BYCKR process keeps running, because it never got the request.
-- When `ty` stops (SIGTERM or SIGINT on Linux and macOS; Ctrl-C,
+- When `kyckr` stops (SIGTERM or SIGINT on Linux and macOS; Ctrl-C,
   Ctrl-Break, closing the console window, logoff or shutdown on Windows),
   it first lets running requests finish
   (`TAC_SHUTDOWN_GRACE_SECONDS`, default 10). Then it closes the input of
@@ -141,10 +142,10 @@ How the server runs BYCKR:
   1 second), kills it only if it is still running, and writes
   `storage.fylo_process_stopped` with `"operation":"shutdown"` and `stop`.
   A BYCKR process that is stuck cannot hold up the stop for more than about
-  2 seconds, inside the 3 seconds that `ty` gives its resources to close.
+  2 seconds, inside the 3 seconds that `kyckr` gives its resources to close.
   On Linux a `killed` line also names BYCKR's process state at the kill
   (`"state":"D"` means it was stuck in a disk wait, where even a kill waits
-  for the disk); elsewhere `state` is null. A platform that kills `ty` a fixed time after SIGTERM
+  for the disk); elsewhere `state` is null. A platform that kills `kyckr` a fixed time after SIGTERM
   (`docker stop` waits 10 seconds by default) needs
   `TAC_SHUTDOWN_GRACE_SECONDS` below that time, so this step runs first.
   Known limits: Windows ends a process about 5 seconds after a console
@@ -154,7 +155,7 @@ How the server runs BYCKR:
   delivers logoff and shutdown events only to console processes that load
   no window libraries, and a hard end (`TerminateProcess`, Task Manager's
   End task, `taskkill /F`, SIGKILL) reaches no handler at all. In those
-  cases BYCKR sees its input close when `ty` ends, so it still finishes the
+  cases BYCKR sees its input close when `kyckr` ends, so it still finishes the
   request it is running and exits by itself.
 - BYCKR's own error output is kept in memory: the last 20 lines or 4 KiB,
   whichever is smaller, each line cut at 512 bytes, read on its own task so
@@ -179,7 +180,7 @@ How the server runs BYCKR:
   the BYCKR process while a start-up request runs keeps its time too: its
   deadline moves by the start-up time it waited behind, from its own
   answer's allowance. Waiting behind any other slow call still counts. Keep `timeout` plus `startup` below the request
-  limit of the platform that runs `ty`, such as the timeout of a Lambda
+  limit of the platform that runs `kyckr`, such as the timeout of a Lambda
   function or of the proxy in front of it; otherwise the platform ends the
   request first.
 - So two servers, or two serverless containers of one function, must not
@@ -236,7 +237,7 @@ Collection names:
   same rule.
 
 Documents, collections and the queue (BYCKR only; the SQL drivers refuse these
-commands with `TY2160`). Every Yon language with a DataSource has the methods
+commands with `TY2160`). Every Server language with a DataSource has the methods
 below; Python, Ruby and Rust write them in snake case, C# and Go in Pascal case:
 
 | DataSource method | BYCKR | Answer |
@@ -355,17 +356,17 @@ Redis:
   set 1 to 60 seconds with `timeout`). At most 16 admitted
   operations.
 - One store-time budget per answer: all store calls of one handler run that
-  answers once (an HTTP route, `ty handler invoke`, a worker run) share one
-  budget of `timeout` (default 5 seconds). Only the time while at least one
+  answers once (an HTTP route, `yckr --k handler invoke`, a worker run) share
+  one budget of `timeout` (default 5 seconds). Only the time while at least one
   of its store calls runs counts, waits included; calls that run at the same
   time count once. Time outside store calls, such as outbound HTTP or the
   handler's own work, does not count. A call that stalls uses up the budget,
   and every later store call of that answer fails at once with the deadline
   error ("... the store-time budget is spent ..."), so one stall fails the
   answer after about one `timeout`. Start-up time is given back up to
-  `startup` (see BYCKR above). Streams, sockets and `ty test` units give each
-  store call its own deadline, and the first page of a scroll keeps its 30
-  seconds (ADR 0128, amendments 2 to 4).
+  `startup` (see BYCKR above). Streams, sockets and `yckr --kw --k test` units
+  give each store call its own deadline, and the first page of a scroll keeps
+  its 30 seconds (ADR 0128, amendments 2 to 4).
 - SQL pools: at most 8 connections (1 for in-memory SQLite). TDS (Tabular Data
   Stream, the SQL Server protocol) is serialized.
 - BYCKR: one subprocess, 1 MiB requests, 8 MiB responses. Each Store query
@@ -397,8 +398,8 @@ Redis:
 - Public resource errors do not include SQL errors, credentials, query text or
   capability tokens. Check diagnostics on the database side with authorized
   operational access. Do not log credentials or query parameter values.
-- When a storage command of a Yon handler fails, the supervisor writes one
-  JSON line to the standard error of `ty`, next to `http.access` and
+- When a storage command of a Server handler fails, the supervisor writes one
+  JSON line to the standard error of `yckr`, next to `http.access` and
   `handler.log` (ADR 0128):
   `{"diagnostics":[{"code":"TY2160","message":"FYLO operation failed (EROOTLOCKED)."}],"event":"handler.storage_failed","request_id":"..."}`.
   It holds only the diagnostic code and KYCKR's own fixed message, which
@@ -406,7 +407,7 @@ Redis:
   SQL text, BYCKR's own message (which names the root path) or the capability
   token. The handler's answer does not change: it still sees only
   "Yon managed resource operation failed."
-- When a storage command of a Yon handler takes 1 second or more, the
+- When a storage command of a Server handler takes 1 second or more, the
   supervisor also writes one `handler.storage_slow` line (ADR 0128,
   amendment 4):
   `{"call_ms":40,"collection":null,"datasource":"byckr","event":"handler.storage_slow","operation":"document.insert","request_id":"...","result":"ok","startup_ms":7100,"wait_ms":7200}`.
@@ -453,7 +454,7 @@ below are history from before the move.
 
 SQL and Redis:
 
-- On 2026-09-15, real SQLite repository injection passed across all eight Yon
+- On 2026-09-15, real SQLite repository injection passed across all eight Server
   language adapters.
 - Separate driver contracts passed against PostgreSQL 18, MySQL 8.4 and
   MariaDB 11.8, with verified TLS and a generated fixture CA. They also passed
@@ -480,14 +481,14 @@ SQL and Redis:
 FYLO:
 
 - On 2026-09-15, the FYLO driver passed its storage unit contract. It also
-  passed a Yon route against a real `fylo` binary. The route tested save,
+  passed a Server route against a real `fylo` binary. The route tested save,
   patch, find, count, exists, `in` predicates, raw SQL and delete.
 - `ty doctor` reported the `fylo` requirement for a project that configures
   the driver.
 - On 2026-10-04, the document, collection, scroll and queue commands passed
   their storage unit tests (including 12 concurrent patches and a scroll over
   10,050 documents) and ran through real `ty handler invoke` Go (typed models)
-  and Python services. The website example ran the same flow in every Yon
+  and Python services. The website example ran the same flow in every Server
   language that has a DataSource against a real `fylo` binary.
 - On Windows, FYLO v26.33.02 starts `powershell.exe` on every write to read
   its own start time for the collection lock, so each write takes about
@@ -529,14 +530,14 @@ Which drivers a build has:
 Redis client:
 
 - KYCKR speaks to Redis with its own small client (RD3), not the `redis`
-  crate. It sends only the commands Yon offers: `GETRANGE`, `SET … EX` and
-  `DEL`, plus `AUTH` (only when a password is set, with the username when
+  crate. It sends only the commands the Server offers: `GETRANGE`, `SET … EX`
+  and `DEL`, plus `AUTH` (only when a password is set, with the username when
   there is one) and `SELECT` (only for a database other than 0) when it
   connects. It uses RESP2.
 - `rediss://` uses TLS through rustls with the bundled WebPKI roots and
   checks the certificate and host name. It never falls back to plain text.
   There is no option to skip verification.
-- `ty` connects when it starts managed storage, and a Redis it cannot reach
+- `kyckr` connects when it starts managed storage, and a Redis it cannot reach
   then stops startup. Each attempt has 1 second for TCP, TLS, `AUTH` and
   `SELECT`. After a failure it retries 6 times, waiting 100 ms, doubling
   each time, plus random jitter.

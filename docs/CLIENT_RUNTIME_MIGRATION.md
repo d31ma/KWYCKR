@@ -105,7 +105,7 @@ resource without the annotation.
 - After state changes in the background, call `render()` on the injected
   taskScheduler.
 - Templates and local event listeners rerender automatically.
-- Tac stays client-rendered.
+- The Client still renders in the browser.
 
 ## Declarative JSON response caching
 
@@ -168,8 +168,8 @@ In the example below, `draft` uses sessionStorage, so it lasts for the
 current tab. `theme` uses localStorage, so it survives browser sessions. The
 file is `client/services/PreferencesService.js`. The markers replace the old
 `$` and `$$` prefixes, which KWYCKR now refuses (ADR 0059);
-`ty migrate fix --write` converts them. The markers work in JavaScript,
-TypeScript, Dart, Swift, Kotlin, C#, Rust and Go Tac services.
+`yckr --kw migrate fix --write` converts them. The markers work in JavaScript,
+TypeScript, Dart, Swift, Kotlin, C#, Rust and Go Client services.
 
 ```javascript
 @Service
@@ -292,7 +292,7 @@ accepts.
 
 - In JS/TS, the global behavior annotations provide adapter-backed caching,
   persistence, outbound HTTP, pagination, configuration and explicit
-  constructor generation. This works in Tac and in Yon.
+  constructor generation. This works in the Client and in the Server.
 - Use the injected `lifecycle` signal to own the cancellation of the browser
   context.
 - Native services instead own their signals explicitly and dispose their
@@ -328,8 +328,8 @@ At runtime:
 
 The `<if>`, `<else>` and `<for>` elements were removed (TY1367). Write
 `<logic :if>`, `<logic :else-if>`, `<logic else>` and `<loop :for>`;
-`ty migrate fix --write` rewrites the old elements. Iterable bindings without a
-declaration are still accepted.
+`yckr --kw migrate fix --write` rewrites the old elements. Iterable bindings
+without a declaration are still accepted.
 
 ## Browser Wasm to target-native services
 
@@ -351,13 +351,13 @@ same service beside it. Add one file for each language the service must reach:
   and Java service, the service runs as WebAssembly, including on the web
   (ADR 0035, ADR 0037, ADR 0045, ADR 0078, ADR 0082, ADR 0083). So every
   service language reaches every target.
-- Python is not a Tac service language. Dart is: it compiles to JavaScript
+- Python is not a Client service language. Dart is: it compiles to JavaScript
   for every target (ADR 0033).
 - A native `view.*` file beside a component view is `TY1310`.
 
 ### The native bridge
 
-- Native hosts render the same Tac document in their platform web view.
+- Native hosts render the same Client document in their platform web view.
 - Native services run in the host. They reach OS APIs through the SDK of their
   language.
 - The bridge serves only the packaged local application. It does not serve
@@ -455,33 +455,33 @@ discovery exists, use a field assignment or an explicit table.
 
 A page's `view.html` holds component tags only, and a page has no companion
 files: markup, a `view.css` or a `view.js` beside a page fails with `TY1309`.
-`ty migrate fix --write` moves a 26.36.01 page's markup into
+`yckr --kw migrate fix --write` moves a 26.36.01 page's markup into
 `client/components/page/<name>/`, its global style rules into
 `client/shared/styles/<name>-page.css`, and, in an app with one page, its
 script into `client/shared/scripts/<name>-page.js`. See
 [Upgrading a 26.36.01 app](../README.md#upgrading-a-263601-app).
 
-## Scripts in `tac.scripts` and Tac renders
+## Scripts in `tac.scripts` and Client renders
 
-A script listed in `tac.scripts` runs after the Tac runtime module starts, but
-usually before Tac's first render, so the page can still be empty. Tac renders
-once per page load, once more after a component that uses a service starts its
-services, and again after each change. After each render it fires
-`tachyon:rendered` on `document`; `event.detail` is `{ count, first }`, and
-`first` is `true` only for the first render. Wait for it like this:
+A script listed in `tac.scripts` runs after the Client runtime module starts,
+but usually before the Client's first render, so the page can still be empty.
+The Client renders once per page load, once more after a component that uses a
+service starts its services, and again after each change. After each render it
+fires `tachyon:rendered` on `document`; `event.detail` is `{ count, first }`,
+and `first` is `true` only for the first render. Wait for it like this:
 
 ```js
-const ready = () => { /* the page Tac rendered is in place */ }
+const ready = () => { /* the page the Client rendered is in place */ }
 if (document.documentElement.dataset.tachyonRendered === 'client') ready()
 else document.addEventListener('tachyon:rendered', (event) => { if (event.detail.first) ready() }, { once: true })
 ```
 
-Tac keeps nodes and attributes that such a script adds to an element Tac
-rendered. It updates, adds and removes only its own nodes, and sets only the
-attributes it writes. When a bound attribute that a custom element observes
-changes, Tac keeps the element and sets only that attribute, so a focused
+The Client keeps nodes and attributes that such a script adds to an element the
+Client rendered. It updates, adds and removes only its own nodes, and sets only
+the attributes it writes. When a bound attribute that a custom element observes
+changes, the Client keeps the element and sets only that attribute, so a focused
 control inside it keeps its focus, typed text and chosen option. It still
-replaces an element when other code removed or moved a child that Tac
+replaces an element when other code removed or moved a child that the Client
 rendered, and it owns the whole `<body>` until its first render (ADR 0137).
 
 ## Acceptance against the installed or published binary

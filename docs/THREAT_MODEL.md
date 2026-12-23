@@ -52,7 +52,7 @@ This model is updated continuously. Every vertical slice (each end-to-end
 feature) updates its concrete data flows, trust boundaries, abuse cases and
 validation evidence.
 
-### Yon annotation frontend
+### Server annotation frontend
 
 Controller and provider markers are untrusted source syntax. They never give
 authority:
@@ -110,7 +110,7 @@ operator-owned Firecracker driver qualify as production isolation.
 2. HTML, styles, components, and companion source to compiler frontends.
 3. Compiler stages to staging and output directories.
 4. Network clients to KYCKR's HTTP edge.
-5. Server runtime to the selected Yon isolation backend.
+5. Server runtime to the selected handler isolation backend.
 6. Handler processes or a trusted Firecracker control program to environment,
    filesystem, network, microVM, and host resources.
 7. View IR to web and native code generators.
@@ -136,10 +136,10 @@ operator-owned Firecracker driver qualify as production isolation.
 | Handler protocol desynchronization | four-byte length framing, maximum frame, strict schema, request IDs, stderr separation |
 | Isolation downgrade by application source | parent-environment-only selection; no project or request override; invalid and partial policy fails closed |
 | False Firecracker assurance | control-program path must be absolute, a regular file, not a symlink, and not writable by group or others; bounded policy arguments; hardware-isolation claims require separate driver and host evidence |
-| Environment secret disclosure | allowlisted environment that configuration, not code, decides (`server.environment` names and `PREFIX_*` patterns; `*` and `ty`'s own `TAC_*`, `TACHYON_*`, `YON_*` and proxy variables are refused), redacted diagnostics that name variables but never values, secret-canary tests; relay programs and Gateway commands never receive `YON_APPLICATION_JSON` or `YON_RESOURCE_*`. This scrubbing stops accidental inheritance only. It is not a sandbox: a program that runs as the same operating-system user can still read its parent's environment (for example `/proc/<parent>/environ` on Linux) and the project's files |
+| Environment secret disclosure | allowlisted environment that configuration, not code, decides (`server.environment` names and `PREFIX_*` patterns; `*` and YCKR's own `TAC_*`, `TACHYON_*`, `YON_*` and proxy variables are refused), redacted diagnostics that name variables but never values, secret-canary tests; relay programs and Gateway commands never receive `YON_APPLICATION_JSON` or `YON_RESOURCE_*`. This scrubbing stops accidental inheritance only. It is not a sandbox: a program that runs as the same operating-system user can still read its parent's environment (for example `/proc/<parent>/environ` on Linux) and the project's files |
 | Cross-language call confusion (`@Gateway`) | build-declared keys only, per-invocation bearer capability on a loopback endpoint, bounded JSON (1 MiB, depth 32, 10,000 values, 32 arguments), 64 calls and 4 concurrent calls per invocation, separate process pool, one hop, fixed error kinds with no target messages, refusal under Firecracker |
-| Client address spoofing through forwarding headers | `ty` is the first proxy: it removes `Forwarded`, `X-Forwarded-*` and `X-Real-IP` from any peer that is not in `server.proxies` (empty by default, loopback included) and writes the peer address itself; from a trusted proxy it appends its own hop and resolves `X-Real-IP` to the nearest untrusted address; native peer fields (Go `RemoteAddr`, `HttpExchange.getRemoteAddress()`, PHP `REMOTE_ADDR`) come from that value; the underscore forms (`X_Real_IP`), which PHP reads as the same name, are removed from every peer (ADR 0096) |
-| SSRF and unrestricted egress | deny-by-default network capability, normalized origin allowlists, DNS/redirect revalidation, response limits; the operating system confines every handler, relay and Gateway command to its server's outgoing guard and resource door (Seatbelt on macOS, Landlock and seccomp on Linux), and `ty start` refuses to start with `TY2113` when it cannot confine them (development servers warn) unless the operator sets `YON_EGRESS_ENFORCEMENT=proxy` (ADR 0113) |
+| Client address spoofing through forwarding headers | the Server is the first proxy: it removes `Forwarded`, `X-Forwarded-*` and `X-Real-IP` from any peer that is not in `server.proxies` (empty by default, loopback included) and writes the peer address itself; from a trusted proxy it appends its own hop and resolves `X-Real-IP` to the nearest untrusted address; native peer fields (Go `RemoteAddr`, `HttpExchange.getRemoteAddress()`, PHP `REMOTE_ADDR`) come from that value; the underscore forms (`X_Real_IP`), which PHP reads as the same name, are removed from every peer (ADR 0096) |
+| SSRF and unrestricted egress | deny-by-default network capability, normalized origin allowlists, DNS/redirect revalidation, response limits; the operating system confines every handler, relay and Gateway command to its server's outgoing guard and resource door (Seatbelt on macOS, Landlock and seccomp on Linux), and `yckr --k serve --production` refuses to start with `TY2113` when it cannot confine them (development servers warn) unless the operator sets `YON_EGRESS_ENFORCEMENT=proxy` (ADR 0113) |
 | Native bridge escalation | declared capabilities; bounded per-route registry; operation/member/payload checks; trusted main-frame local origin only |
 | Native origin confusion | canonical bundle resource mapping; frame and navigation guards; no remote bridge; no arbitrary file URLs |
 | Cache poisoning or path replacement | versioned cache keys include compiler, contract, target, config, and source digests; directory capabilities that do not follow links; cleanup that checks identity; verified atomic writes; private runtime copies |
@@ -182,13 +182,13 @@ separate cybersecurity review for this reconciliation.
   this so.
 - **Published API reference.** `/api.json` and `/api-docs/` are static files,
   so every caller gets the same copy. They list only the routes that
-  `RouteGuard` lets a caller without an identity call (`@Public`), and only
-  the models those routes name. A guarded route and a model that only
-  guarded routes use are left out. A signed-in caller reads a guarded
-  route's schema from `OPTIONS`, after the guard. A project whose routes are
-  all guarded publishes neither file. `ty api freeze` and the `TY1338` check
-  still compare every route, guarded or not, in `server/api-baseline.json`,
-  which is not published. The repository policy test
+  `RouteGuard` lets a caller without an identity call (`@Public`), and only the
+  models those routes name. A guarded route and a model that only guarded
+  routes use are left out. A signed-in caller reads a guarded route's schema
+  from `OPTIONS`, after the guard. A project whose routes are all guarded
+  publishes neither file. `yckr --kw api freeze` and the `TY1338` check still
+  compare every route, guarded or not, in `server/api-baseline.json`, which is
+  not published. The repository policy test
   `the_published_api_reference_shows_only_what_the_route_guard_allows_anonymously`
   keeps this so.
 - **Browser response storage.** Storing responses is opt-in, and only for
@@ -298,25 +298,25 @@ separate cybersecurity review for this reconciliation.
   address answers only a request whose `Host` name is a localhost name
   (`localhost` or a name under `.localhost`), an IP address, the host of
   `tac.origin`, or a name in `server.hosts`; any other name gets `403` with
-  `TY1366`, and a `Host` that cannot be read gets `400` (ADR 0094). This
-  closes DNS rebinding: a page on an attacker's name that re-points the name
-  to `127.0.0.1` sends its own name as `Host`, so it cannot read pages, call
-  Yon routes, open the hot-update stream or upgrade a WebSocket. The check
-  runs before routing in the development, production (`ty start`), preview
-  and error-page servers, and it does not depend on the browser. A server
-  opened to the network with `--allow-non-loopback` checks `Host` only when
-  `server.hosts` is set, so a reverse proxy keeps working. The same edge
-  treats forwarding headers as untrusted: from a peer that is not listed in
-  `server.proxies`, `ty` removes `Forwarded`, `X-Real-IP` and
-  every `X-Forwarded-*` name, `X-Forwarded-User` included, and writes the TCP peer address, so a
-  browser cannot make a handler, or a back end for front end that relays the
-  headers, believe a false client address. A listed proxy keeps its headers,
-  `ty` appends its own hop, and `X-Real-IP` names the nearest address that is
-  not a listed proxy. Tests send spoofed headers over a real connection and
-  check what JavaScript and Go handlers receive (ADR 0096). Each watched
-  rebuild runs a fresh discovery and passes that Project to the compiler.
-  Shutdown cancels the owned watcher and waits for it to finish before
-  returning.
+  `TY1366`, and a `Host` that cannot be read gets `400` (ADR 0094). This closes
+  DNS rebinding: a page on an attacker's name that re-points the name to
+  `127.0.0.1` sends its own name as `Host`, so it cannot read pages, call
+  Server routes, open the hot-update stream or upgrade a WebSocket. The check
+  runs before routing in the development, production
+  (`yckr --k serve --production`), preview and error-page servers, and it does
+  not depend on the browser. A server opened to the network with
+  `--allow-non-loopback` checks `Host` only when `server.hosts` is set, so a
+  reverse proxy keeps working. The same edge treats forwarding headers as
+  untrusted: from a peer that is not listed in `server.proxies`, the Server
+  removes `Forwarded`, `X-Real-IP` and every `X-Forwarded-*` name,
+  `X-Forwarded-User` included, and writes the TCP peer address, so a browser cannot make a handler, or a
+  back end for front end that relays the headers, believe a false client
+  address. A listed proxy keeps its headers, the Server appends its own hop,
+  and `X-Real-IP` names the nearest address that is not a listed proxy. Tests
+  send spoofed headers over a real connection and check what JavaScript and Go
+  handlers receive (ADR 0096). Each watched rebuild runs a fresh discovery and
+  passes that Project to the compiler. Shutdown cancels the owned watcher and
+  waits for it to finish before returning.
 - **Capability probes.** Before the build (or the `--no-bundle` output check)
   and before binding the socket, the development server runs synthetic
   capability probes. The probes have a deadline and an output limit. They
@@ -379,52 +379,52 @@ separate cybersecurity review for this reconciliation.
   On Unix, a PHP relay maps every inherited descriptor above 2 to
   `/dev/null`, so a relay program cannot write into the handler's response
   stream. PHP sends its own warnings to stderr, never to protocol stdout.
-- **Resource endpoint clients.** Every runner connects directly to the
-  loopback endpoint and ignores `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY`,
-  so the bearer token never reaches a proxy. As a second guard, the supervisor
-  adds `127.0.0.1` to `NO_PROXY` and `no_proxy` for a handler that has an
-  endpoint. When the outgoing request guard is active (the servers started by
-  `ty serve`, `ty start` and `ty preview`), the supervisor removes `NO_PROXY`
-  and `no_proxy` instead; the runners still reach their endpoint directly.
-  In that mode every endpoint names the server's one resource door, which
-  forwards a request to its invocation's own listener by bearer token, and
-  answers `401` to a token it does not know (ADR 0113). Node.js follows the proxy variables only from version
-  24.5, with `NODE_USE_ENV_PROXY=1`; an older Node.js connects directly. While
-  the guard is active, the supervisor therefore refuses every JavaScript
-  runtime that is not Bun or Node.js 24.5 or newer, with `TY2101`, at startup
-  and before it starts a JavaScript handler (ADR 0068 amendment). Go's
-  standard client never sends loopback addresses to a proxy, so the Go
-  prelude points `http.DefaultTransport` at the guard
-  (`YON_OUTGOING_PROXY`), and the PHP prelude sets the default stream context
-  to it. These keep ordinary clients working; they are not the control. A
-  client that builds its own transport, a raw socket in any language, UDP,
-  DNS and a Unix socket to a local daemon are refused by the operating system
-  (ADR 0113). For plain `http://` requests the guard carries one
-  checked request per connection, with `Host` set to the checked authority
-  and `Connection: close` both ways, so a reused proxy connection cannot
-  reach a second host (ADR 0113 amendment).
+- **Resource endpoint clients.** Every runner connects directly to the loopback
+  endpoint and ignores `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY`, so the
+  bearer token never reaches a proxy. As a second guard, the supervisor adds
+  `127.0.0.1` to `NO_PROXY` and `no_proxy` for a handler that has an endpoint.
+  When the outgoing request guard is active (the servers started by
+  `yckr --kw --k serve`, `yckr --k serve --production` and
+  `yckr --kw --k preview`), the supervisor removes `NO_PROXY` and `no_proxy`
+  instead; the runners still reach their endpoint directly. In that mode every
+  endpoint names the server's one resource door, which forwards a request to
+  its invocation's own listener by bearer token, and answers `401` to a token
+  it does not know (ADR 0113). Node.js follows the proxy variables only from
+  version 24.5, with `NODE_USE_ENV_PROXY=1`; an older Node.js connects
+  directly. While the guard is active, the supervisor therefore refuses every
+  JavaScript runtime that is not Bun or Node.js 24.5 or newer, with `TY2101`,
+  at startup and before it starts a JavaScript handler (ADR 0068 amendment).
+  Go's standard client never sends loopback addresses to a proxy, so the Go
+  prelude points `http.DefaultTransport` at the guard (`YON_OUTGOING_PROXY`),
+  and the PHP prelude sets the default stream context to it. These keep
+  ordinary clients working; they are not the control. A client that builds its
+  own transport, a raw socket in any language, UDP, DNS and a Unix socket to a
+  local daemon are refused by the operating system (ADR 0113). For plain
+  `http://` requests the guard carries one checked request per connection, with
+  `Host` set to the checked authority and `Connection: close` both ways, so a
+  reused proxy connection cannot reach a second host (ADR 0113 amendment).
 - **Operating-system egress confinement (ADR 0113).** While the guard is
   active, every handler process (cold, warm and streaming), every program it
   starts (relays) and every Gateway command can connect only to its server's
   guard port and resource door port on loopback. On macOS the process starts
-  through `/usr/bin/sandbox-exec` with a profile that denies all network
-  access except those two `localhost` ports. On Linux `ty __yon-egress`
-  applies Landlock (ABI 4, Linux 6.7 or newer: TCP `connect` only to the two
-  ports, no TCP `bind`) and a seccomp filter (no socket except IPv4 and IPv6
-  TCP and netlink, no `io_uring`, no TCP Fast Open send) to itself and then runs the program in its
-  place. Both are inherited by every child. When the platform layer cannot be
-  applied (Windows, an older Linux kernel, gVisor, no working `sandbox-exec`,
-  no `ty` launcher),
-  `ty start` refuses to start with `TY2113`, and `ty serve` and `ty preview`
-  start with a `handler.egress_unenforced` warning. `YON_EGRESS_ENFORCEMENT=proxy`, an
-  environment variable of `ty` only, keeps the advisory guard for a platform
-  that enforces egress itself and logs `handler.egress_unenforced`. The
-  Firecracker control program is not wrapped: its own policy is deny-only.
-  Limits: Landlock filters by port, not address, so code written to attack
-  can reach a remote host on one of the two port numbers; on macOS, Mach and
-  XPC services other than LaunchServices, background URL sessions and Apple
-  Events are not restricted; `ty handler invoke` runs no guard and no
-  confinement.
+  through `/usr/bin/sandbox-exec` with a profile that denies all network access
+  except those two `localhost` ports. On Linux `kyckr __yon-egress` applies
+  Landlock (ABI 4, Linux 6.7 or newer: TCP `connect` only to the two ports, no
+  TCP `bind`) and a seccomp filter (no socket except IPv4 and IPv6 TCP and
+  netlink, no `io_uring`, no TCP Fast Open send) to itself and then runs the
+  program in its place. Both are inherited by every child. When the platform
+  layer cannot be applied (Windows, an older Linux kernel, gVisor, no working
+  `sandbox-exec`, no `kyckr` launcher), `yckr --k serve --production` refuses
+  to start with `TY2113`, and `yckr --kw --k serve` and `yckr --kw --k preview`
+  start with a `handler.egress_unenforced` warning.
+  `YON_EGRESS_ENFORCEMENT=proxy`, an environment variable of `yckr` only, keeps
+  the advisory guard for a platform that enforces egress itself and logs
+  `handler.egress_unenforced`. The Firecracker control program is not wrapped:
+  its own policy is deny-only. Limits: Landlock filters by port, not address,
+  so code written to attack can reach a remote host on one of the two port
+  numbers; on macOS, Mach and XPC services other than LaunchServices,
+  background URL sessions and Apple Events are not restricted;
+  `yckr --k handler invoke` runs no guard and no confinement.
 - **Outgoing request guard.** The guard (ADR 0068) checks the target name
   against `outgoing.hosts`, resolves it once and connects to the address it
   resolved, so a second DNS answer cannot change the target. It drops
@@ -464,23 +464,23 @@ separate cybersecurity review for this reconciliation.
   sees only `invalid`, `timeout`, `capacity` or `adapter`; the supervisor logs
   only `handler.gateway_failed` with that category. Closing an invocation
   cancels its calls and waits for their processes to be reaped.
-- **Environment.** KYCKR clears the child environment. Then it rebuilds it
-  from a small platform runtime baseline and explicitly named allowlist
-  entries. Tests prove that a host value is absent by default and present only
-  when allowed. The application's allowlist is `server.environment` in
+- **Environment.** KYCKR clears the child environment. Then it rebuilds it from
+  a small platform runtime baseline and explicitly named allowlist entries.
+  Tests prove that a host value is absent by default and present only when
+  allowed. The application's allowlist is `server.environment` in
   `server/application.json`: exact names and prefix patterns such as `HD_*`.
   Configuration, not code, decides what a handler sees: a handler cannot widen
-  the list, and every Yon language, Gateway command and relay program gets
+  the list, and every Server language, Gateway command and relay program gets
   the same one. The list is empty by default. Validation refuses `*` and any
-  entry that names or covers `ty`'s own variables (`TAC_*`, `TACHYON_*`,
+  entry that names or covers YCKR's own variables (`TAC_*`, `TACHYON_*`,
   `YON_*`, and `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`,
   `NODE_USE_ENV_PROXY`, which the outgoing request guard sets), so a list
   cannot hand a handler the resource capability or a way around the guard. The
   guard still removes `NO_PROXY` and `no_proxy` after the list is applied. The
-  configuration holds names only; values stay in the environment of `ty`, and
+  configuration holds names only; values stay in the environment of `yckr`, and
   a refused entry is reported by its name, never with a value. An allowed
-  variable is a secret given to every handler of the application, so list
-  only what the handlers need.
+  variable is a secret given to every handler of the application, so list only
+  what the handlers need.
 - **Protocol stdout.** Protocol stdout accepts either one UTF-8 JSON response
   frame, or a declared stream. A response frame has a four-byte big-endian
   length and is at most 16 MiB. A stream has at most 100,000 events, at most
@@ -542,14 +542,15 @@ separate cybersecurity review for this reconciliation.
 Process mode is supervision, not a security sandbox. Application handlers keep
 the ambient filesystem access of the developer account that runs them. Their
 network access is confined to the outgoing guard only while the guard is
-active, the platform layer applies and `YON_EGRESS_ENFORCEMENT` is not
-`proxy`; otherwise (for example `ty serve` on Windows) they keep the account's
-network access (ADR 0113). The operating system does not enforce CPU or memory quotas in this mode.
-Application dependency imports and process pooling are still out of scope. No
-documentation may suggest that those controls exist.
+active, the platform layer applies and `YON_EGRESS_ENFORCEMENT` is not `proxy`;
+otherwise (for example `yckr --kw --k serve` on Windows) they keep the
+account's network access (ADR 0113). The operating system does not enforce CPU
+or memory quotas in this mode. Application dependency imports and process
+pooling are still out of scope. No documentation may suggest that those
+controls exist.
 
 Go handlers may import third-party modules that the app vendors in
-`server/packages/vendor/` (ADR 0095 amendment, 2026-10-03). `ty` never
+`server/packages/vendor/` (ADR 0095 amendment, 2026-10-03). YCKR never
 downloads them: builds set `GOPROXY=off` and `GOFLAGS=-mod=vendor`, Go checks
 `vendor/modules.txt` against `go.mod`, and a missing or stale vendor folder
 fails with `TY1368`. Vendored code runs with the handler's full privileges.
@@ -590,13 +591,13 @@ run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
 - Text and attributes are escaped for their output context. Component
   templates see only evaluated properties. Slotted children keep their parent
   scope.
-- Yon handlers never run during builds and never add view context. Route
+- Server handlers never run during builds and never add view context. Route
   Manifest v1 keeps only a deprecated empty context member for wire
   compatibility. It contains no values and no executable declaration.
 - View IR, source maps, manifests, diagnostics and build state contain no
   handler response and no values that come from the server.
 - Component props are explicit public client input. Modules use same-origin
-  paths that the compiler generates. They mount against Tac DOM that the
+  paths that the compiler generates. They mount against Client DOM that the
   browser creates. They mark bounded failures. They never expose a native or
   server capability bridge.
 - Incremental state can be thrown away and is not trusted. Reuse requires a
@@ -610,10 +611,10 @@ run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
 
 ## Phase 4 Evidence
 
-- Native planning expands validated Tac component declarations without server
-  rendering. It uses a fixed allowlist of adapters and assigns deterministic
-  identifiers. It emits the smallest unsupported custom-element or island
-  subtree as a WebSurface.
+- Native planning expands validated Client component declarations without
+  server rendering. It uses a fixed allowlist of adapters and assigns
+  deterministic identifiers. It emits the smallest unsupported custom-element
+  or island subtree as a WebSurface.
 - `client/manifest.json` must be UTF-8, a regular file and not a symlink. It
   is limited to 1 MiB, and its `tac.application` member rejects unknown keys.
   KWYCKR validates it before native publication. The manifest is published
@@ -720,11 +721,12 @@ release addresses it.
   [ADR 0113](adr/0113-the-operating-system-confines-handler-egress.md) names
   under "The guard itself", where a later release also revisits the per-run
   credential.
-- **`ty test` units run unconfined (NEW-2).** `ty test` runs Yon test units
-  without the outgoing guard, so the operating system does not confine their
-  network access, as for `ty handler invoke`. Both are development tools that
-  run the developer's own code. Later: `ty test` starts the guard and the
-  confinement as `ty start` does, the follow-up that ADR 0113 names under
+- **`yckr --kw --k test` units run unconfined (NEW-2).** `yckr --kw --k test`
+  runs Server test units without the outgoing guard, so the operating system
+  does not confine their network access, as for `yckr --k handler invoke`. Both
+  are development tools that run the developer's own code. Later:
+  `yckr --kw --k test` starts the guard and the confinement as
+  `yckr --k serve --production` does, the follow-up that ADR 0113 names under
   "Consequences".
 - **Topic stream caps (SEC-1 residual).** The server holds at most 128 topic
   streams, 32 per topic and 16 per client address. Two client addresses can
@@ -743,10 +745,10 @@ release addresses it.
   recorded in the release review package.
 - Enforce handler filesystem, CPU and memory capabilities before production
   routing. Network egress is enforced by the operating system on macOS and on
-  Linux 6.7 or newer (ADR 0113); Windows, older Linux kernels and gVisor need
-  a Windows Filtering Platform or network-namespace layer; until then
-  `ty start` runs there only with `YON_EGRESS_ENFORCEMENT=proxy` and the
-  platform's own egress policy.
+  Linux 6.7 or newer (ADR 0113); Windows, older Linux kernels and gVisor need a
+  Windows Filtering Platform or network-namespace layer; until then
+  `yckr --k serve --production` runs there only with
+  `YON_EGRESS_ENFORCEMENT=proxy` and the platform's own egress policy.
 - Run live adversarial tests of `WebSurface` against remote origins, DNS and
   redirects.
 - Run secret-canary logging tests.

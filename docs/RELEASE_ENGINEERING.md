@@ -19,7 +19,7 @@ Stable KWYCKR releases keep the existing product identity, which uses UTC
 CalVer (calendar versioning). Internal Rust package versions are
 implementation metadata. They do not replace the product version in `VERSION`
 and in the artifact manifest. The build embeds `VERSION` at compile time in
-`ty --version` and in native artifact manifests. So when the release identity
+`kwyckr --version` and in native artifact manifests. So when the release identity
 changes, the executable cannot keep reporting the internal Cargo version.
 
 The version form is `YY.MM.WW.DD`, taken from the UTC release date: the
@@ -74,7 +74,7 @@ Every release comes from:
 
 Each target archive contains:
 
-- `ty` or `ty.exe`;
+- `kwyckr` or `kwyckr.exe`;
 - license and third-party notices;
 - installation notes;
 - `manifest.json`;
@@ -108,7 +108,7 @@ it, and it never creates its own tag. It:
     Windows x64/arm64;
 11. verifies every checksum, GitHub provenance attestation, and Sigstore
     signature;
-12. tests each raw binary, under the name `ty` that the installers give it,
+12. tests each raw binary, under the name `kwyckr` that the installers give it,
     and the real installer, which fails closed. The
     tests cover schema contracts, the native companion ABI (application
     binary interface), client plans, and production start. The downloaded
@@ -226,15 +226,15 @@ previous release and roll back to it. It runs on macOS and Linux:
    modified binary fails verification, and that the candidate binary is not
    the previous release's binary.
 3. It installs the previous `ty` and scaffolds a sample app with it. The app
-   has a Yon route that serves `server/data/notes.json`, a `.env` file with
+   has a Server route that serves `server/data/notes.json`, a `.env` file with
    one `YON_` secret, and a git commit of its source.
 4. It bundles and starts the app with the previous `ty`, checks that the app
    serves the stored data, and stops it with SIGTERM. Then it records the
    SHA-256 of every project file outside `dist/` and `.git/`.
 5. It upgrades the binary in place, using the same staged rename as
    `install.sh`, and checks that the upgrade changed no project file.
-6. It migrates the app the way a user would: `ty migrate check`, then
-   `ty migrate fix --write`, with no manual edits. The fix must move the
+6. It migrates the app the way a user would: `yckr --kw migrate check`, then
+   `yckr --kw migrate fix --write`, with no manual edits. The fix must move the
    route to `server/controllers/` and the page's `tac.css` and `tac.js` out of
    `client/pages/`. Then it bundles and serves the app with the cache and
    `dist/` that the previous release left.
@@ -273,17 +273,18 @@ Run it in these three places:
   no draft is created. The job keeps the drill logs as the
   `lifecycle-drill-<asset>` artifact.
 
-`ty start` refuses to serve Yon handlers on a host that cannot confine their
-egress (TY2113, ADR 0113), such as Linux without Landlock. When that happens,
-the drill logs the refusal and starts the server again with
+`yckr --k serve --production` refuses to run handlers on a host that cannot
+confine their egress (TY2113, ADR 0113), such as Linux without Landlock. When
+that happens, the drill logs the refusal and starts the server again with
 `YON_EGRESS_ENFORCEMENT=proxy`. Each run logs which enforcement it used.
 
-`--from` defaults to `TAC_DRILL_FROM`, or else to the latest published
-release. The drill needs `node` 24.5 or later on `PATH` for the sample app's
-route, and `bun`, because `ty start` runs the sample app's JavaScript with Bun
-(TY2112 when it is missing). Every job that runs the drill installs both at the
-pinned versions. The drill also needs `git` to revert the migration.
-`TAC_DRILL_RELEASE_URL` replaces the download folder of the `--from` release.
+`--from` defaults to `TAC_DRILL_FROM`, or else to the latest published release.
+The drill needs `node` 24.5 or later on `PATH` for the sample app's route, and
+`bun`, because `yckr --k serve --production` runs the sample app's JavaScript
+with Bun (TY2112 when it is missing). Every job that runs the drill installs
+both at the pinned versions. The drill also needs `git` to revert the
+migration. `TAC_DRILL_RELEASE_URL` replaces the download folder of the `--from`
+release.
 
 The drill does not cover Windows; `install.ps1` has its own backup and restore
 test in `publish.yml`.
@@ -299,5 +300,5 @@ curl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.s
 ```
 
 Rolling back the binary does not roll back source changes. If you ran
-`ty migrate fix --write` after the upgrade, revert those source changes, for
-example with `git checkout`, before you run the older `ty`.
+`yckr --kw migrate fix --write` after the upgrade, revert those source changes,
+for example with `git checkout`, before you run the older `ty`.

@@ -84,9 +84,9 @@ both realms (ADR 0031).
 - Lifetime applies to both. A Client service is a page singleton by default.
   `@Lifetime({"value":"prototype"})` creates one for each component instance.
 - A Client Delegate is an injectable role with no process rights.
-- A Tac Delegate and a Tac Client are providers. They are injected into
-  services through NeedsAll. A Client Store is a contract that names its Entity;
-  a Client service builds it (ADR 0022 amendment).
+- A Client Delegate and a Client `HTTPClient` are providers. They are injected
+  into services through NeedsAll. A Client Store is a contract that names its
+  Entity; a Client service builds it (ADR 0022 amendment).
 - HTTPClient also supports automatic browser Client JS/TS construction. A client
   is a contract with no implementation (an interface, trait, protocol,
   Protocol class, or a class with empty methods in JavaScript, TypeScript and
@@ -181,7 +181,7 @@ Utility classes are the one place where the folders differ. A Client utility
 class lives in `client/shared/utils/`, and nested topic folders such as
 `client/shared/utils/text/` are allowed. A Server utility class lives in
 `server/utils/`. A file in `client/utils/` fails with TY1310, and
-`ty migrate fix --write` moves it to `client/shared/utils/` (ADR 0064).
+`yckr --kw migrate fix --write` moves it to `client/shared/utils/` (ADR 0064).
 
 Every Server entry composes the shared roles of its language and its own
 controllers. A shared service is one class. Each invocation still owns its
@@ -200,7 +200,8 @@ Shared classes are never injected as providers and never register routes.
 
 A role file beside a route fails with TY1310, "@Service type 'X' sits outside
 its realm's shared role folder". The message names its shared destination.
-`ty migrate` reports it as `role.route` Changed, with the same destination.
+`yckr --kw migrate check` reports it as `role.route` Changed, with the same
+destination.
 
 Within the bounded role folders, the compiler discovers role-bearing and
 behavior-only annotated files that match the entry's language. It reads them
@@ -219,8 +220,8 @@ No module manifest is required or accepted.
 
 | Realm | Languages |
 | --- | --- |
-| Yon | js, ts, py, php, java, kt, cs and rs |
-| Tac | js, ts, swift, kt, cs and rs |
+| Server | js, ts, py, php, java, kt, cs and rs |
+| Client | js, ts, swift, kt, cs and rs |
 
 The existing target matrix still applies, per service:
 
@@ -451,9 +452,10 @@ configuration.
    behavior into its own role or shared module.
 7. Move each inline TestSetup into its own sibling test file, keeping
    the Setup name selected by `Test` unchanged.
-8. Run `ty migrate fix --write` to rename annotations, role folders and role
-   types from before [ADR 0047](adr/0047-annotation-names-are-plain-english.md)
-   (for example `Repository` to `Store` and `repositories/` to `stores/`).
+8. Run `yckr --kw migrate fix --write` to rename annotations, role folders and
+   role types from before
+   [ADR 0047](adr/0047-annotation-names-are-plain-english.md) (for example
+   `Repository` to `Store` and `repositories/` to `stores/`).
 
 Examples:
 
@@ -474,6 +476,6 @@ Layout validation does not add transactions, ORM migrations, database
 drivers, implicit configuration binding or instance reuse across requests.
 
 See [behavior annotations](BEHAVIOR_ANNOTATIONS.md),
-[Yon annotations](YON_ANNOTATIONS.md),
+[Server annotations](YON_ANNOTATIONS.md),
 [ADR 0024](adr/0024-strict-annotation-modules.md) and
 [ADR 0031](adr/0031-realms-mirror-each-other.md).
