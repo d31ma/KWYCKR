@@ -181,6 +181,9 @@ tac.browserApis preferenceStrings
   honored: the web view's localStorage, kept on disk
 
 tac.nativeCapabilities
+  honored: the app grants only the listed native capabilities
+
+tac.nativeCapabilities filePicker
   honored: filePicker opens the GTK file dialog, or the desktop portal's chooser where one runs, for page and Rust services, and for Swift, C# and Kotlin services, which run as WebAssembly on Linux and reach the dialog through the page
 
 tac.nativeCapabilities loginItem

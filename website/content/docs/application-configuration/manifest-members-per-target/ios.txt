@@ -181,6 +181,9 @@ tac.browserApis preferenceStrings
   honored: the web view's localStorage, kept on disk; a value was read back after a terminate and relaunch on the iOS 26.5 simulator (RM2)
 
 tac.nativeCapabilities
+  honored: the app grants only the listed native capabilities
+
+tac.nativeCapabilities filePicker
   honored: filePicker opens the document picker (UIDocumentPickerViewController) for page, Swift and Rust services, and for C# and Kotlin services, which run as WebAssembly on iOS and reach the picker through the page; each chose, read and cancelled on the iOS 26.5 simulator (FP4)
 
 tac.nativeCapabilities loginItem

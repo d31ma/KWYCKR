@@ -181,6 +181,9 @@ tac.browserApis preferenceStrings
   honored: the web view's localStorage, kept on disk; a write was read back after a relaunch on the Android 15 emulator in scripts/android/page-checks-test.mjs (RM3)
 
 tac.nativeCapabilities
+  honored: the app grants only the listed native capabilities
+
+tac.nativeCapabilities filePicker
   honored: filePicker opens the system document picker (ACTION_OPEN_DOCUMENT) for page, Kotlin and Rust services, and for Swift and C# services, which run as WebAssembly on Android and reach the picker through the page; each chose, read and cancelled on the API 35 emulator (FP2)
 
 tac.nativeCapabilities loginItem

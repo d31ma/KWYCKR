@@ -181,7 +181,10 @@ tac.browserApis preferenceStrings
   honored: localStorage
 
 tac.nativeCapabilities
-  not applicable: tac.nativeCapabilities is read only by native builds. In a browser, FilePicker answers unsupported.
+  not applicable: tac.nativeCapabilities is read only by native builds.
+
+tac.nativeCapabilities filePicker
+  not applicable: In a browser, FilePicker answers unsupported.
 
 tac.nativeCapabilities loginItem
   not applicable: A web page cannot start when the person logs in. In a browser, LoginItem answers unsupported.

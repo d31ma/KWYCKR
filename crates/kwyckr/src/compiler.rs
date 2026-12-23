@@ -151,6 +151,7 @@ mod tac_utility_import_tests;
 mod typescript_cache;
 mod typescript_compiler;
 mod typescript_field_type;
+mod unprovided_capability;
 #[cfg(test)]
 mod utility_reach_tests;
 pub(crate) use crate::annotation_modules::utility_module;
