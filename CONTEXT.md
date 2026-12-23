@@ -3,8 +3,9 @@
 ## Purpose
 
 Tachyon is a full-stack framework. It supports many programming languages
-(it is polyglot). Folders define Tac pages; annotations define Yon routes. Application
-developers write standard HTML for views. Tachyon does the rest:
+(it is polyglot). Folders define Client pages; annotations define Server
+routes. Application developers write standard HTML for views. Tachyon does the
+rest:
 
 - it finds the source files (discovery);
 - it compiles them;
@@ -21,10 +22,10 @@ The rewrite never imports private code from the legacy implementation.
 
 ## Domain Language
 
-- **Tac** is the client-side layer for views and user interaction. A page's
+- **Client** is the layer for views and user interaction. A page's
   `view.html` combines components. A component's `view.html` can have a
   `view.css` style in the same folder. Behaviour lives in services.
-- **Yon** is the server-side layer for REST endpoints and handlers.
+- **Server** is the layer for REST endpoints and handlers.
   `RequestRoute` and method route annotations on classes in
   `server/controllers/` declare paths and HTTP verbs (ADR 0048).
 - **HTTPClient** is Tachyon's declarative HTTP role, like a Spring
@@ -35,13 +36,14 @@ The rewrite never imports private code from the legacy implementation.
   cancellation that is bound to its owner. Native HTTP adapters still need
   explicit configuration.
 - **Managed resource** is a datasource or Redis connection that the server
-  owns. Private Yon configuration selects it. Tachyon injects it into
+  owns. Private Server configuration selects it. Tachyon injects it into
   stores that live only for one invocation. The datasource driver can be
   SQL or `fylo`, a local document store (ADR 0032; ADR means architecture
-  decision record). Tac never receives database connections or credentials.
+  decision record). The Client never receives database connections or
+  credentials.
 - **Application event** is local to one of these:
-  - one Tac document or native activation;
-  - one Yon invocation graph.
+  - one Client document or native activation;
+  - one Server invocation graph.
 
   A class injects an `ApplicationEventPublisher` and calls
   `publishEvent(model)`. The event is the model: its type name is the event
@@ -72,7 +74,7 @@ The rewrite never imports private code from the legacy implementation.
   build erases it. Each language has its own spelling, for example
   `#[Service]` in Rust, `[Service]` in C#, `// @Service` in Go and
   `@service` in Python.
-- **Service** is Tac's unit of behaviour. It is one `@Service` class in
+- **Service** is the Client's unit of behaviour. It is one `@Service` class in
   `client/services/<Name>Service.<ext>`. A view refers to it by its instance
   name (`BasketService` is `basket`). A service has one instance per page (a
   page singleton), unless it declares `@Lifetime({"value":"prototype"})`.
@@ -89,16 +91,16 @@ The rewrite never imports private code from the legacy implementation.
   Delegate may need one service of its realm as its base. The build then
   writes a forwarding method for each public method of the base that the
   Delegate does not write itself, so the Delegate can override or overload
-  base methods. A forward goes to the one shared base instance. In Tac, the
-  languages whose browser services cannot need another service refuse a base
+  base methods. A forward goes to the one shared base instance. In the Client,
+  the languages whose browser services cannot need another service refuse a base
   with TY1406. `Delegate` replaces the older `Helper` and `Component`
   annotations; `@Helper` fails with TY1308.
 - **Route graph** is the result of file-system discovery. Tachyon creates it
   before a build or server generation starts. It is deterministic (the same
   input always gives the same result) and immutable (it never changes).
 - **Authored role file** contains one annotated class and its imports, with
-  nested types and same-type Rust impl blocks allowed (ADR 0044). Yon handler,
-  worker and root middleware files follow the same rule. Yon route files
+  nested types and same-type Rust impl blocks allowed (ADR 0044). Server
+  handler, worker and root middleware files follow the same rule. Route files
   (`yon.<ext>`) are no longer read; each controller is an entry point. Root
   middleware is a `Middleware` class with `before(request)` and
   `after(request)`. A test selects a TestSetup from a separate
@@ -107,8 +109,9 @@ The rewrite never imports private code from the legacy implementation.
   `<loop>`. `<logic :if>`, `<logic :else-if>` and `<logic else>` are
   conditionals, and `<loop :for="item of items">` is a loop. `<switch>` with
   `<case>` is compiled into conditional branches. The old `<if>`, `<else>` and
-  `<for>` elements fail with TY1367; `ty migrate fix --write` rewrites them.
-  A control tag is compiler syntax, and the Tac browser renderer interprets
+  `<for>` elements fail with TY1367; `yckr --kw migrate fix --write` rewrites
+  them.
+  A control tag is compiler syntax, and the Client's browser renderer interprets
   it. A browser or native renderer never receives it as an unknown HTML
   element.
 - **Web component** is a custom element that follows the web standards. It can
@@ -153,7 +156,7 @@ The rewrite never imports private code from the legacy implementation.
 5. Web code generation reads View IR and produces web artifacts.
 6. Native planning reads View IR. For each subtree, it chooses a native
    adapter or a WebSurface boundary.
-7. The server calls Yon handlers through a versioned protocol. The environment
+7. The Server calls its handlers through a versioned protocol. The environment
    selects a supervised isolation backend for them; by default a warm handler
    process serves many requests, one at a time (ADR 0111). The server
    validates their HTTP responses and passes them on without changes.
@@ -165,17 +168,17 @@ The rewrite never imports private code from the legacy implementation.
 - HTML is the only view language that application developers use. The one
   exception is a native view, which a service builds as a view tree; its
   component still holds HTML for targets without a toolkit (ADR 0150).
-- Only the client renders Tac. The server never renders a Tac expression,
+- Only the Client renders views. The Server never renders a view expression,
   branch, loop or component subtree.
-- Yon supports REST only. It never renders a template, and it never runs
+- The Server supports REST only. It never renders a template, and it never runs
   during a build.
-- When Yon returns HTML, the response must set `Content-Type: text/html`
+- When the Server returns HTML, the response must set `Content-Type: text/html`
   explicitly. Tachyon sends that HTML as it is. It does not interpolate it or
   inject framework markup into it.
 - Control tags never reach a browser or native renderer as unknown elements.
 - Source discovery, route order, diagnostics, IR and artifacts are
   deterministic: the same inputs give the same results.
-- Yon routes come only from controller annotations in `server/controllers/`.
+- Server routes come only from controller annotations in `server/controllers/`.
   Tachyon does not read `yon.*` route files or `server/routes/`.
 - When native rendering does not support some content, only the smallest safe
   subtree falls back.
@@ -210,7 +213,7 @@ steps:
 2. It parses, with size limits: HTML, expressions, control tags, components,
    slots, events, styles, the schedules for mounting browser components, and
    the services that a view names.
-3. It validates Yon endpoints. These are plain `Handler` endpoints, or
+3. It validates Server endpoints. These are plain `Handler` endpoints, or
    annotated controllers with scoped provider plans, composed from role files
    in the same language (ADR 0044). It lowers constructor injection without running
    application code. It supervises endpoints in 15 languages: JavaScript,
@@ -218,7 +221,7 @@ steps:
    Ruby, Lua and C++. Go annotations are `// @Name` comments (ADR 0050). It
    starts them only when an HTTP request, a
    middleware phase, a worker tick or an explicit invocation reaches them.
-4. It produces deterministic Tac client render plans, View IR, source maps,
+4. It produces deterministic Client render plans, View IR, source maps,
    client modules, shared assets, a service worker and Route Manifest v1.
 5. A development server that is safe on loopback sends requests to exact and
    dynamic HTTP routes, before/after middleware, workers and durable SSE topic
@@ -231,14 +234,14 @@ steps:
 8. Executable gates check compatibility, recovery, performance, supply-chain
    and release lifecycle behavior.
 
-The development server also publishes Hot Update Protocol v1. Tac's
-production client renderer owns the initial structure and the reactive
+The development server also publishes Hot Update Protocol v1. The
+Client's production renderer owns the initial structure and the reactive
 structure. Development updates must target that render-plan boundary, or
 reload safely. They must not bring back SSR (server-side rendering) islands
 as owners of the structure. See ADR 0015.
 
-ADR 0022 adds optional behavior annotations to every supported Tac/Yon
-language. It provides:
+ADR 0022 adds optional behavior annotations to every supported Client and
+Server language. It provides:
 
 - cache, persistence and HTTP adapters that the application selects;
 - explicit configuration and constructors;
@@ -250,11 +253,11 @@ an import from `tachyon:behaviors` with `TY1308`. The annotations are erased at
 compile time; the types are ambient declarations only.
 
 Contexts have explicit partitions and cancellation lifetimes. There is no
-global container. Tac never receives server secrets. Each Tac service
-language and each Yon language has its own execution adapter.
+global container. The Client never receives server secrets. Each Client
+service language and each Server language has its own execution adapter.
 Deadline checks in native and synchronous code are cooperative: the code must
 check them itself. The owner
-disposes of them explicitly. The existing Yon controller and dependency
+disposes of them explicitly. The existing Server controller and dependency
 injection (DI) support does not change.
 
 The shared extensions add:
@@ -278,7 +281,7 @@ legacy module manifests. See `docs/BEHAVIOR_PROJECT_STRUCTURE.md` and ADR
 0027. ADR 0027 keeps the naming rules of ADR 0024, but replaces the module
 selection that developers wrote by hand.
 
-ADR 0025 adds constructor inference from required fields for managed Yon
+ADR 0025 adds constructor inference from required fields for managed Server
 roles. NeedsAll:
 
 - selects the instance fields that have no initial value;
@@ -287,30 +290,31 @@ roles. NeedsAll:
   constructors.
 
 Default values and static state stay as they are. When the choice is
-ambiguous, the build fails; it never guesses. Invocation-local scopes, Tac
+ambiguous, the build fails; it never guesses. Invocation-local scopes, Client
 ownership and the private configuration boundaries do not change. ADR 0027
 replaces the original explicit module selection.
 
-ADR 0026 makes ordinary JSON-compatible Yon return values work without the
-optional HTTP response helper. Configuration v2 works like this:
+ADR 0026 makes ordinary JSON-compatible Server return values work without
+the optional HTTP response helper. Configuration v2 works like this:
 
 - Settings that are not secret go under tac/yon.
-- Private literal Yon secrets go in .env.
+- Private literal Server secrets go in .env.
 - In names with a prefix, underscores mean nested paths.
 - Builds publish only the captured base tac projection at
   /.tachyon/application.json. Builds never open .env.
-- The resolved Yon snapshot is private. It changes only on restart.
+- The resolved Server snapshot is private. It changes only on restart.
 
-ADR 0027 adds managed datasource/Redis injection in Yon, and the construction
-of browser Clients. It does this without a global dependency container.
+ADR 0027 adds managed datasource/Redis injection in the Server, and the
+construction of browser Clients. It does this without a global dependency
+container.
 
 ADR 0029 makes a page only a composition of components: its `view.html` holds
 component tags only, and a file beside it fails with TY1309. ADR 0030 moves
 behaviour out of the component directory into `client/services/`. A component
 view names the services it uses, and the runtime loads only those services.
-`Service` and `Lifetime` are Tac annotations as well as Yon annotations. The host
-activates native services once for each browser-side service instance, and
-refers to them by instance name.
+`Service` and `Lifetime` are Client annotations as well as Server annotations.
+The host activates native services once for each browser-side service instance,
+and refers to them by instance name.
 
 ADR 0031 makes the two realms mirror each other:
 
@@ -323,8 +327,8 @@ ADR 0031 makes the two realms mirror each other:
 - Controllers live in `server/controllers/` and declare their routes with
   annotations (ADR 0048). A role file outside its role folder fails with
   TY1310.
-- Only the HTTP side stays Yon-only: `Controller`, `StreamRoute` and
-  `SocketRoute`. Tac gained `Delegate` (first named `Component`, then
+- Only the HTTP side stays Server-only: `Controller`, `StreamRoute` and
+  `SocketRoute`. The Client gained `Delegate` (first named `Component`, then
   `Helper`) and bare `Store`. Both realms inject with `@Needs` (ADR 0038).
 - Events have the same shape as Spring's. `EventPublisher` is removed. A class
   injects an `ApplicationEventPublisher` and calls `publishEvent(model)`.
@@ -339,10 +343,10 @@ ADR 0047 gives every annotation a plain English name, such as `Needs`,
 `Store`, `Setup` and `OnStart`. The names no longer copy Spring, Lombok or
 JUnit. The role folders follow: `stores/`, `setups/` and `converters/`. An old
 name fails with TY1308, and an old folder fails with TY1310. Each message
-names the new name. `ty migrate fix --write` renames annotations, moves files
-and renames role types.
+names the new name. `yckr --kw migrate fix --write` renames annotations, moves
+files and renames role types.
 
-ADR 0052 makes `client/manifest.json` the whole Tac configuration. Its
+ADR 0052 makes `client/manifest.json` the whole Client configuration. Its
 standard members give a native build its name, entry route and icons. Its
 `tac` member holds the application id, version and window, the shared scripts
 and styles, the service-worker cache rules, page metadata, the site origin
@@ -350,7 +354,7 @@ and the sitemap values. `tac.config.js` and `tachyon.json` are removed and
 stop the build; the build writes `sitemap.xml` and `robots.txt` itself. The
 manifest is public, so none of these values may be secret.
 
-ADR 0111 keeps Yon handler processes warm by default. `YON_ISOLATION` selects
+ADR 0111 keeps Server handler processes warm by default. `YON_ISOLATION` selects
 `warm` (the default), `process` (a new process for every request) or
 `firecracker`. A warm process belongs to one handler snapshot, serves one
 request at a time, and is replaced after any failure.
