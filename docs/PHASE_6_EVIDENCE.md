@@ -48,7 +48,7 @@ compare artifacts, because the two builds emit different files:
 - The legacy build emits a single-page shell with a client router, a service
   worker, and one chunk per page.
 - The Rust build emits bootstrap HTML for each route, a compiled render plan,
-  and the Client client runtime.
+  and the client runtime.
 
 ### 2.1 Declared Divergence
 

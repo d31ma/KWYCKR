@@ -106,7 +106,7 @@ These produce a diagnostic that points to the source location:
 - a type mismatch.
 
 Every web view receives the immutable browser built-ins `platform`,
-`environment`, `os`, and `target`. Each one is set to `"web"`. Server does not
+`environment`, `os`, and `target`. Each one is set to `"web"`. The Server does not
 contribute view values.
 
 Escaping and output rules:
@@ -124,7 +124,7 @@ constructors, prototype access, and executable event attributes.
 
 ## Server Boundary
 
-the Server is REST-only under ADR 0016. `ty build` discovers handler routes for
+The Server is REST-only under ADR 0016. `ty build` discovers handler routes for
 Route Manifest v1, but it does not invoke them. `yon.html`, route-context
 composition, and the private `view.context` operation are unsupported.
 
@@ -274,7 +274,7 @@ assets, or incremental state.
   interpolation, attributes, or expansion;
 - `TY1401`-`TY1499`: failures in component discovery, properties, slots,
   cycles, companions, or islands;
-- `TY1501`-`TY1599`: reserved historical diagnostics; Server has no view-context
+- `TY1501`-`TY1599`: reserved historical diagnostics; the Server has no view-context
   operation;
 - `TY1601`-`TY1699`: failures in View IR, source maps, generated assets, or
   incremental state.

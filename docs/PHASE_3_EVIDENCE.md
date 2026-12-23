@@ -137,4 +137,4 @@ does not add any of these:
 - stable release packaging;
 - handler sandboxing at the operating-system level.
 
-Server stays outside this pipeline.
+The Server stays outside this pipeline.
