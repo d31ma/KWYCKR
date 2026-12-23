@@ -824,9 +824,11 @@ own, independent major versions.
   request for `/docs/%2e%2e` matches no route and gets 404. Before, the page
   opened or the method got the value.
 - **The shared crates and the backend have new pins.** YCKR is pinned at
-  `a4ae2cfa` and the `kyckr` engine at `0b459494`. This backend accepts a
+  `83a7b2ed` and the `kyckr` engine at `50ce4d47`. This backend accepts a
   project that has only `view.<ext>` page files. It also refuses a number that
-  does not fit the type of its field.
+  does not fit the type of its field. An answer to `HEAD` has a
+  `Content-Length` of 0 only when the handler declares it, and a 304 answer
+  has a `Content-Type` only when the handler sets it.
 - **The internal wire names use `yckr`.** The request id header is
   `x-yckr-request-id`, the other server headers start with `x-yckr-`, and the
   backend ready lines start with `yckr-backend-`. The old names have no alias:
