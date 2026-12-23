@@ -27,7 +27,7 @@ function Write-BarFixture([string] $root) {
     Write-FixtureFile $root 'client/shared/shell.css' @'
 body { margin: 0; font-family: sans-serif; background: #ffffff; color: #111111; }
 '@
-    Write-FixtureFile $root 'client/components/shell/bar/tac.css' @'
+    Write-FixtureFile $root 'client/components/shell/bar/view.css' @'
 .top-bar {
   display: flex; align-items: center; gap: 16px; box-sizing: border-box;
   min-height: max(48px, var(--tac-titlebar-height, 0px));
@@ -37,8 +37,8 @@ body { margin: 0; font-family: sans-serif; background: #ffffff; color: #111111; 
 }
 .shell-main { padding: 16px; }
 '@
-    Write-FixtureFile $root 'client/pages/tac.html' "<shell-bar hydrate=`"load`" />`n"
-    Write-FixtureFile $root 'client/components/shell/bar/tac.html' @'
+    Write-FixtureFile $root 'client/pages/view.html' "<shell-bar hydrate=`"load`" />`n"
+    Write-FixtureFile $root 'client/components/shell/bar/view.html' @'
 <header class="top-bar" data-tac-drag-region>
   <strong>Drag area</strong>
   <button on:click="titleBar.press()">Header button</button>
@@ -88,8 +88,8 @@ function Write-CaptionFixture([string] $root) {
   }
 }
 '@
-    Write-FixtureFile $root 'client/pages/tac.html' "<shell-caption hydrate=`"load`" />`n"
-    Write-FixtureFile $root 'client/components/shell/caption/tac.html' @'
+    Write-FixtureFile $root 'client/pages/view.html' "<shell-caption hydrate=`"load`" />`n"
+    Write-FixtureFile $root 'client/components/shell/caption/view.html' @'
 <main aria-label="Shell caption">
   <h1>Caption route</h1>
   <p>Granted minimize {captionWindow.granted}</p>
@@ -169,8 +169,8 @@ function Write-FullFixture([string] $root) {
   }
 }
 '@
-    Write-FixtureFile $root 'client/pages/tac.html' "<shell-full hydrate=`"load`" />`n"
-    Write-FixtureFile $root 'client/components/shell/full/tac.html' @'
+    Write-FixtureFile $root 'client/pages/view.html' "<shell-full hydrate=`"load`" />`n"
+    Write-FixtureFile $root 'client/components/shell/full/view.html' @'
 <main aria-label="Shell full">
   <h1>Full route</h1>
   <button on:click="fullWindow.leave()">Leave fullscreen</button>
@@ -206,21 +206,21 @@ function Write-PageFixture([string] $root) {
   }
 }
 '@
-    Write-FixtureFile $root 'client/pages/tac.html' "<scope-inside hydrate=`"load`" />`n<scope-outside />`n<late-window hydrate=`"load`" />`n"
-    Write-FixtureFile $root 'client/components/scope/inside/tac.css' @'
+    Write-FixtureFile $root 'client/pages/view.html' "<scope-inside hydrate=`"load`" />`n<scope-outside />`n<late-window hydrate=`"load`" />`n"
+    Write-FixtureFile $root 'client/components/scope/inside/view.css' @'
 .mark { margin: 8px 16px; padding: 12px 24px; background: rgb(200, 30, 120); color: rgb(255, 255, 255); }
 '@
-    Write-FixtureFile $root 'client/components/scope/inside/tac.html' @'
+    Write-FixtureFile $root 'client/components/scope/inside/view.html' @'
 <p class="mark" data-side="inside">Inside mark</p>
 <button on:click="scopeReport.read()">Read styles</button>
 <p>Inside style {scopeReport.inside}</p>
 <p>Outside style {scopeReport.outside}</p>
 <p>Engine {scopeReport.engine}</p>
 '@
-    Write-FixtureFile $root 'client/components/scope/outside/tac.html' @'
+    Write-FixtureFile $root 'client/components/scope/outside/view.html' @'
 <p class="mark" data-side="outside">Outside mark</p>
 '@
-    Write-FixtureFile $root 'client/components/late/window/tac.html' @'
+    Write-FixtureFile $root 'client/components/late/window/view.html' @'
 <button on:click="lateWindow.renamePastTheLimit()">Rename past the host limit</button>
 <p>Late problem {lateWindow.problem}</p>
 <p>Late heard {lateWindow.heard}</p>
@@ -591,8 +591,8 @@ function Test-ScopedStyle {
     $inside = Wait-Matching '^Inside style rgb' 10
     $outside = Wait-Matching '^Outside style rgb' 10
     $engine = Wait-Matching '^Engine \d+$' 10
-    Assert-That ($inside -eq 'Inside style rgb(200, 30, 120)') "the component tac.css rule does not apply inside its component: '$inside'"
-    Assert-That ($outside -ne 'Outside style rgb(200, 30, 120)') "the component tac.css rule leaks into another component: '$outside'"
+    Assert-That ($inside -eq 'Inside style rgb(200, 30, 120)') "the component view.css rule does not apply inside its component: '$inside'"
+    Assert-That ($outside -ne 'Outside style rgb(200, 30, 120)') "the component view.css rule leaks into another component: '$outside'"
     $version = [int]($engine -replace '^Engine ', '')
     Assert-That ($version -ge 118) "the WebView2 Runtime is $version, below the 118 floor for component styles (ADR 0108)"
     Show-AppWindow
@@ -604,7 +604,7 @@ function Test-ScopedStyle {
         $plain = Measure-Color $shot $other.Left $other.Top $other.Right $other.Bottom @(200, 30, 120) 24
         Assert-That ($styled.Share -ge 0.5) ("only {0:P0} of the inside mark's pixels have the component colour rgb(200, 30, 120); their average is {1}" -f $styled.Share, $styled.Average)
         Assert-That ($plain.Share -le 0.02) ("{0:P0} of the outside mark's pixels have the component colour; their average is {1}" -f $plain.Share, $plain.Average)
-        Write-Host ("OK: on WebView2 {0}, a component tac.css rule gave its own .mark the background rgb(200, 30, 120) ({1:P0} of its pixels) and a .mark in another component kept '{2}' ({3:P0} of its pixels, average {4})" -f
+        Write-Host ("OK: on WebView2 {0}, a component view.css rule gave its own .mark the background rgb(200, 30, 120) ({1:P0} of its pixels) and a .mark in another component kept '{2}' ({3:P0} of its pixels, average {4})" -f
             $version, $styled.Share, ($outside -replace '^Outside style ', ''), $plain.Share, $plain.Average)
     }
     finally { $shot.Bitmap.Dispose() }

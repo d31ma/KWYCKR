@@ -81,7 +81,7 @@ document.querySelector('shop-counter')?.addEventListener('count-changed', (event
   static writeFixture() {
     rmSync(WebComponentsGate.project, { recursive: true, force: true })
     WebComponentsGate.write('client/manifest.json', `{ "name": "Shop", "tac": { "elements": ${JSON.stringify([WebComponentsGate.counter, ...WebComponentsGate.compiledServices.map((service) => service.tag)])} } }\n`)
-    WebComponentsGate.write('client/components/shop/tally/tac.html', `<section aria-label="Tally">
+    WebComponentsGate.write('client/components/shop/tally/view.html', `<section aria-label="Tally">
   <p id="tally">{tally.count}</p>
   <button id="tally-add" type="button" on:click="tally.add()">Add</button>
 </section>
@@ -102,7 +102,7 @@ impl TallyService {
     }
 }
 `)
-    WebComponentsGate.write('client/components/shop/steps/tac.html', `<section aria-label="Steps">
+    WebComponentsGate.write('client/components/shop/steps/view.html', `<section aria-label="Steps">
   <p id="steps">{steps.count}</p>
   <button id="steps-add" type="button" on:click="steps.add()">Add</button>
 </section>
@@ -120,7 +120,7 @@ func (steps *StepsService) Add() int {
 \treturn steps.Count
 }
 `)
-    WebComponentsGate.write('client/components/shop/bell/tac.html', `<section aria-label="Bell">
+    WebComponentsGate.write('client/components/shop/bell/view.html', `<section aria-label="Bell">
   <p id="rings">{bell.count}</p>
   <button id="bell-ring" type="button" on:click="bell.ring()">Ring</button>
 </section>
@@ -138,7 +138,7 @@ class BellService
   end
 end
 `)
-    WebComponentsGate.write('client/components/shop/counter/tac.html', `<section aria-label="Counter">
+    WebComponentsGate.write('client/components/shop/counter/view.html', `<section aria-label="Counter">
   <h2 id="label">{label}</h2>
   <p id="title"><slot name="title"></slot></p>
   <p id="count">{counter.count}</p>
@@ -146,8 +146,8 @@ end
   <div id="note"><slot></slot></div>
 </section>
 `)
-    WebComponentsGate.write('client/components/shop/badge/tac.html', '<strong id="badge">Tac page</strong>\n')
-    WebComponentsGate.write('client/components/shop/counter/tac.css', '#count { color: rgb(1, 2, 3) }\n')
+    WebComponentsGate.write('client/components/shop/badge/view.html', '<strong id="badge">Tac page</strong>\n')
+    WebComponentsGate.write('client/components/shop/counter/view.css', '#count { color: rgb(1, 2, 3) }\n')
     WebComponentsGate.write('client/models/CountChanged.js', `/**
  * @typedef {Object} CountChanged
  * @property {integer} count
@@ -356,7 +356,7 @@ export default class CounterService {
     WebComponentsGate.buildFixture()
     WebComponentsGate.checkDeclarations()
     await WebComponentsGate.inEveryBrowser(WebComponentsGate.checkHostPage)
-    WebComponentsGate.write('client/pages/tac.html', WebComponentsGate.tacPage)
+    WebComponentsGate.write('client/pages/view.html', WebComponentsGate.tacPage)
     WebComponentsGate.buildFixture()
     await WebComponentsGate.inEveryBrowser(WebComponentsGate.checkTacPage)
     console.log(process.exitCode ? 'FAIL: Tac web components gate' : 'PASS: Tac web components gate')

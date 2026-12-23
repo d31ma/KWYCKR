@@ -15,7 +15,7 @@
 
 ## Context
 
-Role declarations inside the reserved tac.* and yon.* filenames cannot follow
+Role declarations inside the reserved view.* and yon.* filenames cannot follow
 an enforced filename convention for domain roles. Applications need
 predictable names and locations in all supported languages. They must not
 need reflection scanning, implicit registration or a global container.

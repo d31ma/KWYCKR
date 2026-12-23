@@ -174,7 +174,7 @@ class KotlinTallyService {
     write('client/models/RustNote.rs', 'pub struct RustNote {\n    pub text: String,\n}\n');
     write('client/services/RustCounterService.rs', AndroidRustGate.rustService);
     write('client/services/KotlinTallyService.kt', AndroidRustGate.kotlinService);
-    write('client/components/rust/probe/tac.html', `<main aria-label="Rust probe">
+    write('client/components/rust/probe/view.html', `<main aria-label="Rust probe">
 <button on:click="rustCounter.increase()" aria-label="Increase count">Increase</button>
 <output aria-label="Count">{rustCounter.count}</output>
 <p>Rust counted {rustCounter.count}</p>
@@ -185,7 +185,7 @@ class KotlinTallyService {
 <output aria-label="Tally">{kotlinTally.count}</output>
 <p>Yon says {rustReach.message}</p>
 </main>`);
-    write('client/pages/tac.html', '<rust-probe />\n');
+    write('client/pages/view.html', '<rust-probe />\n');
   }
 
   static binary() {

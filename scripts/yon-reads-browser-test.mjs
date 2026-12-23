@@ -20,8 +20,8 @@ class YonReadsTest {
   static selected = (process.env.TAC_YON_READS_BROWSERS ?? 'chromium,firefox,webkit').split(',')
   static rules = JSON.stringify([{ pattern: '^/api/[^?]*$', policy: 'network-first' }])
   static files = {
-    'client/pages/tac.html': '<page-notes />\n',
-    'client/components/page/notes/tac.html': '<main>Notes</main>\n',
+    'client/pages/view.html': '<page-notes />\n',
+    'client/components/page/notes/view.html': '<main>Notes</main>\n',
     'server/controllers/NoteController.js': `@RequestRoute("/api/notes")
 @Public
 class NoteController {

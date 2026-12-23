@@ -140,14 +140,14 @@ function writeServiceFixtures(root) {
   }
   for (const extension of ['js', 'ts']) {
     const service = `event${EventTest.suffix[extension]}`;
-    write(root, `client/pages/${extension}/tac.html`, `<event-${extension} />`)
-    write(root, `client/components/event/${extension}/tac.html`, `<main><p id="result">{${service}.result}</p><p id="element">{${service}.tag}</p><button id="publish" on:click="${service}.publish()">Publish</button><button id="hide" on:click="${service}.visible = false">Hide</button><logic :if="${service}.visible"><event-panel /></logic><event-failure /></main>`)
+    write(root, `client/pages/${extension}/view.html`, `<event-${extension} />`)
+    write(root, `client/components/event/${extension}/view.html`, `<main><p id="result">{${service}.result}</p><p id="element">{${service}.tag}</p><button id="publish" on:click="${service}.publish()">Publish</button><button id="hide" on:click="${service}.visible = false">Hide</button><logic :if="${service}.visible"><event-panel /></logic><event-failure /></main>`)
     write(root, `client/services/Event${EventTest.suffix[extension]}Service.${extension}`, serviceSource(extension))
   }
 }
 
 function writeSharedComponents(root) {
-  write(root, 'client/components/event/panel/tac.html', '<p id="panel">{eventPanel.value}</p><button id="delegated">Delegated</button>')
+  write(root, 'client/components/event/panel/view.html', '<p id="panel">{eventPanel.value}</p><button id="delegated">Delegated</button>')
   write(root, 'client/services/EventPanelService.js', `/** @import { Counter } from '/models/Counter.ts' */
 @Service()
 @Lifetime({"value":"prototype"})
@@ -173,7 +173,7 @@ export default class EventPanelService {
   #countDelegated() { document.delegatedDeliveries = this.#countAfter(document.delegatedDeliveries); }
   #countAfter(count) { return (count || 0) + 1; }
 }`)
-  write(root, 'client/components/event/failure/tac.html', '<p id="failure">{eventFailure.label}</p>')
+  write(root, 'client/components/event/failure/view.html', '<p id="failure">{eventFailure.label}</p>')
   write(root, 'client/services/EventFailureService.js', `
 @Service()
 @Lifetime({"value":"prototype"})

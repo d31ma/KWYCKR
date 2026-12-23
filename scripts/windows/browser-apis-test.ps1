@@ -343,15 +343,15 @@ function Write-BrowserFixture([string] $root, [string] $id, [string[]] $grants, 
     Write-FixtureFile $root 'client/manifest.json' (Get-FixtureManifest $id $grants $scheme $hostName)
     Write-FixtureFile $root 'client/shared/utils/BrowserGateUtils.js' (Get-GateUtils)
     Write-FixtureFile $root 'client/services/ProbeService.js' (Get-ProbeService $copyText $toastTitle)
-    Write-FixtureFile $root 'client/components/browser/probe/tac.html' (Get-ProbeView)
-    Write-FixtureFile $root 'client/pages/tac.html' "<browser-probe hydrate=`"load`" />`n"
+    Write-FixtureFile $root 'client/components/browser/probe/view.html' (Get-ProbeView)
+    Write-FixtureFile $root 'client/pages/view.html' "<browser-probe hydrate=`"load`" />`n"
     if (-not $scheme) { return }
     Write-FixtureFile $root 'client/services/LinkPlaceService.js' (
         "@Service`nexport default class LinkPlaceService {`n  path = BrowserGateUtils.place();`n}`n")
-    Write-FixtureFile $root 'client/components/link/place/tac.html' (
+    Write-FixtureFile $root 'client/components/link/place/view.html' (
         "<main aria-label=`"Link place`"><p>Link route {linkPlace.path}</p></main>`n")
-    Write-FixtureFile $root 'client/pages/alpha/tac.html' "<link-place hydrate=`"load`" />`n"
-    Write-FixtureFile $root 'client/pages/beta/tac.html' "<link-place hydrate=`"load`" />`n"
+    Write-FixtureFile $root 'client/pages/alpha/view.html' "<link-place hydrate=`"load`" />`n"
+    Write-FixtureFile $root 'client/pages/beta/view.html' "<link-place hydrate=`"load`" />`n"
 }
 
 function Connect-AppWindow([System.Diagnostics.Process] $process) {

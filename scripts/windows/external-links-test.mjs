@@ -27,8 +27,8 @@ class WindowsExternalLinksTest {
         start_url: '/',
         tac: { application: { id: this.applicationId, version: '0.0.1', build: 3 } },
       }),
-      'client/pages/tac.html': '<home-panel />\n',
-      'client/components/home/panel/tac.html': `<main aria-label="Home route"><h1>Home route</h1>
+      'client/pages/view.html': '<home-panel />\n',
+      'client/components/home/panel/view.html': `<main aria-label="Home route"><h1>Home route</h1>
 <a href="${localLink}">Open local page</a>
 <a href="https://example.com/a?b=1">Open example</a>
 <a href="mailto:someone@example.com">Write mail</a>

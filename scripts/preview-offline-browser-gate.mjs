@@ -81,9 +81,9 @@ class PreviewOfflineGate {
 
   /** @param {string} project @returns {void} */
   static writeFixture(project) {
-    PreviewOfflineGate.write(project, 'client/pages/tac.html', '<offline-page />\n')
-    PreviewOfflineGate.write(project, 'client/components/offline/page/tac.html', '<main aria-label="Offline"><h1 id="title">Kept offline</h1></main>\n')
-    PreviewOfflineGate.write(project, 'client/components/offline/page/tac.css', '#title { color: rgb(0, 128, 0) }\n')
+    PreviewOfflineGate.write(project, 'client/pages/view.html', '<offline-page />\n')
+    PreviewOfflineGate.write(project, 'client/components/offline/page/view.html', '<main aria-label="Offline"><h1 id="title">Kept offline</h1></main>\n')
+    PreviewOfflineGate.write(project, 'client/components/offline/page/view.css', '#title { color: rgb(0, 128, 0) }\n')
   }
 
   /** @param {string} project @returns {Promise<void>} */

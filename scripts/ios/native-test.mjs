@@ -70,9 +70,9 @@ globalThis.__tachyonNativeHostCall = (capability, payload) => {
   for (const [prefix, label, value] of [['', 'root', 7], ['items/_id/', 'second', 9]]) {
     const service = 'Ios' + label[0].toUpperCase() + label.slice(1) + 'Service';
     const instance = 'ios' + label[0].toUpperCase() + label.slice(1);
-    write('client/pages/' + prefix + 'tac.html', `<ios-${label} />`);
+    write('client/pages/' + prefix + 'view.html', `<ios-${label} />`);
     const tally = prefix ? '' : '<p id="tally">{iosTally.count}</p><p id="tally-origin">{iosTally.origin}</p><button id="tally-double" on:click="iosTally.double()">Double in Rust</button>';
-    write('client/components/ios/' + label + '/tac.html', `<main><h1 id="heading">${label} route</h1><p id="marker">{${instance}.marker}</p>${tally}
+    write('client/components/ios/' + label + '/view.html', `<main><h1 id="heading">${label} route</h1><p id="marker">{${instance}.marker}</p>${tally}
 <p id="count">{${instance}.count}</p><p id="signal">{${instance}.signal}</p>
 <button id="update" on:click="${instance}.count = ${value}">Update native</button>
 <input id="name" :value="${instance}.name" on:input="${instance}.name = $event.target.value" aria-label="Name">

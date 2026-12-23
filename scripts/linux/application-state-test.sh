@@ -11,8 +11,8 @@ write_fixture() {
   "tac": { "application": { "id": "dev.kwyckr.state-gate", "version": "0.0.1" } }
 }
 JSON
-  echo '<state-panel />' > "$root/client/pages/tac.html"
-  echo '<main aria-label="State"><h1>State {stateWatch.state}</h1></main>' > "$root/client/components/state/panel/tac.html"
+  echo '<state-panel />' > "$root/client/pages/view.html"
+  echo '<main aria-label="State"><h1>State {stateWatch.state}</h1></main>' > "$root/client/components/state/panel/view.html"
   cat > "$root/client/services/StateWatchService.js" <<'JS'
 @Service
 export default class StateWatchService {

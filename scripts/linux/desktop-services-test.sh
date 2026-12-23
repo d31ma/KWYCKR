@@ -169,10 +169,10 @@ write_tray_fixture() {
   }
 }
 JSON
-  echo '<main aria-label="Tray home"><h1>Tray home</h1></main>' >"$root/client/components/tray/home/tac.html"
-  echo '<main aria-label="Tray help"><h1>Tray help</h1></main>' >"$root/client/components/tray/help/tac.html"
-  echo '<tray-home />' >"$root/client/pages/tac.html"
-  echo '<tray-help />' >"$root/client/pages/help/tac.html"
+  echo '<main aria-label="Tray home"><h1>Tray home</h1></main>' >"$root/client/components/tray/home/view.html"
+  echo '<main aria-label="Tray help"><h1>Tray help</h1></main>' >"$root/client/components/tray/help/view.html"
+  echo '<tray-home />' >"$root/client/pages/view.html"
+  echo '<tray-help />' >"$root/client/pages/help/view.html"
   cp "$(dirname "$0")/../../website/client/shared/assets/logo-192.png" "$root/client/shared/tray.png"
 }
 

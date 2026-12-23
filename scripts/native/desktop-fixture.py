@@ -232,9 +232,9 @@ def write_route(root, platform, route, label, number):
     link = '<a href="/items/7/">Open second</a>'
     if route:
         link = '<a href="/">Return root</a>'
-    write(root, f"client/pages/{route}tac.html", f'<gate-{label.lower()} />\n')
-    write(root, f"client/components/{component}/tac.html", component_view(label, instance, link))
-    write(root, f"client/components/{component}/tac.css", component_style())
+    write(root, f"client/pages/{route}view.html", f'<gate-{label.lower()} />\n')
+    write(root, f"client/components/{component}/view.html", component_view(label, instance, link))
+    write(root, f"client/components/{component}/view.css", component_style())
     write(root, f"client/services/{service}.js", browser_service(service, instance, number, language))
     if language == "Rust":
         write(root, f"client/services/{service}.rs", rust_service(service))

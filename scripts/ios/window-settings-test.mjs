@@ -76,11 +76,11 @@ class IosWindowSettingsGate {
       },
     }));
     write(project, 'client/shared/window-probe.css', 'html, body { margin: 0; background: transparent; font: 14px sans-serif; }\n');
-    write(project, 'client/components/window/probe/tac.css', '#bar { height: var(--tac-titlebar-height, 0px); background: #ff00ff; }\nmain { padding: 8px; }\n');
+    write(project, 'client/components/window/probe/view.css', '#bar { height: var(--tac-titlebar-height, 0px); background: #ff00ff; }\nmain { padding: 8px; }\n');
     const rustTitle = window.controls?.includes('title') ?? false;
-    write(project, 'client/pages/tac.html', rustTitle ? '<window-probe />\n<rust-title />\n' : '<window-probe />\n');
+    write(project, 'client/pages/view.html', rustTitle ? '<window-probe />\n<rust-title />\n' : '<window-probe />\n');
     if (rustTitle) IosWindowSettingsGate.stageRustTitle(project);
-    write(project, 'client/components/window/probe/tac.html', '<header id="bar"></header><main><p>{windowProbe.state}</p></main>');
+    write(project, 'client/components/window/probe/view.html', '<header id="bar"></header><main><p>{windowProbe.state}</p></main>');
     write(project, 'client/services/WindowProbeService.js', `@Service()
 export default class WindowProbeService {
   state = 'waiting';
@@ -205,7 +205,7 @@ final class WindowProbeService {
   /** @param {string} project */
   static stageRustTitle(project) {
     const { write } = IosWindowSettingsGate;
-    write(project, 'client/components/rust/title/tac.html', '<p id="rust-title">{rustTitle.problem}</p>');
+    write(project, 'client/components/rust/title/view.html', '<p id="rust-title">{rustTitle.problem}</p>');
     write(project, 'client/services/RustTitleService.rs', `#[Service]
 #[derive(Default)]
 struct RustTitleService {

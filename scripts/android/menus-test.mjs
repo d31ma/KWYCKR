@@ -41,8 +41,8 @@ class AndroidMenusGate {
     const { write, menus } = AndroidMenusGate;
     write(project, 'client/manifest.json', JSON.stringify({ name: 'MenuGate', start_url: '/', tac: { application: { id: 'dev.kwyckr.menu-gate', version: '0.0.1', build: 1, menus } } }));
     for (const [prefix, page] of [['', 'home'], ['status/', 'status'], ['guide/', 'guide']]) {
-      write(project, 'client/pages/' + prefix + 'tac.html', `<menu-${page} />`);
-      write(project, 'client/components/menu/' + page + '/tac.html', `<main><h1>${page} page</h1></main>`);
+      write(project, 'client/pages/' + prefix + 'view.html', `<menu-${page} />`);
+      write(project, 'client/components/menu/' + page + '/view.html', `<main><h1>${page} page</h1></main>`);
     }
   }
 

@@ -87,8 +87,8 @@ function Write-SetupFixture([string] $root) {
   }
 }
 '@
-    Write-FixtureFile $root 'client/pages/tac.html' "<dpi-setup hydrate=`"load`" />`n"
-    Write-FixtureFile $root 'client/components/dpi/setup/tac.html' @'
+    Write-FixtureFile $root 'client/pages/view.html' "<dpi-setup hydrate=`"load`" />`n"
+    Write-FixtureFile $root 'client/components/dpi/setup/view.html' @'
 <main aria-label="Dpi setup">
   <h1>Setup route</h1>
   <p>Ratio {dpiWindow.ratio}</p>
@@ -154,7 +154,7 @@ function Write-BarFixture([string] $root) {
     Write-FixtureFile $root 'client/shared/dpi.css' @'
 body { margin: 0; font-family: sans-serif; background: #ffffff; color: #111111; }
 '@
-    Write-FixtureFile $root 'client/components/dpi/bar/tac.css' @'
+    Write-FixtureFile $root 'client/components/dpi/bar/view.css' @'
 .top-bar {
   display: flex; align-items: center; gap: 16px; box-sizing: border-box;
   min-height: max(48px, var(--tac-titlebar-height, 0px));
@@ -164,8 +164,8 @@ body { margin: 0; font-family: sans-serif; background: #ffffff; color: #111111; 
 }
 .bar-main { padding: 24px 16px; }
 '@
-    Write-FixtureFile $root 'client/pages/tac.html' "<dpi-bar hydrate=`"load`" />`n"
-    Write-FixtureFile $root 'client/components/dpi/bar/tac.html' @'
+    Write-FixtureFile $root 'client/pages/view.html' "<dpi-bar hydrate=`"load`" />`n"
+    Write-FixtureFile $root 'client/components/dpi/bar/view.html' @'
 <header class="top-bar" data-tac-drag-region>
   <strong>Drag area</strong>
   <button on:click="dpiBar.press()">Header button</button>

@@ -20,11 +20,11 @@ beside a page use their language's native toolchain and run inside the host.
 
 | Companion | Targets |
 | --- | --- |
-| `tac.js`, `tac.ts` | Web and all native web views |
-| `tac.rs` | macOS, Windows, Linux |
-| `tac.swift` | macOS, iOS |
-| `tac.kt` | Android |
-| `tac.cs` | Windows |
+| `view.js`, `view.ts` | Web and all native web views |
+| `view.rs` | macOS, Windows, Linux |
+| `view.swift` | macOS, iOS |
+| `view.kt` | Android |
+| `view.cs` | Windows |
 
 ### Selection rules
 
@@ -50,7 +50,7 @@ prevent name collisions and keep route state separate.
 
 ## Migration and consequences
 
-- A browser component with `tac.rs`, `.swift`, `.kt`, `.cs`, or `.dart` must
+- A browser component with `view.rs`, `.swift`, `.kt`, `.cs`, or `.dart` must
   move platform work to a native page companion. Its view-facing module must
   stay in JavaScript or TypeScript. Old WebAssembly components receive a
   diagnostic that tells the author what to do. The compiler does not ignore
@@ -158,7 +158,7 @@ Decision D1 of the platform-gaps plan chose to link Rust on iOS and Android,
 so a Rust service gets the same native reach on mobile as on the desktops.
 This amendment covers iOS; Android follows in its own amendment.
 
-- `tac.rs` now reaches macOS, Windows, Linux and iOS. The selection rule does
+- `view.rs` now reaches macOS, Windows, Linux and iOS. The selection rule does
   not change: a service with both a Swift and a Rust variant still links
   Swift on iOS, and a Rust-only service now links Rust there instead of
   running as WebAssembly in the web view.
@@ -181,7 +181,7 @@ This amendment covers iOS; Android follows in its own amendment.
 
 ## Amendment (2026-10-19): Rust links on Android (D1, MR2)
 
-- `tac.rs` and Rust services now reach Android too, so Rust links on every
+- `view.rs` and Rust services now reach Android too, so Rust links on every
   native target. When a service has both a Kotlin and a Rust file, Kotlin
   still wins on Android.
 - The Android build compiles the app's Rust services once per ABI, as a

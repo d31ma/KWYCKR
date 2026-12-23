@@ -73,7 +73,7 @@ understand on the first read.
 
 ## Phase 1 CLI
 
-The implemented slice accepts static `client/pages/**/tac.html` views. It
+The implemented slice accepts static `client/pages/**/view.html` views. It
 finds the REST routes of annotated controllers in `server/controllers/`.
 Tachyon no longer reads `server/routes/` or `yon.*` files, and a `yon.html`
 file is invalid.

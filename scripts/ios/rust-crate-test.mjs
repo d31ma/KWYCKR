@@ -37,9 +37,9 @@ impl GreetingService {
     }
 }
 `,
-    'client/components/greeter/panel/tac.html': '<main>\n  <h1>Greeter</h1>\n  <p id="greeting">{greeting.text}</p>\n  <button id="greet" on:click="greeting.greet()">Greet</button>\n</main>\n',
-    'client/pages/tac.html': '<greeter-panel />\n<greeter-probe />\n',
-    'client/components/greeter/probe/tac.html': '<p id="probe">Probe {greeterProbe.phase}</p>\n',
+    'client/components/greeter/panel/view.html': '<main>\n  <h1>Greeter</h1>\n  <p id="greeting">{greeting.text}</p>\n  <button id="greet" on:click="greeting.greet()">Greet</button>\n</main>\n',
+    'client/pages/view.html': '<greeter-panel />\n<greeter-probe />\n',
+    'client/components/greeter/probe/view.html': '<p id="probe">Probe {greeterProbe.phase}</p>\n',
     'client/services/GreeterProbeService.js': `@Service
 export default class GreeterProbeService {
   static WAIT = 60000;

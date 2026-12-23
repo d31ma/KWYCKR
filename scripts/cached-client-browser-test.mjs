@@ -28,8 +28,8 @@ export class CachedClientGate {
 
   static files = {
     'client/manifest.json': '{"tac":{"names":{"words":["js","ts","kt","fs","rs","cs","rb"]},"visibility":{"check":false},"budgets":{"webassembly":6144}}}\n',
-    'client/pages/tac.html': '<stamp-page />\n',
-    'client/components/stamp/page/tac.html': `<main>${CachedClientGate.languages.map((language) => `<p id="${language}">{${language}Stamp.stamp}</p>`).join('\n')}</main>\n`,
+    'client/pages/view.html': '<stamp-page />\n',
+    'client/components/stamp/page/view.html': `<main>${CachedClientGate.languages.map((language) => `<p id="${language}">{${language}Stamp.stamp}</p>`).join('\n')}</main>\n`,
     'client/remotes/JsStampClient.js': `@HTTPClient
 @CacheSettings(${CachedClientGate.settings})
 export default class JsStampClient {
@@ -443,8 +443,8 @@ class JavaStampService {
       mkdirSync(path.join(project, 'client/pages'), { recursive: true })
       mkdirSync(path.join(project, 'client/components/budget/control'), { recursive: true })
       writeFileSync(path.join(project, 'client/manifest.json'), JSON.stringify({ tac: { scripts: ['/shared/scripts/BudgetPadding.js'] } }))
-      writeFileSync(path.join(project, 'client/pages/tac.html'), '<budget-control />\n')
-      writeFileSync(path.join(project, 'client/components/budget/control/tac.html'), '<main>Budget control</main>\n')
+      writeFileSync(path.join(project, 'client/pages/view.html'), '<budget-control />\n')
+      writeFileSync(path.join(project, 'client/components/budget/control/view.html'), '<main>Budget control</main>\n')
       const padding = Array.from({ length: 10_240 }, (_, index) => createHash('sha256').update(String(index)).digest('hex')).join('')
       writeFileSync(path.join(project, 'client/shared/scripts/BudgetPadding.js'), `export default class BudgetPadding { static _TEXT = '${padding}' }`)
       const built = spawnSync(CachedClientGate.binary, ['build', project], {

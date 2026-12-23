@@ -24,7 +24,7 @@ Today this is not possible:
   turned HTML into native controls. It was removed on purpose: in real
   designs the web view showed almost everything, and the native parts looked
   different.
-- A component holds only `tac.html` and an optional `tac.css`. A code file
+- A component holds only `view.html` and an optional `view.css`. A code file
   beside a component fails with KW1310 (ADR 0030). A page holds only
   component tags, and anything else fails with KW1309 (ADR 0029).
 - Behaviour lives in services, in 14 languages. On a native app, Swift runs
@@ -39,7 +39,7 @@ keeps the web view as the host, and does not bring back the old planner.
 
 ### A component opts in
 
-A component opts in with one new element in its `tac.html`:
+A component opts in with one new element in its `view.html`:
 
 ```html
 <native-view view="basket.summary">

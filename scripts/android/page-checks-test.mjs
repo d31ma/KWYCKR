@@ -26,12 +26,12 @@ class AndroidPageChecksGate {
   ];
   static userNameLink = { name: 'Open the link with a user name', url: 'https://ada@example.net/tachyon-user-name', logged: 'example.net' };
   static files = {
-    'client/pages/tac.html': '<state-panel hydrate="load" />\n<note-panel hydrate="load" />\n<theme-panel hydrate="load" />\n<reach-panel hydrate="load" />\n<visit-panel hydrate="load" />\n<link-panel />\n',
+    'client/pages/view.html': '<state-panel hydrate="load" />\n<note-panel hydrate="load" />\n<theme-panel hydrate="load" />\n<reach-panel hydrate="load" />\n<visit-panel hydrate="load" />\n<link-panel />\n',
     ...PageChecksFixture.visitFiles,
-    'client/components/state/panel/tac.html': '<section aria-label="Application state"><output aria-label="Page heard">{pageState.heard.join(",")}</output><output aria-label="Native heard">{nativeState.heard}</output></section>\n',
-    'client/components/note/panel/tac.html': '<section aria-label="Notes"><button on:click="note.read()">Read the note</button><button on:click="note.readFresh()">Read the fresh note</button><output aria-label="Note">{note.text}</output><output aria-label="Fresh note">{note.fresh}</output></section>\n',
-    'client/components/theme/panel/tac.html': '<section aria-label="Theme"><button on:click="theme.save()">Save the dark theme</button><output aria-label="Saved theme">{theme.saved}</output></section>\n',
-    'client/components/theme/panel/tac.css': `output { color: ${AndroidPageChecksGate.scopedColor}; }\n`,
+    'client/components/state/panel/view.html': '<section aria-label="Application state"><output aria-label="Page heard">{pageState.heard.join(",")}</output><output aria-label="Native heard">{nativeState.heard}</output></section>\n',
+    'client/components/note/panel/view.html': '<section aria-label="Notes"><button on:click="note.read()">Read the note</button><button on:click="note.readFresh()">Read the fresh note</button><output aria-label="Note">{note.text}</output><output aria-label="Fresh note">{note.fresh}</output></section>\n',
+    'client/components/theme/panel/view.html': '<section aria-label="Theme"><button on:click="theme.save()">Save the dark theme</button><output aria-label="Saved theme">{theme.saved}</output></section>\n',
+    'client/components/theme/panel/view.css': `output { color: ${AndroidPageChecksGate.scopedColor}; }\n`,
     'client/services/PageStateService.js': `@Service
 export default class PageStateService {
   heard = [];
@@ -150,7 +150,7 @@ export default class ThemeService {
     const { write, files, linkView } = AndroidPageChecksGate;
     const addresses = { '/undeclared': `${undeclaredOrigin}/probe`, '/yon': `${yonOrigin}/api/fresh` };
     for (const [name, contents] of Object.entries({ ...files, ...PageChecksFixture.reachFiles(addresses) })) write(project, name, contents);
-    write(project, 'client/components/link/panel/tac.html', linkView());
+    write(project, 'client/components/link/panel/view.html', linkView());
     write(project, 'client/manifest.json', JSON.stringify({
       name: 'Page Checks',
       start_url: '/',
@@ -410,9 +410,9 @@ export default class ThemeService {
     }));
     const engine = Number(seen.agent.match(/Chrome\/(\d+)/)?.[1]);
     assert.ok(engine >= styleFloor, `The emulator runs Android System WebView ${styleFloor} or newer: ${seen.agent}`);
-    assert.equal(seen.inside, scopedColor, 'The component tac.css rule applies inside its component');
-    assert.notEqual(seen.outside, scopedColor, 'The component tac.css rule stays inside its component');
-    console.log(`PASS: Android scoped component styles: on Android System WebView ${engine}, a component tac.css rule coloured the output inside its component and not an output in another component`);
+    assert.equal(seen.inside, scopedColor, 'The component view.css rule applies inside its component');
+    assert.notEqual(seen.outside, scopedColor, 'The component view.css rule stays inside its component');
+    console.log(`PASS: Android scoped component styles: on Android System WebView ${engine}, a component view.css rule coloured the output inside its component and not an output in another component`);
     return engine;
   }
 

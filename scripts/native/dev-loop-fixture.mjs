@@ -5,8 +5,8 @@ import path from 'node:path'
 export class DevLoopFixture {
   static application = 'DevLoop'
   static identifier = 'dev.kwyckr.dev-loop'
-  static styleFile = 'client/components/loop/panel/tac.css'
-  static pageFile = 'client/components/loop/panel/tac.html'
+  static styleFile = 'client/components/loop/panel/view.css'
+  static pageFile = 'client/components/loop/panel/view.html'
   static manifestFile = 'client/manifest.json'
 
   static files = {
@@ -19,9 +19,9 @@ export class DevLoopFixture {
         visibility: { check: false },
       },
     }, null, 2),
-    'client/components/loop/panel/tac.css': 'main::after {\n  content: "Style one";\n}\n',
-    'client/pages/tac.html': '<loop-panel hydrate="load" />\n',
-    'client/components/loop/panel/tac.html': '<main>\n  <h1>Dev loop ready</h1>\n  <button on:click="counter.add()">Add one</button>\n  <p>{counter.label}</p>\n  <button on:click="greeting.ask()">Ask Yon</button>\n  <p>{greeting.text}</p>\n</main>\n',
+    'client/components/loop/panel/view.css': 'main::after {\n  content: "Style one";\n}\n',
+    'client/pages/view.html': '<loop-panel hydrate="load" />\n',
+    'client/components/loop/panel/view.html': '<main>\n  <h1>Dev loop ready</h1>\n  <button on:click="counter.add()">Add one</button>\n  <p>{counter.label}</p>\n  <button on:click="greeting.ask()">Ask Yon</button>\n  <p>{greeting.text}</p>\n</main>\n',
     'client/models/Greeting.ts': 'export type Greeting = { text: string }\n',
     'client/remotes/GreetingClient.js': `/** @import { Greeting } from '/models/Greeting.ts' */
 @HTTPClient('/api/greeting')

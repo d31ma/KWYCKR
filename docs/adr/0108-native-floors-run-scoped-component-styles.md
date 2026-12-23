@@ -9,8 +9,8 @@
 
 ## Context
 
-Tac compiles each component's `tac.css` into one CSS `@scope` block, so a
-component's rules reach only its own elements. WebKit runs `@scope` from
+The Client compiler turns each component's `view.css` into one CSS `@scope`
+block, so a component's rules reach only its own elements. WebKit runs `@scope` from
 Safari and iOS 17.4, and Chromium from version 118.
 
 The native floors were lower. The iOS app ran from iOS 17.0, the macOS app
@@ -91,7 +91,7 @@ prints a note.** WebKitGTK comes with the Linux distribution, apart from the
 app, as Safari does on macOS. A Linux build of an app with at least one
 component stylesheet prints that component styles need WebKitGTK 2.44 or
 newer. The packaged Linux app showed the same split: on 2.44.0 and 2.52.6 a
-component `tac.css` rule colored its own paragraph and neither a nested
+component `view.css` rule colored its own paragraph and neither a nested
 component's nor a sibling component's; on 2.40.0, 2.42.1 and 2.42.5 the page
 ran with the component unstyled.
 
@@ -104,7 +104,7 @@ newer.
 ## Amendment (2026-10-25): the Android style run (MA3)
 
 On the Android 15 emulator with System WebView 124.0.6367.219,
-`scripts/android/page-checks-test.mjs` checked that a component `tac.css`
+`scripts/android/page-checks-test.mjs` checked that a component `view.css`
 rule applies inside its component and not to the same element in another
 component, and that `ty build --target android` prints the WebView 118 style
 note for an app with component styles.
@@ -113,13 +113,13 @@ note for an app with component styles.
 
 On a signed-in Windows 11 ARM64 desktop with the WebView2 Runtime
 155.0.4283.62, `scripts/windows/window-shell-test.ps1` checked that a
-component `tac.css` rule applies inside its component and not to the same
+component `view.css` rule applies inside its component and not to the same
 element in another component, by computed style and by screen pixels.
 
 ## Amendment (2026-10-27): the macOS style run (MA7)
 
 On macOS 27.2 (Apple Silicon), `scripts/native/page-services-macos-test.mjs`
-checked that a component `tac.css` rule applies inside its component and not
+checked that a component `view.css` rule applies inside its component and not
 to a nested component or to the same element in another component, by
 computed style in the packaged WKWebView app.
 
@@ -141,7 +141,7 @@ stay for apps without those services.
 
 On 2026-10-25 (MA5) the iOS 17.4 floor ran on the iOS 17.4 simulator runtime:
 in `scripts/ios/page-services-test.mjs` the Go and linked Rust apps kept a
-component `tac.css` rule inside their component (`rgb(10, 20, 30)` inside,
+component `view.css` rule inside their component (`rgb(10, 20, 30)` inside,
 `rgb(0, 0, 0)` outside), and a Kotlin app at 18.2 was refused at install
 (`docs/SUPPORT_TIERS.md`, "Floor runtimes"). The macOS style run is the MA7
 amendment above.

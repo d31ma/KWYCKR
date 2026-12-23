@@ -65,10 +65,10 @@ class AndroidFoldableGate {
       tac: { application: { id: packageName, version: '1.0.0' }, styles: ['/shared/fold-probe.css'] },
     }));
     write(project, 'client/shared/fold-probe.css', `html, body { margin: 0; background: ${page}; font: 14px sans-serif; }\n`);
-    write(project, 'client/pages/tac.html', '<fold-probe />\n');
-    write(project, 'client/pages/second/tac.html', '<fold-probe />\n');
-    write(project, 'client/components/fold/probe/tac.html', '<main><p>Fold probe</p><label for="kept">Kept text</label><input id="kept" value="" /></main>');
-    write(project, 'client/components/fold/probe/tac.css', 'main { padding: 8px; }\n');
+    write(project, 'client/pages/view.html', '<fold-probe />\n');
+    write(project, 'client/pages/second/view.html', '<fold-probe />\n');
+    write(project, 'client/components/fold/probe/view.html', '<main><p>Fold probe</p><label for="kept">Kept text</label><input id="kept" value="" /></main>');
+    write(project, 'client/components/fold/probe/view.css', 'main { padding: 8px; }\n');
     return project;
   }
 

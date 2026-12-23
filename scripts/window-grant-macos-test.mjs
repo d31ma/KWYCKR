@@ -62,8 +62,8 @@ export default class GrantWindowService {
     WindowGrantCheck.write(root, 'client/manifest.json', JSON.stringify({
       name, start_url: '/', tac: { application: { id: `dev.kwyckr.${name.toLowerCase()}`, version: '0.1.0', window } },
     }))
-    WindowGrantCheck.write(root, 'client/pages/tac.html', '<grant-window />\n')
-    WindowGrantCheck.write(root, 'client/components/grant/window/tac.html', '<main aria-label="Window grant"><p>{grantWindow.problem}</p></main>\n')
+    WindowGrantCheck.write(root, 'client/pages/view.html', '<grant-window />\n')
+    WindowGrantCheck.write(root, 'client/components/grant/window/view.html', '<main aria-label="Window grant"><p>{grantWindow.problem}</p></main>\n')
     WindowGrantCheck.write(root, 'client/services/GrantWindowService.js', WindowGrantCheck.service)
     WindowGrantCheck.run(WindowGrantCheck.binary, ['build', root, '--target', 'macos'])
     const app = join(root, 'dist/macos', `${name}.app`)

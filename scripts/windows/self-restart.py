@@ -47,10 +47,10 @@ def line_containing(output: queue.Queue[str], expected: str) -> str:
 
 
 def write_project(project: pathlib.Path) -> None:
-    page = project / "client" / "pages" / "tac.html"
+    page = project / "client" / "pages" / "view.html"
     page.parent.mkdir(parents=True)
     page.write_text("<restart-page />", encoding="utf-8")
-    view = project / "client" / "components" / "restart" / "page" / "tac.html"
+    view = project / "client" / "components" / "restart" / "page" / "view.html"
     view.parent.mkdir(parents=True)
     view.write_text('<main aria-label="Restart"><h1>Restart</h1></main>', encoding="utf-8")
 

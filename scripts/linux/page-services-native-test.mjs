@@ -96,7 +96,7 @@ echo "MEMORY: $(ps -o rss= -p "$(echo $tree | tr ' ' ',')" | awk '{ total += $1 
     const [major, minor] = version.split('.').map(Number)
     const verdict = major * 1000 + minor >= 2044 ? 'Style stays inside its component' : 'Style dropped'
     const output = await this.drive(project, application, [['wait', [verdict]]])
-    console.log(`==> WebKitGTK ${version}: ${verdict} (a component tac.css rule against its own paragraph, a nested component's and a sibling component's)\n${output}`)
+    console.log(`==> WebKitGTK ${version}: ${verdict} (a component view.css rule against its own paragraph, a nested component's and a sibling component's)\n${output}`)
   }
 
   /** @param {string} language */

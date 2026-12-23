@@ -47,8 +47,8 @@ async function writeSchemaProject(root) {
   await mkdir(join(root, 'client/components/schema/page'), { recursive: true });
   await mkdir(join(root, 'server/controllers'), { recursive: true });
   await mkdir(join(root, 'server/models'), { recursive: true });
-  await writeFile(join(root, 'client/pages/tac.html'), '<schema-page />');
-  await writeFile(join(root, 'client/components/schema/page/tac.html'), '<main>Schema acceptance</main>');
+  await writeFile(join(root, 'client/pages/view.html'), '<schema-page />');
+  await writeFile(join(root, 'client/components/schema/page/view.html'), '<main>Schema acceptance</main>');
   await writeFile(join(root, 'server/models/Item.js'), SchemaProject.model);
   await writeFile(join(root, 'server/controllers/ItemsController.js'), SchemaProject.controller);
 }

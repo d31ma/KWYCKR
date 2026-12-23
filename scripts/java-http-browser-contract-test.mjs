@@ -20,8 +20,8 @@ class JavaHttpContract {
   static pageMilliseconds = 20_000
   static files = {
     'client/manifest.json': '{}\n',
-    'client/pages/tac.html': '<contract-panel />\n',
-    'client/components/contract/panel/tac.html': `<main>
+    'client/pages/view.html': '<contract-panel />\n',
+    'client/components/contract/panel/view.html': `<main>
   <button id="increment" on:click="counter.increment()">Add one</button>
   <output id="count">{counter.count}</output>
   <button id="ask" on:click="greeting.ask()">Ask Yon</button>
@@ -175,8 +175,8 @@ class CounterServiceTest {
   }
   static controls = {
     'client/manifest.json': '{}\n',
-    'client/pages/tac.html': '<legacy-panel />\n',
-    'client/components/legacy/panel/tac.html': '<main><button id="legacy" on:click="legacy.load()">Explicit adapter</button><output id="legacy-message">{legacy.message}</output></main>\n',
+    'client/pages/view.html': '<legacy-panel />\n',
+    'client/components/legacy/panel/view.html': '<main><button id="legacy" on:click="legacy.load()">Explicit adapter</button><output id="legacy-message">{legacy.message}</output></main>\n',
     'client/remotes/LegacyClient.java': `@HTTPClient({"path":"/api","adapter":"legacy","setup":"LegacySetup"})
 interface LegacyClient {
     @GetRequest("/never")

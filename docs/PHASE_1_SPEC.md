@@ -20,8 +20,8 @@ development.
 
 ## Source Model
 
-- `client/pages/tac.html` is the root client page.
-- `client/pages/<static-segments>/tac.html` is a nested static client page.
+- `client/pages/view.html` is the root client page.
+- `client/pages/<static-segments>/view.html` is a nested static client page.
 - A route segment contains only lowercase ASCII letters, digits, and hyphens.
   Two hyphens cannot be next to each other. A hyphen cannot be the first or
   last character.
@@ -38,7 +38,7 @@ behavior belongs to a later phase:
 
 - `if`, `else`, `for`, and `loop`;
 - Client components that do not have a standard custom-element name;
-- companion `tac.*` source;
+- companion `view.*` source;
 - inline scripts and event-handler attributes;
 - dynamic route segments.
 
