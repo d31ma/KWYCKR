@@ -21,7 +21,7 @@ class PreviewOfflineGate {
   static binary = ProductBinaries.kwyckr('release')
   static host = 'tachyon.test'
   static origin = `https://${PreviewOfflineGate.host}`
-  static readyLine = /Tachyon preview ready at http:\/\/127\.0\.0\.1:(\d+)\//
+  static readyLine = /KWYCKR preview ready at http:\/\/127\.0\.0\.1:(\d+)\//
   static readyMilliseconds = 60_000
   static stepMilliseconds = 20_000
   static buildMilliseconds = 180_000
