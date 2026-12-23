@@ -5,6 +5,7 @@ use crate::template::ComponentRegistry;
 use std::fs;
 use std::path::Path;
 use yckr_contracts::NativeTarget;
+use yckr_core::native_site::SiteSettings;
 
 struct NativePages;
 
@@ -51,12 +52,19 @@ fn a_web_page_with_a_native_view_keeps_the_same_bytes() {
 
 #[test]
 fn only_a_target_with_a_toolkit_draws_native_views() {
-    assert!(PageNativeView::drawn_for(Some(NativeTarget::Macos)));
-    assert!(!PageNativeView::drawn_for(None));
-    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Linux)));
-    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Windows)));
-    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Android)));
-    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Ios)));
+    let site = SiteSettings::default();
+    assert!(PageNativeView::drawn_for(Some(NativeTarget::Macos), &site));
+    assert!(!PageNativeView::drawn_for(None, &site));
+    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Linux), &site));
+    assert!(!PageNativeView::drawn_for(
+        Some(NativeTarget::Windows),
+        &site
+    ));
+    assert!(!PageNativeView::drawn_for(
+        Some(NativeTarget::Android),
+        &site
+    ));
+    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Ios), &site));
 }
 
 #[test]

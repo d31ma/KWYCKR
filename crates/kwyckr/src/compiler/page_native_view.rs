@@ -1,6 +1,7 @@
 use super::page_head::PageHead;
 use crate::native_view::{NativeToolkit, NativeViewKeys};
 use crate::template::{ComponentRegistry, NativeViewUse, ShippedScript};
+use yckr_core::native_site::SiteSettings;
 
 pub(super) struct PageNativeView;
 
@@ -15,8 +16,12 @@ impl PageNativeView {
     const BUILDER: &'static str = include_str!("../template/native-view-builder.js");
     const RUNTIME: &'static str = include_str!("../template/native-view-runtime.js");
 
-    pub(super) fn drawn_for(target: Option<yckr_contracts::NativeTarget>) -> bool {
-        target.and_then(NativeToolkit::for_target).is_some()
+    pub(super) fn drawn_for(
+        target: Option<yckr_contracts::NativeTarget>,
+        site: &SiteSettings,
+    ) -> bool {
+        let turned_off = site.native_views == Some(false);
+        !turned_off && target.and_then(NativeToolkit::for_target).is_some()
     }
 
     pub(super) fn shipped(drawn: bool, components: &ComponentRegistry) -> bool {

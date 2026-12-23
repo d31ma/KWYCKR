@@ -653,7 +653,7 @@
     "member": "tac.nativeViews",
     "paths": ["tac.nativeViews"],
     "web": {"reach": "notApplicable", "note": "A web page always shows the HTML inside <native-view>, so tac.nativeViews changes nothing there."},
-    "macos": {"reach": "notApplied", "note": "The build checks tac.nativeViews, but does not use it yet. A macOS app draws its native views with or without this member."},
+    "macos": {"reach": "honored", "how": "the build leaves out the native view script when enabled is false, so the page shows the HTML inside <native-view>; without the member the app draws its native views"},
     "windows": {"reach": "notApplied", "note": "The build checks tac.nativeViews, but the Windows app does not draw native views yet. It shows the HTML inside <native-view>."},
     "linux": {"reach": "notApplied", "note": "The build checks tac.nativeViews, but the Linux app does not draw native views yet. It shows the HTML inside <native-view>."},
     "ios": {"reach": "notApplied", "note": "The build checks tac.nativeViews, but the iOS app does not draw native views yet. It shows the HTML inside <native-view>."},

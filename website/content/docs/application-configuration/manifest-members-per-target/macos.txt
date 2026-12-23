@@ -196,7 +196,7 @@ tac.viewportFit
   adapted: tac.viewportFit is written into the viewport tag of each page, but a macOS window has no screen cutout, so it changes nothing there.
 
 tac.nativeViews
-  not applied: The build checks tac.nativeViews, but does not use it yet. A macOS app draws its native views with or without this member.
+  honored: the build leaves out the native view script when enabled is false, so the page shows the HTML inside <native-view>; without the member the app draws its native views
 
 tac.elements
   adapted: tac.elements are bundled into the macOS app for its own pages only. Other sites cannot load them from the app.

@@ -66,6 +66,7 @@ pub(super) struct SiteBuild<'a> {
     compress: bool,
     native: bool,
     native_target: Option<yckr_contracts::NativeTarget>,
+    draws_native_views: bool,
     yon_reads_tag: &'static str,
     files_tag: String,
     web_push_tag: &'static str,
@@ -138,6 +139,7 @@ impl<'a> SiteBuild<'a> {
             ] == [true, true],
             native: native_target.is_some(),
             native_target,
+            draws_native_views: false,
             yon_reads_tag: "",
             files_tag: String::new(),
             web_push_tag: "",
@@ -183,6 +185,8 @@ impl<'a> SiteBuild<'a> {
         previous: Option<&BuildState>,
         site: &yckr_core::native_site::SiteSettings,
     ) -> Result<(), Failure> {
+        self.draws_native_views =
+            super::page_native_view::PageNativeView::drawn_for(self.native_target, site);
         self.yon_reads_tag = YonReads::tag(site);
         self.files_tag = super::page_files::PageFiles::tag(site);
         self.web_push_tag = WebPush::tag(site, self.native);
@@ -766,10 +770,7 @@ impl<'a> SiteBuild<'a> {
         self.view_services.extend(rendered.services.iter().cloned());
         let html = PageHead::apply(site, rendered.html, route.route());
         let html = self.add_runtime_links(&html);
-        let html = super::page_native_view::PageNativeView::with_tag(
-            html,
-            super::page_native_view::PageNativeView::drawn_for(self.native_target),
-        );
+        let html = super::page_native_view::PageNativeView::with_tag(html, self.draws_native_views);
         let key = PortablePath::route_key(route.route());
         let ir_path = PathBuf::from(format!(".tachyon/view-ir/{key}.json"));
         let map_path = PathBuf::from(format!(".tachyon/source-maps/{key}.map.json"));
@@ -843,7 +844,7 @@ impl<'a> SiteBuild<'a> {
 
     fn add_native_view_file(&mut self) {
         if super::page_native_view::PageNativeView::shipped(
-            super::page_native_view::PageNativeView::drawn_for(self.native_target),
+            self.draws_native_views,
             &self.components,
         ) {
             self.add_file(
