@@ -17,7 +17,9 @@ own, independent major versions.
   messages name them. The old file names still work for now, and a later
   release refuses them. A folder that holds the same file under both names
   stops the build (`YC1309` for a page, `KW1401` for a component), and the
-  message says which file to delete.
+  message says which file to delete. `yckr --kw migrate fix --write` renames
+  every old page and component file of a project in one run, and
+  `yckr --kw migrate check` lists them (`page.old_name`).
 - **A program holds only the utilities it uses** (ADR 0064 and ADR 0069
   amendments; YCKR is pinned at `c6edbd5`, was `159e100`). Before, every
   utility class of `client/shared/utils` was copied into every service and

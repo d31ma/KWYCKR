@@ -1141,13 +1141,17 @@ made, with no manual edits:
   `server/controllers/`. For example, `server/routes/yon.js` becomes
   `HomeController.js` for `/`. The controller is marked `@RequestRoute` and
   `@Public`, and the verbs become `@GetRoute` and similar instance methods.
-- Plain markup in a page moves to `client/components/page/<name>/tac.html`,
+- Every page and component file with an old name gets its current name,
+  `view.<ext>`: `view.html` for the markup and `view.css` for the styles. If a
+  folder holds a file under both names, or another source file imports an old
+  script by its name, the fix adds a manual step and leaves the file alone.
+- Plain markup in a page moves to `client/components/page/<name>/view.html`,
   and the page places `<page-<name> />`. The root page uses `page/home`.
-- A page's `tac.css` is split. The rules that the global foundation
+- A page's stylesheet is split. The rules that the global foundation
   stylesheet accepts, such as `body` colours, fonts and resets, go to
   `client/shared/styles/<name>-page.css`, which is listed in `tac.styles`. The
-  other rules become the component's `tac.css`.
-- A page's `tac.js` moves to `client/shared/scripts/<name>-page.js`, which is
+  other rules become the component's `view.css`.
+- A page's script moves to `client/shared/scripts/<name>-page.js`, which is
   listed in `tac.scripts`. This happens only when the app has one page,
   because `tac.scripts` runs on every page.
 - If `client/manifest.json` does not exist, the fix creates it. If it exists,
