@@ -24,7 +24,7 @@ void GlobalMarkerService; void NamedFieldService; void ScheduledWorker;
 // @ts-expect-error The former instance-wide TacRuntime contract has been removed.
 type RemovedTacRuntime = TacRuntime;
 
-@Settings({"prefix":"YON_CATALOG_"})
+@Settings({"path":"catalog"})
 class CatalogSettings {
   @Min(1)
   @Max(100)
@@ -457,3 +457,8 @@ Fake('ProductsClient');
 
 void CatalogServiceTest;
 void YonServiceTest;
+
+// @ts-expect-error Settings takes a settings path and no environment prefix.
+@Settings({"prefix":"CATALOG_"})
+class PrefixedSettings {}
+void PrefixedSettings;

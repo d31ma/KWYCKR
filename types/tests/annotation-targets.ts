@@ -156,7 +156,7 @@ class DescriptionOnMethod {
 
 class SettingsOnMethod {
   // @ts-expect-error Settings belongs on a class, not on a method.
-  @Settings({"prefix": "YON_ITEMS_"})
+  @Settings({"path": "items"})
   load(): void {}
 }
 
