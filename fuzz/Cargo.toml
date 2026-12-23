@@ -9,7 +9,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "=0.4.10"
-yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "3f1631cb44242ea21ebc87fb5712abe04f22ec3c" }
+yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "a4ae2cfa537df2ed94d24eae7b8059a42e85bc3f" }
 kwyckr = { path = "../crates/kwyckr", features = ["fuzzing"] }
 
 [[bin]]

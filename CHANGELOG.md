@@ -822,7 +822,9 @@ own, independent major versions.
   request for `/docs/%2e%2e` matches no route and gets 404. Before, the page
   opened or the method got the value.
 - **The shared crates and the backend have new pins.** YCKR is pinned at
-  `3d605b85` and the `kyckr` engine at `c5961665`.
+  `a4ae2cfa` and the `kyckr` engine at `0b459494`. This backend accepts a
+  project that has only `view.<ext>` page files. It also refuses a number that
+  does not fit the type of its field.
 - **The internal wire names use `yckr`.** The request id header is
   `x-yckr-request-id`, the other server headers start with `x-yckr-`, and the
   backend ready lines start with `yckr-backend-`. The old names have no alias:

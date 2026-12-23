@@ -21,5 +21,5 @@ syn = { version = "3.0.3", default-features = false, features = ["full", "parsin
 workspace = true
 
 [dev-dependencies]
-yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "3f1631cb44242ea21ebc87fb5712abe04f22ec3c" }
+yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "a4ae2cfa537df2ed94d24eae7b8059a42e85bc3f" }
 yaml-rust2 = { version = "0.13.0", default-features = false }
