@@ -5,7 +5,7 @@ not Ruby annotation or service integration. See
 [ADR 0049](../../docs/adr/0049-tac-ruby-uses-a-pinned-mruby-runtime.md).
 The runtime embeds mruby and the Prism source compiler.
 
-The built `ruby-runtime.wasm` is not in git and not inside `kwyckr`. `kwyckr` carries
+The built `ruby-runtime.wasm` is not in git and not inside the client tool. The client tool carries
 this source text and builds the runtime on the developer's machine the first
 time a project with a client Ruby service builds. The result goes into the
 per-user yckr --kw cache at `ruby-web/<SHA-256 of these sources>/`, and later
@@ -29,14 +29,14 @@ builds reuse it. A project without client Ruby services never needs these tools.
 build takes several minutes, because mruby and Emscripten's own system
 libraries compile once.
 
-## How `kwyckr` builds it
+## How the client tool builds it
 
 Every upstream archive in `sources.txt` is downloaded and checked against its
 SHA-256 before it is unpacked. A mismatch deletes the download and stops the
 build. The build uses mruby's bundled build tool rather than installed gems.
 The small `build-config.rb.lock` is mruby's recorded version, not a package
 manager resolver. The build does not fetch additional mrbgems. Keep
-`THIRD_PARTY_NOTICES.txt` with every published runtime; `kwyckr` publishes it
+`THIRD_PARTY_NOTICES.txt` with every published runtime; the client tool publishes it
 beside the runtime.
 
 ## Maintainer checks
