@@ -16,13 +16,10 @@ final class SettingsService {
     }
 
     private static func readSettings() throws -> (String, Int) {
-        let settings = try Behaviors.properties(
-            CatalogSettings.self, ["TAC_CATALOG_PAGE_SIZE": "20"]
-        )
-        let title = "title"
-        let values = try Behaviors.values(PublicValues.self, .object([
-            "tac": .object(["catalog": .object([title: .string("Products")])])
-        ]))
-        return (try values.get(title).text, try settings.get("pageSize").integer)
+        let published = try BehaviorJSON.parse(
+            "{\"tac\":{\"catalog\":{\"title\":\"Products\",\"page\":{\"size\":20}}}}")
+        let settings = try Behaviors.properties(CatalogSettings.self, published)
+        let values = try Behaviors.values(PublicValues.self, published)
+        return (try values.get("title").text, try settings.get("pageSize").integer)
     }
 }
