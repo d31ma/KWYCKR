@@ -5849,7 +5849,7 @@
           "files": [
             {
               "name": "client/services/SettingsService.swift",
-              "code": "@Service\nfinal class SettingsService {\n    var title: String = \"Products\"\n    var pageSize: Int = 20\n\n    init() {\n        (title, pageSize) = Self.settingsOrFallback()\n    }\n\n    private static func settingsOrFallback() -> (String, Int) {\n        do {\n            return try readSettings()\n        } catch {\n            return (\"Configuration unavailable\", 20)\n        }\n    }\n\n    private static func readSettings() throws -> (String, Int) {\n        let settings = try Behaviors.properties(\n            CatalogSettings.self, [\"TAC_CATALOG_PAGE_SIZE\": \"20\"]\n        )\n        let title = \"title\"\n        let values = try Behaviors.values(PublicValues.self, .object([\n            \"tac\": .object([\"catalog\": .object([title: .string(\"Products\")])])\n        ]))\n        return (try values.get(title).text, try settings.get(\"pageSize\").integer)\n    }\n}\n"
+              "code": "@Service\nfinal class SettingsService {\n    var title: String = \"Products\"\n    var pageSize: Int = 20\n\n    init() {\n        (title, pageSize) = Self.settingsOrFallback()\n    }\n\n    private static func settingsOrFallback() -> (String, Int) {\n        do {\n            return try readSettings()\n        } catch {\n            return (\"Configuration unavailable\", 20)\n        }\n    }\n\n    private static func readSettings() throws -> (String, Int) {\n        let published = try BehaviorJSON.parse(\n            \"{\\\"tac\\\":{\\\"catalog\\\":{\\\"title\\\":\\\"Products\\\",\\\"page\\\":{\\\"size\\\":20}}}}\")\n        let settings = try Behaviors.properties(CatalogSettings.self, published)\n        let values = try Behaviors.values(PublicValues.self, published)\n        return (try values.get(\"title\").text, try settings.get(\"pageSize\").integer)\n    }\n}\n"
             },
             {
               "name": "client/pages/view.html",
@@ -5861,7 +5861,7 @@
             },
             {
               "name": "client/models/CatalogSettings.swift",
-              "code": "@Settings({\"prefix\":\"TAC_CATALOG_\"})\nstruct CatalogSettings {\n    @Min(1)\n    @Max(100)\n    var pageSize: Int = 20\n}\n"
+              "code": "@Settings({\"path\":\"catalog\"})\nstruct CatalogSettings {\n    @Min(1)\n    @Max(100)\n    var pageSize: Int = 20\n}\n"
             },
             {
               "name": "client/models/PublicValues.swift",

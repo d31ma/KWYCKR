@@ -1,4 +1,4 @@
-@Settings({"prefix":"TAC_CATALOG_"})
+@Settings({"path":"catalog"})
 struct CatalogSettings {
     @Min(1)
     @Max(100)
