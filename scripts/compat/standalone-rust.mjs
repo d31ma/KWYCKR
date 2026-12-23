@@ -73,11 +73,11 @@ async function stop(child) {
   await closed;
 }
 
-async function waitForHttp(url, options = {}, deadline = Date.now() + 15_000) {
+async function waitForHttp(url, deadline = Date.now() + 15_000) {
   let last;
   while (Date.now() < deadline) {
     try {
-      const response = await fetch(url, options);
+      const response = await fetch(url);
       if (response.ok) return response;
       last = new Error(`HTTP ${response.status}`);
     } catch (error) { last = error; }
@@ -125,12 +125,13 @@ async function checkWebBundle(project) {
   assert.equal(await exists(path.join(StandaloneTest.cache, 'runtime')), false);
 }
 
-async function checkServer() {
-  const page = await waitForHttp('http://127.0.0.1:18777/', { headers: { accept: 'text/html' } });
-  assert.match(page.headers.get('content-type') ?? '', /text\/html/);
-  assert.match(await page.text(), /spa-renderer\.js/);
+async function checkServer(page) {
   const runtime = await waitForHttp('http://127.0.0.1:18777/spa-renderer.js');
   assert.match(runtime.headers.get('content-type') ?? '', /javascript/);
+  const response = await page.goto('http://127.0.0.1:18777/');
+  assert.equal(response.status(), 200);
+  assert.match(response.headers()['content-type'] ?? '', /text\/html/);
+  await page.getByRole('heading', { name: 'Build your next app with KWYCKR.' }).waitFor();
 }
 
 async function writeLifecycleApp(project) {
@@ -211,7 +212,9 @@ async function main() {
       env: StandaloneTest.environment,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
-    await checkServer();
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage();
+    await checkServer(page);
 
     await writeLifecycleApp(project);
     await run(['bundle', '--target', 'web'], { cwd: project });
@@ -221,8 +224,6 @@ async function main() {
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     await waitForHttp('http://127.0.0.1:18778/');
-    browser = await chromium.launch({ headless: true });
-    const page = await browser.newPage();
     await checkPreviewPage(page);
     await stop(preview);
     preview = undefined;
