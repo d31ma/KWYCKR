@@ -589,6 +589,11 @@ own, independent major versions.
 
 ### Fixed
 
+- **An error in an event handler reaches the console.** An `on:click` method
+  that threw, or a handler that did not exist, left only a mark in the
+  document. The page now gives the error to `reportError`, so the console shows
+  it and `window` gets its `error` event. A page that listens to `error`, or a
+  browser test that fails on page errors, now sees these errors.
 - **An empty successful answer is an answer without content.** A generated
   client failed on a `200` answer with `Content-Length: 0`, for example after a
   `DELETE`, although the server had done the work. It now gets the same result

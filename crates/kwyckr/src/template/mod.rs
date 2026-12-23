@@ -26,6 +26,9 @@ mod context;
 #[allow(clippy::expect_used)]
 mod empty_answer_tests;
 mod event_binding_reads;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod event_failure_tests;
 mod event_name;
 mod event_options;
 #[cfg(test)]

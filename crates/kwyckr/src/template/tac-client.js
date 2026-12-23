@@ -403,7 +403,7 @@ const resolveEventArgument = async (argument, event, environment) => {
 }
 
 const bindEvent = (element, type, binding, environment, key) => {
-  const handle = async (event) => {
+  const run = async (event) => {
     try {
       const arguments_ = await Promise.all(
         (binding.arguments || []).map((argument) => resolveEventArgument(argument, event, environment)),
@@ -425,6 +425,14 @@ const bindEvent = (element, type, binding, environment, key) => {
         if (typeof handler !== 'function') throw new TypeError(`Handler '${binding.handler}' is not available.`)
         await handler.call(holder, ...(NativeState.methods.has(handler) ? arguments_ : [event, ...arguments_]))
       }
+    } catch (error) {
+      globalThis.reportError?.(error)
+      throw error
+    }
+  }
+  const handle = async (event) => {
+    try {
+      await run(event)
       await render()
       markDocument('tachyonEvents', 'handled')
     } catch {
