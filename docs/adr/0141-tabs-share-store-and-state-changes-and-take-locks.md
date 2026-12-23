@@ -11,11 +11,10 @@
 
 ## Context
 
-ADR 0059 kept one copy of the Store and of `@LocalState` per tab: "a change
-in one tab reaches another tab only after that tab reloads". Mesail, a
-messaging application on Tachyon, keeps its conversations and its outgoing
-queue in Store tables and expects people to open it in several tabs
-(CADUCEUS ADR 0006, request T11). Two problems follow:
+ADR 0059 kept one copy of the Store and of `@LocalState` per tab: "a change in
+one tab reaches another tab only after that tab reloads". A messaging
+application on Tachyon keeps its conversations and its outgoing queue in Store
+tables and expects people to open it in several tabs. Two problems follow:
 
 1. A tab shows old rows and old settings after another tab changed them.
 2. Every tab sends the outgoing queue, so a message can go out twice.
@@ -88,7 +87,7 @@ web view, also without a secure context), the window `storage` event for
 
 ## Consequences
 
-- Mesail takes one lock, for example `outbox`, in each tab; only the tab
+- The app takes one lock, for example `outbox`, in each tab; only the tab
   that hears `LockGranted` sends the queue. When that tab closes, another
   tab gets the lock.
 - Two tabs that write the same row at once both see the last stored write.

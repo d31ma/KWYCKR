@@ -10,8 +10,8 @@
 
 ## Context
 
-Mesail, a chat app on Tac and Yon, needs its Linux desktop app before its
-first release (CADUCEUS ADR 0011 section 10 and ADR 0012, request P8). The
+A chat app on Tac and Yon needs its Linux desktop app before its
+first release. The
 Linux app must support the same page clients as the other platforms:
 `Peers`, `Crypto`, `CodeScanner`, `Media` and `Recorder`, with the same API.
 

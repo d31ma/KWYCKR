@@ -641,7 +641,7 @@ own, independent major versions.
   request for each collection or topic takes does not count against the
   store deadline, up to the new datasource setting `startup` per handler
   answer (milliseconds, 1000 to 120000, default 20000). So FYLO can finish a
-  repair instead of being stopped and starting it again (Mesail's
+  repair instead of being stopped and starting it again (one app's
   first-seed 503s). A FYLO
   process stopped by a deadline now gets its input closed first, so it can
   finish its write and exit; it is killed only when it has not exited after
@@ -696,7 +696,7 @@ own, independent major versions.
   failure** (ADR 0128 amendment 2). All store calls of one handler run that
   answers once share one deadline from the first call (`timeout`,
   default 5 s), so during a FYLO stall one HTTP answer fails after about one
-  deadline instead of one per store call (Mesail measured 11 to 16 s).
+  deadline instead of one per store call (one app measured 11 to 16 s).
   Streams and sockets keep one deadline per store call, and a scroll's first
   page keeps 30 s. The deadline failure now names the FYLO operation also
   for calls that waited behind the stuck one ("... deadline exceeded during
@@ -707,7 +707,7 @@ own, independent major versions.
   killed its `fylo exec --loop` process without waiting, and the next call
   started a second one at once. A process stuck in a slow disk write still
   held the root, so the new one answered `EROOTLOCKED` to every call until
-  the old one exited (more than 10 seconds were measured in Mesail). Now the
+  the old one exited (more than 10 seconds were measured in one app). Now the
   process stays in its slot until it has exited: the next call waits for the
   exit within its own deadline, and fails with the deadline error rather
   than `EROOTLOCKED` when the root does not come free in time. A broken pipe
@@ -1009,7 +1009,7 @@ own, independent major versions.
 - **The latest release.** 26.46.02 is the latest release on GitHub; no target
   is promoted to supported yet, and the no-support promise in `SUPPORT.md` is
   unchanged. Its stable release also deploys the website: the release's site
-  zip goes to staging on Floci, and after kestrel's staging check passes for
+  zip goes to staging on Floci, and after the staging check passes for
   the same zip, to production at `tachyon.del.ma`.
 - **Run the website's Yon examples.** The code examples show recorded runs
   of each Yon controller, and can run an example live through a snippet host.

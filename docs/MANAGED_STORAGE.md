@@ -503,7 +503,7 @@ FYLO:
   deadline. CI's Windows native job installs no FYLO, so the tests skip
   there.
 - On 2026-11-10 the pin moved to FYLO v26.45.07, which has FYLO commit
-  `d75e4ba` and finds the identity once per process. In `windows-vm`
+  `d75e4ba` and finds the identity once per process. In the Windows test VM
   (Windows 11 ARM64, the x64 FYLO), one `fylo exec --loop` process, the way
   Tachyon runs FYLO, took 1.9 s for its first write and 3.6 ms on average
   for the next 19. A new process for each write still takes about 0.9 s,

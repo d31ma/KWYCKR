@@ -204,7 +204,7 @@ checked the host of the first request, connected to it, and then only copied
 bytes. Clients keep proxy connections open and reuse them for any host: Go's
 `http.Transport`, Python's urllib3 and Node.js all pool plain HTTP proxy
 connections by the proxy's address, not by the target. So a later request on
-the same connection went to the first request's host. The Mesail rewrite saw
+the same connection went to the first request's host. One mail app saw
 a mail-out `POST /jobs/deliver` answered by Keycloak's 404 page, a realtime
 push answered by the JWKS server, and a DNS check answered `503`. It is also
 a security fault: the guard never checked the later request's host, and that

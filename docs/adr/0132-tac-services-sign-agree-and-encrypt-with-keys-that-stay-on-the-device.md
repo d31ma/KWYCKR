@@ -9,13 +9,12 @@
 
 ## Context
 
-Mesail, a chat and mail app on Tac and Yon, encrypts messages end to end
-(CADUCEUS ADR 0011, request P2). Each device needs an identity key that
-signs, keys that agree on a shared secret with another device, and a backup
-key made from a recovery code. The server and its operators must never see
-these keys. Tac services had only `SecureRandom`; a service that wanted
-crypto had to bring its own code and hold raw key bytes in WebAssembly
-memory, where any bug, log line or dependency could copy them away.
+A chat and mail app on Tac and Yon encrypts messages end to end. Each device
+needs an identity key that signs, keys that agree on a shared secret with
+another device, and a backup key made from a recovery code. The server and its
+operators must never see these keys. Tac services had only `SecureRandom`; a
+service that wanted crypto had to bring its own code and hold raw key bytes in
+WebAssembly memory, where any bug, log line or dependency could copy them away.
 
 Every platform Tachyon targets already has audited crypto in the page:
 WebCrypto (`crypto.subtle`: BoringSSL in Chromium, NSS in Firefox, Apple's
@@ -389,7 +388,7 @@ Apple's CryptoKit has every operation the contract needs:
 
 ### Evidence
 
-- 2026-11-14, macOS 27.2.1 (Falcos-Mini-2, ad hoc build): an ad hoc signed
+- 2026-11-14, macOS 27.2.1 (ad hoc build): an ad hoc signed
   tool got `errSecMissingEntitlement` (-34018) from the data-protection
   Keychain, and CryptoKit verified an Ed25519 signature over an empty
   message.

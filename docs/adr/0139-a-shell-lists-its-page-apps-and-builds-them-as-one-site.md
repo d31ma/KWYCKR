@@ -12,7 +12,7 @@
 ## Context
 
 A page app with `tac.mount` can be built and deployed on its own under its
-prefix. Mesail (CADUCEUS ADR 0010) also wants the same page apps built
+prefix. The app of ADR 0138 also wants the same page apps built
 into one site, as one deploy, from the same source, with the same web
 addresses. Which form an install uses must be a deploy choice, not a code
 change. Both forms need one service worker and one web app manifest for

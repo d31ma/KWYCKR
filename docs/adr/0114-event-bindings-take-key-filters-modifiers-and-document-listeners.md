@@ -23,8 +23,8 @@ real app builds: a menu, a dialog and a message composer.
   event name rule (`[a-z0-9:]`) refused them.
 
 Go Tac services (Go compiled to WebAssembly, `// @Service`) cannot work
-around any of this, because the Go code never sees the DOM. The Mesail
-rewrite on Go Tac needs all of it.
+around any of this, because the Go code never sees the DOM. One mail
+app in Go on Tac needs all of it.
 
 ## Decision
 

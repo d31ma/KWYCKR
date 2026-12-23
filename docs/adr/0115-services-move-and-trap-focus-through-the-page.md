@@ -15,8 +15,8 @@ A dialog, a menu or a drawer must move keyboard focus. When it opens, focus
 goes inside it. While it is open, Tab and Shift+Tab stay inside it. When it
 closes, focus goes back to the control that opened it. A JavaScript service
 can call `element.focus()`, but a Go Tac service cannot: ADR 0065 refuses
-`syscall/js` (`TY1317`), and the curated browser APIs had no focus call. The
-Mesail rewrite (Go on Tac) needs accessible dialogs.
+`syscall/js` (`TY1317`), and the curated browser APIs had no focus call. One
+mail app (Go on Tac) needs accessible dialogs.
 
 A service also cannot focus an element at once. The view that shows the
 dialog renders after the method returns, so the element does not exist yet

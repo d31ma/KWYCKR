@@ -9,13 +9,12 @@
 
 ## Context
 
-Mesail, a mail app on Tac and Yon, works offline (CADUCEUS ADR 0006, request
-T2). Mail has attachments of a few megabytes each. A Store row (ADR 0059,
-ADR 0125) holds text and numbers, at most 64 KiB per field, so it cannot
-hold them. A held file (ADR 0116) lives only in page memory, and a
-WebAssembly HTTP answer is cut at 1 MiB. So a service had no place to keep
-binary data across a reload, and no way to fetch a large body without the
-bytes passing through the service.
+A mail app on Tac and Yon works offline. Mail has attachments of a few
+megabytes each. A Store row (ADR 0059, ADR 0125) holds text and numbers, at
+most 64 KiB per field, so it cannot hold them. A held file (ADR 0116) lives
+only in page memory, and a WebAssembly HTTP answer is cut at 1 MiB. So a
+service had no place to keep binary data across a reload, and no way to fetch a
+large body without the bytes passing through the service.
 
 The page has three places for binary data: IndexedDB `Blob` values, the
 Cache API, and the origin private file system (OPFS). OPFS is missing in

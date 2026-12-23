@@ -5,11 +5,10 @@
 - Amends: [ADR 0134](0134-tac-services-keep-blobs.md) (one more module behind
   the module forwarder), [ADR 0129](0129-tac-services-capture-send-and-show-audio-and-video.md)
   (`Recorder` records the tracks that `Media` holds)
-- Relates to: Mesail ADR 0012 (P7, recording on the device)
 
 ## Context
 
-Mesail lets a person record a call on their own device: the sound of
+One chat app lets a person record a call on their own device: the sound of
 everyone, and one video that the app switches to the person speaking or to
 a shared screen. The recording must be written to a file the person picks
 while it runs, so a long call does not fill memory, and it must never leave

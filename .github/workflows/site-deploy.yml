@@ -11,7 +11,7 @@ on:
         required: true
         type: string
       target:
-        description: after-staging waits for kestrel's K3s staging check; production deploys at once (rollback)
+        description: after-staging waits for the K3s staging check; production deploys at once (rollback)
         required: true
         type: choice
         default: after-staging

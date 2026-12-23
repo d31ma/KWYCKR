@@ -15,7 +15,7 @@
 
 ## Context
 
-Mesail runs Tachyon servers as Lambda functions in Floci, a local AWS Lambda
+One mail app runs Tachyon servers as Lambda functions in Floci, a local AWS Lambda
 emulator. Its store failed for 4 to 47 seconds at a time.
 
 The FYLO team found the cause. Every `fylo exec --loop` process takes the
@@ -72,7 +72,7 @@ Two things made this hard to see and to survive:
 
 ### Context
 
-Mesail found a second cause of `EROOTLOCKED` (its slice K8, proven with a
+The app found a second cause of `EROOTLOCKED` (proven with a
 stalled `fylo` on Tachyon 26.46.02 and FYLO 26.45.07). Every store call has a
 deadline (5 seconds). The FYLO datasource took its `fylo exec --loop` process
 out of its slot for the call. When the deadline fired, the call was dropped
@@ -133,7 +133,7 @@ were measured, much longer than the 2-second wait above. A broken pipe
 
 ### Context
 
-Mesail ran Tachyon develop `ff94a61dd` with a held FYLO root. Every HTTP read
+The app ran Tachyon develop `ff94a61dd` with a held FYLO root. Every HTTP read
 then answered 503 only after 11 to 16 seconds: one read made two or three
 store calls (its own `collectionExists`, then `findDocs`), and each call got
 its own 5-second deadline or 2-second `EROOTLOCKED` wait. The deadline
@@ -172,7 +172,7 @@ test there could prove that the next call waits for the old process.
    calls that only waited behind it.
 8. **`collectionExists` stays.** Tachyon itself sends `inspectCollection`
    only for `dataSource.collectionExists(name)`. Repository and document
-   reads send only `findDocs` or `getLatest`. So the extra call in Mesail's
+   reads send only `findDocs` or `getLatest`. So the extra call in the app's
    reads is the application's own; an application should create its
    collections once (for example at startup) and not check them on every
    read. Tachyon does not cache the answer, because another server may drop
@@ -205,7 +205,7 @@ test there could prove that the next call waits for the old process.
 invocation. Since amendment 2, all store calls of one invocation share one
 deadline (`timeout`). So a unit whose cases together spent more time than
 `timeout` failed every later case with `TY2160` ("... deadline exceeded
-...") although no single store call was slow. Mesail's directory tests showed
+...") although no single store call was slow. The app's directory tests showed
 it: of about 30 `G1DevicesTest` cases, the early ones passed and 18 later ones
 failed with the Go client's "Yon managed resource operation failed.".
 
@@ -229,9 +229,9 @@ runs keep one deadline per answer.
 
 ### Context
 
-Mesail's first directory seed on Floci answered 503 three times in a row,
+The app's first directory seed on Floci answered 503 three times in a row,
 each time on a new Lambda container, with one store call over its 5-second
-deadline (Mesail slice K19). Then the same request took 0.2 seconds. FYLO
+deadline. Then the same request took 0.2 seconds. FYLO
 repairs a root when a process starts (with `--exclusive-root` or the
 `efs-sidecar-v1` layout), before it answers the first request, and repairs a
 collection on its first write after a process was stopped in the middle of a
@@ -259,13 +259,13 @@ waited for the FYLO process or worked.
    not use up the time of the calls after it, a repair that fits the
    allowance finishes and is saved instead of starting again, and one answer
    that touches many new collections still ends within `timeout` plus
-   `startup`. The default is 20 seconds because Mesail measured first store
+   `startup`. The default is 20 seconds because the app measured first store
    calls of 5.1 and 9.3 seconds on new Floci containers, and 10 seconds would
    leave too little margin. `timeout` plus `startup` must stay below the
    request limit of the platform (for example a Lambda function's timeout),
    or the platform ends the request first.
    A call that waits for the FYLO process lock while another answer's
-   start-up request runs (Mesail saw a GET wait 4.8 seconds behind a slow
+   start-up request runs (the app saw a GET wait 4.8 seconds behind a slow
    first write) keeps its time the same way: while a start-up request runs
    anywhere in the store, its deadline stays open by what is left of its own
    answer's allowance, and when it gets the process, its deadline moves by
@@ -289,7 +289,7 @@ waited for the FYLO process or worked.
    `"stop":"closed"` or `"stop":"killed"`; `exit_ms` now counts from
    closing the input to the moment Tachyon saw the exit (the next store call
    or the stop of `ty`), and a new field `wait_ms` says how long that wait
-   took. Mesail saw `exit_ms` 38240 with `stop` `closed`: FYLO had exited
+   took. The app saw `exit_ms` 38240 with `stop` `closed`: FYLO had exited
    long before, and the next call came 38 seconds later. A new FYLO process
    is still never started before the old one has exited (amendment 1). The
    next call's wait for that exit (the grace, a kill, and a disk read the
@@ -310,7 +310,7 @@ waited for the FYLO process or worked.
    still running, and writes `storage.fylo_process_stopped` with
    `"operation":"shutdown"`. So the whole FYLO stop takes about 2 seconds at
    most, also when FYLO is stuck, inside the 3 seconds of the resource close.
-   (Mesail saw an idle FYLO need more than 1 second to exit under heavy disk
+   (the app saw an idle FYLO need more than 1 second to exit under heavy disk
    load, so the stop of `ty` waits 2 seconds; after a store-call deadline
    the wait stays 1 second, because a call is waiting.) On Linux, a
    `killed` line also has `state`, FYLO's process state from
@@ -338,7 +338,7 @@ waited for the FYLO process or worked.
    match the lines with the system's own logs and name no data.
 13. **Send a request only when it can be answered.** A request dropped by
    the deadline stops FYLO, because its late answer could be read as the
-   answer of the next request. Mesail's handler spent its store deadline on
+   answer of the next request. The app's handler spent its store deadline on
    outbound HTTP; its next store call still had a few milliseconds left, so
    it was sent, dropped at once, and FYLO was stopped for nothing. Now a FYLO
    request is sent only when at least 100 ms of the deadline is left (for a
@@ -365,7 +365,7 @@ waited for the FYLO process or worked.
    driver reads its settings.
 15. **A store-time budget per answer, not a wall-clock deadline.** Decision 6
    (amendment 2) started one deadline at the answer's first store call, so
-   time spent outside store calls used it up: Mesail's directory spent about
+   time spent outside store calls used it up: the app's directory spent about
    5 seconds on outbound HTTP between two store calls, and its next store
    calls failed with no store work at all. Now each handler answer has a
    store-time budget of `timeout`: only the time while at least one store
@@ -382,7 +382,7 @@ waited for the FYLO process or worked.
    runtime's store client (Rust, Go, Java and Groovy, Kotlin, C# and F#,
    Dart, PHP, Python, Ruby, JavaScript and TypeScript) gave up on a store
    call after a fixed 5 seconds (a scroll after 30 seconds), whatever the
-   server allowed. Mesail's Go handler gave up on a FYLO start-up after
+   server allowed. The app's Go handler gave up on a FYLO start-up after
    5 seconds, while the server still had 20 seconds of start-up allowance;
    the call in flight was then dropped. Now each client waits for the
    invocation's own time left plus an answer margin of 1 second (a named
@@ -398,7 +398,7 @@ waited for the FYLO process or worked.
 17. **`collectionExists` reads one document, not the whole collection.**
    `inspectCollection` reads every document of the collection to count them:
    on a collection of 700 documents it read 704 files and took 91 ms, and
-   the time grows with the collection, so Mesail's check on every read could
+   the time grows with the collection, so the app's check on every read could
    spend the store budget by itself. Now `collectionExists` sends `findDocs`
    with `{"$limit": 1}`. An answer, empty or not, means the collection
    exists; only the code `ENATIVE_NOT_FOUND` (FYLO's answer for a missing
@@ -472,16 +472,16 @@ waited for the FYLO process or worked.
     (Unix): with `startup` 1000, two paused start-up requests in one answer;
     the second fails at the cap.
   - `storage::tests::fylo_startup::a_first_write_to_a_second_collection_after_a_start_gets_the_allowance`
-    (Unix, a document insert, as in Mesail's seed) and
+    (Unix, a document insert, as in the app's seed) and
     `handler::resources::invocation_storage::tests::an_answer_that_waits_behind_another_answers_startup_keeps_its_time`
     (Unix); `storage::store_call::tests` show that a wait behind a slow call
     that is not a start-up request still times out.
   - `handler::resources::invocation_storage::tests::startup_time_does_not_use_up_the_deadline_of_the_answer`
     (Unix).
   - `fylo_store_timing::ty_start_logs_a_slow_store_call_with_its_wait_time`
-    and `the_lambda_setup_of_mesail_logs_the_same_slow_line` (`ty start`,
+    and the test of the Lambda setup next to it (`ty start`,
     the second with `YON_PROFILE=lambda`, an `application-lambda.json` and
-    the datasource in `.env`, as Mesail's Lambda image runs it): a held root
+    the datasource in `.env`, as the app's Lambda image runs it): a held root
     gives one `handler.storage_slow` line with `wait_ms` of 1.5 seconds or
     more and `result` `TY2160`.
 - For the lease mode `call` (one `fylo` per request, a later change), every

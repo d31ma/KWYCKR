@@ -5,7 +5,7 @@
 - Amends: [ADR 0068](0068-safety-rules-are-build-errors.md) (the server
   keeps the whole object that `identify` returned, and a route method can
   receive it)
-- Requested by: Mesail ADR 0009 (CADUCEUS `f0809fc`), request Y2
+- Requested by: an app on Tac and Yon
 
 ## Context
 
@@ -16,7 +16,7 @@ The server read only `roles` and threw the rest away.
 
 A route method that needs to know who calls it, for example to save a
 message under the caller's name, had to read the token again and repeat the
-work of `identify`. Mesail asked for the caller's identity as a normal
+work of `identify`. One app asked for the caller's identity as a normal
 route argument.
 
 ## Decision

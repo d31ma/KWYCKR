@@ -4,7 +4,7 @@
 - Date: 2026-11-21
 - Amends: [ADR 0026](0026-json-results-and-separated-configuration.md)
   (`yon.server` gets one more member, `workers`)
-- Requested by: Mesail MSL-K27 (ticket TAC-WK1)
+- Requested by: an app on Lambda (ticket TAC-WK1)
 
 ## Context
 
@@ -17,7 +17,7 @@ Such a host already has its own scheduler (for example EventBridge), and the
 application asks it to call the routes that do the scheduled work. Then the
 work runs twice: once from the outside scheduler and once from the workers
 inside the function. An instance may also be frozen between requests, so the
-timers inside it do not run on time. Mesail found this in MSL-K27 and had to
+timers inside it do not run on time. One app found this and had to
 add its own switch to every worker as a temporary bridge.
 
 ## Decision
@@ -50,7 +50,7 @@ so local development still runs the workers.
 ## Consequences
 
 - An application on Lambda turns its in-function workers off with one
-  setting, with no code in each worker. Mesail can remove its bridge.
+  setting, with no code in each worker. That app can remove its bridge.
 - The outside scheduler becomes the only thing that runs the scheduled work
   on that host. If it is not set up, the work does not run at all. The
   standard error line on start makes that visible in the host's logs.

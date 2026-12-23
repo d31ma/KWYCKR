@@ -13,11 +13,11 @@
 
 ## Context
 
-Mesail, a chat and mail app on Tac and Yon, adds audio and video calls of up
+A chat and mail app on Tac and Yon adds audio and video calls of up
 to 50 people, screen sharing on computers, and recording on the recorder's
-own device (CADUCEUS ADR 0012, requests P5 and P7). Calls of two people go
+own device. Calls of two people go
 device to device over WebRTC (`Peers`, P1); larger calls go through
-Mesail's own forwarding server (an SFU).
+the app's own forwarding server (an SFU).
 
 Tac services in Tachyon's fourteen languages had no way to list cameras and
 microphones, capture them, share a screen, or show a video. Tac components

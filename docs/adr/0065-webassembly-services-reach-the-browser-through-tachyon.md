@@ -598,7 +598,7 @@ Each new browser API adds built-in event models (`FilePicked`,
 `UploadFinished`, `PushReceived`, `SocketOpened` and more), and each one was
 added to every page. So an app that declared its own model with one of these
 names stopped building after a Tachyon update, although it never used the new
-feature. Mesail found this with a Go model `UploadFinished`: Go reported
+feature. One app found this with a Go model `UploadFinished`: Go reported
 `UploadFinished redeclared` (`TY1605`), and the help line said to install a
 toolchain. More built-in names will come, so one rule must cover every name in
 every Tac language.

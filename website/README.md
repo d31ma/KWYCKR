@@ -185,7 +185,7 @@ the body, then press **Run live**. The page sends the run to
 `POST /api/snippets/{id}/runs` on the page's own origin.
 The manifest declares no `tac.yon.origin`, so the build writes no API origin
 and the client sends every HTTP client call to the origin of the page. On
-`kw.yckr.dev` and on the tailnet name `kwyckr.taild3df16.ts.net` the front
+`kw.yckr.dev` and on the private staging name the front
 door sends the path `/api/snippets/*` to the runner and every other path to
 the site. The page and the API share one origin, so no CORS is needed
 and `server.origins` stays empty. When nothing answers, as on a static preview, the page says so and keeps the
@@ -209,8 +209,8 @@ standard error). Stopping a server stops both processes.
    loopback name a confined handler may reach. `server.hosts` lists
    `api.kwyckr.internal` and `api.tachyon.develop.localhost`, the Host names
    that the edge proxy in front of the runner sends. The page has no API
-   origin: it calls `/api/snippets` on its own origin (`kw.yckr.dev`, and
-   `kwyckr.taild3df16.ts.net` on the tailnet), where the front door sends
+   origin: it calls `/api/snippets` on its own origin (`kw.yckr.dev`, or
+   the private staging name), where the front door sends
    that path to the runner.
 2. The snippet host (`runner/`, run with `bun runner/main.ts`) listens on
    `127.0.0.1:8100` and refuses other peers. It refuses an example that was

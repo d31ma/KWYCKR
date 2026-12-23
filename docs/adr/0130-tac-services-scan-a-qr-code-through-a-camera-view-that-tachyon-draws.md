@@ -8,14 +8,14 @@
 
 ## Context
 
-Mesail, a chat app on Tac and Yon, links a new device to an account by
-showing a QR code on one device and scanning it with the camera of the other
-(CADUCEUS ADR 0011, request P4). Tac services had no way to use the camera.
-Drawing the QR code needs no Tachyon change: Mesail draws an SVG `data:`
-image, which the page's content security policy already allows.
+A chat app on Tac and Yon links a new device to an account by showing a QR code
+on one device and scanning it with the camera of the other. Tac services had no
+way to use the camera. Drawing the QR code needs no Tachyon change: the app
+draws an SVG `data:` image, which the page's content security policy already
+allows.
 
 A camera is sensitive. The browser asks the person before a page may use it,
-and a page that holds a camera stream can read every frame. Mesail needs only
+and a page that holds a camera stream can read every frame. The app needs only
 the text of one QR code, never the frames.
 
 Browsers differ. `getUserMedia` needs a secure page. `BarcodeDetector` reads
@@ -29,7 +29,7 @@ found that WebKit treats `tachyon-app://bundle` (macOS and iOS) as a secure
 page too, and shows `navigator.mediaDevices` only when the app has a camera or
 microphone usage text; iOS was not checked. A WKWebView camera also needs the
 host to answer WebKit's media capture permission request, which the shells do
-not do yet. Mesail asked for the platform's own scanner on Apple. The Linux
+not do yet. The app's team asked for the platform's own scanner on Apple. The Linux
 web view (`tachyon://app`) had no camera access then (ADR 0131 adds it).
 
 ## Decision
@@ -122,4 +122,4 @@ web view (`tachyon://app`) had no camera access then (ADR 0131 adds it).
   scanning, a torch, choosing a camera, and scanning an image file.
 - Evidence still owed by hand: a real QR read on an iPhone, a Mac with a
   camera, an Android phone and a Windows PC with a camera. The test machines
-  and the iOS simulator have no camera, and `windows-vm` has none either.
+  and the iOS simulator have no camera, and the Windows test VM has none either.

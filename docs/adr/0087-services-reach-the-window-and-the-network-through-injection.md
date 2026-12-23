@@ -539,7 +539,7 @@ is left to the developer (iteration 7, D21; `docs/SUPPORT_TIERS.md`,
 
 ## Amendment (2026-11-14): the network rule covers every Tac language, and views never name a remote
 
-Mesail (request Y3) builds its web UI in the strict order page, component,
+One app builds its web UI in the strict order page, component,
 service, remote. Two holes in that order had no build error:
 
 1. `TY1361` refused `fetch` only in JavaScript and TypeScript services. A

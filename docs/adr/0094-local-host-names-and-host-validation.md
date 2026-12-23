@@ -160,7 +160,7 @@ they resolve only to private addresses such as `172.18.0.4`. Listing them in
 `outgoing.hosts` was not enough: the guard answered `403`. The two ways
 around it were poor. An IP address in `outgoing.hosts` breaks when the
 container network gives out a new address. A localhost name plus a port
-forwarder (Mesail ran `socat` in every image) adds a process to every image.
+forwarder (one app ran `socat` in every image) adds a process to every image.
 
 The filter of decision 4 exists for two attacks, and the new setting must not
 open either of them:
@@ -261,7 +261,7 @@ open either of them:
   taken over, it can still reach any address inside those networks, so keep
   each list as narrow as the deployment allows, such as the one Docker
   network the service is on.
-- Mesail can drop its `socat` forwarders and write the container names with
+- That app can drop its `socat` forwarders and write the container names with
   their network in the profile it uses for Docker and Floci.
 
 Tests: `handler::egress::egress_private_tests` (an opted-in name reached

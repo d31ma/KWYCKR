@@ -7,16 +7,15 @@
 
 ## Context
 
-Mesail, a mail app on Tac and Yon, keeps mail on the device so that it works
-offline (CADUCEUS ADR 0006, request T9). A browser may delete an origin's
-storage when the device runs low on space, unless the origin is
-"persistent". The web gives two calls for this: `navigator.storage.persist()`
-asks the browser to keep the storage, and `navigator.storage.estimate()`
-tells how many bytes the origin uses (`usage`) and may use (`quota`). Tac
-services had neither. Mesail needs both: it asks once to keep its mail, and
-it shows the user how much space the app uses before it saves a large
-attachment (the blob store of the next slice, T2, uses the same numbers for
-its quota check).
+A mail app on Tac and Yon keeps mail on the device so that it works offline. A
+browser may delete an origin's storage when the device runs low on space,
+unless the origin is "persistent". The web gives two calls for this:
+`navigator.storage.persist()` asks the browser to keep the storage, and
+`navigator.storage.estimate()` tells how many bytes the origin uses (`usage`)
+and may use (`quota`). Tac services had neither. The mail app needs both: it
+asks once to keep its mail, and it shows the user how much space the app uses
+before it saves a large attachment (the blob store of the next slice, T2, uses
+the same numbers for its quota check).
 
 `navigator.storage` exists only in a secure context. Browsers differ:
 Chromium decides `persist()` by itself, Firefox asks the user, Safari has

@@ -9,7 +9,7 @@
   answers of the identity gate can carry an app body) and
   [ADR 0101](0101-check-rejections-answer-422-problem-details.md) (the 422
   answer can carry an app body)
-- Requested by: Mesail ADR 0009 (CADUCEUS `f0809fc`), request Y1
+- Requested by: an app on Tac and Yon
 
 ## Context
 
@@ -25,8 +25,8 @@ Tachyon answers some requests itself, before or around the app's code:
 | A `@Check` argument breaks `@Checked` rules | 422 | problem details |
 | The route could not answer: an error no method takes, an error inside an error handler, a crash, or an answer that does not fit its declared type | 500 | text, empty or JSON, by language |
 
-An app cannot change these bodies. Mesail's rule is that every error answer
-carries a Mesail error number, such as `[MS0510]: This passkey name is
+An app cannot change these bodies. One app's rule is that every error answer
+carries its own error number, such as `[APP0510]: This passkey name is
 already used.`, so these answers break the rule.
 
 ## Decision
@@ -142,7 +142,7 @@ own error type still takes it, as ADR 0101 says.
 
 ## Consequences
 
-- Mesail, and any app, can put its own error number on every answer of a
+- Any app can put its own error number on every answer of a
   Yon route.
 - A request that fails the gate in an app with a `NotSignedIn` method costs
   two handler calls instead of one (the identity provider, then the error
@@ -162,5 +162,5 @@ own error type still takes it, as ADR 0101 says.
 - **One type `TachyonError` with a `kind` field.** Less code, but the
   author writes a switch in the handler, which the code rules refuse, and
   the build cannot tell which cases an app shapes. Rejected.
-- **Static templates in settings.** No code runs, but Mesail builds the
+- **Static templates in settings.** No code runs, but that app builds the
   message from the error type and from the broken rules. Rejected.

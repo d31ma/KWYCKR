@@ -9,16 +9,16 @@
 
 ## Context
 
-Mesail, a mail app on Tac and Yon, moves chat between people to their own
-devices, encrypted end to end, so that no server can read it (CADUCEUS ADR
-0011, request P1). Devices talk over WebRTC data channels: the app carries the
-connection offers, answers and network candidates over its own server
-("signalling"), and a TURN relay carries the traffic when two devices cannot
-reach each other directly. Tac services had no way to reach WebRTC.
+A mail app on Tac and Yon moves chat between people to their own devices,
+encrypted end to end, so that no server can read it. Devices talk over WebRTC
+data channels: the app carries the connection offers, answers and network
+candidates over its own server ("signalling"), and a TURN relay carries the
+traffic when two devices cannot reach each other directly. Tac services had no
+way to reach WebRTC.
 
 WebRTC needs a STUN server (to learn the public address) and a TURN relay.
-Browsers have no default servers, and Mesail's installs run their own relay
-on-premise (CADUCEUS ADR 0007), so the servers must come from the app.
+Browsers have no default servers, and the app's installs run their own relay
+on-premise, so the servers must come from the app.
 
 A data channel is not limited by the page's content security policy
 (`connect-src`): the browser connects to whatever address the other side
@@ -135,8 +135,8 @@ hold for the other device.
     and its line in `TacWebApis.apis` add 167 bytes; `tac-web.js` had only
     48 bytes left, so `MOST_RUNTIME_BYTES` rises from 18,400 to 18,600.
 12. **Pages close their connections** on `pagehide`.
-13. **Room for media.** A later client for audio and video calls (Mesail's
-    request P5) adds tracks to the same connection ids instead of a second
+13. **Room for media.** A later client for audio and video calls
+    adds tracks to the same connection ids instead of a second
     connection object. Renegotiation already uses the calls above: `offer`
     again on an open connection (the ICE restart test proves it), `answer` on
     a connection that has its own offer out (the browser rolls its own offer
@@ -158,7 +158,7 @@ hold for the other device.
 - **The app must encrypt end to end.** WebRTC encrypts each channel with
   DTLS, but the DTLS fingerprints travel in the descriptions, which the app's
   signalling server carries; that server could place itself in the middle.
-  Content must be encrypted by the app itself (Mesail uses MLS).
+  Content must be encrypted by the app itself (for example with MLS).
 - **Addresses.** Without `relayOnly`, the other side learns this device's
   public address; browsers hide local addresses behind mDNS names.
 - Tachyon never logs, prints, puts in an error or event message, or sends in

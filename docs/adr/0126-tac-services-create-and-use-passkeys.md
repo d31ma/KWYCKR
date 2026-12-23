@@ -8,8 +8,8 @@
 
 ## Context
 
-Mesail, a mail app on Tac and Yon, signs people in with passkeys through its
-own server (CADUCEUS ADR 0008, request T13). A passkey is a WebAuthn
+A mail app on Tac and Yon signs people in with passkeys through its
+own server. A passkey is a WebAuthn
 credential: the server sends options with a random challenge, the browser
 asks the person to confirm with Touch ID, Face ID, Windows Hello, the Android
 lock screen or a security key, and the page sends the signed answer back to
@@ -201,7 +201,7 @@ secrets from the authenticator, in `clientExtensionResults.prf.results`.
 Apps use them as keys, for example to unlock an encrypted backup. Decision 3
 passed every extension result through, and services send `credentialJson` to
 their server. So an app that asked for `prf` would send its secret to the
-server. For Mesail (CADUCEUS ADR 0011) this breaks end-to-end encryption of
+server. For the mail app this breaks end-to-end encryption of
 the chat backup.
 
 ### Decision
@@ -234,7 +234,7 @@ the chat backup.
 ### Context
 
 The first amendment keeps the PRF secret away from the server, but a service
-still cannot use it. Mesail (TACHYON request P3, from CADUCEUS ADR 0011)
+still cannot use it. The mail app
 needs the PRF result as the root of its backup key, and the raw bytes must
 stay on the device, out of service code and out of the server. ADR 0132
 already holds secret keys as named handles that no call returns.

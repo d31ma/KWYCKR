@@ -9,9 +9,9 @@
 
 ## Context
 
-Mesail's group calls go through a selective forwarding unit (SFU) that the
-app's operator runs (CADUCEUS ADR 0012). WebRTC's own transport encryption
-ends at the SFU, so the SFU could see and hear every call. Mesail wants the
+Group calls of one chat app go through a selective forwarding unit (SFU) that the
+app's operator runs. WebRTC's own transport encryption
+ends at the SFU, so the SFU could see and hear every call. The app wants the
 SFU to forward frames it cannot read: each frame encrypted on the sending
 device and decrypted on the receiving device, with keys from the
 conversation's MLS group. RFC 9605 (SFrame) defines that frame format.

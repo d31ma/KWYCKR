@@ -13,7 +13,7 @@
 A Go Tac service runs in the page as WebAssembly. It had no way to let the
 user choose a file. `FilePicker` (ADR 0089) needs an activation-owned native
 provider, and Go has none, so a Go service that named `FilePicker` stopped the
-build with `TY1407`. Applications written in Go, such as Mesail, still need to
+build with `TY1407`. Applications written in Go still need to
 attach files, show their name, size and type, check them by hash, and send
 them to storage.
 

@@ -11,7 +11,7 @@
 
 ## Context
 
-The Mesail rewrite writes its Tac services and Yon handlers in Go. It met
+One mail app writes its Tac services and Yon handlers in Go. It met
 five edges where Go code behaved in a way the docs did not say:
 
 1. A browser HTTP request in an `// @OnStart` method failed with only

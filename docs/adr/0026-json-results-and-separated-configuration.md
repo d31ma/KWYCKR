@@ -130,7 +130,7 @@ list.
 
 ## Amendment 2026-11-11: typed `.env` overrides
 
-Deployments set operator settings from `.env`: Mesail's Lambda image copies
+Deployments set operator settings from `.env`: one app's Lambda image copies
 the function's `YON_*` variables into it. Every `.env` value became a JSON
 string, and a `.env` name could not replace a value of the JSON
 configuration. So an operator could not turn on a setting that

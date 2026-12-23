@@ -154,7 +154,7 @@ baseline file is not checked.
   service list every service of the project.
 - Each JavaScript or TypeScript service module carries only the models that
   it names (ADR 0043 amendment).
-- In the CADUCEUS probe (70 services, 16 of them JavaScript, about 100
+- In a probe of one large app (70 services, 16 of them JavaScript, about 100
   JavaScript models), a simulation over its release output gives: every
   route except one listed all 70 services and loaded 200.4 KB of script as
   sent, at the budget. Two services bound `this` to their own methods. With

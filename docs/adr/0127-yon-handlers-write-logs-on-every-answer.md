@@ -16,7 +16,7 @@ one `handler.stderr` event when the operator sets `TAC_HANDLER_STDERR=1`.
 
 So a handler that answers normally, or answers with a handled error, cannot
 write an operational log line such as "the payment provider took 2.3 s".
-Mesail worked around this with the access log of its identity server.
+One app worked around this with the access log of its identity server.
 
 `TAC_HANDLER_STDERR` is not enough:
 

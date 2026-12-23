@@ -11,7 +11,7 @@
 
 ## Context
 
-Mesail (CADUCEUS ADR 0010) splits its screens into several Tac page apps:
+One large app splits its screens into several Tac page apps:
 home at `/`, and chat, mail, channels, search, settings and admin below it.
 Each app is built and deployed on its own, or all of them are built into
 one bundle. The web addresses must stay the same in both forms.

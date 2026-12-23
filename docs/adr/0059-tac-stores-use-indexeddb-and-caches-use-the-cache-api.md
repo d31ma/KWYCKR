@@ -320,8 +320,8 @@ to a Store table for large data.
   size limit.
 
 The limit is not raised. Large structured data belongs in Store rows and
-large binary data in a blob store, as the offline-first plan for Mesail
-(requests T1, T2 and T12) recommends.
+large binary data in a blob store, as the offline-first plan of one mail app
+recommends.
 
 Tests: `template/stored_field_limit_tests.rs` (the exact 64 KiB boundary in
 ASCII and in two-byte text, the kept value, and the held-service path), and

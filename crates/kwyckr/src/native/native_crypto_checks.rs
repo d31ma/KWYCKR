@@ -70,7 +70,7 @@ const mine = await call('makeKeyPair', 'agree-key', 'x25519', false);
 const theirs = await subtle.generateKey({ name: 'X25519' }, true, ['deriveBits']);
 const theirPublic = new Uint8Array(await subtle.exportKey('raw', theirs.publicKey));
 const salt = crypto.getRandomValues(new Uint8Array(16));
-const info = new TextEncoder().encode('mesail');
+const info = new TextEncoder().encode('sample-app');
 results.push('agree:' + word(await call('agree', 'agree-key', b64(theirPublic), b64(salt), b64(info), 'agreed', 'encrypt', false), 'key'));
 const myPublic = await subtle.importKey('raw', unb64(mine.publicKey), { name: 'X25519' }, false, []);
 const sharedBits = await subtle.deriveBits({ name: 'X25519', public: myPublic }, theirs.privateKey, 256);

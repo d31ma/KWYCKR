@@ -11,7 +11,7 @@
 
 ## Context
 
-Mesail splits its screens into several Tac page apps (ADR 0138, ADR 0139).
+One app splits its screens into several Tac page apps (ADR 0138, ADR 0139).
 Some code belongs to every app: the session code, the device Store entities
 that two apps share (for example messages, used by chat and mail), the sync
 bar and the DuVay layer. Copying that code into every app would make the
@@ -53,7 +53,7 @@ Errors are `TY1601`.
 
 ## Consequences
 
-- Mesail can keep shared entities, services and components in one folder
+- That app can keep shared entities, services and components in one folder
   and include it in every page app.
 - An error in an included file names the path inside the included folder
   (`client/components/...`), the same form as the app's own files.

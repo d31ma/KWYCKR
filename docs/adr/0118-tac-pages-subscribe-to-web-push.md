@@ -7,7 +7,7 @@
 
 ## Context
 
-Mesail, a mail app written in Go on Tac and Yon, must tell a user about new
+A mail app written in Go on Tac and Yon must tell a user about new
 mail while its page is closed. Browsers do this with Web Push: the page asks
 `PushManager` for a subscription, the server stores it, and later the server
 sends an encrypted message (RFC 8291, with a VAPID key, RFC 8292) to the
@@ -99,8 +99,8 @@ WebView2, WebKitGTK and the Android WebView have no Push API. Native push
 
 ### Context
 
-Mesail treats a push as a poke: when a message arrives, the open app must
-sync at once (CADUCEUS ADR 0006). Before this amendment the push worker only
+The mail app treats a push as a poke: when a message arrives, the open app must
+sync at once. Before this amendment the push worker only
 showed the notification, so an open page learned about new mail only at its
 next poll or socket message.
 

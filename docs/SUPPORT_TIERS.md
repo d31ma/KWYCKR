@@ -1873,7 +1873,7 @@ a refused camera as `denied`, and that the camera stops after every scan.
 
 Owed, by hand: a real QR read with a real camera on an iPhone, a Mac with a
 camera, an Android phone and a Windows PC. The macOS test machine, the iOS
-simulator and `windows-vm` have no camera, so on them the apps were checked
+simulator and the Windows test VM have no camera, so on them the apps were checked
 for their build output and for `supported` answering false.
 
 Linux (2026-11-14, ADR 0131): the Linux host turns on WebKitGTK's media
@@ -1983,7 +1983,7 @@ the 59-track test passes the description through P1's connection hook; a
 call that large needs `Peers` to accept bigger descriptions.
 
 Owed by hand: a call between two phones on different networks, and a
-call of three or more people through Mesail's SFU.
+call of three or more people through an SFU.
 
 ### Call audio on phones (2026-11-14, ADR 0129 slice M4)
 
@@ -2009,7 +2009,7 @@ Owed: a device gate on the Android emulator (ticket TAC-P5-DEV) and a check
 by hand on a real iPhone and a real Android phone: call audio keeps running
 with the screen locked or the app in the background, the Android notification
 shows, and the earpiece, speaker and a Bluetooth headset can be chosen.
-This is not a release blocker. A call bug that Mesail's own test of a
+This is not a release blocker. A call bug that an app's own test of a
 `develop` build finds on a phone still blocks a release.
 
 ### Recording in the Linux app (2026-11-21, ADR 0131 amendment L4)

@@ -119,7 +119,7 @@ runtime changes:
 
 ## Consequences
 
-- Mesail's socket keeps trying through a long outage and reconnects at once
+- An app's socket keeps trying through a long outage and reconnects at once
   when the device is online again or the app is shown, and it reaches its
   realtime gateway on a second origin.
 - The always-shipped bus grows by about 0.6 KB before compression.

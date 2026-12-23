@@ -12,9 +12,9 @@
 
 ## Context
 
-Mesail, a messaging application on Tachyon, keeps every message in one Tac
-Store table, and wants months of messages on the device (CADUCEUS ADR 0006,
-request T1). ADR 0059 gave two limits that stop this:
+A messaging application on Tachyon keeps every message in one Tac Store table,
+and wants months of messages on the device. ADR 0059 gave two limits that stop
+this:
 
 1. Before a WebAssembly or Dart service starts, the page copies **every**
    table of the `tachyon-store` database into memory, even tables the page
@@ -99,7 +99,7 @@ into a query. A partition value must be a string or a finite number.
 
 ## Consequences
 
-- Mesail keeps the conversation list as an eager table and its messages in a
+- The app keeps the conversation list as an eager table and its messages in a
   table partitioned by `conversationId`. Opening a conversation calls `load`
   and renders a "loading" state until `StorePartitionLoaded` arrives; the
   memory budget code calls `unload`.
