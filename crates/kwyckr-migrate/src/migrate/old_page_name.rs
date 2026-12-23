@@ -1,4 +1,3 @@
-use super::fix::MigrationFix;
 use super::page_name::PageName;
 use super::{MigrationFinding, MigrationStatus};
 use std::path::Path;
@@ -13,7 +12,7 @@ impl OldPageName {
     pub(super) fn current(relative: &str) -> Option<String> {
         let (folder, name) = relative.rsplit_once('/')?;
         let extension = PageName::extension(name)?;
-        let renamed = [Self::is_page_folder(folder), Self::is_page_file(extension)] == [true, true];
+        let renamed = [Self::is_page_folder(folder), Self::is_view_file(extension)] == [true, true];
         let current = PageName::renamed(name).filter(|_| renamed)?;
         Some(format!("{folder}/{current}"))
     }
@@ -30,8 +29,6 @@ impl OldPageName {
     }
 
     pub(super) fn finding(relative: &str) -> Option<MigrationFinding> {
-        let extension = relative.rsplit_once('.').map(|(_, extension)| extension)?;
-        Self::is_view_file(extension).then_some(())?;
         let current = Self::current(relative)?;
         Some(MigrationFinding::new(
             relative,
@@ -49,14 +46,6 @@ impl OldPageName {
             .iter()
             .filter_map(|root| folder.strip_prefix(root))
             .any(|rest| [rest.is_empty(), rest.starts_with('/')].contains(&true))
-    }
-
-    fn is_page_file(extension: &str) -> bool {
-        [
-            Self::is_view_file(extension),
-            MigrationFix::LANGUAGES.contains(&extension),
-        ]
-        .contains(&true)
     }
 
     fn is_view_file(extension: &str) -> bool {

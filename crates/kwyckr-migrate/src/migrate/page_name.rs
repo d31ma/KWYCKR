@@ -6,7 +6,7 @@ impl PageName {
     pub(super) const OLD_STEM: &'static str = "tac";
     pub(super) const CURRENT_STEM: &'static str = "view";
     const STEMS: [&'static str; 2] = [Self::CURRENT_STEM, Self::OLD_STEM];
-    const VIEW_EXTENSION: &'static str = "html";
+    pub(super) const VIEW_EXTENSION: &'static str = "html";
 
     pub(super) fn extension(name: &str) -> Option<&str> {
         let (stem, extension) = name.split_once('.')?;
