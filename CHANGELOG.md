@@ -824,11 +824,16 @@ own, independent major versions.
   request for `/docs/%2e%2e` matches no route and gets 404. Before, the page
   opened or the method got the value.
 - **The shared crates and the backend have new pins.** YCKR is pinned at
-  `249d521c` and the `kyckr` engine at `af8e0fff`. This backend accepts a
+  `198b05e8` and the `kyckr` engine at `61d26b38`. This backend accepts a
   project that has only `view.<ext>` page files. It also refuses a number that
   does not fit the type of its field. An answer to `HEAD` has a
   `Content-Length` of 0 only when the handler declares it, and a 304 answer
-  has a `Content-Type` only when the handler sets it.
+  has a `Content-Type` only when the handler sets it. A 304 answer is sent
+  without a length and without a body, and a `HEAD` answer with a body sends
+  the length of that body. An outgoing call to a public host must use
+  `https://`; a plain `http://` call gets 403. Plain http to a local host in a
+  run-time host group needs `"local": true` on the group and the entry. Every
+  address in `169.254.0.0/16` is refused.
 - **The internal wire names use `yckr`.** The request id header is
   `x-yckr-request-id`, the other server headers start with `x-yckr-`, and the
   backend ready lines start with `yckr-backend-`. The old names have no alias:
