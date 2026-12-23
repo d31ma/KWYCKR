@@ -46,9 +46,9 @@ describe('verify-snippets runs the yckr command examples of the docs', () => {
     expect(planOf('yckr --kw preview').kind).toBe('server')
   })
 
-  test('a ty line is another program and does not run', () => {
-    expect(planOf('ty bundle')).toMatchObject({ kind: 'skip', reason: CommandExamples.reasons.otherProgram })
-    expect(planOf('ty preview')).toMatchObject({ kind: 'skip', reason: CommandExamples.reasons.otherProgram })
+  test('a cargo line is another program and does not run', () => {
+    expect(planOf('cargo build')).toMatchObject({ kind: 'skip', reason: CommandExamples.reasons.otherProgram })
+    expect(planOf('cargo run')).toMatchObject({ kind: 'skip', reason: CommandExamples.reasons.otherProgram })
   })
 
   test('an init line never installs a tool', () => {
@@ -143,7 +143,7 @@ describe('verify-snippets runs the yckr command examples of the docs', () => {
   })
 
   test('each line names its kind for the counts', () => {
-    const kinds = ['ty bundle', 'yckr --kw serve', 'yckr --k start', 'yckr --kw --k preview', 'yckr --kw-version 1.0 --kw bundle', 'cd my-app']
+    const kinds = ['cargo build', 'yckr --kw serve', 'yckr --k start', 'yckr --kw --k preview', 'yckr --kw-version 1.0 --kw bundle', 'cd my-app']
       .map(line => CommandExamples.kindOf(CommandExamples.parse(line)[0]))
     expect(kinds).toEqual(['other program', 'yckr --kw', 'yckr --k', 'yckr --kw --k', 'yckr --kw', 'other program'])
   })
