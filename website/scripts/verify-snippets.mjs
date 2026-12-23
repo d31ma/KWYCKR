@@ -14,6 +14,7 @@ import { checkConfigurationBrowser, configurationTestFiles } from './verify-conf
 import { CommandExampleRun } from './command-example-run.mjs'
 import { CommandExamples } from './command-examples.mjs'
 import { NativeCoverage } from './native-coverage.mjs'
+import { LoadFailures } from './load-failures.mjs'
 import { FyloStaging } from './fylo-staging.mjs'
 import { SiteContent } from './site-content.mjs'
 import { SharedModuleProbe } from './shared-module-probe.mjs'
@@ -152,8 +153,7 @@ class Toolchains {
   static checks = new Map()
   /** @type {Map<string,Promise<boolean>>} */
   static webTargets = new Map()
-  /** @type {Map<string, {count:number, reason:string}>} */
-  static loadFailures = new Map()
+  static loadFailures = new LoadFailures(Settings.loadFailureLimit)
 }
 
 class Staging {
@@ -569,21 +569,18 @@ function isLoadFailure(error) {
  */
 function recordLoadFailure(extension, error) {
   if (!extension || !isLoadFailure(error)) return
-  const firstLine = errorMessage(error).split('\n')[0].slice(0, 160)
-  const entry = Toolchains.loadFailures.get(extension) ?? { count: 0, reason: firstLine }
-  entry.count += 1
-  Toolchains.loadFailures.set(extension, entry)
+  Toolchains.loadFailures.add(extension, errorMessage(error))
 }
 
 /**
  * @param {string} label
  * @param {string} extension
  */
-function skipAfterRepeatedLoadFailures(label, extension) {
+function stopAfterRepeatedLoadFailures(label, extension) {
   if (Settings.requireToolchains) return false
-  const entry = Toolchains.loadFailures.get(extension)
-  if (!entry || entry.count < Settings.loadFailureLimit) return false
-  skip(label, `${extension.slice(1)} toolchain gave up ${entry.count} times under load, so the rest are not attempted: ${entry.reason}`)
+  const refusal = Toolchains.loadFailures.refusal(extension)
+  if (!refusal) return false
+  fail(label, refusal)
   return true
 }
 
@@ -601,7 +598,7 @@ async function canRun(label, name, extraTools = []) {
     skip(label, `no execution checker for ${extension || 'descriptive example'}`)
     return false
   }
-  if (skipAfterRepeatedLoadFailures(label, extension)) return false
+  if (stopAfterRepeatedLoadFailures(label, extension)) return false
   const missing = []
   for (const tool of [...tools, ...extraTools]) {
     if (!await isToolAvailable(tool)) missing.push(tool)
@@ -879,7 +876,7 @@ function testUnitToolName(files, extension) {
  */
 async function canRunTestUnits(label, extension, files) {
   if (extension !== '.swift') return canRun(label, testUnitToolName(files, extension))
-  if (skipAfterRepeatedLoadFailures(label, extension)) return false
+  if (stopAfterRepeatedLoadFailures(label, extension)) return false
   if (await isToolAvailable('swiftc')) return true
   skip(label, 'toolchain unavailable or failed its bounded startup probe: swiftc')
   return false
