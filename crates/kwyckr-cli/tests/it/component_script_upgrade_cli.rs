@@ -12,7 +12,7 @@ struct ScriptedSite {
 impl ScriptedSite {
     const REFUSED: &'static str = "KW1310";
     const FILES: [(&'static str, &'static str); 4] = [
-        ("client/pages/tac.html", "<lamp-list />\n"),
+        ("client/pages/tac.html", "<main><lamp-list /></main>\n"),
         (
             "client/components/lamp/list/tac.html",
             "<loop :for=\"let lamp of lamps\"><p>{lamp.name}</p></loop>\n",

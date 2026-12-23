@@ -281,3 +281,18 @@ fn a_script_stays_when_another_file_decides_its_meaning() {
         assert_eq!(project.read(script), ScriptedProject::PLAIN, "{relative}");
     }
 }
+
+#[test]
+fn one_run_also_moves_the_markup_of_a_page_whose_components_have_scripts() {
+    for script in [ScriptedProject::PLAIN, ScriptedProject::SCRIPT] {
+        let project = ScriptedProject::with(ScriptedProject::VIEW, script);
+        project.write("client/pages/tac.html", "<main><lamp-list /></main>\n");
+        let text = project.fix();
+        assert_eq!(
+            project.read("client/pages/view.html"),
+            "<page-home />\n",
+            "{text}"
+        );
+        assert_eq!(project.plan().change_count(), 0, "{text}");
+    }
+}
