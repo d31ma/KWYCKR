@@ -240,9 +240,7 @@ migrate_sample_app() {
   "${prefix}/bin/kwyckr" migrate fix "${project}" --write || fail "the candidate's kwyckr migrate fix --write failed"
   [ ! -e "${project}/server/routes" ] || fail "kwyckr migrate fix --write left server/routes behind"
   [ -f "${project}/server/controllers/HomeController.js" ] || fail "kwyckr migrate fix --write did not make the route a controller"
-  for companion in tac.css tac.js; do
-    [ ! -e "${project}/client/pages/${companion}" ] || fail "kwyckr migrate fix --write left client/pages/${companion} beside the page"
-  done
+  [ "$(ls -A "${project}/client/pages")" = "view.html" ] || fail "kwyckr migrate fix --write left more than view.html in client/pages"
   echo "    ok   kwyckr migrate fix --write moved the route and the page companions with no manual edits"
   git -C "${project}" status --short | sed 's/^/      /'
 }

@@ -235,7 +235,7 @@ previous release and roll back to it. It runs on macOS and Linux:
    `install.sh`, and checks that the upgrade changed no project file.
 6. It migrates the app the way a user would: `yckr --kw migrate check`, then
    `yckr --kw migrate fix --write`, with no manual edits. The fix must move the
-   route to `server/controllers/` and the page's `tac.css` and `tac.js` out of
+   route to `server/controllers/` and the page's stylesheet and script out of
    `client/pages/`. Then it bundles and serves the app with the cache and
    `dist/` that the previous release left.
 7. It rolls back by downloading the previous archive again and installing its
