@@ -129,7 +129,7 @@ declare global {
     readonly page?: BehaviorPage;
   }
   interface BehaviorConfigurationPropertiesOptions {
-    prefix: string;
+    path: string;
     names?: Record<string, string>;
   }
   interface BehaviorConditionalOptions {
@@ -914,7 +914,7 @@ declare global {
   }
   /** Query: the compiler writes this Store method from the query plan. Mark its page parameter with @PageDefaults. */
   function Query(options: BehaviorQueryOptions): BehaviorPromiseMethodAnnotation;
-  /** Settings: fill this class's fields from environment variables that start with `prefix`. Field types and defaults come from the field declarations; put @Min and @Max on number fields. */
+  /** Settings: fill this class's fields from the application settings under `path`, for example `catalog`. Field types and defaults come from the field declarations; put @Min and @Max on number fields. */
   function Settings(options: BehaviorConfigurationPropertiesOptions): BehaviorClassAnnotation;
   function WhenProfile(...profiles: [string, ...string[]]): BehaviorConfigurationAnnotation;
   function WhenSetting(options: BehaviorConditionalOptions): BehaviorConfigurationAnnotation;
