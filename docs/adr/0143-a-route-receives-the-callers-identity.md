@@ -5,7 +5,7 @@
 - Amends: [ADR 0068](0068-safety-rules-are-build-errors.md) (the server
   keeps the whole object that `identify` returned, and a route method can
   receive it)
-- Requested by: an app on Tac and Yon
+- Requested by: an application team
 
 ## Context
 

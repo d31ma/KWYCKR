@@ -9,7 +9,7 @@
   answers of the identity gate can carry an app body) and
   [ADR 0101](0101-check-rejections-answer-422-problem-details.md) (the 422
   answer can carry an app body)
-- Requested by: an app on Tac and Yon
+- Requested by: an application team
 
 ## Context
 
