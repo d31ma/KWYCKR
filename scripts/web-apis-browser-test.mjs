@@ -31,6 +31,7 @@ export class WebApiGate {
   static aotNote = 'C#: .NET compiled ahead of time to WebAssembly'
   static permissions = ['clipboard-read', 'clipboard-write', 'geolocation', 'notifications']
   static position = { latitude: 48.85, longitude: 2.35 }
+  static readyTimeout = 60_000
   static settleTimeout = 5_000
   static settleStep = 50
   static activationLifespan = 6_000
@@ -995,6 +996,7 @@ class KtStampService {
 
   static async open(page, origin, language) {
     await page.goto(`${origin}/${language}/`, { waitUntil: 'networkidle' })
+    await page.waitForFunction((name) => Boolean(globalThis.__tachyonTac?.service(`${name}Stamp`)), language, { timeout: WebApiGate.readyTimeout })
   }
 
   static read(page, language, member) {

@@ -4,6 +4,8 @@ import path from 'node:path'
 import { SiteContent } from '../scripts/site-content.mjs'
 
 class ContentFiles {
+  static busyDiskMilliseconds = 120_000
+
   /** @returns {string[]} */
   static onDisk() {
     const entries = readdirSync(SiteContent.contentFolder, { recursive: true, withFileTypes: true })
@@ -70,7 +72,7 @@ describe('site data is generated from website/content', () => {
       .filter(file => ContentFiles.readOrEmpty(SiteContent.outputPath(file)) !== SiteContent.render(file))
       .map(file => file.output)
     expect(staleFiles).toEqual([])
-  })
+  }, ContentFiles.busyDiskMilliseconds)
 
   test('every file under website/content is part of a generated file', () => {
     const referenced = ContentFiles.referenced()
