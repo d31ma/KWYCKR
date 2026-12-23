@@ -60,7 +60,7 @@ fn unsupported_constructs_fail_closed_with_a_stable_code() {
             .join("client/components/test/view2/view.html"),
         "<main>x</main>",
     );
-    write(&project.path().join("client/pages/tac.py"), "x = 1");
+    write(&project.path().join("client/pages/view.py"), "x = 1");
 
     let strict = run(kwyckr().arg("migrate").arg("check").arg(project.path()));
     assert!(!strict.status.success());

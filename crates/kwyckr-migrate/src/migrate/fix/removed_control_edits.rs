@@ -154,7 +154,7 @@ mod tests {
         let project = TempDir::new().expect("project");
         let view = project
             .path()
-            .join("client/components/cart/summary/tac.html");
+            .join("client/components/cart/summary/view.html");
         fs::create_dir_all(view.parent().expect("parent")).expect("folders");
         fs::write(
             &view,

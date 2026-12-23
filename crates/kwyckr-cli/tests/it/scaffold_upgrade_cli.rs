@@ -17,19 +17,24 @@ impl OldScaffold {
     const FIX: &'static str = "fix";
     const WRITE: &'static str = "--write";
     const BUNDLE: &'static str = "bundle";
-    const PAGE: &'static str = "client/pages/tac.html";
+    const PAGE: &'static str = "client/pages/view.html";
+    const OLD_STEM: &'static str = "tac";
+    const PAGE_FOLDERS: [&'static str; 2] = ["client/pages", "client/components"];
     const ROUTES: &'static str = "server/routes";
     const ENV_EXAMPLE: &'static str = ".env.example";
     const ENV: &'static str = ".env";
     const PUBLISHED: &'static str = "dist/web/index.html";
     const MIGRATED_PAGE: &'static str = "<page-home />\n";
-    const OLD_FORMS: [&'static str; 4] = [
+    const OLD_FORMS: [&'static str; 5] = [
+        "page.old_name",
         "view.page_markup",
         "companion.page",
         "environment.env_name",
         "server/routes/yon.js",
     ];
-    const CHECK_NAMES: [&'static str; 7] = [
+    const CHECK_NAMES: [&'static str; 9] = [
+        "page.old_name",
+        "client/components/hero/tac.css",
         "view.page_markup",
         "client/pages/tac.html",
         "companion.page",
@@ -38,7 +43,10 @@ impl OldScaffold {
         ".env.example:1",
         "server/routes/yon.js",
     ];
-    const FIX_MOVES: [&'static str; 3] = [
+    const FIX_MOVES: [&'static str; 6] = [
+        "moved    client/pages/tac.html -> client/pages/view.html",
+        "moved    client/components/hero/tac.html -> client/components/hero/view.html",
+        "moved    client/components/hero/tac.css -> client/components/hero/view.css",
         "moved    server/routes/yon.js -> server/controllers/HomeController.js",
         "moved    client/pages/tac.js -> client/shared/scripts/home-page.js",
         "moved    client/pages/tac.css -> client/shared/styles/home-page.css",
@@ -116,6 +124,18 @@ impl OldScaffold {
         )
     }
 
+    fn old_page_files(path: &Path) -> Result<Vec<PathBuf>, Box<dyn Error>> {
+        if !path.is_dir() {
+            let old = path.file_stem().is_some_and(|stem| stem == Self::OLD_STEM);
+            return Ok(old.then(|| path.to_path_buf()).into_iter().collect());
+        }
+        let mut files = Vec::new();
+        for entry in fs::read_dir(path)? {
+            files.extend(Self::old_page_files(&entry?.path())?);
+        }
+        Ok(files)
+    }
+
     fn missing<'a>(text: &str, expected: &[&'a str]) -> Vec<&'a str> {
         expected
             .iter()
@@ -166,6 +186,29 @@ fn migrate_fix_moves_the_old_route_and_page_files() -> TestResult {
         "{report}"
     );
     assert_eq!(page, OldScaffold::MIGRATED_PAGE);
+    Ok(())
+}
+
+#[test]
+fn migrate_fix_leaves_only_current_page_file_names() -> TestResult {
+    let scaffold = OldScaffold::copied()?;
+    let report = scaffold.fixed()?;
+    for folder in OldScaffold::PAGE_FOLDERS {
+        let old = OldScaffold::old_page_files(&scaffold.root.join(folder))?;
+        assert!(old.is_empty(), "{old:?}\n{report}");
+    }
+    Ok(())
+}
+
+#[test]
+fn a_second_migrate_fix_moves_and_changes_nothing() -> TestResult {
+    let scaffold = OldScaffold::copied()?;
+    let _report = scaffold.fixed()?;
+    let again = scaffold.fixed()?;
+    assert!(
+        again.contains("0 file(s) changed, 0 manual step(s)"),
+        "{again}"
+    );
     Ok(())
 }
 

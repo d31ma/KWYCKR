@@ -24,6 +24,9 @@ mod fix;
 #[cfg(any(test, feature = "test-support"))]
 pub use fix::visibility_off::VisibilityOff;
 mod name_advice;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod old_page_name_tests;
 mod page_component;
 mod page_markup;
 mod refused_name;
@@ -1261,7 +1264,7 @@ mod tests {
         let broken = root.path().join("client/services/BrokenService.js");
         fs::create_dir_all(broken.parent().expect("parent")).expect("directory");
         fs::write(&broken, [0xff, 0xfe, 0x00]).expect("bytes");
-        write(root.path(), "client/pages/tac.html", "<p>kept</p>\n");
+        write(root.path(), "client/pages/view.html", "<p>kept</p>\n");
         let report = check(root.path());
         let finding = with_feature(&report, "source.unreadable");
         assert_eq!(finding.source, "client/services/BrokenService.js");
@@ -1270,7 +1273,7 @@ mod tests {
             report
                 .findings
                 .iter()
-                .any(|finding| finding.source == "client/pages/tac.html")
+                .any(|finding| finding.source == "client/pages/view.html")
         );
     }
 
@@ -1350,10 +1353,10 @@ mod tests {
     #[test]
     fn a_supported_project_reports_clean() {
         let root = project();
-        write(root.path(), "client/pages/tac.html", "<app-home />");
+        write(root.path(), "client/pages/view.html", "<app-home />");
         write(
             root.path(),
-            "client/components/app/home/tac.html",
+            "client/components/app/home/view.html",
             "<main aria-label=\"Home\"><h1>Home</h1></main>",
         );
         write(
@@ -1532,7 +1535,7 @@ mod tests {
         let root = project();
         write(
             root.path(),
-            "client/pages/tac.html",
+            "client/pages/view.html",
             "<main aria-label=\"T\"><p>{bad syntax}</p></main>",
         );
         let report = check(root.path());
@@ -1542,13 +1545,13 @@ mod tests {
             .iter()
             .find(|finding| finding.feature.starts_with("view.compile."))
             .unwrap_or_else(|| panic!("no compile finding in {}", report.to_text()));
-        assert_eq!(finding.source, "client/pages/tac.html");
+        assert_eq!(finding.source, "client/pages/view.html");
         assert!(finding.detail.contains("syntax"), "{finding:?}");
 
         let clean = project();
         write(
             clean.path(),
-            "client/pages/tac.html",
+            "client/pages/view.html",
             "<main aria-label=\"T\"><h1>T</h1></main>",
         );
         let report = check(clean.path());
@@ -1564,7 +1567,7 @@ mod tests {
         let root = project();
         write(
             root.path(),
-            "client/pages/tac.html",
+            "client/pages/view.html",
             "<main aria-label=\"Home\"><h1>Home</h1></main>",
         );
         write(root.path(), "middleware.js", "export default {}");
@@ -1589,7 +1592,7 @@ mod tests {
     #[test]
     fn a_removed_handler_language_is_reported_with_relay_migration() {
         let root = project();
-        write(root.path(), "client/pages/tac.html", "<main>x</main>");
+        write(root.path(), "client/pages/view.html", "<main>x</main>");
         write(root.path(), "server/routes/b/yon.swift", "// handler");
         let report = check(root.path());
         let finding = with_feature(&report, "handler.other_language");
@@ -1600,7 +1603,7 @@ mod tests {
     #[test]
     fn a_tac_section_in_application_json_moves_to_the_manifest() {
         let root = project();
-        write(root.path(), "client/pages/tac.html", "<main>x</main>");
+        write(root.path(), "client/pages/view.html", "<main>x</main>");
         write(
             root.path(),
             "server/application.json",
@@ -1643,7 +1646,7 @@ mod tests {
     #[test]
     fn an_old_settings_file_is_reported_with_the_new_name() {
         let root = project();
-        write(root.path(), "client/pages/tac.html", "<main>x</main>");
+        write(root.path(), "client/pages/view.html", "<main>x</main>");
         write(root.path(), ".tachyonrc", "{}");
         let report = check(root.path());
         let finding = with_feature(&report, "config.settings-file");
@@ -1657,7 +1660,7 @@ mod tests {
     #[test]
     fn removed_interpreter_registration_keeps_workers_and_requires_relay() {
         let root = project();
-        write(root.path(), "client/pages/tac.html", "<main>x</main>");
+        write(root.path(), "client/pages/view.html", "<main>x</main>");
         write(
             root.path(),
             ".yckrrc",
@@ -1674,7 +1677,7 @@ mod tests {
     #[test]
     fn a_misnamed_yon_source_is_reported_as_a_required_migration() {
         let root = project();
-        write(root.path(), "client/pages/tac.html", "<main>x</main>");
+        write(root.path(), "client/pages/view.html", "<main>x</main>");
         write(
             root.path(),
             "server/routes/yon.py",
@@ -1730,10 +1733,10 @@ mod tests {
     #[test]
     fn surfaces_the_legacy_server_provided_are_reported_only_where_reached() {
         let quiet = project();
-        write(quiet.path(), "client/pages/tac.html", "<app-view />");
+        write(quiet.path(), "client/pages/view.html", "<app-view />");
         write(
             quiet.path(),
-            "client/components/app/view/tac.html",
+            "client/components/app/view/view.html",
             "<main>x</main>",
         );
         write(
@@ -1745,7 +1748,7 @@ mod tests {
         assert!(report.is_clean(), "{}", report.to_text());
 
         let loud = project();
-        write(loud.path(), "client/pages/tac.html", "<main>x</main>");
+        write(loud.path(), "client/pages/view.html", "<main>x</main>");
         write(
             loud.path(),
             "server/routes/yon.js",
@@ -1774,7 +1777,7 @@ mod tests {
             let root = project();
             write(
                 root.path(),
-                "client/pages/tac.html",
+                "client/pages/view.html",
                 &format!("<a href=\"{endpoint}\">API reference</a>"),
             );
             let report = check(root.path());
@@ -1791,7 +1794,7 @@ mod tests {
         let root = project();
         write(
             root.path(),
-            "client/pages/tac.html",
+            "client/pages/view.html",
             "<a href=\"/api-docs-theme.css\">Theme</a><a href=\"/openapi.json.backup\">Backup</a>",
         );
         write(root.path(), "client/shared/api-docs-theme.css", "a {}");
@@ -1801,7 +1804,7 @@ mod tests {
 
         write(
             root.path(),
-            "client/pages/tac.html",
+            "client/pages/view.html",
             "<a href=\"/api-docs/\">API</a><a href=\"/openapi.json?download=1\">OpenAPI</a>",
         );
         let report = check(root.path());
@@ -1812,21 +1815,21 @@ mod tests {
     }
 
     fn write_project_with_every_construct(root: &Path) {
-        write(root, "client/pages/tac.html", "<app-view />");
-        write(root, "client/pages/tac.css", "h1 {}");
+        write(root, "client/pages/view.html", "<app-view />");
+        write(root, "client/pages/view.css", "h1 {}");
         write(
             root,
-            "client/components/app/view/tac.html",
+            "client/components/app/view/view.html",
             "<main>x</main>",
         );
         write(
             root,
-            "client/components/app/view/tac.js",
+            "client/components/app/view/view.js",
             "export default {}",
         );
-        write(root, "client/components/app/view/tac.rs", "fn main() {}");
-        write(root, "client/shared/scripts/tac.js", "export default {}");
-        write(root, "client/shared/tac.py", "x = 1");
+        write(root, "client/components/app/view/view.rs", "fn main() {}");
+        write(root, "client/shared/scripts/view.js", "export default {}");
+        write(root, "client/shared/view.py", "x = 1");
         write(root, "server/routes/yon.rs", "fn main() {}");
         write(root, "middleware.js", "export default {}");
         write(root, "server/workers/job.js", "export {}");
@@ -1866,7 +1869,7 @@ mod tests {
 
     fn control_report(source: &str) -> MigrationReport {
         let root = project();
-        write(root.path(), "client/pages/tac.html", source);
+        write(root.path(), "client/pages/view.html", source);
         check(root.path())
     }
 
@@ -1878,7 +1881,7 @@ mod tests {
         let finding = with_feature(&report, "view.control_tags");
         assert_eq!(finding.status, MigrationStatus::Supported);
         assert!(finding.detail.starts_with("<logic> conditionals"));
-        assert_eq!(finding.source, "client/pages/tac.html");
+        assert_eq!(finding.source, "client/pages/view.html");
     }
 
     #[test]
@@ -1941,7 +1944,7 @@ mod tests {
         let root = project();
         write(
             root.path(),
-            "client/pages/tac.html",
+            "client/pages/view.html",
             r#"<main><logic :if="ok"><p>{title}</p></logic>
                <button data-tac-on-click="go">Go</button>
                <script>alert(1)</script>
@@ -1964,7 +1967,7 @@ mod tests {
         let root = project();
         write(
             root.path(),
-            "client/pages/tac.html",
+            "client/pages/view.html",
             "<main><logic :if=\"true\">Ready</logic><iframe src=\"https://example.test\" title=\"External\"></iframe></main>",
         );
         let report = check(root.path());
@@ -1982,14 +1985,14 @@ mod tests {
     #[test]
     fn generated_and_vendored_directories_are_never_analyzed() {
         let root = project();
-        write(root.path(), "client/pages/tac.html", "<app-view />");
+        write(root.path(), "client/pages/view.html", "<app-view />");
         write(
             root.path(),
-            "client/components/app/view/tac.html",
+            "client/components/app/view/view.html",
             "<main>x</main>",
         );
-        write(root.path(), "node_modules/pkg/tac.rs", "fn main() {}");
-        write(root.path(), "dist/web/tac.js", "export {}");
+        write(root.path(), "node_modules/pkg/view.rs", "fn main() {}");
+        write(root.path(), "dist/web/view.js", "export {}");
         write(root.path(), "target/debug/middleware.js", "export {}");
         let report = check(root.path());
         assert!(report.is_clean(), "{}", report.to_text());
@@ -1997,9 +2000,9 @@ mod tests {
 
     #[test]
     fn page_languages_without_a_native_target_remain_unsupported() {
-        for companion in ["tac.py", "tac.dart"] {
+        for companion in ["view.py", "view.dart"] {
             let root = project();
-            write(root.path(), "client/pages/tac.html", "<main>x</main>");
+            write(root.path(), "client/pages/view.html", "<main>x</main>");
             write(root.path(), &format!("client/pages/{companion}"), "x");
             let report = check(root.path());
             let finding = with_source_ending(&report, companion);
@@ -2016,20 +2019,20 @@ mod tests {
     #[test]
     fn page_companions_are_moved_into_components() {
         let root = project();
-        write(root.path(), "client/pages/tac.html", "<app-panel />");
+        write(root.path(), "client/pages/view.html", "<app-panel />");
         write(
             root.path(),
-            "client/pages/tac.js",
+            "client/pages/view.js",
             "export default class {}",
         );
-        write(root.path(), "client/pages/tac.css", "h1 {}");
+        write(root.path(), "client/pages/view.css", "h1 {}");
         write(
             root.path(),
-            "client/pages/tac.swift",
+            "client/pages/view.swift",
             "final class Companion {}",
         );
         let report = check(root.path());
-        for name in ["tac.js", "tac.css", "tac.swift"] {
+        for name in ["view.js", "view.css", "view.swift"] {
             let finding = with_source(&report, &format!("client/pages/{name}"));
             assert_eq!(finding.feature, "companion.page", "{name}");
             assert_eq!(finding.status, MigrationStatus::Changed, "{name}");
@@ -2086,20 +2089,20 @@ mod tests {
     #[test]
     fn companions_beside_a_component_are_moved_to_a_named_service() {
         for (companion, extension) in [
-            ("tac.js", "js"),
-            ("tac.ts", "ts"),
-            ("tac.rs", "rs"),
-            ("tac.swift", "swift"),
-            ("tac.kt", "kt"),
-            ("tac.cs", "cs"),
+            ("view.js", "js"),
+            ("view.ts", "ts"),
+            ("view.rs", "rs"),
+            ("view.swift", "swift"),
+            ("view.kt", "kt"),
+            ("view.cs", "cs"),
             ("tachyon-island.js", "js"),
         ] {
             let root = project();
             let source = format!("client/components/app/panel/{companion}");
-            write(root.path(), "client/pages/tac.html", "<app-panel />");
+            write(root.path(), "client/pages/view.html", "<app-panel />");
             write(
                 root.path(),
-                "client/components/app/panel/tac.html",
+                "client/components/app/panel/view.html",
                 "<main>x</main>",
             );
             write(root.path(), &source, "legacy source");
@@ -2120,19 +2123,19 @@ mod tests {
     #[test]
     fn a_hyphenated_component_directory_names_a_pascal_case_service() {
         let root = project();
-        write(root.path(), "client/pages/tac.html", "<user-list-card />");
+        write(root.path(), "client/pages/view.html", "<user-list-card />");
         write(
             root.path(),
-            "client/components/user-list/card/tac.html",
+            "client/components/user-list/card/view.html",
             "<main>x</main>",
         );
         write(
             root.path(),
-            "client/components/user-list/card/tac.ts",
+            "client/components/user-list/card/view.ts",
             "export default class {}",
         );
         let report = check(root.path());
-        let finding = with_source_ending(&report, "tac.ts");
+        let finding = with_source_ending(&report, "view.ts");
         assert!(
             action_contains(finding, "client/services/UserListCardService.ts"),
             "{finding:?}"
@@ -2140,10 +2143,10 @@ mod tests {
     }
 
     fn write_services_project(root: &Path) {
-        write(root, "client/pages/tac.html", "<app-panel />");
+        write(root, "client/pages/view.html", "<app-panel />");
         write(
             root,
-            "client/components/app/panel/tac.html",
+            "client/components/app/panel/view.html",
             "<main>{basket.count}</main>",
         );
         write(
@@ -2168,7 +2171,7 @@ mod tests {
         );
         write(
             root,
-            "client/shared/scripts/tac.js",
+            "client/shared/scripts/view.js",
             "export default class Stray {}",
         );
     }
@@ -2198,7 +2201,7 @@ mod tests {
         let rust = with_source(&report, "client/services/BasketService.rs");
         assert_eq!(rust.feature, "service.native");
         assert!(rust.detail.contains("macos, windows, linux"), "{rust:?}");
-        let stray = with_source(&report, "client/shared/scripts/tac.js");
+        let stray = with_source(&report, "client/shared/scripts/view.js");
         assert_eq!(stray.feature, "companion.controller");
         assert_eq!(stray.status, MigrationStatus::Changed);
         assert!(
@@ -2221,23 +2224,31 @@ mod tests {
     #[test]
     fn component_companions_move_to_services_and_polyglot_ones_stay_unsupported() {
         for (companion, feature, status) in [
-            ("tac.js", "companion.component", MigrationStatus::Changed),
-            ("tac.ts", "companion.component", MigrationStatus::Changed),
-            ("tac.rs", "companion.component", MigrationStatus::Changed),
-            ("tac.kt", "companion.component", MigrationStatus::Changed),
-            ("tac.swift", "companion.component", MigrationStatus::Changed),
-            ("tac.cs", "companion.component", MigrationStatus::Changed),
+            ("view.js", "companion.component", MigrationStatus::Changed),
+            ("view.ts", "companion.component", MigrationStatus::Changed),
+            ("view.rs", "companion.component", MigrationStatus::Changed),
+            ("view.kt", "companion.component", MigrationStatus::Changed),
             (
-                "tac.dart",
+                "view.swift",
+                "companion.component",
+                MigrationStatus::Changed,
+            ),
+            ("view.cs", "companion.component", MigrationStatus::Changed),
+            (
+                "view.dart",
                 "companion.polyglot",
                 MigrationStatus::Unsupported,
             ),
-            ("tac.py", "companion.polyglot", MigrationStatus::Unsupported),
+            (
+                "view.py",
+                "companion.polyglot",
+                MigrationStatus::Unsupported,
+            ),
         ] {
             let root = project();
             write(
                 root.path(),
-                "client/components/panel/tac.html",
+                "client/components/panel/view.html",
                 "<div>x</div>",
             );
             write(
@@ -2261,12 +2272,12 @@ mod tests {
         let root = project();
         write(
             root.path(),
-            "client/components/panel/tac.html",
+            "client/components/panel/view.html",
             "<div>x</div>",
         );
         write(
             root.path(),
-            "client/components/panel/tac.rs",
+            "client/components/panel/view.rs",
             "struct Legacy;",
         );
         write(
@@ -2275,7 +2286,7 @@ mod tests {
             "fn real_compiler_source() {}",
         );
         let report = check(root.path());
-        let finding = with_source_ending(&report, "tac.rs");
+        let finding = with_source_ending(&report, "view.rs");
         assert_eq!(finding.feature, "companion.component");
         assert_eq!(finding.status, MigrationStatus::Changed);
         assert!(action_contains(finding, "client/services/PanelService.rs"));
