@@ -78,6 +78,7 @@ fn an_old_component_script_stays_and_is_a_manual_step(extension: &str) {
         text.contains(&format!("client/services/LampListService.{extension}")),
         "{text}"
     );
+    assert!(text.contains("{lampList.<member>}"), "{text}");
     assert!(!text.contains(" 0 manual step(s)"), "{text}");
     assert_eq!(project.component_failure(), "");
     assert_ne!(project.steps_for(&script), 0);

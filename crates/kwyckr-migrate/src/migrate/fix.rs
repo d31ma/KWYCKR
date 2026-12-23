@@ -18,6 +18,7 @@ use model_split_fix::ModelSplitFix;
 use one_class::OneClassReport;
 use page_layout::PageLayout;
 use page_names::PageNames;
+use page_scripts::PageScripts;
 use removed_control_edits::RemovedControlEdits;
 use renames::{AnnotationRename, FileMove, HiddenAnnotation, RoleRename};
 use routes::{RouteEdits, RouteFile, RouteMigration};
@@ -56,6 +57,7 @@ mod nullable_field_edits;
 mod one_class;
 mod page_layout;
 mod page_names;
+mod page_scripts;
 mod page_sources;
 mod private_keyword;
 mod private_members;
@@ -625,12 +627,14 @@ impl MigrationFixPlan {
 
     fn add_page_names(&mut self, root: &Path, sources: &[String]) -> Result<(), Failure> {
         let taken: Vec<String> = self.moves.iter().map(|moved| moved.from.clone()).collect();
-        let names = PageNames::plan(root, sources, &taken)?;
+        let names = PageNames::plan(root, &taken)?;
         self.manual_steps
             .iter_mut()
             .for_each(|step| names.follow(step));
         self.moves.extend(names.moves);
         self.manual_steps.extend(names.manual_steps);
+        self.manual_steps
+            .extend(PageScripts::steps(root, sources, &taken));
         Ok(())
     }
 

@@ -457,7 +457,7 @@ fn configuration_location_finding(
 fn yon_key_finding(relative: &str) -> MigrationFinding {
     MigrationFinding::new(
         relative,
-        "config.yon",
+        "config.server_key",
         MigrationStatus::Changed,
         "server/application.json is the server's namespace itself, so its members are read as yon.* paths without a root key (ADR 0034).",
         Some(
@@ -469,7 +469,7 @@ fn yon_key_finding(relative: &str) -> MigrationFinding {
 fn tac_key_finding(relative: &str) -> MigrationFinding {
     MigrationFinding::new(
         relative,
-        "config.tac",
+        "config.client",
         MigrationStatus::Changed,
         "server/application.json and its profiles configure the server only; the client's public configuration is the tac member of client/manifest.json, the web app manifest (ADR 0034).",
         Some(
@@ -808,7 +808,7 @@ fn service_finding(relative: &str, name: &str) -> Option<MigrationFinding> {
     if matches!(extension, "js" | "ts") {
         return Some(MigrationFinding::new(
             relative,
-            "service.tac",
+            "service.browser",
             MigrationStatus::Supported,
             "A client service is emitted as a browser module and addressed from views by its instance name.",
             None,
@@ -884,7 +884,7 @@ fn classify_view_or_handler(relative: &str, name: &str) -> Option<MigrationFindi
     if PageName::is_view(name) {
         return Some(MigrationFinding::new(
             relative,
-            "view.tac",
+            "view.source",
             MigrationStatus::Supported,
             "Client view sources are discovered and compiled.",
             None,
@@ -893,7 +893,7 @@ fn classify_view_or_handler(relative: &str, name: &str) -> Option<MigrationFindi
     if name == "yon.html" {
         return Some(MigrationFinding::new(
             relative,
-            "view.yon",
+            "view.server",
             MigrationStatus::Unsupported,
             "The server is REST-only and does not compile HTML templates.",
             Some(
@@ -981,7 +981,7 @@ fn classify_server_or_configuration(relative: &str, name: &str) -> Option<Migrat
         )),
         "tac.config.js" | "tac.config.mjs" | "tac.config.ts" => Some(MigrationFinding::new(
             relative,
-            "config.tac",
+            "config.client",
             MigrationStatus::Changed,
             "client/manifest.json is the client configuration (ADR 0052); a tac.config file stops the build.",
             Some(
@@ -1630,7 +1630,7 @@ mod tests {
         let tac_findings: Vec<&MigrationFinding> = report
             .findings
             .iter()
-            .filter(|finding| finding.feature == "config.tac")
+            .filter(|finding| finding.feature == "config.client")
             .collect();
         assert_eq!(tac_findings.len(), 1, "{tac_findings:?}");
         assert_eq!(tac_findings[0].source, "server/application.json");
@@ -1648,7 +1648,7 @@ mod tests {
         );
 
         let has_yon_finding = report.findings.iter().any(|finding| {
-            finding.feature == "config.yon" && finding.source == "server/application.json"
+            finding.feature == "config.server_key" && finding.source == "server/application.json"
         });
         assert!(has_yon_finding, "{:?}", report.findings);
     }
@@ -2071,8 +2071,8 @@ mod tests {
         );
         let report = check(root.path());
         for (name, feature) in [
-            ("client/pages/view.html", "view.tac"),
-            ("client/components/app/panel/view.html", "view.tac"),
+            ("client/pages/view.html", "view.source"),
+            ("client/components/app/panel/view.html", "view.source"),
             ("client/components/app/panel/view.css", "companion.style"),
         ] {
             let finding = with_source(&report, name);
@@ -2196,7 +2196,7 @@ mod tests {
             "client/services/SearchService.ts",
         ] {
             let browser = with_source(&report, source);
-            assert_eq!(browser.feature, "service.tac", "{source}");
+            assert_eq!(browser.feature, "service.browser", "{source}");
             assert_eq!(browser.status, MigrationStatus::Supported, "{source}");
             assert!(browser.action.is_none(), "{source}");
         }

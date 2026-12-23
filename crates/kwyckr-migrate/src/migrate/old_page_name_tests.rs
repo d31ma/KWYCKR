@@ -219,7 +219,7 @@ fn a_page_file_under_two_names_stays_with_a_manual_step() {
     assert!(project.has("client/components/hero/tac.html"));
 }
 
-fn an_old_script_is_renamed_and_its_steps_use_the_new_name(extension: &str) {
+fn the_check_reports_an_old_script(extension: &str) {
     let project = NamedProject::named(NamedProject::OLD);
     let old = format!("client/components/hero/tac.{extension}");
     project.write(&old, "class Hero {}\nclass Other {}\n");
@@ -228,18 +228,11 @@ fn an_old_script_is_renamed_and_its_steps_use_the_new_name(extension: &str) {
     let status = finding.map(|finding| finding.status);
     assert!(status.is_some(), "{findings:?}");
     assert_ne!(status, Some(MigrationStatus::Supported), "{findings:?}");
-    let text = project.fix();
-    assert!(!project.has(&old), "{text}");
-    assert!(
-        project.has(&format!("client/components/hero/view.{extension}")),
-        "{text}"
-    );
-    assert!(!text.contains(&format!("manual   {old}")), "{text}");
 }
 
 one_test_per_case!(
     old_scripts,
-    an_old_script_is_renamed_and_its_steps_use_the_new_name,
+    the_check_reports_an_old_script,
     all NamedProject::SCRIPT_LANGUAGES,
     [
         javascript => NamedProject::SCRIPT_LANGUAGES[0],
