@@ -256,8 +256,6 @@ class StagedBackend {
     const project = mkdtempSync(join(tmpdir(), `product-binaries-${name}-`))
     mkdirSync(join(project, 'client', 'pages'), { recursive: true })
     writeFileSync(join(project, 'client', 'pages', 'view.html'), `<p>${name}</p>`)
-    mkdirSync(join(project, 'server', 'controllers'), { recursive: true })
-    writeFileSync(join(project, 'server', 'controllers', 'HomeController.js'), "@RequestRoute('/')\n@Public\nexport class HomeController {\n  @GetRoute\n  get() { return {} }\n}\n")
     return project
   }
 
