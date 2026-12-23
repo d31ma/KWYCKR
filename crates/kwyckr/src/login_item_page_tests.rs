@@ -69,7 +69,7 @@ impl LoginItemRefusals {
         (
             "Java",
             "client/services/StartupService.java",
-            "@Service\npublic class StartupService {\n    @Needs\n    private final LoginItem item;\n}\n",
+            "@Service\npublic class StartupService {\n    @Needs\n    private final LoginItem item;\n    public String title = \"Files\";\n}\n",
         ),
         (
             "Go",
@@ -111,7 +111,7 @@ impl LoginItemRefusals {
         (
             "Java",
             "client/services/StartupService.java",
-            "@Service\n@NeedsAll\npublic class StartupService {\n    private final LoginItem item;\n}\n",
+            "@Service\n@NeedsAll\npublic class StartupService {\n    private final LoginItem item;\n    public String title = \"Files\";\n}\n",
         ),
         (
             "Go",
