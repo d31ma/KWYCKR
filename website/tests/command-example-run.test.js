@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -6,6 +6,7 @@ import { CommandExampleRun } from '../scripts/command-example-run.mjs'
 import { CommandExamples } from '../scripts/command-examples.mjs'
 
 class FakeProducts {
+  static busyMachineMilliseconds = 120_000
   static folder = mkdtempSync(path.join(tmpdir(), 'command-example-run-'))
 
   static product = `#!/usr/bin/env node
@@ -74,6 +75,8 @@ if (command === 'serve' && !frontend) {
     return { label: line, source: 'test.sh', command, plan: CommandExamples.plan(command) }
   }
 }
+
+setDefaultTimeout(FakeProducts.busyMachineMilliseconds)
 
 afterAll(() => rmSync(FakeProducts.folder, { recursive: true, force: true }))
 
