@@ -595,6 +595,10 @@ own, independent major versions.
 
 ### Fixed
 
+- **A page writes its `keywords`, `author` and `languages`.** The manifest
+  accepted these members of `tac.metadata`, but the build dropped them without a
+  message. Each page now has the two meta tags and one
+  `<link rel="alternate" hreflang>` for each language.
 - **An error in an event handler reaches the console.** An `on:click` method
   that threw, or a handler that did not exist, left only a mark in the
   document. The page now gives the error to `reportError`, so the console shows

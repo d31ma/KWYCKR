@@ -104,3 +104,31 @@ fn the_manifest_theme_color_is_a_meta_in_the_page_head() {
     let plain = PageHeadFixture::home(r#"{"tac":{}}"#);
     assert!(!plain.contains("theme-color"), "{plain}");
 }
+
+#[test]
+fn a_page_writes_its_keywords_author_and_language_links() {
+    let html = PageHeadFixture::home(
+        r#"{"tac":{"origin":"https://example.com","metadata":{
+            "defaults":{"author":"Ada & Co","keywords":["shop","a \"new\" word"]},
+            "routes":{"/":{"title":"Home","languages":{"fr":"/fr?a=1&b=2","x-default":"https://other.example/"}}}
+        }}}"#,
+    );
+    let head_end = PageHeadFixture::position(&html, "</head>");
+    for tag in [
+        r#"<meta name="author" content="Ada &amp; Co">"#,
+        r#"<meta name="keywords" content="shop, a &quot;new&quot; word">"#,
+        r#"<link rel="alternate" hreflang="fr" href="https://example.com/fr?a=1&amp;b=2">"#,
+        r#"<link rel="alternate" hreflang="x-default" href="https://other.example/">"#,
+    ] {
+        assert!(PageHeadFixture::position(&html, tag) < head_end, "{html}");
+        assert_eq!(html.matches(tag).count(), 1, "{html}");
+    }
+}
+
+#[test]
+fn a_page_without_keywords_author_or_languages_gets_no_empty_tag() {
+    let html = PageHeadFixture::home(r#"{"tac":{"metadata":{"defaults":{"title":"Home"}}}}"#);
+    for name in ["\"keywords\"", "\"author\"", "hreflang"] {
+        assert!(!html.contains(name), "{html}");
+    }
+}

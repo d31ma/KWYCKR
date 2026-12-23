@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use yckr_core::browser_api_grants::BrowserApiGrants;
 use yckr_core::native_site::{PageMetadata, SiteSettings};
 use yckr_core::yon_member::YonMember;
@@ -5,6 +6,7 @@ use yckr_core::yon_member::YonMember;
 pub(crate) struct PageHead;
 
 impl PageHead {
+    const KEYWORD_SEPARATOR: &'static str = ", ";
     const HEAD_END: &'static str = "</head>";
     const RUNTIME_SCRIPT: &'static str = r#"<script type="module" src="/.tachyon/tac-client.js""#;
 
@@ -136,8 +138,36 @@ impl PageHead {
             declared.image.as_deref().map(Self::image_tags),
             declared.site_name.as_deref().map(Self::site_name_tags),
             Self::robots_tag(declared),
+            declared.author.as_deref().map(Self::author_tag),
+            Self::keywords_tag(&declared.keywords),
+            Some(Self::language_links(&declared.languages)),
         ];
         parts.into_iter().flatten().collect()
+    }
+
+    fn author_tag(author: &str) -> String {
+        let author = yckr_core::html_escape::escape(author);
+        format!("<meta name=\"author\" content=\"{author}\">")
+    }
+
+    fn keywords_tag(keywords: &[String]) -> Option<String> {
+        let list = yckr_core::html_escape::escape(&keywords.join(Self::KEYWORD_SEPARATOR));
+        (!keywords.is_empty()).then(|| format!("<meta name=\"keywords\" content=\"{list}\">"))
+    }
+
+    fn language_links(languages: &BTreeMap<String, String>) -> String {
+        languages
+            .iter()
+            .map(|(language, address)| Self::language_link(language, address))
+            .collect()
+    }
+
+    fn language_link(language: &str, address: &str) -> String {
+        format!(
+            "<link rel=\"alternate\" hreflang=\"{}\" href=\"{}\">",
+            yckr_core::html_escape::escape(language),
+            yckr_core::html_escape::escape(address)
+        )
     }
 
     fn title_tags(title: &str) -> String {

@@ -182,7 +182,8 @@ tac.cache                                               build
 
 tac.metadata                                            build
   defaults, and routes keyed by route: title, description,
-  canonical, image, siteName, lang, noindex.
+  canonical, image, siteName, lang, noindex, keywords, author.
+  A route may also list languages: { "fr": "/fr/about" }.
 
 tac.sitemap                                             build
   Values for a dynamic page route, read from a shared data file:
