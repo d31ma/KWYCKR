@@ -137,6 +137,7 @@ impl PageHead {
             declared.canonical.as_deref().map(Self::canonical_tags),
             declared.image.as_deref().map(Self::image_tags),
             declared.site_name.as_deref().map(Self::site_name_tags),
+            Self::small_card_tag(declared),
             Self::robots_tag(declared),
             declared.author.as_deref().map(Self::author_tag),
             Self::keywords_tag(&declared.keywords),
@@ -202,6 +203,11 @@ impl PageHead {
             "<meta property=\"og:image\" content=\"{image}\">\
              <meta name=\"twitter:card\" content=\"summary_large_image\">"
         )
+    }
+
+    fn small_card_tag(declared: &PageMetadata) -> Option<String> {
+        (declared.title.is_some() && declared.image.is_none())
+            .then(|| String::from("<meta name=\"twitter:card\" content=\"summary\">"))
     }
 
     fn site_name_tags(site: &str) -> String {

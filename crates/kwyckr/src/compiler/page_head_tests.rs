@@ -132,3 +132,18 @@ fn a_page_without_keywords_author_or_languages_gets_no_empty_tag() {
         assert!(!html.contains(name), "{html}");
     }
 }
+
+#[test]
+fn a_titled_page_without_an_image_gets_a_small_sharing_card() {
+    let small = r#"<meta name="twitter:card" content="summary">"#;
+    let large = r#"<meta name="twitter:card" content="summary_large_image">"#;
+    let titled = PageHeadFixture::home(r#"{"tac":{"metadata":{"defaults":{"title":"Home"}}}}"#);
+    assert!(titled.contains(small), "{titled}");
+    let pictured = PageHeadFixture::home(
+        r#"{"tac":{"metadata":{"defaults":{"title":"Home","image":"/shared/card.png"}}}}"#,
+    );
+    assert!(pictured.contains(large), "{pictured}");
+    assert!(!pictured.contains(small), "{pictured}");
+    let untitled = PageHeadFixture::home(r#"{"tac":{"metadata":{"defaults":{"lang":"fr"}}}}"#);
+    assert!(!untitled.contains("twitter:card"), "{untitled}");
+}

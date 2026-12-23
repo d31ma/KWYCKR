@@ -12,6 +12,9 @@ own, independent major versions.
 
 ### Changed
 
+- **A page with a title and no image gets a small sharing card.** Its head now
+  has `twitter:card` with the value `summary`. A page with an image keeps
+  `summary_large_image`.
 - **The type files of a new project have plain names.** `yckr --kw init` writes
   `app-env.d.ts` and `app-behaviors.d.ts`. Before, both names started with the
   old name of the tool. An existing project keeps working with its own files.
