@@ -10,15 +10,15 @@
       }
     },
     {
-      "name": "client/pages/tac.html",
+      "name": "client/pages/view.html",
       "code": {
-        "file": "client/pages/tac.html"
+        "file": "client/pages/view.html"
       }
     },
     {
-      "name": "client/components/settings/panel/tac.html",
+      "name": "client/components/settings/panel/view.html",
       "code": {
-        "file": "client/components/settings/panel/tac.html"
+        "file": "client/components/settings/panel/view.html"
       }
     },
     {

@@ -13,15 +13,15 @@
   ],
   "files": [
     {
-      "name": "client/pages/tac.html",
+      "name": "client/pages/view.html",
       "code": {
-        "file": "client/pages/tac.html"
+        "file": "client/pages/view.html"
       }
     },
     {
-      "name": "client/components/tally/panel/tac.html",
+      "name": "client/components/tally/panel/view.html",
       "code": {
-        "file": "client/components/tally/panel/tac.html"
+        "file": "client/components/tally/panel/view.html"
       }
     },
     {

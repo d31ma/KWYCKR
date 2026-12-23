@@ -10,12 +10,12 @@ impl ScriptPageServices {
     const EDITOR_PAGE: [(&'static str, &'static str); 2] = [
         (
             "client/pages/view.html",
-            include_str!("../../../../website/content/features/persisted/client/pages/tac.html"),
+            include_str!("../../../../website/content/features/persisted/client/pages/view.html"),
         ),
         (
             "client/components/draft/editor/view.html",
             include_str!(
-                "../../../../website/content/features/persisted/client/components/draft/editor/tac.html"
+                "../../../../website/content/features/persisted/client/components/draft/editor/view.html"
             ),
         ),
     ];

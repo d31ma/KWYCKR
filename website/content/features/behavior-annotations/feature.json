@@ -5,15 +5,15 @@
   "group": "Client views",
   "files": [
     {
-      "name": "client/pages/tac.html",
+      "name": "client/pages/view.html",
       "code": {
-        "file": "client/pages/tac.html"
+        "file": "client/pages/view.html"
       }
     },
     {
-      "name": "client/components/catalog/page/tac.html",
+      "name": "client/components/catalog/page/view.html",
       "code": {
-        "file": "client/components/catalog/page/tac.html"
+        "file": "client/components/catalog/page/view.html"
       }
     },
     {

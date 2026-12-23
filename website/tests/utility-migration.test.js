@@ -22,14 +22,14 @@ describe('stateless platform utilities', () => {
     const files = [{ name: 'client/services/ViewService.py', code: '' }, { name: 'client/services/ViewService.js', code: '' }, { name: 'server/controllers/ViewController.js', code: '' }]
     expect(PlatformUtils.filesFor(files, 'ios').map(file => file.name)).toEqual(['client/services/ViewService.js', 'server/controllers/ViewController.js'])
     expect(PlatformUtils.spansPlatforms(files)).toBe(true)
-    expect(PlatformUtils.isCompanion('tac.html')).toBe(false)
+    expect(PlatformUtils.isCompanion('view.html')).toBe(false)
     expect(PlatformUtils.isCompanion('client/services/ViewService.swift')).toBe(true)
     expect(PlatformUtils.languageLabel(files[0].name)).toBe('Python')
     expect(PlatformUtils.languageLabel('unknown')).toBe('')
   })
 
   test('reading order and platform selection retain their original contracts', () => {
-    expect(PlatformUtils.inReadingOrder([{ name: 'tac.css', code: '' }, { name: 'tac.html', code: '' }, { name: 'ViewService.js', code: '' }]).map(file => file.name)).toEqual(['ViewService.js', 'tac.html', 'tac.css'])
+    expect(PlatformUtils.inReadingOrder([{ name: 'view.css', code: '' }, { name: 'view.html', code: '' }, { name: 'ViewService.js', code: '' }]).map(file => file.name)).toEqual(['ViewService.js', 'view.html', 'view.css'])
     expect(PlatformUtils.detectPlatform('Mozilla Macintosh')).toBe('macos')
     expect(PlatformUtils.detectPlatform('iPhone')).toBe('ios')
     expect(PlatformUtils.knownPlatform('android', 'web')).toBe('android')

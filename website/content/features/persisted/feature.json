@@ -57,12 +57,12 @@
       "code": { "file": "client/services/EditorService.fs" }
     },
     {
-      "name": "client/pages/tac.html",
-      "code": { "file": "client/pages/tac.html" }
+      "name": "client/pages/view.html",
+      "code": { "file": "client/pages/view.html" }
     },
     {
-      "name": "client/components/draft/editor/tac.html",
-      "code": { "file": "client/components/draft/editor/tac.html" }
+      "name": "client/components/draft/editor/view.html",
+      "code": { "file": "client/components/draft/editor/view.html" }
     },
     {
       "name": "client/services/EditorService.hpp",

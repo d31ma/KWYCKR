@@ -9,7 +9,7 @@ static bundle, so search also runs in the browser.
 ```text
 client/
   pages/        the routes: /, /docs, /docs/:topic, /docs/features/:id
-  components/   the site shell, the home page sections and the docs parts (tac.html, and tac.css if needed)
+  components/   the site shell, the home page sections and the docs parts (view.html, and view.css if needed)
   services/     one @Service class per file, in JavaScript, TypeScript, Dart, Rust, C#, F#, Go, Ruby, Kotlin or Swift
   utils/        utility classes with only static methods, such as NavigationUtils
   models/       TypeScript interfaces and Go structs the services share (ADR 0041, ADR 0045)
@@ -48,10 +48,10 @@ relative dependency imports. Empty controller-owned server markers contain no im
 | `bun run content` | Writes `client/shared/data/docs.json`, `guides.json`, `features.json` and `languages.json` from `content/`. `content/generated-files.json` lists them. |
 | `bun run content:check` | Fails when those files do not match `content/`. |
 | `bun run test` | Runs the site tests. |
-| `ty test .` | Runs the services' test units. |
+| `yckr --kw test .` | Runs the services' test units. |
 | `bun run verify:snippets` | Builds and runs every code example on the site. |
-| `bun run verify:snippets --suite=tsc` | Type-checks every JavaScript and TypeScript example project with `bun check`, using the `jsconfig.json` files that `ty init` writes. The suite keeps the name `tsc`; `bun check` reports the same diagnostics. |
-| `bun run verify:snippets --suite=commands` | Runs every `ty`, `yckr --kw` and `yckr --k` line of the `.sh` command blocks in `content/`, each in its own new project. A one-time command must exit 0. A `serve`, `dev`, `preview` or `start` line runs on port 0, must print `ready at`, answer `GET /` below 500 and stop when asked; a `start` line gets a `ty bundle` first. An `init` line runs in an empty folder with `--skip-tools`, so the check installs nothing. `yckr` lines use the launcher with the `kwyckr` and `kyckr` engines staged and pinned in a `yckr.lock`. Each run prints the paths and SHA-256 of the binaries from `KWYCKR_BIN`, `KYCKR_BIN` and `YCKR_BIN` (or the built defaults). Lines with a placeholder, a pipe, a native target, `cache clean`, `yckr --b` or another program are listed as not executed, with the reason. The run works in its own new folder under `commands/` in the scratch folder, removes only that folder, and ends with the counts by kind (`ty`, `yckr --kw`, `yckr --k`): passed, failed and not executed. |
+| `bun run verify:snippets --suite=tsc` | Type-checks every JavaScript and TypeScript example project with `bun check`, using the `jsconfig.json` files that `yckr --kw init` writes. The suite keeps the name `tsc`; `bun check` reports the same diagnostics. |
+| `bun run verify:snippets --suite=commands` | Runs every `yckr --kw` and `yckr --k` line of the `.sh` command blocks in `content/`, each in its own new project. A one-time command must exit 0. A `serve`, `dev`, `preview` or `start` line runs on port 0, must print `ready at`, answer `GET /` below 500 and stop when asked; a `start` line gets a `yckr --kw bundle` first. An `init` line runs in an empty folder with `--skip-tools`, so the check installs nothing. `yckr` lines use the launcher with the `kwyckr` and `kyckr` engines staged and pinned in a `yckr.lock`. Each run prints the paths and SHA-256 of the binaries from `KWYCKR_BIN`, `KYCKR_BIN` and `YCKR_BIN` (or the built defaults). Lines with a placeholder, a pipe, a native target, `cache clean`, `yckr --b` or another program are listed as not executed, with the reason. The run works in its own new folder under `commands/` in the scratch folder, removes only that folder, and ends with the counts by kind (`ty`, `yckr --kw`, `yckr --k`): passed, failed and not executed. |
 | `bun run verify:snippets --feature=<id>` | Checks one feature, such as `--feature=iteration`. It runs only the features suite. |
 | `bun run verify:snippets --section="<heading>"` | Checks one docs section, such as `--section="Security"`. It runs only the guides suite. Add `--suite=` to choose another suite, for example `--suite=tsc`. |
 | `bun run verify:snippets --shard=<index>/<count>` | Runs one share of the steps, such as `--shard=2/3`, so several machines can split a run. Shard 1 also runs the checks that are not split. The shards of one count together run every step once. |
@@ -67,7 +67,7 @@ build is worse than no example.
 
 `verify:snippets` remembers each build, test-unit and type-check step that
 passed. The next run skips a step when all of its inputs are the same: the
-example's files, the `ty`, `kwyckr`, `kyckr` and `yckr` binaries, the lock files, the verifier scripts, the
+example's files, the `kwyckr`, `kyckr` and `yckr` binaries, the lock files, the verifier scripts, the
 `TAC_*` settings and the version of every toolchain (`rustc`, `dotnet`,
 `swiftc`, `go`, `tinygo`, `emcc`, `dart`, `kotlinc`, TeaVM and the others).
 A skipped step shows `(cached)`. HTTP and browser checks always run. A step that failed
@@ -103,7 +103,7 @@ Client Rust, Swift, Kotlin and C# examples are compiled for the web, the way the
 site ships them. When a language's web toolchain is missing, the verifier
 stages native source instead and says so; with
 `TAC_SNIPPETS_REQUIRE_TOOLCHAINS=1` the missing toolchain is a failure. Each
-example keeps its `dist` folder between runs, so `ty bundle` reuses the
+example keeps its `dist` folder between runs, so `yckr --kw bundle` reuses the
 compressed files of a runtime that did not change.
 
 ## Code examples
@@ -135,7 +135,7 @@ not match `content/` or when a file in `content/` is not used.
 `bun run verify:snippets` builds and runs the examples. The "Edit this page"
 link on a docs page opens the JSON file of that topic or feature.
 
-`content/` is not part of the site: `ty bundle`, `ty preview` and `ty test`
+`content/` is not part of the site: `yckr --kw bundle`, `yckr --kw preview` and `yckr --kw test`
 read only `client/`, `server/` and the root configuration, and the root type
 check skips it.
 
@@ -162,7 +162,7 @@ The recordings are refreshed and committed at each release. They live in
    that passes to `.runs/` in the staging folder (`TAC_SNIPPETS_SCRATCH`), at its path under
    `content/`. Each recording keeps a SHA-256 hash of every example file the
    run used. The release gates run this on the release commit, with every
-   server toolchain, Redis and a `ty` built with all storage features.
+   server toolchain, Redis and a `kwyckr` built with all storage features.
 2. Before the release branch is cut, the recordings replace the contents of
    `runs/` in a commit to `develop`
    (`rsync -a --delete <staging folder>/.runs/ runs/`).
@@ -171,7 +171,7 @@ The recordings are refreshed and committed at each release. They live in
    recordings it left out. An example that changed after it was recorded
    shows "No recorded output" until the next release records it again.
 4. `bun run bundle`, which the release workflow runs, runs step 3 and then
-   `ty bundle`, which copies them into the site.
+   `yckr --kw bundle`, which copies them into the site.
 
 `client/shared/data/runs/` is not in git. `bun run content --runs <folder>`
 publishes the recordings in another folder instead of `runs/`, for example
@@ -264,7 +264,7 @@ release as the toolchain image:
   which stays writable on Lambda) before it starts, so `yckr` never
   downloads an engine. The build bundles every example with `kwyckr bundle .`
   and then deletes Tachyon's shared copy of each compiled handler, since
-  each example keeps its own. The image has no `ty`.
+  each example keeps its own.
 
 The container starts `bun runner/main.ts`, which starts the snippet host and
 the website pair, with the frontend on port 8000.
@@ -319,9 +319,9 @@ to use another DuVay component, add its module to `build.modules` and
 hashes, rebuilds the file and stops with the new hash when the output changed;
 put that hash in `PROVENANCE.json` and `tac.scriptSources`.
 
-Each component keeps its layout and text styles in `tac.css`, next to its HTML.
+Each component keeps its layout and text styles in `view.css`, next to its HTML.
 `bun run styles` reads each template on its own with the pinned Tailwind
-scanner and compiler. In that component's `tac.css` it replaces only the
+scanner and compiler. In that component's `view.css` it replaces only the
 generated region, and it keeps the rules you wrote outside that region.
 Tailwind's CSS `@property` registrations are global, so they live in
 `tailwind-properties.css`; Tachyon still scopes the generated selectors to

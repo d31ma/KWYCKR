@@ -9,12 +9,12 @@
       "code": { "file": "client/manifest.json" }
     },
     {
-      "name": "client/pages/tac.html",
-      "code": { "file": "client/pages/tac.html" }
+      "name": "client/pages/view.html",
+      "code": { "file": "client/pages/view.html" }
     },
     {
-      "name": "client/components/status/badge/tac.html",
-      "code": { "file": "client/components/status/badge/tac.html" }
+      "name": "client/components/status/badge/view.html",
+      "code": { "file": "client/components/status/badge/view.html" }
     },
     {
       "name": "client/services/BadgeService.js",

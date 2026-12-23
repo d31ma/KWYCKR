@@ -211,14 +211,14 @@
     },
     "pages": {
       "title": "Pages and URLs",
-      "summary": "Each folder under `client/pages` is one part of a URL. The `tac.html` file in a folder is the page for that URL. A folder whose name starts with `_`, such as `_topic`, matches any value in that part of the URL.",
+      "summary": "Each folder under `client/pages` is one part of a URL. The `view.html` file in a folder is the page for that URL. A folder whose name starts with `_`, such as `_topic`, matches any value in that part of the URL.",
       "before": [
         "first-app"
       ]
     },
     "templates": {
       "title": "Templates",
-      "summary": "A template is the `tac.html` file of a page or a component. It is HTML with a few additions. Braces show values. `on:` attributes run a method when an event happens. The `loop`, `logic` and `switch` elements repeat or hide parts of the page. A component is a part of a page that you can use again.",
+      "summary": "A template is the `view.html` file of a page or a component. It is HTML with a few additions. Braces show values. `on:` attributes run a method when an event happens. The `loop`, `logic` and `switch` elements repeat or hide parts of the page. A component is a part of a page that you can use again.",
       "before": [
         "pages"
       ]

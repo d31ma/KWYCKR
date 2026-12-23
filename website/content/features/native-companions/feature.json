@@ -5,15 +5,15 @@
   "group": "Polyglot",
   "files": [
     {
-      "name": "client/pages/tac.html",
+      "name": "client/pages/view.html",
       "code": {
-        "file": "client/pages/tac.html"
+        "file": "client/pages/view.html"
       }
     },
     {
-      "name": "client/components/basket/native/tac.html",
+      "name": "client/components/basket/native/view.html",
       "code": {
-        "file": "client/components/basket/native/tac.html"
+        "file": "client/components/basket/native/view.html"
       }
     },
     {

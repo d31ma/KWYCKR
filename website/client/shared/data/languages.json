@@ -7,11 +7,11 @@
         "note": "The Python example selects the pinned offline runtime with `tac.python`: exactly `{\"runtime\": \"pyodide-314.0.7\", \"profile\": \"offline\"}`; other values are refused. Projects without a Python service do not ship the Python runtime."
       },
       {
-        "name": "client/components/basket/tally/tac.html",
+        "name": "client/components/basket/tally/view.html",
         "code": "<article class=\"tally\">\n  <h1>{tally.count} in the basket</h1>\n  <p>That is {tally.doubled()} at two apiece.</p>\n  <p class=\"runtime\">Answered by {tally.runtime}.</p>\n</article>"
       },
       {
-        "name": "client/components/basket/tally/tac.css",
+        "name": "client/components/basket/tally/view.css",
         "code": ".tally {\n  padding: 1rem;\n  border: 1px solid var(--w-border);\n  border-radius: 12px;\n}\n\n.runtime {\n  font-size: .875rem;\n  opacity: .7;\n}"
       },
       {

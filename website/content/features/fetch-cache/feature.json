@@ -251,15 +251,15 @@
       }
     },
     {
-      "name": "client/pages/tac.html",
+      "name": "client/pages/view.html",
       "code": {
-        "file": "client/pages/tac.html"
+        "file": "client/pages/view.html"
       }
     },
     {
-      "name": "client/components/products/page/tac.html",
+      "name": "client/components/products/page/view.html",
       "code": {
-        "file": "client/components/products/page/tac.html"
+        "file": "client/components/products/page/view.html"
       }
     }
   ],

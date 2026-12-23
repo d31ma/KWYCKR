@@ -103,7 +103,7 @@ class WebsiteMigrationAcceptance {
   /** @param {string} output @returns {Promise<Record<string, unknown>>} */
   static async #styles(output) {
     const root = path.join(WebsiteMigrationAcceptance.#website, 'client/components')
-    const templates = (await WebsiteMigrationAcceptance.#files(root)).filter(file => path.basename(file) === 'tac.html')
+    const templates = (await WebsiteMigrationAcceptance.#files(root)).filter(file => path.basename(file) === 'view.html')
     const css = await readFile(path.join(output, '.tachyon/components.css'), 'utf8')
     const owners = templates.map(file => path.relative(root, path.dirname(file)).split(path.sep).join('-'))
     for (const owner of owners) {

@@ -47,7 +47,7 @@ afterEach(() => {
 describe('the snippet cache remembers only passed steps with the same inputs', () => {
   test('a step that passed before is found again', () => {
     const cache = CacheFixture.cache()
-    const root = CacheFixture.stagedProject({ 'client/pages/tac.html': '<main />' })
+    const root = CacheFixture.stagedProject({ 'client/pages/view.html': '<main />' })
     const key = cache.key(root, ['bundle', root])
     expect(cache.hasPassed(key)).toBe(false)
     cache.rememberPass(key, 'features / mount')
@@ -56,25 +56,25 @@ describe('the snippet cache remembers only passed steps with the same inputs', (
   })
 
   test('a changed file, command or toolchain gives a new key', () => {
-    const root = CacheFixture.stagedProject({ 'client/pages/tac.html': '<main />' })
+    const root = CacheFixture.stagedProject({ 'client/pages/view.html': '<main />' })
     const cache = CacheFixture.cache()
     const first = cache.key(root, ['bundle', root])
     expect(cache.key(root, ['test', root])).not.toBe(first)
     expect(CacheFixture.cache(true, 'kwyckr def').key(root, ['bundle', root])).not.toBe(first)
-    writeFileSync(path.join(root, 'client/pages/tac.html'), '<main>changed</main>')
+    writeFileSync(path.join(root, 'client/pages/view.html'), '<main>changed</main>')
     expect(cache.key(root, ['bundle', root])).not.toBe(first)
   })
 
   test('the staging path and the build output do not change the key', () => {
     const cache = CacheFixture.cache()
-    const first = CacheFixture.stagedProject({ 'client/pages/tac.html': '<main />' })
-    const second = CacheFixture.stagedProject({ 'client/pages/tac.html': '<main />', 'dist/index.html': 'built', '.tachyon/state': 'x' })
+    const first = CacheFixture.stagedProject({ 'client/pages/view.html': '<main />' })
+    const second = CacheFixture.stagedProject({ 'client/pages/view.html': '<main />', 'dist/index.html': 'built', '.tachyon/state': 'x' })
     expect(cache.key(first, ['bundle', first])).toBe(cache.key(second, ['bundle', second]))
   })
 
   test('--no-cache never reads an entry but still writes one', () => {
     const folder = CacheFixture.folder()
-    const root = CacheFixture.stagedProject({ 'client/pages/tac.html': '<main />' })
+    const root = CacheFixture.stagedProject({ 'client/pages/view.html': '<main />' })
     const writer = new SnippetCache(folder, false, 'kwyckr abc')
     const key = writer.key(root, ['bundle', root])
     writer.rememberPass(key, 'features / mount')
@@ -83,7 +83,7 @@ describe('the snippet cache remembers only passed steps with the same inputs', (
   })
 
   test('a key is refused before the toolchain fingerprint is read', () => {
-    const root = CacheFixture.stagedProject({ 'client/pages/tac.html': '<main />' })
+    const root = CacheFixture.stagedProject({ 'client/pages/view.html': '<main />' })
     expect(() => CacheFixture.cache(true, '').key(root, ['bundle', root])).toThrow('toolchain fingerprint')
   })
 })

@@ -47,7 +47,7 @@ class HeldClientsGate {
         HeldClientsGate.write(project, name, readFileSync(path.join(source, name), 'utf8'))
       }
     }
-    HeldClientsGate.write(project, 'client/pages/tac.html', HeldClientsGate.page)
+    HeldClientsGate.write(project, 'client/pages/view.html', HeldClientsGate.page)
     HeldClientsGate.write(project, 'client/manifest.json', `${JSON.stringify(HeldClientsGate.manifest)}\n`)
     return project
   }

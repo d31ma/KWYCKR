@@ -1,7 +1,7 @@
 client/
   manifest.json
-  pages/tac.html                  a page: its folder is its URL
-  components/hero/card/tac.html   a component: the <hero-card> tag
+  pages/view.html                 a page: its folder is its URL
+  components/hero/card/view.html  a component: the <hero-card> tag
   services/HeroService.js         @Service: data and actions of a view
   models/Hero.ts                  data types, no role
   remotes/HeroClient.js           @HTTPClient: calls the server

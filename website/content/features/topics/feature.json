@@ -191,15 +191,15 @@
       }
     },
     {
-      "name": "client/pages/inventory/tac.html",
+      "name": "client/pages/inventory/view.html",
       "code": {
-        "file": "../../docs/storage/topics/client/pages/inventory/tac.html"
+        "file": "../../docs/storage/topics/client/pages/inventory/view.html"
       }
     },
     {
-      "name": "client/components/inventory/feed/tac.html",
+      "name": "client/components/inventory/feed/view.html",
       "code": {
-        "file": "../../docs/storage/topics/client/components/inventory/feed/tac.html"
+        "file": "../../docs/storage/topics/client/components/inventory/feed/view.html"
       }
     },
     {

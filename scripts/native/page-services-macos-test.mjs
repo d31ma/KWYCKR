@@ -213,7 +213,7 @@ class MacOsPageServicesTest {
     } finally {
       this.close(app, id)
     }
-    console.log(`ok - a component's tac.css colored only its own paragraph ${PageServicesFixture.scopedColor} in the macOS WKWebView app: ${PageServicesFixture.scopedVerdict}`)
+    console.log(`ok - a component's view.css colored only its own paragraph ${PageServicesFixture.scopedColor} in the macOS WKWebView app: ${PageServicesFixture.scopedVerdict}`)
   }
 
   static async main() {

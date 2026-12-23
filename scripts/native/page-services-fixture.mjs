@@ -20,11 +20,11 @@ export class PageServicesFixture {
   static scopedVerdict = 'Style stays inside its component'
   static scopedFiles = {
     'client/manifest.json': JSON.stringify({ name: 'Scoped Style', tac: { application: { id: 'dev.kwyckr.scoped-style' }, ...Object.fromEntries(['names', 'constants', 'visibility', 'duplication', 'cohesion'].map((name) => [name, { check: false }])) } }, null, 2),
-    'client/pages/tac.html': '<style-plain />\n<style-card hydrate="load" />\n',
-    'client/components/style/plain/tac.html': '<p id="outside">Sibling paragraph</p>\n',
-    'client/components/style/card/tac.html': '<section>\n  <p id="inside">Card paragraph</p>\n  <style-inner />\n  <p>{styleProbe.verdict}</p>\n  <p>Colors {styleProbe.colors}</p>\n</section>\n',
-    'client/components/style/card/tac.css': `p { color: ${PageServicesFixture.scopedColor}; }\n`,
-    'client/components/style/inner/tac.html': '<p id="nested">Inner paragraph</p>\n',
+    'client/pages/view.html': '<style-plain />\n<style-card hydrate="load" />\n',
+    'client/components/style/plain/view.html': '<p id="outside">Sibling paragraph</p>\n',
+    'client/components/style/card/view.html': '<section>\n  <p id="inside">Card paragraph</p>\n  <style-inner />\n  <p>{styleProbe.verdict}</p>\n  <p>Colors {styleProbe.colors}</p>\n</section>\n',
+    'client/components/style/card/view.css': `p { color: ${PageServicesFixture.scopedColor}; }\n`,
+    'client/components/style/inner/view.html': '<p id="nested">Inner paragraph</p>\n',
     'client/services/StyleProbeService.js': `@Service
 export default class StyleProbeService {
   static WAIT = 60000;
@@ -114,8 +114,8 @@ export default class WindowRefusalService {
     ['wait', ['Visits 2']],
   ]
   static storedFieldFiles = {
-    'client/pages/tac.html': '<visit-panel hydrate="load" />\n',
-    'client/components/visit/panel/tac.html': '<button on:click="visit.visit()">Visit</button>\n<p>Visits {visit.visits}</p>\n<button on:click="reload.mark()">Mark the page</button>\n<p>Page {reload.state}</p>\n<button on:click="reload.again()">Reload the page</button>\n',
+    'client/pages/view.html': '<visit-panel hydrate="load" />\n',
+    'client/components/visit/panel/view.html': '<button on:click="visit.visit()">Visit</button>\n<p>Visits {visit.visits}</p>\n<button on:click="reload.mark()">Mark the page</button>\n<p>Page {reload.state}</p>\n<button on:click="reload.again()">Reload the page</button>\n',
     'client/services/VisitService.rs': `#[Service]
 #[derive(Default)]
 struct VisitService {
@@ -208,8 +208,8 @@ export default class ReloadService {
   static stageWindowRefusal(project, id) {
     const application = this.stage(project, 'window-controls', 'Catalog', id)
     const files = {
-      'client/pages/tac.html': '<window-refusal hydrate="load" />\n',
-      'client/components/window/refusal/tac.html': '<main><h1>Window refusal</h1><p>Heard {windowRefusal.count}</p><p>{windowRefusal.first}</p><p>{windowRefusal.second}</p><p>{windowRefusal.done}</p></main>\n',
+      'client/pages/view.html': '<window-refusal hydrate="load" />\n',
+      'client/components/window/refusal/view.html': '<main><h1>Window refusal</h1><p>Heard {windowRefusal.count}</p><p>{windowRefusal.first}</p><p>{windowRefusal.second}</p><p>{windowRefusal.done}</p></main>\n',
       'client/services/WindowRefusalService.js': this.refusalService,
     }
     for (const [relative, source] of Object.entries(files)) {

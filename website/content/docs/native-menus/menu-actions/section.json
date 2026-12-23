@@ -28,27 +28,27 @@
       }
     },
     {
-      "name": "client/pages/tac.html",
+      "name": "client/pages/view.html",
       "code": {
-        "file": "client/pages/tac.html"
+        "file": "client/pages/view.html"
       }
     },
     {
-      "name": "client/components/monitor/sections/tac.html",
+      "name": "client/components/monitor/sections/view.html",
       "code": {
-        "file": "client/components/monitor/sections/tac.html"
+        "file": "client/components/monitor/sections/view.html"
       }
     },
     {
-      "name": "client/pages/help/tac.html",
+      "name": "client/pages/help/view.html",
       "code": {
-        "file": "client/pages/help/tac.html"
+        "file": "client/pages/help/view.html"
       }
     },
     {
-      "name": "client/components/monitor/help/tac.html",
+      "name": "client/components/monitor/help/view.html",
       "code": {
-        "file": "client/components/monitor/help/tac.html"
+        "file": "client/components/monitor/help/view.html"
       }
     }
   ],

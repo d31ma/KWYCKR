@@ -9,27 +9,27 @@
       }
     },
     {
-      "name": "client/pages/tac.html",
+      "name": "client/pages/view.html",
       "code": {
-        "file": "client/pages/tac.html"
+        "file": "client/pages/view.html"
       }
     },
     {
-      "name": "client/components/observatory/top-bar/tac.html",
+      "name": "client/components/observatory/top-bar/view.html",
       "code": {
-        "file": "client/components/observatory/top-bar/tac.html"
+        "file": "client/components/observatory/top-bar/view.html"
       }
     },
     {
-      "name": "client/components/observatory/top-bar/tac.css",
+      "name": "client/components/observatory/top-bar/view.css",
       "code": {
-        "file": "client/components/observatory/top-bar/tac.css"
+        "file": "client/components/observatory/top-bar/view.css"
       }
     },
     {
-      "name": "client/components/observatory/running/tac.html",
+      "name": "client/components/observatory/running/view.html",
       "code": {
-        "file": "client/components/observatory/running/tac.html"
+        "file": "client/components/observatory/running/view.html"
       }
     }
   ],

@@ -13,7 +13,7 @@
   },
   {
     "question": "How does Tachyon define a route?",
-    "answer": "A page's folder defines its URL. A folder under `client/pages` that has a `tac.html` file is a page. A folder whose name starts with an underscore is a dynamic segment. A dynamic segment matches any value in that part of the URL. A REST endpoint (a URL that the server answers) is a method of a controller class in `server/controllers`. `@RequestRoute(\"/orders\")` on the class and `@GetRoute(\"/{id}\")` on the method give its path. You do not need to update a separate route table."
+    "answer": "A page's folder defines its URL. A folder under `client/pages` that has a `view.html` file is a page. A folder whose name starts with an underscore is a dynamic segment. A dynamic segment matches any value in that part of the URL. A REST endpoint (a URL that the server answers) is a method of a controller class in `server/controllers`. `@RequestRoute(\"/orders\")` on the class and `@GetRoute(\"/{id}\")` on the method give its path. You do not need to update a separate route table."
   },
   {
     "question": "Can I write a controller in a language that Tachyon does not support?",

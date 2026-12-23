@@ -9,27 +9,27 @@
       }
     },
     {
-      "name": "client/pages/tac.html",
+      "name": "client/pages/view.html",
       "code": {
-        "file": "client/pages/tac.html"
+        "file": "client/pages/view.html"
       }
     },
     {
-      "name": "client/pages/help/tac.html",
+      "name": "client/pages/help/view.html",
       "code": {
-        "file": "client/pages/help/tac.html"
+        "file": "client/pages/help/view.html"
       }
     },
     {
-      "name": "client/components/catalog/home/tac.html",
+      "name": "client/components/catalog/home/view.html",
       "code": {
-        "file": "client/components/catalog/home/tac.html"
+        "file": "client/components/catalog/home/view.html"
       }
     },
     {
-      "name": "client/components/catalog/help/tac.html",
+      "name": "client/components/catalog/help/view.html",
       "code": {
-        "file": "client/components/catalog/help/tac.html"
+        "file": "client/components/catalog/help/view.html"
       }
     }
   ],

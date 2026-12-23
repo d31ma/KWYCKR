@@ -32,15 +32,15 @@
       }
     },
     {
-      "name": "client/pages/tac.html",
+      "name": "client/pages/view.html",
       "code": {
-        "file": "client/pages/tac.html"
+        "file": "client/pages/view.html"
       }
     },
     {
-      "name": "client/components/greeting/tac.html",
+      "name": "client/components/greeting/view.html",
       "code": {
-        "file": "client/components/greeting/tac.html"
+        "file": "client/components/greeting/view.html"
       }
     },
     {
