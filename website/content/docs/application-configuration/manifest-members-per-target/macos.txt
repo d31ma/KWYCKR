@@ -181,6 +181,9 @@ tac.browserApis preferenceStrings
   honored: the web view's localStorage, kept on disk
 
 tac.nativeCapabilities
+  honored: the app grants only the listed native capabilities
+
+tac.nativeCapabilities filePicker
   honored: filePicker opens the system file panel (NSOpenPanel) for page, Swift and Rust services, and for C# and Kotlin services, which run as WebAssembly on macOS and reach the panel through the page; C# and Kotlin fields chose, read and cancelled in the panel on macOS 26 (FP5), and so did a linked Rust field (MA1) and a linked Swift field (MA7)
 
 tac.nativeCapabilities loginItem
