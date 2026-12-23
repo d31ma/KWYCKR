@@ -47,5 +47,5 @@ Start with:
 most used framework and design pattern in each supported language.
 
 Decisions that are hard to undo are in [`adr/`](adr/). Public machine
-contracts are in YCKR at rev 568872b5, folder `api/` (the revision KWYCKR
+contracts are in YCKR at rev eb1b701a, folder `api/` (the revision KWYCKR
 pins). YCKR's `yckr-contracts` test suite runs them as tests.
