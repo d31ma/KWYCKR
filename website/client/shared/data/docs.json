@@ -9440,12 +9440,24 @@
           "body": "A macOS app can start by itself when the person logs in. Add `loginItem` to `tac.nativeCapabilities` in `client/manifest.json`, and give a service a `loginItem` field. It has three calls: `status()` reads the state, `register()` adds the app to the login items, and `unregister()` removes it. Each call answers with the state after it. Read the state again when the page opens, because the person can change it in System Settings.\n\nThe answers are `enabled`, `disabled`, `requiresApproval` (the person must allow the app in System Settings, under Login Items), `denied` (the manifest has no grant), `unavailable` (macOS did not make the change), `disposed` (the page is gone) and `unsupported`. Ask the person first, for example with a switch: the host never adds the app by itself. Register from the installed app, because macOS keeps the path of the app that registered.\n\nThis works on macOS 13 and later. Windows, Linux, iOS, Android and a browser tab answer `unsupported`, and the build prints a note. TypeScript uses the same field as JavaScript. Rust, Swift, C# and Kotlin services use the type `LoginItem` with the same three calls. Java, Go and Lua services do not have it: the field stops the build. Dart, Ruby, Python and F# services do not have it either: a `LoginItem` field of a `NeedsAll` service stays a page property, and the build stops with `KW1407` when the page does not pass it. A C++ `Needs` field of the type `LoginItem` stops the build with `YC1372`. A service with application lifetime cannot have the field (ADR 0154).",
           "files": [
             {
+              "name": "client/manifest.json",
+              "code": "{\n  \"tac\": {\n    \"nativeCapabilities\": [\"loginItem\"]\n  }\n}\n"
+            },
+            {
               "name": "client/services/StartupService.js",
               "code": "@Service\nexport default class StartupService {\n  /** @type {TacLoginItem} */\n  @Needs\n  loginItem;\n\n  /** @type {string} */\n  status = \"\";\n\n  /** @returns {Promise<void>} */\n  async turnOn() {\n    this.status = await this.loginItem.register();\n  }\n\n  /** @returns {Promise<void>} */\n  async turnOff() {\n    this.status = await this.loginItem.unregister();\n  }\n}\n"
             },
             {
               "name": "client/services/StartupService.ts",
               "code": "@Service\nexport default class StartupService {\n  @Needs\n  loginItem!: TacLoginItem;\n\n  status: string = '';\n\n  async turnOn(): Promise<void> {\n    this.status = await this.loginItem.register();\n  }\n\n  async turnOff(): Promise<void> {\n    this.status = await this.loginItem.unregister();\n  }\n}\n"
+            },
+            {
+              "name": "client/pages/view.html",
+              "code": "<startup-panel />\n"
+            },
+            {
+              "name": "client/components/startup/panel/view.html",
+              "code": "<main>\n  <h1>Start at login</h1>\n  <button type=\"button\" on:click=\"startup.turnOn()\">Turn on</button>\n  <button type=\"button\" on:click=\"startup.turnOff()\">Turn off</button>\n  <p>{startup.status}</p>\n</main>\n"
             }
           ]
         },
