@@ -27,10 +27,10 @@ impl ComponentTagNotes {
         notes
     }
 
-    fn collect(&self, program: &TemplateProgram, nodes: &[TemplateNode], notes: &mut Vec<String>) {
+    fn collect(&self, program: &TemplateProgram, nodes: &[TemplateNode], found: &mut Vec<String>) {
         for node in nodes {
-            notes.extend(self.note(program, node));
-            self.collect(program, node.kind.children().unwrap_or_default(), notes);
+            found.extend(self.note(program, node));
+            self.collect(program, node.kind.children().unwrap_or_default(), found);
         }
     }
 
