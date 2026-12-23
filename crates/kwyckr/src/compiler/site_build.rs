@@ -169,6 +169,14 @@ impl<'a> SiteBuild<'a> {
         Self::programs_or_failure(programs, diagnostics)
     }
 
+    pub(super) fn add_tag_notes(&mut self, programs: &BTreeMap<String, TemplateProgram>) {
+        self.service_notes
+            .extend(crate::template::ComponentTagNotes::of(
+                &self.components,
+                programs.values(),
+            ));
+    }
+
     pub(super) fn add_route_files(
         &mut self,
         programs: &BTreeMap<String, TemplateProgram>,

@@ -19,6 +19,7 @@ mod component_slots;
 mod component_style_ownership;
 #[cfg(test)]
 mod component_style_ownership_tests;
+mod component_tag_notes;
 mod component_tree;
 mod context;
 #[cfg(test)]
@@ -103,6 +104,7 @@ pub use braced_attribute::BracedAttribute;
 pub(crate) use client::ClientViewRenderer;
 pub(crate) use component::ComponentDefinition;
 pub use component::ComponentRegistry;
+pub(crate) use component_tag_notes::ComponentTagNotes;
 pub(crate) use context::client_route_context;
 pub(crate) use expression::{Expression, Scope};
 pub use frontend::TemplateFrontend;

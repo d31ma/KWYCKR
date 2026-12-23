@@ -7,6 +7,13 @@ impl NearestName {
         Self::same_letters(written, names).or_else(|| Self::fewest_mistakes(written, names))
     }
 
+    pub(super) fn one_mistake<'a>(written: &str, names: &'a [String]) -> Option<&'a str> {
+        names
+            .iter()
+            .find(|name| Self::mistakes(written, name) == 1)
+            .map(String::as_str)
+    }
+
     pub(super) fn plain(name: &str) -> String {
         name.replace('_', "").to_lowercase()
     }

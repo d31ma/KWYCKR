@@ -12,6 +12,14 @@ own, independent major versions.
 
 ### Changed
 
+- **A wrong `@Needs` name or component tag no longer gives an empty page.**
+  The page fills a JavaScript or TypeScript `@Needs` field by the name of the
+  service, so a field `priceService` for `PriceService` stayed undefined. The
+  build now stops with `KW2015` and says that the field must be `price`. A
+  field with `@Named` is not checked. A tag that lost its folder name, such as
+  `<theme-switch>` for `<site-theme-switch>`, or that has one wrong letter,
+  gets a build note with the file, the line and the right tag. The build goes
+  on, because a script can define its own elements.
 - **Page and component files are named `view`** (YCKR ADR 0004, the first of
   three steps). `yckr --kw init` writes `view.html` and `view.css`, and
   messages name them. The old file names still work for now, and a later

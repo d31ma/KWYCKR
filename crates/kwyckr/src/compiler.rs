@@ -15,6 +15,8 @@ mod component_style_boundary;
 mod component_style_boundary_tests;
 mod component_styles;
 #[cfg(test)]
+mod component_tag_notes_tests;
+#[cfg(test)]
 mod csharp_task_model_tests;
 mod css_escape;
 mod css_imports;
@@ -109,6 +111,9 @@ mod script_marker_proof_tests;
 mod script_marker_tests;
 #[cfg(test)]
 mod script_named_needs_tests;
+mod script_need_names;
+#[cfg(test)]
+mod script_need_names_tests;
 #[cfg(test)]
 mod script_reach_marker_tests;
 #[cfg(test)]
@@ -647,6 +652,7 @@ impl WebCompiler {
         remote_origins::RemoteOrigins::check(build.snapshot_root, &site.yon_origins)?;
         let cache_rules = ServiceWorker::cache_rules_literal(&site.cache_rules)?;
         let programs = build.compile_route_programs()?;
+        build.add_tag_notes(&programs);
         let previous = options
             .incremental
             .then(|| BuildState::load(&build.output_directory))

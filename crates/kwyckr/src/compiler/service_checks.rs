@@ -1,3 +1,4 @@
+use super::script_need_names::ScriptNeedNames;
 use super::unprovided_capability::UnprovidedCapability;
 use crate::Failure;
 use crate::behavior::ServiceRolesExt;
@@ -14,9 +15,11 @@ impl ServiceChecks {
         services: &ServiceRegistry,
         target: Option<yckr_contracts::NativeTarget>,
     ) -> Result<(), Failure> {
-        services
-            .iter()
-            .try_for_each(|(_, service)| Self::validate(snapshot_root, service, target))
+        let names = ScriptNeedNames::new(snapshot_root, services);
+        services.iter().try_for_each(|(_, service)| {
+            names.refuse(service)?;
+            Self::validate(snapshot_root, service, target)
+        })
     }
 
     #[cfg(test)]

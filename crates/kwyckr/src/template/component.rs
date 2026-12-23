@@ -83,6 +83,10 @@ impl ComponentRegistry {
     pub(crate) fn digest(&self) -> &str {
         &self.digest
     }
+
+    pub(crate) fn programs(&self) -> impl Iterator<Item = &TemplateProgram> {
+        self.components.values().map(ComponentDefinition::program)
+    }
 }
 
 fn regular_component_root(project_root: &Path) -> Result<Option<PathBuf>, Failure> {
