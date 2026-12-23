@@ -425,7 +425,7 @@ EOF
   check_message "project cannot register a Ruby interpreter" "YC1502" "The 'interpreters' field was removed" <<EOF
 client/pages/view.html	${PAGE}
 client/components/test/view/view.html	${VIEW}
-.tachyonrc	{"interpreters":{"rb":["ruby"]}}
+.yckrrc	{"interpreters":{"rb":["ruby"]}}
 EOF
 }
 
@@ -485,10 +485,10 @@ client/components/test/view/view.html	${VIEW}
 server/workers/job.js	export class Handler { static GET() { return { status: 204 } } }
 EOF
 
-  check ".tachyonrc present" "ok" <<EOF
+  check ".yckrrc present" "ok" <<EOF
 client/pages/view.html	${PAGE}
 client/components/test/view/view.html	${VIEW}
-.tachyonrc	{"interpreters":{}}
+.yckrrc	{"interpreters":{}}
 EOF
 
   check "controller importing a service module is not executed at build" "ok" <<EOF
