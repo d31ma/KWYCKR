@@ -50,7 +50,7 @@ describe('shared site parts', () => {
   test('a missing copy is reported', () => {
     const folder = SharedPartsFixture.copied()
     rmSync(path.join(folder, 'client/components/site/family'), { recursive: true })
-    expect(SharedParts.differences(SharedParts.website, folder)).toContain('client/components/site/family/tac.html')
+    expect(SharedParts.differences(SharedParts.website, folder)).toContain('client/components/site/family/view.html')
   })
 
   test('the check command fails on a difference', () => {

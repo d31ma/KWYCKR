@@ -8,15 +8,15 @@
       "note": "The Python example selects the pinned offline runtime with `tac.python`: exactly `{\"runtime\": \"pyodide-314.0.7\", \"profile\": \"offline\"}`; other values are refused. Projects without a Python service do not ship the Python runtime."
     },
     {
-      "name": "client/components/basket/tally/tac.html",
+      "name": "client/components/basket/tally/view.html",
       "code": {
-        "file": "client/components/basket/tally/tac.html"
+        "file": "client/components/basket/tally/view.html"
       }
     },
     {
-      "name": "client/components/basket/tally/tac.css",
+      "name": "client/components/basket/tally/view.css",
       "code": {
-        "file": "client/components/basket/tally/tac.css"
+        "file": "client/components/basket/tally/view.css"
       }
     },
     {

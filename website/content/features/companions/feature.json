@@ -5,12 +5,12 @@
   "group": "Client views",
   "files": [
     {
-      "name": "client/pages/tac.html",
-      "code": { "file": "client/pages/tac.html" }
+      "name": "client/pages/view.html",
+      "code": { "file": "client/pages/view.html" }
     },
     {
-      "name": "client/components/basket/summary/tac.html",
-      "code": { "file": "client/components/basket/summary/tac.html" }
+      "name": "client/components/basket/summary/view.html",
+      "code": { "file": "client/components/basket/summary/view.html" }
     },
     {
       "name": "client/services/BasketService.js",
@@ -61,8 +61,8 @@
       "code": { "file": "conventions.txt" }
     },
     {
-      "name": "client/components/cart/summary/tac.html",
-      "code": { "file": "client/components/cart/summary/tac.html" }
+      "name": "client/components/cart/summary/view.html",
+      "code": { "file": "client/components/cart/summary/view.html" }
     },
     {
       "name": "client/services/CartService.js",
@@ -109,8 +109,8 @@
       "code": { "file": "client/services/CartService.fs" }
     },
     {
-      "name": "client/components/live-total/tac.html",
-      "code": { "file": "client/components/live-total/tac.html" }
+      "name": "client/components/live-total/view.html",
+      "code": { "file": "client/components/live-total/view.html" }
     },
     {
       "name": "client/services/LiveTotalService.js",

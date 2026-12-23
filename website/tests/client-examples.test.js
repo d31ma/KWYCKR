@@ -47,8 +47,8 @@ function instanceNameOf(className) {
 function generatedPageFiles(classNames) {
   const placeholders = classNames.map((className) => `{${instanceNameOf(className)}}`)
   return [
-    { name: 'client/pages/tac.html', code: '<example-view hydrate="load" />\n' },
-    { name: 'client/components/example/view/tac.html', code: `<main>${placeholders.join(' ')}</main>\n` },
+    { name: 'client/pages/view.html', code: '<example-view hydrate="load" />\n' },
+    { name: 'client/components/example/view/view.html', code: `<main>${placeholders.join(' ')}</main>\n` },
   ]
 }
 
@@ -92,7 +92,7 @@ function serviceExamplesFromFiles(label, files = []) {
       && (!/\.(js|ts|dart|swift|kt|cs|rs|go)$/.test(name) || name.endsWith(`.${extension}`) || isImported(name))
     const project = files.filter(({ name }) => isClientFileForLanguage(name))
     const classes = services.map(({ name }) => classNameOf(name))
-    const hasPage = project.some(({ name }) => /^client\/pages\/.*tac\.html$/.test(name))
+    const hasPage = project.some(({ name }) => /^client\/pages\/.*view\.html$/.test(name))
     const exampleFiles = hasPage ? project : [...generatedPageFiles(classes), ...project]
     examples.push({ name: `${label} [${extension}]`, classes, files: exampleFiles })
   }

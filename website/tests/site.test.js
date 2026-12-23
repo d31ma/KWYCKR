@@ -207,8 +207,8 @@ describe('published output', () => {
     const components = fileURLToPath(new URL('../client/components', import.meta.url))
     const views = []
     for (const file of await listFiles(components)) {
-      expect(['tac.html', 'tac.css'], file.path).toContain(file.name)
-      if (file.name === 'tac.html') views.push(file.path)
+      expect(['view.html', 'view.css'], file.path).toContain(file.name)
+      if (file.name === 'view.html') views.push(file.path)
     }
     expect(views.length).toBeGreaterThan(15)
 
@@ -274,8 +274,8 @@ describe('language coverage', () => {
       const entries = section.files.filter(file => entryPattern.test(file.name))
       expect(entries.map(file => file.name.split('.').pop()).sort()).toEqual(extensions)
       if (framework === 'tac') {
-        expect(section.files.some(file => file.name === 'client/pages/tac.html' && file.code.includes('<money-panel'))).toBe(true)
-        expect(Found.required(section.files.find(file => file.name === 'client/components/money/panel/tac.html')).code).toContain('{money.amount}')
+        expect(section.files.some(file => file.name === 'client/pages/view.html' && file.code.includes('<money-panel'))).toBe(true)
+        expect(Found.required(section.files.find(file => file.name === 'client/components/money/panel/view.html')).code).toContain('{money.amount}')
       }
       for (const extension of extensions) {
         const entry = entries.find(file => file.name.endsWith(`.${extension}`))
@@ -352,12 +352,12 @@ describe('language coverage', () => {
       server: { host: '127.0.0.1', port: 8080 },
       catalog: { page: { size: 20 } },
     })
-    const topicTemplate = await read('client/components/docs/topic/tac.html')
+    const topicTemplate = await read('client/components/docs/topic/view.html')
     expect(topicTemplate).toContain(':axis="section.axis')
   })
 
   test('a docs section shows its summary as a lede before its body', async () => {
-    const topicTemplate = await read('client/components/docs/topic/tac.html')
+    const topicTemplate = await read('client/components/docs/topic/view.html')
     const lede = topicTemplate.indexOf('inlineCode.parts(section.summary)')
     expect(lede).toBeGreaterThan(-1)
     expect(lede).toBeLessThan(topicTemplate.indexOf('block of section.blocks'))
@@ -391,8 +391,8 @@ describe('language coverage', () => {
       expect(service.code).toContain('export default class CatalogService')
       expect(service.code).not.toMatch(/\bconstructor\s*\(|@Needs\(|\bfetch\s*\(/)
     }
-    expect(Found.required(clients.files.find(file => file.name === 'client/components/catalog/page/tac.html')).code).toContain('catalog.load()')
-    expect(Found.required(clients.files.find(file => file.name === 'client/pages/tac.html')).code).toContain('<catalog-page')
+    expect(Found.required(clients.files.find(file => file.name === 'client/components/catalog/page/view.html')).code).toContain('catalog.load()')
+    expect(Found.required(clients.files.find(file => file.name === 'client/pages/view.html')).code).toContain('<catalog-page')
     expect(JSON.stringify(docs)).not.toMatch(/\.modules?\.json/)
   })
 
@@ -477,7 +477,7 @@ describe('language coverage', () => {
     expect(section.files.some((file) => /\/yon\./.test(file.name))).toBe(false)
     const swift = Found.required(section.files.find((file) => file.name.endsWith('Service.swift')))
     expect(swift.name).toBe('client/services/SettingsService.swift')
-    expect(Found.required(section.files.find((file) => file.name.endsWith('/tac.html') && file.name.startsWith('client/components/'))).code).toContain('{settings.')
+    expect(Found.required(section.files.find((file) => file.name.endsWith('/view.html') && file.name.startsWith('client/components/'))).code).toContain('{settings.')
     expect(swift.code).toContain('PublicValues')
     expect(swift.code).not.toContain('YON_CATALOG_PAGE_SIZE')
   })
@@ -500,9 +500,9 @@ describe('language coverage', () => {
     expect(yon).toHaveLength(15)
     for (const file of languages.tac.files) {
       expect(file.code.length).toBeGreaterThan(20)
-      expect(file.name).toMatch(/^client\/manifest\.json$|^client\/components\/basket\/tally\/tac\.(html|css)$|^client\/services\/TallyService\.[a-z]+$/)
+      expect(file.name).toMatch(/^client\/manifest\.json$|^client\/components\/basket\/tally\/view\.(html|css)$|^client\/services\/TallyService\.[a-z]+$/)
     }
-    expect(Found.required(languages.tac.files.find((file) => file.name.endsWith('/tac.html'))).code).toContain('{tally.')
+    expect(Found.required(languages.tac.files.find((file) => file.name.endsWith('/view.html'))).code).toContain('{tally.')
     for (const entry of languages.yon.entries) {
       const names = entry.files.map((file) => file.name)
       expect(names.some((name) => name.startsWith('server/controllers/'))).toBe(true)
@@ -589,8 +589,8 @@ describe('discovery and metadata', () => {
                            '/shared/assets/logo-1024.png'])
     const files = [...icons, '/shared/assets/social.png'].map((file) => new URL(`../client${file}`, import.meta.url))
     expect(files.filter((file) => !existsSync(file))).toEqual([])
-    const header = await read('client/components/site/header/tac.html')
-    const footer = await read('client/components/site/footer/tac.html')
+    const header = await read('client/components/site/header/view.html')
+    const footer = await read('client/components/site/footer/view.html')
     expect(header).toContain('alt="KWYCKR logo"')
     expect(footer).toContain('alt="KWYCKR logo"')
     expect(header).toContain('>KWYCKR<')
@@ -608,12 +608,12 @@ describe('discovery and metadata', () => {
       expect(html).toContain('lang="en"')
       expect(html).toContain(`href="https://kw.yckr.dev${route === '/' ? '/' : route}"`)
     }
-    const layout = await read('client/components/site/layout/tac.html')
+    const layout = await read('client/components/site/layout/view.html')
     expect(layout).toContain('href="#main"')
     expect(layout).toContain('<site-header />')
     expect(layout).toContain('<site-footer />')
-    for (const view of ['client/pages/tac.html', 'client/pages/docs/tac.html',
-                        'client/pages/docs/features/tac.html']) {
+    for (const view of ['client/pages/view.html', 'client/pages/docs/view.html',
+                        'client/pages/docs/features/view.html']) {
       const authored = await read(view)
       expect(authored).toContain('<site-layout>')
       expect(authored).not.toContain('<site-header')
@@ -690,21 +690,21 @@ describe('feature catalogue', () => {
   })
 
   test('the removed releases page leaves nothing behind', async () => {
-    const header = await read('client/components/site/header/tac.html')
+    const header = await read('client/components/site/header/view.html')
     expect(header).not.toContain('/releases')
   })
 })
 
 describe('house style', () => {
   test('every page section uses the shared eyebrow, title and lede', async () => {
-    const sheets = await Promise.all(['home/hero', 'home/pillars', 'home/quickstart'].map(owner => read(`client/components/${owner}/tac.css`)))
+    const sheets = await Promise.all(['home/hero', 'home/pillars', 'home/quickstart'].map(owner => read(`client/components/${owner}/view.css`)))
     for (const rule of ['.eyebrow', '.section-title', '.section-lede', '.panel', '.command', '.stat-value']) {
       expect(sheets.join('\n')).toContain(rule)
     }
     expect(await read('client/shared/styles/site.css')).not.toContain('.section-title')
 
     for (const component of ['home/hero', 'home/pillars', 'home/quickstart', 'home/faq']) {
-      const html = await read(`client/components/${component}/tac.html`)
+      const html = await read(`client/components/${component}/view.html`)
       expect(html).toContain('class="eyebrow"')
     }
   })
@@ -794,10 +794,10 @@ describe('house style', () => {
       expect(css).toContain(`--theme-name: "Theme: ${theme}";`)
     }
 
-    const header = await read('client/components/site/header/tac.html')
+    const header = await read('client/components/site/header/view.html')
     expect(header).toContain('w-theme-toggle class="site-bar__theme" title="Change the theme: light, dark or auto"')
     expect(header).not.toContain('aria-label="Switch between the light and dark theme"')
-    const style = await read('client/components/site/header/tac.css')
+    const style = await read('client/components/site/header/view.css')
     expect(style).toContain('.site-bar__theme > .w-btn {\n  min-width: 44px;\n  min-height: 44px;')
     expect(style).toContain('content: var(--theme-name);')
     expect(style).toContain('padding-left: max(var(--w-space-4), env(safe-area-inset-left));')
@@ -807,14 +807,14 @@ describe('house style', () => {
   test('no page restates a number the data already carries', async () => {
     const components = await readdir(fileURLToPath(new URL('../client/components/site', import.meta.url)))
     expect(components).not.toContain('stats')
-    const home = await read('client/pages/tac.html')
+    const home = await read('client/pages/view.html')
     expect(home).not.toContain('site-stats')
   })
 })
 
 describe('responsive system', () => {
   test('layout is driven by space, not by a breakpoint list', async () => {
-    const sheets = await Promise.all(['site/footer', 'docs/catalog', 'docs/layout'].map(owner => read(`client/components/${owner}/tac.css`)))
+    const sheets = await Promise.all(['site/footer', 'docs/catalog', 'docs/layout'].map(owner => read(`client/components/${owner}/view.css`)))
     const css = sheets.join('\n')
     expect(css).toContain('repeat(auto-fit, minmax(min(100%, var(--col')
     expect(css).toContain('grid-auto-rows: 1fr')
@@ -825,16 +825,16 @@ describe('responsive system', () => {
 
   test('no template reintroduces a breakpoint grid', async () => {
     for (const template of ['site/footer', 'home/quickstart']) {
-      const html = await read(`client/components/${template}/tac.html`)
+      const html = await read(`client/components/${template}/view.html`)
       expect(html).not.toMatch(/\b(sm|md|lg|xl):grid-cols-/)
       expect(html).toContain('grid-auto')
     }
-    for (const stylesheet of ['client/components/site/footer/tac.css',
-                              'client/components/home/pillars/tac.css']) {
+    for (const stylesheet of ['client/components/site/footer/view.css',
+                              'client/components/home/pillars/view.css']) {
       const css = await read(stylesheet)
       expect(css).toContain('auto-fit')
     }
-    expect(await read('client/components/docs/catalog/tac.css')).toContain('.catalogue__card')
+    expect(await read('client/components/docs/catalog/view.css')).toContain('.catalogue__card')
   })
 
   test('the type scale interpolates rather than stepping', async () => {
@@ -855,18 +855,18 @@ describe('responsive system', () => {
     expect(css).toContain('--body-line-height: 1.7;')
     expect(css).toContain('--text-measure: 68ch;')
     expect(css).not.toMatch(/font-size: clamp\(/)
-    expect(await read('client/components/docs/sidebar/tac.css')).toContain('font-size: var(--step-nav);')
-    expect(await read('client/components/site/header/tac.css')).toContain('font-size: var(--step-nav);')
-    expect(await read('client/components/home/pillars/tac.css')).toContain('font-size: var(--step-base);')
+    expect(await read('client/components/docs/sidebar/view.css')).toContain('font-size: var(--step-nav);')
+    expect(await read('client/components/site/header/view.css')).toContain('font-size: var(--step-nav);')
+    expect(await read('client/components/home/pillars/view.css')).toContain('font-size: var(--step-base);')
   })
 
   test('the site answers to more than viewport width', async () => {
     const css = await read('client/shared/styles/site.css')
-    expect(await read('client/components/site/header/tac.css')).toContain('@media (pointer: coarse)')
+    expect(await read('client/components/site/header/view.css')).toContain('@media (pointer: coarse)')
     expect(css).toContain('@media (prefers-contrast: more)')
     expect(css).toContain('@media (prefers-reduced-motion: reduce)')
 
-    const shell = await read('client/components/docs/layout/tac.css')
+    const shell = await read('client/components/docs/layout/view.css')
     expect(shell).toContain('.docs-frame')
     expect(shell).toContain('@container (min-width: 52rem)')
     expect(shell).toContain('@container (min-width: 68rem)')
@@ -888,7 +888,7 @@ describe('documentation structure', () => {
 
   test('every feature is a page of its own', async () => {
     const routes = await readdir(fileURLToPath(new URL('../client/pages/docs/features', import.meta.url)))
-    expect(routes).toContain('tac.html')
+    expect(routes).toContain('view.html')
     expect(routes).toContain('_id')
 
     const catalogue = await SiteData.features()
@@ -997,11 +997,11 @@ describe('documentation structure', () => {
 
     for (const feature of tacFeatures) {
       const names = feature.files.map((file) => file.name)
-      expect(names.some((name) => /^client\/components\/.*\/tac\.html$/.test(name)), feature.id).toBe(true)
+      expect(names.some((name) => /^client\/components\/.*\/view\.html$/.test(name)), feature.id).toBe(true)
       expect(names.some((name) => /^client\/services\/\w+Service\.(js|ts|dart|rs|cs|go)$/.test(name)), feature.id).toBe(true)
       for (const name of names) {
-        if (name.startsWith('client/components/')) expect(name, feature.id).toMatch(/\/tac\.(html|css)$/)
-        if (name.startsWith('client/pages/')) expect(name, feature.id).toMatch(/\/tac\.html$/)
+        if (name.startsWith('client/components/')) expect(name, feature.id).toMatch(/\/view\.(html|css)$/)
+        if (name.startsWith('client/pages/')) expect(name, feature.id).toMatch(/\/view\.html$/)
       }
     }
   })
@@ -1013,16 +1013,16 @@ describe('documentation structure', () => {
     const service = (extension) => `client/services/TallyService.${extension}`
     /** @param {string[]} names */
     const ordered = (names) => inReadingOrder(Snippets.named(...names)).map((file) => file.name)
-    expect(ordered(['emitted', 'tac.css', 'tac.html', service('go'), service('rs'), service('swift'), service('ts'), service('js')]))
-      .toEqual([service('js'), service('ts'), service('swift'), service('rs'), service('go'), 'tac.html', 'tac.css', 'emitted'])
+    expect(ordered(['emitted', 'view.css', 'view.html', service('go'), service('rs'), service('swift'), service('ts'), service('js')]))
+      .toEqual([service('js'), service('ts'), service('swift'), service('rs'), service('go'), 'view.html', 'view.css', 'emitted'])
 
-    const shuffled = Snippets.named('emitted', 'tac.css', 'tac.html', 'client/services/TallyService.swift')
+    const shuffled = Snippets.named('emitted', 'view.css', 'view.html', 'client/services/TallyService.swift')
     expect(inReadingOrder(shuffled).map((file) => file.name))
-      .toEqual(['client/services/TallyService.swift', 'tac.html', 'tac.css', 'emitted'])
+      .toEqual(['client/services/TallyService.swift', 'view.html', 'view.css', 'emitted'])
   })
 
   test('the framework layers are rendered together, not switched between', async () => {
-    const html = await read('client/components/home/languages/tac.html')
+    const html = await read('client/components/home/languages/view.html')
     expect(html).toContain(`:hidden="showcase.layer !== 'tac'"`)
     expect(html).toContain(`:hidden="showcase.layer !== 'yon'"`)
     expect(html).not.toMatch(/<logic[^>]*>\s*<docs-snippet/)
@@ -1037,15 +1037,15 @@ describe('documentation structure', () => {
     expect(files.filter((file) => file.name.endsWith('.html'))).toHaveLength(1)
     expect(files.filter((file) => file.name.endsWith('.css'))).toHaveLength(1)
 
-    expect(isCompanion('client/components/basket/tally/tac.html')).toBe(false)
-    expect(isCompanion('client/components/basket/tally/tac.css')).toBe(false)
+    expect(isCompanion('client/components/basket/tally/view.html')).toBe(false)
+    expect(isCompanion('client/components/basket/tally/view.css')).toBe(false)
     expect(isCompanion('client/services/TallyService.swift')).toBe(true)
 
     const ordered = inReadingOrder(files)
     expect(ordered.filter(file => file.name === 'client/manifest.json')).toHaveLength(1)
     const order = ordered.filter(file => file.name !== 'client/manifest.json').map((file) => Found.required(file.name.split('/').pop()))
-    expect(order.at(-2)).toBe('tac.html')
-    expect(order.at(-1)).toBe('tac.css')
+    expect(order.at(-2)).toBe('view.html')
+    expect(order.at(-1)).toBe('view.css')
     expect(order.slice(0, -2).every(name => isCompanion(name))).toBe(true)
   })
 
@@ -1074,13 +1074,13 @@ describe('documentation structure', () => {
     expect(reachOf(service('cs'))).toEqual(everyPlatform)
     expect(reachOf(service('swift'))).toEqual(everyPlatform)
     expect(reachOf(service('kt'))).toEqual(everyPlatform)
-    expect(reachOf('client/components/basket/tally/tac.html')).toContain('android')
+    expect(reachOf('client/components/basket/tally/view.html')).toContain('android')
 
     const mixed = Snippets.named(service('py'), service('swift'), service('kt'), service('js'))
     expect(names(filesFor(mixed, 'android'))).toEqual([service('swift'), service('kt'), service('js')])
     expect(names(filesFor(mixed, 'web'))).toEqual([service('py'), service('swift'), service('kt'), service('js')])
 
-    const view = 'client/components/basket/tally/tac.html'
+    const view = 'client/components/basket/tally/view.html'
     const webAssembly = Snippets.named(service('rs'), service('go'), service('cs'), view)
     expect(names(filesFor(webAssembly, 'web'))).toEqual([service('rs'), service('go'), service('cs'), view])
     expect(names(filesFor(webAssembly, 'windows'))).toEqual([service('rs'), service('go'), service('cs'), view])
@@ -1110,11 +1110,11 @@ describe('documentation structure', () => {
   })
 
   test('the navigation is a DuVay drawer where the shell has no column for it', async () => {
-    const css = await read('client/components/docs/sidebar/tac.css')
+    const css = await read('client/components/docs/sidebar/view.css')
     expect(css).toContain('@container (max-width: 51.999rem)')
     expect(css).toContain('env(safe-area-inset-bottom)')
 
-    const html = await read('client/components/docs/sidebar/tac.html')
+    const html = await read('client/components/docs/sidebar/view.html')
     expect(html).toContain('<w-navigation-drawer id="docs-nav-panel"')
     expect(html).toContain(':permanent="drawer.wide"')
     expect(html).toContain('<w-list-group')
@@ -1126,12 +1126,12 @@ describe('documentation structure', () => {
     const service = await read('client/services/DrawerService.js')
     expect(service).toContain('checkVisibility')
 
-    const shell = await read('client/components/docs/layout/tac.html')
+    const shell = await read('client/components/docs/layout/view.html')
     expect(shell).toContain(':inert="drawer.covering()"')
   })
 
   test('the docs shell dissolves its wrappers where the rule can win', async () => {
-    const layout = await read('client/components/docs/layout/tac.css')
+    const layout = await read('client/components/docs/layout/view.css')
     expect(layout).toContain('display: contents')
     expect(layout).toContain('data-tachyon-component')
     const site = await read('client/shared/styles/site.css')

@@ -9,12 +9,12 @@
       "code": { "file": "client/manifest.json" }
     },
     {
-      "name": "client/pages/tac.html",
-      "code": { "file": "client/pages/tac.html" }
+      "name": "client/pages/view.html",
+      "code": { "file": "client/pages/view.html" }
     },
     {
-      "name": "client/components/product/card/tac.html",
-      "code": { "file": "client/components/product/card/tac.html" }
+      "name": "client/components/product/card/view.html",
+      "code": { "file": "client/components/product/card/view.html" }
     },
     {
       "name": "client/services/CardService.js",

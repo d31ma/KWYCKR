@@ -256,13 +256,13 @@ impl ProductService {
   }
 
   static files = {
-    'client/pages/tac.html': '<chat-room hydrate="load" />\n<ticks-stream hydrate="load" />\n<note-panel hydrate="load" />\n<order-panel hydrate="load" />\n<product-panel hydrate="load" />\n',
+    'client/pages/view.html': '<chat-room hydrate="load" />\n<ticks-stream hydrate="load" />\n<note-panel hydrate="load" />\n<order-panel hydrate="load" />\n<product-panel hydrate="load" />\n',
     'client/models/Note.ts': 'export type Note = { text: string }\n',
     'client/models/OrderPlaced.ts': '/** @Topic */\nexport interface OrderPlaced {\n  item: string\n}\n',
     'client/models/Product.ts': 'export type Product = { name: string, level: number }\n',
-    'client/components/note/panel/tac.html': '<button on:click="note.load()">Load note</button>\n<button on:click="note.save()">Save note</button>\n<p>{note.text}</p>\n',
-    'client/components/order/panel/tac.html': '<button on:click="order.placeUnsigned()">Order without signing in</button>\n<button on:click="order.placeSignedIn()">Order signed in</button>\n<p>{order.status}</p>\n<p>{orderFeed.heard}</p>\n',
-    'client/components/product/panel/tac.html': '<button on:click="product.sendEmpty()">Send an empty product</button>\n<button on:click="product.sendLamp()">Send a lamp</button>\n<p>{product.status}</p>\n',
+    'client/components/note/panel/view.html': '<button on:click="note.load()">Load note</button>\n<button on:click="note.save()">Save note</button>\n<p>{note.text}</p>\n',
+    'client/components/order/panel/view.html': '<button on:click="order.placeUnsigned()">Order without signing in</button>\n<button on:click="order.placeSignedIn()">Order signed in</button>\n<p>{order.status}</p>\n<p>{orderFeed.heard}</p>\n',
+    'client/components/product/panel/view.html': '<button on:click="product.sendEmpty()">Send an empty product</button>\n<button on:click="product.sendLamp()">Send a lamp</button>\n<p>{product.status}</p>\n',
     'server/controllers/NoteController.js': `/** @import { Note } from '/models/Note.ts' */
 @RequestRoute("/api/notes")
 @Public
@@ -384,7 +384,7 @@ export default class ProductInput {
     for (const file of feature.files) {
       const extension = file.name.startsWith('client/') ? this.extensions[this.language] : '.js'
       const selected = file.name.endsWith(extension) || file.name.endsWith('.html') || file.name.includes('/models/') && file.name.endsWith('.ts')
-      if (selected && file.name !== 'client/pages/tac.html') this.write(file.name, readFileSync(path.join(source, file.name), 'utf8'))
+      if (selected && file.name !== 'client/pages/view.html') this.write(file.name, readFileSync(path.join(source, file.name), 'utf8'))
     }
   }
 

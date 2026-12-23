@@ -9,12 +9,12 @@
       "code": { "file": "client/manifest.json" }
     },
     {
-      "name": "client/pages/tac.html",
-      "code": { "file": "client/pages/tac.html" }
+      "name": "client/pages/view.html",
+      "code": { "file": "client/pages/view.html" }
     },
     {
-      "name": "client/components/catalog/summary/tac.html",
-      "code": { "file": "client/components/catalog/summary/tac.html" }
+      "name": "client/components/catalog/summary/view.html",
+      "code": { "file": "client/components/catalog/summary/view.html" }
     },
     {
       "name": "client/services/CatalogService.js",

@@ -5,15 +5,15 @@
   "axis": "language",
   "files": [
     {
-      "name": "client/pages/tac.html",
+      "name": "client/pages/view.html",
       "code": {
-        "file": "client/pages/tac.html"
+        "file": "client/pages/view.html"
       }
     },
     {
-      "name": "client/components/counter/panel/tac.html",
+      "name": "client/components/counter/panel/view.html",
       "code": {
-        "file": "client/components/counter/panel/tac.html"
+        "file": "client/components/counter/panel/view.html"
       }
     },
     {

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 
 class AccentContrast {
-  static css = ['../client/shared/styles/site.css', '../client/components/site/layout/tac.css'].map((file) => readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
+  static css = ['../client/shared/styles/site.css', '../client/components/site/layout/view.css'].map((file) => readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n')
   static WHITE = '#ffffff'
   static NIGHT = '#07090d'
   static AA_TEXT = 4.5

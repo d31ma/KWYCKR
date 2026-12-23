@@ -5,15 +5,15 @@
   "body": "A Lua service binds the same snapshot with `Behaviors.properties(CatalogSetup, published)` and `Behaviors.values(PublicValues, published)`, and reads the size as `catalog.page_size`. In C++, Settings and Setting go on models, so the Setup only selects: `Behaviors::properties<T>(...)` and `Behaviors::values<T>(...)` bind the snapshot, and `options.withApplication(published)` gives `Behaviors::create<CatalogSetup>(options)` the same public values for WhenSetting (ADR 0099).",
   "files": [
     {
-      "name": "client/pages/tac.html",
+      "name": "client/pages/view.html",
       "code": {
-        "file": "client/pages/tac.html"
+        "file": "client/pages/view.html"
       }
     },
     {
-      "name": "client/components/catalog/settings/tac.html",
+      "name": "client/components/catalog/settings/view.html",
       "code": {
-        "file": "client/components/catalog/settings/tac.html"
+        "file": "client/components/catalog/settings/view.html"
       }
     },
     {

@@ -19,7 +19,7 @@ impl ScriptReach {
         (
             "client/components/ticks/stream/view.html",
             include_str!(
-                "../../../../website/content/features/realtime/client/components/ticks/stream/tac.html"
+                "../../../../website/content/features/realtime/client/components/ticks/stream/view.html"
             ),
         ),
         (
@@ -31,13 +31,13 @@ impl ScriptReach {
         (
             "client/components/chat/room/view.html",
             include_str!(
-                "../../../../website/content/features/sockets/client/components/chat/room/tac.html"
+                "../../../../website/content/features/sockets/client/components/chat/room/view.html"
             ),
         ),
         (
             "client/components/inventory/feed/view.html",
             include_str!(
-                "../../../../website/content/docs/storage/topics/client/components/inventory/feed/tac.html"
+                "../../../../website/content/docs/storage/topics/client/components/inventory/feed/view.html"
             ),
         ),
         (
