@@ -1,6 +1,6 @@
 Settings binds explicit nested tac/yon snapshots into typed JSON.
 Each underscore in prefixed names maps to a path segment; no ambient environment access.
-Unknown selected-prefix keys fail. Setting binds one field by path from the parsed application configuration
+Unknown keys under the selected path fail. Setting binds one field by path from the parsed application configuration
 through Behaviors.values; the client may name only tac.*, server only yon.*.
 WhenProfile/WhenSetting inspect
 snapshotted explicit inputs before configure. Never ship server secrets to the client.

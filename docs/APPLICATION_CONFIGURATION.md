@@ -635,14 +635,14 @@ Path and name rules:
 
 - Client Setting paths must start with tac.
 - Server paths must start with yon.
-- Settings keeps its prefixed name spelling. It resolves each
-  underscore into the canonical nested path.
-- Settings takes only the prefix (and optional `names` renames). The class's
+- Settings names a dotted lowercase property path without `tac.` or `yon.`,
+  such as `catalog`.
+- Settings takes only the path (and optional `names` renames). The class's
   instance fields are the settings: the declared type and initial value of a
   field give its type and default, and `@Min`/`@Max` on the field give its
-  range. A field without an initial value is required. The environment name is
-  the field name in capitals with underscores, so `pageSize` reads
-  `YON_CATALOG_PAGE_SIZE`. Rust and Go fields have no initial values, so their
+  range. A field without an initial value is required. The property name is
+  the field name in lowercase with a dot between its words, so `pageSize`
+  reads `catalog.page.size`. Rust and Go fields have no initial values, so their
   defaults go in `"defaults":{...}`.
 - Flat in-memory property maps that the caller supplies explicitly still work
   with adapters. They are not a way to write server/application.json.
@@ -652,7 +652,7 @@ Path and name rules:
 - Server startup reads the configuration and `.env` once, into a private
   snapshot that cannot change.
 - Handlers, middleware and workers receive the snapshot as the reserved
-  supervisor output `YON_APPLICATION_JSON`.
+  supervisor output `KYCKR_APPLICATION_JSON`.
 - A value from the parent process cannot replace that output.
 - The snapshot has one root key, `yon`. The loader puts the whole file under
   that namespace (ADR 0034), so a file with `"server":{"port":8080}` arrives as
@@ -702,7 +702,7 @@ is an explicit step.
 #### `server/models/CatalogSettings.js`
 
 ```js
-@Settings({"prefix":"YON_CATALOG_"})
+@Settings({"path":"catalog"})
 class CatalogSettings {
   @Min(1)
   @Max(100)
@@ -729,7 +729,7 @@ class Endpoint {
 class ConfigurationController {
   @GetRoute
   getConfiguration() {
-    const application = JSON.parse(process.env.YON_APPLICATION_JSON ?? '{}');
+    const application = JSON.parse(process.env.KYCKR_APPLICATION_JSON ?? '{}');
     const settings = Behaviors.properties(CatalogSettings, application);
     const endpoint = Behaviors.values(Endpoint, application);
     return { pageSize: settings.pageSize, port: endpoint.port };
@@ -742,7 +742,7 @@ class ConfigurationController {
 #### `server/models/CatalogSettings.ts`
 
 ```ts
-@Settings({"prefix":"YON_CATALOG_"})
+@Settings({"path":"catalog"})
 class CatalogSettings {
   @Min(1)
   @Max(100)
@@ -769,7 +769,7 @@ class Endpoint {
 class ConfigurationController {
   @GetRoute
   getConfiguration() {
-    const application = JSON.parse(process.env.YON_APPLICATION_JSON ?? '{}');
+    const application = JSON.parse(process.env.KYCKR_APPLICATION_JSON ?? '{}');
     const settings = Behaviors.properties(CatalogSettings, application);
     const endpoint = Behaviors.values(Endpoint, application);
     return { pageSize: settings.pageSize, port: endpoint.port };
@@ -786,7 +786,7 @@ from typing import Annotated
 import json
 import os
 
-@settings({"prefix":"YON_CATALOG_"})
+@settings({"path":"catalog"})
 class CatalogSettings:
     pageSize: Annotated[int, min(1), max(100)] = 20
 ```
@@ -814,7 +814,7 @@ import os
 class ConfigurationController:
     @get_route
     def get_configuration(self, request):
-        application = json.loads(os.environ.get("YON_APPLICATION_JSON", "{}"))
+        application = json.loads(os.environ.get("KYCKR_APPLICATION_JSON", "{}"))
         settings = Behaviors.properties(CatalogSettings, application)
         endpoint = Behaviors.values(Endpoint, application)
         return {"pageSize": settings["pageSize"], "port": endpoint["port"]}
@@ -827,7 +827,7 @@ class ConfigurationController:
 ```php
 <?php
 
-#[Settings({"prefix":"YON_CATALOG_"})]
+#[Settings({"path":"catalog"})]
 class CatalogSettings {
     #[Min(1)]
     #[Max(100)]
@@ -858,7 +858,7 @@ class Endpoint {
 class ConfigurationController {
     #[GetRoute]
     public function getConfiguration($request) {
-        $applicationJson = getenv('YON_APPLICATION_JSON') ?: '{}';
+        $applicationJson = getenv('KYCKR_APPLICATION_JSON') ?: '{}';
         $application = json_decode($applicationJson, true, 512, JSON_THROW_ON_ERROR);
         $settings = Behaviors::properties(CatalogSettings::class, $application);
         $endpoint = Behaviors::values(Endpoint::class, $application);
@@ -872,7 +872,7 @@ class ConfigurationController {
 #### `server/models/CatalogSettings.java`
 
 ```java
-@Settings({"prefix":"YON_CATALOG_"})
+@Settings({"path":"catalog"})
 class CatalogSettings {
     @Min(1)
     @Max(100)
@@ -899,7 +899,7 @@ class Endpoint {
 class ConfigurationController {
     @GetRoute
     Object getConfiguration() {
-        var applicationJson = System.getenv("YON_APPLICATION_JSON");
+        var applicationJson = System.getenv("KYCKR_APPLICATION_JSON");
         var application = (java.util.Map<?, ?>) Json.parse(applicationJson);
         var settings = Behaviors.properties("CatalogSettings", application);
         var endpoint = Behaviors.values("Endpoint", application);
@@ -913,7 +913,7 @@ class ConfigurationController {
 #### `server/models/CatalogSettings.kt`
 
 ```kt
-@Settings({"prefix":"YON_CATALOG_"})
+@Settings({"path":"catalog"})
 class CatalogSettings {
     @Min(1)
     @Max(100)
@@ -940,7 +940,7 @@ class Endpoint {
 class ConfigurationController {
     @GetRoute
     fun getConfiguration(): Any {
-        val applicationJson = System.getenv("YON_APPLICATION_JSON")
+        val applicationJson = System.getenv("KYCKR_APPLICATION_JSON")
         val parsed = Json.parse(applicationJson) as Map<*, *>
         val application = parsed.mapKeys { (key, _) -> key as String }
         val settings = Behaviors.properties("CatalogSettings", application)
@@ -955,7 +955,7 @@ class ConfigurationController {
 #### `server/models/CatalogSettings.cs`
 
 ```cs
-[Settings({"prefix":"YON_CATALOG_"})]
+[Settings({"path":"catalog"})]
 public sealed class CatalogSettings {
     [Min(1)]
     [Max(100)]
@@ -982,7 +982,7 @@ public sealed class Endpoint {
 class ConfigurationController {
     [GetRoute]
     public object GetConfiguration() {
-        var applicationJson = System.Environment.GetEnvironmentVariable("YON_APPLICATION_JSON") ?? "{}";
+        var applicationJson = System.Environment.GetEnvironmentVariable("KYCKR_APPLICATION_JSON") ?? "{}";
         var application = BehaviorJSON.Parse(applicationJson);
         var settings = Behaviors.properties(typeof(CatalogSettings), application);
         var endpoint = Behaviors.values(typeof(Endpoint), application);
@@ -998,7 +998,7 @@ class ConfigurationController {
 #### `server/models/CatalogSettings.rs`
 
 ```rs
-#[Settings({"prefix":"YON_CATALOG_","defaults":{"pageSize":20}})]
+#[Settings({"path":"catalog","defaults":{"pageSize":20}})]
 struct CatalogSettings {
     #[Min(1)]
     #[Max(100)]
@@ -1027,7 +1027,7 @@ impl ConfigurationController {
     #[allow(non_snake_case)]
     #[GetRoute]
     fn get_configuration(&self) -> Json {
-        let application_json = std::env::var("YON_APPLICATION_JSON").expect("supervisor configuration");
+        let application_json = std::env::var("KYCKR_APPLICATION_JSON").expect("supervisor configuration");
         let application: BehaviorValue = Json::parse(&application_json).expect("validated configuration").into();
         let settings = Behaviors::properties::<CatalogSettings>(&application).expect("catalog settings");
         let endpoint = Behaviors::values::<Endpoint>(&application).expect("endpoint settings");
@@ -1048,7 +1048,7 @@ impl ConfigurationController {
 import 'dart:convert';
 import 'dart:io';
 
-@Settings({"prefix":"YON_CATALOG_"})
+@Settings({"path":"catalog"})
 class CatalogSettings {
   @Min(1)
   @Max(100)
@@ -1081,7 +1081,7 @@ import 'dart:io';
 class ConfigurationController {
   @GetRoute
   Object? getConfiguration() {
-    final applicationJson = Platform.environment['YON_APPLICATION_JSON'] ?? '{}';
+    final applicationJson = Platform.environment['KYCKR_APPLICATION_JSON'] ?? '{}';
     final parsed = jsonDecode(applicationJson) as Map;
     final application = parsed.cast<String, Object?>();
     final settings = Behaviors.properties(CatalogSettings, application) as Map;
@@ -1096,7 +1096,7 @@ class ConfigurationController {
 #### `server/models/CatalogSettings.go`
 
 ```go
-// @Settings({"prefix":"YON_CATALOG_","defaults":{"pageSize":20}})
+// @Settings({"path":"catalog","defaults":{"pageSize":20}})
 type CatalogSettings struct {
 	// @Min(1)
 	// @Max(100)
@@ -1128,7 +1128,7 @@ type ConfigurationController struct{}
 // @GetRoute
 func (controller *ConfigurationController) GetConfiguration() (any, error) {
 	var application map[string]any
-	err := json.Unmarshal([]byte(os.Getenv("YON_APPLICATION_JSON")), &application)
+	err := json.Unmarshal([]byte(os.Getenv("KYCKR_APPLICATION_JSON")), &application)
 	if err != nil {
 		return nil, err
 	}
@@ -1201,7 +1201,7 @@ variable except the reserved snapshot. Select the production file with
 ### `server/models/CatalogProperties.ts`
 
 ```typescript
-@Settings({"prefix":"YON_CATALOG_"})
+@Settings({"path":"catalog"})
 export default class CatalogProperties {
   @Min(1)
   @Max(100)
@@ -1231,7 +1231,7 @@ export default class Endpoint {
 class ProductsController {
   @GetRoute
   async getProducts() {
-    const application = JSON.parse(String(process.env.YON_APPLICATION_JSON));
+    const application = JSON.parse(String(process.env.KYCKR_APPLICATION_JSON));
     const catalog = Behaviors.properties(CatalogProperties, application);
     const endpoint = Behaviors.values(Endpoint, application);
     const lifetime = new AbortController();
@@ -1251,7 +1251,7 @@ class ProductsController {
 ```typescript
 @Setup
 @WhenProfile('production')
-@WhenSetting({"name":"YON_CATALOG_CACHE_ENABLED","havingValue":"true","matchIfMissing":false})
+@WhenSetting({"name":"catalog.cache.enabled","havingValue":"true","matchIfMissing":false})
 class ProductionSetup {
   static configure() { return {}; }
 }
@@ -1261,7 +1261,7 @@ The compiler discovers these same-language files in `server/models/` and
 the role folders (ADR 0031, ADR 0041). `CatalogProperties` and `Endpoint` are
 models: they carry binding annotations only, and neither becomes an
 injectable provider. A plain class in a role folder such as
-`server/delegates/` fails with `TY1363`. Unknown `YON_CATALOG_*` keys fail
+`server/delegates/` fails with `TY1363`. Unknown keys under `catalog` fail
 the `Settings` binding. A public controller method only coordinates, so it
 holds no `try` and no `??` (`TY1314`).
 
@@ -1322,7 +1322,7 @@ See [ADR 0014](adr/0014-environment-selected-yon-isolation.md) and
 `yckr --kw migrate` reports each of these moves.
 
 These do not change: paths such as `yon.server.port`, `TAC_`/`YON_` names,
-`Setting` expressions and the `YON_APPLICATION_JSON` snapshot.
+`Setting` expressions and the snapshot that handlers receive.
 
 See [ADR 0034](adr/0034-tac-configuration-is-the-web-app-manifest.md) and the
 v3 schema (YCKR at rev 198b05e8, folder `api/application-config/v3/`).
