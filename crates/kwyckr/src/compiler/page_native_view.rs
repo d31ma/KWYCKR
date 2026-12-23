@@ -15,8 +15,11 @@ impl PageNativeView {
     const BUILDER: &'static str = include_str!("../template/native-view-builder.js");
     const RUNTIME: &'static str = include_str!("../template/native-view-runtime.js");
 
-    pub(super) fn drawn_for(target: Option<yckr_contracts::NativeTarget>) -> bool {
-        target.and_then(NativeToolkit::for_target).is_some()
+    pub(super) fn drawn_for(
+        target: Option<yckr_contracts::NativeTarget>,
+        setting: Option<bool>,
+    ) -> bool {
+        setting != Some(false) && target.and_then(NativeToolkit::for_target).is_some()
     }
 
     pub(super) fn shipped(drawn: bool, components: &ComponentRegistry) -> bool {

@@ -23,9 +23,10 @@ own, independent major versions.
   in `client/jsconfig.json` and `server/jsconfig.json` to `../app-env.d.ts`.
 - **A page uses `tac.viewportFit`.** With `cover` or `contain`, the viewport tag
   of every page has `viewport-fit`. Without the member, the tag stays as it was.
-- **The manifest accepts `tac.nativeViews`.** The build checks the member, but
-  does not use it yet. A build that declares it prints a note, and
-  `yckr --kw bundle --explain-targets` lists it for every target.
+- **`tac.nativeViews` turns native views off.** With `{ "enabled": false }`, a
+  macOS app shows the HTML inside `<native-view>`. Without the member, or with
+  `true`, it draws its native views as before. The other targets draw no native
+  views yet, and a build that declares the member there prints a note.
 - **`kwyckr test` refuses an app that cannot be built.** It passed when a
   view had an expression that the build refuses (`KW1311`), or when a service
   had its own network call (`YC1361`). An app with client tests and

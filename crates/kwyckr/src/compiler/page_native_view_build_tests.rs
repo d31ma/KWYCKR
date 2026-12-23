@@ -42,6 +42,21 @@ impl NativeViewBuild {
         root
     }
 
+    fn declare_native_views(root: &Path, enabled: bool) {
+        let member = format!(r#""tac":{{"nativeViews":{{"enabled":{enabled}}},"#);
+        let manifest = Self::MANIFEST.replace(r#""tac":{"#, &member);
+        Self::write(root, "client/manifest.json", &manifest);
+    }
+
+    async fn built_for_macos(root: &Path) -> String {
+        let project = ProjectDiscovery::discover(root).expect("discover");
+        let options = BuildOptions::default();
+        WebCompiler::build_project_for_native(&project, &options, NativeTarget::Macos)
+            .await
+            .expect("macOS build");
+        Self::index(root)
+    }
+
     fn write(root: &Path, relative: &str, source: &str) {
         let path = root.join(relative);
         fs::create_dir_all(path.parent().expect("parent")).expect("folder");
@@ -87,4 +102,17 @@ async fn a_linux_build_ships_no_view_script() {
         .expect("Linux build");
     assert!(!root.path().join(NativeViewBuild::SCRIPT).exists());
     assert!(!NativeViewBuild::index(root.path()).contains(NativeViewBuild::TAG));
+}
+
+#[tokio::test]
+async fn a_macos_build_with_native_views_turned_off_shows_the_html() {
+    let root = NativeViewBuild::project();
+    NativeViewBuild::declare_native_views(root.path(), true);
+    let drawn = NativeViewBuild::built_for_macos(root.path()).await;
+    assert!(drawn.contains(NativeViewBuild::TAG), "{drawn}");
+    NativeViewBuild::declare_native_views(root.path(), false);
+    let plain = NativeViewBuild::built_for_macos(root.path()).await;
+    assert!(!plain.contains(NativeViewBuild::TAG), "{plain}");
+    assert!(!root.path().join(NativeViewBuild::SCRIPT).exists());
+    assert!(!root.path().join(NativeViewBuild::KEYS).exists());
 }

@@ -51,12 +51,22 @@ fn a_web_page_with_a_native_view_keeps_the_same_bytes() {
 
 #[test]
 fn only_a_target_with_a_toolkit_draws_native_views() {
-    assert!(PageNativeView::drawn_for(Some(NativeTarget::Macos)));
-    assert!(!PageNativeView::drawn_for(None));
-    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Linux)));
-    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Windows)));
-    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Android)));
-    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Ios)));
+    assert!(PageNativeView::drawn_for(Some(NativeTarget::Macos), None));
+    assert!(!PageNativeView::drawn_for(
+        Some(NativeTarget::Macos),
+        Some(false)
+    ));
+    assert!(!PageNativeView::drawn_for(None, None));
+    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Linux), None));
+    assert!(!PageNativeView::drawn_for(
+        Some(NativeTarget::Windows),
+        None
+    ));
+    assert!(!PageNativeView::drawn_for(
+        Some(NativeTarget::Android),
+        None
+    ));
+    assert!(!PageNativeView::drawn_for(Some(NativeTarget::Ios), None));
 }
 
 #[test]
