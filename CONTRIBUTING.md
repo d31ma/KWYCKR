@@ -112,8 +112,8 @@ Read `docs/PHASE_3_SPEC.md` before you change any of these:
 - source maps;
 - incremental state.
 
-The Server supports REST only (ADR 0016). Route Manifest v1 keeps only its required
-empty context shape, so that the wire format stays compatible. The
+The Server supports REST only (ADR 0016). Route Manifest v1 keeps only its
+required empty context shape, so that the wire format stays compatible. The
 `phase3_cli` corpus runs the compiled `kwyckr` binary. After you build it, run
 the real-browser contract:
 
