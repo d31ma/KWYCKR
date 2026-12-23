@@ -14,14 +14,21 @@ class AccentContrast {
     return AccentContrast.css.slice(start, AccentContrast.css.indexOf('}', start))
   }
 
+  /** @param {string} block @param {RegExp} pattern @param {number} group @returns {string} */
+  static captured(block, pattern, group) {
+    const found = block.match(pattern)
+    if (!found) throw new Error(`${pattern} matches nothing in: ${block}`)
+    return found[group]
+  }
+
   /** @param {string} selector @param {string} name @returns {string} */
   static value(selector, name) {
-    return AccentContrast.block(selector).match(new RegExp(`${name}: (#[0-9a-f]{6})`))[1]
+    return AccentContrast.captured(AccentContrast.block(selector), new RegExp(`${name}: (#[0-9a-f]{6})`), 1)
   }
 
   /** @param {string} site @param {string} name @param {number} side @returns {string} */
   static accent(site, name, side) {
-    return AccentContrast.block(`[data-site="${site}"]`).match(new RegExp(`${name}: light-dark\\((#[0-9a-f]{6}), (#[0-9a-f]{6})\\)`))[side]
+    return AccentContrast.captured(AccentContrast.block(`[data-site="${site}"]`), new RegExp(`${name}: light-dark\\((#[0-9a-f]{6}), (#[0-9a-f]{6})\\)`), side)
   }
 
   /** @param {string} hex @returns {number} */

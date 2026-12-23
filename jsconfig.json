@@ -46,6 +46,10 @@
     "website/dist-debug",
     "website/node_modules*",
     "website/client/shared/assets/duvay/**/*.js",
+    "website/vendor/duvay",
     "website/server"
+  ],
+  "references": [
+    { "path": "./website/vendor/tsconfig.json" }
   ]
 }

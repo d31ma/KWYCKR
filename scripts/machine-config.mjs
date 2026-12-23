@@ -58,7 +58,7 @@ export class MachineConfig {
     try {
       return MachineConfig.#object(JSON.parse(text))
     } catch (error) {
-      throw new Error(`${MachineConfig.shownFile} is not valid JSON: ${error.message}`)
+      throw new Error(`${MachineConfig.shownFile} is not valid JSON: ${/** @type {Error} */ (error).message}`)
     }
   }
 

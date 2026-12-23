@@ -1141,7 +1141,7 @@ async function executeHandler(label, files, handler, checkValue, expectedError) 
       }
       saveRecording(label, handler, files, exchanges)
       stageRunnable(label, handler, files, controllerRouteTemplates(handler.code))
-    }, FyloStaging.serverOptions(files))
+    })
   })
 }
 

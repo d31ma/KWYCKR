@@ -583,7 +583,7 @@ describe('discovery and metadata', () => {
     expect(manifest.name).toBe('KWYCKR')
     expect(manifest.tac.metadata.defaults.siteName).toBe('KWYCKR')
     expect(manifest.tac.metadata.defaults.image).toBe('/shared/assets/social.png')
-    const icons = manifest.icons.map((icon) => icon.src)
+    const icons = manifest.icons.map((/** @type {{src: string}} */ icon) => icon.src)
     expect(icons).toEqual(['/shared/assets/favicon.svg', '/shared/assets/logo.svg',
                            '/shared/assets/logo-192.png', '/shared/assets/logo-512.png',
                            '/shared/assets/logo-1024.png'])

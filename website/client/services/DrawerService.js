@@ -35,9 +35,12 @@ export default class DrawerService {
     this._measureButton(document.querySelector(DrawerService._toggleSelector))
   }
 
-  /** @param {Element | null} button */
+  /** @param {Element | null} button @returns {void} */
   _measureButton(button) {
-    if (!button) return setTimeout(() => this._measure(), DrawerService._retryMilliseconds)
+    if (!button) {
+      setTimeout(() => this._measure(), DrawerService._retryMilliseconds)
+      return
+    }
     this.wide = !button.checkVisibility()
     this.taskScheduler.render()
   }
