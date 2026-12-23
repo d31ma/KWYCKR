@@ -58,6 +58,7 @@ mod backend_markers_tests;
 mod file_framing_wiring_tests;
 #[cfg(test)]
 mod forwarded_headers_wiring_tests;
+mod forwarding_name;
 #[cfg(test)]
 mod frontend_stop_tests;
 #[cfg(test)]

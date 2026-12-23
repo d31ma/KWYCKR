@@ -78,3 +78,23 @@ only on the `Origin` header and the list in `server.origins`. They never
 read `Forwarded`, `X-Forwarded-Host`, `X-Forwarded-Proto` or any other
 forwarding header, so the forwarding rules of this ADR do not change them,
 and a trusted proxy cannot change which origins Yon answers.
+
+## Amendment (2026-12-22): every forwarding name, and names with an underscore
+
+The first version removed seven exact names. A proxy may also use this family
+of names for the signed-in user, such as `X-Forwarded-User`,
+`X-Forwarded-Email` and `X-Forwarded-Groups`. The page server passed these
+from any client to the handler, so a handler that trusted them could be told
+any user name.
+
+- From a peer that is not in `server.proxies`, the page server now removes
+  `Forwarded`, `X-Real-IP` and every name that starts with `X-Forwarded-`.
+  Case does not matter, and a repeated header is removed with all its values.
+- From a listed proxy, `X-Forwarded-User` and the other names stay as the
+  proxy sent them. That proxy must remove or replace the values that its own
+  clients send. The page server cannot tell who wrote them.
+- PHP writes `X-Real-IP` and `X_Real_IP` to the same
+  `$_SERVER['HTTP_X_REAL_IP']`. So a name with an underscore that reads as a
+  forwarding name with dashes is removed from every peer, also from a listed
+  proxy.
+- A name in a trailer never becomes a header of the request.
