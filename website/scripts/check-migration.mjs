@@ -299,7 +299,7 @@ class WebsiteMigrationAcceptance {
       await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Docs', exact: true }).click()
       await page.waitForURL(/\/docs\/?$/)
       const pages = page.locator('.docs-shell__nav a[href="/docs/pages"]').first()
-      if (!await pages.isVisible()) await pages.locator('xpath=ancestor::details').locator('summary').click()
+      if (!await pages.isVisible()) await pages.locator('xpath=ancestor::w-list-group').getByRole('button', { expanded: false }).click()
       await pages.click()
       await page.waitForURL(/\/docs\/pages\/?$/)
       assert.equal(await page.evaluate(() => localStorage.getItem('kwyckr.platform')), 'macos')
