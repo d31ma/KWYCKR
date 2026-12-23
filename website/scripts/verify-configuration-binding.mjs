@@ -7,7 +7,7 @@ import { withServer } from '../../scripts/release/server-probe.mjs'
  * @param {string} root
  */
 export async function checkConfigurationBrowser(binary, root) {
-  await withServer(binary, ['start', root, '--host', '127.0.0.1', '--port', '0'], async request => {
+  await withServer(binary, ['preview', root, '--static', '--port', '0'], async request => {
     const response = await request('/')
     assert.equal(response.status, 200)
     const browser = await chromium.launch({ timeout: 30_000 })
