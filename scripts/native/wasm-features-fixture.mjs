@@ -200,7 +200,7 @@ class WasmProbeSource {
   }
 `
 
-  static recorder = { component: 'client/components/wasm/recorder/tac.html', view: '<p id="wasm-recorder">Recorder {wasmRecorder.state}</p>\n', tag: '<wasm-recorder hydrate="load" />\n' }
+  static recorder = { component: 'client/components/wasm/recorder/view.html', view: '<p id="wasm-recorder">Recorder {wasmRecorder.state}</p>\n', tag: '<wasm-recorder hydrate="load" />\n' }
 
   static view = `<section id="wasm-probe" aria-label="WebAssembly feature probe">
 <p id="wasm-probe-phase">Probe starting</p>
@@ -246,7 +246,7 @@ class HeldClientsCheck {
       const { files } = JSON.parse(readFileSync(path.join(source, 'feature.json'), 'utf8'))
       for (const { name } of files.filter((file) => this.chosen(file.name, language))) WasmFeaturesFixture.write(project, name, readFileSync(path.join(source, name), 'utf8'))
     }
-    WasmFeaturesFixture.files(project, { 'client/pages/tac.html': this.page })
+    WasmFeaturesFixture.files(project, { 'client/pages/view.html': this.page })
     return { constants: { TICKS: this.ticks } }
   }
 }
@@ -283,8 +283,8 @@ class YonHttpCheck {
     const example = path.join(this.examples, this.folders[language])
     cpSync(path.join(example, 'client'), path.join(project, 'client'), { recursive: true })
     cpSync(path.join(example, 'server'), path.join(project, 'server'), { recursive: true })
-    const page = readFileSync(path.join(example, 'client/pages/tac.html'), 'utf8')
-    WasmFeaturesFixture.files(project, { 'client/pages/tac.html': `${page.trimEnd()}\n<wasm-probe />\n` })
+    const page = readFileSync(path.join(example, 'client/pages/view.html'), 'utf8')
+    WasmFeaturesFixture.files(project, { 'client/pages/view.html': `${page.trimEnd()}\n<wasm-probe />\n` })
     return { tac: { budgets: { check: false } } }
   }
 }
@@ -349,7 +349,7 @@ class WebApisCheck {
     const stamp = `${language}Stamp`
     const calls = [`copy('from ${language}')`, 'paste()', 'ask()', 'tell()']
     const view = `<main><p>{${stamp}.label}</p>\n${calls.map((call, index) => `<button on:click="${stamp}.${call}">${this.gestures[index]}</button>`).join('\n')}\n</main>\n`
-    WasmFeaturesFixture.files(project, { ...this.source(language), 'client/components/stamp/page/tac.html': view, 'client/pages/tac.html': '<stamp-page hydrate="load" />\n<wasm-probe />\n' })
+    WasmFeaturesFixture.files(project, { ...this.source(language), 'client/components/stamp/page/view.html': view, 'client/pages/view.html': '<stamp-page hydrate="load" />\n<wasm-probe />\n' })
     return {
       tac: { browserApis: this.browserApis, application: { permissions: this.permissions } },
       constants: { REFUSAL: this.refusal, UNIT_METHOD: this.unitMethods.includes(language), OWN_RUNTIME: this.ownRuntimes.includes(language), GESTURES: gestures ? this.gestures : [] },
@@ -394,7 +394,7 @@ class DocumentTitleCheck {
     WasmFeaturesFixture.files(project, {
       ...Object.fromEntries(copied.map((name) => [`client/${name}`, readFileSync(path.join(this.fixture, name), 'utf8')])),
       'client/components/title/harness/view.html': this.harness,
-      'client/pages/tac.html': '<title-harness />\n<wasm-probe />\n',
+      'client/pages/view.html': '<title-harness />\n<wasm-probe />\n',
     })
     return {}
   }
@@ -418,7 +418,7 @@ class CachedClientCheck {
   static stage(project, language) {
     const chosen = Object.entries(CachedClientGate.files).filter(([name]) => this.folders.includes(name.split('/')[1]) && name.endsWith(`.${language}`))
     assert.ok(chosen.length, `scripts/cached-client-browser-test.mjs has no ${language} stamp client`)
-    WasmFeaturesFixture.files(project, { ...Object.fromEntries(chosen), 'client/components/stamp/page/tac.html': `<main><p>{${language}Stamp.stamp}</p></main>\n`, 'client/pages/tac.html': '<stamp-page hydrate="load" />\n<wasm-probe />\n' })
+    WasmFeaturesFixture.files(project, { ...Object.fromEntries(chosen), 'client/components/stamp/page/view.html': `<main><p>{${language}Stamp.stamp}</p></main>\n`, 'client/pages/view.html': '<stamp-page hydrate="load" />\n<wasm-probe />\n' })
     return {}
   }
 }
@@ -446,7 +446,7 @@ class AsyncListenerCheck {
         cpSync(path.join(this.example, folder, file), path.join(project, 'client', folder, file))
       }
     }
-    WasmFeaturesFixture.files(project, { 'client/pages/tac.html': '<users-form hydrate="load" />\n<users-list hydrate="load" />\n<wasm-probe />\n' })
+    WasmFeaturesFixture.files(project, { 'client/pages/view.html': '<users-form hydrate="load" />\n<users-list hydrate="load" />\n<wasm-probe />\n' })
     return { constants: { NAMES: this.names } }
   }
 }
@@ -477,7 +477,7 @@ class PageProgramCheck {
   static stage(project, language) {
     cpSync(path.join(this.fixtures, 'shared'), project, { recursive: true })
     cpSync(path.join(this.fixtures, this.folders[language], 'client'), path.join(project, 'client'), { recursive: true })
-    WasmFeaturesFixture.files(project, { 'client/pages/tac.html': '<writer-panel hydrate="load" />\n<reader-panel hydrate="load" />\n<wasm-probe />\n' })
+    WasmFeaturesFixture.files(project, { 'client/pages/view.html': '<writer-panel hydrate="load" />\n<reader-panel hydrate="load" />\n<wasm-probe />\n' })
     return {}
   }
 }
@@ -546,7 +546,7 @@ export class WasmFeaturesFixture {
     if (fixture.needsYon) this.write(project, 'server/application.json', JSON.stringify({ server: { origins: this.pageOrigins } }))
     this.files(project, {
       [WasmProbeSource.script]: WasmProbeSource.source(check, language, fixture.steps, staged.constants),
-      'client/components/wasm/probe/tac.html': WasmProbeSource.view,
+      'client/components/wasm/probe/view.html': WasmProbeSource.view,
     })
     if (options.recorder) this.addRecorder(project, options.recorder)
     return { application, id, gestures: staged.gestures ?? [], needsYon: fixture.needsYon }
@@ -554,10 +554,10 @@ export class WasmFeaturesFixture {
 
   /** @param {string} project @param {Record<string, string>} files */
   static addRecorder(project, files) {
-    const page = path.join(project, 'client/pages/tac.html')
+    const page = path.join(project, 'client/pages/view.html')
     const authored = `${readFileSync(page, 'utf8').trimEnd()}\n`
     const view = this.recorderFirst ? `${WasmProbeSource.recorder.tag}${authored}` : `${authored}${WasmProbeSource.recorder.tag}`
-    this.files(project, { ...files, [WasmProbeSource.recorder.component]: WasmProbeSource.recorder.view, 'client/pages/tac.html': view })
+    this.files(project, { ...files, [WasmProbeSource.recorder.component]: WasmProbeSource.recorder.view, 'client/pages/view.html': view })
   }
 
   /** @param {string} target @param {string[]} [checks] @param {string[]} [languages] */

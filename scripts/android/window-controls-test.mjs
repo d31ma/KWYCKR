@@ -78,9 +78,9 @@ class WindowProbeService {
     cpSync(path.join(feature, 'native/services/ReportService.kt'), path.join(project, 'client/services/ReportService.kt'));
     writeFileSync(path.join(project, 'client/services/WindowProbeService.kt'), AndroidWindowControlsGate.probeService);
     mkdirSync(path.join(project, 'client/components/window/probe'), { recursive: true });
-    writeFileSync(path.join(project, 'client/components/window/probe/tac.html'), '<section aria-label="Window probe"><button type="button" on:click="windowProbe.probe()">Probe</button><output aria-label="Grants">{windowProbe.grants.join(",")}</output><output aria-label="Refusals">{windowProbe.refusals.join("|")}</output></section>');
+    writeFileSync(path.join(project, 'client/components/window/probe/view.html'), '<section aria-label="Window probe"><button type="button" on:click="windowProbe.probe()">Probe</button><output aria-label="Grants">{windowProbe.grants.join(",")}</output><output aria-label="Refusals">{windowProbe.refusals.join("|")}</output></section>');
     mkdirSync(path.join(project, 'client/pages'), { recursive: true });
-    writeFileSync(path.join(project, 'client/pages/tac.html'), '<report-window hydrate="load" />\n<window-probe />\n');
+    writeFileSync(path.join(project, 'client/pages/view.html'), '<report-window hydrate="load" />\n<window-probe />\n');
   }
 
   static stageGranted(project) {
@@ -91,8 +91,8 @@ class WindowProbeService {
     writeFileSync(path.join(project, 'client/manifest.json'), JSON.stringify(manifest));
     writeFileSync(path.join(project, 'client/services/WindowGrantService.kt'), grantService);
     mkdirSync(path.join(project, 'client/components/window/grant'), { recursive: true });
-    writeFileSync(path.join(project, 'client/components/window/grant/tac.html'), '<section aria-label="Window grant"><button type="button" on:click="windowGrant.maximize()">Maximize</button><button type="button" on:click="windowGrant.fullscreen()">Fullscreen</button><output aria-label="Grant problem">{windowGrant.problem}</output></section>');
-    writeFileSync(path.join(project, 'client/pages/tac.html'), '<report-window hydrate="load" />\n<window-grant />\n');
+    writeFileSync(path.join(project, 'client/components/window/grant/view.html'), '<section aria-label="Window grant"><button type="button" on:click="windowGrant.maximize()">Maximize</button><button type="button" on:click="windowGrant.fullscreen()">Fullscreen</button><output aria-label="Grant problem">{windowGrant.problem}</output></section>');
+    writeFileSync(path.join(project, 'client/pages/view.html'), '<report-window hydrate="load" />\n<window-grant />\n');
   }
 
   static binary() {

@@ -30,10 +30,10 @@ class IosPageServicesTest {
   static bootedVersion = ''
 
   static probeFiles = {
-    'client/components/services/probe/tac.html': '<p id="probe">Probe {servicesProbe.phase}</p>\n<a id="to-item" href="/items/7/">Open item seven</a>\n',
-    'client/components/services/probe/tac.css': `p { color: ${IosPageServicesTest.scopedColor}; }\n`,
-    'client/components/services/item/tac.html': '<h1 id="item">Item route</h1>\n<p>Probe {servicesProbe.phase}</p>\n',
-    'client/pages/items/_id/tac.html': '<services-item />\n',
+    'client/components/services/probe/view.html': '<p id="probe">Probe {servicesProbe.phase}</p>\n<a id="to-item" href="/items/7/">Open item seven</a>\n',
+    'client/components/services/probe/view.css': `p { color: ${IosPageServicesTest.scopedColor}; }\n`,
+    'client/components/services/item/view.html': '<h1 id="item">Item route</h1>\n<p>Probe {servicesProbe.phase}</p>\n',
+    'client/pages/items/_id/view.html': '<services-item />\n',
     'client/services/ServicesProbeService.js': `@Service
 export default class ServicesProbeService {
   static WAIT = 240000;
@@ -146,7 +146,7 @@ final class ServicesProbeService {
       mkdirSync(path.dirname(path.join(project, name)), { recursive: true })
       writeFileSync(path.join(project, name), text)
     }
-    writeFileSync(path.join(project, 'client/pages/tac.html'), `${readFileSync(path.join(source, 'pages/tac.html'), 'utf8').trimEnd()}\n<services-probe />\n`)
+    writeFileSync(path.join(project, 'client/pages/view.html'), `${readFileSync(path.join(source, 'pages/view.html'), 'utf8').trimEnd()}\n<services-probe />\n`)
     const manifest = JSON.parse(readFileSync(path.join(source, 'manifest.json'), 'utf8'))
     const checks = Object.fromEntries(['names', 'constants', 'visibility', 'duplication', 'cohesion'].map((name) => [name, { check: false }]))
     const application = `Tally${language[0].toUpperCase()}${language.slice(1)}`

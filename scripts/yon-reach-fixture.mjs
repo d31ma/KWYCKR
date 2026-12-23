@@ -8,7 +8,7 @@ export class YonReachFixture {
   static elements = ['chat-room', 'ticks-stream', 'note-panel', 'signal-panel', 'entry-panel', 'account-panel']
   static files = {
     'client/models/Note.ts': 'export type Note = { text: string }\n',
-    'client/components/note/panel/tac.html': '<button on:click="note.load()">Load note</button>\n<button on:click="note.save()">Save note</button>\n<p id="note">{note.text}</p>\n',
+    'client/components/note/panel/view.html': '<button on:click="note.load()">Load note</button>\n<button on:click="note.save()">Save note</button>\n<p id="note">{note.text}</p>\n',
     'client/remotes/NoteClient.js': `/** @import { Note } from '/models/Note.ts' */
 @HTTPClient('/api/notes')
 export default class NoteClient {
@@ -69,7 +69,7 @@ class NoteController {
  */
 export {}
 `,
-    'client/components/signal/panel/tac.html': '<button on:click="signal.send()">Send topic</button>\n<p id="topic">{signal.received}</p>\n',
+    'client/components/signal/panel/view.html': '<button on:click="signal.send()">Send topic</button>\n<p id="topic">{signal.received}</p>\n',
     'client/remotes/SignalClient.js': `/** @import { ReachSignal } from '/models/ReachSignal.js' */
 @HTTPClient('/api/signals')
 export default class SignalClient {
@@ -127,7 +127,7 @@ class SignalController {
 }
 `,
     'client/models/Entry.ts': 'export type Entry = { name: string }\n',
-    'client/components/entry/panel/tac.html': '<button on:click="entry.sendInvalid()">Send invalid entry</button>\n<p id="entry">{entry.text}</p>\n',
+    'client/components/entry/panel/view.html': '<button on:click="entry.sendInvalid()">Send invalid entry</button>\n<p id="entry">{entry.text}</p>\n',
     'client/remotes/EntryClient.js': `/** @import { Entry } from '/models/Entry.ts' */
 @HTTPClient('/api/entries')
 export default class EntryClient {
@@ -203,7 +203,7 @@ class EntryController {
 }
 `,
     'client/models/Account.ts': 'export type Account = { user: string }\n',
-    'client/components/account/panel/tac.html': '<button on:click="account.visitWithoutToken()">Call without token</button>\n<button on:click="account.visitWithToken()">Call with token</button>\n<p id="account">{account.text}</p>\n',
+    'client/components/account/panel/view.html': '<button on:click="account.visitWithoutToken()">Call without token</button>\n<button on:click="account.visitWithToken()">Call with token</button>\n<p id="account">{account.text}</p>\n',
     'client/remotes/AccountClient.js': `/** @import { Account } from '/models/Account.ts' */
 @HTTPClient('/api/account')
 export default class AccountClient {
@@ -309,7 +309,7 @@ class AccountController {
     const feature = JSON.parse(readFileSync(path.join(source, 'feature.json'), 'utf8'))
     for (const file of feature.files) {
       const selected = file.name.endsWith('.js') || file.name.endsWith('.html') || file.name.includes('/models/') && file.name.endsWith('.ts')
-      if (selected && file.name !== 'client/pages/tac.html') this.writeFile(file.name, readFileSync(path.join(source, file.name), 'utf8'))
+      if (selected && file.name !== 'client/pages/view.html') this.writeFile(file.name, readFileSync(path.join(source, file.name), 'utf8'))
     }
   }
 
@@ -325,7 +325,7 @@ class AccountController {
   write() {
     for (const feature of YonReachFixture.features) this.copyFeature(feature)
     for (const [name, text] of Object.entries(YonReachFixture.files)) this.writeFile(name, text)
-    this.writeFile('client/pages/tac.html', this.pageText())
+    this.writeFile('client/pages/view.html', this.pageText())
     this.writeFile('client/manifest.json', this.manifestText())
     this.writeFile('server/application.json', JSON.stringify({ server: { origins: this.appOrigins } }))
     for (const [name, text] of Object.entries(this.extraFiles)) this.writeFile(name, text)
