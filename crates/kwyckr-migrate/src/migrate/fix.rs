@@ -59,6 +59,7 @@ mod page_layout;
 mod page_names;
 mod page_scripts;
 mod page_sources;
+mod plain_script;
 mod private_keyword;
 mod private_members;
 mod private_rename;
@@ -68,12 +69,14 @@ mod removed_control_edits;
 mod renames;
 mod routes;
 mod scan;
+mod script_service;
 mod shared_utils_move;
 mod simpler_forms_fix;
 mod stored_fields;
 mod streams;
 mod type_comments_fix;
 mod type_import;
+mod view_names;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
@@ -506,6 +509,7 @@ impl MigrationFix {
             FileNameFix::is_allowed_move(from, to),
             PageLayout::is_allowed_move(from, to),
             PageNames::is_allowed_move(from, to),
+            PageScripts::is_allowed_move(from, to),
         ];
         [normal, planned.contains(&true)] == [true, true]
     }
@@ -633,9 +637,22 @@ impl MigrationFixPlan {
             .for_each(|step| names.follow(step));
         self.moves.extend(names.moves);
         self.manual_steps.extend(names.manual_steps);
-        self.manual_steps
-            .extend(PageScripts::steps(root, sources, &taken));
+        self.add_page_scripts(root, sources, &taken);
         Ok(())
+    }
+
+    fn add_page_scripts(&mut self, root: &Path, sources: &[String], taken: &[String]) {
+        let changed: Vec<String> = self
+            .changes
+            .iter()
+            .map(|change| change.source.clone())
+            .collect();
+        let scripts = PageScripts::plan(root, sources, &changed, taken);
+        self.manual_steps.extend(scripts.manual_steps);
+        for service in scripts.services {
+            self.changes.extend(service.changes);
+            self.moves.push(service.file_move);
+        }
     }
 
     fn add_env_example(&mut self, example: EnvExample) {

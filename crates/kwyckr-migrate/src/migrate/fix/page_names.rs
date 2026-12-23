@@ -3,7 +3,6 @@ use super::super::{portable_path, sorted_entries};
 use super::renames::FileMove;
 use super::{ManualStep, MigrationFix};
 use crate::Failure;
-use std::fs;
 use std::path::{Path, PathBuf};
 
 #[derive(Default)]

@@ -1,8 +1,9 @@
 use super::super::old_page_name::OldPageName;
 use super::super::page_name::PageName;
-use super::super::{is_component_companion, service_destination};
+use super::super::{is_component_companion, portable_path, service_destination, view_sources};
 use super::page_sources::PageSources;
 use super::renames::RoleRename;
+use super::script_service::ScriptService;
 use super::{ManualStep, MigrationFix};
 use std::fs;
 use std::path::Path;
@@ -10,23 +11,77 @@ use std::path::Path;
 pub(super) struct PageScripts<'a> {
     root: &'a Path,
     sources: &'a [String],
+    changed: &'a [String],
+    views: Vec<(String, String)>,
+    pub(super) services: Vec<ScriptService>,
+    pub(super) manual_steps: Vec<ManualStep>,
 }
 
 impl<'a> PageScripts<'a> {
+    const CLIENT: &'static str = "client";
     const COMPONENTS: &'static str = "client/components/";
     const PAGES: &'static str = "client/pages/";
 
-    pub(super) fn steps(
+    pub(super) fn plan(
         root: &'a Path,
         sources: &'a [String],
+        changed: &'a [String],
         taken: &[String],
-    ) -> Vec<ManualStep> {
-        let scripts = Self { root, sources };
+    ) -> Self {
+        let mut scripts = Self {
+            root,
+            sources,
+            changed,
+            views: Self::read_views(root),
+            services: Vec::new(),
+            manual_steps: Vec::new(),
+        };
         sources
             .iter()
             .filter(|source| !taken.contains(source))
-            .filter_map(|source| scripts.step(source))
+            .for_each(|source| scripts.add(source));
+        scripts
+    }
+
+    pub(super) fn is_allowed_move(from: &str, to: &str) -> bool {
+        let name = from.rsplit('/').next().unwrap_or(from);
+        let checks = [
+            from.starts_with(Self::COMPONENTS),
+            Self::is_script(name),
+            service_destination(from, name) == to,
+        ];
+        !checks.contains(&false)
+    }
+
+    fn read_views(root: &Path) -> Vec<(String, String)> {
+        view_sources(&root.join(Self::CLIENT))
+            .iter()
+            .filter_map(|path| {
+                let relative = portable_path(path.strip_prefix(root).unwrap_or(path));
+                Some((relative, fs::read_to_string(path).ok()?))
+            })
             .collect()
+    }
+
+    fn add(&mut self, source: &str) {
+        let service = self.service(source);
+        let step = service.is_none().then(|| self.step(source)).flatten();
+        self.services.extend(service);
+        self.manual_steps.extend(step);
+    }
+
+    fn service(&self, source: &str) -> Option<ScriptService> {
+        let (_, name) = source.rsplit_once('/')?;
+        let destination = service_destination(source, name);
+        let imported = self.importer(source).is_some();
+        let movable = [Self::is_allowed_move(source, &destination), imported];
+        (movable == [true, false]).then_some(())?;
+        let service = ScriptService::plan(self.root, source, &destination, &self.views)?;
+        let waits = service
+            .changes
+            .iter()
+            .any(|change| self.changed.contains(&change.source));
+        (!waits).then_some(service)
     }
 
     fn step(&self, source: &str) -> Option<ManualStep> {
@@ -48,25 +103,18 @@ impl<'a> PageScripts<'a> {
             .next()
             .and_then(|file| file.split('.').next())
             .unwrap_or_default();
-        let instance = Self::instance_name(class);
+        let instance = yckr_core::instance_name::instance_name(class);
         let action = format!(
-            "Move the code to {destination}, name the class {class} and annotate it @Service(), and address its members from the view as {{{instance}.<member>}} (ADR 0030).{}",
+            "Move the code to {destination}, name the class {class} and annotate it @Service(), and address its members from the view as {{{instance}.<member>}} (ADR 0030).{} If the script holds plain values only, run 'yckr --kw migrate fix --write' again first.",
             self.importer_action(source)
         );
         ManualStep::new(
             source,
             String::from(
-                "A component has no script (KW1310): its behaviour is a service. The fix cannot tell which names in the view belong to this script, so it leaves the file and its name unchanged.",
+                "A component has no script (KW1310): its behaviour is a service, and yckr --kw bundle refuses this file. The fix converts only a script that holds plain values which the view alone reads, and only when no other fix changes the same files, so it leaves this file and its name unchanged.",
             ),
             action,
         )
-    }
-
-    fn instance_name(class: &str) -> String {
-        let name = class.strip_suffix("Service").unwrap_or(class);
-        let first: String = name.chars().take(1).collect();
-        let rest: String = name.chars().skip(1).collect();
-        format!("{}{rest}", first.to_lowercase())
     }
 
     fn page_step(&self, source: &str, folder: &str, name: &str) -> Option<ManualStep> {
@@ -105,12 +153,16 @@ impl<'a> PageScripts<'a> {
     }
 
     fn importer_action(&self, source: &str) -> String {
+        self.importer(source)
+            .map(|importer| format!(" '{importer}' imports this file, so change its import too."))
+            .unwrap_or_default()
+    }
+
+    fn importer(&self, source: &str) -> Option<&String> {
         self.sources
             .iter()
             .filter(|importer| *importer != source)
             .find(|importer| self.imports(importer, source))
-            .map(|importer| format!(" '{importer}' imports this file, so change its import too."))
-            .unwrap_or_default()
     }
 
     fn imports(&self, importer: &str, source: &str) -> bool {

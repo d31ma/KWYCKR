@@ -458,9 +458,12 @@ files: markup, a `view.css` or a `view.js` beside a page fails with `TY1309`.
 `yckr --kw migrate fix --write` moves a 26.36.01 page's markup into
 `client/components/page/<name>/`, its global style rules into
 `client/shared/styles/<name>-page.css`, and, in an app with one page, its
-script into `client/shared/scripts/<name>-page.js`. A script beside a
-component's view keeps its place and its name: the fix lists it as a manual
-step with the file under `client/services/` that its code belongs in. See
+script into `client/shared/scripts/<name>-page.js`. A component's
+JavaScript that holds only plain values, all read by the component's view,
+becomes a service in `client/services/`, and the view reads the values from
+that service. Any other script beside a component's view keeps its place and
+its name: the fix lists it as a manual step with the service file that its
+code belongs in. See
 [Upgrading a 26.36.01 app](../README.md#upgrading-a-263601-app).
 
 ## Scripts in `tac.scripts` and Client renders

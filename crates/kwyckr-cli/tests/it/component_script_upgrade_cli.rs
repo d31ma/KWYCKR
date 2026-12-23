@@ -15,7 +15,7 @@ impl ScriptedSite {
         ("client/pages/tac.html", "<lamp-list />\n"),
         (
             "client/components/lamp/list/tac.html",
-            "<loop :for=\"lamp of lamps\"><p :key=\"lamp.name\">{lamp.name}</p></loop>\n",
+            "<loop :for=\"let lamp of lamps\"><p>{lamp.name}</p></loop>\n",
         ),
         ("client/components/lamp/list/tac.css", "p { margin: 0; }\n"),
         (
@@ -52,17 +52,33 @@ impl ScriptedSite {
 }
 
 #[test]
-fn a_component_script_is_a_manual_step_and_the_bundle_does_not_refuse_it() -> TestResult {
+fn a_site_with_a_component_script_builds_after_the_fix() -> TestResult {
     let site = ScriptedSite::new()?;
     let fixed = site.run(&["migrate", "fix", "--write"])?;
     let report = ScriptedSite::text(&fixed);
     assert!(fixed.status.success(), "{report}");
+    assert!(report.contains(" 0 manual step(s)"), "{report}");
+    let bundle = site.run(&["bundle"])?;
+    let bundled = ScriptedSite::text(&bundle);
+    assert!(!bundled.contains(ScriptedSite::REFUSED), "{bundled}");
+    assert!(bundle.status.success(), "{bundled}");
+    Ok(())
+}
+
+#[test]
+fn a_component_script_the_fix_cannot_convert_is_a_manual_step() -> TestResult {
+    let site = ScriptedSite::new()?;
+    let script = site.root().join("client/components/lamp/list/tac.js");
+    fs::write(
+        &script,
+        "export default class extends Tac {\n  lamps = []\n  add() { this.lamps.push({ name: 'Desk' }) }\n}\n",
+    )?;
+    let report = ScriptedSite::text(&site.run(&["migrate", "fix", "--write"])?);
     assert!(
         report.contains("manual   client/components/lamp/list/tac.js"),
         "{report}"
     );
-    assert!(report.contains("1 manual step(s)"), "{report}");
-    let bundled = ScriptedSite::text(&site.run(&["bundle"])?);
-    assert!(!bundled.contains(ScriptedSite::REFUSED), "{bundled}");
+    assert!(!report.contains(" 0 manual step(s)"), "{report}");
+    assert!(script.exists(), "{report}");
     Ok(())
 }
