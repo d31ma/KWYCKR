@@ -10,12 +10,35 @@ impl ClientTestProject {
     const SETUP: &'static str =
         "@TestSetup()\nclass ViewTestSetup {\n  static configure() { return {}; }\n}\n";
     const FAILING: &'static str = "@Test(ViewTestSetup)\nexport default class ViewTest {\n  testShows() {\n    Assert.equals(1, 2)\n  }\n}\n";
+    const PASSING: &'static str = "@Test(ViewTestSetup)\nexport default class ViewTest {\n  testShows() {\n    Assert.equals(1, 1)\n  }\n}\n";
 
     fn write(root: &Path, relative: &str, contents: &str) -> TestResult {
         let path = root.join(relative);
         let folder = path.parent().ok_or("the file has no folder")?;
         std::fs::create_dir_all(folder)?;
         std::fs::write(path, contents)?;
+        Ok(())
+    }
+
+    fn refused(files: &[(&str, &str)], code: &str) -> TestResult {
+        if !Self::node_available() {
+            return Ok(());
+        }
+        let project = tempfile::tempdir()?;
+        let units = [
+            ("client/tests/ViewTestSetup.js", Self::SETUP),
+            ("client/tests/ViewTest.js", Self::PASSING),
+        ];
+        for (relative, contents) in units.iter().chain(files) {
+            Self::write(project.path(), relative, contents)?;
+        }
+        let output = Command::new(env!("CARGO_BIN_EXE_kwyckr"))
+            .arg("test")
+            .arg(project.path())
+            .output()?;
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert_ne!(output.status.code(), Some(0), "{stderr}");
+        assert!(stderr.contains(code), "{stderr}");
         Ok(())
     }
 
@@ -55,4 +78,32 @@ fn a_failed_client_case_gets_a_hint_without_a_handler_command() -> TestResult {
     assert!(!stderr.contains("handler invoke"), "{stderr}");
     assert!(!stdout.contains("handler invoke"), "{stdout}");
     Ok(())
+}
+
+#[test]
+fn a_page_that_cannot_be_built_fails_the_test_command() -> TestResult {
+    let page = [
+        ("client/pages/view.html", "<menu-panel />"),
+        (
+            "client/components/menu/panel/view.html",
+            "<button :aria-pressed=\"String(1 === 1)\">Menu</button>",
+        ),
+    ];
+    ClientTestProject::refused(&page, "KW1311")
+}
+
+#[test]
+fn a_service_with_its_own_network_call_fails_the_test_command() -> TestResult {
+    let files = [
+        ("client/pages/view.html", "<upload-panel />"),
+        (
+            "client/components/upload/panel/view.html",
+            "<button @click=\"upload.send()\">Send</button>",
+        ),
+        (
+            "client/services/UploadService.js",
+            "@Service\nexport default class UploadService {\n  async send() {\n    return fetch('/upload')\n  }\n}\n",
+        ),
+    ];
+    ClientTestProject::refused(&files, "YC1361")
 }

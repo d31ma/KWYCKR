@@ -575,6 +575,16 @@ impl WebCompiler {
         Self::build_project_with_target(project, options, Some(target)).await
     }
 
+    pub fn check_pages(project_root: impl AsRef<Path>) -> Result<(), Failure> {
+        let project = ProjectDiscovery::discover(project_root)?;
+        let mut build = SiteBuild::discover(&project, &BuildOptions::default(), None)?;
+        let site = yckr_core::native_site::SiteSettings::load(build.snapshot_root)?;
+        StyleSources::validate(build.snapshot_root, &site)?;
+        let programs = build.compile_route_programs()?;
+        build.add_layout(&site)?;
+        build.add_route_files(&programs, None, &site)
+    }
+
     pub async fn build_shell_async(
         project_root: impl AsRef<Path>,
         options: &BuildOptions,

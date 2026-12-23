@@ -3,13 +3,14 @@ use crate::client_test_runner::ClientTestRunner;
 use crate::other_realm::OtherRealm;
 use kwyckr::TerminalText;
 use kwyckr::method_coverage::RecordedCalls;
-use kwyckr::{ComposedTypes, Failure, SimplerForms};
+use kwyckr::{ComposedTypes, Failure, SimplerForms, WebCompiler};
 use std::path::{Path, PathBuf};
 use yckr_cli::ProjectRoot;
 
 pub struct ClientTestCommand;
 
 impl ClientTestCommand {
+    const PAGES: &'static str = "client/pages";
     const NO_UNITS: &'static str =
         "No test units found. Place <Name>Test.<ext> under client/tests.";
 
@@ -34,8 +35,16 @@ impl ClientTestCommand {
             println!("{}", Self::NO_UNITS);
             return Ok(());
         }
+        Self::check_pages(project)?;
         let results = Self::run_all(project, units);
         results.finish(project, other, coverage)
+    }
+
+    fn check_pages(project: &Path) -> Result<(), Failure> {
+        if project.join(Self::PAGES).is_dir() {
+            return WebCompiler::check_pages(project);
+        }
+        Ok(())
     }
 
     fn run_all(project: &Path, units: &[PathBuf]) -> ClientResults {

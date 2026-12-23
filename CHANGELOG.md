@@ -12,6 +12,11 @@ own, independent major versions.
 
 ### Changed
 
+- **`kwyckr test` refuses an app that cannot be built.** It passed when a
+  view had an expression that the build refuses (`KW1311`), or when a service
+  had its own network call (`YC1361`). An app with client tests and
+  `client/pages` now gets the page checks of the build before its tests run. A
+  project without pages is tested as before.
 - **A wrong `@Needs` name or component tag no longer gives an empty page.**
   The page fills a JavaScript or TypeScript `@Needs` field by the name of the
   service, so a field `priceService` for `PriceService` stayed undefined. The
