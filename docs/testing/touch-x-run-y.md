@@ -36,7 +36,7 @@ Use a release `kwyckr` for tier 3
 | `YCKR crates/yckr-source/src/behavior/polyglot/{java,kotlin}_*`, `YCKR crates/yckr-source/tests/fixtures/behavior/Jvm*` | `test:behavior-jvm` (needs javac, kotlinc) |
 | `YCKR crates/yckr-source/src/behavior/polyglot/{cs,swift}*` | `test:behavior-native-runtime` (needs dotnet, swiftc) |
 
-## Tier 2: Playwright only, no ty build, a few minutes
+## Tier 2: Playwright only, no `kwyckr` build, a few minutes
 
 | If you change | Run |
 | --- | --- |
@@ -53,7 +53,7 @@ Use a release `kwyckr` for tier 3
 | `template/tac-web.js` | `test:focus-browser`, `test:crypto-browser`, `test:passkeys-browser`, `test:code-scanner-browser`, `test:blobs-browser` |
 | `template/tac-peers.js` | `test:peers-browser` with `TAC_PEERS_REQUIRE_TOOLCHAINS=1` (needs coturn, a local TURN relay server) |
 
-## Tier 3: needs a built ty and Playwright (run the matching gate)
+## Tier 3: needs a built `kwyckr` and Playwright (run the matching gate)
 
 | If you change | Run |
 | --- | --- |

@@ -7,8 +7,8 @@ executable gates (the automated checks) decide what has shipped.
 
 Two rules stay the same:
 
-- Tac stays client-only.
-- Yon stays REST-only.
+- The Client never runs on the server.
+- The Server stays REST-only.
 
 ## Cache mutations
 
@@ -43,7 +43,7 @@ Arguments and validation:
 
 ## Stores and queries
 
-Bare `Store` keeps its existing meaning in Yon DI (dependency injection).
+Bare `Store` keeps its existing meaning in Server DI (dependency injection).
 
 The form that names an Entity class is different:
 `Store(Product, {"fields":["id","status"],"defaultSize":20,"maxSize":100})`.
@@ -51,7 +51,7 @@ Java writes `Product.class`, Kotlin and PHP `Product::class`, C# `typeof(Product
 
 - It is a shared query declaration that is local to its source file.
 - It does not create a DI container.
-- If you use Yon DI, add an explicit Service/provider declaration.
+- If you use Server DI, add an explicit Service/provider declaration.
 
 Rules for the entity and the query methods:
 
@@ -119,7 +119,8 @@ Other rules:
 
 `Settings` accepts `prefix` and `fields`.
 
-- The prefix must start with `TAC_` in Tac or `YON_` in Yon, and end with `_`.
+- The prefix must start with `TAC_` in the Client or `YON_` on the Server, and
+  end with `_`.
 - Each field has a safe application name and a descriptor.
 
 The descriptor has these keys:
@@ -231,7 +232,7 @@ or a form.
 Every feature needs all of these:
 
 - shared parser rejection tests
-- real runtime execution for every relevant Tac and Yon language
+- real runtime execution for every relevant Client and Server language
 - regression tests for authorization, cancellation and boundaries
 - accurate types and examples
 - website and API documentation

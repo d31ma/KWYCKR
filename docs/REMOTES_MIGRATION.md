@@ -2,9 +2,9 @@
 
 New apps put outbound classes in `client/remotes/` and `server/remotes/`.
 Outbound classes are HTTP clients, socket clients and gateway adapters. The
-outer `client/` and `server/` folders still mean Tac and Yon. The `HTTPClient`,
-request, socket and gateway annotations keep their meaning, and so do class
-names.
+outer `client/` and `server/` folders still mean the Client and the Server. The
+`HTTPClient`, request, socket and gateway annotations keep their meaning, and
+so do class names.
 
 Both `clients/` and `remotes/` compile in each realm, so you do not have to
 move anything now. During a migration, different classes may live in both
@@ -14,8 +14,8 @@ The build refuses them; it does not pick one by folder.
 First look at the migration plan, then write it:
 
 ```sh
-ty migrate fix path/to/project
-ty migrate fix path/to/project --write
+yckr --kw migrate fix path/to/project
+yckr --kw migrate fix path/to/project --write
 ```
 
 The plan moves each old file to the `remotes/` folder of its realm. It keeps the
@@ -29,4 +29,4 @@ The migration updates full realm paths and relative paths such as
 `../clients/Name.js` and `./clients/Name.js` when they name a moved file with
 its extension. Check these yourself: custom loaders, paths without an
 extension, external tools, and paths that code builds at run time. New
-projects from `ty init` and the published examples use `remotes/`.
+projects from `yckr --kw init` and the published examples use `remotes/`.

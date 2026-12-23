@@ -61,7 +61,7 @@ language declares the model in its own `models` folder.
 | TypeScript | `placed(order: OrderPlaced)` | `const order: OrderPlaced = {...}` then `publishEvent(order)`, or `publishEvent(value satisfies OrderPlaced)` | an interface in `models/` |
 | Python | `def placed(self, order: OrderPlaced)` | `publish_event(OrderPlaced(...))` | a dataclass in `server/models/` |
 | PHP | `function placed(OrderPlaced $order)` | `publishEvent(new OrderPlaced(...))` | a class in `server/models/` |
-| Java | `void placed(OrderPlaced order)` | `publishEvent(new OrderPlaced(...))` | a record in `server/models/`, or in `client/models/` for a Tac service (ADR 0083) |
+| Java | `void placed(OrderPlaced order)` | `publishEvent(new OrderPlaced(...))` | a record in `server/models/`, or in `client/models/` for a Client service (ADR 0083) |
 | Kotlin | `fun placed(order: OrderPlaced)` | `publishEvent(OrderPlaced(...))` | a data class in `models/` |
 | C# | `void Placed(OrderPlaced order)` | `PublishEvent(new OrderPlaced(...))` | a record in `models/` |
 | Rust | `fn placed(&self, order: OrderPlaced)` | `publish_event(OrderPlaced { ... }, false)` | a struct in `models/` |
@@ -81,7 +81,7 @@ language declares the model in its own `models` folder.
   are read and written by a generated `System.Text.Json` context, so the
   ahead-of-time and trimmed builds keep working.
 - A string event name is refused (ADR 0055): `OnEvent` takes no `event` or
-  `events`, and `publishEvent` takes no name. `ty migrate fix --write`
+  `events`, and `publishEvent` takes no name. `yckr --kw migrate fix --write`
   converts a listener, and a JavaScript or TypeScript call, whose event name
   matches a model (the same name, or the name in PascalCase such as
   `order.placed` to `OrderPlaced`). It lists every other case as a manual
@@ -122,12 +122,12 @@ export default class CatalogService {
 
 | Realm and language | Field declaration | Bound by |
 | --- | --- | --- |
-| Tac JS | `applicationEventPublisher;` | Implicit resource, detected by name |
-| Tac TS | `applicationEventPublisher!: ApplicationEventPublisher;` | Implicit resource, detected by name |
-| Tac native (Swift/Kotlin/C#/Rust) | a member typed `ApplicationEventPublisher` | The native prelude constructs it |
-| Yon JS | `applicationEventPublisher;` | `NeedsAll` by name |
-| Yon TS/PHP/Java/Kotlin/C#/Rust | a field typed `ApplicationEventPublisher` | `NeedsAll` by type |
-| Yon Python | `application_event_publisher: ApplicationEventPublisher` | `NeedsAll` by type |
+| Client JS | `applicationEventPublisher;` | Implicit resource, detected by name |
+| Client TS | `applicationEventPublisher!: ApplicationEventPublisher;` | Implicit resource, detected by name |
+| Client native (Swift/Kotlin/C#/Rust) | a member typed `ApplicationEventPublisher` | The native prelude constructs it |
+| Server JS | `applicationEventPublisher;` | `NeedsAll` by name |
+| Server TS/PHP/Java/Kotlin/C#/Rust | a field typed `ApplicationEventPublisher` | `NeedsAll` by type |
+| Server Python | `application_event_publisher: ApplicationEventPublisher` | `NeedsAll` by type |
 
 Spelling in each language:
 
