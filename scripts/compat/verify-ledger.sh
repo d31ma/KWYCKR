@@ -11,6 +11,7 @@ PAGE='<test-view />'
 VIEW='<main aria-label="T"><h1>T</h1></main>'
 SERVICE="@Service()\nexport default class TestViewService { count = 0 }"
 NAMED_VIEW='<main aria-label="T"><output>{testView.count}</output></main>'
+HOME_CONTROLLER='@RequestRoute("/")\n@Public\nexport class HomeController {\n@GetRoute\nget() { return {} }\n}'
 CONTROLLER_SOURCE='@RequestRoute("/products")\n@Public\n@NeedsAll()\nclass ProductsController {\nproductsService;\n@GetRoute\nget() { return this.productsService.all(); }\n}'
 
 PASS=0
@@ -425,6 +426,7 @@ EOF
   check_message "project cannot register a Ruby interpreter" "YC1502" "The 'interpreters' field was removed" <<EOF
 client/pages/view.html	${PAGE}
 client/components/test/view/view.html	${VIEW}
+server/controllers/HomeController.js	${HOME_CONTROLLER}
 .tachyonrc	{"interpreters":{"rb":["ruby"]}}
 EOF
 }
@@ -476,18 +478,21 @@ check_project_files() {
   check "middleware.js present" "ok" <<EOF
 client/pages/view.html	${PAGE}
 client/components/test/view/view.html	${VIEW}
+server/controllers/HomeController.js	${HOME_CONTROLLER}
 middleware.js	export class Middleware { static before() { return { status: 204 } } }
 EOF
 
   check "server/workers present" "ok" <<EOF
 client/pages/view.html	${PAGE}
 client/components/test/view/view.html	${VIEW}
+server/controllers/HomeController.js	${HOME_CONTROLLER}
 server/workers/job.js	export class Handler { static GET() { return { status: 204 } } }
 EOF
 
   check ".tachyonrc present" "ok" <<EOF
 client/pages/view.html	${PAGE}
 client/components/test/view/view.html	${VIEW}
+server/controllers/HomeController.js	${HOME_CONTROLLER}
 .tachyonrc	{"interpreters":{}}
 EOF
 
