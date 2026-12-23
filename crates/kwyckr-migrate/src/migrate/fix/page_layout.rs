@@ -37,9 +37,7 @@ impl PageLayout {
             single: views.len() == 1,
             ..Self::default()
         };
-        views
-            .iter()
-            .for_each(|view| layout.add_page(planned, &names, view));
+        layout.add_pages(planned, &names, &views);
         layout.add_manifest(planned);
         layout
     }
@@ -75,6 +73,12 @@ impl PageLayout {
     fn has_extension(relative: &str, extension: &str) -> bool {
         let name = relative.rsplit_once('/').map_or(relative, |(_, name)| name);
         PageFileName::extension(name) == Some(extension)
+    }
+
+    fn add_pages(&mut self, planned: &[String], names: &BTreeSet<String>, views: &[String]) {
+        for view in views {
+            self.add_page(planned, names, view);
+        }
     }
 
     fn add_page(&mut self, planned: &[String], names: &BTreeSet<String>, view: &str) {
