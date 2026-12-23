@@ -572,6 +572,10 @@ own, independent major versions.
 
 ### Fixed
 
+- **A bound `selected`, `checked` or `disabled` keeps its text on a custom
+  element.** `:selected="row.id"` on an element such as `<w-data-table>` became
+  `true`. Now only a true or false value sets the property of a custom element.
+  HTML elements work as before.
 - **A refused foundation stylesheet names the rule.** `KW1403` for
   `tac.styles` now gives the line and the selector of the refused
   rule. `[w-theme="dark"]` and `[data-theme="dark"]` alone, beside `:root`, are

@@ -458,6 +458,16 @@ class BoundAttribute {
   }
 }
 
+class BooleanProperty {
+  static #names = ['checked', 'disabled', 'selected']
+
+  /** @param {Element} element @param {string} name @param {unknown} value @returns {boolean} */
+  static takes(element, name, value) {
+    if (!BooleanProperty.#names.includes(name)) return false
+    return typeof value === 'boolean' || !element.localName.includes('-')
+  }
+}
+
 class BoundProperty {
   static #htmlNamespace = 'http://www.w3.org/1999/xhtml'
   static #wordStart = /-([a-z])/g
@@ -586,7 +596,7 @@ const applyAttributes = async (element, attributes, environment, path) => {
       continue
     }
     Elements.setAttribute(element, attribute.name, rendered)
-    if (['checked', 'disabled', 'selected'].includes(attribute.name)) element[attribute.name] = Boolean(value)
+    if (BooleanProperty.takes(element, attribute.name, value)) element[attribute.name] = Boolean(value)
     else if (attribute.name === 'value' && 'value' in element) {
       try { element.value = rendered } catch {}
     }
