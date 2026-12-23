@@ -602,7 +602,17 @@
   {
     "member": "tac.nativeCapabilities",
     "paths": ["tac.nativeCapabilities"],
-    "web": {"reach": "notApplicable", "note": "tac.nativeCapabilities is read only by native builds. In a browser, FilePicker answers unsupported."},
+    "web": {"reach": "notApplicable", "note": "tac.nativeCapabilities is read only by native builds."},
+    "macos": {"reach": "honored", "how": "the app grants only the listed native capabilities"},
+    "windows": {"reach": "honored", "how": "the app grants only the listed native capabilities"},
+    "linux": {"reach": "honored", "how": "the app grants only the listed native capabilities"},
+    "ios": {"reach": "honored", "how": "the app grants only the listed native capabilities"},
+    "android": {"reach": "honored", "how": "the app grants only the listed native capabilities"}
+  },
+  {
+    "member": "tac.nativeCapabilities filePicker",
+    "paths": ["tac.nativeCapabilities[filePicker]"],
+    "web": {"reach": "notApplicable", "note": "In a browser, FilePicker answers unsupported."},
     "macos": {"reach": "honored", "how": "filePicker opens the system file panel (NSOpenPanel) for page, Swift and Rust services, and for C# and Kotlin services, which run as WebAssembly on macOS and reach the panel through the page; C# and Kotlin fields chose, read and cancelled in the panel on macOS 26 (FP5), and so did a linked Rust field (MA1) and a linked Swift field (MA7)"},
     "windows": {"reach": "honored", "how": "filePicker opens the Windows file dialog (IFileOpenDialog) for page, linked Rust and linked C# services, and for Swift and Kotlin services, which run as WebAssembly on Windows and reach the dialog through the page; the MSVC build selected a file in the Windows dialog and closed an unanswered one (SD1), a page, a linked C# and a WebAssembly Kotlin FilePicker field chose, read and cancelled from a WebView2 page on a signed-in Windows 11 desktop (FP5), and a WebAssembly Swift field (SW3) and a linked Rust field (SW1) did the same"},
     "linux": {"reach": "honored", "how": "filePicker opens the GTK file dialog, or the desktop portal's chooser where one runs, for page and Rust services, and for Swift, C# and Kotlin services, which run as WebAssembly on Linux and reach the dialog through the page"},

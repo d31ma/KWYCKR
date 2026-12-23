@@ -1,3 +1,4 @@
+use super::unprovided_capability::UnprovidedCapability;
 use crate::Failure;
 use crate::behavior::ServiceRolesExt;
 use crate::template::{ServiceDefinition, ServiceRegistry};
@@ -59,10 +60,24 @@ impl ServiceChecks {
         service: &ServiceDefinition,
         target: Option<yckr_contracts::NativeTarget>,
     ) -> Result<(), Failure> {
+        Self::refuse_unprovided_capabilities(snapshot_root, service)?;
         Self::validate_native_companions(snapshot_root, service.native_companions(), target)?;
         service.go_path().map_or(Ok(()), |path| {
             Self::validate_source_file(snapshot_root, path, target)
         })
+    }
+
+    fn refuse_unprovided_capabilities(
+        snapshot_root: &Path,
+        service: &ServiceDefinition,
+    ) -> Result<(), Failure> {
+        let browser_source = service.web_assembly().map(|(_, path)| path);
+        service
+            .script_path()
+            .or(browser_source)
+            .map_or(Ok(()), |path| {
+                UnprovidedCapability::refuse(snapshot_root, service.class(), path)
+            })
     }
 
     fn validate_native_companions(
