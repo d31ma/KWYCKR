@@ -19,6 +19,9 @@ class FileFrameBrowserTest {
   static timeout = 15000
   static loadWait = 3000
   static secretBytes = 32
+  static picture = '/files/picture.png'
+  static refusedPage = '/refused'
+  static shownPage = '/shown'
   static ownerOnly = 0o600
   static pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
   static pdf = Buffer.from('%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n')
@@ -99,10 +102,10 @@ class FileFrameBrowserTest {
     }
   }
 
-  /** @param {string} pageOrigin @returns {import('node:http').RequestListener} */
-  static foreign(pageOrigin) {
-    return (_request, response) => {
-      response.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><iframe id="file" src="${pageOrigin}/files/picture.png"></iframe>`)
+  /** @param {Record<string, string>} fileOrigins @returns {import('node:http').RequestListener} */
+  static foreign(fileOrigins) {
+    return (request, response) => {
+      response.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><iframe id="file" src="${fileOrigins[request.url ?? '']}${this.picture}"></iframe>`)
     }
   }
 
@@ -147,23 +150,39 @@ class FileFrameBrowserTest {
     })).catch(error => ({ found: true, opaque: true, reason: String(error.message).split('\n')[0] }))
   }
 
-  /** @param {import('playwright').Page} page */
-  static async foreignFrame(page) {
-    console.log('step: foreign frame')
-    const limit = new Promise(resolve => setTimeout(() => resolve({ image: 0, url: 'timed out' }), this.timeout))
-    return await Promise.race([this.foreignAnswer(page), limit])
+  /** @param {import('playwright').Browser} browser @param {string} address */
+  static async foreignFrame(browser, address) {
+    console.log(`step: foreign frame ${address}`)
+    const page = await browser.newPage()
+    const failed = []
+    page.on('requestfailed', request => failed.push(new URL(request.url()).pathname))
+    await page.goto(address, { timeout: this.timeout })
+    await page.waitForTimeout(this.loadWait)
+    const document = await this.foreignDocument(page)
+    return { ...document, refused: failed.includes(this.picture) }
   }
 
   /** @param {import('playwright').Page} page */
-  static async foreignAnswer(page) {
-    await page.waitForTimeout(this.loadWait)
+  static async foreignDocument(page) {
     const frame = page.frames().find(each => each !== page.mainFrame())
-    if (!frame) return { image: 0, url: 'none' }
+    if (!frame) return { image: 0, type: 'no frame', url: 'none' }
     const url = frame.url()
-    console.log(`step: foreign frame at ${url}`)
-    const unanswered = new Promise(resolve => setTimeout(() => resolve('no answer'), this.loadWait))
-    const image = await Promise.race([frame.evaluate(() => document.querySelector('img')?.naturalWidth ?? 0).catch(error => String(error.message).split('\n')[0]), unanswered])
-    return { image, url }
+    const unanswered = new Promise(resolve => setTimeout(() => resolve({ image: 0, type: 'no answer' }), this.loadWait))
+    const answer = frame.evaluate(() => ({ image: document.querySelector('img')?.naturalWidth ?? 0, type: document.contentType }))
+      .catch(error => ({ image: 0, type: String(error.message).split('\n')[0] }))
+    return { ...await Promise.race([answer, unanswered]), url }
+  }
+
+  /** @param {string} name @param {import('playwright').Browser} browser @param {string} foreignOrigin */
+  static async checkForeign(name, browser, foreignOrigin) {
+    const shown = await this.foreignFrame(browser, `${foreignOrigin}${this.shownPage}`)
+    assert.equal(shown.image, 1, `${name}: a frame from another origin shows a file that has no framing rule: ${JSON.stringify(shown)}`)
+    assert.equal(shown.refused, false, `${name}: a file that has no framing rule is not refused: ${JSON.stringify(shown)}`)
+    const foreign = await this.foreignFrame(browser, `${foreignOrigin}${this.refusedPage}`)
+    assert.equal(foreign.refused, true, `${name}: the browser refuses the file in a frame from another origin: ${JSON.stringify(foreign)}`)
+    assert.equal(foreign.image, 0, `${name}: a frame from another origin never shows the file: ${JSON.stringify(foreign)}`)
+    assert.notEqual(foreign.type, 'image/png', `${name}: a frame from another origin never holds the file: ${JSON.stringify(foreign)}`)
+    return { shown, foreign }
   }
 
   static async checkBrowser(name, pageOrigin, foreignOrigin, report) {
@@ -182,12 +201,7 @@ class FileFrameBrowserTest {
         sandboxedPicture: await this.framed(page, '/files/sandboxed.png'),
         sandboxedPdf: await this.framed(page, '/files/sandboxed.pdf'),
       }
-      const other = await browser.newPage()
-      await other.goto(`${foreignOrigin}/`, { timeout: this.timeout })
-      const foreign = await this.foreignFrame(other)
-      assert.notEqual(foreign.image, 1, `${name}: a frame from another origin is refused: ${JSON.stringify(foreign)}`)
-      assert.ok(!foreign.url.endsWith('/files/picture.png'), `${name}: a frame from another origin never shows the file: ${JSON.stringify(foreign)}`)
-      report[name].foreign = foreign
+      Object.assign(report[name], await this.checkForeign(name, browser, foreignOrigin))
     } finally {
       await browser.close()
     }
@@ -201,7 +215,7 @@ class FileFrameBrowserTest {
       await withServer(this.binary, serve, async request => {
         console.log('step: headers')
         const pageOrigin = await this.checkHeaders(request)
-        await this.listen(this.foreign(pageOrigin), async foreignPort => {
+        await this.listen(this.foreign({ [this.refusedPage]: pageOrigin, [this.shownPage]: `http://127.0.0.1:${backendPort}` }), async foreignPort => {
           const names = (process.env.FILE_FRAME_BROWSERS ?? 'chromium,firefox,webkit').split(',')
           for (const name of names) await this.checkBrowser(name, pageOrigin, `http://127.0.0.1:${foreignPort}`, report)
         })
