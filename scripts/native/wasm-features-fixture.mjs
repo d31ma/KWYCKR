@@ -394,7 +394,7 @@ class DocumentTitleCheck {
     WasmFeaturesFixture.files(project, {
       ...Object.fromEntries(copied.map((name) => [`client/${name}`, readFileSync(path.join(this.fixture, name), 'utf8')])),
       'client/components/title/harness/view.html': this.harness,
-      'client/pages/view.html': '<title-harness />\n<wasm-probe />\n',
+      'client/pages/tac.html': '<title-harness />\n<wasm-probe />\n',
     })
     return {}
   }
