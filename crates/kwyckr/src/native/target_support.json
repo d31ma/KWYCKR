@@ -642,12 +642,12 @@
   {
     "member": "tac.viewportFit",
     "paths": ["tac.viewportFit"],
-    "web": {"reach": "notApplied", "note": "The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag."},
-    "macos": {"reach": "notApplied", "note": "The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag."},
-    "windows": {"reach": "notApplied", "note": "The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag."},
-    "linux": {"reach": "notApplied", "note": "The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag."},
-    "ios": {"reach": "notApplied", "note": "The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag."},
-    "android": {"reach": "notApplied", "note": "The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag."}
+    "web": {"reach": "honored", "how": "viewport-fit in the viewport tag of every page"},
+    "macos": {"reach": "adapted", "note": "tac.viewportFit is written into the viewport tag of each page, but a macOS window has no screen cutout, so it changes nothing there."},
+    "windows": {"reach": "adapted", "note": "tac.viewportFit is written into the viewport tag of each page, but a Windows window has no screen cutout, so it changes nothing there."},
+    "linux": {"reach": "adapted", "note": "tac.viewportFit is written into the viewport tag of each page, but a Linux window has no screen cutout, so it changes nothing there."},
+    "ios": {"reach": "runOwed", "how": "viewport-fit in the viewport tag of every page, which the web view reads", "run": "a built iOS app with viewportFit cover on a device with a screen cutout"},
+    "android": {"reach": "runOwed", "how": "viewport-fit in the viewport tag of every page, which the web view reads", "run": "a built Android app with viewportFit cover on a device with a screen cutout"}
   },
   {
     "member": "tac.nativeViews",

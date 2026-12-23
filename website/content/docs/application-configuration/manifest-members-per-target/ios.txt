@@ -193,7 +193,7 @@ tac.nativeCapabilities quit
   not applicable: iOS ends apps itself. Application.quit answers unsupported.
 
 tac.viewportFit
-  not applied: The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag.
+  run owed: viewport-fit in the viewport tag of every page, which the web view reads; still to run: a built iOS app with viewportFit cover on a device with a screen cutout
 
 tac.nativeViews
   not applied: The build checks tac.nativeViews, but the iOS app does not draw native views yet. It shows the HTML inside <native-view>.
