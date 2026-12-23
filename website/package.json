@@ -1,6 +1,7 @@
 {
   "name": "tachyon-website",
   "version": "26.46.02",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {

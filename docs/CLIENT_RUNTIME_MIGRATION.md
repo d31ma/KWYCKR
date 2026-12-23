@@ -459,7 +459,7 @@ files: markup, a `view.css` or a `view.js` beside a page fails with `TY1309`.
 `client/components/page/<name>/`, its global style rules into
 `client/shared/styles/<name>-page.css`, and, in an app with one page, its
 script into `client/shared/scripts/<name>-page.js`. See
-[Upgrading a 26.36.01 app](../README.md#upgrading-a-263601-app).
+[Upgrading a 26.36.01 app](GUIDE.md#upgrading-a-263601-app).
 
 ## Scripts in `tac.scripts` and Client renders
 

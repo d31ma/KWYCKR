@@ -1,67 +1,65 @@
 # Security Policy
 
-## Reporting a Vulnerability
+## Report a Vulnerability
 
-Use GitHub's private vulnerability reporting for the `d31ma/KWYCKR`
-repository. Do not open a public issue, discussion or pull request that
-contains any of these:
+Report it privately on GitHub:
+[open a private report](https://github.com/d31ma/KWYCKR/security/advisories/new).
+
+If GitHub does not show you a report form, open a normal issue that says only
+"I want to report a security problem". Write no details in it. A maintainer
+then opens a private channel for you.
+
+Never put these in a public issue, discussion or pull request:
 
 - a vulnerability that is not fixed yet;
 - an exploit;
-- a secret;
+- a secret, such as a password or a key;
 - private user data.
 
-Include in your report:
+A useful report has:
 
-- the affected commit or release;
-- the affected target and configuration;
-- the smallest reproduction or proof;
-- the impact you expect;
-- any workarounds you know;
-- whether you think someone is already exploiting it.
+- the commit or the version;
+- the operating system, the build target and the configuration;
+- the smallest example that shows the problem;
+- the harm you expect;
+- a workaround, if you know one;
+- whether you think someone already uses the problem in an attack.
 
-When a report is complete, the maintainers will:
+## What Happens Next
 
-1. confirm that they received it;
-2. set up a private channel to work with you;
-3. find out which versions are affected;
-4. tell you their plan to fix and disclose the problem.
+The maintainers:
 
-The maintainers will publish exact response times before Tachyon calls a Rust
-release supported.
+1. confirm that they received the report;
+2. talk with you in private;
+3. find the affected versions;
+4. tell you the plan to fix the problem and to publish it.
+
+There are no promised response times yet. The maintainers will publish them
+before the first supported release.
 
 ## Supported Versions
 
-The Rust rewrite has finished engineering phases 0–7. 26.46.02 is the latest
-release; no target is promoted to supported yet. It has no supported tier and
-no preview tier. The
-public release notes list the supported released versions of the existing
-implementation. `docs/SUPPORT_TIERS.md` lists the evidence that a Rust target
-needs before it can move to a higher tier.
+There is no supported release yet. Security fixes go into the `develop`
+branch. The older versions on the releases page are not supported.
 
-## Security Update Policy
+## How Fixes Are Published
 
-- Critical fixes come before feature work.
-- The project never replaces a release artifact without telling anyone.
-- A corrected release gets a new version that never changes, and new
-  provenance (a record of how it was built).
-- The project can remove or lower the tier of a vulnerable target on its own,
-  without changing other targets.
-- The project documents a workaround only if it fails safely (it fails closed)
-  and does not create a larger vulnerability.
+- Critical fixes come before new features.
+- A published release file is never replaced. A fix gets a new version.
+- A target with a serious problem can lose its support tier. The other targets
+  keep theirs.
+- A workaround is documented only if it is safe when it fails.
 
 ## Scope
 
-The first threat model is `docs/THREAT_MODEL.md`. These areas are especially
-sensitive:
+[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) describes the risks and the
+controls. These parts are the most sensitive:
 
 - parsers;
-- keeping file access inside allowed folders (filesystem containment);
+- the rules that keep file access inside the allowed folders;
 - template escaping;
-- handler supervision;
-- capability bridges;
-- WebSurface isolation;
+- the bridge between a page and the native app;
+- web view isolation in native apps;
+- build tools and hooks that KWYCKR starts;
 - installers;
-- updater logic;
-- CI (continuous integration);
-- signing.
+- CI (continuous integration) and signing.
