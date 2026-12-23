@@ -26,7 +26,7 @@ export default class DocumentationUtilsTest {
   features() {
     return {
       groups: ['Build'],
-      features: [{ id: 'compiler', title: 'Compiler checks', summary: 'The compiler checks every view.', group: 'Build', files: [{ name: 'ty', code: 'ty build' }] }],
+      features: [{ id: 'compiler', title: 'Compiler checks', summary: 'The compiler checks every view.', group: 'Build', files: [{ name: 'yckr', code: 'yckr --kw build' }] }],
     }
   }
 

@@ -47,7 +47,7 @@
       "arguments": "bundle --target linux",
       "coverage": "close",
       "steps": ["linux/linux-native", "linux/linux-icon"],
-      "note": "they run ty build --target linux and ty bundle --target linux --release"
+      "note": "they run yckr --kw build --target linux and yckr --kw bundle --target linux --release"
     },
     {
       "arguments": "bundle --target macos --arch universal",
@@ -59,7 +59,7 @@
       "arguments": "bundle --target windows",
       "coverage": "none",
       "steps": [],
-      "note": "the windows group runs ty build --target windows instead"
+      "note": "the windows group runs yckr --kw build --target windows instead"
     },
     {
       "arguments": "bundle --target all",
@@ -95,7 +95,7 @@
       "arguments": "bundle --target macos,ios",
       "coverage": "none",
       "steps": [],
-      "note": "no step passes a target list to ty"
+      "note": "no step passes a target list to yckr"
     }
   ]
 }

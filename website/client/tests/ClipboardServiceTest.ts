@@ -18,9 +18,9 @@ export default class ClipboardServiceTest {
     const written: string[] = []
     this.clipboard(async (text) => { written.push(text) })
     Assert.equals('Copy', clipboard.label('install'), 'a button starts as Copy')
-    await clipboard.copy(null, 'install', 'ty init')
+    await clipboard.copy(null, 'install', 'yckr --kw init')
     clipboard.dispose()
-    Assert.equals('ty init', written[0], 'copy writes the text it was given')
+    Assert.equals('yckr --kw init', written[0], 'copy writes the text it was given')
     Assert.isTrue(clipboard.label('install') === 'Copied' && clipboard.label('02') === 'Copy', 'only that button says so')
     Assert.equals(1, renders(), 'and renders once')
   }
@@ -31,7 +31,7 @@ export default class ClipboardServiceTest {
     const clipboard = new ClipboardService()
     this.mounted(clipboard)
     this.clipboard(async () => { throw Error('denied') })
-    await clipboard.copy(null, '01', 'ty preview')
+    await clipboard.copy(null, '01', 'yckr --kw preview')
     clipboard.dispose()
     return clipboard.label('01')
   }
@@ -52,7 +52,7 @@ export default class ClipboardServiceTest {
     lifetime.abort()
     let touched = false
     this.clipboard(async () => { touched = true })
-    await clipboard.copy(null, 'install', 'ty init')
+    await clipboard.copy(null, 'install', 'yckr --kw init')
     clipboard.dispose()
     Assert.isTrue(!touched && renders() === 0, 'an unmounted button neither writes nor renders')
   }
