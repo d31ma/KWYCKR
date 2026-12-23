@@ -1,5 +1,6 @@
 use crate::backend_choice::BackendChoice;
 use crate::backend_source::BackendSource;
+use crate::client_results::ClientResults;
 use crate::host_choice::HostChoice;
 use crate::launcher_link::LauncherLink;
 use crate::link_plan::LinkPlan;
@@ -7,6 +8,7 @@ use crate::linked_server::LinkedServer;
 use crate::serve_request::ServeRequest;
 use crate::stop_request::StopRequest;
 use kwyckr::KwyckrCode;
+use kwyckr::TerminalText;
 use kwyckr::method_coverage::RecordedCalls;
 use kwyckr::{ApplicationConfig, DevServerOptions, Failure, Project, ProjectDiscovery};
 use std::future::Future;
@@ -21,6 +23,7 @@ pub struct LinkedBackend {
 
 impl LinkedBackend {
     const UNTESTED: u16 = 2023;
+    const NO_CLIENT_TESTS: &'static str = "Note: This project has no client tests, so preview did not check that every public method was tested.";
 
     #[must_use]
     pub const fn new(choice: BackendChoice, launcher: LauncherLink) -> Self {
@@ -30,6 +33,14 @@ impl LinkedBackend {
     }
 
     fn tested(project: &Path) -> Result<(), Failure> {
+        if kwyckr::client_tests::units(project, ClientResults::REALM).is_empty() {
+            TerminalText::error_line(Self::NO_CLIENT_TESTS);
+            return Ok(());
+        }
+        Self::recorded(project)
+    }
+
+    fn recorded(project: &Path) -> Result<(), Failure> {
         let calls = RecordedCalls::read_current(project).ok_or_else(Self::missing_record)?;
         CoverageGate::refuse_untested(project, calls)
     }
