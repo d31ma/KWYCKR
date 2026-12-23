@@ -817,7 +817,7 @@ WebAssembly on the target, and reads one probe on the page
 ran it in an x86_64 Ubuntu 24.04.5 cloud container with GTK 4.14.5,
 WebKitGTK 2.52.6 and libsoup 3.4.4 under Xvfb, driven through AT-SPI, with
 Swift 6.3.3, Kotlin 2.1.10, .NET 10.0.302, Dart 3.13.1, TeaVM 0.15.0 and
-emsdk 6.0.10. Checks that call the Server run against `ty serve` on a free
+emsdk 6.0.10. Checks that call the Server run against `yckr --kw --k serve` on a free
 local port named in `tac.yon.origin`. This evidence does not promote any tier.
 
 | Check | Languages that passed in the Linux app | What the probe saw |
@@ -875,7 +875,7 @@ OpenJDK 21.0.13 and emsdk 6.0.12. The driver installs the APK, reads the
 probe through the WebView's DevTools socket, clicks the gesture buttons with
 real input events, taps Allow on Android's notification question, closes the
 share sheet with Back, and checks that every WebAssembly file came from
-`https://appassets.tachyon.local`. Checks that call the Server reach `ty serve`
+`https://appassets.tachyon.local`. Checks that call the Server reach `yckr --kw --k serve`
 on the macOS test machine through `adb reverse`. Kotlin and Rust are linked on Android, so
 DocumentTitle has no WebAssembly cell there. This evidence does not promote
 any tier.
@@ -934,7 +934,7 @@ that writes the probe's verdict into the app's `tmp` folder. It reads the
 simulator screen to tap the gesture buttons, taps Allow on the notification
 question and closes the share sheet. With `TAC_IOS_WASM_VERDICT=screen` it
 links nothing and reads `Probe passed` and the probe's lines from the screen.
-Checks that call the Server reach `ty serve` on the macOS test machine at
+Checks that call the Server reach `yckr --kw --k serve` on the macOS test machine at
 `127.0.0.1`. Swift and Rust are linked on iOS, so they have no cell here. This
 evidence does not promote any tier.
 
@@ -3072,7 +3072,7 @@ app with `ty build --target macos`, checks that no service of the check is
 linked into it, presses the gesture buttons through the Accessibility API,
 closes the share picker with Escape, and reads `Probe passed` or
 `Probe failed` and the probe's lines from the WKWebView. Checks that call the
-Server run against `ty serve` on a free local port named in `tac.yon.origin`.
+Server run against `yckr --kw --k serve` on a free local port named in `tac.yon.origin`.
 This evidence does not promote any tier.
 
 | Check | Languages that passed in the macOS app | What the probe saw |
