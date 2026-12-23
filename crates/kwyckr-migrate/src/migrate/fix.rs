@@ -16,6 +16,7 @@ use middleware::{MiddlewareConversion, MiddlewarePlan};
 use model_split_fix::ModelSplitFix;
 use one_class::OneClassReport;
 use page_layout::PageLayout;
+use page_names::PageNames;
 use removed_control_edits::RemovedControlEdits;
 use renames::{AnnotationRename, FileMove, HiddenAnnotation, RoleRename};
 use routes::{RouteEdits, RouteFile, RouteMigration};
@@ -54,6 +55,7 @@ mod needs_all;
 mod nullable_field_edits;
 mod one_class;
 mod page_layout;
+mod page_names;
 mod page_sources;
 mod private_keyword;
 mod private_members;
@@ -220,7 +222,7 @@ pub struct MigrationFixPlan {
 pub struct MigrationFix;
 
 impl MigrationFix {
-    const LANGUAGES: [&str; 13] = [
+    pub(super) const LANGUAGES: [&str; 13] = [
         "js", "ts", "py", "php", "java", "kt", "cs", "rs", "swift", "dart", "go", "rb", "cpp",
     ];
     const SOURCE_FOLDERS: [&str; 2] = ["client", "server"];
@@ -252,6 +254,7 @@ impl MigrationFix {
             .map(|change| change.source.clone())
             .collect();
         plan.add_page_layout(PageLayout::plan(root, &planned));
+        plan.add_page_names(root, &sources)?;
         plan.add_env_example(EnvExample::plan(root));
         Ok(plan)
     }
@@ -496,6 +499,7 @@ impl MigrationFix {
             RouteMigration::is_allowed_move(from, to),
             FileNameFix::is_allowed_move(from, to),
             PageLayout::is_allowed_move(from, to),
+            PageNames::is_allowed_move(from, to),
         ];
         [normal, planned.contains(&true)] == [true, true]
     }
@@ -613,6 +617,17 @@ impl MigrationFixPlan {
         self.changes.extend(layout.changes);
         self.moves.extend(layout.moves);
         self.manual_steps.extend(layout.manual_steps);
+    }
+
+    fn add_page_names(&mut self, root: &Path, sources: &[String]) -> Result<(), Failure> {
+        let taken: Vec<String> = self.moves.iter().map(|moved| moved.from.clone()).collect();
+        let names = PageNames::plan(root, sources, &taken)?;
+        self.manual_steps
+            .iter_mut()
+            .for_each(|step| names.follow(step));
+        self.moves.extend(names.moves);
+        self.manual_steps.extend(names.manual_steps);
+        Ok(())
     }
 
     fn add_env_example(&mut self, example: EnvExample) {

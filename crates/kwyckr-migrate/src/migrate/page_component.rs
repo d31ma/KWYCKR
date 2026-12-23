@@ -1,6 +1,5 @@
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct PageComponent {
-    pub(super) page: String,
     stem: String,
 }
 
@@ -20,25 +19,24 @@ impl PageComponent {
         let stem = segments?.join("-");
         let named = [stem.as_str(), Self::ROOT_STEM][usize::from(stem.is_empty())];
         Some(Self {
-            page: String::from(page),
             stem: String::from(named),
         })
-    }
-
-    pub(super) fn page_file(&self, name: &str) -> String {
-        format!("{}/{name}", self.page)
     }
 
     pub(super) fn tag(&self) -> String {
         format!("page-{}", self.stem)
     }
 
+    pub(super) fn folder(&self) -> String {
+        format!("client/components/page/{}", self.stem)
+    }
+
     pub(super) fn view(&self) -> String {
-        format!("client/components/page/{}/tac.html", self.stem)
+        format!("{}/view.html", self.folder())
     }
 
     pub(super) fn style(&self) -> String {
-        format!("client/components/page/{}/tac.css", self.stem)
+        format!("{}/view.css", self.folder())
     }
 
     pub(super) fn document_style(&self) -> String {

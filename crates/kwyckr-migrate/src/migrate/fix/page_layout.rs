@@ -1,3 +1,4 @@
+use super::super::old_page_name::OldPageName;
 use super::super::page_component::PageComponent;
 use super::super::page_markup::PageMarkup;
 use super::super::{portable_path, view_sources};
@@ -9,6 +10,7 @@ use crate::compiler::{PageUpgrade, SplitStyles};
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use yckr_core::page_file_name::PageFileName;
 use yckr_core::sorted_json::SortedJson;
 
 #[derive(Default)]
@@ -24,7 +26,11 @@ pub(super) struct PageLayout {
 
 impl PageLayout {
     pub(super) fn plan(root: &Path, planned: &[String]) -> Self {
-        let views = view_sources(&root.join(PageComponent::PAGES));
+        let views: Vec<String> = view_sources(&root.join(PageComponent::PAGES))
+            .iter()
+            .map(|view| portable_path(view.strip_prefix(root).unwrap_or(view)))
+            .filter(|view| !OldPageName::is_duplicate(root, view))
+            .collect();
         let names = PageMarkup::component_names(root);
         let mut layout = Self {
             root: root.to_path_buf(),
@@ -33,8 +39,7 @@ impl PageLayout {
         };
         views
             .iter()
-            .map(|view| portable_path(view.strip_prefix(root).unwrap_or(view)))
-            .for_each(|view| layout.add_page(planned, &names, &view));
+            .for_each(|view| layout.add_page(planned, &names, view));
         layout.add_manifest(planned);
         layout
     }
@@ -47,25 +52,29 @@ impl PageLayout {
     }
 
     pub(super) fn is_writable(relative: &str) -> bool {
-        let style = relative.strip_suffix(&format!("/{}", PageSources::STYLE));
-        let page_style = style.and_then(PageComponent::of).is_some();
+        let folder = relative.rsplit_once('/').map_or("", |(folder, _)| folder);
+        let is_style = Self::has_extension(relative, PageSources::STYLE);
+        let page_style = [is_style, PageComponent::of(folder).is_some()] == [true; 2];
         let document_style = relative
             .strip_prefix("client/shared/styles/")
             .is_some_and(|name| [name.ends_with("-page.css"), name.contains('/')] == [true, false]);
-        let component_style = [
-            relative.starts_with("client/components/page/"),
-            relative.ends_with(&format!("/{}", PageSources::STYLE)),
-        ] == [true; 2];
+        let component_style =
+            [relative.starts_with("client/components/page/"), is_style] == [true; 2];
         [page_style, document_style, component_style].contains(&true)
     }
 
     fn targets(component: &PageComponent, from: &str) -> Vec<String> {
-        let style = component.page_file(PageSources::STYLE) == from;
-        let script = component.page_file(PageSources::SCRIPT) == from;
+        let style = Self::has_extension(from, PageSources::STYLE);
+        let script = Self::has_extension(from, PageSources::SCRIPT);
         let style_targets = [component.style(), component.document_style()];
         let mut targets: Vec<String> = style_targets.into_iter().filter(|_| style).collect();
         targets.extend(script.then(|| component.script()));
         targets
+    }
+
+    fn has_extension(relative: &str, extension: &str) -> bool {
+        let name = relative.rsplit_once('/').map_or(relative, |(_, name)| name);
+        PageFileName::extension(name) == Some(extension)
     }
 
     fn add_page(&mut self, planned: &[String], names: &BTreeSet<String>, view: &str) {
@@ -177,7 +186,7 @@ impl PageLayout {
         self.manual_steps
             .extend(step.map(|(_, problem)| Self::style_step(page, problem)));
         let free = step.is_none();
-        let from = page.component.page_file(PageSources::STYLE);
+        let from = page.style_file.clone();
         let note = String::from(
             "Moved the page's stylesheet: rules a global foundation stylesheet accepts go to client/shared/styles and tac.styles, and the rest go beside the page's component, whose styles are scoped to it (ADR 0108).",
         );
@@ -219,7 +228,7 @@ impl PageLayout {
             .find(|(found, _)| *found)
             .map(|(_, problem)| {
                 ManualStep::new(
-                    &page.component.page_file(PageSources::SCRIPT),
+                    &page.script_file,
                     problem,
                     String::from("Move what the script does into a service under client/services/ that a component addresses (ADR 0030), or into client/shared/scripts/ listed in tac.scripts."),
                 )
@@ -234,7 +243,7 @@ impl PageLayout {
         self.scripts
             .extend(free.then(|| PageComponent::published(&destination).to_owned()));
         self.moves.extend(free.then(|| FileMove {
-            from: page.component.page_file(PageSources::SCRIPT),
+            from: page.script_file.clone(),
             to: destination,
         }));
     }
@@ -298,7 +307,7 @@ impl PageLayout {
             &page.view,
             format!(
                 "yckr --kw bundle refuses what this page folder holds (KW1309), and '{}' already exists.",
-                page.component.view().trim_end_matches("/tac.html")
+                page.component.folder()
             ),
             format!(
                 "Move the page's markup and companions into a new component by hand, and place its tag in the page; the fix would use <{} />.",
@@ -309,8 +318,8 @@ impl PageLayout {
 
     fn style_step(page: &PageSources, problem: &str) -> ManualStep {
         ManualStep::new(
-            &page.component.page_file(PageSources::STYLE),
-            format!("A page folder holds only tac.html (KW1309). {problem}"),
+            &page.style_file,
+            format!("A page folder holds only view.html (KW1309). {problem}"),
             format!(
                 "Move document colours, fonts and resets to client/shared/styles/ and list the file in tac.styles; move the rest beside the component that holds its markup, such as {}.",
                 page.component.style()
