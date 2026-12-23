@@ -599,6 +599,10 @@ own, independent major versions.
 
 ### Fixed
 
+- **`preview` no longer reports an error for an app without client tests.** It
+  printed `KW2023` about a missing coverage record, but `yckr --kw test` cannot
+  write a passing record without a test. It now prints one note and serves. An
+  app with client tests is checked as before.
 - **A page writes its `keywords`, `author` and `languages`.** The manifest
   accepted these members of `tac.metadata`, but the build dropped them without a
   message. Each page now has the two meta tags and one

@@ -23,6 +23,8 @@ impl CoveragePreview {
     const SERVER_READY: &'static str = "server ready at ";
     const LOOPBACK_READY: &'static str = "preview ready at http://127.0.0.1:";
     const DIAGNOSTICS: &'static str = "/.tachyon/diagnostics";
+    const CLIENT_TESTS: &'static str = "client/tests";
+    const NO_CLIENT_TESTS: &'static str = "This project has no client tests";
     const JSON: &'static str = "application/json";
     const NO_DIAGNOSTICS: &'static str = "[]";
     const UNCALLED_METHOD: &'static str = "YC2023";
@@ -114,6 +116,12 @@ impl CoveragePreview {
         CoverageProject::write(root, Self::MANIFEST, Self::TEST_ONLY_MANIFEST)?;
         CoverageProject::write(root, Self::PAGE, Self::PAGE_MARKUP)?;
         CoverageProject::write(root, Self::HEADING, Self::HEADING_MARKUP)
+    }
+
+    fn project_without_tests(root: &Path) -> CheckResult {
+        Self::project(root, NamedMethod::javascript().called)?;
+        std::fs::remove_dir_all(root.join(Self::CLIENT_TESTS))?;
+        Ok(())
     }
 
     fn node_missing() -> bool {
@@ -318,6 +326,41 @@ fn preview_does_not_accept_a_fresh_record_from_a_failed_explicit_test_run() -> C
     assert!(
         diagnostics.contains(CoveragePreview::NO_CURRENT_RECORD),
         "{diagnostics}"
+    );
+    Ok(())
+}
+
+#[test]
+fn preview_shows_no_missing_record_in_a_project_without_client_tests() -> CheckResult {
+    let root = tempfile::tempdir()?;
+    CoveragePreview::project_without_tests(root.path())?;
+    let mut preview = CoveragePreview::start(root.path())?;
+    let note = preview.shown(CoveragePreview::NO_CLIENT_TESTS)?;
+    assert!(note.starts_with("Note: "), "{note}");
+    std::thread::sleep(CoveragePreview::ALLOWED_WAIT);
+    let lines = preview.process.all_lines().join("\n");
+    assert!(
+        !lines.contains(CoveragePreview::NO_CURRENT_RECORD),
+        "{lines}"
+    );
+    assert_eq!(
+        preview.diagnostics()?.trim(),
+        CoveragePreview::NO_DIAGNOSTICS
+    );
+    Ok(())
+}
+
+#[test]
+fn preview_stays_quiet_about_coverage_after_a_test_run_without_client_tests() -> CheckResult {
+    let root = tempfile::tempdir()?;
+    CoveragePreview::project_without_tests(root.path())?;
+    let tested = CoverageProject::test(root.path())?;
+    assert!(tested.passed, "{}", tested.report);
+    let mut preview = CoveragePreview::start(root.path())?;
+    preview.shown(CoveragePreview::NO_CLIENT_TESTS)?;
+    assert_eq!(
+        preview.diagnostics()?.trim(),
+        CoveragePreview::NO_DIAGNOSTICS
     );
     Ok(())
 }
