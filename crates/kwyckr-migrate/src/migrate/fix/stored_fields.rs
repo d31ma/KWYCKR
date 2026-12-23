@@ -140,7 +140,7 @@ mod tests {
             "@Service\nexport default class EditorService {\n  $$theme = 'light'\n}\n",
         );
         write(
-            "client/components/draft/editor/tac.html",
+            "client/components/draft/editor/view.html",
             "<button on:click=\"editor.$$theme = 'dark'\">{editor.$$theme}</button>\n",
         );
         let planned = crate::migrate::MigrationFix::plan(root.path()).expect("plan");
@@ -154,7 +154,7 @@ mod tests {
             "@Service\nexport default class EditorService {\n  @LocalState\n  theme = 'light'\n}\n",
         );
         assert_eq!(
-            read("client/components/draft/editor/tac.html"),
+            read("client/components/draft/editor/view.html"),
             "<button on:click=\"editor.theme = 'dark'\">{editor.theme}</button>\n",
         );
     }

@@ -49,7 +49,7 @@ impl RenameCases {
         "@Service\nclass AuditService {\n  @Needs\n  AuditStore AuditStore;\n\n  void record() {\n    send(AuditStore);\n  }\n}\n",
     );
     const VIEW: (&'static str, &'static str, &'static str) = (
-        "client/pages/tac.html",
+        "client/pages/view.html",
         "<main><p>{cart.CartStore.size}</p><p>{cart.count}</p></main>\n",
         "<main><p>{cart.cartStore.size}</p><p>{cart.count}</p></main>\n",
     );

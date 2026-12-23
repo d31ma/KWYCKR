@@ -474,7 +474,7 @@ fn a_broken_component_and_a_file_beside_it_both_fail() -> Result<(), Box<dyn Err
     let project = tempfile::tempdir()?;
     let root = project.path();
     PhaseThreeProject::write(root, "client/components/bad/template/view.html", "<main>")?;
-    PhaseThreeProject::write(root, "client/components/bad/template/tac.py", "x = 1")?;
+    PhaseThreeProject::write(root, "client/components/bad/template/view.py", "x = 1")?;
     PhaseThreeProject::write(root, PhaseThreeProject::PAGE, "<test-view7 />")?;
     PhaseThreeProject::write(
         root,

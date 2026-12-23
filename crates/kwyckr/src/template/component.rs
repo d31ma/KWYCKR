@@ -844,7 +844,7 @@ mod tests {
         let root = project();
         let component = root.path().join("client/components/bad/template");
         write(&component.join("view.html"), "<main>");
-        write(&component.join("tac.py"), "x = 1");
+        write(&component.join("view.py"), "x = 1");
         let error = ComponentRegistry::discover(root.path()).expect_err("malformed");
         assert!(error.to_string().contains("KW1301"));
         assert!(error.to_string().contains("KW1401"));

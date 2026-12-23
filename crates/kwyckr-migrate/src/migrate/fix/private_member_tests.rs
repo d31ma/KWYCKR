@@ -56,7 +56,7 @@ impl PrivateCases {
     ];
     const UNCHANGED: [(&'static str, &'static str); 4] = [
         (
-            "client/components/cart/view/tac.html",
+            "client/components/cart/view/view.html",
             "<p>{cart.total()} {cart.count} {page.shown()}</p>\n",
         ),
         (
@@ -173,7 +173,7 @@ fn ty1333_migration_preserves_csharp_members_reached_by_a_script_sibling() {
         PrivateCases::write(root, "client/manifest.json", PrivateCases::CLIENT_ON);
         PrivateCases::write(
             root,
-            "client/components/bridge/tac.html",
+            "client/components/bridge/view.html",
             "<button on:click=\"bridge.verify()\">Verify</button>",
         );
         MigrationFix::plan(root)

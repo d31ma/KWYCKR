@@ -27,17 +27,22 @@ fn plan(root: &Path) -> MigrationFixPlan {
 }
 
 fn old_page() -> TempDir {
+    page_named("view")
+}
+
+fn page_named(stem: &str) -> TempDir {
     let project = tempfile::tempdir().expect("project");
-    write(project.path(), "client/pages/tac.html", OldPage::SHELL);
-    write(project.path(), "client/pages/tac.css", OldPage::STYLE);
+    let root = project.path();
+    write(root, &format!("client/pages/{stem}.html"), OldPage::SHELL);
+    write(root, &format!("client/pages/{stem}.css"), OldPage::STYLE);
     write(
-        project.path(),
-        "client/pages/tac.js",
+        root,
+        &format!("client/pages/{stem}.js"),
         "document.title = \"Drill\"\n",
     );
     write(
-        project.path(),
-        "client/components/hero/tac.html",
+        root,
+        &format!("client/components/hero/{stem}.html"),
         "<section>Hero</section>\n",
     );
     project
@@ -49,13 +54,13 @@ fn page_markup_moves_into_a_page_component_that_the_page_places() {
     let root = project.path();
     plan(root).write(root).expect("write");
 
-    assert_eq!(read(root, "client/pages/tac.html"), "<page-home />\n");
+    assert_eq!(read(root, "client/pages/view.html"), "<page-home />\n");
     assert_eq!(
-        read(root, "client/components/page/home/tac.html"),
+        read(root, "client/components/page/home/view.html"),
         OldPage::SHELL
     );
-    assert!(!root.join("client/pages/tac.css").exists());
-    assert!(!root.join("client/pages/tac.js").exists());
+    assert!(!root.join("client/pages/view.css").exists());
+    assert!(!root.join("client/pages/view.js").exists());
 }
 
 #[test]
@@ -69,7 +74,7 @@ fn a_page_stylesheet_splits_into_document_styles_and_component_styles() {
         "body { margin: 0; background: #0f172a; color: #e2e8f0; }\n"
     );
     assert_eq!(
-        read(root, "client/components/page/home/tac.css"),
+        read(root, "client/components/page/home/view.css"),
         ".shell { max-width: 72rem; margin: 0 auto; }\n"
     );
 }
@@ -137,14 +142,14 @@ fn an_existing_manifest_is_left_alone_with_a_manual_step() {
 fn a_page_script_stays_when_the_app_has_more_than_one_page() {
     let project = old_page();
     let root = project.path();
-    write(root, "client/pages/about/tac.html", "<hero />\n");
+    write(root, "client/pages/about/view.html", "<hero />\n");
     let planned = plan(root);
     let text = planned.to_text(false);
-    assert!(text.contains("manual   client/pages/tac.js"), "{text}");
+    assert!(text.contains("manual   client/pages/view.js"), "{text}");
     assert!(text.contains("every page of this app"), "{text}");
     planned.write(root).expect("write");
-    assert!(root.join("client/pages/tac.js").exists());
-    assert_eq!(read(root, "client/pages/about/tac.html"), "<hero />\n");
+    assert!(root.join("client/pages/view.js").exists());
+    assert_eq!(read(root, "client/pages/about/view.html"), "<hero />\n");
 }
 
 #[test]
@@ -152,7 +157,7 @@ fn a_page_with_a_state_script_or_a_taken_component_gets_a_manual_step() {
     let state = tempfile::tempdir().expect("project");
     write(
         state.path(),
-        "client/pages/tac.html",
+        "client/pages/view.html",
         "<script>let count = 0</script><p>{count}</p>\n",
     );
     let text = plan(state.path()).to_text(false);
@@ -161,7 +166,7 @@ fn a_page_with_a_state_script_or_a_taken_component_gets_a_manual_step() {
     let taken = old_page();
     write(
         taken.path(),
-        "client/components/page/home/tac.html",
+        "client/components/page/home/view.html",
         "<p>Taken</p>\n",
     );
     let text = plan(taken.path()).to_text(false);
@@ -169,7 +174,7 @@ fn a_page_with_a_state_script_or_a_taken_component_gets_a_manual_step() {
         text.contains("'client/components/page/home' already exists"),
         "{text}"
     );
-    assert!(!text.contains("moved    client/pages/tac.css"), "{text}");
+    assert!(!text.contains("moved    client/pages/view.css"), "{text}");
 }
 
 #[test]
@@ -178,17 +183,17 @@ fn nested_page_folders_name_their_component_after_the_route() {
     let root = project.path();
     write(
         root,
-        "client/pages/blog/_slug/tac.html",
+        "client/pages/blog/_slug/view.html",
         "<article>Post</article>\n",
     );
     plan(root).write(root).expect("write");
 
     assert_eq!(
-        read(root, "client/pages/blog/_slug/tac.html"),
+        read(root, "client/pages/blog/_slug/view.html"),
         "<page-blog-slug />\n"
     );
     assert_eq!(
-        read(root, "client/components/page/blog-slug/tac.html"),
+        read(root, "client/components/page/blog-slug/view.html"),
         "<article>Post</article>\n"
     );
 }
@@ -197,10 +202,10 @@ fn nested_page_folders_name_their_component_after_the_route() {
 fn a_page_that_only_composes_components_is_not_moved() {
     let project = tempfile::tempdir().expect("project");
     let root = project.path();
-    write(root, "client/pages/tac.html", "<!-- home -->\n<hero />\n");
+    write(root, "client/pages/view.html", "<!-- home -->\n<hero />\n");
     write(
         root,
-        "client/components/hero/tac.html",
+        "client/components/hero/view.html",
         "<section>Hero</section>\n",
     );
     let planned = plan(root);
@@ -211,29 +216,32 @@ fn a_page_that_only_composes_components_is_not_moved() {
 fn the_write_guard_moves_only_page_companions_to_their_planned_places() {
     let allowed = [
         (
-            "client/pages/tac.css",
-            "client/components/page/home/tac.css",
+            "client/pages/view.css",
+            "client/components/page/home/view.css",
         ),
-        ("client/pages/tac.css", "client/shared/styles/home-page.css"),
-        ("client/pages/tac.js", "client/shared/scripts/home-page.js"),
         (
-            "client/pages/blog/tac.js",
+            "client/pages/view.css",
+            "client/shared/styles/home-page.css",
+        ),
+        ("client/pages/view.js", "client/shared/scripts/home-page.js"),
+        (
+            "client/pages/blog/view.js",
             "client/shared/scripts/blog-page.js",
         ),
     ];
     let refused = [
-        ("client/pages/tac.css", "client/shared/styles/app.css"),
-        ("client/pages/tac.js", "client/shared/scripts/blog-page.js"),
+        ("client/pages/view.css", "client/shared/styles/app.css"),
+        ("client/pages/view.js", "client/shared/scripts/blog-page.js"),
         (
-            "client/pages/tac.html",
-            "client/components/page/home/tac.html",
+            "client/pages/view.html",
+            "client/components/page/home/view.html",
         ),
         (
-            "client/pages/Blog/tac.js",
+            "client/pages/Blog/view.js",
             "client/shared/scripts/Blog-page.js",
         ),
         (
-            "client/components/hero/tac.css",
+            "client/components/hero/view.css",
             "client/shared/styles/hero-page.css",
         ),
     ];
@@ -251,9 +259,9 @@ fn the_write_guard_moves_only_page_companions_to_their_planned_places() {
         }
     }
     for relative in [
-        "client/pages/tac.css",
+        "client/pages/view.css",
         "client/shared/styles/home-page.css",
-        "client/components/page/home/tac.css",
+        "client/components/page/home/view.css",
         ".env.example",
     ] {
         assert!(MigrationFix::is_writable_target(relative), "{relative}");
@@ -261,8 +269,31 @@ fn the_write_guard_moves_only_page_companions_to_their_planned_places() {
     for relative in [
         ".env",
         "client/shared/styles/app.css",
-        "../client/pages/tac.css",
+        "../client/pages/view.css",
     ] {
         assert!(!MigrationFix::is_writable_target(relative), "{relative}");
+    }
+}
+
+#[test]
+fn a_page_with_the_old_names_migrates_to_the_files_of_a_page_with_the_current_names() {
+    let old = page_named("tac");
+    let current = old_page();
+    for project in [&old, &current] {
+        plan(project.path()).write(project.path()).expect("write");
+    }
+    for relative in [
+        "client/pages/view.html",
+        "client/components/page/home/view.html",
+        "client/components/page/home/view.css",
+        "client/components/hero/view.html",
+        "client/shared/styles/home-page.css",
+        "client/shared/scripts/home-page.js",
+        "client/manifest.json",
+    ] {
+        assert_eq!(read(old.path(), relative), read(current.path(), relative));
+    }
+    for relative in ["client/pages/tac.html", "client/pages/tac.css"] {
+        assert!(!old.path().join(relative).exists(), "{relative}");
     }
 }

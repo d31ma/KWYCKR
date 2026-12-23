@@ -23,29 +23,30 @@ fn check_reports_plain_page_markup_that_bundle_refuses() {
     let root = project.path();
     write(
         root,
-        "client/pages/tac.html",
+        "client/pages/view.html",
         "<div class=\"shell\"><hero /></div>\n",
     );
     write(
         root,
-        "client/pages/about/tac.html",
+        "client/pages/about/view.html",
         "<!-- about -->\n<hero />\n",
     );
     write(
         root,
-        "client/components/hero/tac.html",
+        "client/components/hero/view.html",
         "<section>Hero</section>\n",
     );
 
     let found = findings(root, "view.page_markup");
     assert_eq!(found.len(), 1, "{found:?}");
-    assert_eq!(found[0].source, "client/pages/tac.html");
+    assert_eq!(found[0].source, "client/pages/view.html");
     assert_eq!(found[0].status, MigrationStatus::Changed);
     assert!(found[0].detail.contains("KW1309"), "{found:?}");
     assert!(found[0].detail.contains("a plain element"), "{found:?}");
     let action = found[0].action.as_deref().unwrap_or_default();
     assert!(
-        action.contains("client/components/page/home/tac.html") && action.contains("<page-home />"),
+        action.contains("client/components/page/home/view.html")
+            && action.contains("<page-home />"),
         "{action}"
     );
 }
