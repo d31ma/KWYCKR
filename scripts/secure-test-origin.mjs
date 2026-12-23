@@ -14,7 +14,7 @@ import process from 'node:process'
 export class SecureTestOrigin {
   static host = 'tachyon.test'
   static origin = `https://${SecureTestOrigin.host}`
-  static readyLine = /Tachyon preview ready at http:\/\/127\.0\.0\.1:(\d+)\//
+  static readyLine = /KWYCKR preview ready at http:\/\/127\.0\.0\.1:(\d+)\//
   static readyMilliseconds = 60_000
   static buildMilliseconds = 900_000
 
