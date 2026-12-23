@@ -24,6 +24,7 @@ mod fix;
 #[cfg(any(test, feature = "test-support"))]
 pub use fix::visibility_off::VisibilityOff;
 mod name_advice;
+mod old_page_name;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod old_page_name_tests;
@@ -834,7 +835,7 @@ fn component_companion_finding(relative: &str, name: &str) -> MigrationFinding {
         relative,
         "companion.component",
         MigrationStatus::Changed,
-        "Components use services; a component directory holds tac.html and tac.css, so this companion no longer belongs beside a view.",
+        "Components use services; a component directory holds view.html and view.css, so this companion no longer belongs beside a view.",
         Some(&format!(
             "Move it to {destination}, annotate the class @Service() with the file's name, and address it from the view as {{<name>.field}} (ADR 0030)."
         )),
@@ -846,7 +847,7 @@ fn page_companion_finding(relative: &str) -> MigrationFinding {
         relative,
         "companion.page",
         MigrationStatus::Changed,
-        "Pages compose components; a page directory holds only tac.html, so this companion no longer belongs beside a page.",
+        "Pages compose components; a page directory holds only view.html, so this companion no longer belongs beside a page.",
         Some(
             "Move the view into a component under client/components/<name>/ and place <name /> in the page; \
              move behaviour to client/services/<Name>Service.<ext> and a stylesheet beside the component view (ADR 0029, ADR 0030).",
@@ -857,6 +858,9 @@ fn page_companion_finding(relative: &str) -> MigrationFinding {
 fn classify_name(relative: &str, name: &str) -> Option<MigrationFinding> {
     if let Some(moved) = classify_moved_companion(relative, name) {
         return Some(moved);
+    }
+    if let Some(renamed) = old_page_name::OldPageName::finding(relative) {
+        return Some(renamed);
     }
     if let Some(finding) = classify_view_or_handler(relative, name) {
         return Some(finding);

@@ -1,3 +1,4 @@
+use super::super::old_page_name::OldPageName;
 use super::super::page_component::PageComponent;
 use super::super::page_markup::PageMarkup;
 use super::{ManualStep, MigrationFix};
@@ -11,12 +12,14 @@ pub(super) struct PageSources {
     pub(super) source: String,
     pub(super) refused: bool,
     pub(super) style: Option<String>,
+    pub(super) style_file: String,
     pub(super) script: bool,
+    pub(super) script_file: String,
 }
 
 impl PageSources {
-    pub(super) const STYLE: &'static str = "tac.css";
-    pub(super) const SCRIPT: &'static str = "tac.js";
+    pub(super) const STYLE: &'static str = "css";
+    pub(super) const SCRIPT: &'static str = "js";
 
     pub(super) fn read(
         root: &Path,
@@ -26,8 +29,10 @@ impl PageSources {
         let folder = view.rsplit_once('/').map_or("", |(folder, _)| folder);
         let source = fs::read_to_string(root.join(view)).unwrap_or_default();
         let refused = PageMarkup::refused(&source, view, names);
-        let style = Self::small_text(root, &format!("{folder}/{}", Self::STYLE));
-        let script = Self::small_text(root, &format!("{folder}/{}", Self::SCRIPT)).is_some();
+        let style_file = OldPageName::on_disk(root, folder, Self::STYLE);
+        let script_file = OldPageName::on_disk(root, folder, Self::SCRIPT);
+        let style = Self::small_text(root, &style_file);
+        let script = Self::small_text(root, &script_file).is_some();
         let needed = [refused, style.is_some(), script].contains(&true);
         let component = PageComponent::of(folder);
         let unnamed = [needed, component.is_none()] == [true, true];
@@ -40,7 +45,9 @@ impl PageSources {
             source,
             refused,
             style,
+            style_file,
             script,
+            script_file,
         }))
     }
 
