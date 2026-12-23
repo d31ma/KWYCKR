@@ -35,6 +35,9 @@ mod page_name_tests;
 mod refused_name;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
+mod report_word_tests;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
 mod scaffold_check_tests;
 pub use fix::{MigrationFix, MigrationFixPlan};
 use page_name::PageName;

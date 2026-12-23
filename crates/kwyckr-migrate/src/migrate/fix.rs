@@ -107,6 +107,10 @@ mod page_layout_tests;
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
+mod page_script_tests;
+
+#[cfg(test)]
+#[allow(clippy::expect_used)]
 mod env_example_tests;
 
 #[cfg(test)]
