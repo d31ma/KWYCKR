@@ -147,3 +147,14 @@ fn a_titled_page_without_an_image_gets_a_small_sharing_card() {
     let untitled = PageHeadFixture::home(r#"{"tac":{"metadata":{"defaults":{"lang":"fr"}}}}"#);
     assert!(!untitled.contains("twitter:card"), "{untitled}");
 }
+
+#[test]
+fn the_manifest_viewport_fit_is_in_the_viewport_tag() {
+    let standard = r#"<meta name="viewport" content="width=device-width, initial-scale=1">"#;
+    let cover = r#"<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">"#;
+    let covered = PageHeadFixture::home(r#"{"tac":{"viewportFit":"cover"}}"#);
+    assert!(covered.contains(cover), "{covered}");
+    assert_eq!(covered.matches("name=\"viewport\"").count(), 1, "{covered}");
+    let plain = PageHeadFixture::home(r#"{"tac":{}}"#);
+    assert!(plain.contains(standard), "{plain}");
+}

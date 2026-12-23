@@ -193,7 +193,7 @@ tac.nativeCapabilities quit
   run owed: Application.quit ends the app with NSApplication.terminate, the same path as the Quit entry of the tray menu (ADR 0163); still to run: a packaged app whose tray page button quits it, with no process left
 
 tac.viewportFit
-  not applied: The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag.
+  adapted: tac.viewportFit is written into the viewport tag of each page, but a macOS window has no screen cutout, so it changes nothing there.
 
 tac.nativeViews
   not applied: The build checks tac.nativeViews, but does not use it yet. A macOS app draws its native views with or without this member.

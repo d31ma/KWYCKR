@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 use yckr_core::browser_api_grants::BrowserApiGrants;
 use yckr_core::native_site::{PageMetadata, SiteSettings};
+use yckr_core::viewport_fit::ViewportFit;
 use yckr_core::yon_member::YonMember;
 
 pub(crate) struct PageHead;
@@ -11,6 +12,7 @@ impl PageHead {
     const RUNTIME_SCRIPT: &'static str = r#"<script type="module" src="/.tachyon/tac-client.js""#;
 
     pub(super) fn apply(site: &SiteSettings, html: String, route: &str) -> String {
+        let html = Self::with_viewport(site, html);
         let html = Self::with_route_metadata(site, html, route);
         let html = Self::with_manifest_head(site, html);
         let html = Self::with_browser_api_grants(site, html);
@@ -34,6 +36,18 @@ impl PageHead {
 
     fn insert_at(html: &str, position: usize, value: &str) -> String {
         format!("{}{value}{}", &html[..position], &html[position..])
+    }
+
+    fn with_viewport(site: &SiteSettings, html: String) -> String {
+        if site.viewport_fit == ViewportFit::Auto {
+            return html;
+        }
+        let standard = Self::viewport_tag(ViewportFit::Auto);
+        html.replacen(&standard, &Self::viewport_tag(site.viewport_fit), 1)
+    }
+
+    fn viewport_tag(fit: ViewportFit) -> String {
+        format!("<meta name=\"viewport\" content=\"{}\">", fit.content())
     }
 
     fn with_route_metadata(site: &SiteSettings, html: String, route: &str) -> String {

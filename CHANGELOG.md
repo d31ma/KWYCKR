@@ -21,10 +21,11 @@ own, independent major versions.
   To use the new names, rename both files, change the first line of
   `app-env.d.ts` to `./app-behaviors.d.ts`, and change the first `include` entry
   in `client/jsconfig.json` and `server/jsconfig.json` to `../app-env.d.ts`.
-- **The manifest accepts `tac.viewportFit` and `tac.nativeViews`.** The build
-  checks both members, but does not use them yet. A build that declares one
-  prints a note, and `yckr --kw bundle --explain-targets` lists both for every
-  target.
+- **A page uses `tac.viewportFit`.** With `cover` or `contain`, the viewport tag
+  of every page has `viewport-fit`. Without the member, the tag stays as it was.
+- **The manifest accepts `tac.nativeViews`.** The build checks the member, but
+  does not use it yet. A build that declares it prints a note, and
+  `yckr --kw bundle --explain-targets` lists it for every target.
 - **`kwyckr test` refuses an app that cannot be built.** It passed when a
   view had an expression that the build refuses (`KW1311`), or when a service
   had its own network call (`YC1361`). An app with client tests and
