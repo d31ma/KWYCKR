@@ -886,6 +886,20 @@ async function canRunTestUnits(label, extension, files) {
 }
 
 /**
+ * @param {Snippet[]} files
+ * @param {string} extension
+ * @returns {{name:string, binary:string}[]}
+ */
+function testRunners(files, extension) {
+  const units = files.filter(file => isTestUnit(file.name) && path.extname(file.name) === extension)
+  const runners = [
+    { name: 'client', binary: Settings.binary },
+    { name: 'server', binary: Settings.products.backend.path },
+  ]
+  return runners.filter(runner => units.some(file => file.name.startsWith(`${runner.name}/tests/`)))
+}
+
+/**
  * @param {string} label
  * @param {Snippet[]} files
  * @param {Snippet[]} earlierSteps
@@ -901,12 +915,16 @@ async function runTestUnits(label, files, earlierSteps) {
         if (path.extname(file.name) === extension) writeSnippetFile(root, file.name, file.code)
       }
       const testArguments = ['test', root, ...coverage]
-      const cached = await unlessPassedBefore(stepLabel, root, testArguments, async () => {
-        const output = await runCommand(Settings.binary, testArguments, { timeout: 300_000 })
-        assert.match(output, /^\d+ passed, 0 failed\.$/m, output)
-        assert.doesNotMatch(output, /^No test units found/m, output)
-      })
-      pass(`${stepLabel}${cached}`, 'unit')
+      const runners = testRunners(files, extension)
+      assert.ok(runners.length > 0, 'A test unit belongs in client/tests or server/tests')
+      for (const runner of runners) {
+        const cached = await unlessPassedBefore(stepLabel, root, [runner.name, ...testArguments], async () => {
+          const output = await runCommand(runner.binary, testArguments, { timeout: 300_000 })
+          assert.match(output, /^\d+ passed, 0 failed\.$/m, output)
+          assert.doesNotMatch(output, /^No test units found/m, output)
+        })
+        pass(`${stepLabel} ${runner.name} tests${cached}`, 'unit')
+      }
     })
   }
 }
