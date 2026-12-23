@@ -192,6 +192,12 @@ tac.nativeCapabilities loginItem
 tac.nativeCapabilities quit
   not applicable: Android ends apps itself. Application.quit answers unsupported.
 
+tac.viewportFit
+  not applied: The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag.
+
+tac.nativeViews
+  not applied: The build checks tac.nativeViews, but the Android app does not draw native views yet. It shows the HTML inside <native-view>.
+
 tac.elements
   adapted: tac.elements are bundled into the Android app for its own pages only. Other sites cannot load them from the app.
 

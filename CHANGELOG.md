@@ -12,6 +12,10 @@ own, independent major versions.
 
 ### Changed
 
+- **The manifest accepts `tac.viewportFit` and `tac.nativeViews`.** The build
+  checks both members, but does not use them yet. A build that declares one
+  prints a note, and `yckr --kw bundle --explain-targets` lists both for every
+  target.
 - **`kwyckr test` refuses an app that cannot be built.** It passed when a
   view had an expression that the build refuses (`KW1311`), or when a service
   had its own network call (`YC1361`). An app with client tests and

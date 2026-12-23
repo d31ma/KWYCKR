@@ -192,6 +192,12 @@ tac.nativeCapabilities loginItem
 tac.nativeCapabilities quit
   not applied: On Windows, quit is not built yet. Application.quit answers unsupported, and the tray menu keeps Quit (ADR 0163).
 
+tac.viewportFit
+  not applied: The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag.
+
+tac.nativeViews
+  not applied: The build checks tac.nativeViews, but the Windows app does not draw native views yet. It shows the HTML inside <native-view>.
+
 tac.elements
   adapted: tac.elements are bundled into the Windows app for its own pages only. Other sites cannot load them from the app.
 

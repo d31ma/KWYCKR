@@ -640,6 +640,26 @@
     "android": {"reach": "notApplicable", "note": "Android ends apps itself. Application.quit answers unsupported."}
   },
   {
+    "member": "tac.viewportFit",
+    "paths": ["tac.viewportFit"],
+    "web": {"reach": "notApplied", "note": "The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag."},
+    "macos": {"reach": "notApplied", "note": "The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag."},
+    "windows": {"reach": "notApplied", "note": "The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag."},
+    "linux": {"reach": "notApplied", "note": "The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag."},
+    "ios": {"reach": "notApplied", "note": "The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag."},
+    "android": {"reach": "notApplied", "note": "The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag."}
+  },
+  {
+    "member": "tac.nativeViews",
+    "paths": ["tac.nativeViews"],
+    "web": {"reach": "notApplicable", "note": "A web page always shows the HTML inside <native-view>, so tac.nativeViews changes nothing there."},
+    "macos": {"reach": "notApplied", "note": "The build checks tac.nativeViews, but does not use it yet. A macOS app draws its native views with or without this member."},
+    "windows": {"reach": "notApplied", "note": "The build checks tac.nativeViews, but the Windows app does not draw native views yet. It shows the HTML inside <native-view>."},
+    "linux": {"reach": "notApplied", "note": "The build checks tac.nativeViews, but the Linux app does not draw native views yet. It shows the HTML inside <native-view>."},
+    "ios": {"reach": "notApplied", "note": "The build checks tac.nativeViews, but the iOS app does not draw native views yet. It shows the HTML inside <native-view>."},
+    "android": {"reach": "notApplied", "note": "The build checks tac.nativeViews, but the Android app does not draw native views yet. It shows the HTML inside <native-view>."}
+  },
+  {
     "member": "tac.elements",
     "paths": ["tac.elements"],
     "web": {"reach": "honored", "how": "custom elements that other sites can load"},

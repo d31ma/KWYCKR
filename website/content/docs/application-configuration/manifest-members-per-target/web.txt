@@ -192,6 +192,12 @@ tac.nativeCapabilities loginItem
 tac.nativeCapabilities quit
   not applicable: A web page does not end a browser. In a browser, Application.quit answers unsupported.
 
+tac.viewportFit
+  not applied: The build checks tac.viewportFit, but does not write it into the pages yet. Every page keeps the standard viewport tag.
+
+tac.nativeViews
+  not applicable: A web page always shows the HTML inside <native-view>, so tac.nativeViews changes nothing there.
+
 tac.elements
   honored: custom elements that other sites can load
 
