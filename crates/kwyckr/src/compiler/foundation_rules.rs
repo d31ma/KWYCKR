@@ -20,7 +20,7 @@ impl FoundationRules {
 
     fn validate_context(tokens: &[CssToken<'_>], reduced_motion: bool) -> Result<(), CssProblem> {
         let rules = CssRules::read(tokens).map_err(|message| CssProblem {
-            position: 0,
+            position: None,
             message,
         })?;
         rules
@@ -37,7 +37,7 @@ impl FoundationRules {
         grouped.map_or_else(
             || {
                 Self::ordinary_rule(rule, reduced_motion).map_err(|message| CssProblem {
-                    position: rule.start,
+                    position: Some(rule.start),
                     message,
                 })
             },

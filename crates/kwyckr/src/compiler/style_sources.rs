@@ -1,4 +1,5 @@
 use super::css_imports::CssImports;
+use super::css_problem::CssProblem;
 use super::css_token::CssToken;
 use super::css_tokens::CssTokens;
 use super::foundation_rules::FoundationRules;
@@ -76,7 +77,7 @@ impl<'a> StyleSources<'a> {
             .map_err(|_| Self::failure(path, 0, "Stylesheets must be UTF-8."))?;
         let tokens = CssTokens::read(yckr_core::without_bom::without_bom(source))
             .map_err(|detail| Self::failure(path, 0, detail))?;
-        self.validate_source(path, &bytes, &tokens)?;
+        self.validate_source(path, source, &tokens)?;
         let imports = CssImports::read(&tokens).map_err(|detail| Self::failure(path, 0, detail))?;
         imports
             .iter()
@@ -89,15 +90,15 @@ impl<'a> StyleSources<'a> {
     fn validate_source(
         &self,
         path: &str,
-        bytes: &[u8],
+        source: &str,
         tokens: &[CssToken<'_>],
     ) -> Result<(), Failure> {
         match self.declarations.get(path) {
             Some(StyleSource::Vendor(provenance)) => {
-                provenance.verify(&format!("client{path}"), bytes)
+                provenance.verify(&format!("client{path}"), source.as_bytes())
             }
             _ => FoundationRules::validate(tokens)
-                .map_err(|detail| Self::failure(path, detail.position, detail.message)),
+                .map_err(|problem| Self::rule_failure(path, source, &problem)),
         }
     }
 
@@ -112,6 +113,15 @@ impl<'a> StyleSources<'a> {
             return Err(Self::failure(path, 0, detail));
         }
         Ok(())
+    }
+
+    fn rule_failure(path: &str, source: &str, problem: &CssProblem) -> Failure {
+        let text = yckr_core::without_bom::without_bom(source);
+        Self::failure(
+            path,
+            problem.position.unwrap_or_default(),
+            &problem.described(text),
+        )
     }
 
     fn failure(path: &str, position: usize, detail: &str) -> Failure {

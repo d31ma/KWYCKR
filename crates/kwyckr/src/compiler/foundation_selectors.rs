@@ -5,6 +5,7 @@ pub(super) struct FoundationSelectors;
 impl FoundationSelectors {
     const MOTION: [&'static str; 5] = ["*", "::before", "::after", "*::before", "*::after"];
     const ROOTS: [&'static str; 3] = [":root", "html", "body"];
+    const THEMES: [&'static str; 2] = ["w-theme", "data-theme"];
     const RESET: [&'static str; 8] = [
         "*",
         "::before",
@@ -128,7 +129,13 @@ impl FoundationSelectors {
     }
 
     fn root_attribute((root, attribute): (&str, &str)) -> bool {
-        Self::ROOTS.contains(&root) & Self::valid_attribute(attribute)
+        (Self::ROOTS.contains(&root) | Self::theme_alone(root, attribute))
+            & Self::valid_attribute(attribute)
+    }
+
+    fn theme_alone(root: &str, attribute: &str) -> bool {
+        let name = attribute.split('=').next().unwrap_or_default();
+        root.is_empty() & Self::THEMES.contains(&name)
     }
 
     fn valid_attribute(attribute: &str) -> bool {

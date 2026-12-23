@@ -572,6 +572,10 @@ own, independent major versions.
 
 ### Fixed
 
+- **A refused foundation stylesheet names the rule.** `KW1403` for
+  `tac.styles` now gives the line and the selector of the refused
+  rule. `[w-theme="dark"]` and `[data-theme="dark"]` alone, beside `:root`, are
+  foundation selectors, so a theme file no longer needs `html` before them.
 - **A client can no longer name a user with `X-Forwarded-User`.** The page
   server removed seven exact forwarding names from a client that is not in
   `server.proxies`, and passed every other `X-Forwarded-*` name to the

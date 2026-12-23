@@ -598,3 +598,28 @@ fn style_sources_reduced_motion_priority_does_not_enable_zero_layout() {
             .contains("priority is limited")
     );
 }
+
+#[test]
+fn style_sources_a_theme_attribute_beside_the_root_is_a_foundation_selector() {
+    let css =
+        ":root,[w-theme=\"light\"]{--surface:#ffffff}[data-theme=\"dark\"]{--surface:#112233}";
+    let root = project(css, json!({}));
+    build(root.path()).expect("theme attributes build");
+}
+
+#[test]
+fn style_sources_another_attribute_alone_stays_refused() {
+    assert!(rejected("[data-card=\"open\"]{color:red}").contains("selectors"));
+}
+
+#[test]
+fn style_sources_a_refused_rule_is_named_with_its_line() {
+    let error = rejected("body{color:navy}\n\nhtml,\nbody {\n  display:grid\n}\n");
+    assert!(error.contains("line 3, rule 'html, body'"), "{error}");
+}
+
+#[test]
+fn style_sources_a_refused_rule_in_a_group_is_named_with_its_line() {
+    let error = rejected("@media(min-width:40rem){\n  .card{color:red}\n}");
+    assert!(error.contains("line 2, rule '.card'"), "{error}");
+}
