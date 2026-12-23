@@ -4,12 +4,12 @@ type InlineCodeServiceTest struct {
 }
 
 func (test *InlineCodeServiceTest) TestPartsMarkTheTextBetweenBackticksAsCode() {
-	parts := (&InlineCodeService{}).Parts("Run `ty test` before `ty preview`.")
+	parts := (&InlineCodeService{}).Parts("Run `yckr --kw test` before `yckr --kw preview`.")
 	expected := []InlinePart{
 		{Text: "Run ", Code: false},
-		{Text: "ty test", Code: true},
+		{Text: "yckr --kw test", Code: true},
 		{Text: " before ", Code: false},
-		{Text: "ty preview", Code: true},
+		{Text: "yckr --kw preview", Code: true},
 		{Text: ".", Code: false},
 	}
 	Assert.Equals(expected, parts)

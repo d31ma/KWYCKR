@@ -4,12 +4,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newestFile } from './helpers/ensure-bundle.js'
 
-describe('the website tests build with the newest ty', () => {
-  test('an old release ty never hides a newer debug ty', async () => {
-    const folder = await mkdtemp(join(tmpdir(), 'tachyon-ty-choice-'))
-    const release = join(folder, 'release-ty')
-    const debug = join(folder, 'debug-ty')
-    const missing = join(folder, 'missing-ty')
+describe('the website tests build with the newest kwyckr', () => {
+  test('an old release kwyckr never hides a newer debug kwyckr', async () => {
+    const folder = await mkdtemp(join(tmpdir(), 'kwyckr-choice-'))
+    const release = join(folder, 'release-kwyckr')
+    const debug = join(folder, 'debug-kwyckr')
+    const missing = join(folder, 'missing-kwyckr')
     await writeFile(release, '')
     await writeFile(debug, '')
     const longAgo = new Date(1_000_000)

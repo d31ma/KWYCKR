@@ -56,11 +56,11 @@ class FeatureServiceTest {
 
     fun testOptionalMetadataAndAbsentFilesKeepTheirValueContract() {
         val sparse = FeatureEntry("sparse", "Sparse", "Summary", "  Views & Routing!  ",
-            verify = "ty test", target = "web", notApplicable = listOf("js", "ts"), axis = "language")
+            verify = "yckr --kw test", target = "web", notApplicable = listOf("js", "ts"), axis = "language")
         val feature = featureAt("/docs/features/sparse", listOf(sparse))
         Assert.equals(emptyList<SnippetFile>(), feature.files())
         Assert.equals("/docs/features#views-routing", feature.groupAnchor())
-        Assert.equals("ty test", feature.entry().verify)
+        Assert.equals("yckr --kw test", feature.entry().verify)
         Assert.equals("web", feature.entry().target)
         Assert.equals(listOf("js", "ts"), feature.entry().notApplicable)
         Assert.equals("language", feature.entry().axis)
