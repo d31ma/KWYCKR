@@ -572,6 +572,10 @@ own, independent major versions.
 
 ### Fixed
 
+- **An empty successful answer is an answer without content.** A generated
+  client failed on a `200` answer with `Content-Length: 0`, for example after a
+  `DELETE`, although the server had done the work. It now gets the same result
+  as for `204`.
 - **A bound `selected`, `checked` or `disabled` keeps its text on a custom
   element.** `:selected="row.id"` on an element such as `<w-data-table>` became
   `true`. Now only a true or false value sets the property of a custom element.

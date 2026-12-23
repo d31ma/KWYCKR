@@ -21,6 +21,9 @@ mod component_style_ownership;
 mod component_style_ownership_tests;
 mod component_tree;
 mod context;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod empty_answer_tests;
 mod event_binding_reads;
 mod event_name;
 mod event_options;

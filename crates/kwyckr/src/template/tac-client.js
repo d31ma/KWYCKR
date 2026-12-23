@@ -691,10 +691,21 @@ const responseBody = async (response, limit) => {
   } finally { clearTimeout(timer) }
 }
 
-const clientRequest = (input, init = {}, options = {}) => {
+class EmptyAnswer {
+  static #noContent = 204
+
+  /** @param {Response} response @returns {Promise<Response>} */
+  static async read(response) {
+    if (!response.ok || response.headers.get('content-length') !== '0') return response
+    await response.body?.cancel()
+    return new Response(null, { status: EmptyAnswer.#noContent, headers: response.headers })
+  }
+}
+
+const clientRequest = async (input, init = {}, options = {}) => {
   const request = new Request(typeof input === 'string' ? new URL(input, location.href) : input, init)
   const send = globalThis[Symbol.for('tachyon.tac.yon-reads')]?.fetch ?? fetch
-  return send(new Request(request, { cache: options.publicRead !== true ? 'no-store' : options.revalidate === true ? 'no-cache' : 'default' }))
+  return EmptyAnswer.read(await send(new Request(request, { cache: options.publicRead !== true ? 'no-store' : options.revalidate === true ? 'no-cache' : 'default' })))
 }
 
 const webStorage = (persistent) => {

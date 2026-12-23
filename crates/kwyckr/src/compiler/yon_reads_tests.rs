@@ -105,8 +105,10 @@ process.exit(0)
 
     fn client_request() -> &'static str {
         let page = include_str!("../template/tac-client.js");
-        let start = page.find("const clientRequest").expect("clientRequest");
-        let length = page[start..].find("\n}\n").expect("clientRequest end") + 2;
+        let start = page.find("class EmptyAnswer").expect("EmptyAnswer");
+        let length = page[start..]
+            .find("\nconst webStorage")
+            .expect("clientRequest end");
         &page[start..start + length]
     }
 
