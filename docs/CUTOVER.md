@@ -1,6 +1,6 @@
 # Cutover Gate Status
 
-"Cutover" means making the Rust implementation Tachyon's default. The cutover
+"Cutover" means making the Rust implementation KWYCKR's default. The cutover
 gate is the list of conditions that must hold first.
 
 ## Current status: latest release, not supported (2026-11-10)
@@ -35,7 +35,7 @@ link, or the name of the local run) when the gate runs on the release commit.
 
 | Gate | Command | Result on the release commit |
 | --- | --- | --- |
-| Rust suite on macOS, Linux and Windows | `tachyon-ci --vms develop`: fmt, clippy `-D warnings` (all features, default features and `--features shipped`), the full nextest suite with `--features shipped`, the storage tests with default features, on Linux also every test with all features, and rustdoc `-D warnings` in every lane | **Passed** 2026-11-10 on `2741f2597` (local run `ci-20261109-2017`): macOS 5,607 of 5,607 tests, Linux 5,585 of 5,585 (5,586 of 5,586 with all features), Windows 5,461 of 5,461, and the storage tests 39 of 39 in each lane, with FYLO 26.45.07. No test was FLAKY. On `c6dca9483`, `cargo nextest run -p tachyon-contracts --test repository_policy --locked`: 42 of 42 |
+| Rust suite on macOS, Linux and Windows | `tachyon-ci --vms develop`: fmt, clippy `-D warnings` (all features, default features and `--features shipped`), the full nextest suite with `--features shipped`, the storage tests with default features, on Linux also every test with all features, and rustdoc `-D warnings` in every lane | **Passed** 2026-11-10 on `2741f2597` (local run `ci-20261109-2017`): macOS 5,607 of 5,607 tests, Linux 5,585 of 5,585 (5,586 of 5,586 with all features), Windows 5,461 of 5,461, and the storage tests 39 of 39 in each lane, with BYCKR 26.45.07. No test was FLAKY. On `c6dca9483`, `cargo nextest run -p tachyon-contracts --test repository_policy --locked`: 42 of 42 |
 | Website typing | `ty types website`, `bun run typecheck` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`, website group), with the server realm's own `website/server/jsconfig.json` |
 | Website content, styles and language coverage | `website/scripts/build-content.mjs --check`, `build-styles.mjs --check`, `language-coverage.mjs --strict` | **Passed** 2026-11-10 on `c6dca9483` (`ci-20261109-2050`) |
 | Page size budget (TY1337) and responsive widths | `ty build website`, `ty preview --static`, `website/scripts/check-responsive.mjs` | **Passed** 2026-11-10: responsive widths on `c6dca9483` (`ci-20261109-2050`); the size budget and the migration check on `afed4bb7d`, which expects the new `YonOrigin.js` page script (local run `release-26.46.02/gate-expect-size`) |
@@ -76,7 +76,7 @@ Passed before the release commit was chosen, on `develop` at `e5c2fc8d4`
   of 5,103 tests passed.
 - The release blockers of 2026-10-11 that needed code are closed:
   - the gateway runtime text test passes in that run;
-  - `ty test` reports a unit that does not answer as failed and runs the other
+  - the test command reports a unit that does not answer as failed and runs the other
     units;
   - a C# contract interface that is not public is refused (TY1308);
   - the website lists Java and Ruby on the browser HTTP transport.
@@ -113,7 +113,7 @@ Not passed, and not claimed by this release:
 - The Android gates ran with `ADB_MDNS=0`: adb 37.0.1 aborts in its mDNS
   code on macOS 27.2 when the emulator starts.
 - A hung native service is not stopped by the native call time limit (see
-  [`SUPPORT_TIERS.md`](SUPPORT_TIERS.md), "Native apps reach Yon through a
+  [`SUPPORT_TIERS.md`](SUPPORT_TIERS.md), "Native apps reach the Server through a
   declared origin").
 
 Human security review is still optional. Automated qualification of the exact
@@ -139,7 +139,7 @@ That result does not qualify the newer native architecture:
 ## Historical cutover assessment (2026-08-01)
 
 The cutover gate in [`PROJECT_PLAN.md`](PROJECT_PLAN.md) lists six conditions
-that must all hold before the Rust implementation becomes Tachyon's default.
+that must all hold before the Rust implementation becomes KWYCKR's default.
 
 **All six conditions are met.** Condition 4 was the last one. It closed when
 the tag workflow published v26.35.07 and v26.36.01; see section 4.
@@ -163,7 +163,7 @@ Nothing here is a claim that the implementation makes about itself.
 | --- | --- | --- | --- |
 | 1 | Every stable behavior has passing compatibility evidence or a documented migration | **Met** | Execution, re-verified 2026-07-31 |
 | 2 | Supported platforms pass their native evidence profiles | **Met**, under the evidence standard amended below | Execution on three platforms, 2026-07-31; macOS and Windows named below |
-| 3 | Install, upgrade, rollback, and uninstall have been exercised | **Met** for the `ty` artifact | Execution, re-verified 2026-07-31 |
+| 3 | Install, upgrade, rollback, and uninstall have been exercised | **Met** for the release artifact | Execution, re-verified 2026-07-31 |
 | 4 | Release artifacts are signed, attested, and independently verifiable | **Met** | Execution: Stable Release runs 33301688118 (v26.35.07) and 33363597481 (v26.36.01); assets verified again outside the workflow, 2026-10-18 |
 | 5 | No unowned critical threat-model finding remains | **Met** | Automated technical audit, remediation, and exact-head enterprise qualification; no critical or high blocker remains |
 | 6 | Stable documentation describes the Rust implementation rather than plans | **Met** | Repository and website documentation rewritten and checked against executable behavior, 2026-08-01 |
@@ -214,7 +214,7 @@ graphs, semantic DOM, and HTTP status. These browser gates also pass:
 - the wasm application binary interface (ABI) probe;
 - the five-language wasm companion gate.
 
-`ty migrate check` reports `changed` and `unsupported` rows. Each finding has a
+`yckr --kw migrate check` reports `changed` and `unsupported` rows. Each finding has a
 required action.
 
 | Checked project | Supported | Changed | Unsupported |
@@ -394,8 +394,8 @@ These items were checked against the executable implementation and its recorded
 evidence:
 
 - commands, ports, and output paths;
-- Tac client-render and component behavior;
-- Yon's REST-only boundary and the empty Route Manifest v1 compatibility field;
+- Client render and component behavior;
+- the Server's REST-only boundary and the empty Route Manifest v1 compatibility field;
 - real-language Wasm companions;
 - native-first rendering and per-subtree fallback;
 - security boundaries;

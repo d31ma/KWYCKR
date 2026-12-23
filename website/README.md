@@ -1,6 +1,6 @@
-# Tachyon website
+# KWYCKR website
 
-This is Tachyon's own website, and it is built with Tachyon. Client views run in
+This is KWYCKR's own website, and it is built with KWYCKR. Client views run in
 the browser, and services give them their behavior (ADR 0030). The site is a
 static bundle, so search also runs in the browser.
 
@@ -120,7 +120,7 @@ A docs section has a `heading` and may have a `summary` and a `body`. The site
 shows the `summary` as a lede paragraph under the heading, then the `body`.
 Search, the reading time and the language coverage audit read both.
 
-A section folder is laid out like a small Tachyon project: each example sits
+A section folder is laid out like a small KWYCKR project: each example sits
 at the path its tab shows. Three names differ so that git treats them as
 examples: `example.env`, `example.gitignore` and `example.yckrrc` show as
 `.env`, `.gitignore` and `.yckrrc`. A section with one example uses
@@ -236,7 +236,7 @@ standard error). Stopping a server stops both processes.
 
 `TAC_SNIPPETS_STAGE_RUNNABLE=<folder> bun run verify:snippets` writes each
 controller that passes to `<folder>/<id>/project`, with `runnable.json`
-(its source, language and route templates). Examples that need FYLO are
+(its source, language and route templates). Examples that need the document store are
 left out. `node scripts/stage-runner-image.mjs --out <context> --yckr <Linux yckr>
 --kwyckr <Linux kwyckr> --kyckr <Linux kyckr> --runnable <folder>
 --website-dist <dist/web>` gathers the image context, and
@@ -263,7 +263,7 @@ release as the toolchain image:
   at). The container links them into `YCKR_CACHE_DIR` (`/tmp/yckr-cache`,
   which stays writable on Lambda) before it starts, so `yckr` never
   downloads an engine. The build bundles every example with `kwyckr bundle .`
-  and then deletes Tachyon's shared copy of each compiled handler, since
+  and then deletes the shared copy of each compiled handler, since
   each example keeps its own.
 
 The container starts `bun runner/main.ts`, which starts the snippet host and
@@ -324,7 +324,7 @@ Each component keeps its layout and text styles in `view.css`, next to its HTML.
 scanner and compiler. In that component's `view.css` it replaces only the
 generated region, and it keeps the rules you wrote outside that region.
 Tailwind's CSS `@property` registrations are global, so they live in
-`tailwind-properties.css`; Tachyon still scopes the generated selectors to
+`tailwind-properties.css`; KWYCKR still scopes the generated selectors to
 their component. The site loads no shared utility stylesheet and no script that
 makes styles.
 

@@ -1,11 +1,12 @@
-# Tachyon Product Context
+# KWYCKR Product Context
 
 ## Purpose
 
-Tachyon is a full-stack framework. It supports many programming languages
-(it is polyglot). Folders define Client pages; annotations define Server
-routes. Application developers write standard HTML for views. Tachyon does the
-rest:
+KWYCKR is a frontend build tool. It supports many programming languages
+(it is polyglot). Together with the KYCKR backend it makes full-stack
+applications. Folders define Client pages; annotations define Server
+routes. Application developers write standard HTML for views. KWYCKR and
+KYCKR do the rest:
 
 - it finds the source files (discovery);
 - it compiles them;
@@ -28,15 +29,15 @@ The rewrite never imports private code from the legacy implementation.
 - **Server** is the layer for REST endpoints and handlers.
   `RequestRoute` and method route annotations on classes in
   `server/controllers/` declare paths and HTTP verbs (ADR 0048).
-- **HTTPClient** is Tachyon's declarative HTTP role, like a Spring
-  `@HttpExchange` interface: a contract with no implementation that Tachyon
+- **HTTPClient** is the declarative HTTP role, like a Spring
+  `@HttpExchange` interface: a contract with no implementation that the tool
   generates. `GetRequest` and the other request annotations give the request
   metadata. A client lives in `client/remotes/` or `server/remotes/` (the
-  older `clients/` folder still works). Tachyon injects it with a
+  older `clients/` folder still works). The realm's tool injects it with a
   cancellation that is bound to its owner. Native HTTP adapters still need
   explicit configuration.
 - **Managed resource** is a datasource or Redis connection that the server
-  owns. Private Server configuration selects it. Tachyon injects it into
+  owns. Private Server configuration selects it. KYCKR injects it into
   stores that live only for one invocation. The datasource driver can be
   SQL or `fylo`, a local document store (ADR 0032; ADR means architecture
   decision record). The Client never receives database connections or
@@ -70,7 +71,7 @@ The rewrite never imports private code from the legacy implementation.
   with TY1310. The build finds components through the project's component
   graph. The old annotation `Component` is now `Delegate` (TY1308).
 - **Annotation** (also called a marker) is a compile-time tag on a class,
-  field or method, such as `@Service`. It tells Tachyon what to do, and the
+  field or method, such as `@Service`. It tells KWYCKR what to do, and the
   build erases it. Each language has its own spelling, for example
   `#[Service]` in Rust, `[Service]` in C#, `// @Service` in Go and
   `@service` in Python.
@@ -95,7 +96,7 @@ The rewrite never imports private code from the legacy implementation.
   the languages whose browser services cannot need another service refuse a base
   with TY1406. `Delegate` replaces the older `Helper` and `Component`
   annotations; `@Helper` fails with TY1308.
-- **Route graph** is the result of file-system discovery. Tachyon creates it
+- **Route graph** is the result of file-system discovery. KWYCKR creates it
   before a build or server generation starts. It is deterministic (the same
   input always gives the same result) and immutable (it never changes).
 - **Authored role file** contains one annotated class and its imports, with
@@ -117,13 +118,13 @@ The rewrite never imports private code from the legacy implementation.
 - **Web component** is a custom element that follows the web standards. It can
   render on the web or use a registered native adapter.
 - **View IR** is the canonical intermediate representation (IR) of a view. It
-  does not depend on a platform. Tachyon produces it after these steps:
+  does not depend on a platform. KWYCKR produces it after these steps:
   parsing, validation, finding components, and turning control tags into
   simpler structures (lowering).
 - **Native adapter** maps a View IR element or component to a basic building
   block of a native platform.
 - **WebSurface** is a separate part of the view that a native application
-  renders locally with web technology. Tachyon uses it when no native adapter
+  renders locally with web technology. KWYCKR uses it when no native adapter
   exists for that part. It is not a render mode for the whole application.
 - **Capability** is an explicit permission to use a sensitive resource of the
   host or platform. By default, access is denied.
@@ -173,13 +174,13 @@ The rewrite never imports private code from the legacy implementation.
 - The Server supports REST only. It never renders a template, and it never runs
   during a build.
 - When the Server returns HTML, the response must set `Content-Type: text/html`
-  explicitly. Tachyon sends that HTML as it is. It does not interpolate it or
+  explicitly. KYCKR sends that HTML as it is. It does not interpolate it or
   inject framework markup into it.
 - Control tags never reach a browser or native renderer as unknown elements.
 - Source discovery, route order, diagnostics, IR and artifacts are
   deterministic: the same inputs give the same results.
 - Server routes come only from controller annotations in `server/controllers/`.
-  Tachyon does not read `yon.*` route files or `server/routes/`.
+  KYCKR does not read `yon.*` route files or `server/routes/`.
 - When native rendering does not support some content, only the smallest safe
   subtree falls back.
 - When one subtree falls back, its supported sibling subtrees stay native.
@@ -188,7 +189,7 @@ The rewrite never imports private code from the legacy implementation.
   resource and one target.
 - Handler input, output, runtime, environment, concurrency and lifetime all
   have limits.
-- Tachyon never starts a handler process through a shell.
+- KYCKR never starts a handler process through a shell.
 - Public schemas and diagnostic codes are contracts. Each has its own version.
 - Cross-compilation proves only that the code builds.
 - No platform or feature is called supported until its evidence is published.
@@ -271,12 +272,12 @@ The shared extensions add:
   compile time.
 
 Query execution requires explicit entity authorization. It passes limited,
-structured data to adapters that the application selects. Tachyon adds no SQL
+structured data to adapters that the application selects. The framework adds no SQL
 interpolation, no reads of the ambient environment, no ambient annotation
 scanning and no transaction manager. Types that have a role must use the
 required suffixes, matching file names and the shared role folders of their
-realm. Tachyon finds the same-language declarations in those folders from the
-captured entry scope, before it lowers each source file. Tachyon rejects
+realm. The compiler finds the same-language declarations in those folders from the
+captured entry scope, before it lowers each source file. The compiler rejects
 legacy module manifests. See `docs/BEHAVIOR_PROJECT_STRUCTURE.md` and ADR
 0027. ADR 0027 keeps the naming rules of ADR 0024, but replaces the module
 selection that developers wrote by hand.

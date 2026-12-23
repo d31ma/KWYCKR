@@ -274,7 +274,7 @@ Scroll:
   cursor (at most 8 open scrolls). Later pages read from that snapshot, so
   inserts and changes do not move documents between pages, and reading the
   same cursor again reads the same page.
-- FYLO 26.33 runs its whole query again for every continuation page of its
+- BYCKR 26.33 runs its whole query again for every continuation page of its
   own pagination, and `getDoc` reloads the collection index. That is why the
   server keeps the snapshot itself.
 - The first page may take up to 30 seconds (the scroll deadline, also in the
@@ -471,16 +471,16 @@ SQL and Redis:
   supervised runner reads Windows processes through CIM (WG1).
 - On 2026-10-24 that Windows job passed on `windows-latest` (x64, develop
   `34409d70`, run 40098937901 (old repository, removed)):
-  25 storage unit tests, the FYLO route phase ("Yon autowired resources and
-  raw SQL") against FYLO v26.33.02, and
+  25 storage unit tests, the BYCKR route phase ("Yon autowired resources and
+  raw SQL") against BYCKR v26.33.02, and
   `storage::tests::redis_real_json_ttl_and_delete` against Garnet 2.2.4.
 - On 2026-10-25 the same harness passed on Windows 11 ARM64 (the Surface,
-  commit `661753db`, WG2), with the x64 FYLO running under emulation and
+  commit `661753db`, WG2), with the x64 BYCKR running under emulation and
   Garnet 2.2.4 on .NET 10.
 
-FYLO:
+BYCKR:
 
-- On 2026-09-15, the FYLO driver passed its storage unit contract. It also
+- On 2026-09-15, the BYCKR driver passed its storage unit contract. It also
   passed a Server route against a real `fylo` binary. The route tested save,
   patch, find, count, exists, `in` predicates, raw SQL and delete.
 - `ty doctor` reported the `fylo` requirement for a project that configures
@@ -490,22 +490,22 @@ FYLO:
   10,050 documents) and ran through real `ty handler invoke` Go (typed models)
   and Python services. The website example ran the same flow in every Server
   language that has a DataSource against a real `fylo` binary.
-- On Windows, FYLO v26.33.02 starts `powershell.exe` on every write to read
+- On Windows, BYCKR v26.33.02 starts `powershell.exe` on every write to read
   its own start time for the collection lock, so each write takes about
-  0.8 s (FY1, 2026-10-29, measured on the Surface ARM64 with the x64 FYLO).
+  0.8 s (FY1, 2026-10-29, measured on the Surface ARM64 with the x64 BYCKR).
   The `fylo_datasource` CLI tests do 123 writes in one request: about 97 s
-  of FYLO time, against 6 ms a write natively on macOS (0.85 s in all) and
+  of BYCKR time, against 6 ms a write natively on macOS (0.85 s in all) and
   10 ms under Rosetta (1.3 s), so emulation is not the cause. With
   PowerShell answered instantly the same writes took 7.7 s. In a full
   Windows test run those PowerShell starts also slowed the tests running
   beside them. The tests now seed 12 documents and scroll them 5 at a time
   (still 3 pages), about 19 writes, and Windows keeps a 240 s handler
-  deadline. CI's Windows native job installs no FYLO, so the tests skip
+  deadline. CI's Windows native job installs no BYCKR, so the tests skip
   there.
-- On 2026-11-10 the pin moved to FYLO v26.45.07, which has FYLO commit
+- On 2026-11-10 the pin moved to BYCKR v26.45.07, which has BYCKR commit
   `d75e4ba` and finds the identity once per process. In the Windows test VM
-  (Windows 11 ARM64, the x64 FYLO), one `fylo exec --loop` process, the way
-  Tachyon runs FYLO, took 1.9 s for its first write and 3.6 ms on average
+  (Windows 11 ARM64, the x64 BYCKR), one `fylo exec --loop` process, the way
+  KYCKR runs BYCKR, took 1.9 s for its first write and 3.6 ms on average
   for the next 19. A new process for each write still takes about 0.9 s,
   so keep one process open. The local Mac, Linux and Windows lanes and
   `scripts/test-managed-storage.mjs --without-docker` passed on this pin.
@@ -564,7 +564,7 @@ SQL Server:
   adapter uses Apple's TLS library (Security.framework), against SQL Server
   2022 in Docker Desktop under Rosetta. It first failed with `TY2160`:
   Apple's TLS library flushes after every TLS record, and the driver sent
-  each flush as its own PRELOGIN message, which SQL Server drops. Tachyon
+  each flush as its own PRELOGIN message, which SQL Server drops. KYCKR
   now sends a handshake flight as one PRELOGIN message on every platform.
   The same day it passed from Windows on ARM64 over SChannel, against that
   container served on the Mac's LAN address.

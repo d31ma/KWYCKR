@@ -3,7 +3,7 @@
 ## Status
 
 Phase 1 was completed as a development milestone on 2026-07-26. It is not a
-preview release or a supported Tachyon release. The required behavior and the
+preview release or a supported KWYCKR release. The required behavior and the
 features that were explicitly postponed are in
 [`PHASE_1_SPEC.md`](PHASE_1_SPEC.md).
 

@@ -79,7 +79,7 @@ Limits:
 
 ## Expression Contract
 
-Tachyon parses expressions itself. It never passes them to `eval`, a shell, or
+KWYCKR parses expressions itself. It never passes them to `eval`, a shell, or
 a language runtime. The Phase 3 expression grammar supports:
 
 - JSON strings, finite numbers, booleans, and `null`;
@@ -129,7 +129,7 @@ Route Manifest v1, but it does not invoke them. `yon.html`, route-context
 composition, and the private `view.context` operation are unsupported.
 
 A handler can explicitly return `Content-Type: text/html`. Then it supplies
-opaque response bytes. Tachyon does not evaluate that body as a template.
+opaque response bytes. KYCKR does not evaluate that body as a template.
 
 ## Tac Components
 

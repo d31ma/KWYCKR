@@ -174,7 +174,7 @@ settings. For a preview that runs for a long time, use a release build
 (`cargo build --release --locked -p kwyckr-cli --bin kwyckr`).
 
 A watching `kwyckr preview` or `kwyckr serve` notices when the `kwyckr` file on
-disk changes, for example after `cargo build`. Open pages show "Tachyon was
+disk changes, for example after `cargo build`. Open pages show "yckr was
 updated on disk. Restarting the preview…", the server restarts itself with the
 new `kwyckr` and the same arguments, and the pages reload. If the new `kwyckr`
 does not start, the old server keeps running and the pages say why; it tries
@@ -877,7 +877,7 @@ whole file is the `yon` namespace, so it has no root key.
 - Datasource and Redis settings configure adapters that the application owns.
   They do not open connections automatically.
 - `yon.datasource.driver` is `postgresql`, `mysql`, `mariadb`, `sqlite`,
-  `sqlserver` or `fylo`. The FYLO driver takes `/absolute/root`. It
+  `sqlserver` or `fylo`. The BYCKR driver takes `/absolute/root`. It
   serves repositories from a local document store instead of SQL
   ([ADR 0032](adr/0032-fylo-datasource.md)). The backend, KYCKR's
   `kyckr`, owns the drivers. Its release builds include every driver. A

@@ -1,4 +1,4 @@
-# Tachyon Support
+# KWYCKR Support
 
 ## Current Release Status
 
@@ -25,7 +25,7 @@ Use:
 
 When you open an issue, include:
 
-- the Tachyon version or commit;
+- the KWYCKR version or commit;
 - the operating system and architecture;
 - the versions of the toolchains that matter;
 - the smallest reproduction;

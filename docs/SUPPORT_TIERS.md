@@ -14,6 +14,9 @@ Each target has one support tier. The tiers are:
   contracts, security, crash behavior, upgrade, rollback, accessibility,
   packaging, and soak (long-running load).
 
+The dated entries below keep the command and tool names of the day they ran.
+Use `yckr --kw` to run the same commands today.
+
 One label never replaces another. Containers do not replace filesystem and
 process tests on a native host. Emulation does not replace evidence from a
 device or the native architecture when a target claims `supported`.
@@ -158,7 +161,7 @@ iPod touch on iOS 15), and an App Store Connect upload, which is outside `ty`
 
 iOS 27.2 and the scene life cycle (2026-11-21, TAC-IOS-SCENE): iOS 27.2
 stops an app at launch when the app has not adopted the UIScene life cycle,
-so before this change every TACHYON iOS app crashed at launch there. The
+so before this change every KWYCKR iOS app crashed at launch there. The
 generated `Info.plist` now declares a `UIApplicationSceneManifest` with one
 window scene, and a scene delegate creates the window and the web view; deep
 links arrive through the scene. On the macOS test machine (Xcode 27.2, iOS
@@ -579,7 +582,7 @@ normally after a restart; it still reports `degraded` because
 desktop (LD2 disabled `lightdm`, below). When the tester signed out of Windows during the runs, the WSL VM
 restarted and the desktop session ended. ImageMagick was
 installed for screenshots, and the Pyodide files were copied into the
-desktop user's Tachyon cache for the Python page service.
+desktop user's KWYCKR cache for the Python page service.
 
 ### Linux page services and GNOME Shell on Wayland (2026-10-28, LD2)
 
@@ -1245,7 +1248,7 @@ notarized and stapled release of the Release Check fixture) and the two
 other `macos_release` tests passed on the same Mac. The macOS `tac.dotnet`
 cell is `honored`. Still owed: an Intel Mac.
 
-### Native apps reach Yon through a declared origin (2026-10-18)
+### Native apps reach the Server through a declared origin (2026-10-18)
 
 ADR 0103 adds `tac.yon.origin` in `client/manifest.json` and `server.origins`
 in `server/application.json`. The contract is unit-tested in the cloud, and
@@ -1722,7 +1725,7 @@ promote any tier.
 | Windows 11 25H2 (26200.9711) arm64, WebView2 155.0.4283.62, signed-in desktop | WebView2's own Alt+Left, Alt+Right and mouse back and forward buttons | passed | `scripts/windows/system-back-test.mjs` |
 
 On the iOS 26.5 simulator the same XCUITest edge drag pops a UIKit
-navigation stack (Settings > General) but moves neither the Tachyon web view
+navigation stack (Settings > General) but moves neither the KWYCKR web view
 nor Safari back a page. On iOS 18.0 the same app and drag go back and
 forward. A real touch on iOS 26 is not checked by these runs. Two System Back
 runs need a person: a real touch on an iOS 26 device, and a person at a Mac
@@ -2269,7 +2272,7 @@ answered `prfKey` and `prfSecondKey`, `credentialJson` held no PRF result,
 and the Crypto key equalled HKDF over the browser's own PRF output; another
 salt gave another key; a taken name answered `keyExists`. Chromium, Firefox
 and WebKit all report `extension:prf` in `getClientCapabilities()`, and in
-all three Tachyon's converter decodes `prf.eval` and `prf.evalByCredential`
+all three KWYCKR's converter decodes `prf.eval` and `prf.evalByCredential`
 like the browser's own `parseRequestOptionsFromJSON`. Firefox and WebKit have
 no virtual authenticator, so no PRF ceremony ran there.
 
@@ -2522,7 +2525,7 @@ order fix ("Android service runs, MA2"). On 2026-10-24 the C# test passed on Win
 (`two_linked_csharp_services_share_one_setup_configuration_when_published_with_native_aot`):
 both services read the same identity, and the shared setup ran once.
 
-### Yon handlers on Windows (2026-10-19, WY1)
+### Server handlers on Windows (2026-10-19, WY1)
 
 On Windows 11 ARM64 (a test machine, over SSH, commit 3d264ff3), with clang++
 21.1.8, Temurin 21, Kotlin 2.1.10, Groovy 5.1.3, Dart 3.13.4, PHP 8.4.20,
@@ -2534,7 +2537,7 @@ Lua 5.4.6 and Go 1.27.1 on PATH:
   compiled to a `.exe`. The one failure is
   `yon_cpp_outbound::a_cpp_gateway_calls_a_command_and_sees_only_fixed_failures`:
   its gateway runs `python3`, which on that machine is the Microsoft Store
-  alias (exit 9009), not Tachyon.
+  alias (exit 9009), not KYCKR.
 - `controller_languages`: Groovy, Kotlin, PHP, Lua, Dart, Java, C#, F#, Ruby,
   Rust and Go controllers bound arguments and models and answered. Python
   skipped for the same `python3` alias. (The WG2 run below had Python 3.14.7
@@ -2547,13 +2550,13 @@ Lua 5.4.6 and Go 1.27.1 on PATH:
   the guard.
 - `handler::source` unit tests: 60 passed.
 
-Kotlin and Groovy ship only `.bat` launchers on Windows; Tachyon's runtime
+Kotlin and Groovy ship only `.bat` launchers on Windows; KYCKR's runtime
 already ran them through the JVM, but the tests probed for them by name and
 skipped. The probes now ask `cmd`. Since CI1 (2026-10-19) the windows-latest
 native gate installs PHP, Groovy, Kotlin, Dart and Lua. Its first run with
 them (39253757046) failed 44 tests; WG1 fixed their causes.
 
-### Warm Yon handlers (2026-10-27 and 2026-10-28, ADR 0111, WW1, WW2)
+### Warm Server handlers (2026-10-27 and 2026-10-28, ADR 0111, WW1, WW2)
 
 ADR 0111 made warm handler processes the default. These runs are its
 acceptance gate. This evidence does not promote any tier.
@@ -2827,7 +2830,7 @@ Passed:
   `native-test.sh` and application-state steps in Docker, the soak,
   provenance and fuzzing jobs (6 targets, 300 s each), the sanitizers, and
   the managed SQL contracts with PostgreSQL, MySQL, MariaDB, Redis, SQLite
-  and FYLO in Docker.
+  and BYCKR in Docker.
 - On the macOS test machine's Docker Desktop (linux/arm64): the Linux icon gate with
   `--screen` (3 of 3), the release lifecycle drill (Ubuntu), the sanitizer
   job's TSan deadline test again, and SQL Server (linux/amd64, under
@@ -2844,7 +2847,7 @@ Failed, left for iteration 12:
 - The Native Rust gate on Windows 11 ARM64: two
   `crates/tachyon-cli/tests/it/fylo_datasource` tests (Python and Go) fail
   with `TY2110` even alone. FY1 found the cause: each write of the pinned
-  FYLO starts `powershell.exe` on Windows, not x64 emulation (see the FYLO
+  BYCKR starts `powershell.exe` on Windows, not x64 emulation (see the BYCKR
   paragraph under the Windows native gate); with FY1's fix both passed on
   the Windows test machine, twice, in about 13 s. The
   other failures were load flakes that passed alone.
@@ -3019,18 +3022,18 @@ and fixed:
 - The tachyon-cli tests did not compile on Windows (a Unix-only Gradle test).
 
 `scripts/test-managed-storage.mjs --without-docker` passed on the same
-machine (commit `661753db`): the storage contracts, the FYLO route phase with
-the x64 FYLO under emulation, and the Redis contract against Garnet 2.2.4.
+machine (commit `661753db`): the storage contracts, the BYCKR route phase with
+the x64 BYCKR under emulation, and the Redis contract against Garnet 2.2.4.
 This is an ARM64 run over SSH; WebView2 runs are recorded with the desktop
 gates above.
 
-FYLO writes are slow on Windows with the pinned FYLO v26.33.02: each write
+BYCKR writes are slow on Windows with the pinned BYCKR v26.33.02: each write
 starts `powershell.exe` and takes about 0.8 s (FY1, 2026-10-29). The two
 `fylo_datasource` CLI tests failed with `TY2110` on the Windows test machine for this
 reason, not because of x64 emulation, which costs about 1.6 times on macOS
 under Rosetta. The tests now seed 12 documents instead of 120 and give
-Windows a 240 s deadline. Since 2026-11-10 the pin is FYLO v26.45.07, which
-has FYLO `d75e4ba`: in one `fylo exec --loop` process, as Tachyon runs FYLO,
+Windows a 240 s deadline. Since 2026-11-10 the pin is BYCKR v26.45.07, which
+has BYCKR `d75e4ba`: in one `fylo exec --loop` process, as KYCKR runs BYCKR,
 only the first write on Windows takes about 1.9 s and later writes about
 4 ms; see [MANAGED_STORAGE.md](MANAGED_STORAGE.md) for the measurements.
 
@@ -3130,7 +3133,7 @@ handshake through the same port. The cause was framing. Apple's TLS library
 flushes after every TLS record, and tiberius 0.12.3 sends each flush during
 the handshake as its own PRELOGIN message. The same client failed three
 times out of three when it sent one PRELOGIN message per TLS record, and
-passed when it sent the whole flight in one. Tachyon now puts a
+passed when it sent the whole flight in one. KYCKR now puts a
 `PreloginStream` under the driver that sends each handshake flight as one
 message (`54cd78ce` and `d92ce586`). With it the contract passed from macOS
 in 40 s, with the storage tests, clippy and `repository_policy`. The Server and
@@ -3634,16 +3637,16 @@ routes. The differential corpus still decides browser semantic parity.
 | --- | --- | --- |
 | Rust workspace and Phase 4 CLI on macOS arm64 | native-tested development milestone | real binary, HTTP, Node.js, CPython, Chromium, SwiftUI application, Accessibility, lifecycle, and screenshot evidence executed locally |
 | Rust workspace and Phase 4 CLI on Linux x86_64 | native-tested development milestone | updated 2026-10-18. `rust-ci.yml` runs the locked workspace suite on `ubuntu-latest`; it passed there in run 40705121906 (old repository, removed) on develop `a62ab084` (2026-10-28). The release run 33363597481 (old repository, removed) (v26.36.01, 2026-08-31) clean-installed and checked the released `ty-linux-x64` on an `ubuntu-24.04` runner. Before, this row said the suite ran only in a pinned Linux container. macOS packaging still requires a macOS host |
-| Rust workspace and Phase 4 CLI on Windows x86_64 | native-tested development milestone | updated 2026-10-18. The release builds `ty-windows-x64.exe` for `x86_64-pc-windows-msvc` on `windows-2025`. The release run 33363597481 (old repository, removed) (v26.36.01, 2026-08-31) clean-installed and checked that executable on `windows-2025`, and `rust-ci.yml` runs the locked workspace suite on `windows-latest` (its run 39253757046 of 2026-10-19, the first with every Server language installed, failed 44 tests; WG1 fixed their causes, and on 2026-10-25 the whole suite passed on Windows 11 ARM64, see Windows native gate; run 40705121906 (old repository, removed) of 2026-10-28 stopped at clippy `large_futures` on `windows-latest`, fixed since and not yet run again on GitHub, see First CI run on develop since warm mode; CI3 ran the job locally on Windows 11 ARM64 on 2026-10-29, where two FYLO data source tests failed on FYLO's slow Windows writes; with FY1's fix they pass there, see Every CI job run locally). Before, this row said `buildable` (only the GNU target compiled locally). No Windows ARM64 `ty` is released. This row is about the CLI only; for the WebView2 host see the tables above |
+| Rust workspace and Phase 4 CLI on Windows x86_64 | native-tested development milestone | updated 2026-10-18. The release builds `ty-windows-x64.exe` for `x86_64-pc-windows-msvc` on `windows-2025`. The release run 33363597481 (old repository, removed) (v26.36.01, 2026-08-31) clean-installed and checked that executable on `windows-2025`, and `rust-ci.yml` runs the locked workspace suite on `windows-latest` (its run 39253757046 of 2026-10-19, the first with every Server language installed, failed 44 tests; WG1 fixed their causes, and on 2026-10-25 the whole suite passed on Windows 11 ARM64, see Windows native gate; run 40705121906 (old repository, removed) of 2026-10-28 stopped at clippy `large_futures` on `windows-latest`, fixed since and not yet run again on GitHub, see First CI run on develop since warm mode; CI3 ran the job locally on Windows 11 ARM64 on 2026-10-29, where two BYCKR data source tests failed on BYCKR's slow Windows writes; with FY1's fix they pass there, see Every CI job run locally). Before, this row said `buildable` (only the GNU target compiled locally). No Windows ARM64 `ty` is released. This row is about the CLI only; for the WebView2 host see the tables above |
 | Static web compiler and development server | implemented milestone | evidence recorded in `docs/PHASE_1_EVIDENCE.md`; not published |
 | Eight-language Server handler boundary | implemented milestone | plain `Handler` convention; explicit `relay(...)`; native generator streaming in JavaScript, TypeScript, Python, PHP, Kotlin, and C#; Java and Rust return one response |
 | Client rendering, components, mount schedules, and incremental builds | implemented milestone | evidence recorded in `docs/PHASE_3_EVIDENCE.md`; the Server remains a separate REST boundary |
 | HTTP handler dispatch | implemented milestone | exact and dynamic routes, methods, parameters, bodies, middleware, and bounded topic streams execute through the supervised handler boundary |
-| Environment-selected Server isolation transport | implemented milestone | tested: warm handler processes, the default (ADR 0111; macOS, Windows ARM64 and Linux aarch64 runs under "Warm Yon handlers"), process mode, and a fail-closed Firecracker control-driver transport for JavaScript and Python. TypeScript and prepared direct-language artifacts are rejected before the driver starts, until an artifact-transfer contract exists. The driver and the Linux/KVM host are not qualified yet, so this is not a claim of hardware-isolation support. On Windows the Firecracker mode is refused at startup with `TY2010` (SW4, 2026-10-27) |
+| Environment-selected Server isolation transport | implemented milestone | tested: warm handler processes, the default (ADR 0111; macOS, Windows ARM64 and Linux aarch64 runs under "Warm Server handlers"), process mode, and a fail-closed Firecracker control-driver transport for JavaScript and Python. TypeScript and prepared direct-language artifacts are rejected before the driver starts, until an artifact-transfer contract exists. The driver and the Linux/KVM host are not qualified yet, so this is not a claim of hardware-isolation support. On Windows the Firecracker mode is refused at startup with `TY2010` (SW4, 2026-10-27) |
 | macOS SwiftUI native vertical slice | native-tested development milestone | evidence recorded in `docs/PHASE_4_EVIDENCE.md`; ad-hoc development signing only |
 | Android, iOS, Windows, and Linux native renderers | implemented | see the Phase 5 table above |
 
-No Phase 4 artifact is a Tachyon preview or supported release.
+No Phase 4 artifact is a KWYCKR preview or supported release.
 
 - In the default warm mode and in process mode, the handler child process is
   supervised and gets a restricted environment. It still has the filesystem

@@ -219,4 +219,4 @@ reasons:
 | Any platform at `supported` | Install, upgrade, rollback, and uninstall exercises plus a published support window, per `SUPPORT_TIERS.md` |
 
 This document claims no platform as `supported`. No Phase 5 artifact is a
-Tachyon preview or release.
+KWYCKR preview or release.

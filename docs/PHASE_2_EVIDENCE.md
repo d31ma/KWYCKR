@@ -8,7 +8,7 @@
 ## Status
 
 Phase 2 was completed as a development milestone on 2026-07-26. It is not a
-preview release or a supported Tachyon release. The required contract and the
+preview release or a supported KWYCKR release. The required contract and the
 features that were explicitly postponed are in
 [`PHASE_2_SPEC.md`](PHASE_2_SPEC.md).
 

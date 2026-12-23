@@ -16,7 +16,7 @@
 ## Outcome
 
 A developer can call a JavaScript or Python Yon handler through the compiled
-Rust `ty` executable. For each invocation, Tachyon:
+Rust `ty` executable. For each invocation, KYCKR:
 
 1. starts one isolated child process directly and supervises it;
 2. communicates with it only through Handler Protocol v1;
@@ -91,7 +91,7 @@ class Handler:
 
 Rules for the handler method:
 
-- Tachyon selects the uppercase static method that matches the HTTP method.
+- KYCKR selects the uppercase static method that matches the HTTP method.
 - The method receives the validated request envelope. In JavaScript it is an
   object. In Python it is a dictionary.
 - Both synchronous and asynchronous methods are accepted.
@@ -102,8 +102,8 @@ Rules for the handler method:
   descriptor.
   (Replaced by ADR 0062: JavaScript and TypeScript return a Fetch
   `Response`; only Lua keeps a `{ status, headers, body }` table.)
-- Tachyon passes a `text/html` body through unchanged. It never treats the body
-  as a Tachyon template.
+- KYCKR passes a `text/html` body through unchanged. It never treats the body
+  as a KYCKR template.
 
 These failures become a bounded Handler Protocol error response:
 
@@ -112,19 +112,19 @@ These failures become a bounded Handler Protocol error response:
 - a thrown exception;
 - a result that cannot be serialized.
 
-Tachyon redirects the application's console or print output to bounded stderr.
+KYCKR redirects the application's console or print output to bounded stderr.
 This output never shares stdout with the protocol.
 
 ## Source and Route Discovery
 
 - `server/routes/**/yon.js` selects adapter `javascript.v1`.
 - `server/routes/**/yon.py` selects adapter `python.v1`.
-- Both files may exist at the same route. Tachyon orders them by their portable
+- Both files may exist at the same route. KYCKR orders them by their portable
   source path.
 - A route with only a handler is an API route.
 - A handler may share a route with a Tac page. For the methods the handler owns,
   the handler runs first.
-- Tachyon still rejects other `yon.*` companions until their adapter phase.
+- KYCKR still rejects other `yon.*` companions until their adapter phase.
 - Handler files and their parent directories must be regular paths inside the
   project. They must not be symbolic links.
 - Handler source is UTF-8, contains no NUL bytes, and is at most 1 MiB.
@@ -135,33 +135,33 @@ GET and HEAD.
 
 ## Process and Protocol Contract
 
-- Tachyon passes the executable and each argument directly. It does not use a
+- KYCKR passes the executable and each argument directly. It does not use a
   shell.
 - Each frame is a four-byte unsigned big-endian length, followed by one UTF-8
   JSON envelope.
 - A complete frame, including the JSON, cannot be larger than 16 MiB.
-- Tachyon accepts exactly one request and at most one matching response.
+- KYCKR accepts exactly one request and at most one matching response.
 - These are protocol violations: extra stdout after the response, malformed
   JSON, invalid response fields, a request ID that does not match, output that
   is too large, or an early exit.
-- Tachyon reads stderr all the time. It keeps up to 64 KiB and reports it only
+- KYCKR reads stderr all the time. It keeps up to 64 KiB and reports it only
   in bounded diagnostics.
 - The default deadline is 30 seconds. The deadline includes time waiting in the
   concurrency queue, process startup, handler work, framing, and process exit.
-- On cancellation, Tachyon writes a protocol cancellation frame and waits a
+- On cancellation, KYCKR writes a protocol cancellation frame and waits a
   100 ms grace period. Then it kills the child and reaps it.
-- After a timeout, cancellation, crash, or protocol failure, Tachyon never
+- After a timeout, cancellation, crash, or protocol failure, KYCKR never
   reuses the process. The next invocation starts a clean child.
 - By default, a supervisor runs at most 16 processes at the same time.
 
 ## Environment Policy
 
-- Tachyon clears the child environment before launch.
+- KYCKR clears the child environment before launch.
 - The child gets only two kinds of variables: the minimum runtime variables the
   host platform needs, and names that the developer explicitly allowlists.
-- An allowlist name that is invalid or not Unicode causes a failure. Tachyon
+- An allowlist name that is invalid or not Unicode causes a failure. KYCKR
   does not continue with it.
-- Tachyon never logs environment values.
+- KYCKR never logs environment values.
 - `YON_EGRESS_ENFORCEMENT` is read from the environment of `ty` only, never
   from a project file, and handlers never receive it. `os`, the default, has
   the operating system confine handler network access to the outgoing
@@ -169,7 +169,7 @@ GET and HEAD.
   (ADR 0113).
 
 Each adapter looks up its runtime explicitly. If the runtime is missing,
-Tachyon reports a diagnostic that tells the user what to do. It does not fall
+KYCKR reports a diagnostic that tells the user what to do. It does not fall
 back to another language or to a shell command.
 
 ## Stable Failure Families
@@ -180,7 +180,7 @@ back to another language or to a shell command.
 - `TY2111`: invocation cancelled.
 - `TY2112`: a required Yon runtime executable is missing. This can happen
   during the readiness check, or in the race when the process is spawned after
-  readiness. Tachyon hides (redacts) configured executable paths.
+  readiness. KYCKR hides (redacts) configured executable paths.
 - `TY2113`: the operating system cannot confine handler network access, so
   `ty start` does not start, or `YON_EGRESS_ENFORCEMENT` is neither `os` nor
   `proxy` (ADR 0113).
@@ -203,7 +203,7 @@ stack trace.
 - These fail safely: missing runtimes, classes or methods; exceptions;
   malformed, too large or trailing protocol output; mismatched IDs; source paths
   that escape the project; symbolic links; and floods of stderr.
-- On a deadline or explicit cancellation, Tachyon sends a cancel frame, kills
+- On a deadline or explicit cancellation, KYCKR sends a cancel frame, kills
   the process when needed, and reaps it.
 - A crash stays isolated, and the next invocation succeeds.
 - A secret test variable (canary) is not present unless its name is explicitly

@@ -32,7 +32,7 @@ Result: `3/3 corpus projects match across implementations`.
 For `ty init`:
 
 - 15 kept files are byte-identical;
-- four files that relate to FYLO change on purpose;
+- four files that relate to BYCKR change on purpose;
 - the three legacy `db/` files are removed on purpose.
 
 | Project | Routes | Result |

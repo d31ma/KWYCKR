@@ -207,7 +207,7 @@ run" lists what the machine must already have.
 | JDK | 21 | preinstalled, read from `JAVA_HOME_21_arm64` (macOS) or `JAVA_HOME_21_X64` (Linux, Windows) | a JDK 21 and the matching variable in `.env` |
 | Kotlin, Kotlin/Wasm stdlib | `2.1.10` | checksum-pinned download (`macos-native`), `scripts/ci/install-toolchains.mjs` with `kotlin kotlin-wasm`, which writes `toolchains.kotlinWasmStdlib` in `application.local.json` (`native`, `coverage`, `sanitizers`, `browser-languages`) | `curl`, `unzip`, `shasum` |
 | Groovy | `5.1.3` | `scripts/ci/install-toolchains.mjs` (`native`, `coverage`, `sanitizers`) | `curl`, `unzip` |
-| Pyodide | `314.0.7` core files, copied into the Tachyon cache | `scripts/ci/install-toolchains.mjs` (`native`, `coverage`, `sanitizers`) | `curl`, `tar` with bzip2 |
+| Pyodide | `314.0.7` core files, copied into the KWYCKR cache | `scripts/ci/install-toolchains.mjs` (`native`, `coverage`, `sanitizers`) | `curl`, `tar` with bzip2 |
 | Dart | `3.13.1` | checksum-pinned download, or `scripts/ci/install-toolchains.mjs` (`native`, `coverage`, `browser-languages`), with builds for Linux and Windows on x64 or arm64 and for macOS arm64 | `curl`, `unzip` |
 | Swift | `6.3.3` and the Swift SDK for WebAssembly | signed package installed into the runner account's home (macOS); checksum-pinned Ubuntu 24.04 archive unpacked into the job's temporary folder (`browser-languages`) | on Linux, the Swift system packages that the Ubuntu runner image has (`libcurl4`, `libxml2`, `libstdc++-13-dev`, `zlib1g-dev`) |
 | TeaVM | `0.15.0` | checksum-pinned jars (`browser`, `macos-native`), `scripts/ci/install-toolchains.mjs` writes `toolchains.teavmHome` in `application.local.json` (`native`, `coverage`, `sanitizers`, `browser-languages`) | `curl` |

@@ -32,7 +32,7 @@ ADR means architecture decision record (see `docs/adr/`).
 
 | Area | Acceptance criterion | Disposition |
 | --- | --- | --- |
-| Yon handlers/relays/streams | Eight owned languages. Plain Handler entry points. Six languages can stream with generators. No fallback to the legacy interpreter. | Keep the process hardening. Adopt the ADR 0020 authoring conventions. |
+| Server handlers/relays/streams | Eight owned languages. Plain Handler entry points. Six languages can stream with generators. No fallback to the legacy interpreter. | Keep the process hardening. Adopt the ADR 0020 authoring conventions. |
 | Handler/source/process lifetime | Non-following owned snapshot, bounded processes, cache quota, runtime readiness, cancellation, first and second signals | Keep the released behavior. Do not replace it with older local implementations. |
 | Browser expressions | Await, assignment, `$event`, switch, arithmetic, nested lexical scope, scoped CSS, component naming | Keep the paths that already shipped. Add regression tests. |
 | Editing focus | Inputs without IDs, caret and selection, textarea, and custom-element slot ancestry stay intact through reactive updates | Keep the connected editing control. Verify native hosts and the real website. |
@@ -44,7 +44,7 @@ ADR means architecture decision record (see `docs/adr/`).
 | Application/browser metadata | Captured manifest and config, validated metadata, icons and window settings, deterministic native and browser output | Restore. Do not let overlays skip validation. |
 | Request contracts | Parameters, headers and body are validated before the handler runs. An invalid schema fails before readiness. | Done in process: the server checks each request against the model types of the controller method (ADR 0048), with no external validator. |
 | API documentation | Deterministic api.json and schema viewer show the captured contracts. Dynamic OPTIONS uses the matched route. | Restore together with the request-contract gate. |
-| CLI | preview builds and watches Tac+Yon. start runs existing output without a rebuild or hot module replacement (HMR). bundle --native stages one target. | Restore. Keep the compatible legacy commands and structured shutdown. |
+| CLI | preview builds and watches Client and Server. start runs existing output without a rebuild or hot module replacement (HMR). bundle --native stages one target. | Restore. Keep the compatible legacy commands and structured shutdown. |
 | Tests/support/release | Native execution per platform, security, compatibility, signed provenance, acceptance of the installed artifact | Update the gates to match the real architecture. Do not weaken tests into checks of source shape. |
 
 ## Explicit compatibility decisions
@@ -53,7 +53,7 @@ ADR means architecture decision record (see `docs/adr/`).
   compatibility spellings. The new capabilities do not require removing a
   working spelling. Amendment 2026-10-03: by user decision, the legacy
   `<if>/<else>/<for>` elements are no longer kept. The compiler refuses them
-  with TY1367, and `ty migrate fix --write` rewrites them. New examples use preview/start,
+  with TY1367, and `yckr --kw migrate fix --write` rewrites them. New examples use preview/start,
   bundle --native, `<logic :if>`, `<logic :else-if>`, `<logic else>`, and
   `<loop :for>` with declared loop bindings. The fallback `else` is a bare
   flag. These controls belong inside components; pages compose components.

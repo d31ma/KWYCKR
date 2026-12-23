@@ -11,7 +11,7 @@ an ORM (object-relational mapper).
 
 - The [behavior guide](BEHAVIOR_ANNOTATIONS.md) records 23 implemented shared
   names.
-- Only `Controller` and `Stream` are Yon-only.
+- Only `Controller` and `Stream` are Server-only.
 - These names are markers in both realms (ADR 0030, ADR 0031): `Service`,
   `Scope`, `Client`, `Component`, `Inject`, bare `Repository`, `Resource`,
   `RequiredArgsConstructor`, `PostConstruct`, `PreDestroy`, `EventListener`,
@@ -105,7 +105,7 @@ provide them.
 
 `Scheduled` now declares the timing of a worker beside the worker. It uses the
 supervisor that already ran `.yckrrc` workers. A browser still has no
-durable scheduler, so the annotation is Yon-only.
+durable scheduler, so the annotation is Server-only.
 
 `Retryable` and `ConcurrencyLimit` adopt the resilience annotations of Spring
 Framework 7. They use millisecond literals instead of `TimeUnit`. `RestClient`
@@ -147,7 +147,7 @@ of Spring Framework, but every Spring application writes a mapper with it.
 
 ## Names now follow Spring
 
-Every marker that had a Tachyon-only name now has the Spring name:
+Every marker that had a framework-only name now has the Spring name:
 
 | Old name | New name |
 | --- | --- |
@@ -158,7 +158,7 @@ Every marker that had a Tachyon-only name now has the Spring name:
 
 The compiler refuses the retired spellings and names the replacement. The
 delegate folder is `delegates/`, not `components/`, because
-`client/components/` holds Tac views (ADR 0112).
+`client/components/` holds Client views (ADR 0112).
 
 ## Do Not Add Merely for Familiarity
 
@@ -168,15 +168,15 @@ delegate folder is `delegates/`, not `components/`, because
 - `PostConstruct`, `PreDestroy` and `EventListener` were deferred earlier. Two
   later decisions replaced that deferral:
   - ADR 0028 added the owned lifecycle and the local-event contract.
-  - ADR 0031 removed the Tachyon-specific `EventPublisher` annotation and used
+  - ADR 0031 removed the framework-specific `EventPublisher` annotation and used
     the injected `ApplicationEventPublisher` of Spring instead.
 
-  These replace the implicit Tac mount and signals. They do not add a second
+  These replace the implicit Client mount and signals. They do not add a second
   lifecycle.
-- `PreAuthorize`: checks in the frontend are not a security boundary. Yon
+- `PreAuthorize`: checks in the frontend are not a security boundary. Server
   authorization should stay explicit until its policy and evaluation semantics
   are specified.
-- HTTP verb decorators: Yon already dispatches uppercase verb methods through
+- HTTP verb decorators: the Server already dispatches uppercase verb methods through
   filesystem routing. A second way to declare routes would be redundant.
 
 The `Bean` facility of Spring belongs to its container model. YCKR
@@ -199,7 +199,7 @@ Accurate naming still matters:
 - `Entity`, `Table`, `Id`, `Valid` and the constraint annotations are Jakarta
   names. Spring integrates them, but they are not Spring's own.
 - `RequiredArgsConstructor` comes from Lombok. `Inject` comes from JSR-330.
-  Tachyon gave both an argument list that neither original has. Field-level
+  The framework gave both an argument list that neither original has. Field-level
   `Autowired` and `Qualifier` replace both.
 
 ## Polyglot Implementation Rule

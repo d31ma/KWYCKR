@@ -175,7 +175,7 @@ build their supervisor from `HandlerSupervisorOptions::default()`, which is
 warm, so after this ADR they ran warm, and only the tests the gate now names
 set `YonIsolationPolicy::Process`. The gate line now says what runs in
 process mode. The gate's runs on macOS, Windows ARM64 and Linux aarch64 and
-the benchmark are recorded in `docs/SUPPORT_TIERS.md` ("Warm Yon handlers").
+the benchmark are recorded in `docs/SUPPORT_TIERS.md` ("Warm Server handlers").
 
 ## Amendment (2026-10-28): the default-deadline relay test starts the handler first (RT1)
 

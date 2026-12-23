@@ -8,7 +8,7 @@
 ## Status
 
 Phase 3 was completed as a development milestone on 2026-07-26. It is not a
-preview and not a supported Tachyon release. The normative contract and the
+preview and not a supported KWYCKR release. The normative contract and the
 explicit deferrals are in [`PHASE_3_SPEC.md`](PHASE_3_SPEC.md).
 
 ## Delivered Outcome

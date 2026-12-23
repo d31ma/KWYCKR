@@ -2,7 +2,7 @@
 
 ## Executive Decision
 
-Rebuild Tachyon in Rust as a modular monolith: one program made of separate
+Rebuild KWYCKR in Rust as a modular monolith: one program made of separate
 internal modules. Do the work on a long-lived rewrite branch in the existing
 repository.
 
@@ -90,17 +90,17 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
 
 ### Scope
 
-- Project discovery, and deterministic route graphs for Tac views and Yon REST
+- Project discovery, and deterministic route graphs for Client views and Server REST
   handlers.
 - Bounded, source-aware HTML tokenization and Phase 1 feature validation.
 - Stable failure messages, both for humans and in Diagnostics v1 format.
 - Deterministic staged web output and Route Manifest v1.
-- `ty init`, `ty build`, and a loopback-safe `ty dev`.
+- `yckr --kw init`, `yckr --kw build`, and a loopback-safe `yckr --kw dev`.
 - Acceptance tests that run the real binary on several platforms.
 
 ### Exit Gate
 
-- [x] The real `ty` binary initializes, builds, and serves one generated
+- [x] The real release binary initializes, builds, and serves one generated
       project.
 - [x] Repeated builds are byte-identical and emit Route Manifest v1.
 - [x] Static `view.html` routes and `yon.*` REST handlers have canonical ordering.
@@ -143,7 +143,7 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
 - [x] JavaScript and Python pass the same request/response corpus against real
       child processes.
 - [x] Missing layer annotations and removed interpreter registrations fail
-      closed: Tachyon rejects them instead of continuing. Relay stderr is
+      closed: the build rejects them instead of continuing. Relay stderr is
       redacted. A streaming timeout or disconnect reaps inheriting
       descendants.
 - [x] The compiled `ty handler invoke` path exercises both runtimes and every
@@ -174,10 +174,10 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
 
 - Safe, bounded binding expressions and contextual escaping.
 - Conditionals and iterations, in canonical and legacy-compatible forms.
-- Recursive Tac components, properties, slots, and cycle detection.
-- Yon handler discovery. The build does not execute handlers and gives them no
+- Recursive components, properties, slots, and cycle detection.
+- Server handler discovery. The build does not execute handlers and gives them no
   view context.
-- Tac rendering owned by the browser. Component mount schedules are load,
+- Rendering owned by the browser. Component mount schedules are load,
   idle, visible, interaction, and never. (Superseded design recorded by ADR
   0015.)
 - View IR (intermediate representation) v1, View Source Map v1, verified
@@ -186,7 +186,7 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
 ### Exit Gate
 
 - [x] Golden tests on the compiled binary cover controls, bindings,
-      components, slots, Tac render plans, source maps, Yon non-execution, and
+      components, slots, render plans, source maps, handler non-execution, and
       incremental reuse.
 - [x] These fail closed: malformed expressions, orphan controls, component
       cycles, invalid islands, cache corruption, and failed-build rollback.
@@ -285,7 +285,7 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
 
 Run the archived v26.30.04 release and the Rust implementation over the shared
 application corpus. Compare route graphs, rendered HTML, HTTP behavior, events,
-diagnostics, and artifacts. Deliver `ty migrate check` and a feature-parity
+diagnostics, and artifacts. Deliver `yckr --kw migrate check` and a feature-parity
 ledger.
 
 ### Scope
@@ -294,7 +294,7 @@ ledger.
 - A browser-based differential test. It compares route graphs, semantic DOM,
   and HTTP status. Declared divergences stay visible. An undeclared divergence
   is fatal.
-- `ty migrate check`, which classifies a project without executing it.
+- `yckr --kw migrate check`, which classifies a project without executing it.
 - A ledger that covers the view, server, build, and native areas.
 
 ### Exit Gate
@@ -302,7 +302,7 @@ ledger.
 - [x] Every corpus project builds under both implementations.
 - [x] Every corpus route renders an identical semantic DOM, or its divergence
       is declared and has a ledger row.
-- [x] `ty migrate check` classifies the archived migration fixture. It attaches
+- [x] `yckr --kw migrate check` classifies the archived migration fixture. It attaches
       an action to every non-supported finding. Its output is
       byte-deterministic.
 - [x] The ledger distinguishes `identical`, `equivalent`, `changed`,
@@ -345,7 +345,7 @@ supported-target promotion.
       high finding remains; see
       [`SECURITY_REVIEW_PACKAGE.md`](SECURITY_REVIEW_PACKAGE.md).
 - [x] **Install, upgrade, rollback, and uninstall exercises are recorded for
-      the `ty` artifact.** The release lifecycle drill installs, upgrades,
+      the release artifact.** The release lifecycle drill installs, upgrades,
       rolls back, verifies, and uninstalls a deterministic archive.
 
 Independent human review is still welcome as an extra layer of defense. It
@@ -362,7 +362,7 @@ This gate does not make a new version release-ready. Each new version must
 also pass the reconciliation gate in [`CUTOVER.md`](CUTOVER.md) and
 [`RECONCILIATION.md`](RECONCILIATION.md), on its own downloaded release assets.
 
-The Rust implementation became Tachyon's default only when all of these were
+The Rust implementation became KWYCKR's default only when all of these were
 true:
 
 - every stable behavior has passing compatibility evidence or a documented

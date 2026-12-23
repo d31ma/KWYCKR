@@ -599,5 +599,5 @@ service in each native app, not only those of the page:
 - Linux (NET4, RL1) and linked Rust on macOS and iOS (LR1) are in the
   amendments above.
 
-`docs/SUPPORT_TIERS.md` ("Native apps reach Yon through a declared origin") holds the runs. ADR 0058
+`docs/SUPPORT_TIERS.md` ("Native apps reach the Server through a declared origin") holds the runs. ADR 0058
 records the same runs for the listeners.

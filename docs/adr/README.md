@@ -13,6 +13,9 @@ Statuses:
 Write an RFC (request for comments) for public behavior that still needs
 design. Decide routine implementation choices in code review, not in an ADR.
 
+A record keeps the product and command names of its date. Today the frontend
+tool is KWYCKR, the backend is KYCKR and the document store is BYCKR.
+
 - [1. Rust Core and Runtime Boundaries](0001-rust-core-and-runtime-boundaries.md)
 - [2. HTML Frontends and Versioned View IR](0002-html-frontends-and-versioned-view-ir.md)
 - [3. Supervised Handler Process Protocol](0003-supervised-handler-process-protocol.md)
