@@ -305,7 +305,7 @@ export default class SocketService {
 @Service
 export default class ReachService {
   static TOKEN = 'Bearer reach'
-  static OUTCOMES = { accepted: 'accepted', adapter: 'refused' }
+  static OUTCOMES = { accepted: 'accepted', HTTP_STATUS: 'refused' }
   /** @type {HelloClient} */
   @Needs
   helloClient;
