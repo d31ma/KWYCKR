@@ -1,4 +1,9 @@
-import { test, expect } from '../../vendor/duvay/sdk/testing.js';
+import { test as componentTest, expect } from '../../vendor/duvay/sdk/testing.js';
+
+/** @import { Locator, PlaywrightTestArgs, PlaywrightTestOptions, PlaywrightWorkerArgs, PlaywrightWorkerOptions, TestType } from '@playwright/test' */
+/** @typedef {{ mount: (html: string) => Promise<Locator>, accessibilityErrors: () => Promise<unknown[]> }} ComponentFixtures */
+
+const test = /** @type {TestType<PlaywrightTestArgs & PlaywrightTestOptions & ComponentFixtures, PlaywrightWorkerArgs & PlaywrightWorkerOptions>} */ (componentTest);
 
 const tools = JSON.stringify([
   { id: 'one', name: 'ONE', summary: 'The first tool', href: 'https://one.example' },
@@ -18,7 +23,7 @@ test('marks the current tool and does not link it', async ({ mount, page }) => {
 
 test('takes the tools as a property', async ({ mount, page }) => {
   await mount('<vy-family-strip current="two"></vy-family-strip>');
-  await page.evaluate((list) => { document.querySelector('vy-family-strip').tools = JSON.parse(list); }, tools);
+  await page.evaluate((list) => { /** @type {HTMLElement & {tools: unknown}} */ (document.querySelector('vy-family-strip')).tools = JSON.parse(list); }, tools);
   await expect(page.getByRole('link', { name: /ONE/ })).toHaveAttribute('href', 'https://one.example');
 });
 
