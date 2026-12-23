@@ -1,7 +1,16 @@
+experimental = ["setup-scripts"]
+
+[scripts.setup.pinned-typescript]
+command = "node scripts/ci/pinned-typescript.mjs"
+
 [profile.default]
 fail-fast = false
 retries = 1
 slow-timeout = { period = "60s", terminate-after = 5 }
+
+[[profile.default.scripts]]
+filter = 'package(kwyckr) | package(kwyckr-cli)'
+setup = "pinned-typescript"
 
 [test-groups]
 serial = { max-threads = 1 }
