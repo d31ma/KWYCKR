@@ -29,6 +29,13 @@ own, independent major versions.
   Utilities stay visible by name everywhere, with no import. Known change: a
   broken utility that no program names is no longer reported by a program's
   checks, because it is not composed into any program.
+- **A `LoginItem` field gets the same answer in every language without it**
+  (ADR 0154). A Dart, Ruby, Python, F#, C++, Java, Go or Lua service with such a
+  field stops the build with `KW1407`, and the message names the service file.
+  Before, Ruby built the app without an error, and Dart, Python, F#, C++ and Lua
+  answered with different codes.
+- **A web build note names only the native capabilities that the app lists.**
+  Before, an app that listed only `loginItem` was told about `FilePicker`.
 
 ### Added
 
