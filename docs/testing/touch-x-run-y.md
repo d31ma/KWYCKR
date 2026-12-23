@@ -33,6 +33,7 @@ Use a release `kwyckr` for tier 3
 | `scripts/release/release-version.mjs`, `.github/workflows/publish.yml`, `.github/workflows/site-deploy.yml` | `test:release-version` |
 | `scripts/ci/install-kyckr.mjs` | `test:install-kyckr` |
 | `scripts/ci/install-toolchains.mjs` | `test:install-toolchains` |
+| `scripts/ci/pinned-typescript.mjs` | `test:pinned-typescript` |
 | `YCKR crates/yckr-source/src/behavior/polyglot/{java,kotlin}_*`, `YCKR crates/yckr-source/tests/fixtures/behavior/Jvm*` | `test:behavior-jvm` (needs javac, kotlinc) |
 | `YCKR crates/yckr-source/src/behavior/polyglot/{cs,swift}*` | `test:behavior-native-runtime` (needs dotnet, swiftc) |
 
