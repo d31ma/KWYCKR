@@ -1,4 +1,4 @@
-Tachyon
+KWYCKR
 Copyright (c) 2026 Chidelma
 
 This product includes third-party software distributed under its respective
@@ -6,7 +6,7 @@ licenses. The exact dependency names, versions, and license identifiers for a
 release are recorded in the software bill of materials shipped with that
 release. The repository's dependency policy is enforced by `cargo deny`.
 
-Tachyon itself is distributed under the MIT License. See LICENSE for the full
+KWYCKR itself is distributed under the MIT License. See LICENSE for the full
 license text.
 
 foldhash-0.2.0
@@ -127,7 +127,7 @@ insights.
 brotli-9.0.0, brotli-decompressor-6.0.1, alloc-no-stdlib-3.0.0, alloc-stdlib-0.3.0
 ==================================================================================
 
-Tachyon uses these crates to write the .br files of a release build. flate2-1.1.10
+KWYCKR uses these crates to write the .br files of a release build. flate2-1.1.10
 (MIT OR Apache-2.0) with miniz_oxide-0.9.1 (MIT OR Zlib OR Apache-2.0) writes the
 .gz files.
 
@@ -169,7 +169,7 @@ jsQR-1.4.0
 
 Copyright Cosmo Wolfe and contributors. https://github.com/cozmo/jsQR
 
-Licensed under the Apache License, Version 2.0. Tachyon ships the unchanged
+Licensed under the Apache License, Version 2.0. KWYCKR ships the unchanged
 file dist/jsQR.js as .tachyon/tac-qr-decoder.js to apps that grant the camera
 browser API (ADR 0130). The full license text is in
 crates/kwyckr/src/template/vendor/jsQR.LICENSE and at
@@ -180,7 +180,7 @@ noble-ed25519-3.2.0
 
 Copyright (c) 2019 Paul Miller. https://github.com/paulmillr/noble-ed25519
 
-Licensed under the MIT License. Tachyon ships the unchanged file index.js of
+Licensed under the MIT License. KWYCKR ships the unchanged file index.js of
 the npm package @noble/ed25519 3.2.0 as .tachyon/tac-ed25519.js to apps that
 grant the crypto browser API, and loads it only to verify an Ed25519
 signature over an empty message (ADR 0133). Source:
