@@ -33,7 +33,7 @@ with the ADR where a later release addresses it:
 
 - The outgoing guard lets a handler reach any port of a declared host, and
   it takes no per-run credential (SEC-6, partial; ADR 0113).
-- `ty test` runs Server test units without the outgoing guard, so the operating
+- `yckr --k test` runs Server test units without the outgoing guard, so the operating
   system does not confine their network access (ADR 0113).
 - Topic streams are capped at 128 per server, 32 per topic and 16 per client
   address, so two addresses can fill a public topic and eight the whole
