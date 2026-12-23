@@ -74,7 +74,7 @@ unit), and a native target has no browser at all.
    `SecureRandom` (`bytes` of 0 to 65,536, and a version 4 `uuid` built from
    `crypto.getRandomValues`, so it also works on an insecure origin).
    - JavaScript and TypeScript get them as page resources: `@Needs clock`
-     and `@Needs secureRandom` (typed in `tachyon-behaviors.d.ts`).
+     and `@Needs secureRandom` (typed in `app-behaviors.d.ts`).
    - Rust: `Clock` and `SecureRandom` prelude types (plain fields that
      `Default` fills, like `ApplicationEventPublisher`; a `#[Needs]` marker
      would make the struct list every field). The time comes from the `tac_host_epoch_ms` and

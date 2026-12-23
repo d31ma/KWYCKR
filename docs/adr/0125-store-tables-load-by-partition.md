@@ -81,7 +81,7 @@ one value of a field, such as one conversation.
    or publishes it when no service call was running. The memory copy keeps
    the write, so the copy and the database can differ until the page reloads.
 8. **The three events** are built-in event models (one table makes their types
-   in every language and in `types/tachyon-behaviors.d.ts`).
+   in every language and in `types/app-behaviors.d.ts`).
 
 ### Browsers and native shells
 

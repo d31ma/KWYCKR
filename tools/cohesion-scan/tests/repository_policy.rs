@@ -653,7 +653,7 @@ fn legacy_framework_tree_cannot_return() -> Result<(), Box<dyn std::error::Error
             "legacy package command returned: {legacy_command}"
         );
     }
-    assert!(root.join("types/tachyon-env.d.ts").is_file());
+    assert!(root.join("types/app-env.d.ts").is_file());
     assert!(root.join("scripts/fixtures/migration-fullstack").is_dir());
 
     let workflow = fs::read_to_string(root.join(".github/workflows/rust-ci.yml"))?;

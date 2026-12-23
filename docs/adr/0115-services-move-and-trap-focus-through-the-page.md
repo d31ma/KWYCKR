@@ -75,7 +75,7 @@ when the method runs.
      field. In a test unit, `BrowserFakes{}.Answer("focus", "move", nil)`
      answers a call (the same fakes as the other curated APIs).
    - JavaScript and TypeScript: `@Needs focus` (type `Focus` in
-     `tachyon-behaviors.d.ts`), with `move`, `trap` and `release`.
+     `app-behaviors.d.ts`), with `move`, `trap` and `release`.
    - Every other Tac service language gets a thin `Focus` client over its
      existing page host, in the style of its `Clock` client. `Focus` joins
      `WebApiClients::TYPE_NAMES`, the list every language reads. A failure of

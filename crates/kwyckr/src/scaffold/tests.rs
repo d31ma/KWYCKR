@@ -76,7 +76,7 @@ fn scaffold_keeps_the_layout_changes_from_the_released_scaffold() {
     assert!(!target.join("client/components/hero").exists());
     assert!(!target.join("client/shared/assets/.gitkeep").exists());
     assert!(!target.join("client/shared/scripts/imports.js").exists());
-    assert!(target.join("tachyon-behaviors.d.ts").is_file());
+    assert!(target.join("app-behaviors.d.ts").is_file());
     assert!(target.join("client/shared/styles/app.css").is_file());
     assert!(target.join("client/shared/assets/icon.svg").is_file());
     assert!(target.join("client/shared/assets/icon-192.png").is_file());
@@ -948,5 +948,35 @@ fn only_a_typescript_realm_keeps_the_field_start_check_of_tsc() {
     for realm in ["client", "server"] {
         assert_eq!(field_check(&javascript, realm), false);
         assert!(field_check(&typescript, realm).is_null());
+    }
+}
+
+#[test]
+fn a_new_project_has_type_files_without_a_tool_name() {
+    let root = tempfile::tempdir().expect("workspace");
+    let target = root.path().join("app");
+    Scaffold::create(&target, Some("Types App")).expect("scaffold");
+    let mut type_files: Vec<String> = fs::read_dir(&target)
+        .expect("project folder")
+        .map(|entry| {
+            entry
+                .expect("entry")
+                .file_name()
+                .to_string_lossy()
+                .into_owned()
+        })
+        .filter(|name| name.ends_with(".d.ts"))
+        .collect();
+    type_files.sort();
+    assert_eq!(type_files, ["app-behaviors.d.ts", "app-env.d.ts"]);
+    let environment = fs::read_to_string(target.join("app-env.d.ts")).expect("environment types");
+    assert!(
+        environment.starts_with("/// <reference path=\"./app-behaviors.d.ts\" />"),
+        "{environment}"
+    );
+    for realm in ["client", "server"] {
+        let settings =
+            fs::read_to_string(target.join(realm).join("jsconfig.json")).expect("type settings");
+        assert!(settings.contains("\"../app-env.d.ts\""), "{settings}");
     }
 }

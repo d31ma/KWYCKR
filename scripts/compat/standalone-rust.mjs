@@ -92,7 +92,7 @@ async function checkScaffold() {
   const project = path.join(StandaloneTest.workspace, 'smoke');
   const expectedScaffold = [
     '.env.example', '.gitignore', 'server/application.json', 'client/manifest.json', 'README.md', 'client/jsconfig.json', 'server/jsconfig.json', 'package.json',
-    'tachyon-env.d.ts', 'tachyon-behaviors.d.ts', 'client/pages/view.html',
+    'app-env.d.ts', 'app-behaviors.d.ts', 'client/pages/view.html',
     'client/components/app/shell/view.html', 'client/services/ShellService.js', 'client/components/app/shell/view.css',
     'client/components/app/hero/view.html', 'client/components/app/hero/view.css',
     'client/shared/assets/icon.svg', 'client/shared/assets/icon-192.png', 'client/shared/assets/icon-512.png', 'client/shared/data/.gitkeep',

@@ -114,7 +114,7 @@ class Patterns {
   static loadFailure = /Server readiness timed out|exceeded \d+ms|deadline|aborted due to timeout/
   static sharedFile = /^server\/shared\/.+\.(js|ts|py|php|java|groovy|kt|cs|fs|rs|dart|go|rb|lua)$/
   static middlewareFile = /^middleware\.(js|ts|py|php|java|groovy|kt|cs|fs|rs|dart|go|rb|lua|hpp)$/
-  static typeScaffoldFiles = ['package.json', 'tachyon-env.d.ts', 'tachyon-behaviors.d.ts', 'client/jsconfig.json', 'server/jsconfig.json']
+  static typeScaffoldFiles = ['package.json', 'app-env.d.ts', 'app-behaviors.d.ts', 'client/jsconfig.json', 'server/jsconfig.json']
   static middlewareController = '@RequestRoute("/private")\n@Public\nclass PrivateController {\n  @GetRoute\n  getPrivate() {\n    return { secret: 42 }\n  }\n}\n'
 }
 

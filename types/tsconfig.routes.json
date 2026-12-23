@@ -3,5 +3,5 @@
   "compilerOptions": {
     "experimentalDecorators": true
   },
-  "files": ["tachyon-env.d.ts", "tachyon-behaviors.d.ts", "tests/yon-routes.ts", "tests/behavior-parameters.ts"]
+  "files": ["app-env.d.ts", "app-behaviors.d.ts", "tests/yon-routes.ts", "tests/behavior-parameters.ts"]
 }

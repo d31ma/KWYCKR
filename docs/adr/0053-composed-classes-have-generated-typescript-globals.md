@@ -57,7 +57,7 @@ what Tachyon composes.
   and the other way round, because mirrored realms often use the same names
   (ADR 0031). `ty init` therefore writes one `jsconfig.json` per realm,
   `client/jsconfig.json` and `server/jsconfig.json`, instead of one at the
-  root. Each includes `../tachyon-env.d.ts` and its own
+  root. Each includes `../app-env.d.ts` and its own
   `../.tachyon/types/<realm>` folder.
 - If `.tachyon/types` cannot be written, for example because it is a symlink,
   the command stops with `TY1410`. Nothing is written outside the project.

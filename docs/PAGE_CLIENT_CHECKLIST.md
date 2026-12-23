@@ -52,7 +52,7 @@ Use `StorageSpace` (ADR 0123) as the smallest complete example: `git log
 - [ ] Size budget: `MOST_RUNTIME_BYTES` in `tac_web/web_api_tests.rs`. Raise
       it only with a reason in the ADR.
 - [ ] JavaScript and TypeScript injection: `template/tac-client.js`
-      (`ownerResources`), `types/tachyon-behaviors.d.ts` (the client
+      (`ownerResources`), `types/app-behaviors.d.ts` (the client
       interface, each event model, and the injected field).
 
 ## 3. One binding per language

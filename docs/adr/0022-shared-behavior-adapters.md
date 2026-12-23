@@ -260,7 +260,7 @@ no implementation, and Tachyon generates each query.
   template row per language. `findById`, `findAll` and `deleteById` are
   bodiless derived queries, so the normal query lowering writes them; `save`
   calls `behaviors.repository(Entity).save(entity)`. No runtime type named
-  `Repository` exists: only `types/tachyon-behaviors.d.ts` declares the class,
+  `Repository` exists: only `types/app-behaviors.d.ts` declares the class,
   so TypeScript and JavaScript type-check `findById(id: Id): Promise<Entity |
   null>` and the other results.
 - Query plans gain two operations. `findOne` sends the adapter a `find` with a

@@ -63,7 +63,7 @@ Rules and results:
 - YCKR installs no global runtime decorators and no reflection package. The
   markers exist only at compile time.
 - The framework types are ambient declarations only. New projects get
-  `tachyon-behaviors.d.ts` for semantic type checking.
+  `app-behaviors.d.ts` for semantic type checking.
 - Composed classes need no import either. `yckr` writes
   `.tachyon/types/<realm>/composed.d.ts`, which declares every exported,
   annotated JavaScript or TypeScript class that the realm composes as a
@@ -922,7 +922,7 @@ so it has no server test.
 
 ## Adapter Contracts
 
-The JS/TS interfaces are in `types/tachyon-behaviors.d.ts`. This section
+The JS/TS interfaces are in `types/app-behaviors.d.ts`. This section
 describes the native contracts and tested examples.
 
 Execution objects carry:
@@ -1148,7 +1148,7 @@ Repository<ProductEntity, number>` (TypeScript), `extends Repository` with
 `class ProductStore < Repository` (Ruby) and
 `: public yckr::Repository<ProductEntity, std::string>` (C++). The compiler removes the base and
 writes the four methods next to the other queries; TypeScript and JavaScript
-type-check against the `Repository` class in `types/tachyon-behaviors.d.ts`.
+type-check against the `Repository` class in `types/app-behaviors.d.ts`.
 The Repository must name the Entity of its Store, and only a Store can extend
 it; both fail with `TY1308`. In the compiled languages the results are the
 runtime's JSON values (`Object`, `Any?`, `BehaviorJSON`, `BehaviorValue`), like

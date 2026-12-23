@@ -12,6 +12,12 @@ own, independent major versions.
 
 ### Changed
 
+- **The type files of a new project have plain names.** `yckr --kw init` writes
+  `app-env.d.ts` and `app-behaviors.d.ts`. Before, both names started with the
+  old name of the tool. An existing project keeps working with its own files.
+  To use the new names, rename both files, change the first line of
+  `app-env.d.ts` to `./app-behaviors.d.ts`, and change the first `include` entry
+  in `client/jsconfig.json` and `server/jsconfig.json` to `../app-env.d.ts`.
 - **The manifest accepts `tac.viewportFit` and `tac.nativeViews`.** The build
   checks both members, but does not use them yet. A build that declares one
   prints a note, and `yckr --kw bundle --explain-targets` lists both for every

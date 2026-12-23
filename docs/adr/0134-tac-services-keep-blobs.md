@@ -133,7 +133,7 @@ forwarder, and the method names move into the module:
   with "Tachyon has no browser call named '`<module>.<name>`'.".
 - The grant check and the user-action rule (`pick`, `captureScreen`) stay
   in `tac-web.js`, before the module is asked.
-- TypeScript (`types/tachyon-behaviors.d.ts`) still lists every method, so
+- TypeScript (`types/app-behaviors.d.ts`) still lists every method, so
   a mistyped name fails when the service is built.
 
 This takes the names out of the runtime that every page loads: with

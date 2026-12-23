@@ -12,12 +12,12 @@ impl BaseFiles {
         vec![
             (String::from(".gitignore"), String::from(Self::GITIGNORE)),
             (
-                String::from("tachyon-env.d.ts"),
-                String::from(include_str!("../../../../types/tachyon-env.d.ts")),
+                String::from("app-env.d.ts"),
+                String::from(include_str!("../../../../types/app-env.d.ts")),
             ),
             (
-                String::from("tachyon-behaviors.d.ts"),
-                String::from(include_str!("../../../../types/tachyon-behaviors.d.ts")),
+                String::from("app-behaviors.d.ts"),
+                String::from(include_str!("../../../../types/app-behaviors.d.ts")),
             ),
             (String::from("README.md"), Self::readme(app_name, choices)),
             (
@@ -30,7 +30,7 @@ impl BaseFiles {
     pub(crate) fn jsconfig(realm: &str, typescript_only: bool) -> String {
         let fields = Self::field_check(typescript_only);
         format!(
-            "{{\n  \"compilerOptions\": {{\n    \"strict\": true,\n{fields}    \"allowJs\": true,\n    \"checkJs\": true,\n    \"experimentalDecorators\": true,\n    \"target\": \"ESNext\",\n    \"module\": \"NodeNext\",\n    \"moduleResolution\": \"NodeNext\",\n    \"allowImportingTsExtensions\": true,\n    \"noEmit\": true,\n    \"paths\": {{\n      \"/*\": [\"./*\"]\n    }},\n    \"types\": []\n  }},\n  \"include\": [\n    \"../tachyon-env.d.ts\",\n    \"../.tachyon/types/{realm}\",\n    \"**/*.js\",\n    \"**/*.ts\"\n  ]\n}}\n"
+            "{{\n  \"compilerOptions\": {{\n    \"strict\": true,\n{fields}    \"allowJs\": true,\n    \"checkJs\": true,\n    \"experimentalDecorators\": true,\n    \"target\": \"ESNext\",\n    \"module\": \"NodeNext\",\n    \"moduleResolution\": \"NodeNext\",\n    \"allowImportingTsExtensions\": true,\n    \"noEmit\": true,\n    \"paths\": {{\n      \"/*\": [\"./*\"]\n    }},\n    \"types\": []\n  }},\n  \"include\": [\n    \"../app-env.d.ts\",\n    \"../.tachyon/types/{realm}\",\n    \"**/*.js\",\n    \"**/*.ts\"\n  ]\n}}\n"
         )
     }
 

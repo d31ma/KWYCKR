@@ -39,7 +39,7 @@ and it was one more line to get wrong.
   the compiler adds to each lowered module; an author still cannot declare it
   or import it from another module.
 - The types are ambient declarations only (`declare global` in
-  `tachyon-behaviors.d.ts`). They describe the compile-time markers for
+  `app-behaviors.d.ts`). They describe the compile-time markers for
   editors and `tsc`; they do not exist at run time. There is no
   `tachyon:behaviors` module declaration, so editors flag the old import.
 - No editor stubs are added for the other languages.

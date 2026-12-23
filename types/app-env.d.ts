@@ -1,4 +1,4 @@
-/// <reference path="./tachyon-behaviors.d.ts" />
+/// <reference path="./app-behaviors.d.ts" />
 declare module '/shared/modules/*' {
   const value: unknown;
   export default value;
