@@ -322,3 +322,26 @@ fn explain_names_each_reach_state_in_plain_words() {
         "{text}"
     );
 }
+
+#[test]
+fn a_web_build_note_names_only_the_granted_native_capability() {
+    const LIST: &str = "Note: tac.nativeCapabilities is read only by native builds.";
+    const PICKER: &str = "Note: In a browser, FilePicker answers unsupported.";
+    const LOGIN: &str = "Note: A web page cannot start when the person logs in. In a browser, LoginItem answers unsupported.";
+    let cases = [
+        (json!(["filePicker"]), vec![LIST, PICKER]),
+        (json!(["loginItem"]), vec![LIST, LOGIN]),
+        (
+            json!(["filePicker", "loginItem"]),
+            vec![LIST, PICKER, LOGIN],
+        ),
+    ];
+    for (granted, expected) in cases {
+        let manifest = json!({"tac": {"nativeCapabilities": granted}});
+        assert_eq!(
+            TargetSupportTests::notes(&manifest, AppTarget::Web),
+            expected,
+            "{granted}"
+        );
+    }
+}
