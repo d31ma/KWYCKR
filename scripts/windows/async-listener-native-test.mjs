@@ -111,8 +111,8 @@ impl HeardService {
     WindowsGate.write(root, 'client/manifest.json', JSON.stringify(manifest, null, 2))
     WindowsGate.write(root, `client/models/Ping.${language}`, this.models[language])
     WindowsGate.write(root, `client/services/HeardService.${language}`, this.services[language])
-    WindowsGate.write(root, 'client/components/async/probe/tac.html', this.view)
-    WindowsGate.write(root, 'client/pages/tac.html', '<async-probe />\n')
+    WindowsGate.write(root, 'client/components/async/probe/view.html', this.view)
+    WindowsGate.write(root, 'client/pages/view.html', '<async-probe />\n')
     return application
   }
 

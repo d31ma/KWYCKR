@@ -51,8 +51,8 @@ class IosMenusGate {
     const checks = { names: { check: false }, constants: { check: false }, visibility: { check: false }, duplication: { check: false }, cohesion: { check: false } };
     write('client/manifest.json', JSON.stringify({ name: 'MenuGate', start_url: '/', tac: { application: { id: appId, version: '0.0.1', build: 1, menus }, ...checks } }));
     for (const [prefix, page] of [['', 'home'], ['status/', 'status'], ['guide/', 'guide']]) {
-      write('client/pages/' + prefix + 'tac.html', `<menu-${page} />`);
-      write('client/components/menu/' + page + '/tac.html', `<main><h1>${page}</h1><p id="path">{menuProbe.path}</p></main>`);
+      write('client/pages/' + prefix + 'view.html', `<menu-${page} />`);
+      write('client/components/menu/' + page + '/view.html', `<main><h1>${page}</h1><p id="path">{menuProbe.path}</p></main>`);
     }
     write('client/services/MenuProbeService.js', `@Service()
 export default class MenuProbeService {

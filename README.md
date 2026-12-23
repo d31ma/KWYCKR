@@ -146,7 +146,7 @@ This repository builds only the frontend, `kwyckr`. The backend is KYCKR's
 sources and dispatches Yon. Open the address it prints: a project with a
 server listens on the port in `server/application.json`, which `ty init` sets
 to `8080`, and a client-only project on `3000`. The generated project has an
-HTML page at `client/pages/tac.html`. The compiler produces a render plan for
+HTML page at `client/pages/view.html`. The compiler produces a render plan for
 it. The external Tac runtime uses that plan to build the page's DOM in the
 browser.
 
@@ -185,11 +185,11 @@ start, the old server keeps running and the pages say why; it tries again when
 client/
   manifest.json
   pages/
-    tac.html
+    view.html
   components/
     product-card/
-      tac.html
-      tac.css
+      view.html
+      view.css
   services/
     CatalogService.js
   remotes/
@@ -237,13 +237,13 @@ full-stack project is valid.
 
 ## Tac views
 
-A `client/pages/tac.html` file defines a page. Nested directories define URL
+A `client/pages/view.html` file defines a page. Nested directories define URL
 paths. A directory whose name begins with `_` defines a dynamic segment.
 
-A page only combines components. Its `tac.html` contains component tags,
+A page only combines components. Its `view.html` contains component tags,
 nested as needed, plus whitespace and comments. A page directory contains only
 that file. Everything a page shows lives in a component under
-`client/components/<name>/`. There, `tac.html` is the view and `tac.css` is
+`client/components/<name>/`. There, `view.html` is the view and `view.css` is
 the optional style.
 
 - Markup, a script, or a stylesheet beside a page fails with `TY1309`. The
@@ -266,7 +266,7 @@ the optional style.
 - A text or number written twice, or a number in a condition, needs a name:
   a class constant (`TY1330`).
 
-For example, the page `client/pages/tac.html` combines two components:
+For example, the page `client/pages/view.html` combines two components:
 
 ```html
 <site-shell>
@@ -274,7 +274,7 @@ For example, the page `client/pages/tac.html` combines two components:
 </site-shell>
 ```
 
-The component view `client/components/catalog/grid/tac.html` lists the
+The component view `client/components/catalog/grid/view.html` lists the
 products:
 
 ```html
@@ -338,7 +338,7 @@ comparisons, step direction, and iteration limits. See
 ### Components, services, slots, and browser mounting
 
 A directory under `client/components/` defines a Tac component. It has a
-`tac.html` view and an optional `tac.css` style. The build resolves component
+`view.html` view and an optional `view.css` style. The build resolves component
 tags. A component tag can receive static props or bounded expression props.
 Slots are scoped. Cycles fail before publication.
 
@@ -355,7 +355,7 @@ service is one class in `client/services/<Name>Service.<ext>`:
   the host instead of into WebAssembly. When a service has both, the platform
   language wins over Rust.
 
-A `tac.js`, `tac.ts` or native `tac.*` file beside a component view fails
+A `view.js`, `view.ts` or native `view.*` file beside a component view fails
 with `TY1310`. `ty doctor` reports the toolchains you need.
 
 A view refers to a service by its instance name. The instance name is the
@@ -364,7 +364,7 @@ example, `BasketService` is `basket`, and `UserListService` is `userList`. An
 event handler or an assignment names either a bare handler or one
 `service.member`.
 
-The component view `client/components/basket/panel/tac.html` uses the
+The component view `client/components/basket/panel/view.html` uses the
 `basket` service:
 
 ```html

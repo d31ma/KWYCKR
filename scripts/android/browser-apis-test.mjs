@@ -160,8 +160,8 @@ export default class ProbeService {
     const { write, manifest, service, view } = AndroidBrowserApisGate;
     write(project, 'client/manifest.json', JSON.stringify(manifest));
     write(project, 'client/services/ProbeService.js', service);
-    write(project, 'client/components/browser/probe/tac.html', view);
-    write(project, 'client/pages/tac.html', '<browser-probe hydrate="load" />\n');
+    write(project, 'client/components/browser/probe/view.html', view);
+    write(project, 'client/pages/view.html', '<browser-probe hydrate="load" />\n');
   }
 
   static binary() {

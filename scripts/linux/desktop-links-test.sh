@@ -14,17 +14,17 @@ write_fixture() {
   }
 }
 JSON
-  cat > "$root/client/components/home/panel/tac.html" <<'HTML'
+  cat > "$root/client/components/home/panel/view.html" <<'HTML'
 <main aria-label="Home route"><h1>Home route</h1>
 <a href="https://example.com/a?b=1">Open example</a>
 <a href="mailto:someone@example.com">Write mail</a>
 </main>
 HTML
-  echo '<main aria-label="Help route"><h1>Help route</h1></main>' > "$root/client/components/help/panel/tac.html"
-  echo '<main aria-label="Orders route"><h1>Orders route</h1></main>' > "$root/client/components/orders/panel/tac.html"
-  echo '<home-panel />' > "$root/client/pages/tac.html"
-  echo '<help-panel />' > "$root/client/pages/help/tac.html"
-  echo '<orders-panel />' > "$root/client/pages/orders/tac.html"
+  echo '<main aria-label="Help route"><h1>Help route</h1></main>' > "$root/client/components/help/panel/view.html"
+  echo '<main aria-label="Orders route"><h1>Orders route</h1></main>' > "$root/client/components/orders/panel/view.html"
+  echo '<home-panel />' > "$root/client/pages/view.html"
+  echo '<help-panel />' > "$root/client/pages/help/view.html"
+  echo '<orders-panel />' > "$root/client/pages/orders/view.html"
 }
 
 check_tools() {

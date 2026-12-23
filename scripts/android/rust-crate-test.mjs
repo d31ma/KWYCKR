@@ -40,8 +40,8 @@ impl GreetingService {
     }
 }
 `,
-    'client/components/greeter/panel/tac.html': '<main>\n  <h1>Greeter</h1>\n  <p id="greeting">{greeting.text}</p>\n  <button id="greet" on:click="greeting.greet()">Greet</button>\n</main>\n',
-    'client/pages/tac.html': '<greeter-panel />\n',
+    'client/components/greeter/panel/view.html': '<main>\n  <h1>Greeter</h1>\n  <p id="greeting">{greeting.text}</p>\n  <button id="greet" on:click="greeting.greet()">Greet</button>\n</main>\n',
+    'client/pages/view.html': '<greeter-panel />\n',
   }
 
   static crates = {

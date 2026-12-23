@@ -66,8 +66,8 @@ With --compare, it fetches https://<host>/.well-known/<file> and fails when a se
     const { write } = VerifiedLinksFiles;
     const application = { id, version: '0.0.1', build: 1, links: { schemes: ['linkgate'], hosts: [host] } };
     write(project, 'client/manifest.json', JSON.stringify({ name: 'LinkGate', start_url: '/', tac: { origin: `https://${host}`, application }, native }));
-    write(project, 'client/pages/tac.html', '<link-home />');
-    write(project, 'client/components/link/home/tac.html', '<main><h1>Link home</h1></main>');
+    write(project, 'client/pages/view.html', '<link-home />');
+    write(project, 'client/components/link/home/view.html', '<main><h1>Link home</h1></main>');
   }
 
   static wellKnown(project) {

@@ -31,8 +31,8 @@ engineering instructions ask for the same rule in Tachyon's own code.
 2. **What it covers.** Role files, models, test units, test setups,
    utilities, error types, delegates and every other class file in both
    realms. A models file must declare the model that it is named after.
-3. **What keeps its name.** Views and component files (`tac.html` and its
-   `tac.*` companions) in `client/pages/` and `client/components/`; plain code
+3. **What keeps its name.** Views and component files (`view.html` and its
+   `view.*` companions) in `client/pages/` and `client/components/`; plain code
    in `client/shared/` and `server/shared/`; workers in `server/workers/`,
    whose class is `Handler` and whose file name is the worker's name; and the
    root `middleware.<ext>`, whose class is `Middleware`. A file that declares

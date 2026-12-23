@@ -6,8 +6,8 @@ import { dirname, join, resolve } from 'node:path';
 class LuaRuntimeBuild {
   static usage = 'Usage: node scripts/ci/build-lua-runtime.mjs <kwyckr>';
   static files = {
-    'client/pages/tac.html': '<lua-count />\n',
-    'client/components/lua/count/tac.html': '<p id="lua-count">{luaWarmup.count}</p>\n',
+    'client/pages/view.html': '<lua-count />\n',
+    'client/components/lua/count/view.html': '<p id="lua-count">{luaWarmup.count}</p>\n',
     'client/services/LuaWarmupService.lua': `-- @Service
 ---@class LuaWarmupService
 LuaWarmupService = {

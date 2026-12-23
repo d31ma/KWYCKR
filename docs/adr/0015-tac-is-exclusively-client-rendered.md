@@ -27,7 +27,7 @@ value at build time.
 
 Tac has no server-side rendering mode.
 
-For every `tac.html` route, the compiler emits:
+For every `view.html` route, the compiler emits:
 
 1. a bounded, versioned JSON render plan that contains the parsed template and
    the expression ASTs (abstract syntax trees);
@@ -127,7 +127,8 @@ kept them as legacy spellings. `<switch>` and `<case>` stay unchanged.
 - The static HTML frontend no longer treats them as controls. They are unknown
   elements there (TY1106).
 - `ty migrate check` reports them as `view.removed_controls`, and
-  `ty migrate fix --write` rewrites them in every `client/**/tac.html`.
+  `yckr --kw migrate fix --write` rewrites them in every
+  `client/**/view.html`.
   `<for :each="item in items">` becomes `<loop :for="item of items">`; a
   counted loop keeps its declaration.
 - Text inside a Yon response body is data, not a Tac view, so a response that

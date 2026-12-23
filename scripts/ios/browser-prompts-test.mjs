@@ -29,8 +29,8 @@ class IosBrowserPromptsTest {
   static device = ''
 
   static files = {
-    'client/pages/tac.html': '<prompt-panel />\n',
-    'client/components/prompt/panel/tac.html': `<main>
+    'client/pages/view.html': '<prompt-panel />\n',
+    'client/components/prompt/panel/view.html': `<main>
 <h1>Prompt check</h1>
 <button type="button" on:click="promptCheck.locate()">Find my place</button>
 <button type="button" on:click="promptCheck.ask()">Ask for notifications</button>
@@ -42,7 +42,7 @@ class IosBrowserPromptsTest {
 <p>Problem {promptCheck.problem}</p>
 </main>
 `,
-    'client/components/prompt/panel/tac.css': 'button { display: block; font-size: 24px; margin: 12px 0; padding: 12px; }\n',
+    'client/components/prompt/panel/view.css': 'button { display: block; font-size: 24px; margin: 12px 0; padding: 12px; }\n',
     'client/services/PromptCheckService.js': `@Service
 export default class PromptCheckService {
   /** @type {TacShare} */

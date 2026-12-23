@@ -28,8 +28,8 @@ function write(relative, contents) {
 
 function writeFixture() {
   rmSync(EventsGate.project, { recursive: true, force: true });
-  write('client/pages/tac.html', '<events-page />\n');
-  write('client/components/events/page/tac.html', `<main aria-label="Events">
+  write('client/pages/view.html', '<events-page />\n');
+  write('client/components/events/page/view.html', `<main aria-label="Events">
   <output id="count">{events.count}</output>
   <button on:click="events.increment()">Add one</button>
   <button on:click="events.addBy(5)">Add five</button>

@@ -59,8 +59,8 @@ function write(relative, contents) {
 
 function writeFixture(language) {
   rmSync(TopicsGate.project, { recursive: true, force: true });
-  write('client/pages/tac.html', '<orders-page />\n');
-  write('client/components/orders/page/tac.html', `<main aria-label="Orders">
+  write('client/pages/view.html', '<orders-page />\n');
+  write('client/components/orders/page/view.html', `<main aria-label="Orders">
   <p id="placed">{orders.placed}</p>
   <p id="audited">{audit.seen}</p>
 </main>

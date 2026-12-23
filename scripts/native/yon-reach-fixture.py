@@ -183,7 +183,7 @@ export class AppIdentityProvider {
     }
 
     PAGE_FILES = {
-        "client/pages/tac.html": '<reach-panel hydrate="load" />\n',
+        "client/pages/view.html": '<reach-panel hydrate="load" />\n',
         "client/models/Greeting.ts": "export type Greeting = { message: string }\n",
         "client/models/Tick.ts": "export type Tick = { sku: string; level: number }\n",
         "client/models/ChatMessage.ts": "export type ChatMessage = { text: string }\n",
@@ -810,7 +810,7 @@ export default class __SERVICE__ {
         self.write_all(self.YON_FILES)
         self.write_all(self.PAGE_FILES)
         linked = self.linked()
-        self.write("client/components/reach/panel/tac.html", self.component(linked))
+        self.write("client/components/reach/panel/view.html", self.component(linked))
 
 
 def main():

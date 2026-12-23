@@ -2,9 +2,9 @@
 
 > ADR 0015 and ADR 0016 supersede this document. Client is exclusively
 > client-rendered. Server is REST-only and never enters the view pipeline.
-> ADR 0029 and ADR 0030 supersede the colocated `tac.js` activation module
-> described below. Now a component directory holds `tac.html` and an optional
-> `tac.css`. Behaviour is a `client/services/<Name>Service.<ext>` class that
+> ADR 0029 and ADR 0030 supersede the colocated `view.js` activation module
+> described below. Now a component directory holds `view.html` and an optional
+> `view.css`. Behaviour is a `client/services/<Name>Service.<ext>` class that
 > the view names.
 
 ## Outcome
@@ -133,7 +133,7 @@ opaque response bytes. Tachyon does not evaluate that body as a template.
 
 ## Tac Components
 
-Components live below `client/components/**/tac.html`.
+Components live below `client/components/**/view.html`.
 
 - Each directory segment uses lowercase ASCII letters and digits.
 - The path segments, joined by `-`, form the tag.
@@ -141,7 +141,7 @@ Components live below `client/components/**/tac.html`.
   standard custom element name. For example:
 
 ```text
-client/components/product/card/tac.html -> <product-card>
+client/components/product/card/view.html -> <product-card>
 ```
 
 A hyphenated element that is not registered stays a web component. An unknown
@@ -162,7 +162,7 @@ Invocation children replace `<slot>`. A component without a slot rejects
 children that are not whitespace. Component expansion is recursive, checked
 for cycles, and bounded.
 
-An optional colocated `tac.js` is a browser activation module. Other `tac.*`
+An optional colocated `view.js` is a browser activation module. Other `view.*`
 companions are still deferred. The module exports a default class:
 
 ```javascript
@@ -183,7 +183,7 @@ accepted only as a lifecycle alias. There is no server DOM to hydrate.
 
 ## Component Mount Contract
 
-A component that has a `tac.js` companion and no explicit policy activates with
+A component that has a `view.js` companion and no explicit policy activates with
 `load`. A component without a companion stays static. Explicit policies work
 as follows:
 
@@ -209,7 +209,7 @@ activation fails, the runtime:
 
 `hydrate` must be a literal supported policy. The build fails for a dynamic,
 empty, or unsupported policy. It also fails for any activating policy without
-`tac.js`.
+`view.js`.
 
 ## View IR and Source Maps
 

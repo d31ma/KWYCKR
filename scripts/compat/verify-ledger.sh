@@ -150,253 +150,253 @@ detect_rust_web_expectation() {
 
 check_page_rules() {
   check "composed page over a static component" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
 EOF
 
   check "plain markup in a page" "KW1309" <<EOF
-client/pages/tac.html	${VIEW}
-client/components/test/view/tac.html	${VIEW}
+client/pages/view.html	${VIEW}
+client/components/test/view/view.html	${VIEW}
 EOF
 
   check "page companion" "YC1309" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
-client/pages/tac.js	export default {}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
+client/pages/view.js	export default {}
 EOF
 
   check "page stylesheet" "YC1309" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
-client/pages/tac.css	h1{color:red}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
+client/pages/view.css	h1{color:red}
 EOF
 
   check "page state script" "KW1309" <<EOF
-client/pages/tac.html	<script>let count = 0</script>${PAGE}
-client/components/test/view/tac.html	${VIEW}
+client/pages/view.html	<script>let count = 0</script>${PAGE}
+client/components/test/view/view.html	${VIEW}
 EOF
 }
 
 check_component_companions() {
-  check "component tac.css" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
-client/components/test/view/tac.css	h1{color:red}
+  check "component view.css" "ok" <<EOF
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
+client/components/test/view/view.css	h1{color:red}
 EOF
 
-  check "tac.js beside a component view" "KW1310" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
-client/components/test/view/tac.js	export default class { count = 0 }
+  check "view.js beside a component view" "KW1310" <<EOF
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
+client/components/test/view/view.js	export default class { count = 0 }
 EOF
 
-  check "tac.rs beside a component view" "KW1310" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
-client/components/test/view/tac.rs	#[derive(Default)]\nstruct TestViewService { count: i64 }
+  check "view.rs beside a component view" "KW1310" <<EOF
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
+client/components/test/view/view.rs	#[derive(Default)]\nstruct TestViewService { count: i64 }
 EOF
 
   check "retired tachyon-island companion" "KW1310" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
 client/components/test/view/tachyon-island.js	export default class {}
 EOF
 }
 
 check_services() {
   check "browser service named by a view" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${NAMED_VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${NAMED_VIEW}
 client/services/TestViewService.js	${SERVICE}
 EOF
 
   check "TypeScript service" "${TS_EXPECTED}" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${NAMED_VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${NAMED_VIEW}
 client/services/TestViewService.ts	@Service()\nexport default class TestViewService { count: number = 1 }
 EOF
 
   check "service class must match its file name" "YC1310" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${NAMED_VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${NAMED_VIEW}
 client/services/TestViewService.js	@Service()\nexport default class Other { count = 0 }
 EOF
 
   check "service file without the Service suffix" "YC1363" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
 client/services/Delegate.js	export default class Delegate {}
 EOF
 
   check "service in a subdirectory" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
 client/services/nested/TestViewService.js	${SERVICE}
 EOF
 
   check "service declaring both js and ts" "KW1310" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${NAMED_VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${NAMED_VIEW}
 client/services/TestViewService.js	${SERVICE}
 client/services/TestViewService.ts	@Service()\nexport default class TestViewService { count: number = 1 }
 EOF
 
   check "mount policy on a component naming no service" "KW1405" <<EOF
-client/pages/tac.html	<test-view hydrate="load" />
-client/components/test/view/tac.html	${VIEW}
+client/pages/view.html	<test-view hydrate="load" />
+client/components/test/view/view.html	${VIEW}
 EOF
 }
 
 check_polyglot_services() {
-  check "tac.py polyglot companion" "KW1401" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
-client/components/test/view/tac.py	x = 1
+  check "view.py polyglot companion" "KW1401" <<EOF
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
+client/components/test/view/view.py	x = 1
 EOF
 
   check_built_file "Rust service builds for web via WebAssembly" "${RUST_WEB_EXPECTED}" ".tachyon/services/tachyon-rust.js" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${NAMED_VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${NAMED_VIEW}
 client/services/TestViewService.rs	#[Service]\n#[derive(Default)]\nstruct TestViewService { count: i64 }
 EOF
 
   check "native service has an explicit JS web file" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${NAMED_VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${NAMED_VIEW}
 client/services/TestViewService.rs	#[Service]\n#[derive(Default)]\nstruct TestViewService { count: i64 }
 client/services/TestViewService.js	${SERVICE}
 EOF
 
   check "retired Dart Tac companion fails closed" "KW1401" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
-client/components/test/view/tac.dart	class Companion {}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
+client/components/test/view/view.dart	class Companion {}
 EOF
 }
 
 check_view_and_service_features() {
   check "inline <style> in a component view" "KW1403" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main aria-label="T"><style>h1{color:red}</style><h1>T</h1></main>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main aria-label="T"><style>h1{color:red}</style><h1>T</h1></main>
 EOF
 
   check "inline <script> in a component view" "KW1306" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main aria-label="T"><script>console.log(1)</script><h1>T</h1></main>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main aria-label="T"><script>console.log(1)</script><h1>T</h1></main>
 EOF
 
   check "service state addressed by instance name" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main aria-label="T"><button on:click="testView.count += 1">Add</button><output>{testView.count}</output></main>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main aria-label="T"><button on:click="testView.count += 1">Add</button><output>{testView.count}</output></main>
 client/services/TestViewService.js	${SERVICE}
 EOF
 
   check "handler naming more than one member" "KW1306" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main aria-label="T"><button on:click="testView.nested.add()">Add</button></main>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main aria-label="T"><button on:click="testView.nested.add()">Add</button></main>
 client/services/TestViewService.js	@Service()\nexport default class TestViewService { nested = { add() {} } }
 EOF
 
   check "prototype-scoped service" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${NAMED_VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${NAMED_VIEW}
 client/services/TestViewService.js	@Service()\n@Lifetime({"value":"prototype"})\nexport default class TestViewService { count = 0 }
 EOF
 
   check "owned typed application events in a service" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main aria-label="T"><button on:click="testView.bump()">Go</button><output>{testView.count}</output></main>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main aria-label="T"><button on:click="testView.bump()">Go</button><output>{testView.count}</output></main>
 client/models/Counter.js	/**\n * @typedef {Object} Counter\n * @property {integer} value\n */\nexport {}
 client/models/Invoice.js	/**\n * @typedef {Object} Invoice\n * @property {integer} value\n */\nexport {}
 client/services/TestViewService.js	@Service()\nexport default class TestViewService {\napplicationEventPublisher;\ncount = 0;\n_seen = 0;\nbump() { this.count += 1; /** @type {Counter} */ const counter = { value: this.count }; this.applicationEventPublisher.publishEvent(counter, true); }\n/**\n * @param {Counter} counter\n * @returns {Invoice}\n */\n@OnEvent({"condition":"value.value >= 0"})\n@Order(2)\nchanged(counter) { this._seen = counter.value; return { value: counter.value }; }\n/** @param {Invoice} invoice */\n@OnEvent\ninvoiced(invoice) { this._seen = invoice.value; }\n/** @param {Counter} counter */\n@OnEvent\n@InBackground()\nasync audit(counter) { this._seen = counter.value; }\n}
 EOF
 
   check_message "string event names are refused with a migrate hint" "YC1308" "OnEvent takes no event names" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${NAMED_VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${NAMED_VIEW}
 client/services/TestViewService.js	@Service()\nexport default class TestViewService {\n_seen = 0;\n@OnEvent({"event":"counter"})\nchanged(value) { this._seen = value; }\n}
 EOF
 
   check "retired EventPublisher marker in a service" "YC1308" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${NAMED_VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${NAMED_VIEW}
 client/services/TestViewService.js	@Service()\nexport default class TestViewService {\ncount = 0;\n@EventPublisher({"event":"counter"})\nbump() { this.count += 1; return this.count; }\n}
 EOF
 
   check "Tac Component provider bound by Inject" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main aria-label="T"><button on:click="testView.read()">Go</button><output>{testView.count}</output></main>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main aria-label="T"><button on:click="testView.read()">Go</button><output>{testView.count}</output></main>
 client/delegates/PricingDelegate.js	@Delegate()\nclass PricingDelegate { price() { return 5 } }
 client/services/TestViewService.js	@Service()\n@Needs(PricingDelegate)\nexport default class TestViewService {\npricingDelegate;\ncount = 0;\nread() { this.count = this.pricingDelegate.price(); }\n}
 EOF
 
   check "retired signal decorator fails before emission" "KW1306" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${NAMED_VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${NAMED_VIEW}
 client/services/TestViewService.js	@Service()\nexport default class TestViewService {\n@publish(untrusted)\ncount = 0;\n}
 EOF
 
   check "JS service module-level helpers fail the single-class rule" "YC1310" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${NAMED_VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${NAMED_VIEW}
 client/services/TestViewService.js	const LIMIT = 3;\n@Service()\nexport default class TestViewService { count = LIMIT; }
 EOF
 }
 
 check_routes_and_components() {
   check "nested route directory" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/pages/about/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
+client/pages/view.html	${PAGE}
+client/pages/about/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
 EOF
 
   check "dynamic route segment _id" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/pages/_id/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
+client/pages/view.html	${PAGE}
+client/pages/_id/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
 EOF
 
   check "invalid dynamic segment name" "YC1006" <<EOF
-client/pages/tac.html	${PAGE}
-client/pages/_1bad/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
+client/pages/view.html	${PAGE}
+client/pages/_1bad/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
 EOF
 
   check "void elements unclosed" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main aria-label="T"><img src="/a.png" alt="A"><hr><br></main>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main aria-label="T"><img src="/a.png" alt="A"><hr><br></main>
 EOF
 
   check "component two-level path" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main aria-label="T"><product-card><p>s</p></product-card></main>
-client/components/product/card/tac.html	<article aria-label="C"><slot></slot></article>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main aria-label="T"><product-card><p>s</p></product-card></main>
+client/components/product/card/view.html	<article aria-label="C"><slot></slot></article>
 EOF
 
-  check "component tac.css companion" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main aria-label="T"><product-card><p>s</p></product-card></main>
-client/components/product/card/tac.html	<article aria-label="C"><slot></slot></article>
-client/components/product/card/tac.css	article{color:red}
+  check "component view.css companion" "ok" <<EOF
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main aria-label="T"><product-card><p>s</p></product-card></main>
+client/components/product/card/view.html	<article aria-label="C"><slot></slot></article>
+client/components/product/card/view.css	article{color:red}
 EOF
 
   check "TypeScript service named by a nested component" "${TS_EXPECTED}" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main aria-label="T"><product-card><p>s</p></product-card></main>
-client/components/product/card/tac.html	<article aria-label="C">{productCard.x}<slot></slot></article>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main aria-label="T"><product-card><p>s</p></product-card></main>
+client/components/product/card/view.html	<article aria-label="C">{productCard.x}<slot></slot></article>
 client/services/ProductCardService.ts	@Service()\nexport default class ProductCardService { x: number = 1 }
 EOF
 
   check "component one-level path" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main aria-label="T"><clicker>s</clicker></main>
-client/components/clicker/tac.html	<article aria-label="C"><slot></slot></article>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main aria-label="T"><clicker>s</clicker></main>
+client/components/clicker/view.html	<article aria-label="C"><slot></slot></article>
 EOF
 
   check "component shadowing an HTML element" "KW1401" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main aria-label="T"><h1>T</h1></main>
-client/components/section/tac.html	<article aria-label="C">s</article>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main aria-label="T"><h1>T</h1></main>
+client/components/section/view.html	<article aria-label="C">s</article>
 EOF
 }
 
@@ -423,71 +423,71 @@ server/controllers/HomeController.rs	#[RequestRoute("/")]\n#[Public]\nstruct Hom
 EOF
 
   check_message "project cannot register a Ruby interpreter" "YC1502" "The 'interpreters' field was removed" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
 .tachyonrc	{"interpreters":{"rb":["ruby"]}}
 EOF
 }
 
 check_template_syntax() {
   check "conditional <logic :if>/<logic else>" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main><logic :if="on"><p>y</p></logic><logic else><p>n</p></logic></main>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main><logic :if="on"><p>y</p></logic><logic else><p>n</p></logic></main>
 EOF
 
   check "iteration <loop :for>" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main><loop :for="i of items"><p>{i}</p></loop></main>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main><loop :for="i of items"><p>{i}</p></loop></main>
 EOF
 
   check_message "removed <if> element" "KW1367" "Write <logic :if" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main><if :when="on"><p>y</p></if></main>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main><if :when="on"><p>y</p></if></main>
 EOF
 
   check_message "removed <for> element" "KW1367" "Write <loop :for" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main><for :each="i in items"><p>{i}</p></for></main>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main><for :each="i in items"><p>{i}</p></for></main>
 EOF
 
   check "counted loop ascending" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main><loop :for="let i = 0; i < 3; i++"><p>{i}</p></loop></main>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main><loop :for="let i = 0; i < 3; i++"><p>{i}</p></loop></main>
 EOF
 
   check "counted loop descending" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main><loop :for="let i = 4; i >= 0; i -= 2"><p>{i}</p></loop></main>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main><loop :for="let i = 4; i >= 0; i -= 2"><p>{i}</p></loop></main>
 EOF
 
   check "counted loop wrong direction fails closed" "KW1302" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main><loop :for="let i = 0; i < 3; i--"><p>{i}</p></loop></main>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main><loop :for="let i = 0; i < 3; i--"><p>{i}</p></loop></main>
 EOF
 
   check "dynamic attribute :attr" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	<main :aria-label="label"><h1>x</h1></main>
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	<main :aria-label="label"><h1>x</h1></main>
 EOF
 }
 
 check_project_files() {
   PROBE_SIDE="backend"
   check "middleware.js present" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
 middleware.js	export class Middleware { static before() { return { status: 204 } } }
 EOF
 
   check "server/workers present" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
 server/workers/job.js	export class Handler { static GET() { return { status: 204 } } }
 EOF
 
   check ".tachyonrc present" "ok" <<EOF
-client/pages/tac.html	${PAGE}
-client/components/test/view/tac.html	${VIEW}
+client/pages/view.html	${PAGE}
+client/components/test/view/view.html	${VIEW}
 .tachyonrc	{"interpreters":{}}
 EOF
 

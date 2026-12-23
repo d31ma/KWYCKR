@@ -35,8 +35,8 @@ realm. Models, entities, errors and test files are not checked.
 
 A member stays public when one of these uses it:
 
-1. **The view.** A Tac view (`client/pages/**/tac.html` and
-   `client/components/**/tac.html`) reads or calls `instance.member`, where
+1. **The view.** A Client view (`client/pages/**/view.html` and
+   `client/components/**/view.html`) reads or calls `instance.member`, where
    `instance` is the service's instance name (`CartService` is `cart`). The
    name is compared without case and `_`, so `cart.itemCount` matches
    `ItemCount` in C# or Go and `item_count` in Ruby, Python and Rust.

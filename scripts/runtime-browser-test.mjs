@@ -85,8 +85,8 @@ function writeHomeFixtures(project) {
   write(project, 'client/manifest.json', JSON.stringify({ icons: [{ src: RuntimeGate.iconSource, sizes: RuntimeGate.iconSizes }], tac: { visibility: { check: false } } }));
   writeJavaScriptModels(project, RuntimeModels.home);
   write(project, 'client/shared/manifest-injection.js', 'globalThis.manifestInjectionExecuted = true;');
-  write(project, 'client/pages/tac.html', '<runtime-home />');
-  write(project, 'client/components/runtime/home/tac.html', `<main><p id="count">{runtimeHome.count}</p><p id="seen">{runtimeHome.seen}</p>
+  write(project, 'client/pages/view.html', '<runtime-home />');
+  write(project, 'client/components/runtime/home/view.html', `<main><p id="count">{runtimeHome.count}</p><p id="seen">{runtimeHome.seen}</p>
 <button id="increment" on:click="runtimeHome.increment()">Increment</button>
 <button id="hide" on:click="runtimeHome.visible = false">Hide</button>
 <logic :if="runtimeHome.visible"><signal-panel /></logic></main>`);
@@ -121,7 +121,7 @@ export default class RuntimeHomeService {
   }
   async reject() { throw new Error('private text'); }
 }`);
-  write(project, 'client/components/signal/panel/tac.html', '<p id="panel">{signalPanel.seen}</p>');
+  write(project, 'client/components/signal/panel/view.html', '<p id="panel">{signalPanel.seen}</p>');
   write(project, 'client/services/SignalPanelService.js', `@Service()
 @Lifetime({"value":"prototype"})
 export default class SignalPanelService {
@@ -139,8 +139,8 @@ export default class SignalPanelService {
 }
 
 function writeNativeFixtures(project) {
-  write(project, 'client/pages/native/tac.html', '<runtime-native />');
-  write(project, 'client/components/runtime/native/tac.html', '<main><p id="native-value">{runtimeNative.value}</p><input aria-label="Native name" :value="runtimeNative.value" on:input="runtimeNative.value = $event.target.value"><button id="native-append" on:click="runtimeNative.value += &quot;!&quot;">Append</button><button id="native-argument" on:click="runtimeNative.act(7)">Call</button><input id="native-explicit-event" aria-label="Explicit event" on:input="runtimeNative.act($event.target.value)"></main>');
+  write(project, 'client/pages/native/view.html', '<runtime-native />');
+  write(project, 'client/components/runtime/native/view.html', '<main><p id="native-value">{runtimeNative.value}</p><input aria-label="Native name" :value="runtimeNative.value" on:input="runtimeNative.value = $event.target.value"><button id="native-append" on:click="runtimeNative.value += &quot;!&quot;">Append</button><button id="native-argument" on:click="runtimeNative.act(7)">Call</button><input id="native-explicit-event" aria-label="Explicit event" on:input="runtimeNative.act($event.target.value)"></main>');
   write(project, 'client/services/RuntimeNativeService.rs', '#[Service]\n#[derive(Default)]\nstruct RuntimeNativeService { value: String, early: String }\nimpl RuntimeNativeService {\n    pub fn act(&self, value: String) -> String { value }\n}\n');
   writeJavaScriptModels(project, RuntimeModels.native);
   write(project, 'client/services/RuntimeNativeService.js', `@Service()
@@ -152,8 +152,8 @@ export default class RuntimeNativeService {
   receive(early) { this.early = early.text; }
   act() { throw new Error('native transport was not selected'); }
 }`);
-  write(project, 'client/pages/stored/tac.html', '<runtime-stored />');
-  write(project, 'client/components/runtime/stored/tac.html', '<main><p id="stored-value">{runtimeStored.saved}</p><button id="stored-remember" on:click="runtimeStored.remember(&quot;kept&quot;)">Remember</button></main>');
+  write(project, 'client/pages/stored/view.html', '<runtime-stored />');
+  write(project, 'client/components/runtime/stored/view.html', '<main><p id="stored-value">{runtimeStored.saved}</p><button id="stored-remember" on:click="runtimeStored.remember(&quot;kept&quot;)">Remember</button></main>');
   write(project, 'client/services/RuntimeStoredService.rs', '#[Service]\n#[derive(Default)]\nstruct RuntimeStoredService { saved: String }\nimpl RuntimeStoredService {\n    pub fn remember(&mut self, value: String) -> String { self.saved = value.clone(); value }\n}\n');
   write(project, 'client/services/RuntimeStoredService.js', `@Service()
 export default class RuntimeStoredService {
@@ -164,8 +164,8 @@ export default class RuntimeStoredService {
 }
 
 function writeLoopAndMountFixtures(project) {
-  write(project, 'client/pages/loops/tac.html', '<runtime-loops />');
-  write(project, 'client/components/runtime/loops/tac.html', '﻿' + `<main>
+  write(project, 'client/pages/loops/view.html', '<runtime-loops />');
+  write(project, 'client/components/runtime/loops/view.html', '﻿' + `<main>
 <section id="ascending"><loop :for="let i = runtimeLoops.start; i < runtimeLoops.limit; i += runtimeLoops.step"><span>{i}</span></loop></section>
 <section id="descending"><loop :for="let i = 4; i >= 0; i -= 2"><span>{i}</span></loop></section>
 <section id="inclusive"><loop :for="let i = 0; i <= 2; i++"><span>{i}</span></loop></section>
@@ -174,12 +174,12 @@ function writeLoopAndMountFixtures(project) {
 <p id="entities" title="&amp;lt;">A&nbsp;&amp;&lt;tag&gt;&amp;amp;</p>
 </main>`);
   write(project, 'client/services/RuntimeLoopsService.js', "@Service()\nexport default class RuntimeLoopsService { start = 0; limit = 3; step = 1; emptyLimit = 0; groups = [[1, 2], [3]]; }");
-  write(project, 'client/pages/mounts/tac.html', '<runtime-mounts />');
-  write(project, 'client/components/runtime/mounts/tac.html', '<main><logic :if="runtimeMounts.show"><delayed-idle hydrate="idle"/><delayed-click hydrate="interaction"/><div id="spacer"></div><delayed-visible hydrate="visible"/></logic></main>');
-  write(project, 'client/components/runtime/mounts/tac.css', '#spacer { height: 5000px; }');
+  write(project, 'client/pages/mounts/view.html', '<runtime-mounts />');
+  write(project, 'client/components/runtime/mounts/view.html', '<main><logic :if="runtimeMounts.show"><delayed-idle hydrate="idle"/><delayed-click hydrate="interaction"/><div id="spacer"></div><delayed-visible hydrate="visible"/></logic></main>');
+  write(project, 'client/components/runtime/mounts/view.css', '#spacer { height: 5000px; }');
   write(project, 'client/services/RuntimeMountsService.js', "@Service()\nexport default class RuntimeMountsService { show = true; }");
-  write(project, 'client/pages/focus-boundaries/tac.html', '<runtime-boundaries />');
-  write(project, 'client/components/runtime/boundaries/tac.html', `<main><p id="boundary-status">{runtimeBoundaries.status}</p>
+  write(project, 'client/pages/focus-boundaries/view.html', '<runtime-boundaries />');
+  write(project, 'client/components/runtime/boundaries/view.html', `<main><p id="boundary-status">{runtimeBoundaries.status}</p>
 <section id="rows"><loop :for="row of runtimeBoundaries.rows"><input aria-label="Row" :value="row.label" on:input="runtimeBoundaries.edit(row.id, $event.target.value)"></loop></section>
 <unknown-wrap><input aria-label="Wrapped" :value="runtimeBoundaries.text" on:input="runtimeBoundaries.text = $event.target.value"></unknown-wrap>
 <observed-wrap :mode="runtimeBoundaries.mode"><input aria-label="Observed" :value="runtimeBoundaries.text" on:input="runtimeBoundaries.text = $event.target.value"></observed-wrap>
@@ -192,7 +192,7 @@ export default class RuntimeBoundariesService {
 }`);
   for (const name of ['idle', 'click', 'visible']) {
     const service = `Delayed${name[0].toUpperCase()}${name.slice(1)}`;
-    write(project, `client/components/delayed/${name}/tac.html`, `<button>{${service[0].toLowerCase()}${service.slice(1)}.label}</button>`);
+    write(project, `client/components/delayed/${name}/view.html`, `<button>{${service[0].toLowerCase()}${service.slice(1)}.label}</button>`);
     write(project, `client/services/${service}Service.js`, `  @Service()
   export default class ${service}Service {
     label = '${name}';
@@ -203,8 +203,8 @@ export default class RuntimeBoundariesService {
 }
 
 function writeFocusFixtures(project) {
-  write(project, 'client/pages/focus/tac.html', '<runtime-focus />');
-  write(project, 'client/components/runtime/focus/tac.html', `<main><h1>Focus regression</h1>
+  write(project, 'client/pages/focus/view.html', '<runtime-focus />');
+  write(project, 'client/components/runtime/focus/view.html', `<main><h1>Focus regression</h1>
 <label>Customer name<input aria-label="Customer name" :value="runtimeFocus.customer" on:input="runtimeFocus.customer = $event.target.value"></label>
 <output id="customer">{runtimeFocus.customer}</output>
 <input id="identified" aria-label="Identified input" :value="runtimeFocus.identified" on:input="runtimeFocus.identified = $event.target.value">
@@ -212,13 +212,13 @@ function writeFocusFixtures(project) {
 <logic :if="runtimeFocus.visible"><focus-shell><focus-editor /></focus-shell></logic>
 <button on:click="runtimeFocus.visible = false">Remove editor</button></main>`);
   write(project, 'client/services/RuntimeFocusService.js', "@Service()\nexport default class RuntimeFocusService { customer = ''; identified = ''; notes = ''; visible = true; }");
-  write(project, 'client/components/focus/editor/tac.html', '<section><label>Component input<input aria-label="Component input" :value="focusEditor.value" on:input="focusEditor.value = $event.target.value"></label><output id="component-value">{focusEditor.value}</output></section>');
+  write(project, 'client/components/focus/editor/view.html', '<section><label>Component input<input aria-label="Component input" :value="focusEditor.value" on:input="focusEditor.value = $event.target.value"></label><output id="component-value">{focusEditor.value}</output></section>');
   write(project, 'client/services/FocusEditorService.js', "@Service()\nexport default class FocusEditorService { value = ''; }");
 }
 
 function writeGoFixtures(project) {
-  write(project, 'client/pages/tac.html', '<go-counter />');
-  write(project, 'client/components/go/counter/tac.html', `<main><p id="go-count">{goCounter.count}</p><p id="go-label">{goCounter.label}</p>
+  write(project, 'client/pages/view.html', '<go-counter />');
+  write(project, 'client/components/go/counter/view.html', `<main><p id="go-count">{goCounter.count}</p><p id="go-label">{goCounter.label}</p>
 <p id="go-seen">{goCounter.seen}</p><p id="go-watched">{goWatcher.last}</p>
 <button id="go-increment" on:click="goCounter.increment()">Increment</button>
 <button id="go-add" on:click="goCounter.add(5)">Add five</button>
@@ -312,9 +312,9 @@ async function checkGoService(browser) {
 }
 
 function writeRubyFixtures(project) {
-  write(project, 'client/pages/tac.html', '<ruby-layout :open="false" />');
-  write(project, 'client/components/ruby/layout/tac.html', '<ruby-drawer :open="open" />');
-  write(project, 'client/components/ruby/drawer/tac.html', `<main>
+  write(project, 'client/pages/view.html', '<ruby-layout :open="false" />');
+  write(project, 'client/components/ruby/layout/view.html', '<ruby-drawer :open="open" />');
+  write(project, 'client/components/ruby/drawer/view.html', `<main>
 <button id="ruby-toggle" on:click="rubyDrawer.toggle()" :aria-expanded="rubyDrawer.open ? 'true' : 'false'">Menu</button>
 <nav id="ruby-panel" :data-open="rubyDrawer.open ? 'true' : 'false'" on:keydown="rubyDrawer.dismiss($event.key)"><a id="ruby-link" href="#top">Top</a></nav>
 <p id="ruby-count">{rubyCounter.count}</p>
@@ -401,9 +401,9 @@ async function checkRubyService(browser) {
 }
 
 function writeLuaFixtures(project) {
-  write(project, 'client/pages/tac.html', '<lua-layout :open="false" />');
-  write(project, 'client/components/lua/layout/tac.html', '<lua-drawer :open="open" />');
-  write(project, 'client/components/lua/drawer/tac.html', `<main>
+  write(project, 'client/pages/view.html', '<lua-layout :open="false" />');
+  write(project, 'client/components/lua/layout/view.html', '<lua-drawer :open="open" />');
+  write(project, 'client/components/lua/drawer/view.html', `<main>
 <button id="lua-toggle" on:click="luaDrawer.toggle()" :aria-expanded="luaDrawer.open ? 'true' : 'false'">Menu</button>
 <nav id="lua-panel" :data-open="luaDrawer.open ? 'true' : 'false'" on:keydown="luaDrawer.dismiss($event.key)"><a id="lua-link" href="#top">Top</a></nav>
 <p id="lua-count">{luaCounter.count}</p>
@@ -499,8 +499,8 @@ async function checkLuaService(browser) {
 }
 
 function writeEventMeshFixtures(project, withCSharp) {
-  write(project, 'client/pages/tac.html', '<event-mesh />');
-  write(project, 'client/components/event/mesh/tac.html', `<main>
+  write(project, 'client/pages/view.html', '<event-mesh />');
+  write(project, 'client/components/event/mesh/view.html', `<main>
 <button id="send-large" on:click="signal.send(25)">Large</button><button id="send-small" on:click="signal.send(5)">Small</button>
 <p id="rust-records">{rustAudit.records}</p><p id="rust-settled">{rustAudit.settled}</p>
 <p id="go-records">{goAudit.records}</p><p id="go-large">{goAudit.large}</p><p id="go-heard">{goAudit.heard}</p>
@@ -727,7 +727,7 @@ public class CsAuditService
 }
 
 function writeLateEventFixtures(project, withCSharp) {
-  write(project, 'client/components/event/late/tac.html', `<section id="late-listeners">
+  write(project, 'client/components/event/late/view.html', `<section id="late-listeners">
 <p id="rust-replay">{rustLate.value}</p><p id="go-replay">{goLate.value}</p>
 ${withCSharp ? '<p id="cs-replay">{csLate.value}</p>' : ''}</section>`);
   write(project, 'client/services/RustLateService.rs', `use crate::models::{LateHeard, OrderRetained};

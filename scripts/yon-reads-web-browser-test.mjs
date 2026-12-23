@@ -18,8 +18,8 @@ class YonReadsWebTest {
   static selected = (process.env.TAC_YON_READS_BROWSERS ?? 'chromium,firefox,webkit').split(',')
   static timeout = 15000
   static files = {
-    'client/pages/tac.html': '<note-panel hydrate="load" />\n',
-    'client/components/note/panel/tac.html': '<button on:click="note.load()">Load note</button>\n<button on:click="note.loadSecret()">Load secret</button>\n<p id="note">{note.text}</p>\n<p id="secret">{note.secret}</p>\n',
+    'client/pages/view.html': '<note-panel hydrate="load" />\n',
+    'client/components/note/panel/view.html': '<button on:click="note.load()">Load note</button>\n<button on:click="note.loadSecret()">Load secret</button>\n<p id="note">{note.text}</p>\n<p id="secret">{note.secret}</p>\n',
     'client/models/Note.ts': 'export type Note = { text: string }\n',
     'client/remotes/NoteClient.js': `/** @import { Note } from '/models/Note.ts' */
 @HTTPClient('/api')

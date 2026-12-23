@@ -23,7 +23,7 @@ platform.
 
 ## Decision
 
-`tac.html` is the entry point of the HTML frontend. The frontend:
+`view.html` is the entry point of the HTML frontend. The frontend:
 
 1. parses the file without running application code;
 2. keeps source spans (the location of each piece of source);

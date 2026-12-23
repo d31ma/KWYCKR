@@ -589,7 +589,7 @@ Decision:
   network word and a browser word cover the same text (`from js import fetch`,
   `<emscripten/fetch.h>`), only `TY1361` is reported.
 - `TY1377`: a component view names a remote. The build reads each
-  component's `tac.html` and refuses a name that is a class in
+  component's `view.html` and refuses a name that is a class in
   `client/remotes` (with its first letter lowered, such as `ordersClient`)
   and not a client service or a property passed to the component. The
   message names the view and the remote; the help names a service that

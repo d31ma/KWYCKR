@@ -246,8 +246,8 @@ export default class AsyncProbeService {
     this.write(project, `client/services/HeardService.${language}`, this.services[language])
     this.write(project, 'client/services/AsyncProbeService.js', this.probe)
     if (ProbeRecorder[language]) this.write(project, `client/services/AsyncProbeService.${language}`, ProbeRecorder[language]('AsyncProbeService', this.proofFile))
-    this.write(project, 'client/components/async/probe/tac.html', this.view)
-    this.write(project, 'client/pages/tac.html', '<async-probe />\n')
+    this.write(project, 'client/components/async/probe/view.html', this.view)
+    this.write(project, 'client/pages/view.html', '<async-probe />\n')
     return { name, applicationId }
   }
 
@@ -520,8 +520,8 @@ export default class SharedProbeService {
     for (const service of Object.values(this.classes)) AsyncListenerApp.write(project, `client/services/${service}.${language}`, this.services[language](service))
     AsyncListenerApp.write(project, 'client/services/SharedProbeService.js', this.probe)
     if (ProbeRecorder[language]) AsyncListenerApp.write(project, `client/services/SharedProbeService.${language}`, ProbeRecorder[language]('SharedProbeService', this.proofFile))
-    AsyncListenerApp.write(project, 'client/components/shared/probe/tac.html', this.view)
-    AsyncListenerApp.write(project, 'client/pages/tac.html', '<shared-probe />\n')
+    AsyncListenerApp.write(project, 'client/components/shared/probe/view.html', this.view)
+    AsyncListenerApp.write(project, 'client/pages/view.html', '<shared-probe />\n')
     return { name, applicationId }
   }
 

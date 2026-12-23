@@ -31,8 +31,8 @@ class WindowsApplicationStateTest {
       start_url: '/',
       tac: { application: { id: 'dev.kwyckr.state-gate', version: '0.0.1' } },
     }),
-    'client/pages/tac.html': '<state-panel />\n',
-    'client/components/state/panel/tac.html': '<main aria-label="State"><h1>State {stateWatch.state}</h1><p>CSharp {stateEcho.state}</p></main>\n',
+    'client/pages/view.html': '<state-panel />\n',
+    'client/components/state/panel/view.html': '<main aria-label="State"><h1>State {stateWatch.state}</h1><p>CSharp {stateEcho.state}</p></main>\n',
     'client/services/StateWatchService.js': `@Service
 export default class StateWatchService {
   state = 'unknown'

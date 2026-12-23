@@ -36,8 +36,8 @@ export class SframeCallProbe {
   static files(settings) {
     return {
       'client/manifest.json': JSON.stringify(SframeCallProbe.manifest(settings)),
-      'client/pages/tac.html': '<frame-call hydrate="load" />\n',
-      'client/components/frame/call/tac.html': `<main aria-label="${SframeCallProbe.LABEL}"><p>{frameCall.report}</p><canvas id="${SframeCallProbe.CANVAS}" width="320" height="240"></canvas></main>\n`,
+      'client/pages/view.html': '<frame-call hydrate="load" />\n',
+      'client/components/frame/call/view.html': `<main aria-label="${SframeCallProbe.LABEL}"><p>{frameCall.report}</p><canvas id="${SframeCallProbe.CANVAS}" width="320" height="240"></canvas></main>\n`,
       'client/shared/frame-call.js': SframeCallProbe.pageModule(),
       'client/services/FrameCallService.js': SframeCallProbe.service(),
     }

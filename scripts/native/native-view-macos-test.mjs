@@ -21,10 +21,10 @@ class NativeViewMacOsTest {
   static total = 'total'
   static timeout = 600_000
   static files = {
-    'client/pages/tac.html': '<basket-counter />\n<basket-total />\n',
-    'client/components/basket/counter/tac.html':
+    'client/pages/view.html': '<basket-counter />\n<basket-total />\n',
+    'client/components/basket/counter/view.html':
       '<native-view view="basket.summary"><p>Total: {basket.total}</p><button on:click="basket.add()">Add one</button></native-view>\n',
-    'client/components/basket/total/tac.html':
+    'client/components/basket/total/view.html':
       '<p>{basket.total}</p><button on:click="basket.add()">Add</button>\n',
     'client/services/BasketService.ts': `@Service
 export default class BasketService {

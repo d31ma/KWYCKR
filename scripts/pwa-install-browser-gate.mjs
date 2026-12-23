@@ -69,8 +69,8 @@ class InstallGate {
   static writeFixture(project) {
     InstallGate.write(project, 'client/manifest.json', `${JSON.stringify(InstallGate.manifest, null, 2)}\n`)
     for (const icon of InstallGate.icons) InstallGate.write(project, path.join('client', icon.src), InstallGate.png(icon.edge))
-    InstallGate.write(project, 'client/pages/tac.html', '<install-page />\n')
-    InstallGate.write(project, 'client/components/install/page/tac.html', '<main aria-label="Installed"><h1 id="title">Installed offline</h1></main>\n')
+    InstallGate.write(project, 'client/pages/view.html', '<install-page />\n')
+    InstallGate.write(project, 'client/components/install/page/view.html', '<main aria-label="Installed"><h1 id="title">Installed offline</h1></main>\n')
   }
 
   /** @param {number} edge @returns {Buffer} */

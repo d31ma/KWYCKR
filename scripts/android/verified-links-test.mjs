@@ -39,8 +39,8 @@ class AndroidVerifiedLinksGate {
     const application = { id: 'dev.kwyckr.link-gate', version: '0.0.1', build: 1, links: { schemes: ['linkgate'], hosts: [host] } };
     write(project, 'client/manifest.json', JSON.stringify({ name: 'LinkGate', start_url: '/', tac: { origin: `https://${host}`, application } }));
     for (const [prefix, page] of [['', 'home'], ['orders/', 'orders']]) {
-      write(project, 'client/pages/' + prefix + 'tac.html', `<link-${page} />`);
-      write(project, 'client/components/link/' + page + '/tac.html', `<main><h1>${page} page</h1></main>`);
+      write(project, 'client/pages/' + prefix + 'view.html', `<link-${page} />`);
+      write(project, 'client/components/link/' + page + '/view.html', `<main><h1>${page} page</h1></main>`);
     }
   }
 

@@ -53,7 +53,7 @@ class FeatureSmoke {
     const project = join(folder, FeatureSmoke.projectFolder)
     const view = await FeatureSmoke.#writeProject(project)
     const bundle = await FeatureSmoke.#checkBundle(binaries.frontend, project)
-    await writeFile(join(view, 'tac.html'), '<main>Unpublished change</main>')
+    await writeFile(join(view, 'view.html'), '<main>Unpublished change</main>')
     const keyFile = await FeatureSmoke.#writeKeyFile(folder)
     await FeatureSmoke.#withBackend(binaries.backend, project, keyFile, address => FeatureSmoke.#checkProductionStart(binaries.frontend, project, keyFile, address, bundle.published))
     assert.equal(await readFile(bundle.output, 'utf8'), bundle.published, 'start must not rebuild sources')
@@ -65,8 +65,8 @@ class FeatureSmoke {
     const view = join(project, 'client/components/feature/main')
     await mkdir(pages, { recursive: true })
     await mkdir(view, { recursive: true })
-    await writeFile(join(pages, 'tac.html'), '<feature-main />')
-    await writeFile(join(view, 'tac.html'), '﻿<main title="&amp;lt;"><loop :for="let i = 3; i >= 0; i--"><p>{i}</p></loop></main>')
+    await writeFile(join(pages, 'view.html'), '<feature-main />')
+    await writeFile(join(view, 'view.html'), '﻿<main title="&amp;lt;"><loop :for="let i = 3; i >= 0; i--"><p>{i}</p></loop></main>')
     return view
   }
 

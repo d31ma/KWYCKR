@@ -24,8 +24,8 @@ class MacOsGeolocationTest {
   static allowItself = process.env.TAC_MACOS_LOCATION_ALLOW !== '0'
 
   static files = {
-    'client/pages/tac.html': '<place-panel hydrate="load" />\n',
-    'client/components/place/panel/tac.html': `<main>
+    'client/pages/view.html': '<place-panel hydrate="load" />\n',
+    'client/components/place/panel/view.html': `<main>
 <h1>Place check</h1>
 <button type="button" on:click="placeCheck.locate()">Find my place</button>
 <p>{placeCheck.place}</p>

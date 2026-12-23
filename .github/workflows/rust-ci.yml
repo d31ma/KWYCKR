@@ -127,7 +127,7 @@ jobs:
             ~/AppData/Local/Yckr/Cache/lua-web
           key: kwyckr-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 
-      - name: Install the pinned TypeScript compiler for tac.ts emission
+      - name: Install the pinned TypeScript compiler for view.ts emission
         shell: bash
         run: |
           npm install --no-save typescript@7.0.2 && npx tsc --version
@@ -1401,7 +1401,7 @@ jobs:
           bun-version: 1.4.3
 
       # The library suite includes the TypeScript facade tests, which fail instead of skipping under CI.
-      - name: Install the pinned TypeScript compiler for tac.ts emission
+      - name: Install the pinned TypeScript compiler for view.ts emission
         shell: bash
         run: |
           npm install --no-save typescript@7.0.2 && npx tsc --version
@@ -1700,7 +1700,7 @@ jobs:
       - name: Install the C# WebAssembly workload
         run: dotnet workload install wasm-tools wasm-tools-net9
 
-      - name: Install the pinned TypeScript compiler for tac.ts emission
+      - name: Install the pinned TypeScript compiler for view.ts emission
         shell: bash
         run: |
           npm install --no-save typescript@7.0.2 && npx tsc --version

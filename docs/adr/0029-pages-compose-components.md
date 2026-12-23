@@ -33,18 +33,18 @@ component could reuse.
 
 A page composes components and holds nothing else.
 
-- A page directory under `client/pages/` contains only `tac.html`. Discovery
-  fails with `TY1309` when any of these files is beside a page: `tac.css`,
-  `tac.js`, `tac.ts`, `tac.swift`, `tac.kt`, `tac.cs` or `tac.rs`. The
+- A page directory under `client/pages/` contains only `view.html`. Discovery
+  fails with `TY1309` when any of these files is beside a page: `view.css`,
+  `view.js`, `view.ts`, `view.swift`, `view.kt`, `view.cs` or `view.rs`. The
   diagnostic names the component to move the file into.
-- A page's `tac.html` contains component tags, nested as the composition
+- A page's `view.html` contains component tags, nested as the composition
   needs, plus whitespace and comments. Nothing else is allowed. These fail
   with `TY1309` in a page: text, plain elements, expressions, control flow,
   slots and `<script>` state. Custom elements from libraries count as plain
   elements. A component wraps them.
 - A component under `client/components/<name>/` is the unit of view
-  (`tac.html`), behaviour (`tac.js`/`tac.ts`, or a target-native companion)
-  and style (`tac.css`). The target matrix of ADR 0019 applies to each
+  (`view.html`), behaviour (`view.js`/`view.ts`, or a target-native companion)
+  and style (`view.css`). The target matrix of ADR 0019 applies to each
   component:
   - JS/TS reaches every target.
   - One native language is selected per target.

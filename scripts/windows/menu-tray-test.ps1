@@ -124,22 +124,22 @@ export default class HelpCountService {
   }
 }
 '@
-    Write-FixtureFile $root 'client/pages/tac.html' "<shell-home hydrate=`"load`" />`n"
-    Write-FixtureFile $root 'client/components/shell/home/tac.html' @'
+    Write-FixtureFile $root 'client/pages/view.html' "<shell-home hydrate=`"load`" />`n"
+    Write-FixtureFile $root 'client/components/shell/home/view.html' @'
 <main aria-label="Shell menus">
   <h1>Shell home</h1>
   <input aria-label="Notes" />
   <p>Section {section.section}</p>
 </main>
 '@
-    Write-FixtureFile $root 'client/pages/about/tac.html' "<shell-about />`n"
-    Write-FixtureFile $root 'client/components/shell/about/tac.html' @'
+    Write-FixtureFile $root 'client/pages/about/view.html' "<shell-about />`n"
+    Write-FixtureFile $root 'client/components/shell/about/view.html' @'
 <main aria-label="Shell about">
   <h1>About route</h1>
 </main>
 '@
-    Write-FixtureFile $root 'client/pages/help/tac.html' "<shell-help hydrate=`"load`" />`n"
-    Write-FixtureFile $root 'client/components/shell/help/tac.html' @'
+    Write-FixtureFile $root 'client/pages/help/view.html' "<shell-help hydrate=`"load`" />`n"
+    Write-FixtureFile $root 'client/components/shell/help/view.html' @'
 <main aria-label="Shell help">
   <h1>Help route</h1>
   <p>Help count {helpCount.count}</p>

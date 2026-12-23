@@ -90,8 +90,8 @@ impl HeardService {
     this.write(project, 'client/manifest.json', JSON.stringify(manifest, null, 2))
     this.write(project, 'client/models/Ping.rs', this.model)
     this.write(project, 'client/services/HeardService.rs', this.service)
-    this.write(project, 'client/components/async/probe/tac.html', this.view)
-    this.write(project, 'client/pages/tac.html', '<async-probe />\n')
+    this.write(project, 'client/components/async/probe/view.html', this.view)
+    this.write(project, 'client/pages/view.html', '<async-probe />\n')
   }
 
   /** @param {string} command @param {string[]} args @param {import('../supervised-command.mjs').CommandOptions} options */

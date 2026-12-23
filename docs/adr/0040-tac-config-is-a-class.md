@@ -25,7 +25,7 @@ read these named exports from it:
 - `postBundle`: a function that runs after a build.
 
 Two older readers also took values from page files: the page state script
-(`<script>let count = 0</script>` in a page's `tac.html`) and the named
+(`<script>let count = 0</script>` in a page's `view.html`) and the named
 exports of a page's client module. Since ADR 0029 no project can reach them,
 because the build rejects a script or module next to a page.
 

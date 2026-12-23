@@ -255,7 +255,7 @@ class StagedBackend {
   static onePageProject(name) {
     const project = mkdtempSync(join(tmpdir(), `product-binaries-${name}-`))
     mkdirSync(join(project, 'client', 'pages'), { recursive: true })
-    writeFileSync(join(project, 'client', 'pages', 'tac.html'), `<p>${name}</p>`)
+    writeFileSync(join(project, 'client', 'pages', 'view.html'), `<p>${name}</p>`)
     return project
   }
 

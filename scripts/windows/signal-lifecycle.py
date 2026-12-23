@@ -52,10 +52,10 @@ def check_egress_warning(event: dict) -> None:
 
 
 def write_project(project: pathlib.Path) -> None:
-    page = project / "client" / "pages" / "tac.html"
+    page = project / "client" / "pages" / "view.html"
     page.parent.mkdir(parents=True)
     page.write_text("<signal-page />", encoding="utf-8")
-    view = project / "client" / "components" / "signal" / "page" / "tac.html"
+    view = project / "client" / "components" / "signal" / "page" / "view.html"
     view.parent.mkdir(parents=True)
     view.write_text('<main aria-label="Signal"><h1>Signal</h1></main>', encoding="utf-8")
 
