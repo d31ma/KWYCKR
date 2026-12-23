@@ -5,15 +5,15 @@
   "group": "Server",
   "files": [
     {
-      "name": "client/pages/tac.html",
+      "name": "client/pages/view.html",
       "code": {
-        "file": "client/pages/tac.html"
+        "file": "client/pages/view.html"
       }
     },
     {
-      "name": "client/components/ticks/stream/tac.html",
+      "name": "client/components/ticks/stream/view.html",
       "code": {
-        "file": "client/components/ticks/stream/tac.html"
+        "file": "client/components/ticks/stream/view.html"
       }
     },
     {

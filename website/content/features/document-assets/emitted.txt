@@ -4,5 +4,5 @@ route's own stylesheet:
   <link rel="stylesheet" href="/shared/styles/site.css">
   <script type="module" src="/shared/scripts/imports.js"></script>
 
-A component's tac.css is a different thing and stays where it is:
+A component's view.css is a different thing and stays where it is:
 it is scoped to that component.

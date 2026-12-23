@@ -114,15 +114,15 @@
       }
     },
     {
-      "name": "client/pages/tac.html",
+      "name": "client/pages/view.html",
       "code": {
-        "file": "client/pages/tac.html"
+        "file": "client/pages/view.html"
       }
     },
     {
-      "name": "client/components/report/window/tac.html",
+      "name": "client/components/report/window/view.html",
       "code": {
-        "file": "client/components/report/window/tac.html"
+        "file": "client/components/report/window/view.html"
       }
     },
     {

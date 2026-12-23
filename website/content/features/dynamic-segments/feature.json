@@ -9,15 +9,15 @@
       "code": { "file": "client/manifest.json" }
     },
     {
-      "name": "client/pages/items/_id/tac.html",
+      "name": "client/pages/items/_id/view.html",
       "code": {
-        "file": "client/pages/items/_id/tac.html"
+        "file": "client/pages/items/_id/view.html"
       }
     },
     {
-      "name": "client/components/item/page/tac.html",
+      "name": "client/components/item/page/view.html",
       "code": {
-        "file": "client/components/item/page/tac.html"
+        "file": "client/components/item/page/view.html"
       }
     },
     {

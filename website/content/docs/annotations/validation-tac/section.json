@@ -5,15 +5,15 @@
   "body": "Lua writes each marker as a comment: `-- @Checked` above the model table, the field markers above each field, and `-- @Check(OrderInput)` on its own line inside the parameter list. Python writes them in snake case inside `Annotated[...]`: `@checked` on the model class, `not_empty`, `length(...)`, `required`, `min(...)` and `max(...)` on its fields, and `Annotated[OrderInput, check]` on the parameter. Python, like Lua and Ruby, receives the checked argument as a plain dict.",
   "files": [
     {
-      "name": "client/pages/tac.html",
+      "name": "client/pages/view.html",
       "code": {
-        "file": "client/pages/tac.html"
+        "file": "client/pages/view.html"
       }
     },
     {
-      "name": "client/components/order/form/tac.html",
+      "name": "client/components/order/form/view.html",
       "code": {
-        "file": "client/components/order/form/tac.html"
+        "file": "client/components/order/form/view.html"
       }
     },
     {

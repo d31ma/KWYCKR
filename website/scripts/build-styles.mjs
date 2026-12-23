@@ -85,7 +85,7 @@ export class StyleBuild {
 
   /** @param {import('node:fs').Dirent} entry @param {string} path @returns {string[]} */
   static _templateFile(entry, path) {
-    return entry.isFile() && entry.name === 'tac.html' ? [path] : []
+    return entry.isFile() && entry.name === 'view.html' ? [path] : []
   }
 
   /** @param {string[]} paths @param {string} source @returns {Promise<void>} */
@@ -100,7 +100,7 @@ export class StyleBuild {
     const candidates = scanner.scanFiles([{ content: template, extension: 'html' }])
     const compiled = await this._compile(source, { base: dirname(path), onDependency: () => {}, customCssResolver: async (id) => this._require.resolve(id) })
     const styles = this._componentRules(compiled.build(candidates))
-    const output = join(dirname(path), 'tac.css')
+    const output = join(dirname(path), 'view.css')
     const original = await readFile(output, 'utf8')
     const authored = StyleBuild._authored(original)
     await this._persist(output, `${authored}\n\n${StyleBuild._start}\n${styles.trim()}\n${StyleBuild._end}\n`, original)

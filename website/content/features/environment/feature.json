@@ -61,12 +61,12 @@
       "code": { "file": "client/services/RuntimeNoteService.fs" }
     },
     {
-      "name": "client/pages/tac.html",
-      "code": { "file": "client/pages/tac.html" }
+      "name": "client/pages/view.html",
+      "code": { "file": "client/pages/view.html" }
     },
     {
-      "name": "client/components/site/runtime-note/tac.html",
-      "code": { "file": "client/components/site/runtime-note/tac.html" }
+      "name": "client/components/site/runtime-note/view.html",
+      "code": { "file": "client/components/site/runtime-note/view.html" }
     },
     {
       "name": "client/services/RuntimeNoteService.hpp",

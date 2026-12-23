@@ -4,15 +4,15 @@
   "axis": "language",
   "files": [
     {
-      "name": "client/pages/tac.html",
+      "name": "client/pages/view.html",
       "code": {
-        "file": "client/pages/tac.html"
+        "file": "client/pages/view.html"
       }
     },
     {
-      "name": "client/components/cart/panel/tac.html",
+      "name": "client/components/cart/panel/view.html",
       "code": {
-        "file": "client/components/cart/panel/tac.html"
+        "file": "client/components/cart/panel/view.html"
       }
     },
     {

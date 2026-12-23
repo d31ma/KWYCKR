@@ -29,9 +29,9 @@ export async function yonCall(path, init = {}) {
   return { status: response.status, type, body }
 }
 `,
-    'client/pages/tac.html': '<chat-room hydrate="load" />\n<ticks-stream hydrate="load" />\n<yon-reach hydrate="load" />\n',
+    'client/pages/view.html': '<chat-room hydrate="load" />\n<ticks-stream hydrate="load" />\n<yon-reach hydrate="load" />\n',
     'client/models/Note.ts': 'export type Note = { text: string }\n',
-    'client/components/yon/reach/tac.html': '<p id="yon-phase">{yonReach.phase}</p>\n<p id="yon-proof">{yonReach.proof}</p>\n',
+    'client/components/yon/reach/view.html': '<p id="yon-phase">{yonReach.phase}</p>\n<p id="yon-proof">{yonReach.proof}</p>\n',
     'client/remotes/NoteClient.js': `/** @import { Note } from '/models/Note.ts' */
 @HTTPClient('/api/notes')
 export default class NoteClient {
@@ -290,7 +290,7 @@ export default class YonReachService {
     for (const file of feature.files) {
       const extension = file.name.startsWith('client/') ? clientExtension : '.js'
       const selected = file.name.endsWith(extension) || file.name.endsWith('.html') || file.name.includes('/models/') && file.name.endsWith('.ts')
-      if (selected && file.name !== 'client/pages/tac.html') this.write(root, file.name, readFileSync(path.join(source, file.name), 'utf8'))
+      if (selected && file.name !== 'client/pages/view.html') this.write(root, file.name, readFileSync(path.join(source, file.name), 'utf8'))
     }
   }
 

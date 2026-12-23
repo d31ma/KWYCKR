@@ -129,7 +129,7 @@ describe('the language coverage audit', () => {
   test('an explicit Python runtime manifest is configuration rather than a programming language', () => {
     const page = { tac: { files: [
       { name: 'client/manifest.json' },
-      { name: 'client/components/basket/tally/tac.html' },
+      { name: 'client/components/basket/tally/view.html' },
       { name: 'client/services/TallyService.py' },
     ] }, yon: { entries: [] } }
     expect(CoverageAudit.siteLanguages(page)).toEqual({ tac: ['py'], yon: [] })

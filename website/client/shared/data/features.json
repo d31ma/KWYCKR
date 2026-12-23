@@ -17,7 +17,7 @@
       "files": [
         {
           "name": "layout",
-          "code": "client/pages/tac.html            ->  /\nclient/pages/docs/tac.html       ->  /docs\nclient/pages/items/_id/tac.html  ->  /items/:id\nserver/controllers/ProductsController.py\n  @request_route(\"/products\")\n  @get_route -> GET /products"
+          "code": "client/pages/view.html            ->  /\nclient/pages/docs/view.html       ->  /docs\nclient/pages/items/_id/view.html  ->  /items/:id\nserver/controllers/ProductsController.py\n  @request_route(\"/products\")\n  @get_route -> GET /products"
         }
       ]
     },
@@ -32,11 +32,11 @@
           "code": "{\n  \"tac\": {\n    \"python\": {\n      \"runtime\": \"pyodide-314.0.7\",\n      \"profile\": \"offline\"\n    }\n  }\n}\n"
         },
         {
-          "name": "client/pages/items/_id/tac.html",
+          "name": "client/pages/items/_id/view.html",
           "code": "<item-page hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/item/page/tac.html",
+          "name": "client/components/item/page/view.html",
           "code": "<article>\n  <h1>Item {item.idFrom(page.path)}</h1>\n</article>\n"
         },
         {
@@ -241,11 +241,11 @@
           "code": "{\n  \"tac\": {\n    \"python\": {\n      \"runtime\": \"pyodide-314.0.7\",\n      \"profile\": \"offline\"\n    }\n  }\n}\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<catalog-summary hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/catalog/summary/tac.html",
+          "name": "client/components/catalog/summary/view.html",
           "code": "<h1>{catalog.title}</h1>\n<p>{catalog.product.name} costs {catalog.product.price}</p>\n<p>{catalog.count + 1} · {catalog.count > 3 ? 'many' : 'few'}</p>"
         },
         {
@@ -370,11 +370,11 @@
           "code": "[\n  {\n    \"question\": \"What do I install?\",\n    \"answer\": \"The yckr binary, and the toolchains of the languages you use.\"\n  },\n  {\n    \"question\": \"Is there a configuration file?\",\n    \"answer\": \"One per realm: client/manifest.json and server/application.json.\"\n  }\n]\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<home-faq />\n"
         },
         {
-          "name": "client/components/home/faq/tac.html",
+          "name": "client/components/home/faq/view.html",
           "code": "<dl>\n  <loop :for=\"entry of data.faq\">\n    <dt>{entry.question}</dt>\n    <dd>{entry.answer}</dd>\n  </loop>\n</dl>\n<logic :if=\"page.development\">\n  <p>Rendered at {page.path}.</p>\n</logic>\n"
         },
         {
@@ -394,11 +394,11 @@
           "code": "{\n  \"tac\": {\n    \"python\": {\n      \"runtime\": \"pyodide-314.0.7\",\n      \"profile\": \"offline\"\n    }\n  }\n}\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<topic-link hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/topic/link/tac.html",
+          "name": "client/components/topic/link/view.html",
           "code": "<a :href=\"'/docs/' + link.topic.slug\" :aria-label=\"link.topic.title\">{link.topic.title}</a>\n<p :class=\"'status-' + link.state\">{link.message}</p>"
         },
         {
@@ -523,11 +523,11 @@
           "code": "{\n  \"tac\": {\n    \"python\": {\n      \"runtime\": \"pyodide-314.0.7\",\n      \"profile\": \"offline\"\n    }\n  }\n}\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<stock-status hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/stock/status/tac.html",
+          "name": "client/components/stock/status/view.html",
           "code": "<logic :if=\"stock.products.length > 0\">\n  <p>In stock</p>\n</logic>\n<logic :else-if=\"stock.restocking\">\n  <p>Back soon</p>\n</logic>\n<logic else>\n  <p>Sold out</p>\n</logic>"
         },
         {
@@ -652,11 +652,11 @@
           "code": "{\n  \"tac\": {\n    \"python\": {\n      \"runtime\": \"pyodide-314.0.7\",\n      \"profile\": \"offline\"\n    }\n  }\n}\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<product-list hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/product/list/tac.html",
+          "name": "client/components/product/list/view.html",
           "code": "<ul>\n  <loop :for=\"product of inventory.products\">\n    <li>{product.name}</li>\n  </loop>\n</ul>"
         },
         {
@@ -781,11 +781,11 @@
           "code": "{\n  \"tac\": {\n    \"python\": {\n      \"runtime\": \"pyodide-314.0.7\",\n      \"profile\": \"offline\"\n    }\n  }\n}\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<status-badge hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/status/badge/tac.html",
+          "name": "client/components/status/badge/view.html",
           "code": "<switch :value=\"badge.status\">\n  <case :when=\"'ready'\"><p>Ready</p></case>\n  <case :when=\"'failed'\"><p>Failed</p></case>\n  <case default><p>Unknown</p></case>\n</switch>"
         },
         {
@@ -858,15 +858,15 @@
           "code": "{\n  \"tac\": {\n    \"python\": {\n      \"runtime\": \"pyodide-314.0.7\",\n      \"profile\": \"offline\"\n    }\n  }\n}\n"
         },
         {
-          "name": "client/components/product/card/tac.html",
+          "name": "client/components/product/card/view.html",
           "code": "<article class=\"card\">\n  <h3>{name}</h3>\n  <slot />\n</article>"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<catalog-grid hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/catalog/grid/tac.html",
+          "name": "client/components/catalog/grid/view.html",
           "code": "<loop :for=\"product of catalog.products\">\n  <product-card :name=\"product.name\">\n    <p>Any markup lands in the slot — here, {product.price}.</p>\n  </product-card>\n</loop>"
         },
         {
@@ -991,11 +991,11 @@
           "code": "{\n  \"tac\": {\n    \"python\": {\n      \"runtime\": \"pyodide-314.0.7\",\n      \"profile\": \"offline\"\n    }\n  }\n}\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<product-card hydrate=\"load\" />\n<sales-chart hydrate=\"visible\" />\n<heavy-editor hydrate=\"interaction\" />\n<static-note hydrate=\"never\" />"
         },
         {
-          "name": "client/components/product/card/tac.html",
+          "name": "client/components/product/card/view.html",
           "code": "<article class=\"card\">\n  <h3>{card.name}</h3>\n  <p>{card.status}</p>\n</article>"
         },
         {
@@ -1068,11 +1068,11 @@
           "code": "{\n  \"tac\": {\n    \"python\": {\n      \"runtime\": \"pyodide-314.0.7\",\n      \"profile\": \"offline\"\n    }\n  }\n}\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<basket-controls hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/basket/controls/tac.html",
+          "name": "client/components/basket/controls/view.html",
           "code": "<button on:click=\"basket.increment()\">Add</button>\n<button on:click=\"basket.count += 1\">Add one</button>\n<input aria-label=\"Basket label\" on:input=\"basket.label = $event.target.value\">\n<loop :for=\"tab of basket.tabs\">\n  <button on:click=\"basket.select(tab.id)\">{tab.name}</button>\n</loop>"
         },
         {
@@ -1193,11 +1193,11 @@
       "group": "Client views",
       "files": [
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<basket-summary hydrate=\"load\" />\n<cart-summary hydrate=\"load\" />\n<live-total hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/basket/summary/tac.html",
+          "name": "client/components/basket/summary/view.html",
           "code": "<h1>{basket.count} in the basket</h1>\n<p>That is {basket.doubled()} at two apiece.</p>"
         },
         {
@@ -1249,7 +1249,7 @@
           "code": "Service                         one class per client/services/<Name>Service file\nLifetime({\"value\":\"prototype\"}) one instance per component instead of per page\nOnStart                         initialized owner and DOM\nOnStop                          owned cleanup\napplicationEventPublisher       declared field; publishEvent(model[, retain])\nOnEvent({replay,condition,id})  listener for the model type of its parameter\nOrder(n) / InBackground         listener order; detached delivery\nNeeds <name>                    view, lifecycle, resourceLoader, taskScheduler,\n                                applicationEventPublisher\nNeeds / Named(\"Name\")           injected field; named provider when it differs\nSessionState / LocalState       field kept for this tab / across visits\n\nSpring has the same ideas: Service, Scope, lifecycle, ApplicationEventPublisher\nand named resources, through Jakarta annotations. Tachyon uses plain English\nnames for them (ADR 0047). The browser resource contracts are Tachyon-specific.\nAn OnEvent listener for a Topic model opens the topic stream itself;\nStreamRequest on an HTTPClient method (JavaScript, TypeScript, Go, Kotlin, Java, C#, Python, F# and C++) reads\nany other stream."
         },
         {
-          "name": "client/components/cart/summary/tac.html",
+          "name": "client/components/cart/summary/view.html",
           "code": "<button on:click=\"cart.add()\">Add ({cart.total})</button>\n"
         },
         {
@@ -1297,7 +1297,7 @@
           "code": "open Models\n\n[<Service>]\ntype CartService(applicationEventPublisher: ApplicationEventPublisher) =\n    member val Total : int64 = 0L with get, set\n\n    member this.Add() : unit =\n        this.Total <- this.Total + 1L\n        applicationEventPublisher.PublishEvent({ Total = this.Total }, true)\n"
         },
         {
-          "name": "client/components/live-total/tac.html",
+          "name": "client/components/live-total/view.html",
           "code": "<p>Seen {liveTotal.seen}</p>\n"
         },
         {
@@ -1441,11 +1441,11 @@
       "group": "Client views",
       "files": [
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<catalog-page hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/catalog/page/tac.html",
+          "name": "client/components/catalog/page/view.html",
           "code": "<p>Next page begins at {catalog.offset}</p>"
         },
         {
@@ -1574,7 +1574,7 @@
         },
         {
           "name": "optional feature-first layout",
-          "code": "client/pages/products/tac.html                        <products-page hydrate=\"load\" />\nclient/components/products/page/tac.html              {products.offset}\nclient/services/ProductsService.ts\nclient/setups/ApplicationSetup.ts\nserver/controllers/ProductsController.ts\nserver/services/ProductsService.ts\n\nA role annotation needs a type suffix, a file name that matches the\ntype exactly, and a plural role folder right above the file. Each file\nholds one class. Modifiers (CacheSettings, Setting, Table,\nCatalogSettings, etc.) do not rename the type.\nTachyon finds role files in the shared role folders of their realm:\nclient/<role>s for the client and server/<role>s for the server. Controllers are\nrole files too: they live in server/controllers, and RequestRoute and\nthe verb annotations give their paths, so a route has no folder of its\nown (ADR 0048). Every class in a role folder carries its role marker\n(TY1363). A class without a role, such as a model in models/ or a\nutility in client/shared/utils/, is ordinary code: Tachyon does not\nregister it, and there is no global container.\nSee the Strict annotation layout guide for all supported languages.\n"
+          "code": "client/pages/products/view.html                        <products-page hydrate=\"load\" />\nclient/components/products/page/view.html              {products.offset}\nclient/services/ProductsService.ts\nclient/setups/ApplicationSetup.ts\nserver/controllers/ProductsController.ts\nserver/services/ProductsService.ts\n\nA role annotation needs a type suffix, a file name that matches the\ntype exactly, and a plural role folder right above the file. Each file\nholds one class. Modifiers (CacheSettings, Setting, Table,\nCatalogSettings, etc.) do not rename the type.\nTachyon finds role files in the shared role folders of their realm:\nclient/<role>s for the client and server/<role>s for the server. Controllers are\nrole files too: they live in server/controllers, and RequestRoute and\nthe verb annotations give their paths, so a route has no folder of its\nown (ADR 0048). Every class in a role folder carries its role marker\n(TY1363). A class without a role, such as a model in models/ or a\nutility in client/shared/utils/, is ordinary code: Tachyon does not\nregister it, and there is no global container.\nSee the Strict annotation layout guide for all supported languages.\n"
         }
       ],
       "verify": "tac"
@@ -1582,7 +1582,7 @@
     {
       "id": "styles",
       "title": "Styles next to each view",
-      "summary": "A `tac.css` file next to a component view is the stylesheet of that component. A component folder holds only its view and its stylesheet. A page holds no CSS file in any folder (`TY1309`). The compiler wraps the stylesheet in CSS `@scope`, which limits styles to one part of the page. The scope starts at the component and stops at every nested component, also one without a stylesheet and one placed in a slot. So the rules of a parent never style a child component. Tachyon does not rewrite selectors. Component HTML cannot hold a `<style>` element or a stylesheet link (`TY1403`). Global colors, fonts, custom properties and resets go in the stylesheets that `tac.styles` lists in `client/manifest.json`; layout and animation stay in the component's `tac.css`. A third-party stylesheet is declared in `tac.styleSources` with its package, exact version, license and SHA-256. Other global CSS stops the build with `TY1403`. A Python service also needs the `tac.python` runtime setting in `client/manifest.json`.",
+      "summary": "A `view.css` file next to a component view is the stylesheet of that component. A component folder holds only its view and its stylesheet. A page holds no CSS file in any folder (`TY1309`). The compiler wraps the stylesheet in CSS `@scope`, which limits styles to one part of the page. The scope starts at the component and stops at every nested component, also one without a stylesheet and one placed in a slot. So the rules of a parent never style a child component. Tachyon does not rewrite selectors. Component HTML cannot hold a `<style>` element or a stylesheet link (`TY1403`). Global colors, fonts, custom properties and resets go in the stylesheets that `tac.styles` lists in `client/manifest.json`; layout and animation stay in the component's `view.css`. A third-party stylesheet is declared in `tac.styleSources` with its package, exact version, license and SHA-256. Other global CSS stops the build with `TY1403`. A Python service also needs the `tac.python` runtime setting in `client/manifest.json`.",
       "group": "Client views",
       "files": [
         {
@@ -1590,15 +1590,15 @@
           "code": "{\n  \"tac\": {\n    \"python\": {\n      \"runtime\": \"pyodide-314.0.7\",\n      \"profile\": \"offline\"\n    }\n  }\n}\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<product-card />\n"
         },
         {
-          "name": "client/components/product/card/tac.html",
+          "name": "client/components/product/card/view.html",
           "code": "<article class=\"card\">\n  <h3>{card.name}</h3>\n</article>"
         },
         {
-          "name": "client/components/product/card/tac.css",
+          "name": "client/components/product/card/view.css",
           "code": ".card {\n  padding: 1rem;\n  border: 1px solid var(--w-border);\n}"
         },
         {
@@ -1722,11 +1722,11 @@
           "code": "[<Service>]\ntype EditorService() =\n    [<SessionState>]\n    member val Draft : string = \"\" with get, set\n\n    [<LocalState>]\n    member val Theme : string = \"light\" with get, set\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<draft-editor hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/draft/editor/tac.html",
+          "name": "client/components/draft/editor/view.html",
           "code": "<input aria-label=\"Draft\" on:input=\"editor.draft = $event.target.value\">\n<button on:click=\"editor.theme = 'dark'\">Dark</button>\n<p>{editor.draft}</p>"
         },
         {
@@ -1907,11 +1907,11 @@
           "code": "#pragma once\n#include \"../remotes/ProductsClient.hpp\"\n\nclass [[Service]] CatalogService {\npublic:\n    [[Needs]] ProductsClient& productsClient;\n    int count = 0;\n\n    Task<void> load() {\n        yckr::json::JsonNode answer = co_await productsClient.list();\n        count = static_cast<int>(answer[\"items\"].count());\n    }\n\n    Task<void> add() {\n        yckr::json::JsonObject product;\n        product[\"name\"] = \"anvil\";\n        co_await productsClient.save(product);\n    }\n};\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<products-page hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/products/page/tac.html",
+          "name": "client/components/products/page/view.html",
           "code": "<main>\n  <button type=\"button\" on:click=\"catalog.load()\">Refresh</button>\n  <button type=\"button\" on:click=\"catalog.add()\">Add an anvil</button>\n  <p>{catalog.count} products</p>\n</main>\n"
         }
       ],
@@ -1936,11 +1936,11 @@
       "group": "Polyglot",
       "files": [
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<basket-native hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/basket/native/tac.html",
+          "name": "client/components/basket/native/view.html",
           "code": "<h1>{basket.count} in the basket</h1>\n<p>Doubled: {basket.doubled()}</p>\n<p>Answered by {basket.label}, whichever language was compiled for this target.</p>"
         },
         {
@@ -2017,11 +2017,11 @@
       "summary": "A service written only in Rust, Go, C#, F#, Swift, Kotlin, Java, Dart, Ruby, Lua or C++ runs on every target. A Python service runs on Pyodide in web builds and in the web view of the native apps, and one has run in each of the macOS, Windows, Linux, iOS and Android apps (ADR 0093). A host that links the service runs it natively: Rust on macOS, Windows, Linux, iOS and Android, C# on Windows, Swift on macOS and iOS, and Kotlin on Android. The other targets run it as WebAssembly. No host links Go, F#, Java, Dart, Ruby, Lua or C++, so these services run as WebAssembly on every target. An F# service runs on the same .NET browser runtime as C# (ADR 0073). Swift uses Swift 6.3.3 and the Swift SDK for WebAssembly of the same version; set `toolchains.swiftWasmSdk` in `application.local.json` to its `wasm32-unknown-wasip1` folder, and set `toolchains.swiftWasmCompiler` in `application.local.json` to the swift.org `swiftc` when Xcode's `swiftc` comes first on your `PATH` (ADR 0082). Kotlin and Dart compile to WebAssembly with garbage collection (WasmGC), and TeaVM compiles Java to WasmGC (ADR 0083); WasmGC needs Chrome or Edge 119, Firefox 120 or Safari 18.2 and newer. Java also needs exception references (exnref): Chrome or Edge 137, Firefox 131 or Safari 18.4 and newer. Dart also needs the JavaScript exception tag (`WebAssembly.JSTag`): Chrome or Edge 119, Firefox 131 or Safari 18.4 and newer. Dart needs the Dart SDK 3.13 or newer and has no JavaScript fallback; a build publishes `tachyon-dart.wasm` and `tachyon-dart-loader.js`. A Ruby service runs on Tachyon's mruby WebAssembly runtime, which your machine builds once with Ruby and Emscripten (ADR 0049, ADR 0054). A Lua service runs on Tachyon's Lua 5.4 WebAssembly runtime, built once with Emscripten (ADR 0085). A C++ service is a header-only `.hpp` class that Emscripten (`em++`) compiles to WebAssembly (ADR 0099). A Python service runs on Pyodide, the CPython interpreter compiled to WebAssembly. Its methods may be `async def`; only an async `OnStop` or `OnEvent` method is refused with `TY1605`. The manifest must select the pinned runtime with `tac.python`, as the `client/manifest.json` tab shows; without it the build fails with `TY1605` (ADR 0093). The WebAssembly service uses the same companion protocol (ADR 0035, ADR 0037, ADR 0045). Views read its fields, methods receive JSON arguments, and `Service` and `NeedsAll` are declared above its type. JavaScript and TypeScript services are not WebAssembly: the browser runs them as JavaScript, so this page has no JavaScript or TypeScript tab (see \"Polyglot native services\" for them).",
       "files": [
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<basket-tally />\n"
         },
         {
-          "name": "client/components/basket/tally/tac.html",
+          "name": "client/components/basket/tally/view.html",
           "code": "<p>{tally.count} in the basket</p>\n<button on:click=\"tally.add(2)\">Add two</button>\n<p>{tally.summary('items')}</p>\n"
         },
         {
@@ -3174,11 +3174,11 @@
       "group": "Server",
       "files": [
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<ticks-stream hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/ticks/stream/tac.html",
+          "name": "client/components/ticks/stream/view.html",
           "code": "<p aria-live=\"polite\">The stream opens with this component and closes when it goes away.</p>\n<ul>\n  <loop :for=\"tick of stream.ticks\">\n    <li>{tick.sku} · {tick.level}</li>\n  </loop>\n</ul>\n"
         },
         {
@@ -3628,11 +3628,11 @@
           "run": "fe8813cfe9994365"
         },
         {
-          "name": "client/pages/inventory/tac.html",
+          "name": "client/pages/inventory/view.html",
           "code": "<inventory-feed hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/inventory/feed/tac.html",
+          "name": "client/components/inventory/feed/view.html",
           "code": "<ul aria-live=\"polite\">\n  <loop :for=\"record of inventory.records\">\n    <li>{record.sku} · {record.level}</li>\n  </loop>\n</ul>\n"
         },
         {
@@ -3756,11 +3756,11 @@
       "group": "Server",
       "files": [
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<chat-room hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/chat/room/tac.html",
+          "name": "client/components/chat/room/view.html",
           "code": "<p aria-live=\"polite\">The socket opens with this component. Every open tab sees each message.</p>\n<button on:click=\"chat.sayHello()\">Say hello</button>\n<ul>\n  <loop :for=\"message of chat.messages\">\n    <li>{message.text}</li>\n  </loop>\n</ul>\n"
         },
         {
@@ -4185,11 +4185,11 @@
           "code": "Where the file picker opens a panel\n\n  Service language        macOS    Windows  Linux    iOS      Android  Browser tab\n  JavaScript, TypeScript  panel    dialog   dialog   picker   picker   unsupported\n  Rust                    panel    dialog   dialog   picker   picker   unsupported\n  Swift                   panel    dialog   dialog   picker   picker   unsupported\n  C#                      panel    dialog   dialog   picker   picker   unsupported\n  Kotlin                  panel    dialog   dialog   picker   picker   unsupported\n\nEvery service uses the same file on every target. A Swift, C# or\nKotlin service asks for the picker with an uninitialized FilePicker\nfield and NeedsAll. In an app that does not link the language, the\nservice runs as WebAssembly in the page and its field still opens the\napp's picker through the page. The iOS app opens the document picker\nand the Android app opens the system document picker. In a browser\ntab, available() is false and every call answers unsupported.\n\nLimits on every host that opens a panel\n\n  type filters     text/plain, application/json (empty: any file)\n  read size        65,536 bytes of UTF-8 text\n  handle lifetime  300 seconds, or until the service goes away\n  handles          8 per service, 128 per app\n  panels           one at a time; a second request is unavailable\n  panel timeout    30 seconds, then cancelled\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<picker-panel hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/picker/panel/tac.html",
+          "name": "client/components/picker/panel/view.html",
           "code": "<main>\n  <h1>Choose a text file</h1>\n  <button type=\"button\" on:click=\"picker.choose()\">Choose file</button>\n  <p>{picker.status}</p>\n</main>\n"
         }
       ],
@@ -4231,11 +4231,11 @@
           "code": "/** @import { CatalogCount } from '/models/CatalogCount.ts' */\n@Service\nexport default class CatalogService {\n  count = 0;\n  /** @param {CatalogCount} value */\n  @OnEvent({\"replay\":true})\n  receive(value) { this.count = value.count; }\n}"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<catalog-count hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/catalog/count/tac.html",
+          "name": "client/components/catalog/count/view.html",
           "code": "<p>Count: {catalog.count}</p>"
         },
         {
@@ -4416,11 +4416,11 @@
       "group": "Tooling",
       "files": [
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<counter-button hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/counter/button/tac.html",
+          "name": "client/components/counter/button/view.html",
           "code": "<button on:click=\"counter.increment()\">Counted {counter.count} times</button>"
         },
         {
@@ -4496,11 +4496,11 @@
           "code": "{\n  \"tac\": {\n    \"python\": {\n      \"runtime\": \"pyodide-314.0.7\",\n      \"profile\": \"offline\"\n    }\n  }\n}\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<docs-summary hydrate=\"load\" :guides=\"data.docs.order.length\" />\n"
         },
         {
-          "name": "client/components/docs/summary/tac.html",
+          "name": "client/components/docs/summary/view.html",
           "code": "<img :src=\"brand.logo\" alt=\"Tachyon logo\" width=\"26\" height=\"26\">\n<p>{guides} guides, read from the shared data file.</p>\n"
         },
         {
@@ -4573,18 +4573,18 @@
       "id": "views",
       "title": "A view is not a document",
       "group": "Client views",
-      "summary": "Each page and each component has a view (an HTML template). The `tac.html` of a page places components. The `tac.html` of each component defines its content. The compiler creates the document around them. If a view contains a doctype, `<html>`, `<head>` or `<body>`, the build fails with `TY1307`. Tachyon cannot merge a head that you write with the head that it generates. A Python service also needs the `tac.python` runtime setting in `client/manifest.json`.",
+      "summary": "Each page and each component has a view (an HTML template). The `view.html` of a page places components. The `view.html` of each component defines its content. The compiler creates the document around them. If a view contains a doctype, `<html>`, `<head>` or `<body>`, the build fails with `TY1307`. Tachyon cannot merge a head that you write with the head that it generates. A Python service also needs the `tac.python` runtime setting in `client/manifest.json`.",
       "files": [
         {
           "name": "client/manifest.json",
           "code": "{\n  \"tac\": {\n    \"python\": {\n      \"runtime\": \"pyodide-314.0.7\",\n      \"profile\": \"offline\"\n    }\n  }\n}\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<catalog-view hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/catalog/view/tac.html",
+          "name": "client/components/catalog/view/view.html",
           "code": "<main aria-label=\"Catalog\">\n  <h1>{catalog.title}</h1>\n  <p>A view is the page's content, and starts with it.</p>\n</main>"
         },
         {
@@ -4674,7 +4674,7 @@
         },
         {
           "name": "emitted",
-          "code": "Linked into every document, in declaration order, before the\nroute's own stylesheet:\n\n  <link rel=\"stylesheet\" href=\"/shared/styles/site.css\">\n  <script type=\"module\" src=\"/shared/scripts/imports.js\"></script>\n\nA component's tac.css is a different thing and stays where it is:\nit is scoped to that component."
+          "code": "Linked into every document, in declaration order, before the\nroute's own stylesheet:\n\n  <link rel=\"stylesheet\" href=\"/shared/styles/site.css\">\n  <script type=\"module\" src=\"/shared/scripts/imports.js\"></script>\n\nA component's view.css is a different thing and stays where it is:\nit is scoped to that component."
         }
       ]
     },
@@ -4741,11 +4741,11 @@
           "code": "[<Service>]\ntype RuntimeNoteService() =\n    member val Runtime : string = \"F#, compiled by .NET\" with get, set\n\n    member this.ShowsNotes(development: bool) : bool =\n        development\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<site-runtime-note hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/site/runtime-note/tac.html",
+          "name": "client/components/site/runtime-note/view.html",
           "code": "<logic :if=\"runtimeNote.showsNotes(page.development)\">\n  <p class=\"debug\">Rendered by: {runtimeNote.runtime}</p>\n</logic>\n"
         },
         {
@@ -4861,11 +4861,11 @@
           "code": "Choose one native ReportService alternative for the target.\n\n  Swift     macOS, iOS\n  C#        Windows\n  Kotlin    Android\n\nRust needs no alternative: client/services/ReportService.rs works in the\npage and when a macOS, Linux, Windows or Android app links it, because\nRust fills the WindowControls field with Default.\n\nThe native/ folder here separates documentation alternatives. It is not\nan additional application discovery root. Put the chosen file in your\napplication's client/services/ReportService.<extension>, replacing that\nlanguage's browser example. Keep the same page and component HTML.\n\nEach native alternative is Service + NeedsAll. Its typed WindowControls\nfield is filled by Tachyon's native activation provider. The service does\nnot construct the provider or import a platform API. The native host\nregisters its window adapter and checks the manifest grants again.\n\nThe manifest grants minimize, resize and title. It does not grant close,\nmaximize or fullscreen. Browser tabs have no native window and refuse\nthese calls. The macOS host runs the controls on the app's own window,\nand a macOS test checks this on a real app window. The Linux (GTK) host\nhas the controls too. A Linux test runs the generated app under Xvfb with\na window manager: a Rust page service sets the title, resizes and\nminimizes the app's window, and a close without its grant is refused. A\nJavaScript page caller reaches the same GTK controls, and when the host\nrefuses a call, the service hears a BrowserCallFailed event with the\nhost's answer. An iOS app has no window controls, because the system owns\nthe window: only title applies there, as the scene title, granted()\nanswers false for the other controls, and the build prints a note. On\nWindows, a test that needs MSVC drives the host's control code against a\nreal Win32 window, and on a signed-in desktop the full app ran page window\ncontrols, and linked Rust and C# callers and WebAssembly Kotlin and Swift\ncallers, inside WebView2. On macOS, WebAssembly C# and Kotlin callers and\nlinked Swift and Rust callers renamed and resized the app window. On Android, close\nfinishes the activity, minimize moves the app to the back, maximize makes\nthe window fill its area, fullscreen hides or shows the status and\nnavigation bars, resize sets the window size in density-independent\npixels, and title sets the activity title. A test runs the Kotlin file in\nthe real app on an Android 15 emulator: the granted minimize, resize and\ntitle calls act, and maximize, fullscreen and close, which the manifest\ndoes not grant, are refused. A second app grants all six: a linked Kotlin\nservice's maximize and fullscreen act, and close from the page finishes the\nactivity. WebAssembly Swift and C# callers set the title, resized and\nminimized the app on the emulator too. It has not run on a physical\ndevice.\n"
         },
         {
-          "name": "client/pages/tac.html",
+          "name": "client/pages/view.html",
           "code": "<report-window hydrate=\"load\" />\n"
         },
         {
-          "name": "client/components/report/window/tac.html",
+          "name": "client/components/report/window/view.html",
           "code": "<main>\n  <h1>Report</h1>\n  <button type=\"button\" on:click=\"report.minimize()\">Minimise</button>\n  <button type=\"button\" on:click=\"report.resize()\">Resize</button>\n  <button type=\"button\" on:click=\"report.rename()\">Rename</button>\n  <p>{report.problem}</p>\n</main>\n"
         },
         {
@@ -4902,12 +4902,12 @@
     {
       "id": "project-layout",
       "title": "What a project looks like",
-      "summary": "A project has two directories: `client` and `server`. Each page route is a folder under `client/pages` that holds a `tac.html` file. Server controllers live in `server/controllers`, and their annotations give the routes. Page behavior is in service classes under `client/services`. Application helpers are ordinary code in their language. Role types for `Allow`, such as `Admin`, are empty classes in `server/roles`, and the one `IdentityProvider` class lives in `server/controllers`.",
+      "summary": "A project has two directories: `client` and `server`. Each page route is a folder under `client/pages` that holds a `view.html` file. Server controllers live in `server/controllers`, and their annotations give the routes. Page behavior is in service classes under `client/services`. Application helpers are ordinary code in their language. Role types for `Allow`, such as `Admin`, are empty classes in `server/roles`, and the one `IdentityProvider` class lives in `server/controllers`.",
       "group": "Tooling",
       "files": [
         {
           "name": "layout",
-          "code": "What `yckr --kw init` lays out\n\n  client/\n    pages/          one folder per route, holding a tac.html\n    components/     a two-level path, <product-card>: a view and its styles\n    services/       one <Name>Service class per file, addressed as {name.field}\n    tests/          <Name>Test files run by yckr --kw test\n    shared/         published as-is: assets/, data/, styles/ and scripts/;\n                    utility classes go in shared/utils/\n    manifest.json   name, icons, start_url, and in tac: the\n                    application identity and window, metadata,\n                    shared assets, cache rules and the sitemap\n\n  server/\n    controllers/    <Name>Controller classes; their annotations give the routes\n    tests/          <Name>Test files run by yckr --k test\n    data/           files a controller reads or writes\n    deps/           starts empty\n    application.json  server configuration without secrets\n\n  Folders you add when you need them, in client/ and server/:\n    models/         data types\n    remotes/        HTTPClient contracts that send requests\n    stores/  setups/  entities/  helpers/  converters/  services/\n\n  Only in server/:\n    roles/          empty role classes that @Allow names\n    gateways/       reserved: Tachyon generates @Gateway units here, never\n                    write files in it\n\ntac.html, client/services and the role folders are framework contracts:\na role-annotated type is found by the folder it sits in and the file name\nthat matches its type (ADR 0031). models/ holds data types only\n(ADR 0041, ADR 0043), and tests/ is where yckr --kw test and yckr --k test look. Tachyon no\nlonger reads server/routes/ (TY1310).\n"
+          "code": "What `yckr --kw init` lays out\n\n  client/\n    pages/          one folder per route, holding a view.html\n    components/     a two-level path, <product-card>: a view and its styles\n    services/       one <Name>Service class per file, addressed as {name.field}\n    tests/          <Name>Test files run by yckr --kw test\n    shared/         published as-is: assets/, data/, styles/ and scripts/;\n                    utility classes go in shared/utils/\n    manifest.json   name, icons, start_url, and in tac: the\n                    application identity and window, metadata,\n                    shared assets, cache rules and the sitemap\n\n  server/\n    controllers/    <Name>Controller classes; their annotations give the routes\n    tests/          <Name>Test files run by yckr --k test\n    data/           files a controller reads or writes\n    deps/           starts empty\n    application.json  server configuration without secrets\n\n  Folders you add when you need them, in client/ and server/:\n    models/         data types\n    remotes/        HTTPClient contracts that send requests\n    stores/  setups/  entities/  helpers/  converters/  services/\n\n  Only in server/:\n    roles/          empty role classes that @Allow names\n    gateways/       reserved: Tachyon generates @Gateway units here, never\n                    write files in it\n\nview.html, client/services and the role folders are framework contracts:\na role-annotated type is found by the folder it sits in and the file name\nthat matches its type (ADR 0031). models/ holds data types only\n(ADR 0041, ADR 0043), and tests/ is where yckr --kw test and yckr --k test look. Tachyon no\nlonger reads server/routes/ (TY1310).\n"
         }
       ]
     }

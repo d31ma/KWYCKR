@@ -1,5 +1,5 @@
-client/pages/products/tac.html                        <products-page hydrate="load" />
-client/components/products/page/tac.html              {products.offset}
+client/pages/products/view.html                        <products-page hydrate="load" />
+client/components/products/page/view.html              {products.offset}
 client/services/ProductsService.ts
 client/setups/ApplicationSetup.ts
 server/controllers/ProductsController.ts

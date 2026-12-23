@@ -9,12 +9,12 @@
       "code": { "file": "client/manifest.json" }
     },
     {
-      "name": "client/pages/tac.html",
-      "code": { "file": "client/pages/tac.html" }
+      "name": "client/pages/view.html",
+      "code": { "file": "client/pages/view.html" }
     },
     {
-      "name": "client/components/basket/controls/tac.html",
-      "code": { "file": "client/components/basket/controls/tac.html" }
+      "name": "client/components/basket/controls/view.html",
+      "code": { "file": "client/components/basket/controls/view.html" }
     },
     {
       "name": "client/services/BasketService.js",

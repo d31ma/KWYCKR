@@ -102,8 +102,8 @@ class Patterns {
   static socketRoute = RecordedRuns.SOCKET_ROUTE
   static methodRoute = /^\s*(?:\/\/ @|-- @|@|#\[|\[\[|\[<|\[)(Get|Post|Put|Patch|Delete|Stream|get|post|put|patch|delete|stream)(?:Route|_route)\b(?:\(\s*["']([^"']*)["']\s*\))?/gm
   static pathVariable = /\{[a-z0-9_]+\}/g
-  static pagePath = /^client\/pages\/.*tac\.html$/
-  static componentViewPath = /^client\/components\/.*\/tac\.html$/
+  static pagePath = /^client\/pages\/.*view\.html$/
+  static componentViewPath = /^client\/components\/.*\/view\.html$/
   static servicePath = /^client\/services\/[A-Z]\w*Service\.(js|ts|py|dart|swift|kt|java|cs|fs|rs|go|rb|lua)$/
   static testUnitPath = SiteContent.TEST_UNIT_PATH
   static lastSourceExtension = /\.(js|ts|py|php|java|groovy|kt|cs|fs|rs|swift|dart|go|rb|lua)\b(?!.*\.(?:js|ts|py|php|java|groovy|kt|cs|fs|rs|swift|dart|go|rb|lua)\b)/
@@ -702,11 +702,11 @@ function servicesNamedByHandlers(template) {
 function addPlaceholderComponents(root, files) {
   const missing = []
   for (const name of ['product/card', 'sales/chart', 'heavy/editor', 'static/note']) {
-    const exists = files.some(file => file.name === `client/components/${name}/tac.html`)
+    const exists = files.some(file => file.name === `client/components/${name}/view.html`)
     if (!exists) missing.push(name)
   }
   for (const name of missing) {
-    writeSnippetFile(root, `client/components/${name}/tac.html`, '<article><h3>{placeholder.name}</h3><slot /></article>')
+    writeSnippetFile(root, `client/components/${name}/view.html`, '<article><h3>{placeholder.name}</h3><slot /></article>')
   }
   if (missing.length === 0) return
   const placeholderService = "@Service\nexport default class PlaceholderService { name = '' }\n"
@@ -829,8 +829,8 @@ async function nativeTargetWithoutWebToolchain(extension, webOnly) {
  */
 async function bundleTemplate(label, template, extraFiles = [], webOnly = false) {
   const files = [
-    { name: 'client/pages/tac.html', code: '<guide-view />\n' },
-    { name: 'client/components/guide/view/tac.html', code: template },
+    { name: 'client/pages/view.html', code: '<guide-view />\n' },
+    { name: 'client/components/guide/view/view.html', code: template },
     ...extraFiles,
   ]
   const shownServices = new Set(extraFiles.filter(file => isService(file.name)).map(file => instanceName(file.name)))
@@ -1410,7 +1410,7 @@ async function verifyYonLanguageEntry(entry) {
 
 async function verifyLanguageSnippets() {
   console.log('== language snippets')
-  const basketPage = { name: 'client/pages/tac.html', code: '<basket-tally hydrate="load" />\n' }
+  const basketPage = { name: 'client/pages/view.html', code: '<basket-tally hydrate="load" />\n' }
   if (Settings.shard.ownsSingleChecks()) await bundleProject('tac / basket-tally', [basketPage, ...SiteData.languages.tac.files])
   await runInParallel(SiteData.languages.yon.entries.map(entry => () => verifyYonLanguageEntry(entry)))
 }

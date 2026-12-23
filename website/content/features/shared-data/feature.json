@@ -9,12 +9,12 @@
       "code": { "file": "client/shared/data/faq.json" }
     },
     {
-      "name": "client/pages/tac.html",
-      "code": { "file": "client/pages/tac.html" }
+      "name": "client/pages/view.html",
+      "code": { "file": "client/pages/view.html" }
     },
     {
-      "name": "client/components/home/faq/tac.html",
-      "code": { "file": "client/components/home/faq/tac.html" }
+      "name": "client/components/home/faq/view.html",
+      "code": { "file": "client/components/home/faq/view.html" }
     },
     {
       "name": "diagnostic",

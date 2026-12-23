@@ -5,7 +5,7 @@ export default class SnippetServiceTest {
       { name: 'client/services/BasketService.swift', code: 'final class BasketService {}' },
       { name: 'client/services/BasketService.js', code: 'export default class BasketService {}' },
       { name: 'client/services/BasketService.py', code: 'class BasketService:\n    pass' },
-      { name: 'client/pages/tac.html', code: '<basket-tally />' },
+      { name: 'client/pages/view.html', code: '<basket-tally />' },
     ]
   }
 
@@ -144,7 +144,7 @@ export default class SnippetServiceTest {
   }
 
   async testOneFileHasNoTabPanel() {
-    const snippet = this.snippet([{ name: 'client/pages/tac.html', code: '<basket-tally />' }], 'language')
+    const snippet = this.snippet([{ name: 'client/pages/view.html', code: '<basket-tally />' }], 'language')
     Assert.equals(null, snippet.panelRole(), 'without tabs there is no tab panel')
     Assert.equals(null, snippet.panelLabels())
   }

@@ -10,21 +10,21 @@
       }
     },
     {
-      "name": "client/pages/shop/tac.html",
+      "name": "client/pages/shop/view.html",
       "code": {
-        "file": "client/pages/shop/tac.html"
+        "file": "client/pages/shop/view.html"
       }
     },
     {
-      "name": "client/components/shop/counter/tac.html",
+      "name": "client/components/shop/counter/view.html",
       "code": {
-        "file": "client/components/shop/counter/tac.html"
+        "file": "client/components/shop/counter/view.html"
       }
     },
     {
-      "name": "client/components/shop/counter/tac.css",
+      "name": "client/components/shop/counter/view.css",
       "code": {
-        "file": "client/components/shop/counter/tac.css"
+        "file": "client/components/shop/counter/view.css"
       }
     },
     {
