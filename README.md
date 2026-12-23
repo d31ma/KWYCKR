@@ -71,11 +71,46 @@ The binary is `target/release/kwyckr`. On Windows it is
 
 Make a client-only app, then start the development server:
 
-@@RUN@@
+```sh
+./target/release/kwyckr init ../hello --name "Hello" --realm client
+cd ../hello
+../KWYCKR/target/release/kwyckr test
+../KWYCKR/target/release/kwyckr preview
+```
+
+Open <http://127.0.0.1:3000/>. The page updates when you save a file. Press
+Ctrl+C to stop the server.
+
+`kwyckr test` runs the tests of the new app. Run it first: without its result,
+`preview` prints the error `KW2023`.
+
+To build the files for a web server, run:
+
+```sh
+../KWYCKR/target/release/kwyckr bundle
+```
+
+The result is in `dist/web/`. `kwyckr doctor` lists the tools that your app's
+languages need, and `kwyckr --help` lists all commands.
+
+An app can also have a server part. That part runs on KYCKR; see
+[Related projects](#related-projects).
 
 ## Test it
 
-@@TEST@@
+These commands check KWYCKR itself. Run them from the root of the repository.
+They need [cargo-nextest](https://nexte.st/), Node.js 24.5 or newer, Python 3
+and [Bun](https://bun.sh/).
+
+```sh
+bun install --frozen-lockfile
+cargo fmt --check
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+cargo nextest run --workspace --all-targets --all-features --locked --no-tests=fail
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md#checks) has the full list of checks and says
+how to run only the tests of one part.
 
 ## Platforms
 
