@@ -557,6 +557,14 @@ own, independent major versions.
 
 ### Fixed
 
+- **A client can no longer name a user with `X-Forwarded-User`.** The page
+  server removed seven exact forwarding names from a client that is not in
+  `server.proxies`, and passed every other `X-Forwarded-*` name to the
+  handler. It now removes all of them. The underscore forms, such as
+  `X_Forwarded_User` and `X_Real_IP`, are removed from every peer, because PHP
+  reads them as the names with dashes. Upgrade note: a proxy that sends
+  `X-Forwarded-User` must be in `server.proxies`, or its header is removed
+  (ADR 0096).
 - **A signed Android release builds on Linux.** `kwyckr bundle --target android
   --release` gives Gradle the signing files and the key alias as project
   properties (`-Psigning.android.keystore=...`), no longer as environment

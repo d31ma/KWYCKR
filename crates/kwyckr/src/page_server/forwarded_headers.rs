@@ -1,4 +1,5 @@
 use super::ServerResponse;
+use super::forwarding_name::ForwardingName;
 use axum::Router;
 use axum::body::Body;
 use axum::extract::{ConnectInfo, Request, State};
@@ -19,15 +20,6 @@ impl ForwardedHeaders {
     const FORWARDED_FOR: HeaderName = HeaderName::from_static("x-forwarded-for");
     const FORWARDED_PROTO: HeaderName = HeaderName::from_static("x-forwarded-proto");
     pub(crate) const REAL_IP: HeaderName = HeaderNames::REAL_IP;
-    const UNTRUSTED: [HeaderName; 7] = [
-        FORWARDED,
-        Self::FORWARDED_FOR,
-        HeaderName::from_static("x-forwarded-host"),
-        Self::FORWARDED_PROTO,
-        HeaderName::from_static("x-forwarded-port"),
-        HeaderName::from_static("x-forwarded-prefix"),
-        Self::REAL_IP,
-    ];
     const CHECKED: [HeaderName; 3] = [FORWARDED, Self::FORWARDED_FOR, Self::FORWARDED_PROTO];
     const LIST_SEPARATOR: char = ',';
     const JOINED_SEPARATOR: &'static str = ", ";
@@ -81,17 +73,25 @@ impl ForwardedHeaders {
 
     pub(crate) fn apply(&self, headers: &mut HeaderMap, peer: Option<IpAddr>) {
         let trusted = peer.is_some_and(|peer| self.trusted.contains(peer));
-        Self::remove_untrusted(headers, !trusted);
+        Self::remove_refused(headers, trusted);
         let hop = peer
             .map(|peer| self.hop_headers(headers, peer))
             .unwrap_or_default();
         Self::replace(headers, hop);
     }
 
-    fn remove_untrusted(headers: &mut HeaderMap, untrusted: bool) {
-        for name in Self::UNTRUSTED.iter().filter(|_| untrusted) {
+    fn remove_refused(headers: &mut HeaderMap, trusted: bool) {
+        for name in Self::refused_names(headers, trusted) {
             headers.remove(name);
         }
+    }
+
+    fn refused_names(headers: &HeaderMap, trusted: bool) -> Vec<HeaderName> {
+        headers
+            .keys()
+            .filter(|name| ForwardingName::is_refused(name.as_str(), trusted))
+            .cloned()
+            .collect()
     }
 
     fn hop_headers(&self, headers: &HeaderMap, peer: IpAddr) -> Vec<(HeaderName, String)> {
