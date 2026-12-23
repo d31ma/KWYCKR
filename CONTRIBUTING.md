@@ -89,7 +89,7 @@ TCP server. The test must work the same on every platform.
 
 ## Phase 2 Handler CLI
 
-The Yon handler command (`handler invoke`) and the `handler_process` corpus
+The Server handler command (`handler invoke`) and the `handler_process` corpus
 moved to KYCKR with the backend, KYCKR's `kyckr`. In this repository the
 `phase2_cli` corpus runs the real `kwyckr` executable on handler-only builds.
 Read `docs/PHASE_2_SPEC.md` before you change any of these:
@@ -112,7 +112,7 @@ Read `docs/PHASE_3_SPEC.md` before you change any of these:
 - source maps;
 - incremental state.
 
-Yon supports REST only (ADR 0016). Route Manifest v1 keeps only its required
+The Server supports REST only (ADR 0016). Route Manifest v1 keeps only its required
 empty context shape, so that the wire format stays compatible. The
 `phase3_cli` corpus runs the compiled `kwyckr` binary. After you build it, run
 the real-browser contract:
