@@ -1,4 +1,5 @@
 use super::component_style_ownership::ComponentStyleOwnership;
+use super::component_tree::ComponentTree;
 use super::html_names::HtmlNames;
 use super::model::{AttributeValue, TemplateAttribute};
 use super::{TemplateNode, TemplateNodeKind, TemplateProgram};
@@ -29,18 +30,24 @@ impl ComponentRegistry {
     pub(crate) const UNKNOWN_COMPONENT_CODE: u16 = 1411;
 
     pub fn discover(project_root: &Path) -> Result<Self, Failure> {
+        Self::discover_named(project_root, str::to_owned)
+    }
+
+    pub fn discover_named(
+        project_root: &Path,
+        current_name: fn(&str) -> String,
+    ) -> Result<Self, Failure> {
         let Some(root) = regular_component_root(project_root)? else {
             return Ok(Self::default());
         };
         let mut discovered = BTreeMap::<String, ComponentFiles>::new();
         let mut diagnostics = Vec::new();
-        visit_components(
+        let tree = ComponentTree {
             project_root,
-            &root,
-            &root,
-            &mut discovered,
-            &mut diagnostics,
-        );
+            root: &root,
+            current_name,
+        };
+        visit_components(tree, &root, &mut discovered, &mut diagnostics);
         if discovered.len() > Self::MAX_COMPONENTS {
             diagnostics.push(component_diagnostic(
                 1401,
@@ -131,17 +138,16 @@ struct ComponentFiles {
 }
 
 fn visit_components(
-    project_root: &Path,
-    root: &Path,
+    tree: ComponentTree<'_>,
     directory: &Path,
     components: &mut BTreeMap<String, ComponentFiles>,
     diagnostics: &mut Vec<Diagnostic>,
 ) {
-    let Some(entries) = sorted_entries(project_root, directory, diagnostics) else {
+    let Some(entries) = sorted_entries(tree.project_root, directory, diagnostics) else {
         return;
     };
     for entry in entries {
-        visit_entry(project_root, root, &entry.path(), components, diagnostics);
+        visit_entry(tree, &entry.path(), components, diagnostics);
     }
 }
 
@@ -171,13 +177,12 @@ fn sorted_entries(
 }
 
 fn visit_entry(
-    project_root: &Path,
-    root: &Path,
+    tree: ComponentTree<'_>,
     path: &Path,
     components: &mut BTreeMap<String, ComponentFiles>,
     diagnostics: &mut Vec<Diagnostic>,
 ) {
-    let relative = portable_path(path.strip_prefix(project_root).unwrap_or(path));
+    let relative = tree.relative(path);
     let metadata = match fs::symlink_metadata(path) {
         Ok(metadata) => metadata,
         Err(error) => {
@@ -204,16 +209,16 @@ fn visit_entry(
         return;
     }
     if metadata.is_dir() {
-        visit_components(project_root, root, path, components, diagnostics);
+        visit_components(tree, path, components, diagnostics);
         return;
     }
     if metadata.is_file() {
-        inspect_component_file(root, path, components, diagnostics);
+        inspect_component_file(tree, path, components, diagnostics);
     }
 }
 
 fn inspect_component_file(
-    root: &Path,
+    tree: ComponentTree<'_>,
     path: &Path,
     components: &mut BTreeMap<String, ComponentFiles>,
     diagnostics: &mut Vec<Diagnostic>,
@@ -229,15 +234,16 @@ fn inspect_component_file(
         ));
         return;
     };
-    let Some(extension @ ("html" | "css")) = PageFileName::extension(name) else {
-        report_file_beside_view(root, path, name, diagnostics);
+    let current = (tree.current_name)(name);
+    let Some(extension @ ("html" | "css")) = PageFileName::extension(&current) else {
+        report_file_beside_view(tree.root, path, &current, diagnostics);
         return;
     };
     let Some(parent) = path.parent() else {
         return;
     };
-    let Some(component_name) = component_name(root, parent) else {
-        let relative = portable_path(path.strip_prefix(root).unwrap_or(path));
+    let Some(component_name) = component_name(tree.root, parent) else {
+        let relative = portable_path(path.strip_prefix(tree.root).unwrap_or(path));
         diagnostics.push(component_diagnostic(
             1401,
             &relative,
@@ -259,7 +265,7 @@ fn inspect_component_file(
     let old = slot
         .replace(path.to_path_buf())
         .filter(|old| old.parent() == path.parent());
-    diagnostics.extend(old.map(|old| two_names_diagnostic(root, &old, path)));
+    diagnostics.extend(old.map(|old| two_names_diagnostic(tree.root, &old, path)));
 }
 
 fn two_names_diagnostic(root: &Path, old: &Path, new: &Path) -> Diagnostic {
@@ -286,7 +292,7 @@ fn report_file_beside_view(
     name: &str,
     diagnostics: &mut Vec<Diagnostic>,
 ) {
-    if name == "tac.modules.json" {
+    if path.ends_with("tac.modules.json") {
         return;
     }
     let relative = portable_path(path.strip_prefix(root).unwrap_or(path));
@@ -597,19 +603,26 @@ mod tests {
         assert!(names.contains("product-card"), "{names:?}");
     }
 
+    fn current_name(name: &str) -> String {
+        name.replace("former.", "view.")
+    }
+
     #[test]
-    fn a_component_under_the_old_names_is_still_read() {
+    fn a_component_is_read_by_its_current_name() {
         let root = project();
         let component = root.path().join("client/components/product/card");
-        write(&component.join("tac.html"), "<p>{label}</p>");
-        write(&component.join("tac.css"), "p { margin: 0 }");
+        write(&component.join("former.html"), "<p>{label}</p>");
+        write(&component.join("former.css"), "p { margin: 0 }");
 
-        let registry = ComponentRegistry::discover(root.path()).expect("registry");
+        let registry =
+            ComponentRegistry::discover_named(root.path(), current_name).expect("registry");
         let style = registry
             .get("product-card")
             .and_then(super::ComponentDefinition::style_path)
             .and_then(Path::file_name);
-        assert_eq!(style, Some("tac.css".as_ref()));
+        assert_eq!(style, Some("former.css".as_ref()));
+        let unnamed = ComponentRegistry::discover(root.path()).expect("registry");
+        assert!(unnamed.names().is_empty());
     }
 
     #[test]
@@ -617,17 +630,15 @@ mod tests {
         let root = project();
         let component = root.path().join("client/components/product/card");
         write(&component.join("view.html"), "<p>new</p>");
-        write(&component.join("tac.html"), "<p>old</p>");
+        write(&component.join("former.html"), "<p>old</p>");
 
-        let failure = ComponentRegistry::discover(root.path()).expect_err("two names");
+        let failure =
+            ComponentRegistry::discover_named(root.path(), current_name).expect_err("two names");
         let text = failure.to_string();
         assert!(text.contains("KW1401"), "{text}");
         assert!(text.contains("product/card/view.html"), "{text}");
-        assert!(text.contains("product/card/tac.html"), "{text}");
-        assert!(
-            text.contains("Keep view.html and delete tac.html."),
-            "{text}"
-        );
+        assert!(text.contains("product/card/former.html"), "{text}");
+        assert!(text.contains("same component file"), "{text}");
     }
 
     #[test]

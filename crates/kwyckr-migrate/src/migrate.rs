@@ -10,7 +10,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::migration::{MigrationFinding, MigrationReport, MigrationStatus};
-use yckr_core::page_file_name::PageFileName;
 
 mod built_client;
 #[cfg(test)]
@@ -30,11 +29,15 @@ mod old_page_name;
 mod old_page_name_tests;
 mod page_component;
 mod page_markup;
+mod page_name;
+#[cfg(test)]
+mod page_name_tests;
 mod refused_name;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod scaffold_check_tests;
 pub use fix::{MigrationFix, MigrationFixPlan};
+use page_name::PageName;
 
 pub(crate) trait MigrationFindingExt {
     fn realm_imports(relative: &str, source: &str) -> Vec<MigrationFinding> {
@@ -605,12 +608,12 @@ fn observe_file_contents(
     signals: &mut ProjectSignals,
     findings: &mut Vec<MigrationFinding>,
 ) -> Result<(), Failure> {
-    if PageFileName::is_view(name) {
+    if PageName::is_view(name) {
         let source = read_source(root, relative, "view")?;
         signals.observe(&source);
         classify_view(relative, &source, findings);
     }
-    if matches!(PageFileName::extension(name), Some("js" | "ts")) {
+    if matches!(PageName::extension(name), Some("js" | "ts")) {
         signals.observe(&read_source(root, relative, "client module")?);
         signals.client_module = true;
     }
@@ -755,7 +758,7 @@ fn classify_moved_companion(relative: &str, name: &str) -> Option<MigrationFindi
     if relative.starts_with("client/components/") && is_component_companion(name) {
         return Some(component_companion_finding(relative, name));
     }
-    if relative.starts_with("client/pages/") && crate::project::companion_kind(name).is_some() {
+    if relative.starts_with("client/pages/") && PageName::companion_kind(name).is_some() {
         return Some(page_companion_finding(relative));
     }
     None
@@ -826,7 +829,7 @@ fn is_component_companion(name: &str) -> bool {
     if matches!(name, "tachyon-island.js" | "tachyon-island.ts") {
         return true;
     }
-    crate::project::companion_kind(name).is_some_and(|kind| !matches!(kind, CompanionKind::Style))
+    PageName::companion_kind(name).is_some_and(|kind| !matches!(kind, CompanionKind::Style))
 }
 
 fn component_companion_finding(relative: &str, name: &str) -> MigrationFinding {
@@ -875,7 +878,7 @@ fn classify_name(relative: &str, name: &str) -> Option<MigrationFinding> {
 }
 
 fn classify_view_or_handler(relative: &str, name: &str) -> Option<MigrationFinding> {
-    if PageFileName::is_view(name) {
+    if PageName::is_view(name) {
         return Some(MigrationFinding::new(
             relative,
             "view.tac",
@@ -916,7 +919,7 @@ fn classify_companion(relative: &str, name: &str) -> Option<MigrationFinding> {
     if name == "yon.css" {
         return Some(style_companion(relative));
     }
-    match PageFileName::extension(name)? {
+    match PageName::extension(name)? {
         "js" | "ts" => Some(MigrationFinding::new(
             relative,
             "companion.controller",
@@ -1156,7 +1159,7 @@ fn migration_failure(message: &str) -> Failure {
 }
 
 fn compile_views(root: &Path) -> Vec<MigrationFinding> {
-    let (names, mut findings) = match ComponentRegistry::discover(root) {
+    let (names, mut findings) = match ComponentRegistry::discover_named(root, PageName::current) {
         Ok(registry) => (registry.names(), Vec::new()),
         Err(failure) => (
             BTreeSet::new(),
@@ -1204,7 +1207,7 @@ fn view_sources(root: &Path) -> Vec<PathBuf> {
                 }
                 continue;
             }
-            if PageFileName::is_view(&name) {
+            if PageName::is_view(&name) {
                 sources.push(entry.path());
             }
         }

@@ -1,4 +1,5 @@
 use super::page_component::PageComponent;
+use super::page_name::PageName;
 use super::{MigrationFinding, MigrationStatus, portable_path, view_sources};
 use crate::compiler::PageUpgrade;
 use crate::template::ComponentRegistry;
@@ -23,7 +24,7 @@ impl PageMarkup {
     }
 
     pub(super) fn component_names(root: &Path) -> BTreeSet<String> {
-        ComponentRegistry::discover(root)
+        ComponentRegistry::discover_named(root, PageName::current)
             .map_or_else(|_| BTreeSet::new(), |registry| registry.names())
     }
 
