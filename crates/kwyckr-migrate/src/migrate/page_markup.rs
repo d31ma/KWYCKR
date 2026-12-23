@@ -11,6 +11,8 @@ use yckr_diagnostics::Diagnostic;
 pub(super) struct PageMarkup;
 
 impl PageMarkup {
+    const COMPONENTS: &'static str = "client/components";
+
     pub(super) fn findings(root: &Path) -> Vec<MigrationFinding> {
         let names = Self::component_names(root);
         view_sources(&root.join(PageComponent::PAGES))
@@ -25,7 +27,16 @@ impl PageMarkup {
 
     pub(super) fn component_names(root: &Path) -> BTreeSet<String> {
         ComponentRegistry::discover_named(root, PageName::current)
-            .map_or_else(|_| BTreeSet::new(), |registry| registry.names())
+            .map_or_else(|_| Self::folder_names(root), |registry| registry.names())
+    }
+
+    fn folder_names(root: &Path) -> BTreeSet<String> {
+        let components = root.join(Self::COMPONENTS);
+        view_sources(&components)
+            .iter()
+            .filter_map(|view| view.parent()?.strip_prefix(&components).ok())
+            .map(|folder| portable_path(folder).replace('/', "-"))
+            .collect()
     }
 
     fn finding(root: &Path, path: &Path, names: &BTreeSet<String>) -> Option<MigrationFinding> {
