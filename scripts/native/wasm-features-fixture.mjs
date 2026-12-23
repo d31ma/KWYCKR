@@ -259,17 +259,17 @@ class YonHttpCheck {
   static steps = `    const greeting = () => this.service('greeting');
     const origin = document.querySelector('meta[name="tachyon-yon-origin"]')?.content;
     await this.ready(['greeting']);
-    await this.until(() => [...document.querySelectorAll('button')].some((button) => button.textContent.trim() === 'Ask Yon'), 'the Ask Yon button');
-    this.press('Ask Yon');
-    await this.until(() => this.pageHas('Hello from Yon'), 'the answer from Yon');
+    await this.until(() => [...document.querySelectorAll('button')].some((button) => button.textContent.trim() === 'Ask the server'), 'the Ask the server button');
+    this.press('Ask the server');
+    await this.until(() => this.pageHas('Hello from the server'), 'the answer from the server');
     this.ok('a WebAssembly HTTPClient read the answer of a Yon route on tac.yon.origin ' + origin);
     if (this.pageHas('Clear cached answer')) {
-      this.press('Ask Yon');
+      this.press('Ask the server');
       await this.until(() => Number(greeting().loads) === 2, 'the second read');
       this.press('Clear cached answer');
       await this.until(() => Number(greeting().clears) === 1, 'the ClearCache call to Yon');
-      this.press('Ask Yon');
-      await this.until(() => Number(greeting().loads) === 3 && this.pageHas('Hello from Yon'), 'the read after ClearCache');
+      this.press('Ask the server');
+      await this.until(() => Number(greeting().loads) === 3 && this.pageHas('Hello from the server'), 'the read after ClearCache');
       this.ok('a Cached read, a ClearCache POST to Yon and a fresh read answered in the app');
     }
     if (this.pageHas('Use custom adapter')) {
