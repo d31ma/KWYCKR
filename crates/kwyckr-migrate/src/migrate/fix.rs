@@ -1,3 +1,4 @@
+use super::page_name::PageName;
 use super::{
     MigrationAnalysis, is_ignored_directory, migration_failure, portable_path, sorted_entries,
 };
@@ -24,7 +25,6 @@ use std::ffi::OsStr;
 use std::fmt::Write as _;
 use std::fs;
 use std::path::{Component, Path, PathBuf};
-use yckr_core::page_file_name::PageFileName;
 
 mod arguments;
 mod braced_attributes;
@@ -481,7 +481,7 @@ impl MigrationFix {
             relative.starts_with("client/"),
             path.file_name()
                 .and_then(OsStr::to_str)
-                .is_some_and(PageFileName::is_view),
+                .is_some_and(PageName::is_view),
         ];
         let is_folder_source = [in_source_folder, Self::is_source(path)];
         [
@@ -1252,7 +1252,7 @@ impl MigrationFixPlan {
     }
 
     fn is_view_file(name: &str, path: &Path) -> Result<bool, Failure> {
-        if !PageFileName::is_view(name) {
+        if !PageName::is_view(name) {
             return Ok(false);
         }
         MigrationFix::is_small_file(path)

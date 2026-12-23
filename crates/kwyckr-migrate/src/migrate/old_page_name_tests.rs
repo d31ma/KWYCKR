@@ -180,6 +180,30 @@ fn the_check_names_every_old_page_file_and_the_command_that_renames_it() {
 }
 
 #[test]
+fn the_check_finds_the_components_of_an_old_project() {
+    let findings = NamedProject::named(NamedProject::OLD).findings();
+    let refused = findings
+        .iter()
+        .find(|finding| finding.status == MigrationStatus::Unsupported);
+    assert!(refused.is_none(), "{findings:?}");
+}
+
+#[test]
+fn the_check_refuses_a_component_file_under_two_names() {
+    let project = NamedProject::named(NamedProject::CURRENT);
+    project.write("client/components/hero/tac.html", "<p>Old</p>\n");
+    let findings = project.findings();
+    let refused = findings
+        .iter()
+        .find(|finding| finding.feature == "view.compile.KW1401")
+        .expect("two names");
+    assert_eq!(
+        refused.action.as_deref(),
+        Some("Keep view.html and delete tac.html.")
+    );
+}
+
+#[test]
 fn a_page_file_under_two_names_stays_with_a_manual_step() {
     let project = NamedProject::named(NamedProject::CURRENT);
     project.write("client/components/hero/tac.html", "<p>Old</p>\n");

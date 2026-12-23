@@ -1,28 +1,26 @@
 use super::fix::MigrationFix;
+use super::page_name::PageName;
 use super::{MigrationFinding, MigrationStatus};
 use std::path::Path;
-use yckr_core::page_file_name::PageFileName;
 
 pub(super) struct OldPageName;
 
 impl OldPageName {
     pub(super) const FOLDERS: [&'static str; 2] = ["client/pages", "client/components"];
     const FEATURE: &'static str = "page.old_name";
-    const OLD_STEM: &'static str = "tac";
-    const CURRENT_STEM: &'static str = "view";
     const VIEW_EXTENSIONS: [&'static str; 2] = ["html", "css"];
 
     pub(super) fn current(relative: &str) -> Option<String> {
         let (folder, name) = relative.rsplit_once('/')?;
-        let extension = PageFileName::extension(name)?;
+        let extension = PageName::extension(name)?;
         let renamed = [Self::is_page_folder(folder), Self::is_page_file(extension)] == [true, true];
-        let current = PageFileName::new_name(name).filter(|_| renamed)?;
+        let current = PageName::renamed(name).filter(|_| renamed)?;
         Some(format!("{folder}/{current}"))
     }
 
     pub(super) fn on_disk(root: &Path, folder: &str, extension: &str) -> String {
-        let current = format!("{folder}/{}.{extension}", Self::CURRENT_STEM);
-        let old = format!("{folder}/{}.{extension}", Self::OLD_STEM);
+        let current = format!("{folder}/{}.{extension}", PageName::CURRENT_STEM);
+        let old = format!("{folder}/{}.{extension}", PageName::OLD_STEM);
         let only_old = [root.join(&current).exists(), root.join(&old).exists()] == [false, true];
         [current, old][usize::from(only_old)].clone()
     }

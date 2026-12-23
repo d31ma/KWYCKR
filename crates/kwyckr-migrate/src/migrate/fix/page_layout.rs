@@ -1,6 +1,7 @@
 use super::super::old_page_name::OldPageName;
 use super::super::page_component::PageComponent;
 use super::super::page_markup::PageMarkup;
+use super::super::page_name::PageName;
 use super::super::{portable_path, view_sources};
 use super::manifest::ManifestMigration;
 use super::page_sources::PageSources;
@@ -10,7 +11,6 @@ use crate::compiler::{PageUpgrade, SplitStyles};
 use serde_json::{Map, Value};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use yckr_core::page_file_name::PageFileName;
 use yckr_core::sorted_json::SortedJson;
 
 #[derive(Default)]
@@ -72,7 +72,7 @@ impl PageLayout {
 
     fn has_extension(relative: &str, extension: &str) -> bool {
         let name = relative.rsplit_once('/').map_or(relative, |(_, name)| name);
-        PageFileName::extension(name) == Some(extension)
+        PageName::extension(name) == Some(extension)
     }
 
     fn add_pages(&mut self, planned: &[String], names: &BTreeSet<String>, views: &[String]) {

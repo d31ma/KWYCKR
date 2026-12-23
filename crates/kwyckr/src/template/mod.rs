@@ -16,6 +16,7 @@ mod component_slots;
 mod component_style_ownership;
 #[cfg(test)]
 mod component_style_ownership_tests;
+mod component_tree;
 mod context;
 mod event_binding_reads;
 mod event_name;
