@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 
 import { CargoArtifacts } from '../cargo-artifacts.mjs'
+import { MachineConfig } from '../machine-config.mjs'
 import { ProductBinaries } from '../product-binaries.mjs'
 import assert from 'node:assert/strict';
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { spawn, spawnSync } from 'node:child_process';
@@ -18,6 +19,29 @@ class StandaloneTest {
   static workspace = null;
   static cache = null;
   static environment = null;
+  static settingsFormat = 1;
+
+  /** @param {string} workspace @returns {Promise<void>} */
+  static async prepare(workspace) {
+    const home = path.join(workspace, 'home');
+    StandaloneTest.workspace = workspace;
+    StandaloneTest.cache = path.join(workspace, 'cache');
+    StandaloneTest.environment = StandaloneTest.privateEnvironment(home);
+    await StandaloneTest.writeSettings(path.join(home, MachineConfig.folder));
+  }
+
+  /** @param {string} folder @returns {Promise<void>} */
+  static async writeSettings(folder) {
+    const settings = { format: StandaloneTest.settingsFormat, [MachineConfig.cacheKey]: { [MachineConfig.cacheFolderKey]: StandaloneTest.cache } };
+    await mkdir(folder, { recursive: true });
+    await writeFile(path.join(folder, MachineConfig.fileName), JSON.stringify(settings));
+  }
+
+  /** @param {string} home @returns {NodeJS.ProcessEnv} */
+  static privateEnvironment(home) {
+    const toolchains = { RUSTUP_HOME: path.join(homedir(), '.rustup'), CARGO_HOME: path.join(homedir(), '.cargo') };
+    return { ...toolchains, ...process.env, HOME: home, USERPROFILE: home };
+  }
 }
 
 async function exists(file) {
@@ -49,11 +73,11 @@ async function stop(child) {
   await closed;
 }
 
-async function waitForHttp(url, deadline = Date.now() + 15_000) {
+async function waitForHttp(url, options = {}, deadline = Date.now() + 15_000) {
   let last;
   while (Date.now() < deadline) {
     try {
-      const response = await fetch(url);
+      const response = await fetch(url, options);
       if (response.ok) return response;
       last = new Error(`HTTP ${response.status}`);
     } catch (error) { last = error; }
@@ -102,8 +126,9 @@ async function checkWebBundle(project) {
 }
 
 async function checkServer() {
-  const response = await waitForHttp('http://127.0.0.1:18777/');
-  assert.deepEqual(await response.json(), { ok: true, framework: 'Tachyon' });
+  const page = await waitForHttp('http://127.0.0.1:18777/', { headers: { accept: 'text/html' } });
+  assert.match(page.headers.get('content-type') ?? '', /text\/html/);
+  assert.match(await page.text(), /spa-renderer\.js/);
   const runtime = await waitForHttp('http://127.0.0.1:18777/spa-renderer.js');
   assert.match(runtime.headers.get('content-type') ?? '', /javascript/);
 }
@@ -173,9 +198,7 @@ function checkNativeAbi() {
 }
 
 async function main() {
-  StandaloneTest.workspace = await mkdtemp(path.join(tmpdir(), 'tachyon-rust-standalone-'));
-  StandaloneTest.cache = path.join(StandaloneTest.workspace, 'cache');
-  StandaloneTest.environment = { ...process.env, TAC_CACHE_DIR: StandaloneTest.cache };
+  await StandaloneTest.prepare(await mkdtemp(path.join(tmpdir(), 'kwyckr-standalone-')));
   let server;
   let preview;
   let browser;
