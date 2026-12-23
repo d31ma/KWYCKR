@@ -33,8 +33,8 @@ class StorageGate {
     const project = mkdtempSync(path.join(tmpdir(), 'tachyon-budget-refusal-'))
     try {
       write(project, 'client/manifest.json', JSON.stringify({ tac: { scripts: ['/shared/scripts/BudgetPadding.js'] } }))
-      write(project, 'client/pages/tac.html', '<budget-control />\n')
-      write(project, 'client/components/budget/control/tac.html', '<main>Budget control</main>\n')
+      write(project, 'client/pages/view.html', '<budget-control />\n')
+      write(project, 'client/components/budget/control/view.html', '<main>Budget control</main>\n')
       const padding = Array.from({ length: 10_240 }, (_, index) => createHash('sha256').update(String(index)).digest('hex')).join('')
       write(project, 'client/shared/scripts/BudgetPadding.js', `export default class BudgetPadding { static _TEXT = '${padding}' }`)
       const built = spawnSync(StorageGate.binary, ['build', project], {
@@ -145,7 +145,7 @@ type GoNoteEntity struct {
 \ttext string
 }
 `);
-  write(project, 'client/components/storage/go/tac.html', '<p id="go">{goNotes.reads}</p>\n<button id="go-bump" on:click="goNotes.increment()">+</button>\n<p id="go-count">{goNotes.count}</p>\n<button id="go-keep" on:click="goNotes.keep()">keep</button>\n<p id="go-draft">{goNotes.draft}</p>\n');
+  write(project, 'client/components/storage/go/view.html', '<p id="go">{goNotes.reads}</p>\n<button id="go-bump" on:click="goNotes.increment()">+</button>\n<p id="go-count">{goNotes.count}</p>\n<button id="go-keep" on:click="goNotes.keep()">keep</button>\n<p id="go-draft">{goNotes.draft}</p>\n');
   write(project, 'client/stores/GoNoteStore.go', `// @Store(GoNoteEntity, {"fields":["id","text"],"defaultSize":20,"maxSize":100,"setup":"GoNotesSetup"})
 type GoNoteStore interface {
 \tFindByText(text BehaviorValue) (BehaviorValue, error)
@@ -228,7 +228,7 @@ func (notes *GoNotesService) useRepository(action func(*BehaviorRepository) (Beh
 function writeRubyFixture(project) {
   write(project, 'client/setups/RubyNotesSetup.rb', '#[Setup]\nclass RubyNotesSetup\n  def self.configure(_execution)\n    {}\n  end\nend\n');
   write(project, 'client/entities/RubyNoteEntity.rb', '#[Entity({"adapter":"indexeddb"})]\n#[Table("rubyNotes")]\nclass RubyNoteEntity\n  # @return [String]\n  #[Id]\n  attr_reader :id\n  # @return [String]\n  attr_reader :text\nend\n');
-  write(project, 'client/components/storage/ruby/tac.html', '<p id="ruby">{rubyNotes.reads}</p>\n<button id="ruby-bump" on:click="rubyNotes.increment()">+</button>\n<p id="ruby-count">{rubyNotes.count}</p>\n<button id="ruby-keep" on:click="rubyNotes.keep()">keep</button>\n<p id="ruby-draft">{rubyNotes.draft}</p>\n');
+  write(project, 'client/components/storage/ruby/view.html', '<p id="ruby">{rubyNotes.reads}</p>\n<button id="ruby-bump" on:click="rubyNotes.increment()">+</button>\n<p id="ruby-count">{rubyNotes.count}</p>\n<button id="ruby-keep" on:click="rubyNotes.keep()">keep</button>\n<p id="ruby-draft">{rubyNotes.draft}</p>\n');
   write(project, 'client/stores/RubyNoteStore.rb', `#[Store(RubyNoteEntity, {"fields":["id","text"],"defaultSize":20,"maxSize":100,"setup":"RubyNotesSetup"})]
 class RubyNoteStore
   def find_by_text(text)
@@ -310,7 +310,7 @@ end
 }
 
 function writeRustFixture(project) {
-  write(project, 'client/components/storage/rs/tac.html', '<button id="rs-bump" on:click="rsCounter.increment()">+</button>\n<p id="rs-count">{rsCounter.count}</p>\n<button id="rs-keep" on:click="rsCounter.keep()">keep</button>\n<p id="rs-draft">{rsCounter.draft}</p>\n');
+  write(project, 'client/components/storage/rs/view.html', '<button id="rs-bump" on:click="rsCounter.increment()">+</button>\n<p id="rs-count">{rsCounter.count}</p>\n<button id="rs-keep" on:click="rsCounter.keep()">keep</button>\n<p id="rs-draft">{rsCounter.draft}</p>\n');
   write(project, 'client/setups/RsNotesSetup.rs', `#[Setup]
 struct RsNotesSetup {}
 impl RsNotesSetup {
@@ -383,7 +383,7 @@ impl RsCounterService {
 }
 
 function writeTypeScriptFixture(project) {
-  write(project, 'client/components/storage/ts/tac.html', '<button id="ts-keep" on:click="tsDraft.keep()">keep</button>\n<p id="ts-draft">{tsDraft.draft}</p>\n<button id="ts-bump" on:click="tsDraft.bump()">bump</button>\n<p id="ts-count">{tsDraft.count}</p>\n');
+  write(project, 'client/components/storage/ts/view.html', '<button id="ts-keep" on:click="tsDraft.keep()">keep</button>\n<p id="ts-draft">{tsDraft.draft}</p>\n<button id="ts-bump" on:click="tsDraft.bump()">bump</button>\n<p id="ts-count">{tsDraft.count}</p>\n');
   write(project, 'client/services/TsDraftService.ts', `@Service
 export default class TsDraftService {
   @SessionState
@@ -410,7 +410,7 @@ function emscriptenAvailable() {
 }
 
 function writeLuaFixture(project) {
-  write(project, 'client/components/storage/lua/tac.html', '<button id="lua-keep" on:click="luaDraft.keep()">keep</button>\n<p id="lua-draft">{luaDraft.draft}</p>\n');
+  write(project, 'client/components/storage/lua/view.html', '<button id="lua-keep" on:click="luaDraft.keep()">keep</button>\n<p id="lua-draft">{luaDraft.draft}</p>\n');
   write(project, 'client/services/LuaDraftService.lua', `-- @Service
 ---@class LuaDraftService
 LuaDraftService = {
@@ -428,7 +428,7 @@ end
 }
 
 function writeCppFixture(project) {
-  write(project, 'client/components/storage/cpp/tac.html', '<button id="cpp-keep" on:click="cppDraft.keep()">keep</button>\n<p id="cpp-draft">{cppDraft.draft}</p>\n');
+  write(project, 'client/components/storage/cpp/view.html', '<button id="cpp-keep" on:click="cppDraft.keep()">keep</button>\n<p id="cpp-draft">{cppDraft.draft}</p>\n');
   write(project, 'client/services/CppDraftService.hpp', `#pragma once
 #include <string>
 
@@ -465,7 +465,7 @@ final class SwiftNoteEntity {
     var text: String = ""
 }
 `);
-  write(project, 'client/components/storage/swift/tac.html', '<button id="swift-bump" on:click="swiftCounter.increment()">+</button>\n<p id="swift-count">{swiftCounter.count}</p>\n<button id="swift-keep" on:click="swiftCounter.keep()">keep</button>\n<p id="swift-draft">{swiftCounter.draft}</p>\n');
+  write(project, 'client/components/storage/swift/view.html', '<button id="swift-bump" on:click="swiftCounter.increment()">+</button>\n<p id="swift-count">{swiftCounter.count}</p>\n<button id="swift-keep" on:click="swiftCounter.keep()">keep</button>\n<p id="swift-draft">{swiftCounter.draft}</p>\n');
   write(project, 'client/stores/SwiftNoteStore.swift', `@Store(SwiftNoteEntity, {"fields":["id","text"],"defaultSize":20,"maxSize":100,"setup":"SwiftNotesSetup"})
 protocol SwiftNoteStore {
     func findByText(_ text: BehaviorJSON) async throws -> BehaviorJSON
@@ -567,7 +567,7 @@ class JavaNoteEntity {
     String text = "";
 }
 `);
-  write(project, 'client/components/storage/java/tac.html', '<button id="java-bump" on:click="javaCounter.increment()">+</button>\n<p id="java-count">{javaCounter.count}</p>\n<button id="java-keep" on:click="javaCounter.keepDraft()">keep</button>\n<p id="java-draft">{javaCounter.draft}</p>\n');
+  write(project, 'client/components/storage/java/view.html', '<button id="java-bump" on:click="javaCounter.increment()">+</button>\n<p id="java-count">{javaCounter.count}</p>\n<button id="java-keep" on:click="javaCounter.keepDraft()">keep</button>\n<p id="java-draft">{javaCounter.draft}</p>\n');
   write(project, 'client/stores/JavaNoteStore.java', `@Store(JavaNoteEntity.class, {"fields":["id","text"],"defaultSize":20,"maxSize":100,"setup":"JavaNotesSetup"})
 interface JavaNoteStore {
     Object findByText(String text);
@@ -678,7 +678,7 @@ class KtNoteEntity {
     var text: String = ""
 }
 `);
-  write(project, 'client/components/storage/kt/tac.html', '<p id="kt">{ktNotes.reads}</p>\n<button id="kt-bump" on:click="ktNotes.increment()">+</button>\n<p id="kt-count">{ktNotes.count}</p>\n<button id="kt-keep" on:click="ktNotes.keep()">keep</button>\n<p id="kt-draft">{ktNotes.draft}</p>\n');
+  write(project, 'client/components/storage/kt/view.html', '<p id="kt">{ktNotes.reads}</p>\n<button id="kt-bump" on:click="ktNotes.increment()">+</button>\n<p id="kt-count">{ktNotes.count}</p>\n<button id="kt-keep" on:click="ktNotes.keep()">keep</button>\n<p id="kt-draft">{ktNotes.draft}</p>\n');
   write(project, 'client/stores/KtNoteStore.kt', `@Store(KtNoteEntity::class, {"fields":["id","text"],"defaultSize":20,"maxSize":100,"setup":"KtNotesSetup"})
 interface KtNoteStore {
     fun findByText(text: String): Any?
@@ -769,7 +769,7 @@ public sealed class CsNoteEntity {
     public string text;
 }
 `);
-  write(project, 'client/components/storage/cs/tac.html', '<p id="cs">{csNotes.reads}</p>\n<button id="cs-bump" on:click="csNotes.increment()">+</button>\n<p id="cs-count">{csNotes.count}</p>\n<button id="cs-keep" on:click="csNotes.keep()">keep</button>\n<p id="cs-draft">{csNotes.draft}</p>\n');
+  write(project, 'client/components/storage/cs/view.html', '<p id="cs">{csNotes.reads}</p>\n<button id="cs-bump" on:click="csNotes.increment()">+</button>\n<p id="cs-count">{csNotes.count}</p>\n<button id="cs-keep" on:click="csNotes.keep()">keep</button>\n<p id="cs-draft">{csNotes.draft}</p>\n');
   write(project, 'client/stores/CsNoteStore.cs', `[Store(typeof(CsNoteEntity), {"fields":["id","text"],"defaultSize":20,"maxSize":100,"setup":"CsNotesSetup"})]
 public interface CsNoteStore {
     System.Threading.Tasks.Task<BehaviorJSON> findByText(BehaviorJSON text);
@@ -902,13 +902,13 @@ type JournalService(entries: JournalStore, converter: JournalConverter) =
     member this.titled() : Task<BehaviorJSON> =
         Task.FromResult(converter.toSummary(BehaviorJSON.Object(dict [ "body", BehaviorJSON.From("mapped"); "extra", BehaviorJSON.From(1) ])))
 `);
-  write(project, 'client/components/storage/journal/tac.html', '<p id="journal">{journal.label}</p>\n<button id="journal-bump" on:click="journal.increment()">+</button>\n<p id="journal-count">{journal.count}</p>\n<button id="journal-visit" on:click="journal.visit()">visit</button>\n<p id="journal-visits">{journal.visits}</p>\n');
+  write(project, 'client/components/storage/journal/view.html', '<p id="journal">{journal.label}</p>\n<button id="journal-bump" on:click="journal.increment()">+</button>\n<p id="journal-count">{journal.count}</p>\n<button id="journal-visit" on:click="journal.visit()">visit</button>\n<p id="journal-visits">{journal.visits}</p>\n');
 }
 
 function writeFixture(project) {
-  write(project, 'client/pages/tac.html', '<storage-page />\n');
+  write(project, 'client/pages/view.html', '<storage-page />\n');
   write(project, 'client/manifest.json', JSON.stringify({ tac: { visibility: { check: false }, budgets: { webassembly: 6144 } } }));
-  write(project, 'client/components/storage/page/tac.html', `<main aria-label="Storage">
+  write(project, 'client/components/storage/page/view.html', `<main aria-label="Storage">
   <button id="bump" on:click="storagePage.clicks += 1">bump</button>
   <button id="dark" on:click="storagePage.theme = 'dark'">dark</button>
   <p id="clicks">{storagePage.clicks}</p>
@@ -948,7 +948,7 @@ export default class StoragePageService {
   theme = 'light';
 }
 `);
-  write(project, 'client/components/storage/clients/tac.html', '<span hidden>{storageClients.label}</span>\n');
+  write(project, 'client/components/storage/clients/view.html', '<span hidden>{storageClients.label}</span>\n');
   for (const model of ['CacheWarmed', 'CacheAudited']) {
     write(project, `client/models/${model}.js`, `/**\n * @typedef {Object} ${model}\n * @property {integer} size\n */\nexport {}\n`);
   }
@@ -988,7 +988,7 @@ export default class StorageClientsService {
 }
 `);
   writeKeptFixture(project);
-  write(project, 'client/components/panel/detail/tac.html', '<p id="detail">{panelDetail.label}</p>\n');
+  write(project, 'client/components/panel/detail/view.html', '<p id="detail">{panelDetail.label}</p>\n');
   write(project, 'client/services/PanelDetailService.js', "@Service()\nexport default class PanelDetailService { label = 'detail'; }\n");
 }
 
@@ -998,7 +998,7 @@ class StorageSetup {
   static configure() { return {}; }
 }
 `);
-  write(project, 'client/components/storage/catalog/tac.html', '<p id="catalog">{storageCatalog.reads}</p>\n');
+  write(project, 'client/components/storage/catalog/view.html', '<p id="catalog">{storageCatalog.reads}</p>\n');
   write(project, 'client/services/StorageCatalogService.js', `@Service
 @CacheSettings({"name":"catalog","ttlMs":4000,"maxBytes":4096,"maxEntries":2})
 export default class StorageCatalogService {
@@ -1052,8 +1052,8 @@ class NoteStore extends Repository {
   if (StorageGate.withJava) writeJavaFixture(project);
   if (StorageGate.withLua) writeLuaFixture(project);
   if (StorageGate.withCpp) writeCppFixture(project);
-  write(project, 'client/components/storage/notes/tac.html', '<p id="notes">{storageNotes.label}</p>\n');
-  write(project, 'client/components/storage/store/tac.html', '<p id="store-notes">{storeNotes.label}</p>\n');
+  write(project, 'client/components/storage/notes/view.html', '<p id="notes">{storageNotes.label}</p>\n');
+  write(project, 'client/components/storage/store/view.html', '<p id="store-notes">{storeNotes.label}</p>\n');
   write(project, 'client/converters/NoteConverter.js', `@Converter
 export default class NoteConverter {
   @Convert({"fields":[{"target":"kind","constant":"note"},{"source":"body","target":"title"}]})
@@ -1155,8 +1155,8 @@ export default class StorageNotesService {
 }
 
 function writeEarlyFixture(project) {
-  write(project, 'client/pages/early/tac.html', '<storage-early hydrate="interaction" />\n');
-  write(project, 'client/components/storage/early/tac.html', '<button id="early">{storageEarly.reads}</button>\n');
+  write(project, 'client/pages/early/view.html', '<storage-early hydrate="interaction" />\n');
+  write(project, 'client/components/storage/early/view.html', '<button id="early">{storageEarly.reads}</button>\n');
   write(project, 'client/services/StorageEarlyService.js', `@Service
 @CacheSettings({"name":"early","ttlMs":60000,"maxBytes":4096,"maxEntries":4})
 export default class StorageEarlyService {

@@ -32,9 +32,9 @@ class HotUpdateTest {
 function projectPaths(project) {
   const component = path.join(project, 'client/components/hot-counter')
   return {
-    templatePath: path.join(component, 'tac.html'),
+    templatePath: path.join(component, 'view.html'),
     modulePath: path.join(project, 'client/services/HotCounterService.js'),
-    stylePath: path.join(component, 'tac.css'),
+    stylePath: path.join(component, 'view.css'),
   }
 }
 

@@ -28,8 +28,8 @@ class PageAppsBrowserGate {
   static _otherTachyon = '0.0.0-other'
   static _plainFiles = {
     'client/manifest.json': '{"name":"Plain"}',
-    'client/pages/tac.html': '<page-plain />',
-    'client/components/page/plain/tac.html': '<h1>Plain page</h1>',
+    'client/pages/view.html': '<page-plain />',
+    'client/components/page/plain/view.html': '<h1>Plain page</h1>',
   }
 
   /** @returns {Promise<void>} */

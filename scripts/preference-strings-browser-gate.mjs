@@ -133,7 +133,7 @@ class PreferenceStringsBrowserGate {
     await snippet.getByRole('tab', { name: platform, exact: true, selected: true }).waitFor({ timeout: 5_000 })
     await snippet.locator('.demo-code-name', { hasText: companion }).waitFor({ timeout: 5_000 })
     const names = await snippet.locator('.demo-code-name').allTextContents()
-    assert.deepEqual(names.sort(), [`client/services/${companion}`, 'client/components/probe/tac.html'].sort())
+    assert.deepEqual(names.sort(), [`client/services/${companion}`, 'client/components/probe/view.html'].sort())
   }
 
   static observe(page, origin, diagnostics) {

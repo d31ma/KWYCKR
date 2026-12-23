@@ -218,11 +218,11 @@ func (service *${className}) Stop() { service.Release() }
   static sources() {
     return {
       'client/manifest.json': GoPageProviderIdentity.twoSameShapedServicesManifest,
-      'client/pages/tac.html': '<provider-scope />\n',
-      'client/pages/control/tac.html': '<writer-panel />\n',
-      'client/components/provider/scope/tac.html': '<main><button id="hide" on:click="visibility.show = false">Hide both consumers</button><button id="show" on:click="visibility.show = true">Show both consumers</button><logic :if="visibility.show"><writer-panel /><reader-panel /></logic></main>\n',
-      'client/components/writer/panel/tac.html': GoPageProviderIdentity.panel('writer'),
-      'client/components/reader/panel/tac.html': GoPageProviderIdentity.panel('reader'),
+      'client/pages/view.html': '<provider-scope />\n',
+      'client/pages/control/view.html': '<writer-panel />\n',
+      'client/components/provider/scope/view.html': '<main><button id="hide" on:click="visibility.show = false">Hide both consumers</button><button id="show" on:click="visibility.show = true">Show both consumers</button><logic :if="visibility.show"><writer-panel /><reader-panel /></logic></main>\n',
+      'client/components/writer/panel/view.html': GoPageProviderIdentity.panel('writer'),
+      'client/components/reader/panel/view.html': GoPageProviderIdentity.panel('reader'),
       'client/services/VisibilityService.js': '@Service()\nexport default class VisibilityService { show = true; }\n',
       'client/services/WriterService.go': GoPageProviderIdentity.service('writer'),
       'client/services/ReaderService.go': GoPageProviderIdentity.service('reader'),

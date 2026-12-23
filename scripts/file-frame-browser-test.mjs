@@ -35,8 +35,8 @@ class FileFrameBrowserTest {
       mkdirSync(path.dirname(file), { recursive: true })
       writeFileSync(file, text)
     }
-    write('client/pages/tac.html', '<test-view1 />')
-    write('client/components/test/view1/tac.html', '<main aria-label="Home"><h1>Home</h1></main>')
+    write('client/pages/view.html', '<test-view1 />')
+    write('client/components/test/view1/view.html', '<main aria-label="Home"><h1>Home</h1></main>')
     write('client/manifest.json', JSON.stringify({ tac: { frames: { files: ['documents'] } } }))
     write('server/controllers/FilesController.js', "@RequestRoute('/files')\n@Public\nexport class FilesController {\n  @GetRoute('/{key...}')\n  @FileAnswer('documents')\n  getFile(@FromPath key) {\n    return key\n  }\n}\n")
     const keyFile = path.join(this.fixture, 'backend.key')

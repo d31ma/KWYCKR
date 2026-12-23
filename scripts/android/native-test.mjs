@@ -81,9 +81,9 @@ parent.postMessage({probe:'android-frame', exposed:!!host, result}, '*');
     const name = prefix ? 'Second' : 'First';
     const instance = `android${name}`;
     const keptView = prefix ? '' : '<android-kept />';
-    write(project, `client/pages/${prefix}tac.html`, `<android-${name.toLowerCase()} />${keptView}`);
-    write(project, `client/components/android/${name.toLowerCase()}/tac.html`, androidView(name, instance));
-    write(project, `client/components/android/${name.toLowerCase()}/tac.css`, 'h1 { color: rgb(12, 34, 56); }');
+    write(project, `client/pages/${prefix}view.html`, `<android-${name.toLowerCase()} />${keptView}`);
+    write(project, `client/components/android/${name.toLowerCase()}/view.html`, androidView(name, instance));
+    write(project, `client/components/android/${name.toLowerCase()}/view.css`, 'h1 { color: rgb(12, 34, 56); }');
     write(project, `client/services/Android${name}Service.js`, `@Service()
 export default class Android${name}Service {
   received = '';${prefix ? '' : `
@@ -101,7 +101,7 @@ export default class Android${name}Service {
 }
 
 function writeKeptStorageFixture(project) {
-  write(project, 'client/components/android/kept/tac.html', `<section aria-label="Kept storage">
+  write(project, 'client/components/android/kept/view.html', `<section aria-label="Kept storage">
 <p>Kept note: {androidKept.note}</p>
 <p>Kept row: {androidKept.row}</p>
 <p>Kept cache: {androidKept.cached}</p>

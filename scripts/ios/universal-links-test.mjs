@@ -50,8 +50,8 @@ class IosUniversalLinksGate {
     const native = { apple: { teamId: IosUniversalLinksGate.team } };
     write('client/manifest.json', JSON.stringify({ name: 'LinkGate', start_url: '/', tac: { origin: `https://${host}`, application, ...checks }, native }));
     for (const [prefix, page] of [['', 'home'], ['orders/', 'orders']]) {
-      write('client/pages/' + prefix + 'tac.html', `<link-${page} />`);
-      write('client/components/link/' + page + '/tac.html', `<main><h1>${page}</h1><p id="path">{linkProbe.path}</p></main>`);
+      write('client/pages/' + prefix + 'view.html', `<link-${page} />`);
+      write('client/components/link/' + page + '/view.html', `<main><h1>${page}</h1><p id="path">{linkProbe.path}</p></main>`);
     }
     write('client/services/LinkProbeService.js', `@Service()
 export default class LinkProbeService {

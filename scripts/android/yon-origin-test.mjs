@@ -51,7 +51,7 @@ class NativeReachService {
     fun processId(): Int = android.os.Process.myPid()
 }
 `,
-    'client/components/kotlin/reach/tac.html': '<button on:click="nativeReach.ask()">Ask Yon natively</button>\n<p id="native-reach">{nativeReach.message}</p>\n',
+    'client/components/kotlin/reach/view.html': '<button on:click="nativeReach.ask()">Ask Yon natively</button>\n<p id="native-reach">{nativeReach.message}</p>\n',
     'server/models/Greeting.ts': 'export interface Greeting {\n  message: string;\n}\n',
     'server/controllers/GreetingController.js': `/** @import { Greeting } from '/models/Greeting.ts' */
 @RequestRoute("/api/greeting")

@@ -39,8 +39,8 @@ shared files live there. A wrong value stops the build with `TY1601`.
 ### Pages keep their full addresses
 
 The page folders of the app are routes under the prefix:
-`client/pages/tac.html` is the page `/chat`, and
-`client/pages/_id/tac.html` is `/chat/_id`. Every place that names a route
+`client/pages/view.html` is the page `/chat`, and
+`client/pages/_id/view.html` is `/chat/_id`. Every place that names a route
 uses the full address: the route manifest, `tac.metadata`, the server, the
 route budget and `page.path` in the browser. A team that moves the folder
 `client/pages/chat/` of a bigger app into its own app with

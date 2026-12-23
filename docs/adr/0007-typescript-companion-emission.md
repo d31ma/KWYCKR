@@ -5,8 +5,9 @@
 
 ## Context
 
-`tac.ts` is a legacy source convention. To emit it, Tachyon must turn
-TypeScript into JavaScript, because a browser cannot read type annotations.
+A TypeScript file beside a view is a legacy source convention. To emit it, the
+build must turn TypeScript into JavaScript, because a browser cannot read type
+annotations.
 Type *checking* is a separate problem. `ty` does not claim to check types.
 This repository already checks types with its own typecheck step.
 
@@ -27,7 +28,7 @@ applies here.
 
 ## Decision
 
-Emit `tac.ts` by running the TypeScript compiler, version 6 or newer, as a
+Emit `view.ts` by running the TypeScript compiler, version 6 or newer, as a
 bounded external process.
 
 `ty` looks for the compiler in the project first. So `node_modules/.bin/tsc`
@@ -57,7 +58,7 @@ Benefits:
 
 Costs:
 
-- To build a project that uses `tac.ts`, TypeScript 6 or newer must now be
+- To build a project that uses `view.ts`, TypeScript 6 or newer must now be
   installed. Version 6 is the first version that accepts `--ignoreConfig`. We
   checked this against 5.6, 5.9, 6.0.3 and 7.0.2.
 - This is a new toolchain requirement at build time. It applies only to
@@ -85,7 +86,7 @@ correct.
 
 ## Acceptance Gate
 
-- [x] `tac.ts` emits JavaScript with types erased and enums desugared.
+- [x] `view.ts` emits JavaScript with types erased and enums desugared.
 - [x] The generated document references the emitted module.
 - [x] A compiler older than version 7 reports a version requirement rather
       than an unknown-option error.

@@ -103,7 +103,7 @@ Status: complete on 2026-07-26. The normative behavior is recorded in
 - [x] The real `ty` binary initializes, builds, and serves one generated
       project.
 - [x] Repeated builds are byte-identical and emit Route Manifest v1.
-- [x] Static `tac.html` routes and `yon.*` REST handlers have canonical ordering.
+- [x] Static `view.html` routes and `yon.*` REST handlers have canonical ordering.
 - [x] Unsupported Phase 2/3 syntax fails with stable diagnostics.
 - [x] A failed build keeps the last known-good output.
 - [x] Tests exercise HTTP GET, HEAD, 404, path traversal resistance, and

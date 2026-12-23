@@ -20,8 +20,8 @@ The example below shows two files:
 
 - `client/remotes/CatalogClient.js` defines the client.
 - `client/services/CatalogService.js` defines the service. The component
-  `client/components/catalog/panel/tac.html` addresses this service as
-  `catalog`. The page `client/pages/catalog/tac.html` places that component as
+  `client/components/catalog/panel/view.html` addresses this service as
+  `catalog`. The page `client/pages/catalog/view.html` places that component as
   `<catalog-panel />`.
 
 ```javascript
@@ -353,7 +353,7 @@ same service beside it. Add one file for each language the service must reach:
   service language reaches every target.
 - Python is not a Tac service language. Dart is: it compiles to JavaScript
   for every target (ADR 0033).
-- A native `tac.*` file beside a component view is `TY1310`.
+- A native `view.*` file beside a component view is `TY1310`.
 
 ### The native bridge
 
@@ -453,8 +453,8 @@ discovery exists, use a field assignment or an explicit table.
 
 ## Pages compose components
 
-A page's `tac.html` holds component tags only, and a page has no companion
-files: markup, a `tac.css` or a `tac.js` beside a page fails with `TY1309`.
+A page's `view.html` holds component tags only, and a page has no companion
+files: markup, a `view.css` or a `view.js` beside a page fails with `TY1309`.
 `ty migrate fix --write` moves a 26.36.01 page's markup into
 `client/components/page/<name>/`, its global style rules into
 `client/shared/styles/<name>-page.css`, and, in an app with one page, its

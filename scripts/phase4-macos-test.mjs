@@ -138,9 +138,9 @@ export default class StorageCheckService {
   }
 }
 `)
-  writeProjectFile('client/components/storage/check/tac.html',
+  writeProjectFile('client/components/storage/check/view.html',
     `<p style="${Phase4Evidence.relaunchStorageStyle}">{storageCheck.report}</p>\n`)
-  const pagePath = join(Phase4Evidence.project, 'client/pages/tac.html')
+  const pagePath = join(Phase4Evidence.project, 'client/pages/view.html')
   const page = readFileSync(pagePath, 'utf8').trimEnd()
   writeFileSync(pagePath, `${page}\n<storage-check hydrate="load" />\n`)
 }

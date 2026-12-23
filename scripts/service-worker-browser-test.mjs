@@ -33,9 +33,9 @@ function write(relative, contents) {
 }
 
 function writeFixture() {
-  write('client/pages/tac.html', '<offline-page />\n');
-  write('client/components/offline/page/tac.html', '<main aria-label="Offline"><h1 id="title">{workerPage.title}</h1></main>\n');
-  write('client/components/offline/page/tac.css', '#title { color: rgb(0, 128, 0) }\n');
+  write('client/pages/view.html', '<offline-page />\n');
+  write('client/components/offline/page/view.html', '<main aria-label="Offline"><h1 id="title">{workerPage.title}</h1></main>\n');
+  write('client/components/offline/page/view.css', '#title { color: rgb(0, 128, 0) }\n');
   write('client/remotes/RuntimeClient.js', `@HTTPClient
 class RuntimeClient {
   @GetRequest("/api/runtime")
@@ -324,11 +324,11 @@ class AppsDeploy {
 function writeAppsSite(chatTitle) {
   const files = {
     'home/client/manifest.json': JSON.stringify({ name: 'Home', tac: { apps: { '/chat': '../chat' } } }),
-    'home/client/pages/tac.html': '<home-page />\n',
-    'home/client/components/home/page/tac.html': '<main><h1 id="home-title">Home</h1><a id="to-chat" href="/chat/">Chat</a></main>\n',
+    'home/client/pages/view.html': '<home-page />\n',
+    'home/client/components/home/page/view.html': '<main><h1 id="home-title">Home</h1><a id="to-chat" href="/chat/">Chat</a></main>\n',
     'chat/client/manifest.json': JSON.stringify({ name: 'Chat', tac: { mount: '/chat' } }),
-    'chat/client/pages/tac.html': '<chat-page />\n',
-    'chat/client/components/chat/page/tac.html': `<main><h1 id="chat-title">${chatTitle}</h1></main>\n`,
+    'chat/client/pages/view.html': '<chat-page />\n',
+    'chat/client/components/chat/page/view.html': `<main><h1 id="chat-title">${chatTitle}</h1></main>\n`,
   };
   for (const [relative, contents] of Object.entries(files)) {
     const file = path.join(AppsDeploy.site, relative);

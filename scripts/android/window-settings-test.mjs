@@ -52,9 +52,9 @@ class AndroidWindowSettingsGate {
       tac: { application: { id: packageName, version: '1.0.0', window }, styles: ['/shared/window-probe.css'] },
     }));
     write(project, 'client/shared/window-probe.css', 'html, body { margin: 0; background: transparent; font: 14px sans-serif; }\n');
-    write(project, 'client/pages/tac.html', '<window-probe />\n');
-    write(project, 'client/components/window/probe/tac.html', '<header id="bar" style="height: var(--tac-titlebar-height, 0px); background: #ff00ff"></header><main><p>Window probe</p></main>');
-    write(project, 'client/components/window/probe/tac.css', 'main { padding: 8px; }\n');
+    write(project, 'client/pages/view.html', '<window-probe />\n');
+    write(project, 'client/components/window/probe/view.html', '<header id="bar" style="height: var(--tac-titlebar-height, 0px); background: #ff00ff"></header><main><p>Window probe</p></main>');
+    write(project, 'client/components/window/probe/view.css', 'main { padding: 8px; }\n');
     return project;
   }
 

@@ -152,11 +152,11 @@ public class CsStampService
 
   static files = {
     'client/manifest.json': '{"tac":{"browserApis":["clipboard","share","notifications","geolocation"],"names":{"words":["js","fs","cs","kt"]},"visibility":{"check":false}}}\n',
-    'client/pages/tac.html': '<stamp-index />\n',
-    'client/components/stamp/index/tac.html': '<main><h1>Browser APIs</h1></main>\n',
+    'client/pages/view.html': '<stamp-index />\n',
+    'client/components/stamp/index/view.html': '<main><h1>Browser APIs</h1></main>\n',
     ...Object.fromEntries(WebApiGate.languages.flatMap((language) => [
-      [`client/pages/${language}/tac.html`, `<stamp-${language} />\n`],
-      [`client/components/stamp/${language}/tac.html`, `<main><p id="${language}">{${language}Stamp.label}</p>
+      [`client/pages/${language}/view.html`, `<stamp-${language} />\n`],
+      [`client/components/stamp/${language}/view.html`, `<main><p id="${language}">{${language}Stamp.label}</p>
 <button id="${language}-copy" on:click="${language}Stamp.copy('from ${language}')">Copy</button>
 <button id="${language}-paste" on:click="${language}Stamp.paste()">Paste</button>
 <button id="${language}-ask" on:click="${language}Stamp.ask()">Ask</button>
@@ -929,10 +929,10 @@ class KtStampService {
 
   static aheadOfTimeFiles = {
     'client/manifest.json': WebApiGate.aotManifest,
-    'client/pages/tac.html': WebApiGate.files['client/pages/tac.html'],
-    'client/components/stamp/index/tac.html': WebApiGate.files['client/components/stamp/index/tac.html'],
-    'client/pages/cs/tac.html': '<stamp-cs />\n',
-    'client/components/stamp/cs/tac.html': WebApiGate.files['client/components/stamp/cs/tac.html'],
+    'client/pages/view.html': WebApiGate.files['client/pages/view.html'],
+    'client/components/stamp/index/view.html': WebApiGate.files['client/components/stamp/index/view.html'],
+    'client/pages/cs/view.html': '<stamp-cs />\n',
+    'client/components/stamp/cs/view.html': WebApiGate.files['client/components/stamp/cs/view.html'],
     'client/services/CsStampService.cs': WebApiGate.csharpStamp,
   }
 

@@ -136,10 +136,10 @@ automatically. See [ADR 0025](adr/0025-required-constructor-inference.md).
 ```text
 client/
   pages/money/
-    tac.html
+    view.html
   components/money/panel/
-    tac.html
-    tac.css
+    view.html
+    view.css
   services/MoneyService.ts
   setups/MoneySetup.ts
   entities/MoneyEntity.ts
@@ -152,8 +152,8 @@ server/
 
 Client:
 
-- A Client page under client/pages holds only a composing tac.html.
-- A component under client/components holds its view and an optional tac.css.
+- A Client page under client/pages holds only a composing view.html.
+- A component under client/components holds its view and an optional view.css.
 - Behaviour is a `<Name>Service` class in client/services. The view addresses
   it by its instance name.
 - Client has no SSR (server-side rendering) mode.
@@ -254,7 +254,7 @@ that language.
   not reject method strings, instance fields or deferred arrow-function
   bodies.
 
-Role-bearing declarations cannot stay inline in tac.* or yon.*, because those
+Role-bearing declarations cannot stay inline in view.* or yon.*, because those
 reserved file names cannot match a role type. A Server entry point may contain
 one of these:
 

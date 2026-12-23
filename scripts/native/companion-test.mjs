@@ -63,8 +63,8 @@ function writeServices(project) {
   for (const [route, name, source, methods] of [['', 'First', NativeServices.first, ['doubled', 'processId', 'announce']], ['second/', 'Second', NativeServices.second, ['doubled']]]) {
     const instance = `native${name}`;
     const buttons = methods.map((method) => `<button on:click="${instance}.${method}()">${method}</button>`).join('');
-    write(project, `client/pages/${route}tac.html`, `<native-${name.toLowerCase()} />`);
-    write(project, `client/components/native/${name.toLowerCase()}/tac.html`, `<main><p>{${instance}.count}</p>${buttons}</main>`);
+    write(project, `client/pages/${route}view.html`, `<native-${name.toLowerCase()} />`);
+    write(project, `client/components/native/${name.toLowerCase()}/view.html`, `<main><p>{${instance}.count}</p>${buttons}</main>`);
     write(project, `client/services/Native${name}Service.rs`, source);
   }
 }

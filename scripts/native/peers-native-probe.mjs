@@ -52,8 +52,8 @@ export class PeersNativeProbe {
   static files(settings) {
     return {
       'client/manifest.json': JSON.stringify(PeersNativeProbe.manifest(settings)),
-      'client/pages/tac.html': '<peer-probe hydrate="load" />\n',
-      'client/components/peer/probe/tac.html': `<main aria-label="${PeersNativeProbe.LABEL}"><p>{peerProbe.report}</p></main>\n`,
+      'client/pages/view.html': '<peer-probe hydrate="load" />\n',
+      'client/components/peer/probe/view.html': `<main aria-label="${PeersNativeProbe.LABEL}"><p>{peerProbe.report}</p></main>\n`,
       'client/shared/peer-probe.js': PeersNativeProbe.pageModule(),
       'client/services/PeerProbeService.js': PeersNativeProbe.service(settings.username ?? '', settings.credential ?? ''),
     }

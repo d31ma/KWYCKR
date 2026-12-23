@@ -126,12 +126,12 @@ impl SectionService {
       'client/models/SectionChosen.rs': 'pub struct SectionChosen {\n    pub section: String,\n}\n',
       'client/services/menus/LifetimeService.rs': ApplicationLifetimeFixture.application,
       'client/services/SectionService.rs': ApplicationLifetimeFixture.page,
-      'client/pages/guide/tac.html': '<gate-guide />',
-      'client/components/gate/guide/tac.html': '<main><h1>Guide</h1></main>',
+      'client/pages/guide/view.html': '<gate-guide />',
+      'client/components/gate/guide/view.html': '<main><h1>Guide</h1></main>',
     };
     for (const [prefix, page, title] of [['', 'home', 'Home'], ['status/', 'status', 'Status']]) {
-      files['client/pages/' + prefix + 'tac.html'] = `<gate-${page} hydrate="load" />`;
-      files['client/components/gate/' + page + '/tac.html'] = `<main><h1>${title}</h1><p id="instance">{section.instance}</p><p id="visits">{section.visits}</p><p id="section">{section.section}</p></main>`;
+      files['client/pages/' + prefix + 'view.html'] = `<gate-${page} hydrate="load" />`;
+      files['client/components/gate/' + page + '/view.html'] = `<main><h1>${title}</h1><p id="instance">{section.instance}</p><p id="visits">{section.visits}</p><p id="section">{section.section}</p></main>`;
     }
     return files;
   }

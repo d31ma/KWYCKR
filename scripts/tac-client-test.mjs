@@ -31,8 +31,8 @@ function write(root, name, contents) {
 function writeProductFixtures(root) {
   for (const extension of ['js', 'ts']) {
     write(root, `client/remotes/Products${extension.toUpperCase()}Client.${extension}`, ClientTest.clientSource.replace('ProductsClient', `Products${extension.toUpperCase()}Client`))
-    write(root, `client/pages/${extension}/tac.html`, `<products-${extension} />`)
-    write(root, `client/components/products/${extension}/tac.html`, `<main><p id="result">{products${extension.toUpperCase()}.result}</p></main>`)
+    write(root, `client/pages/${extension}/view.html`, `<products-${extension} />`)
+    write(root, `client/components/products/${extension}/view.html`, `<main><p id="result">{products${extension.toUpperCase()}.result}</p></main>`)
     write(root, `client/services/Products${extension.toUpperCase()}Service.${extension}`, `
 @Service()
 @NeedsAll()
@@ -67,8 +67,8 @@ class PricingDelegate {
     return product.name + '=' + this.catalogPriceDelegate.price(product.id);
   }
 }`)
-  write(root, 'client/pages/providers/tac.html', '<providers-panel />')
-  write(root, 'client/components/providers/panel/tac.html', '<main><p id="quote">{providersPanel.quote}</p></main>')
+  write(root, 'client/pages/providers/view.html', '<providers-panel />')
+  write(root, 'client/components/providers/panel/view.html', '<main><p id="quote">{providersPanel.quote}</p></main>')
   write(root, 'client/services/ProvidersPanelService.js', `
 @Service()
 @Needs(PricingDelegate, CatalogPriceDelegate)
@@ -93,10 +93,10 @@ export default class ProvidersPanelService {
 }
 
 function writePendingFixtures(root) {
-  write(root, 'client/pages/tac.html', '<gate-page />')
-  write(root, 'client/components/gate/page/tac.html', '<main><button id="hide" on:click="gatePage.show = false">Hide</button><logic :if="gatePage.show"><pending-request /></logic></main>')
+  write(root, 'client/pages/view.html', '<gate-page />')
+  write(root, 'client/components/gate/page/view.html', '<main><button id="hide" on:click="gatePage.show = false">Hide</button><logic :if="gatePage.show"><pending-request /></logic></main>')
   write(root, 'client/services/GatePageService.js', "@Service()\nexport default class GatePageService { show = true; }")
-  write(root, 'client/components/pending/request/tac.html', '<p id="pending">{pendingRequest.state}</p>')
+  write(root, 'client/components/pending/request/view.html', '<p id="pending">{pendingRequest.state}</p>')
   write(root, 'client/remotes/PendingClient.js', ClientTest.clientSource.replace('ProductsClient', 'PendingClient'))
   write(root, 'client/services/PendingRequestService.js', `
 @Service()
@@ -111,8 +111,8 @@ export default class PendingRequestService {
 }
 
 function writeLifetimeFixtures(root) {
-  write(root, 'client/pages/tallies/tac.html', '<tally-box /><tally-box />')
-  write(root, 'client/components/tally/box/tac.html', '<p><button class="tally-add" on:click="tally.add()">Add</button><button class="ledger-add" on:click="ledger.add()">Note</button><span class="tally">{tally.count}</span><span class="ledger">{ledger.count}</span></p>')
+  write(root, 'client/pages/tallies/view.html', '<tally-box /><tally-box />')
+  write(root, 'client/components/tally/box/view.html', '<p><button class="tally-add" on:click="tally.add()">Add</button><button class="ledger-add" on:click="ledger.add()">Note</button><span class="tally">{tally.count}</span><span class="ledger">{ledger.count}</span></p>')
   write(root, 'client/services/TallyService.ts', `@Service
 @Lifetime({"value":"prototype"})
 export default class TallyService {
@@ -127,9 +127,9 @@ export default class LedgerService {
 }
 
 function writeRequiredFixtures(root) {
-  write(root, 'client/pages/drawer/tac.html', '<drawer-panel :open="true" />')
-  write(root, 'client/pages/drawer/missing/tac.html', '<drawer-panel :open="null" />')
-  write(root, 'client/components/drawer/panel/tac.html', '<p id="drawer">{drawer.open} {drawer.label}</p>')
+  write(root, 'client/pages/drawer/view.html', '<drawer-panel :open="true" />')
+  write(root, 'client/pages/drawer/missing/view.html', '<drawer-panel :open="null" />')
+  write(root, 'client/components/drawer/panel/view.html', '<p id="drawer">{drawer.open} {drawer.label}</p>')
   write(root, 'client/services/DrawerService.js', `
 @Service()
 @NeedsAll()
@@ -140,8 +140,8 @@ export default class DrawerService {
 }
 
 function writeBooleanFixtures(root) {
-  write(root, 'client/pages/toggles/tac.html', '<toggle-panel />')
-  write(root, 'client/components/toggle/panel/tac.html', '<main><button id="open" on:click="togglePanel.open = true">Open</button><button id="close" on:click="togglePanel.open = false">Close</button><div id="backdrop" :hidden="!togglePanel.open">Backdrop</div><button id="save" :disabled="!togglePanel.open">Save</button><button id="menu" :aria-expanded="togglePanel.open" :aria-pressed="togglePanel.open" :aria-current="togglePanel.open ? \'page\' : null" :aria-busy="togglePanel.busy">Menu</button></main>')
+  write(root, 'client/pages/toggles/view.html', '<toggle-panel />')
+  write(root, 'client/components/toggle/panel/view.html', '<main><button id="open" on:click="togglePanel.open = true">Open</button><button id="close" on:click="togglePanel.open = false">Close</button><div id="backdrop" :hidden="!togglePanel.open">Backdrop</div><button id="save" :disabled="!togglePanel.open">Save</button><button id="menu" :aria-expanded="togglePanel.open" :aria-pressed="togglePanel.open" :aria-current="togglePanel.open ? \'page\' : null" :aria-busy="togglePanel.busy">Menu</button></main>')
   write(root, 'client/services/TogglePanelService.js', "@Service()\nexport default class TogglePanelService { open = false; busy = null; }")
 }
 
@@ -156,8 +156,8 @@ export default class SharedPageSetup {
     return {}
   }
 }`)
-  write(root, 'client/pages/setups/tac.html', '<setup-panel />')
-  write(root, 'client/components/setup/panel/tac.html', '<main><button id="first-read" on:click="firstPage.read()">First</button><button id="second-read" on:click="secondPage.read()">Second</button><p id="first-page">{firstPage.configured}/{firstPage.services}</p><p id="second-page">{secondPage.configured}/{secondPage.services}</p></main>')
+  write(root, 'client/pages/setups/view.html', '<setup-panel />')
+  write(root, 'client/components/setup/panel/view.html', '<main><button id="first-read" on:click="firstPage.read()">First</button><button id="second-read" on:click="secondPage.read()">Second</button><p id="first-page">{firstPage.configured}/{firstPage.services}</p><p id="second-page">{secondPage.configured}/{secondPage.services}</p></main>')
   for (const name of ['First', 'Second']) {
     write(root, `client/services/${name}PageService.js`, `
 @Service()

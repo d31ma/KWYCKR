@@ -31,7 +31,7 @@ Tachyon checks them when it builds.
 ### 1. Accessible views
 
 `ty build`, `ty preview`, `ty serve`, `ty bundle` and `ty test` check every
-`tac.html` view; `ty migrate check` lists every finding. The view must:
+`view.html` view; `yckr --kw migrate check` lists every finding. The view must:
 
 - give every `<img>` an `alt`; an empty `alt=""` is allowed only together
   with `role="presentation"`, `role="none"` or `aria-hidden="true"`;

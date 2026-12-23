@@ -23,9 +23,9 @@ class ApplicationStateCheck {
   static pause = 250
 
   static files = {
-    'client/pages/tac.html': '<state-panel hydrate="load" />\n<swift-panel hydrate="load" />\n',
-    'client/components/state/panel/tac.html': '<main aria-label="State"><h1>State {stateWatch.state}</h1></main>\n',
-    'client/components/swift/panel/tac.html': '<section aria-label="Swift state"><p>Swift {swiftState.state}</p></section>\n',
+    'client/pages/view.html': '<state-panel hydrate="load" />\n<swift-panel hydrate="load" />\n',
+    'client/components/state/panel/view.html': '<main aria-label="State"><h1>State {stateWatch.state}</h1></main>\n',
+    'client/components/swift/panel/view.html': '<section aria-label="Swift state"><p>Swift {swiftState.state}</p></section>\n',
     'client/services/StateWatchService.js': `@Service
 export default class StateWatchService {
   state = 'unknown'

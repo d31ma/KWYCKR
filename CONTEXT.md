@@ -22,8 +22,8 @@ The rewrite never imports private code from the legacy implementation.
 ## Domain Language
 
 - **Tac** is the client-side layer for views and user interaction. A page's
-  `tac.html` combines components. A component's `tac.html` can have a
-  `tac.css` style in the same folder. Behaviour lives in services.
+  `view.html` combines components. A component's `view.html` can have a
+  `view.css` style in the same folder. Behaviour lives in services.
 - **Yon** is the server-side layer for REST endpoints and handlers.
   `RequestRoute` and method route annotations on classes in
   `server/controllers/` declare paths and HTTP verbs (ADR 0048).
@@ -58,13 +58,13 @@ The rewrite never imports private code from the legacy implementation.
   resource (ADR 0038). These fields replace the removed public this.tac
   object. ADR 0028, ADR 0031 and docs/APPLICATION_EVENTS.md describe
   the limits and the rules for each language.
-- **View source** is `tac.html`. It contains HTML. It can use structural
-  control tags, which the client interprets. A page is a `tac.html` under
+- **View source** is `view.html`. It contains HTML. It can use structural
+  control tags, which the client interprets. A page is a `view.html` under
   `client/pages/` that holds component tags only. Any other file beside it,
   such as markup, a script or a stylesheet, fails with TY1309 (ADR 0029).
 - **Component** is a part of a page that you can use again: a folder in
-  `client/components/` with a `tac.html` view and an optional `tac.css`
-  style. A `tac.js`, `tac.ts` or other `tac.*` file beside the view fails
+  `client/components/` with a `view.html` view and an optional `view.css`
+  style. A `view.js`, `view.ts` or other `view.*` file beside the view fails
   with TY1310. The build finds components through the project's component
   graph. The old annotation `Component` is now `Delegate` (TY1308).
 - **Annotation** (also called a marker) is a compile-time tag on a class,
@@ -126,7 +126,7 @@ The rewrite never imports private code from the legacy implementation.
   host or platform. By default, access is denied.
 - **Native view** is a set of real platform controls that a component shows
   in a native app. The component asks for it with
-  `<native-view view="basket.summary">` in its `tac.html`. The
+  `<native-view view="basket.summary">` in its `view.html`. The
   HTML inside that element is shown on every target without a toolkit. The
   web view stays the host, and the native view is drawn over it. It is
   opt-in for each component (ADR 0150).
@@ -146,7 +146,7 @@ The rewrite never imports private code from the legacy implementation.
 ## Relationships
 
 1. Project discovery produces a route graph.
-2. The HTML frontend parses `tac.html` into syntax that knows its source
+2. The HTML frontend parses `view.html` into syntax that knows its source
    location.
 3. Validation resolves control tags, bindings and components.
 4. Lowering produces deterministic View IR.
@@ -205,7 +205,7 @@ The rewrite never imports private code from the legacy implementation.
 Engineering phases 0 to 7 are implemented. The current Rust data path does these
 steps:
 
-1. It finds static and dynamic `tac.html` routes and the REST routes of
+1. It finds static and dynamic `view.html` routes and the REST routes of
    annotated controllers in `server/controllers/`.
 2. It parses, with size limits: HTML, expressions, control tags, components,
    slots, events, styles, the schedules for mounting browser components, and
@@ -304,7 +304,7 @@ optional HTTP response helper. Configuration v2 works like this:
 ADR 0027 adds managed datasource/Redis injection in Yon, and the construction
 of browser Clients. It does this without a global dependency container.
 
-ADR 0029 makes a page only a composition of components: its `tac.html` holds
+ADR 0029 makes a page only a composition of components: its `view.html` holds
 component tags only, and a file beside it fails with TY1309. ADR 0030 moves
 behaviour out of the component directory into `client/services/`. A component
 view names the services it uses, and the runtime loads only those services.

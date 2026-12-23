@@ -85,9 +85,9 @@ class MacOsPageChecksTest {
 
   static clientFiles(addresses) {
     return {
-      'client/pages/tac.html': '<reach-panel hydrate="load" />\n<note-panel hydrate="load" />\n<theme-panel hydrate="load" />\n<visit-panel hydrate="load" />\n<keep-panel hydrate="load" />\n<root-panel hydrate="load" />\n',
-      'client/components/note/panel/tac.html': '<button on:click="note.read()">Read the note</button>\n<button on:click="note.readFirst()">Read the first note</button>\n<button on:click="note.readFresh()">Read the fresh note</button>\n<p>{note.text}</p>\n<p>{note.first}</p>\n<p>{note.fresh}</p>\n',
-      'client/components/theme/panel/tac.html': '<button on:click="theme.save()">Save the dark theme</button>\n<p>Saved theme {theme.saved}</p>\n',
+      'client/pages/view.html': '<reach-panel hydrate="load" />\n<note-panel hydrate="load" />\n<theme-panel hydrate="load" />\n<visit-panel hydrate="load" />\n<keep-panel hydrate="load" />\n<root-panel hydrate="load" />\n',
+      'client/components/note/panel/view.html': '<button on:click="note.read()">Read the note</button>\n<button on:click="note.readFirst()">Read the first note</button>\n<button on:click="note.readFresh()">Read the fresh note</button>\n<p>{note.text}</p>\n<p>{note.first}</p>\n<p>{note.fresh}</p>\n',
+      'client/components/theme/panel/view.html': '<button on:click="theme.save()">Save the dark theme</button>\n<p>Saved theme {theme.saved}</p>\n',
       ...PageChecksFixture.reachFiles(addresses),
       ...PageChecksFixture.visitFiles,
       ...this.routeFiles,
@@ -170,9 +170,9 @@ export default class ThemeService {
   }
 
   static routeFiles = {
-    'client/pages/items/_id/tac.html': '<item-panel hydrate="load" />\n',
-    'client/components/root/panel/tac.html': '<button on:click="rootRoute.set()">Set the root count</button>\n<p>Root count {rootRoute.count}</p>\n<p>Root doubled {rootRoute.twice}</p>\n<a href="/items/7/">Open item 7</a>\n',
-    'client/components/item/panel/tac.html': '<h1>Item path {itemRoute.path}</h1>\n<button on:click="itemRoute.set()">Set the item count</button>\n<p>Item count {itemRoute.count}</p>\n<p>Item doubled {itemRoute.twice}</p>\n<a href="/">Back to the root</a>\n',
+    'client/pages/items/_id/view.html': '<item-panel hydrate="load" />\n',
+    'client/components/root/panel/view.html': '<button on:click="rootRoute.set()">Set the root count</button>\n<p>Root count {rootRoute.count}</p>\n<p>Root doubled {rootRoute.twice}</p>\n<a href="/items/7/">Open item 7</a>\n',
+    'client/components/item/panel/view.html': '<h1>Item path {itemRoute.path}</h1>\n<button on:click="itemRoute.set()">Set the item count</button>\n<p>Item count {itemRoute.count}</p>\n<p>Item doubled {itemRoute.twice}</p>\n<a href="/">Back to the root</a>\n',
     'client/services/RootRouteService.js': `@Service
 export default class RootRouteService {
   static COUNT = 7;
@@ -226,7 +226,7 @@ final class ItemRouteService {
   }
 
   static keptFiles = {
-    'client/components/keep/panel/tac.html': '<button on:click="keep.keepNote()">Keep a note in Swift</button>\n<button on:click="keep.reload()">Reload the page</button>\n<p>Kept note {keep.saved}</p>\n',
+    'client/components/keep/panel/view.html': '<button on:click="keep.keepNote()">Keep a note in Swift</button>\n<button on:click="keep.reload()">Reload the page</button>\n<p>Kept note {keep.saved}</p>\n',
     'client/services/KeepService.js': `@Service
 export default class KeepService {
   @LocalState

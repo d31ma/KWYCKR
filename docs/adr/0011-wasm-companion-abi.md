@@ -105,7 +105,7 @@ refresh all work unchanged.
   `core::fmt` goes down to 4 KB. Emission therefore always strips. The probe
   asserts a 64 KiB budget, so a test catches a size regression before a person
   has to notice it.
-- **A `tac.rs` cannot serve both implementations.** The legacy bundler refuses
+- **A Rust companion cannot serve both implementations.** The legacy bundler refuses
   a Rust companion that declares imports, because it feeds the file to a
   subset transpiler. A wasm companion is real Rust and needs imports. If you
   rewrite an existing companion to this ABI, the legacy build breaks. This is

@@ -19,7 +19,7 @@ class WindowsRelaunchStorageTest {
         start_url: '/',
         tac: { application: { id: 'dev.kwyckr.storage-gate', version: '0.0.1' } },
       }),
-      'client/pages/tac.html': '<storage-check hydrate="load" />\n',
+      'client/pages/view.html': '<storage-check hydrate="load" />\n',
       'client/shared/relaunch-storage.js': RelaunchStorageProbe.pageModule(),
       'client/services/StorageCheckService.js': `import { RelaunchStorage } from '/shared/relaunch-storage.js';
 @Service()
@@ -38,7 +38,7 @@ export default class StorageCheckService {
   }
 }
 `,
-      'client/components/storage/check/tac.html': '<main aria-label="Storage"><p>{storageCheck.report}</p></main>\n',
+      'client/components/storage/check/view.html': '<main aria-label="Storage"><p>{storageCheck.report}</p></main>\n',
     }
   }
 

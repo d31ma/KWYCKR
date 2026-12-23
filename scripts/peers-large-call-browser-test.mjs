@@ -90,8 +90,8 @@ class PeersLargeCallCheck {
   static files(turnPort, relayPort) {
     return {
       'client/manifest.json': `${JSON.stringify(PeersLargeCallCheck.manifest(turnPort, relayPort))}\n`,
-      'client/pages/tac.html': '<call-room hydrate="load" />\n',
-      'client/components/call/room/tac.html': '<main aria-label="Call"><button on:click="call.answer(\'socket\')">Answer over socket</button><button on:click="call.answer(\'http\')">Answer over Http</button><p>{call.report}</p></main>\n',
+      'client/pages/view.html': '<call-room hydrate="load" />\n',
+      'client/components/call/room/view.html': '<main aria-label="Call"><button on:click="call.answer(\'socket\')">Answer over socket</button><button on:click="call.answer(\'http\')">Answer over Http</button><p>{call.report}</p></main>\n',
       'client/models/Signal.ts': 'export type Signal = { from: string; kind: string; text: string }\n',
       'client/models/TakeRequest.ts': 'export type TakeRequest = { after: number; from: string }\n',
       'client/models/Taken.ts': "import type { Signal } from './Signal.ts'\nexport type Taken = { items: Signal[]; next: number }\n",

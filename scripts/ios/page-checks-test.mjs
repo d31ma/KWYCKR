@@ -45,9 +45,9 @@ class IosPageChecksTest {
 
   static clientFiles(addresses) {
     return {
-      'client/pages/tac.html': '<page-checks hydrate="load" />\n',
-      'client/pages/other/tac.html': '<other-visit hydrate="load" />\n',
-      'client/components/other/visit/tac.html': '<h1>The other page</h1>\n<p>Going back {otherVisit.back}</p>\n',
+      'client/pages/view.html': '<page-checks hydrate="load" />\n',
+      'client/pages/other/view.html': '<other-visit hydrate="load" />\n',
+      'client/components/other/visit/view.html': '<h1>The other page</h1>\n<p>Going back {otherVisit.back}</p>\n',
       'client/services/OtherVisitService.js': `@Service
 export default class OtherVisitService {
   static BACK = '/?visited=other';
@@ -60,8 +60,8 @@ export default class OtherVisitService {
   }
 }
 `,
-      'client/components/page/checks/tac.html': '<main><a id="outside" :href="pageChecks.linkAddress" :target="pageChecks.linkTarget">Outside link</a><h1>Page checks</h1><p id="phase">{pageChecks.phase}</p><p id="heard">State {pageChecks.heard}</p><p id="report">{pageChecks.report}</p></main>\n',
-      'client/components/page/checks/tac.css': '#outside { display: block; min-height: 50vh; font-size: 32px; }\n',
+      'client/components/page/checks/view.html': '<main><a id="outside" :href="pageChecks.linkAddress" :target="pageChecks.linkTarget">Outside link</a><h1>Page checks</h1><p id="phase">{pageChecks.phase}</p><p id="heard">State {pageChecks.heard}</p><p id="report">{pageChecks.report}</p></main>\n',
+      'client/components/page/checks/view.css': '#outside { display: block; min-height: 50vh; font-size: 32px; }\n',
       'client/setups/ReachSetup.js': `@Setup
 export default class ReachSetup {
   static _ADDRESSES = ${JSON.stringify(addresses)};

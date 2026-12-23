@@ -15,8 +15,8 @@ export class ProbeFixture {
    */
   static write(project, runtimes) {
     ProbeFixture._write(project, 'client/manifest.json', ProbeFixture._manifest());
-    ProbeFixture._write(project, 'client/pages/tac.html', '<probe-home />\n');
-    ProbeFixture._write(project, 'client/components/probe/home/tac.html', '<main aria-label="Probes"><p>Probes</p></main>\n');
+    ProbeFixture._write(project, 'client/pages/view.html', '<probe-home />\n');
+    ProbeFixture._write(project, 'client/components/probe/home/view.html', '<main aria-label="Probes"><p>Probes</p></main>\n');
     ProbeFixture._writeRuntimes(project, runtimes);
   }
 
@@ -61,10 +61,10 @@ export class ProbeFixture {
    */
   static _writeRuntime(project, runtime) {
     ProbeFixture._write(project, runtime.file, runtime.source);
-    ProbeFixture._write(project, `client/pages/${runtime.key}/tac.html`, `<probe-${runtime.key} />\n`);
+    ProbeFixture._write(project, `client/pages/${runtime.key}/view.html`, `<probe-${runtime.key} />\n`);
     ProbeFixture._write(
       project,
-      `client/components/probe/${runtime.key}/tac.html`,
+      `client/components/probe/${runtime.key}/view.html`,
       `<main aria-label="${runtime.label} probe">\n  <p id="count">{${runtime.service}.count}</p>\n</main>\n`,
     );
   }

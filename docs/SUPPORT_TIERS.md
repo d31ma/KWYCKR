@@ -3106,7 +3106,7 @@ The same day, on the same Mac:
   resized it to 1280 wide; the Swift and Rust callers were companions in
   `tachyon.host.json`. Linked Rust and linked Swift `PickerService` fields
   chose, read and cancelled in `NSOpenPanel`. A host refusal reached a
-  JavaScript caller as `BrowserCallFailed`, and a component `tac.css` rule
+  JavaScript caller as `BrowserCallFailed`, and a component `view.css` rule
   colored its own paragraph and not one in a nested component or in another
   component (`Style stays inside its component`).
 - `TAC_LISTENER_LANGUAGE=rs scripts/native/async-listener-app-test.mjs
@@ -3248,7 +3248,7 @@ Android System WebView 124.0.6367.219), on branch `b70dcc31`:
   refused a page fetch to `http://localhost:<port>`, a host outside
   `tac.outgoing.hosts` that `adb reverse` would have reached, with a
   `securitypolicyviolation`, and that host saw no request while the Yon
-  origin answered. A component `tac.css` rule coloured an output inside its
+  origin answered. A component `view.css` rule coloured an output inside its
   component and not an output in another component, and the build printed
   the WebView 118 style note (ADR 0108). A `@SessionState` field was kept
   across a navigation and was gone after a relaunch. External links must
@@ -3499,7 +3499,7 @@ On the macOS test machine's emulator-5554, with the same branch at commit `df1e8
   standard app, stopped with `run-as` `kill -STOP` right after `am start`,
   kept its splash window on screen: `dumpsys` listed `Splash Screen` for the
   package and the screen showed `#ffaa00`. On WebView 113 a component's
-  `tac.css` does not apply (it needs `@scope`, WebView 118, ADR 0108), so the
+  `view.css` does not apply (it needs `@scope`, WebView 118, ADR 0108), so the
   gate now sizes the probe's bar with an inline style.
 - `scripts/android/application-lifetime-test.mjs` passed on `tachyon-gate`:
   on Back, `onDestroy` disposed the open page's Rust `SectionService` (its
@@ -3529,7 +3529,7 @@ started through `scripts/windows/desktop-run.ps1` and
 - `scripts/windows/window-shell-test.ps1` passed in 53 s, with a new Shell
   Page app beside the earlier ones. Its `background_color` is `#1565c0` and
   its page has no background of its own: all 43,078 sampled pixels below
-  the page content had `#1565c0`. A component `tac.css` rule gave its own
+  the page content had `#1565c0`. A component `view.css` rule gave its own
   `.mark` the background `rgb(200, 30, 120)` (computed style, and 74% of
   the element's pixels), while a `.mark` in another component kept
   `rgba(0, 0, 0, 0)` (none of its pixels), on WebView2 155. A page service

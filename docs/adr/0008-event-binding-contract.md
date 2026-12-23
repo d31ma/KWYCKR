@@ -41,7 +41,7 @@ statements.
 The compiler emits `data-tac-on-<event>` with the parsed handler name and
 literals. It encodes the colon of a namespaced event as `__`, exactly like the
 legacy compiler. A delegated runtime looks up the handler in the named exports
-of the route's client module. The `tac.js` and `tac.ts` companions already
+of the route's client module. The `view.js` and `view.ts` companions already
 emit that module.
 
 A route that binds an event but has no client module fails with `TY1306`. So

@@ -69,8 +69,8 @@ function writeBehaviorServices(project) {
   const privateStatic = { js: 'static', ts: 'private static' };
   for (const extension of ['js', 'ts']) {
     writeBehaviorProviders(project, extension);
-    write(project, `client/pages/${extension}/tac.html`, `<behaviors-${extension} />`);
-    write(project, `client/components/behaviors/${extension}/tac.html`, `<main><p id="result">{behaviors${suffix[extension]}.result}</p></main>`);
+    write(project, `client/pages/${extension}/view.html`, `<behaviors-${extension} />`);
+    write(project, `client/components/behaviors/${extension}/view.html`, `<main><p id="result">{behaviors${suffix[extension]}.result}</p></main>`);
     write(project, `client/services/Behaviors${suffix[extension]}Service.${extension}`, `
 @Service()
 export default class Behaviors${suffix[extension]}Service {
@@ -105,10 +105,10 @@ export default class Behaviors${suffix[extension]}Service {
 }
 
 function writePendingFixtures(project) {
-  write(project, 'client/pages/tac.html', '<gate-page />');
-  write(project, 'client/components/gate/page/tac.html', '<main><button id="hide" on:click="gatePage.show = false">Hide</button><logic :if="gatePage.show"><pending-request /></logic></main>');
+  write(project, 'client/pages/view.html', '<gate-page />');
+  write(project, 'client/components/gate/page/view.html', '<main><button id="hide" on:click="gatePage.show = false">Hide</button><logic :if="gatePage.show"><pending-request /></logic></main>');
   write(project, 'client/services/GatePageService.js', "@Service()\nexport default class GatePageService { show = true; }");
-  write(project, 'client/components/pending/request/tac.html', '<p>{pendingRequest.label}</p>');
+  write(project, 'client/components/pending/request/view.html', '<p>{pendingRequest.label}</p>');
   write(project, 'client/setups/SlowAdaptersSetup.js', `
 @Setup()
 class SlowAdaptersSetup {

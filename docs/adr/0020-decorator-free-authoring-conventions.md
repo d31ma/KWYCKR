@@ -1,6 +1,6 @@
 # ADR 0020: Decorator-Free Tac and Yon Authoring Conventions
 
-- Status: Accepted with annotation prohibitions superseded by [ADR 0021](0021-yon-annotation-frontend.md) and [ADR 0022](0022-shared-behavior-adapters.md); the `mount()` hook and `this.tac` signals are replaced by [ADR 0028](0028-owned-application-events-and-lifecycle.md); the `tac.js`/`tac.ts` presentation-model class is superseded by `client/services/<Name>Service` under [ADR 0030](0030-components-use-services.md); the marker sets and event model are amended by [ADR 0031](0031-realms-mirror-each-other.md); plain authoring remains valid
+- Status: Accepted with annotation prohibitions superseded by [ADR 0021](0021-yon-annotation-frontend.md) and [ADR 0022](0022-shared-behavior-adapters.md); the `mount()` hook and `this.tac` signals are replaced by [ADR 0028](0028-owned-application-events-and-lifecycle.md); the `view.js`/`view.ts` presentation-model class is superseded by `client/services/<Name>Service` under [ADR 0030](0030-components-use-services.md); the marker sets and event model are amended by [ADR 0031](0031-realms-mirror-each-other.md); plain authoring remains valid
 - Date: 2026-09-10
 - Supersedes: the authoring model in [ADR 0017](0017-mandatory-yon-layers-relay-and-streaming.md)
 - Amended by: [ADR 0048](0048-yon-routes-come-from-annotations.md): Yon routes come from annotations in `server/controllers/` (`RequestRoute`, `GetRoute`, ...), not from `server/routes/` folders; clients use `HTTPClient` and `GetRequest`, ...; `OPTIONS.schema.json` is replaced by schemas built from models
@@ -36,7 +36,7 @@ The authoring contract must meet four goals:
 
 Tac uses a presentation-model convention with no dependencies:
 
-- `tac.js` or `tac.ts` default-exports a plain class;
+- `view.js` or `view.ts` default-exports a plain class;
 - fields are view state, and methods are view behavior;
 - the optional `mount()` method runs initialization after persistence and
   runtime attachment;

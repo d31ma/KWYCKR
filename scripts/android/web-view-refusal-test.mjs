@@ -49,8 +49,8 @@ class AndroidWebViewRefusalGate {
   static build(project) {
     const { write, name, applicationId, heading } = AndroidWebViewRefusalGate;
     write(project, 'client/manifest.json', JSON.stringify({ name, start_url: '/', tac: { application: { id: applicationId, version: '0.0.1', build: 1 } } }));
-    write(project, 'client/pages/tac.html', '<refusal-home />');
-    write(project, 'client/components/refusal/home/tac.html', `<main><h1>${heading}</h1></main>`);
+    write(project, 'client/pages/view.html', '<refusal-home />');
+    write(project, 'client/components/refusal/home/view.html', `<main><h1>${heading}</h1></main>`);
     const result = spawnSync(AndroidWebViewRefusalGate.binary(), ['build', project, '--target', 'android'], {
       cwd: AndroidWebViewRefusalGate.repo, encoding: 'utf8', timeout: 900000, maxBuffer: 8 * 1024 * 1024,
     });

@@ -25,8 +25,8 @@ function write(relative, contents) {
 
 function writeFixture() {
   rmSync(IslandExpressionGate.project, { recursive: true, force: true });
-  write('client/pages/tac.html', '<panel-status />\n');
-  write('client/components/panel/status/tac.html', `<section>
+  write('client/pages/view.html', '<panel-status />\n');
+  write('client/components/panel/status/view.html', `<section>
   <p id="method">{panelStatus.loadingState()}</p>
   <p id="field">{panelStatus.label}</p>
   <p id="maths">{panelStatus.count + 1}</p>
@@ -98,7 +98,7 @@ export default class PanelStatusService {
   }
 }
 `);
-  write('client/components/scope/probe/tac.html', '<p class="component-prop">{label}</p>\n');
+  write('client/components/scope/probe/view.html', '<p class="component-prop">{label}</p>\n');
 }
 
 function buildFixture() {

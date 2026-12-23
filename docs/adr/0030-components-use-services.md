@@ -17,7 +17,7 @@
 ## Context
 
 ADR 0029 made a component the unit of view, behaviour and style. The behaviour
-lived in a `tac.js`, `tac.ts` or target-native `tac.*` file beside the view.
+lived in a `view.js`, `view.ts` or target-native `view.*` file beside the view.
 That tied one script to one view:
 
 - When two views needed the same behaviour, each view had to copy it.
@@ -31,9 +31,9 @@ same.
 
 A component is a view and its style. Behaviour is a service.
 
-- A component directory under `client/components/<name>/` holds `tac.html`
-  and, optionally, `tac.css`. A `tac.js`, `tac.ts`, `tac.swift`, `tac.kt`,
-  `tac.cs` or `tac.rs` file beside a component view fails discovery with
+- A component directory under `client/components/<name>/` holds `view.html`
+  and, optionally, `view.css`. A `view.js`, `view.ts`, `view.swift`, `view.kt`,
+  `view.cs` or `view.rs` file beside a component view fails discovery with
   `TY1310`. The error names the service file to move the code into.
 - Services live in `client/services/`, with one class per file:
   - The file is named `<Name>Service.<ext>`.

@@ -18,7 +18,7 @@ class IosSystemBackTest extends IosAccessibilityAuditTest {
   static build() {
     const project = path.join(this.fixture, 'app')
     MobileAccessibilityFixture.write(project, this.applicationId)
-    writeFileSync(path.join(project, 'client/components/audit/about/tac.html'),
+    writeFileSync(path.join(project, 'client/components/audit/about/view.html'),
       `<main><h1>${MobileAccessibilityFixture.ABOUT_HEADING}</h1>\n<button type="button" on:click="pageHistory.back()">${this.BACK_BUTTON}</button></main>\n`)
     writeFileSync(path.join(project, 'client/services/PageHistoryService.js'), `@Service
 export default class PageHistoryService {

@@ -369,8 +369,8 @@ final class JavaWindowService {
   static files() {
     const files = {
       'client/manifest.json': '{"tac":{"names":{"words":["js","ts","csharp","fsharp"]},"visibility":{"check":false}}}\n',
-      'client/pages/tac.html': '<window-page />\n',
-      'client/components/window/page/tac.html': `<main>${WindowControlsGate.languages.map((language) => `<button id="${language}" on:click="${language}Window.shrink()">Minimise</button>`).join('\n')}</main>\n`,
+      'client/pages/view.html': '<window-page />\n',
+      'client/components/window/page/view.html': `<main>${WindowControlsGate.languages.map((language) => `<button id="${language}" on:click="${language}Window.shrink()">Minimise</button>`).join('\n')}</main>\n`,
     }
     for (const language of WindowControlsGate.languages) {
       const [file, source] = WindowControlsGate.sources[language]
@@ -394,8 +394,8 @@ final class JavaWindowService {
       mkdirSync(path.join(project, 'client/pages'), { recursive: true })
       mkdirSync(path.join(project, 'client/components/budget/control'), { recursive: true })
       writeFileSync(path.join(project, 'client/manifest.json'), JSON.stringify({ tac: { scripts: ['/shared/scripts/BudgetPadding.js'] } }))
-      writeFileSync(path.join(project, 'client/pages/tac.html'), '<budget-control />\n')
-      writeFileSync(path.join(project, 'client/components/budget/control/tac.html'), '<main>Budget control</main>\n')
+      writeFileSync(path.join(project, 'client/pages/view.html'), '<budget-control />\n')
+      writeFileSync(path.join(project, 'client/components/budget/control/view.html'), '<main>Budget control</main>\n')
       const padding = Array.from({ length: 10_240 }, (_, index) => createHash('sha256').update(String(index)).digest('hex')).join('')
       writeFileSync(path.join(project, 'client/shared/scripts/BudgetPadding.js'), `export default class BudgetPadding { static _TEXT = '${padding}' }`)
       const built = spawnSync(WindowControlsGate.binary, ['build', project], {

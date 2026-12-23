@@ -32,7 +32,7 @@ comparisons. It has no calls, assignment, construction, prototype access or
 raw HTML primitive. Escape text and attributes in the way that fits their
 context.
 
-Render every Tac component on the server. A component may have a `tac.js`
+Render every Client component on the server. A component may have a `view.js`
 file. It exports a default class:
 
 - its constructor receives public JSON properties;
