@@ -583,6 +583,11 @@ around each case. In JavaScript and TypeScript, `construct(Type)` also passes a
 role its `@Fake` fields. It refuses a mock that names no `@Needs` field
 on that type.
 
+In a Client unit in JavaScript, TypeScript, Java, Groovy, Kotlin, Dart, C#, F#,
+Swift, Rust, Go and Ruby, `construct` also builds the real services that the
+type needs when no `@Fake` has the name of the field. One call shares one object
+for each service, and a circle of services is refused.
+
 **Refused Spring test markers.** YCKR refuses Spring's slicing and mocking
 markers; it does not silently ignore them. `@WebMvcTest`, `@WebFluxTest`,
 `@DataJpaTest`, `@JsonTest`, `@RestClientTest`, `@AutoConfigureMockMvc`,
