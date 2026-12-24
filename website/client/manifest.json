@@ -64,6 +64,14 @@
       "/shared/styles/site.css",
       "/shared/assets/duvay/vy-components.css"
     ],
+    "html": {
+      "attributes": [
+        {
+          "name": "w-theme",
+          "value": "auto"
+        }
+      ]
+    },
     "metadata": {
       "defaults": {
         "image": "/shared/assets/social.png",
