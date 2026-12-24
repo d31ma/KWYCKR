@@ -14,30 +14,32 @@ declare global {
     query(sql: string, parameters?: readonly (string | number | boolean | null)[]): Promise<Record<string, unknown>[]>;
     execute(sql: string, parameters?: readonly (string | number | boolean | null)[]): Promise<{ affectedRows: number }>;
     command(command: Readonly<Record<string, unknown>>): Promise<unknown>;
-    /** FYLO only: the newest version of the document, or null. */
-    findById(collection: string, id: string): Promise<FyloDocument | null>;
-    /** FYLO only: stores the document and answers it with the id that FYLO assigned. */
-    insert(collection: string, document: Readonly<Record<string, unknown>>): Promise<FyloDocument>;
-    /** FYLO only: changes the named top-level fields in one step; null when the id does not exist. */
-    patch(collection: string, id: string, fields: Readonly<Record<string, unknown>>): Promise<FyloDocument | null>;
+    /** Document store only: the newest version of the document, or null. */
+    findById(collection: string, id: string): Promise<StoredDocument | null>;
+    /** Document store only: stores the document and answers it with the id that the store assigned. */
+    insert(collection: string, document: Readonly<Record<string, unknown>>): Promise<StoredDocument>;
+    /** Document store only: changes the named top-level fields in one step; null when the id does not exist. */
+    patch(collection: string, id: string, fields: Readonly<Record<string, unknown>>): Promise<StoredDocument | null>;
     deleteById(collection: string, id: string): Promise<boolean>;
-    /** FYLO only: one page in id order; pass the nextCursor of the page before, or null for the first page. */
+    /** Document store only: one page in id order; pass the nextCursor of the page before, or null for the first page. */
     scroll(collection: string, where?: Readonly<Record<string, string | number | boolean | null>> | null, cursor?: string | null, size?: number): Promise<DocumentWindow>;
     createCollection(name: string): Promise<boolean>;
     dropCollection(name: string): Promise<boolean>;
     collectionExists(name: string): Promise<boolean>;
-    /** FYLO only: adds a queue message and answers its id; the same key and payload answer the first id. */
+    /** Document store only: adds a queue message and answers its id; the same key and payload answer the first id. */
     publish(topic: string, payload: unknown, key?: string | null): Promise<string>;
     claim(topic: string, group: string, maxMessages?: number, leaseMs?: number): Promise<QueueDelivery[]>;
     ack(topic: string, group: string, delivery: QueueDelivery): Promise<boolean>;
     nack(topic: string, group: string, delivery: QueueDelivery, delayMs?: number): Promise<boolean>;
   }
-  interface FyloDocument {
+  interface StoredDocument {
     id: string;
     [field: string]: unknown;
   }
+  /** @deprecated Use `StoredDocument`. */
+  interface FyloDocument extends StoredDocument {}
   interface DocumentWindow {
-    content: FyloDocument[];
+    content: StoredDocument[];
     nextCursor: string | null;
   }
   interface QueueDelivery {
@@ -177,13 +179,17 @@ declare global {
     getUserMedia(constraints: MediaStreamConstraints): Promise<MediaStream>;
   };
 
-  interface TachyonShortcut {
+  interface AppShortcut {
     id: string;
     accelerator: string;
   }
-  interface TachyonShortcutListResult {
-    shortcuts: TachyonShortcut[];
+  /** @deprecated Use `AppShortcut`. */
+  interface TachyonShortcut extends AppShortcut {}
+  interface AppShortcutList {
+    shortcuts: AppShortcut[];
   }
+  /** @deprecated Use `AppShortcutList`. */
+  interface TachyonShortcutListResult extends AppShortcutList {}
   /** @deprecated Historical declaration only; the current runtime does not install this global. Call the platform SDK from a target-native companion of a service (ADR 0030), and deliver its events with the service's `@Needs` `applicationEventPublisher` to an `@OnEvent` method (ADR 0038). */
   const host: {
     invoke<T = unknown>(operation: string, payload?: unknown): Promise<T>;
@@ -191,10 +197,10 @@ declare global {
   };
   /** @deprecated Historical declaration only; the current runtime does not install this global. Call the platform SDK from a target-native companion of a service (ADR 0030), and deliver its events with the service's `@Needs` `applicationEventPublisher` to an `@OnEvent` method (ADR 0038). */
   const shortcuts: {
-    register(options: { id: string; accelerator: string; replace?: boolean }): Promise<TachyonShortcutListResult & { shortcut: TachyonShortcut }>;
-    unregister(id: string): Promise<TachyonShortcutListResult & { unregistered: boolean }>;
-    unregisterAll(): Promise<TachyonShortcutListResult & { unregistered: number }>;
-    list(): Promise<TachyonShortcutListResult>;
+    register(options: { id: string; accelerator: string; replace?: boolean }): Promise<AppShortcutList & { shortcut: AppShortcut }>;
+    unregister(id: string): Promise<AppShortcutList & { unregistered: boolean }>;
+    unregisterAll(): Promise<AppShortcutList & { unregistered: number }>;
+    list(): Promise<AppShortcutList>;
   };
 
   interface YckrAppWindowState {
@@ -213,7 +219,7 @@ declare global {
     setCaptureProtection(enabled: boolean): Promise<YckrAppWindowState>;
   };
 
-  interface TachyonContentSurfaceState {
+  interface AppContentSurfaceState {
     id: string;
     open: boolean;
     presentation?: 'composed' | 'detached';
@@ -223,24 +229,28 @@ declare global {
     canGoBack?: boolean;
     canGoForward?: boolean;
   }
+  /** @deprecated Use `AppContentSurfaceState`. */
+  interface TachyonContentSurfaceState extends AppContentSurfaceState {}
   /** @deprecated Historical declaration only; the current runtime does not install this global. Call the platform SDK from a target-native companion of a service (ADR 0030), and deliver its events with the service's `@Needs` `applicationEventPublisher` to an `@OnEvent` method (ADR 0038). */
   const contentSurface: {
-    open(options: { id: string; url: string; persistentSession?: boolean }): Promise<TachyonContentSurfaceState>;
-    navigate(id: string, url: string): Promise<TachyonContentSurfaceState>;
-    state(id: string): Promise<TachyonContentSurfaceState>;
-    goBack(id: string): Promise<TachyonContentSurfaceState>;
-    goForward(id: string): Promise<TachyonContentSurfaceState>;
-    reload(id: string): Promise<TachyonContentSurfaceState>;
-    close(id: string): Promise<TachyonContentSurfaceState & { open: false }>;
+    open(options: { id: string; url: string; persistentSession?: boolean }): Promise<AppContentSurfaceState>;
+    navigate(id: string, url: string): Promise<AppContentSurfaceState>;
+    state(id: string): Promise<AppContentSurfaceState>;
+    goBack(id: string): Promise<AppContentSurfaceState>;
+    goForward(id: string): Promise<AppContentSurfaceState>;
+    reload(id: string): Promise<AppContentSurfaceState>;
+    close(id: string): Promise<AppContentSurfaceState & { open: false }>;
   };
 
-  interface TachyonCaptureWindow {
+  interface AppCaptureWindow {
     windowId: string;
     title: string;
     application: string;
     frame: { x: number; y: number; width: number; height: number };
   }
-  interface TachyonCaptureResult {
+  /** @deprecated Use `AppCaptureWindow`. */
+  interface TachyonCaptureWindow extends AppCaptureWindow {}
+  interface AppCaptureResult {
     windowId: string;
     destination: 'clipboard' | 'file' | 'both';
     format: 'png';
@@ -248,11 +258,13 @@ declare global {
     clipboard: boolean;
     path: string;
   }
+  /** @deprecated Use `AppCaptureResult`. */
+  interface TachyonCaptureResult extends AppCaptureResult {}
   /** @deprecated Historical declaration only; the current runtime does not install this global. Call the platform SDK from a target-native companion of a service (`client/services/<Name>Service.swift`, `.kt`, `.cs` or `.rs`; ADR 0030), and reach the page through the service's `@Needs` resources such as `view`, `lifecycle`, `taskScheduler` and `applicationEventPublisher` (ADR 0038). */
   const screenCapture: {
     state(): Promise<{ supported: boolean; permission: 'granted' | 'prompt' | 'denied' | 'unsupported'; format: 'png'; destinations: Array<'clipboard' | 'file' | 'both'> }>;
-    listWindows(options?: { visibleOnly?: boolean; excludeCurrentApp?: boolean }): Promise<{ windows: TachyonCaptureWindow[]; permission: 'granted' | 'prompt' | 'unsupported' }>;
-    captureWindow(options: { windowId: string; destination: 'clipboard' | 'file' | 'both'; format?: 'png' }): Promise<TachyonCaptureResult>;
+    listWindows(options?: { visibleOnly?: boolean; excludeCurrentApp?: boolean }): Promise<{ windows: AppCaptureWindow[]; permission: 'granted' | 'prompt' | 'unsupported' }>;
+    captureWindow(options: { windowId: string; destination: 'clipboard' | 'file' | 'both'; format?: 'png' }): Promise<AppCaptureResult>;
   };
   /** @deprecated Historical declaration only; the current runtime does not install this global. Call the platform SDK from a target-native companion of a service (`client/services/<Name>Service.swift`, `.kt`, `.cs` or `.rs`; ADR 0030), and reach the page through the service's `@Needs` resources such as `view`, `lifecycle`, `taskScheduler` and `applicationEventPublisher` (ADR 0038). */
   const capabilities: {
