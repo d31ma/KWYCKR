@@ -761,6 +761,8 @@ const heldStreams = (streams) => streams.slice(0, 16)
   .filter((stream) => typeof stream?.path === 'string' && stream.path.startsWith('/') && !stream.path.startsWith('//'))
   .map(({ client, path, event, socket, models }) => ({ method: '__tachyonStream', path, event, socket: socket === true, models, topic: false, ...(socket === true ? { sender: `__tachyonSend:${client}` } : {}) }))
 
+const waited = (answer) => typeof answer?.then === 'function' ? answer : undefined
+
 const listen = (target, hear, plan, listeners, streams) => {
   if (!plan.listeners.length) {
     plan.listeners = listeners.map((listener) => ({ ...listener, method: `__tachyonListen:${listener.key}` }))
@@ -771,7 +773,7 @@ const listen = (target, hear, plan, listeners, streams) => {
     const name = listener.key
     hidden(target, `__tachyonListen:${name}`, listener.task === true
       ? (value) => hear({ op: 'event', name, value }, true)
-      : (value) => { hear({ op: 'event', name, value }, false) })
+      : (value) => waited(hear({ op: 'event', name, value }, false)))
   }
 }
 
@@ -901,6 +903,8 @@ mod reach_tests;
 
 #[cfg(test)]
 mod go_stream_tests;
+#[cfg(test)]
+mod go_waiting_listener_tests;
 
 #[cfg(test)]
 mod go_socket_hooks_tests;

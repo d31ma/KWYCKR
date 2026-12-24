@@ -109,7 +109,7 @@ impl GoMarkerProofs {
          console.log(JSON.stringify({ returned, after, listeners, failures }))\n\
          process.exit(0)\n";
 
-    fn tools_available() -> bool {
+    pub(super) fn tools_available() -> bool {
         let go = Command::new("go")
             .arg("version")
             .output()
@@ -155,7 +155,7 @@ impl GoMarkerProofs {
          console.log(JSON.stringify({ request: start.request }))\n\
          process.exit(0)\n";
 
-    async fn publish(root: &Path, files: &[(&str, &str)], class: &str) {
+    pub(super) async fn publish(root: &Path, files: &[(&str, &str)], class: &str) {
         let mut source = PathBuf::new();
         for (relative, text) in files {
             source = Self::write(root, relative, text.as_bytes());
@@ -189,7 +189,7 @@ impl GoMarkerProofs {
         );
     }
 
-    fn drive(root: &Path, driver: &str) -> serde_json::Value {
+    pub(super) fn drive(root: &Path, driver: &str) -> serde_json::Value {
         Self::write(root, "drive.mjs", driver.as_bytes());
         let output = NodeDriver::output(NodeDriver::command().arg("drive.mjs").current_dir(root))
             .expect("node");

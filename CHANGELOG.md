@@ -75,6 +75,12 @@ own, independent major versions.
   when it has a type to build, and an F# test when a type has a `Needs`
   property, also without a `@Fake`. Rename your own method of that name. C++
   and Lua tests are not changed. In Lua, a needed service stays empty.
+- **A listener that waits for a request draws its result.** A method with
+  `@OnEvent`, such as one for `UploadFinished`, can call an `@HTTPClient` and
+  keep the answer. In a client language that is compiled to WebAssembly, the
+  page was drawn before the answer came and not after it. Now the page is
+  drawn when the method is finished. A method that waits longer than 10
+  seconds counts as failed, as in JavaScript.
 - **A page with a title and no image gets a small sharing card.** Its head now
   has `twitter:card` with the value `summary`. A page with an image keeps
   `summary_large_image`.
