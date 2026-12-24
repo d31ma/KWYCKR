@@ -3,6 +3,7 @@
 use super::target_reach::TargetReach;
 use super::target_support::TargetSupport;
 use crate::AppTarget;
+use crate::native_view::NativeToolkit;
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -24,6 +25,14 @@ impl TargetSupportTests {
     const TAB_FOLDER: &'static str =
         "../../website/content/docs/application-configuration/manifest-members-per-target";
     const WRITE_TABS: &'static str = "TACHYON_WRITE_TARGET_SUPPORT";
+    const NATIVE_VIEWS: &'static str = "tac.nativeViews";
+    const APPS: [(AppTarget, NativeTarget); 5] = [
+        (AppTarget::Macos, NativeTarget::Macos),
+        (AppTarget::Windows, NativeTarget::Windows),
+        (AppTarget::Linux, NativeTarget::Linux),
+        (AppTarget::Ios, NativeTarget::Ios),
+        (AppTarget::Android, NativeTarget::Android),
+    ];
     const UNPROVEN_WORDS: [&'static str; 4] = ["owed", "code only", "no host test", "not run"];
 
     fn project(manifest: &Value) -> tempfile::TempDir {
@@ -65,6 +74,24 @@ fn every_framework_member_states_its_reach_on_all_six_targets() {
                 .iter()
                 .any(|declared| declared == &path || declared.starts_with(&format!("{path}."))),
             "{path} has no entry in target_support.json"
+        );
+    }
+}
+
+#[test]
+fn native_views_apply_exactly_where_the_app_has_a_toolkit() {
+    let table = TargetSupport::load().expect("table");
+    let entry = table
+        .entries()
+        .iter()
+        .find(|entry| entry.member() == TargetSupportTests::NATIVE_VIEWS)
+        .expect("native views entry");
+    for (target, native) in TargetSupportTests::APPS {
+        let unused = matches!(entry.reach(target), TargetReach::NotApplied { .. });
+        assert_eq!(
+            unused,
+            NativeToolkit::for_target(native).is_none(),
+            "{target:?}: the table and the toolkit list differ"
         );
     }
 }

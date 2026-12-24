@@ -172,19 +172,22 @@ Five operations are added:
 
 ### Settings
 
-- The manifest member `tac.nativeViews` turns native views on:
+- Native views are on without a setting. A target whose toolkit draws native
+  views (macOS today) draws them.
+- The manifest member `tac.nativeViews` turns them off:
 
   ```json
-  { "tac": { "nativeViews": { "enabled": true } } }
+  { "tac": { "nativeViews": { "enabled": false } } }
   ```
 
-- Without the member, or with `"enabled": false`, every target shows the
-  HTML inside `<native-view>`.
+- With `"enabled": false`, and on every target without a toolkit, the page
+  shows the HTML inside `<native-view>`. `"enabled": true` is the same as no
+  member.
 - The member has an entry for every target in the target support table
-  (`crates/kwyckr/src/native/target_support.json`, ADR 0102). macOS, iOS and
-  Windows are `runOwed` until a recorded run moves each to `honored`. Linux
-  and Android are `notApplied`, with a note that names UI-S10 and UI-S11.
-  Web is not applicable.
+  (`crates/kwyckr/src/native/target_support.json`, ADR 0102). macOS is
+  `honored`. Windows, Linux, iOS and Android are `notApplied` until their
+  slice draws native views (UI-S4, UI-S10, UI-S2 and UI-S11). Web is
+  `notApplicable`.
 - No new environment variables.
 
 ### What stays refused
@@ -276,3 +279,15 @@ Each slice is one session in one worktree from `develop`.
   the web, Linux and Android builds of the whole app. The required HTML
   inside `<native-view>` gives every target a declared view instead.
   Rejected.
+
+## Amendment 2026-12-24: the setting turns native views off
+
+This amendment changes the part "Settings" above. The first text said that
+native views are off without `tac.nativeViews`, and that macOS, iOS and
+Windows are `runOwed`. The code draws native views on macOS without the
+member, reads the member only to turn them off, and has no toolkit for the
+other targets yet. The part now says what the code does.
+
+`native_views_apply_exactly_where_the_app_has_a_toolkit` compares the target
+support table with the toolkit list of the code, so a new toolkit without a
+new table entry fails.
