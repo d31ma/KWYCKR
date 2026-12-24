@@ -17,6 +17,11 @@ own, independent major versions.
   the build said nothing. Now the build stops with `KW2015`. The message names
   the class, the field and the names that exist. A service with one instance
   for each component still gets a property that a page passes under that name.
+- **The build warns about a component style that never matches.** A selector in
+  `view.css` that starts at `html`, `body` or `:root` is above the component,
+  so it matches nothing. The build now prints `KW1417` with the file, the
+  selector and the selector to write, such as
+  `html[data-theme="dark"] :scope .icon`.
 - **A built page holds its fixed text for readers without scripts.** The build
   writes the headings, paragraphs, lists, tables and links of a page into the
   `noscript` part of its HTML, so a search engine that runs no scripts can read

@@ -27,6 +27,8 @@ class ComponentScopeBrowserGate {
   /** @type {string} */
   static #parentBackground = 'rgb(240, 20, 20)'
   /** @type {string} */
+  static #darkParentBackground = 'rgb(20, 20, 60)'
+  /** @type {string} */
   static #childBackground = 'rgb(20, 140, 20)'
   /** @type {string} */
   static #transparent = 'rgba(0, 0, 0, 0)'
@@ -125,6 +127,8 @@ class ComponentScopeBrowserGate {
       assert.notEqual(neighbor.color, ComponentScopeBrowserGate.#parentColor)
       assert.equal(neighbor.scopeToken, 'plain-child')
       assert.equal(delegated.scopeToken, 'plain-child')
+      diagnostics.phase = 'state-above-the-component'
+      await ComponentScopeBrowserGate.#darkTheme(page)
       diagnostics.phase = 'dispose-and-remount'
       await page.getByRole('button', { name: 'Hide parent', exact: true }).click()
       await page.locator('#first-parent [data-probe="parent"]').waitFor({ state: 'detached' })
@@ -140,6 +144,16 @@ class ComponentScopeBrowserGate {
     } finally {
       await browser.close()
     }
+  }
+
+  /** @param {import('playwright').Page} page @returns {Promise<void>} */
+  static async #darkTheme(page) {
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'dark' })
+    const owned = await ComponentScopeBrowserGate.#style(page, '#first-parent [data-probe="parent"]')
+    const styled = await ComponentScopeBrowserGate.#style(page, '#first-parent [data-probe="styled"]')
+    assert.equal(owned.background, ComponentScopeBrowserGate.#darkParentBackground)
+    assert.equal(styled.background, ComponentScopeBrowserGate.#childBackground)
+    await page.evaluate(() => { delete document.documentElement.dataset.theme })
   }
 
   /** @param {import('playwright').Page} page @param {string} origin @param {ScopeDiagnostics} diagnostics @returns {void} */

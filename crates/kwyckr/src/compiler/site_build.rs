@@ -23,6 +23,7 @@ use super::setup_sharing::SetupSharing;
 use super::shared_assets::SharedAssets;
 use super::shell_layout::ShellLayout;
 use super::unfilled_script_needs::UnfilledScriptNeeds;
+use super::unreached_style_notes::UnreachedStyleNotes;
 use super::web_artifact_manifest::WebArtifactManifest;
 use super::web_push::WebPush;
 use super::yon_reads::YonReads;
@@ -110,9 +111,10 @@ impl<'a> SiteBuild<'a> {
             .for_target(native_target)
             .mounted(project.mount());
         ServiceChecks::validate_all(snapshot_root, &services, native_target)?;
-        let escape_notes = crate::template::ServiceEscapeNotes::of(&services, snapshot_root);
+        let mut service_notes = crate::template::ServiceEscapeNotes::of(&services, snapshot_root);
         let shared_data = SharedAssets::data_names(snapshot_root);
         let component_styles = ComponentStyles::collect(&components)?;
+        service_notes.extend(UnreachedStyleNotes::of(&components));
         let build_config_digest = BuildStage::config_digest(snapshot_root)?;
         Ok(Self {
             project,
@@ -158,7 +160,7 @@ impl<'a> SiteBuild<'a> {
             phase_started,
             timings: Vec::new(),
             service_timings: Vec::new(),
-            service_notes: escape_notes,
+            service_notes,
         })
     }
 
