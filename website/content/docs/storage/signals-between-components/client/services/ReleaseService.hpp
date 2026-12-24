@@ -8,7 +8,7 @@ public:
     ApplicationEventPublisher applicationEventPublisher;
 
     void announce() {
-        applicationEventPublisher.publishEvent(ReleaseChanged{"TACHYON"}, true);
+        applicationEventPublisher.publishEvent(ReleaseChanged{"KWYCKR"}, true);
     }
 
     [[OnEvent({"replay":true})]]

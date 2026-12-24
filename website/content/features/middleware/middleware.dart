@@ -9,5 +9,5 @@ class Middleware {
     return null;
   }
 
-  Response after(Request request) => Response(204, headers: {'x-served-by': 'tachyon'});
+  Response after(Request request) => Response(204, headers: {'x-served-by': 'kwyckr'});
 }

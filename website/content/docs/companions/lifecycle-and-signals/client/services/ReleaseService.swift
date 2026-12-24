@@ -4,7 +4,7 @@ final class ReleaseService {
     let applicationEventPublisher: ApplicationEventPublisher
 
     func announce() {
-        applicationEventPublisher.publishEvent(ReleaseChanged(release: "TACHYON"), true)
+        applicationEventPublisher.publishEvent(ReleaseChanged(release: "KWYCKR"), true)
     }
 
     @OnEvent({"replay":true})

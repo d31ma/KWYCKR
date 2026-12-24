@@ -54,7 +54,7 @@ padding: .05em .35em;
   text-decoration: underline;
 }
 
-/* @tachyon-generated-tailwind:start */
+/* @generated-tailwind:start */
 /*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
 @layer properties;
 @layer utilities {
@@ -142,4 +142,4 @@ padding: .05em .35em;
     }
   }
 }
-/* @tachyon-generated-tailwind:end */
+/* @generated-tailwind:end */

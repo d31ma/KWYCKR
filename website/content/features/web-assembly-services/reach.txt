@@ -9,7 +9,7 @@ TallyService.dart  one WasmGC module from dart compile wasm
 TallyService.rb  the mruby runtime, about 1.1 MB (350 KiB with Brotli), built once with emcc
 TallyService.lua  the Lua runtime, about 170 KB, built once with emcc
 TallyService.hpp  one module from em++, about 75 KB (29 KB with Brotli) for a small service
-TallyService.py   Pyodide (CPython 3.14), about 11 MB (3 MB with Brotli), copied from the Tachyon cache
+TallyService.py   Pyodide (CPython 3.14), about 11 MB (3 MB with Brotli), copied from the KWYCKR cache
 
 When a service has files in several languages, a JavaScript,
 TypeScript or Dart file wins, then a native companion that the host

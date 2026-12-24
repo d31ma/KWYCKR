@@ -6,7 +6,7 @@ class ReleaseService {
     ApplicationEventPublisher applicationEventPublisher;
 
     void announce() {
-        applicationEventPublisher.publishEvent(new ReleaseChanged("TACHYON"), true);
+        applicationEventPublisher.publishEvent(new ReleaseChanged("KWYCKR"), true);
     }
 
     @OnEvent({"replay":true})

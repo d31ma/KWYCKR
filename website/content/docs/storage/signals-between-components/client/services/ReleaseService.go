@@ -5,7 +5,7 @@ type ReleaseService struct {
 }
 
 func (release *ReleaseService) Announce() {
-	changed := ReleaseChanged{Release: "TACHYON"}
+	changed := ReleaseChanged{Release: "KWYCKR"}
 	release.applicationEventPublisher.PublishEvent(changed, true)
 }
 

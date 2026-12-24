@@ -5,7 +5,7 @@ export default class ReleaseService {
   applicationEventPublisher!: ApplicationEventPublisher;
   release: string = '';
   announce(): void {
-    const changed: ReleaseChanged = { release: 'TACHYON' };
+    const changed: ReleaseChanged = { release: 'KWYCKR' };
     this.applicationEventPublisher.publishEvent(changed, true);
   }
   @OnEvent({"replay":true})

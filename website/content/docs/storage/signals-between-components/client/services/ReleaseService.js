@@ -5,7 +5,7 @@ export default class ReleaseService {
   release = '';
   announce() {
     /** @type {ReleaseChanged} */
-    const changed = { release: 'TACHYON' };
+    const changed = { release: 'KWYCKR' };
     this.applicationEventPublisher.publishEvent(changed, true);
   }
   /** @param {ReleaseChanged} changed */

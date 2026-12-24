@@ -10,7 +10,7 @@ sealed class Middleware {
 
     public static HttpResponseMessage after(HttpRequestMessage request) {
         var response = new HttpResponseMessage(System.Net.HttpStatusCode.NoContent);
-        response.Headers.Add("x-served-by", "tachyon");
+        response.Headers.Add("x-served-by", "kwyckr");
         return response;
     }
 }

@@ -31,7 +31,7 @@ If you built only `kwyckr`, write `kwyckr` where this guide says `yckr --kw`.
   on every target, Swift on macOS and iOS, Kotlin on Android and C# on
   Windows natively instead. `yckr --kw doctor` lists the tools each language
   needs.
-  [Which languages can I use?](https://tachyon.del.ma/docs/service-languages)
+  [Which languages can I use?](https://kw.yckr.dev/docs/service-languages)
   gives what each language can do.
 - Content that is only data lives in `client/shared/data`. A view reads it as
   `data.<name>`.

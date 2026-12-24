@@ -10,7 +10,7 @@ class ReleaseService
 
   # @return [void]
   def announce
-    @events.publish_event(ReleaseChanged.new(release: "TACHYON"), true)
+    @events.publish_event(ReleaseChanged.new(release: "KWYCKR"), true)
   end
 
   # @param changed [ReleaseChanged]

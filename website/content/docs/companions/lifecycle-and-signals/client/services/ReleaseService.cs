@@ -6,7 +6,7 @@ public class ReleaseService {
     private readonly ApplicationEventPublisher applicationEventPublisher;
 
     public void Announce() {
-        applicationEventPublisher.PublishEvent(new ReleaseChanged("TACHYON"), true);
+        applicationEventPublisher.PublishEvent(new ReleaseChanged("KWYCKR"), true);
     }
 
     [OnEvent({"replay":true})]

@@ -7,7 +7,7 @@ class ReleaseService:
     application_event_publisher: ApplicationEventPublisher
 
     def announce(self) -> None:
-        self.application_event_publisher.publish_event(ReleaseChanged("TACHYON"), True)
+        self.application_event_publisher.publish_event(ReleaseChanged("KWYCKR"), True)
 
     @on_event({"replay":true})
     def receive(self, changed: ReleaseChanged) -> None:

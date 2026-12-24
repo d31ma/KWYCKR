@@ -7,7 +7,7 @@ class ReleaseService {
   String release = '';
 
   void announce() {
-    applicationEventPublisher.publishEvent(const ReleaseChanged('TACHYON'), true);
+    applicationEventPublisher.publishEvent(const ReleaseChanged('KWYCKR'), true);
   }
 
   @OnEvent({"replay":true})

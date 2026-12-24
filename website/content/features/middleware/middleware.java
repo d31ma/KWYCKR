@@ -12,7 +12,7 @@ class Middleware {
     }
 
     static void after(HttpExchange exchange) throws java.io.IOException {
-        exchange.getResponseHeaders().add("x-served-by", "tachyon");
+        exchange.getResponseHeaders().add("x-served-by", "kwyckr");
         exchange.sendResponseHeaders(204, -1);
     }
 }
