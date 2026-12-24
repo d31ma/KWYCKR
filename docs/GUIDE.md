@@ -490,7 +490,7 @@ this part.
 | --- | --- |
 | Text of the page's components, of children in their slots, and of the layout component | A sentence with a value in braces: the whole heading, paragraph, link or text beside it |
 | Headings, paragraphs, lists, tables, quotes and `pre` text, without attributes | Everything inside `<logic>`, `<loop>` and `<switch>`, and a sentence around such a part when the part can show text |
-| Links with their fixed `href` | A bound `:href`: only the text of the link is written |
+| Links with their fixed `href`, also a custom element with one, such as `<x-button href="/start">` | A bound `:href`: only the text of the link is written |
 | The fixed `alt` text of a picture | A property that a component shows as `{title}`; pass the text as a child in a slot instead |
 | The line "This page needs JavaScript." after the text | Elements with `hidden`, `<dialog>`, form values, `<svg>` and `<style>` |
 

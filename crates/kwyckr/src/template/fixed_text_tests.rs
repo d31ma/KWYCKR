@@ -120,6 +120,15 @@ fn a_link_with_a_bound_target_gives_its_text_only() {
 }
 
 #[test]
+fn a_custom_element_with_a_fixed_target_is_written_as_a_link() {
+    let text = FixedTextFixture::of_view(
+        "<main><x-button href=\"/start\">Start</x-button><x-button>Search</x-button><x-button :href=\"target\">More</x-button></main>",
+    );
+
+    assert_eq!(text, "<div><a href=\"/start\">Start</a> Search More</div>");
+}
+
+#[test]
 fn text_in_conditions_loops_and_switches_is_left_out() {
     let text = FixedTextFixture::of_view(
         "<main><h1>Fruit</h1>\

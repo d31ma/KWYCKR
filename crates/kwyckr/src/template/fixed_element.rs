@@ -108,7 +108,11 @@ impl<'a> FixedElement<'a> {
     }
 
     fn is_inline(&self) -> bool {
-        Self::INLINE_TAGS.contains(&self.tag) || self.tag.contains('-')
+        Self::INLINE_TAGS.contains(&self.tag) || self.is_custom()
+    }
+
+    fn is_custom(&self) -> bool {
+        self.tag.contains('-')
     }
 
     fn written(&self, body: &str, holds_block: bool) -> Option<String> {
@@ -116,7 +120,7 @@ impl<'a> FixedElement<'a> {
     }
 
     fn wrapped(&self, body: &str, holds_block: bool) -> String {
-        if self.tag == Self::LINK {
+        if self.tag == Self::LINK || self.is_custom() {
             return self.link(body);
         }
         if Self::KEPT_TAGS.contains(&self.tag) {
