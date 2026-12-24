@@ -477,3 +477,35 @@ so it drew the app in a smaller window with black bars (its reason:
   `android:resizeableActivity="true"` and sets no aspect ratio limit.
 - `bun run test:foldable-android` checks this on the `tachyon-fold` emulator,
   folded and unfolded, with screenshots.
+
+## Amendment (2026-12-24): Fixed attributes on the `<html>` element
+
+A component library may read its theme from an attribute of the `<html>`
+element, such as `w-theme="auto"`. The build wrote only `lang` there. A page
+needed a blocking script for one fixed value, and with scripts off the page had
+no theme.
+
+### Decision
+
+- `tac.html.attributes` lists up to 16 attributes, each an object with `name`
+  and `value`. The build writes them on the `<html>` element of every page,
+  after `lang`, in the declared order, and escapes each value.
+- A name has at most 64 lowercase letters, digits and hyphens, starts with a
+  letter and does not start with `on`. It holds a hyphen, or it is `class`,
+  `dir`, `id` or `translate`. This is a list of what is allowed, so every event
+  attribute, `style` and every later standard attribute is refused. `lang`
+  stays in `tac.metadata`, because it can differ for each page.
+- A value is text of at most 256 bytes, without control characters and without
+  `javascript:`, `vbscript:` or `data:text/html`.
+- A name that repeats, another member or another type stops the build
+  (`KW1601`). The check of all public settings runs first and refuses a control
+  character (`YC2010`).
+- The setting is a list and not an object with the names as keys, because the
+  keys of `tac` members hold only lowercase letters and digits (ADR 0034).
+
+### Consequences
+
+- The attributes are there before any script runs, and also with scripts off.
+  A blocking script may still change one, for example to apply a saved theme.
+- Every page has the same attributes. A page app has its own manifest, so it
+  has its own list.

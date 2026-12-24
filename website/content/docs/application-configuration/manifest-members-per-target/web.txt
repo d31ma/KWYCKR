@@ -192,6 +192,9 @@ tac.nativeCapabilities loginItem
 tac.nativeCapabilities quit
   not applicable: A web page does not end a browser. In a browser, Application.quit answers unsupported.
 
+tac.html
+  honored: fixed attributes on the html element of every page
+
 tac.viewportFit
   honored: viewport-fit in the viewport tag of every page
 

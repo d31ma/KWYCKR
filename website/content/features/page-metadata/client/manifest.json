@@ -1,6 +1,9 @@
 {
   "tac": {
     "origin": "https://example.com",
+    "html": {
+      "attributes": [{ "name": "data-density", "value": "compact" }]
+    },
     "metadata": {
       "defaults": {
         "image": "/shared/assets/card.png",

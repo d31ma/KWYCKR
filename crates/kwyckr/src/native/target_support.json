@@ -640,6 +640,16 @@
     "android": {"reach": "notApplicable", "note": "Android ends apps itself. Application.quit answers unsupported."}
   },
   {
+    "member": "tac.html",
+    "paths": ["tac.html"],
+    "web": {"reach": "honored", "how": "fixed attributes on the html element of every page"},
+    "macos": {"reach": "honored", "how": "the same html element as the web build"},
+    "windows": {"reach": "honored", "how": "the same html element as the web build"},
+    "linux": {"reach": "honored", "how": "the same html element as the web build"},
+    "ios": {"reach": "honored", "how": "the same html element as the web build"},
+    "android": {"reach": "honored", "how": "the same html element as the web build"}
+  },
+  {
     "member": "tac.viewportFit",
     "paths": ["tac.viewportFit"],
     "web": {"reach": "honored", "how": "viewport-fit in the viewport tag of every page"},

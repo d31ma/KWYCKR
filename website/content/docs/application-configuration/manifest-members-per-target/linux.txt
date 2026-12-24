@@ -192,6 +192,9 @@ tac.nativeCapabilities loginItem
 tac.nativeCapabilities quit
   not applied: On Linux, quit is not built yet. Application.quit answers unsupported, and the tray menu keeps Quit (ADR 0163).
 
+tac.html
+  honored: the same html element as the web build
+
 tac.viewportFit
   adapted: tac.viewportFit is written into the viewport tag of each page, but a Linux window has no screen cutout, so it changes nothing there.
 
