@@ -46,7 +46,7 @@ Application developers still write HTML. A component template may use:
 `logic` and `loop` are the only control spellings. The former `<if :when>`,
 `<else>` and `<for :each>` elements were removed on 2026-10-03 by user
 decision, which overrides the compatibility requirement in RECONCILIATION.md.
-The compiler refuses them with TY1367 and names the canonical form;
+The compiler refuses them with KW1367 and names the canonical form;
 `ty migrate fix --write` rewrites them (`<for :each="item in items">` becomes
 `<loop :for="item of items">`). A fallback has a bare `else` flag; `:else` and
 `else="true"` are invalid. Each `logic` control has exactly one branch marker.
@@ -270,13 +270,13 @@ assets, or incremental state.
 
 ## Stable Failure Families
 
-- `TY1301`-`TY1399`: failures in template structure, controls, expressions,
+- `KW1301`-`KW1399`: failures in template structure, controls, expressions,
   interpolation, attributes, or expansion;
-- `TY1401`-`TY1499`: failures in component discovery, properties, slots,
+- `KW1401`-`KW1499`: failures in component discovery, properties, slots,
   cycles, companions, or islands;
-- `TY1501`-`TY1599`: reserved historical diagnostics; the Server has no view-context
+- `KW1501`-`KW1599`: reserved historical diagnostics; the Server has no view-context
   operation;
-- `TY1601`-`TY1699`: failures in View IR, source maps, generated assets, or
+- `KW1601`-`KW1699`: failures in View IR, source maps, generated assets, or
   incremental state.
 
 ## Acceptance Criteria

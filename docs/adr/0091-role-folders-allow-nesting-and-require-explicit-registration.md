@@ -32,7 +32,7 @@ A concrete class, struct, object or record in `services/`, `stores/`,
 `converters/` needs that folder's marker. A server controller needs
 `RequestRoute`, `SocketRoute`, `ErrorHandler` or `IdentityProvider`. The
 marker spelling and the languages that support it stay language-specific.
-A missing marker fails with `TY1363`. The message names the file and the
+A missing marker fails with `YC1363`. The message names the file and the
 marker spelling for its language. The placement, class suffix, one-class and
 role-specific checks still apply.
 
@@ -89,7 +89,7 @@ it. A Go service gets a Helper in one of two ways. A `// @Needs` field such as
 and the service can also create one itself, for example `&StepHelper{}`. A Go
 Helper is never shared between services and is not exposed to the view unless
 its field is exported. A Go Helper has no Needs, NeedsAll or Lifetime of its
-own (TY1308) and no lifecycle or event hooks (TY1405); it receives what it uses
+own (YC1308) and no lifecycle or event hooks (KW1405); it receives what it uses
 through method parameters or fields that its service sets.
 
 ## Swift Tac Helpers — 2026-10-17
@@ -101,7 +101,7 @@ Helper under `client/helpers/` at any depth, so a Helper may need other
 Helpers. Each class that needs a Helper owns its own instance, which lives
 and goes away with that class. A Swift Helper therefore has an `init()`
 without arguments. It has no lifetime of its own and no `OnStart`, `OnStop`
-or `OnEvent`; the event check refuses those with `TY1405`, as it does for any
+or `OnEvent`; the event check refuses those with `KW1405`, as it does for any
 type that is not the service. Named does not select a Swift Helper.
 
 Evidence: `tac_web::swift_helper_tests` builds a Swift prototype service that
@@ -122,19 +122,19 @@ accept.
 
 The check covers, per role folder and language:
 
-1. the role marker of the folder (`TY1363`);
-2. the role suffix of a marked class and its role folder (`TY1310`);
+1. the role marker of the folder (`YC1363`);
+2. the role suffix of a marked class and its role folder (`YC1310`);
 3. the file name, which is the class name in the language's file name style
-   (`TY1318`, `TY1310`);
+   (`YC1318`, `YC1310`);
 4. one primary class per role file, or the language's form of it: a Go struct
    with its methods, a Lua class table, an F# type, a Rust type with its
-   `impl` blocks (`TY1310`);
-5. dependencies that point down and never reach a controller (`TY1327`). A
+   `impl` blocks (`YC1310`);
+5. dependencies that point down and never reach a controller (`YC1327`). A
    utility class in `client/shared/utils` or `server/utils` names no role class:
    every class of its realm may call it, so it cannot depend on one. The
    other design rules check `client/shared/utils` too (ADR 0069 amendment);
 6. realm boundaries: a JavaScript, TypeScript or Dart file never imports a file
-   of the other realm with a relative path (`TY1369`). Client code reaches the
+   of the other realm with a relative path (`YC1369`). Client code reaches the
    server through an HTTPClient; server code never imports client code.
 
 Models, utilities, tests, generated files, the native Go module in
@@ -178,7 +178,7 @@ injection" in "Caller-owned C# Tac Helpers" above.
 
 - C#: the build writes `[Needs] private readonly TaxHelper _tax;` as
   `private readonly TaxHelper _tax = new TaxHelper();`. The field uses the C#
-  field case (`TY1332`).
+  field case (`YC1332`).
 - F#: a primary constructor parameter `type QuoteService(tax: TaxHelper) =`
   becomes `type QuoteService() =` with `let tax = new TaxHelper()`. A
   property `[<Needs>] member val Tax : TaxHelper = Unchecked.defaultof<TaxHelper> with get, set`
@@ -192,11 +192,11 @@ injection" in "Caller-owned C# Tac Helpers" above.
   `new CheckoutService()` and the service has its Helpers.
 - A C# or F# Helper still takes no NeedsAll, Lifetime, OnStart, OnStop or
   OnEvent, and an F# Helper's `[<Needs>]` property names another Helper:
-  the build stops with `TY1308` at the Helper file.
+  the build stops with `YC1308` at the Helper file.
 - A caller may still build a Helper with `new`, as before.
 - Still standing: every C# or F# Helper in `client/helpers` needs an owner
   in each service build that composes it, through a Needs or a `new` call
-  (`TY1308` otherwise), so a Helper that one service needs and another does
+  (`YC1308` otherwise), so a Helper that one service needs and another does
   not stops the other service's build. The page program (one .NET program
   per page) is the step that removes this.
 
@@ -217,7 +217,7 @@ composes, and the Helpers those name in turn. A Helper that no class of the
 build names is left out of that build, so a Helper that one service needs
 no longer stops the build of a service on the same page that does not need
 it. A Helper that the build does name still needs an owner, through a Needs
-or a `new` call, and stops the build with `TY1308` without one.
+or a `new` call, and stops the build with `YC1308` without one.
 
 Evidence: `tac_web::dotnet_helper_tests` builds a C# and an F# page where
 one service needs a Helper and the other does not, and runs both under

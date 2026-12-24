@@ -34,12 +34,12 @@ component could reuse.
 A page composes components and holds nothing else.
 
 - A page directory under `client/pages/` contains only `view.html`. Discovery
-  fails with `TY1309` when any of these files is beside a page: `view.css`,
+  fails with `YC1309` when any of these files is beside a page: `view.css`,
   `view.js`, `view.ts`, `view.swift`, `view.kt`, `view.cs` or `view.rs`. The
   diagnostic names the component to move the file into.
 - A page's `view.html` contains component tags, nested as the composition
   needs, plus whitespace and comments. Nothing else is allowed. These fail
-  with `TY1309` in a page: text, plain elements, expressions, control flow,
+  with `KW1309` in a page: text, plain elements, expressions, control flow,
   slots and `<script>` state. Custom elements from libraries count as plain
   elements. A component wraps them.
 - A component under `client/components/<name>/` is the unit of view
@@ -48,7 +48,7 @@ A page composes components and holds nothing else.
   component:
   - JS/TS reaches every target.
   - One native language is selected per target.
-  - A component fails with `TY1010` when its declared companions reach none
+  - A component fails with `KW1010` when its declared companions reach none
     of the requested target.
 - Site-wide scripts and stylesheets are declared once in `tac.config.js`
   (`scripts`, `styles`). A companion no longer imports them for each route.

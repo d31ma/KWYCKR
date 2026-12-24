@@ -248,26 +248,26 @@ that file. Everything a page shows lives in a component under
 `client/components/<name>/`. There, `view.html` is the view and `view.css` is
 the optional style.
 
-- Markup, a script, or a stylesheet beside a page fails with `TY1309`. The
+- Markup, a script, or a stylesheet beside a page fails with `YC1309` or `KW1309`. The
   error names the component to move it into.
 - Behaviour is a service in `client/services/`. A script beside a component
-  view fails with `TY1310`. The error names the service file to move it into.
+  view fails with `KW1310`. The error names the service file to move it into.
 - A public method of a service or a controller only coordinates. A decision,
-  a loop or `try` in it fails with `TY1314`; it moves into a private method
+  a loop or `try` in it fails with `YC1314`; it moves into a private method
   that holds at most one of them (ADR 0063).
 - A block of code that repeats (100 tokens over 10 lines, even with other
-  names) fails with `TY1315`. It moves into a static method of a utility
+  names) fails with `YC1315`. It moves into a static method of a utility
   class in `client/shared/utils/` (Client) or `server/utils/` (Server)
   (ADR 0064).
 - Dependencies point down: a loop of classes that need each other, a store
   that needs a service, or any class that needs a controller fails with
-  `TY1327` (ADR 0069).
+  `YC1327` (ADR 0069).
 - Names are plain English: a clipped word such as `usr` or `cfg` fails with
-  `TY1328`, and the help names the whole word.
+  `YC1328`, and the help names the whole word.
 - A method takes at most 4 parameters and a class needs at most 5 other
-  classes (`TY1329`).
+  classes (`YC1329`).
 - A text or number written twice, or a number in a condition, needs a name:
-  a class constant (`TY1330`).
+  a class constant (`YC1330`).
 
 For example, the page `client/pages/view.html` combines two components:
 
@@ -309,7 +309,7 @@ The framework rejects symlinks and anything that is not a regular file.
 
 Text can include (interpolate) bounded expressions in braces. Braces work
 only in text: an attribute takes a value through a `:` name, and the build
-refuses braces in a plain attribute with `TY1313`.
+refuses braces in a plain attribute with `KW1313`.
 
 ```html
 <h1>{title}</h1>
@@ -333,7 +333,7 @@ output. A browser or native renderer never receives them as unknown elements.
 ```
 
 `logic` and `loop` are the only conditional and iteration tags. The old
-`<if>`, `<else>` and `<for>` elements were removed (TY1367); run
+`<if>`, `<else>` and `<for>` elements were removed (KW1367); run
 `yckr --kw migrate fix --write` to rewrite them. Counted loops also work: `<loop :for="let i = 0; i < 3; i++">{i}</loop>`. The compiler validates
 comparisons, step direction, and iteration limits. See
 [the client runtime migration guide](CLIENT_RUNTIME_MIGRATION.md).
@@ -359,7 +359,7 @@ service is one class in `client/services/<Name>Service.<ext>`:
   language wins over Rust.
 
 A `view.js`, `view.ts` or native `view.*` file beside a component view fails
-with `TY1310`. `yckr --kw doctor` reports the toolchains you need.
+with `KW1310`. `yckr --kw doctor` reports the toolchains you need.
 
 A view refers to a service by its instance name. The instance name is the
 class name without the `Service` suffix, with a lowercase first letter. For
@@ -425,7 +425,7 @@ file on its own (ADR 0041, ADR 0043).
 Views belong entirely to the Client. Component mounting can be scheduled as
 `load`, `idle`, `visible`, `interaction`, or `never`. A component that names a
 service defaults to `load`. A mount policy on a component that names no
-service fails with `TY1405`. The legacy `hydrate=` attribute is still accepted
+service fails with `KW1405`. The legacy `hydrate=` attribute is still accepted
 as another name for mount scheduling. It does not enable SSR.
 
 ```html
@@ -456,9 +456,9 @@ privacy rules, bounds, cleanup, and native asynchronous calls.
 
 State belongs to a service, never to a page or a component view. Loop bindings
 and the properties a parent passes stay unqualified. The compiler rejects a
-`<script>` block in a page with `TY1309`, because a page has no owner to
+`<script>` block in a page with `KW1309`, because a page has no owner to
 receive it. Arbitrary inline JavaScript, script tags with attributes, and
-executable state initializers fail with `TY1306`. The compiler never evaluates
+executable state initializers fail with `KW1306`. The compiler never evaluates
 them as authored source.
 
 Nested loops use lexical scope. An inner loop can read every binding of its
@@ -515,7 +515,7 @@ class ProductsController {
 
 The Server sends the HTML body unchanged. It performs no interpolation,
 component expansion, control-tag evaluation, or server-side rendering. The framework
-rejects `yon.html` with `TY1008`. This stops a project from gaining build-time handler
+rejects `yon.html` with `YC1008`. This stops a project from gaining build-time handler
 execution by accident.
 
 A controller uses compile-time annotations, without a runtime annotation package:
@@ -604,8 +604,8 @@ or start workers. This also applies to `--no-bundle`. A static-only project need
 
 - JavaScript and TypeScript share one JavaScript-runtime probe.
 - Java and Kotlin share one Java-runtime probe.
-- A missing executable is `TY2112`.
-- A capability that is installed but unusable is still a bounded `TY2101`
+- A missing executable is `KY2112`.
+- A capability that is installed but unusable is still a bounded `KY2101`
   readiness failure.
 - The C# probe resolves the installed SDK. It then builds a minimal project
   that the framework owns, with isolated temporary CLI and NuGet state. So an
@@ -648,14 +648,14 @@ When a handler or middleware invocation fails, the response has a bounded
 public message and an `x-yckr-request-id` header. The server writes a
 redacted, structured failure event with the same request ID. The event also
 names the `route` and the `handler` file. The ID sorts by time. Operators can use it to match a failure that the client sees, without
-exposing child stderr or internal diagnostics over HTTP. A `TY2112` event adds
+exposing child stderr or internal diagnostics over HTTP. A `KY2112` event adds
 only the logical `runtime_family` and `failure_kind: "not_found"`. It does not
 include the executable path, the operating-system error, environment values,
 source, request body, or child output.
 
-A handler that runs past its deadline (`TY2110`) answers
+A handler that runs past its deadline (`KY2110`) answers
 `504 Gateway Timeout`. A handler that is cancelled because the server is
-stopping (`TY2111`) answers `503 Service Unavailable` with `Retry-After: 1`.
+stopping (`KY2111`) answers `503 Service Unavailable` with `Retry-After: 1`.
 Other failures answer `500`.
 
 A handler may write any amount of standard error. Past 64 KiB in one call,
@@ -910,7 +910,7 @@ is off by default. The old `TAC_BUILD_JOBS`, `TAC_ALLOW_UNTESTED` and
 | `TAC_HANDLER_STDERR` | `1` or `true` writes each handler call's standard error to `yckr`'s standard error as `{"event":"handler.stderr","request_id","route","handler","stderr","truncated"}`. It covers every kind of call, including streams, sockets and calls that fail, and leaves out `YonLog` lines, which are written as `handler.log`. The event holds the handler's own output, so turn it on only where that output may be logged. Off by default. |
 | `TAC_HANDLER_LOG_LEVEL` | The lowest `YonLog` level that `yckr` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. Any other value keeps the default. |
 | `TAC_CPP_TEST_COMPILER` | The compiler for C++ test units. Default `clang++`. |
-| `YON_EGRESS_ENFORCEMENT` | `os` (the default): the operating system confines handler network access, and `yckr --k serve --production` refuses with `TY2113` where it cannot. `proxy`: only the outgoing request guard, for a platform that limits egress itself. Set it in the environment of `yckr`; no project file can set it, and handlers never receive it. Any other value fails with `TY2113`. See [Security boundary](#security-boundary). |
+| `YON_EGRESS_ENFORCEMENT` | `os` (the default): the operating system confines handler network access, and `yckr --k serve --production` refuses with `KY2113` where it cannot. `proxy`: only the outgoing request guard, for a platform that limits egress itself. Set it in the environment of `yckr`; no project file can set it, and handlers never receive it. Any other value fails with `KY2113`. See [Security boundary](#security-boundary). |
 
 `yckr --kw doctor` and `yckr --k doctor` name the tools that a project still
 needs.
@@ -981,7 +981,7 @@ joined to `tac.origin`.
   toolchains.
 - Artifact Manifest v1 records the target, inputs, outputs, toolchains,
   contracts, and digests.
-- Diagnostics use stable `TY####` codes and can be emitted as JSON.
+- Diagnostics use stable `KW####`, `YC####` or `KY####` codes and can be emitted as JSON.
 - During target builds, each real platform toolchain compiles the generated
   native source. Tests of the source shape do not replace that compilation.
 
@@ -1018,7 +1018,7 @@ no layer that an unprivileged process can apply.
 
 When the server cannot apply the layer:
 
-- `yckr --k serve --production` does not start, and reports `TY2113` with the
+- `yckr --k serve --production` does not start, and reports `KY2113` with the
   reason.
 - `yckr --kw --k serve` and `yckr --kw --k preview` start, and log a
   `handler.egress_unenforced` warning.
@@ -1075,11 +1075,11 @@ yckr --kw --k serve
 
 Firecracker mode uses the same framed Handler
 Protocol, deadlines, cancellation, bounded diagnostics, and response
-validation. It currently rejects TypeScript with `TY2010` before it starts the
+validation. It currently rejects TypeScript with `KY2010` before it starts the
 driver. It also rejects the prepared Java, PHP, Kotlin, C#, and Rust paths
-with `TY2010`. The reason is that the driver contract has no boundary for
+with `KY2010`. The reason is that the driver contract has no boundary for
 transferring their artifacts. On Windows, `YON_ISOLATION=firecracker` fails
-with `TY2010` at startup, because Firecracker needs a Linux host with KVM and
+with `KY2010` at startup, because Firecracker needs a Linux host with KVM and
 the framework cannot check the driver's file permissions there. The configured
 control program and host must be
 qualified separately. Setting the environment variable alone does not prove
@@ -1159,11 +1159,11 @@ made, with no manual edits:
   name, for example `DATABASE_URL` becomes `YON_DATABASE_URL`. Values never
   change.
 - `.env` is never written. `yckr --kw migrate check` lists each name in it that
-  the Server refuses at startup (`environment.env_name`, `TY2010`), with its
+  the Server refuses at startup (`environment.env_name`, `YC2010`), with its
   replacement. Rename those yourself and keep the values.
 
 `yckr --kw migrate check` also reports page markup that `yckr --kw bundle`
-refuses (`view.page_markup`, `TY1309`).
+refuses (`view.page_markup`, `KW1309`).
 
 ## Verification
 

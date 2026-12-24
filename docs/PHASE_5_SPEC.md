@@ -167,11 +167,11 @@ Cross-compilation proves only `buildable`.
 
 | Code | Condition |
 | --- | --- |
-| `TY1601` | Application configuration or entry route is invalid for the target. |
+| `YC1601` or `KW1601` | Application configuration or entry route is invalid for the target. |
 | `TY1602` | The resolved view cannot be planned. |
 | `TY1603` | Accessibility or declarative state is invalid. |
 | `TY1604` | A `WebSurface` boundary is invalid or exceeds its budget. |
-| `TY1605` | Staging, host generation, toolchain execution, or publication failed. |
+| `KW1605` | Staging, host generation, toolchain execution, or publication failed. |
 
 Every failure keeps the previous published application for that target. No
 failure leaves partial output.

@@ -41,7 +41,7 @@ table, and its methods are functions stored in the table.
   program, and a global name reaches every file. `local OrderService = {}`,
   `return OrderService`, `require`, a second table, a method of another
   table, a one-line method, or any other statement outside a method is a
-  build error (TY1357), with advice that names the right form.
+  build error (YC1357), with advice that names the right form.
 - A method is `function OrderService:list()` (an instance method) or
   `function OrderService.configure(execution)` (a function on the table). Its
   `end` stands at the start of a line.
@@ -109,13 +109,13 @@ table, and its methods are functions stored in the table.
 ### Not yet
 
 These stop the build until a later step adds them: the rule table says that
-the annotation is not available in Lua (`TY1308`), or the lowering names this
+the annotation is not available in Lua (`YC1308`), or the lowering names this
 ADR (`TY2015`):
 topics. Resources are not available in Lua: DataSource, RedisTemplate and
 `relay`. Every Lua refusal of the
 rule table ends with "Lua gets it in a later step (ADR 0085)". A Yon Lua
 class that needs DataSource or RedisTemplate, or calls `relay(...)`, stops
-the build with `TY2015`, and the message names the resource and this ADR.
+the build with `YC2015`, and the message names the resource and this ADR.
 
 ## Consequences
 
@@ -273,7 +273,7 @@ the build with `TY2015`, and the message names the resource and this ADR.
 ## Amendment 2026-10-03: Topic stops the build in Lua
 
 - A Lua model marked `-- @Topic` used to build. In Yon each request that
-  published it then failed with a handler crash (`TY2104`), and in Tac the
+  published it then failed with a handler crash (`KY2104`), and in Tac the
   page never opened the topic stream. Now the rule table leaves Lua out of
   Topic in both realms, so the build stops at the model file with `TY1308`
   and the message says that Lua gets it in a later step.
@@ -353,12 +353,12 @@ This amendment replaces "Topic stops the build in Lua" above.
   the marker through the Lua lexer, which hides comments, so the marker was
   ignored and the worker never ran. Now it reads the marker from the Ruby
   shadow, the same way as the other Lua markers, and a bad marker fails with
-  `TY1502` at the Lua line.
+  `YC1502` at the Lua line.
 - A Lua Converter writes `null` for a target field whose source is missing,
   like every other language and MapStruct. Lua tables cannot hold `nil`, so
   the mapped table holds `YonNull`, and the JSON answer writes it as `null`.
   Lua code that reads the mapped table directly sees `YonNull`, not `nil`.
-- An unresolved `-- @Needs` dependency (`TY2015`) points at the field that
+- An unresolved `-- @Needs` dependency (`YC2015`) points at the field that
   needs it in every Yon language, not at the class. In Lua the span covers
   the field's whole line instead of an empty span at the class table.
 
@@ -368,7 +368,7 @@ This amendment replaces "Topic stops the build in Lua" above.
   service, such as `---@type CounterService` above `counter = nil,`, used to
   build. The page never filled the field, so it stayed `nil`, and the first
   call through it failed in the browser (`handler_failed`).
-- Now the build stops with `TY2015` at the field's line, like a
+- Now the build stops with `KW2015` at the field's line, like a
   `WindowControls` or `FilePicker` field, and the message names the field,
   the service and this ADR. Another service is a file of that name in
   `client/services/`, in any language.
@@ -523,7 +523,7 @@ shadow no longer stands in the way.
 - A Helper that needs itself through its `-- @Needs` fields stops the
   service when the page builds it, and the message names the Helper.
 - The page never runs a hook on a Helper. A Lua Helper with
-  `-- @OnStart`, `-- @OnStop` or `-- @OnEvent` fails with `TY1605` at the
+  `-- @OnStart`, `-- @OnStop` or `-- @OnEvent` fails with `KW1605` at the
   marker, like a Ruby Helper, and the message names the Helper; the hook
   belongs on the service.
 - A Tac Lua test unit does not fill Helper fields yet:
@@ -609,7 +609,7 @@ this decision.
   "Lua gets it in a later step (ADR 0085)": every Lua cell of the table is
   accepted, so the text was removed from `annotation_rules/scan.rs`. What
   still stops the build is outside the rule table: a Yon Lua class that needs
-  DataSource or RedisTemplate, or calls `relay(...)`, fails with `TY2015`,
+  DataSource or RedisTemplate, or calls `relay(...)`, fails with `YC2015`,
   and a Lua schema marker on a `server/models` file fails with `TY1310`
   (ADR 0092).
 - "`@InBackground` stays refused (`TY1308`)" in the 2026-09-30 events
@@ -642,7 +642,7 @@ This amendment replaces "A Tac Lua test unit does not fill Helper fields yet:
 Delegate fields of the service it constructs
 (`tac_lua::helper_tests::a_lua_test_unit_fills_the_delegate_fields_of_its_service`).
 A Delegate with `-- @OnStart`, `-- @OnStop` or `-- @OnEvent` that a test unit
-reaches now fails with `TY1605`, as the page build already did.
+reaches now fails with `KW1605`, as the page build already did.
 
 ## Amendment (2026-11-02): the Windows Retry wait
 

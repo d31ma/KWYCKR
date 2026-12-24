@@ -1,10 +1,10 @@
-error[TY1306]: Retired client lifecycle and signal decorators are no longer supported.
+error[KW1306]: Retired client lifecycle and signal decorators are no longer supported.
   --> client/services/CatalogService.js:0..0
   help: Use @OnStart/@OnStop for lifecycle, an injected applicationEventPublisher with OnEvent for local events, and @Needs fields named after the owner-bound browser resources.
 
-error[TY1310]: 'server/routes/orders/yon.py' is inside server/routes, which Tachyon no longer reads
+error[YC1310]: 'server/routes/orders/yon.py' is inside server/routes, which Tachyon no longer reads
   --> server/routes/orders/yon.py:0..0
   help: Routes now come from annotations (ADR 0048): put each controller in server/controllers/ and mark it with @RequestRoute("/path"), which gives the path its routes start with. `yckr --k migrate fix --write` moves route files there.
 
-error[TY1009]: Cannot compile TypeScript companion 'client/services/CatalogService.ts': cannot start the TypeScript compiler 'tsc': cannot spawn tool: No such file or directory (os error 2). Install typescript 6 or newer in the project or on PATH.
+error[KW1009]: Cannot compile TypeScript companion 'client/services/CatalogService.ts': cannot start the TypeScript compiler 'tsc': cannot spawn tool: No such file or directory (os error 2). Install typescript 6 or newer in the project or on PATH.
   help: yckr --kw compiles TypeScript services with the TypeScript compiler. Install typescript 6 or newer as a project dependency or on PATH.

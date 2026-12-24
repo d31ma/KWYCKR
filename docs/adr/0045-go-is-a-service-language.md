@@ -100,7 +100,7 @@ spell them:
   the value itself, for example `Kind("long")`.
 - An interface type, a method, a function, a variable, a constant, a grouped
   `type ( ... )` declaration and a blank import (`import _ "embed"`, which
-  exists only to run `init` code) fail with TY1310. A Go struct body holds
+  exists only to run `init` code) fail with YC1310. A Go struct body holds
   only fields, so the check does not read it.
 - A Go models file may start with `package main`, and no other package, as a
   Go handler file. A separate `models` package would need an import path
@@ -191,7 +191,7 @@ not written above, or differ from how other languages spell them:
 
 - Go has no constructor. Tachyon builds a managed type as `&T{}` and assigns
   its injected fields. Each `#[Inject]` dependency goes to the one field whose
-  type is `*Dep` or `Dep`; two such fields fail with TY2015.
+  type is `*Dep` or `Dep`; two such fields fail with YC2015.
   `#[RequiredArgsConstructor]` injects every named field and
   `#[Autowired]` one field. A type that is not managed is built with a
   struct literal, so a behavior `#[RequiredArgsConstructor]` generates
@@ -233,7 +233,7 @@ points are not written above, or differ from how other languages spell them:
 - A caller names the target method as usual, for example `"summarize"`.
   Tachyon calls the Go method with the same name and an upper-case first
   letter, `Summarize`, the same rule as for middleware phases. A missing or
-  unexported method fails with `TY1312`, and the message names the exported
+  unexported method fails with `YC1312`, and the message names the exported
   method to write.
 - Rust targets must use `&self`. A Go target may use a value or a pointer
   receiver. The generated unit holds the target as `*T` from the Go
@@ -242,8 +242,8 @@ points are not written above, or differ from how other languages spell them:
   another call sees.
 - The method takes `BehaviorValue` parameters and returns
   `(BehaviorValue, error)` or `BehaviorValue`. Named results such as
-  `(value BehaviorValue, err error)` fail with `TY1312`. Go has no overloads;
-  two methods with the same name are ambiguous and fail with `TY1312`.
+  `(value BehaviorValue, err error)` fail with `YC1312`. Go has no overloads;
+  two methods with the same name are ambiguous and fail with `YC1312`.
 - A returned error or a panic reaches the caller as `adapter`, like an
   exception in the other languages.
 
@@ -284,7 +284,7 @@ not written above, or differ from how other languages spell them:
   `error`, or a `*YonResponse`. Nothing answers `null` with status 200, as a
   JavaScript method that returns `undefined` does. A non-nil `error` follows
   the rule of the Relay and Resource Notes. A method with more than one
-  parameter or with other results fails with `TY2015`.
+  parameter or with other results fails with `KY2015`.
 - A Go route, worker, root middleware, Gateway unit and server test unit
   compile every `.go` file under `server/shared/` as another file of their
   `package main`, staged as `shared_<n>.go` with a `//line` directive, so a
@@ -295,7 +295,7 @@ not written above, or differ from how other languages spell them:
   A shared file is plain Go: it may declare several types, functions and
   variables, and the one-class rule does not apply, as for shared code in
   every language. It may start with `package main` and no other package, and
-  it cannot carry a Tachyon annotation; both fail with `TY1310`. The build
+  it cannot carry a Tachyon annotation; both fail with `YC1310`. The build
   cache key includes the shared files. The snippet verifier builds a Go
   example from `server/shared/` with a probe route and calls it.
 - In Tac, `Component` is a browser role. A Go web service, like a Rust or
@@ -358,8 +358,8 @@ service had its own package.
   of the page is disposed, the runtime stops the nodes that stayed, newest
   first. A node whose OnStart failed does not stay.
 - The field never reaches the page as a data field. A `Needs` field is
-  lowerCamel in Go (TY1332), so it is never exported.
-- A needed Go service is a page singleton. The build refuses, with TY1406 at
+  lowerCamel in Go (YC1332), so it is never exported.
+- A needed Go service is a page singleton. The build refuses, with KW1406 at
   the field: a field that holds the service by value, because a copy is not
   shared; a needed service that has one instance for each component
   (`Lifetime` prototype or `NeedsAll`), because Go cannot tell which
@@ -451,5 +451,5 @@ in their old form.
 ## Amendment (2026-10-31): Go Tac services refuse net/http and wasmimport
 
 A Go Tac service may not import `net/http` or any `net/http/...` package, or
-declare a `//go:wasmimport` function: the build stops with `TY1317`, as for
+declare a `//go:wasmimport` function: the build stops with `YC1317`, as for
 `syscall/js`, and points to an HTTPClient method (ADR 0065).

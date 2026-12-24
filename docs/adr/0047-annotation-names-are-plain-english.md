@@ -74,13 +74,13 @@ needs no explanation.
   class, with provider types as arguments, it is the old `Inject`. The
   compiler tells them apart by the declaration that follows the marker.
   `MockBean` and `MockitoBean` were the same marker, so both become `Fake`.
-- An old name fails with `TY1308`. The message names the old name and the
+- An old name fails with `YC1308`. The message names the old name and the
   new one, in the author's spelling, for example "'post_construct' was
   renamed to on_start; write on_start".
 - Role folders follow their role, so there is one vocabulary.
   `client/` and `server/` hold `stores/`, `setups/` and `converters/`
   instead of `repositories/`, `configurations/` and `mappers/`. A file in
-  an old folder fails with `TY1310`, which names the new folder. A role type
+  an old folder fails with `YC1310`, which names the new folder. A role type
   still ends with its role, so `ProductRepository` becomes `ProductStore`,
   `CatalogConfiguration` becomes `CatalogSetup` and `ProductMapper` becomes
   `ProductConverter`. A test setup file is `<Name>TestSetup.<ext>`.
@@ -147,9 +147,9 @@ too, because Tac already uses "component" for a view in
   also the folder of the programs that a `Gateway` command runs:
   `server/helpers/`.
 - A helper class name ends in `Helper` instead of `Component`.
-- The build refuses the old annotation with TY1308 and names `Helper`. It
+- The build refuses the old annotation with YC1308 and names `Helper`. It
   refuses a file under `client/delegates/` or `server/delegates/` with
-  TY1310 and names the `helpers` folder.
+  YC1310 and names the `helpers` folder.
 - `ty migrate fix --write` moves every file from `delegates/` to
   `helpers/`, renames each class from `<Name>Component` to `<Name>Helper`
   with its `Needs` fields and types, rewrites the old annotation, and
@@ -167,7 +167,7 @@ then helper, then store or client (ADR 0069).
 
 [ADR 0112](0112-a-delegate-takes-on-the-methods-of-its-service.md) renames
 `Helper` to `Delegate`. The role folder is `delegates/` again, and a class name
-ends in `Delegate`. The build refuses `@Helper` with TY1308 and names
+ends in `Delegate`. The build refuses `@Helper` with YC1308 and names
 `Delegate`, and it no longer refuses `delegates/`. `helpers/` stays as a folder
 that is not a role, for the programs that a `Gateway` command runs and for
 behavior-only holders. `ty migrate fix --write` moves each `<Name>Helper` class

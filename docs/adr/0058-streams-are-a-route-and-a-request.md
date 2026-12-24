@@ -96,13 +96,13 @@ Tachyon needs Go 1.27, so the reason Go refused `@StreamRoute` is gone.
 - A Go `// @StreamRoute` method returns `iter.Seq[Model]`. Its function calls
   `yield(item)` once for each value and returns when `yield` returns false.
   When the stream can fail, the method returns `iter.Seq2[Model, error]`; the
-  first non-nil error ends the stream. Any other result is refused with TY2015,
+  first non-nil error ends the stream. Any other result is refused with YC2015,
   and the message names the two shapes.
 - The Go prelude ranges over the iterator and writes each item as one
   length-prefixed Handler Protocol event frame, like Dart and Lua. When the
   iterator returns, the process exits and the server sends `event: end`. An
   error, a panic or an item that cannot be written as JSON sends the fixed
-  TY2204 error frame, so the browser gets `event: error` and never the error
+  KY2204 error frame, so the browser gets `event: error` and never the error
   text.
 - Backpressure is the pipe: `yield` blocks while the server has not read the
   last frames, so a slow reader slows the producer.
@@ -161,14 +161,14 @@ refuses `#[StreamRoute]`, and every Yon language now accepts it.
   stream can fail, the items are `Result<Model, E>`, and the first `Err` ends
   the stream. `Box<dyn Iterator<Item = Model>>` is accepted too, and a
   `+ '_` bound lets the iterator borrow the controller. Any other result,
-  such as `Vec<Model>`, is refused with TY2015, and the message names these
+  such as `Vec<Model>`, is refused with YC2015, and the message names these
   shapes.
 - The Rust prelude takes one item at a time and writes it as one
   length-prefixed Handler Protocol event frame, like Go and Dart. When the
   iterator ends, the process exits and the server sends `event: end`. An
   `Err` item, a panic, or an item that cannot be written as JSON sends the
-  fixed TY2204 frame, so the browser gets `event: error` and never the error
-  text. An item larger than the frame limit sends TY2203.
+  fixed KY2204 frame, so the browser gets `event: error` and never the error
+  text. An item larger than the frame limit sends KY2203.
 - Backpressure is the pipe: a write blocks while the server has not read the
   last frames, so a slow reader slows the iterator. When the reader goes
   away, the server stops the process group at once, as in every language.
@@ -262,8 +262,8 @@ language refuses `@StreamRequest` now.
 A C++ `[[StreamRoute]]` method returns `tachyon::Generator<Model>`, a
 `co_yield` coroutine type that Tachyon adds because C++20 has no
 `std::generator`. The program writes one event frame per item, like Rust;
-a thrown exception sends the fixed TY2204 frame and an item larger than the
-frame limit sends TY2203. See ADR 0099, "Yon stream and socket routes".
+a thrown exception sends the fixed KY2204 frame and an item larger than the
+frame limit sends KY2203. See ADR 0099, "Yon stream and socket routes".
 
 ## Amendment (2026-10-18): Streams on the declared Yon origin
 

@@ -37,7 +37,7 @@ Tachyon runs its own copy-paste detection with SonarQube's semantics.
    `_generated.`, `.g.`); and a block that holds almost only values (fewer
    than one name or keyword in ten tokens), which is a list of data.
 3. **The error.** `ty build`, `ty preview`, `ty serve`, `ty bundle` and
-   `ty test` refuse a duplicate with `TY1315`. The message names both places
+   `ty test` refuse a duplicate with `YC1315`. The message names both places
    as `file:first-last` lines, and the help says: "Move the repeated code
    into a utility: create `<realm>/utils/<Name>Utils.<ext>` with a static
    method, and call it from both places." `<Name>` comes from the words that
@@ -46,10 +46,10 @@ Tachyon runs its own copy-paste detection with SonarQube's semantics.
    `duplication.block` finding.
 4. **Utility classes.** `client/utils/` (Tac) and `server/utils/` (Yon)
    hold utility classes. A file there is named `<Topic>Utils.<ext>` and holds
-   one class of the same name (`TY1310`) with no Tachyon annotation. Rust
+   one class of the same name (`YC1310`) with no Tachyon annotation. Rust
    accepts the exact snake_case filename (`text_utils.rs` for `TextUtils`)
    alongside legacy `TextUtils.rs`, as amended in ADR 0067. The class
-   holds only static methods and no state (`TY1316`): no field, no mutable
+   holds only static methods and no state (`YC1316`): no field, no mutable
    storage, no constructor and no instance method. Rust utility impl blocks
    may hold immutable associated `const` items, including restricted visibility.
    These compile-time values are not instance fields or `static` storage. This
@@ -154,7 +154,7 @@ own folders.
 This amendment replaces the compatibility root of the previous amendment. Tac
 utility classes live only in `client/shared/utils`, and nested topic folders
 are allowed. Discovery, composition, coverage and the service digest no longer
-read `client/utils`. A file in `client/utils` fails with `TY1310`; the message
+read `client/utils`. A file in `client/utils` fails with `YC1310`; the message
 names `client/shared/utils`, and the help names the file's new path. The
 duplicate-code help now names `client/shared/utils/<Name>Utils.<ext>` for Tac
 and `server/utils/<Name>Utils.<ext>` for Yon.
@@ -195,7 +195,7 @@ accepted exception to this ADR, for these reasons:
   The Lua loader answers unknown imports with "not supported", stops on
   `proc_exit`, and answers `tachyon.tac_host_ask`.
 
-`runtimes/` is not an application realm, so `TY1315` does not read these
+`runtimes/` is not an application realm, so `YC1315` does not read these
 files. A fix to the shared methods must be made in both loaders.
 
 ## Amendment: a program holds only the utilities it reaches (2026-12-21)

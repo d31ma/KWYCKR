@@ -38,11 +38,11 @@ moves the window unless the host adds a way to do it.
 ```
 
 - `titleBar` is `"standard"` (the default) or `"integrated"`. Any other value
-  stops the build with TY1601.
+  stops the build with YC1601.
 - `titleBarButtonInset` moves the window buttons. `leading` is the distance in
   points from the leading window edge to the close button; `top` is the
   distance from the top edge to the buttons. Each is 0 to 200. It needs
-  `"titleBar": "integrated"`; otherwise the build stops with TY1601.
+  `"titleBar": "integrated"`; otherwise the build stops with YC1601.
 
 The setting is a window setting, not a page grant: it changes how the host
 draws its own window and gives the page no new capability.

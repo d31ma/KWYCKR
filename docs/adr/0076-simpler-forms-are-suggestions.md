@@ -19,7 +19,7 @@ dense line with several parts is harder, not simpler.
 
 ## Decision
 
-Tachyon knows a curated list of patterns (TY1340 to TY1355, one code each).
+Tachyon knows a curated list of patterns (YC1340 to YC1355, one code each).
 Each rewrite reads more plainly and does exactly the same thing. The list:
 boolean return (1340), comparison with a boolean (1341), true/false choice
 (1342), any match instead of a filter (1343), contains instead of a
@@ -70,7 +70,7 @@ new project starts with no suggestions.
 
 ## Receiver suggestion amendment — 2026-10-01
 
-TY1362 extends this family without renumbering its original sixteen codes.
+YC1362 extends this family without renumbering its original sixteen codes.
 Java, Kotlin, C#, Groovy, Swift and Dart can access class members by their
 bare names. The suggestion removes an explicit receiver only inside an owned
 method, for a declared member, when no unqualified occurrence of the same name
@@ -97,7 +97,7 @@ may use `let`; F# members retain the self identifier required by that language.
 
 This section is design only. It changes no code and adds no suggestion code.
 It records, for every Tac and Yon language, whether a member can be written by
-its bare name instead of through a receiver, and whether TY1362 could suggest
+its bare name instead of through a receiver, and whether YC1362 could suggest
 that rewrite. The answer depends on two things: the language's own name
 lookup, and how Tachyon reads and lowers the authored class.
 
@@ -111,13 +111,13 @@ Two facts hold for every language:
   `self.{name}` in `behavior/polyglot/swift.rs`, and the `self.` call style for
   Rust in `behavior/call_style.rs`). So elision is only a question of the
   source language. It never needs a lowering change.
-- **A suggestion needs a reader.** TY1362 uses the cohesion tokenizer and its
+- **A suggestion needs a reader.** YC1362 uses the cohesion tokenizer and its
   method finder. That reader knows `js`, `ts`, `java`, `cs`, `dart`, `kt`,
   `swift`, `php`, `rs`, `go`, `py` and `rb`, and Groovy through the Java
   syntax (`cohesion/spelling.rs`, `groovy_source.rs`). It does not read Lua,
   F# or C++.
 
-| Language | Realms | Receiver in authored code | Bare member name means | Elision | TY1362 |
+| Language | Realms | Receiver in authored code | Bare member name means | Elision | YC1362 |
 | --- | --- | --- | --- | --- | --- |
 | Java | Tac, Yon | `this.x` optional | the field, unless a local or parameter has the name | Possible | Done |
 | Kotlin | Tac, Yon | `this.x` optional | the property; nested lambdas can have another receiver | Possible outside nested blocks | Done |
@@ -136,7 +136,7 @@ Two facts hold for every language:
 | Rust | Tac, Yon | `self.x` required | a local, then an item in scope | Not possible | Out of scope |
 | F# | Tac, Yon | `member this.M()` needs a self identifier, and `this.X` is required for members | a `let` value of the type, or an outer binding | Not possible for members; private `let` values are already bare | Out of scope; F# behavior lowering also calls the hidden method as `this.<name>` (`fsharp_source/fsharp_behaviors.rs`) |
 
-Result: the six languages that TY1362 covers are the only ones where the
+Result: the six languages that YC1362 covers are the only ones where the
 language allows a bare member name and Tachyon already has a reader. C++ is the
 one remaining language where elision is legal. A C++ rule would need the C++
 tokenizer from `tac_cpp` in the suggestion scan and a `this->` receiver form,

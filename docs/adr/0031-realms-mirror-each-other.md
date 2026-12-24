@@ -45,7 +45,7 @@ in every language that a realm supports, including native Tac services.
   `server/delegates`.
 - A Yon route directory holds only its `yon.<ext>` entry and its
   `controllers/` folder. Controllers are the one role that stays with the URL,
-  because they are the URL. A role file beside a route fails with `TY1310`.
+  because they are the URL. A role file beside a route fails with `YC1310`.
   The error names the file's shared destination.
 - Every route entry combines the shared roles of its language with its own
   controllers. A shared service is one class. Each Yon invocation still owns

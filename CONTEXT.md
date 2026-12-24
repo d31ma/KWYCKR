@@ -64,12 +64,12 @@ The rewrite never imports private code from the legacy implementation.
 - **View source** is `view.html`. It contains HTML. It can use structural
   control tags, which the client interprets. A page is a `view.html` under
   `client/pages/` that holds component tags only. Any other file beside it,
-  such as markup, a script or a stylesheet, fails with TY1309 (ADR 0029).
+  such as markup, a script or a stylesheet, fails with YC1309 (ADR 0029).
 - **Component** is a part of a page that you can use again: a folder in
   `client/components/` with a `view.html` view and an optional `view.css`
   style. A `view.js`, `view.ts` or other `view.*` file beside the view fails
-  with TY1310. The build finds components through the project's component
-  graph. The old annotation `Component` is now `Delegate` (TY1308).
+  with KW1310. The build finds components through the project's component
+  graph. The old annotation `Component` is now `Delegate` (YC1308).
 - **Annotation** (also called a marker) is a compile-time tag on a class,
   field or method, such as `@Service`. It tells KWYCKR what to do, and the
   build erases it. Each language has its own spelling, for example
@@ -94,8 +94,8 @@ The rewrite never imports private code from the legacy implementation.
   Delegate does not write itself, so the Delegate can override or overload
   base methods. A forward goes to the one shared base instance. In the Client,
   the languages whose browser services cannot need another service refuse a base
-  with TY1406. `Delegate` replaces the older `Helper` and `Component`
-  annotations; `@Helper` fails with TY1308.
+  with YC1406 or KW1406. `Delegate` replaces the older `Helper` and `Component`
+  annotations; `@Helper` fails with YC1308.
 - **Route graph** is the result of file-system discovery. KWYCKR creates it
   before a build or server generation starts. It is deterministic (the same
   input always gives the same result) and immutable (it never changes).
@@ -110,7 +110,7 @@ The rewrite never imports private code from the legacy implementation.
   `<loop>`. `<logic :if>`, `<logic :else-if>` and `<logic else>` are
   conditionals, and `<loop :for="item of items">` is a loop. `<switch>` with
   `<case>` is compiled into conditional branches. The old `<if>`, `<else>` and
-  `<for>` elements fail with TY1367; `yckr --kw migrate fix --write` rewrites
+  `<for>` elements fail with KW1367; `yckr --kw migrate fix --write` rewrites
   them.
   A control tag is compiler syntax, and the Client's browser renderer interprets
   it. A browser or native renderer never receives it as an unknown HTML
@@ -250,7 +250,7 @@ Server language. It provides:
 
 ADR 0046 makes the annotations, lifecycle names, `Behaviors` and the framework
 types global in every language. No source file imports them, and JS/TS refuses
-an import from `tachyon:behaviors` with `TY1308`. The annotations are erased at
+an import from `tachyon:behaviors` with `YC1308`. The annotations are erased at
 compile time; the types are ambient declarations only.
 
 Contexts have explicit partitions and cancellation lifetimes. There is no
@@ -310,7 +310,7 @@ construction of browser Clients. It does this without a global dependency
 container.
 
 ADR 0029 makes a page only a composition of components: its `view.html` holds
-component tags only, and a file beside it fails with TY1309. ADR 0030 moves
+component tags only, and a file beside it fails with YC1309. ADR 0030 moves
 behaviour out of the component directory into `client/services/`. A component
 view names the services it uses, and the runtime loads only those services.
 `Service` and `Lifetime` are Client annotations as well as Server annotations.
@@ -327,7 +327,7 @@ ADR 0031 makes the two realms mirror each other:
   uses them.
 - Controllers live in `server/controllers/` and declare their routes with
   annotations (ADR 0048). A role file outside its role folder fails with
-  TY1310.
+  YC1310.
 - Only the HTTP side stays Server-only: `Controller`, `StreamRoute` and
   `SocketRoute`. The Client gained `Delegate` (first named `Component`, then
   `Helper`) and bare `Store`. Both realms inject with `@Needs` (ADR 0038).
@@ -343,7 +343,7 @@ owns, and it needs no credentials.
 ADR 0047 gives every annotation a plain English name, such as `Needs`,
 `Store`, `Setup` and `OnStart`. The names no longer copy Spring, Lombok or
 JUnit. The role folders follow: `stores/`, `setups/` and `converters/`. An old
-name fails with TY1308, and an old folder fails with TY1310. Each message
+name fails with YC1308, and an old folder fails with YC1310. Each message
 names the new name. `yckr --kw migrate fix --write` renames annotations, moves
 files and renames role types.
 
@@ -363,9 +363,9 @@ request at a time, and is replaced after any failure.
 ADR 0112 renames `Helper` to `Delegate`, with the role folder `delegates/` in
 both realms. A Delegate may take on the methods of one service, its base. The
 build writes the forwards into its source snapshot. Go, Rust and Dart refuse
-an overload with TY1374, because those languages have no overloading. Other
-Delegate errors are TY1373 (more than one service, or a base that is not a
-service of the realm) and TY1375 (an override with another return type, or a
+an overload with YC1374, because those languages have no overloading. Other
+Delegate errors are YC1373 (more than one service, or a base that is not a
+service of the realm) and YC1375 (an override with another return type, or a
 name clash).
 
 The next version published from `develop` is a release candidate, not a

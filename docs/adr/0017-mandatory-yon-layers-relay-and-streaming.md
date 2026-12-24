@@ -73,7 +73,7 @@ The removed `TACHYON_*` spellings are not aliases.
 
 ## Consequences
 
-- `TY2015` identifies missing layer declarations. `TY1502` identifies removed
+- `YC2015` identifies missing layer declarations. `YC1502` identifies removed
   interpreter registration.
 - `ty migrate check` tells authors to move arbitrary handlers to
   `@Component` + `@Relay`. `ty doctor` no longer checks interpreter

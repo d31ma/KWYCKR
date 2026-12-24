@@ -73,11 +73,11 @@ second server was out of reach.
 - A named origin is a new outgoing host, so it follows the declared-hosts
   rules: its host must be listed in `tac.outgoing.hosts` (a `*.` entry
   covers it), unless the origin is local. Otherwise the build stops with
-  `TY1601`, and the message names the host to add.
+  `YC1601`, and the message names the host to add.
 - An `@HTTPClient` names the server with `origin`:
   `@HTTPClient({"path": "/chat", "origin": "realtime"})`. Every request,
   stream and socket of that client goes to that origin. The build stops with
-  `TY1308` when the name is not in `tac.yon.origins`; the check runs once per
+  `KW1308` when the name is not in `tac.yon.origins`; the check runs once per
   build over the `client/remotes` folder (and its old alias), because only the build
   knows the project's manifest.
 - The page learns the names from one tag,
@@ -85,7 +85,7 @@ second server was out of reach.
   The content security policy adds each named origin to `connect-src` with
   its port, as `https` and `wss` (or `http` and `ws` for a local one), in web
   pages and in the native apps.
-- A native release build (`ty bundle --release`) stops with `TY1601` when a
+- A native release build (`ty bundle --release`) stops with `KW1601` when a
   named origin is local, as a release never reaches a development server
   (ADR 0110).
 - The other server is not a Tachyon concern. When it is a Yon server, its

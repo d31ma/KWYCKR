@@ -37,7 +37,7 @@ web view (`tachyon://app`) had no camera access then (ADR 0131 adds it).
 1. `camera` is a new browser API grant in `tac.browserApis`. It takes a
    reason in `tac.application.permissions.camera` (1 to 200 characters of
    plain text), like `geolocation`. iOS, macOS and Android builds that grant
-   `camera` without a reason stop with `TY1601`.
+   `camera` without a reason stop with `YC1601`.
 2. A new page client, `CodeScanner` (field `codeScanner`), exists in every
    Tac service language with three calls:
    - `supported()` answers at once and never asks the person. It is false
@@ -69,7 +69,7 @@ web view (`tachyon://app`) had no camera access then (ADR 0131 adds it).
    and the decoder in `.tachyon/tac-qr-decoder.js` (about 33 KB Brotli), next
    to it. Both ship only to apps that grant `camera`, the service worker keeps
    them for offline pages, and the decoder loads only on the first scan where
-   the browser cannot read QR codes itself. The route budget (`TY1337`)
+   the browser cannot read QR codes itself. The route budget (`KW1337`)
    counts both on every route of a granting app.
 7. Native shells:
    - macOS and iOS answer `codeScanner` in the host

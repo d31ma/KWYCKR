@@ -24,9 +24,9 @@ Tachyon checks them when it builds.
 
 | Rule | Code | What the build refuses | Switch |
 |---|---|---|---|
-| Accessible views | `TY1336` | A Tac view (`client/pages` and `client/components`) that breaks a WCAG basic | `tac.accessibility.check` in `client/manifest.json` |
-| Route size budget | `TY1337` | A route that loads more script or WebAssembly than its budget | `tac.budgets.check` in `client/manifest.json` |
-| API baseline | `TY1338` | An API that breaks `server/api-baseline.json` without a new major version | the baseline file itself |
+| Accessible views | `KW1336` | A Tac view (`client/pages` and `client/components`) that breaks a WCAG basic | `tac.accessibility.check` in `client/manifest.json` |
+| Route size budget | `KW1337` | A route that loads more script or WebAssembly than its budget | `tac.budgets.check` in `client/manifest.json` |
+| API baseline | `KW1338` | An API that breaks `server/api-baseline.json` without a new major version | the baseline file itself |
 
 ### 1. Accessible views
 
@@ -170,11 +170,11 @@ precompression and the budget check (`SiteBuild` sets `compress` only for a
 release build with no native target, and `BudgetCheck::check` runs only
 when `compress` is on). So:
 
-- A native build never reports `TY1337`, even when `tac.budgets.check` is
+- A native build never reports `KW1337`, even when `tac.budgets.check` is
   `true`. It reads `tac.budgets` as a known member and then ignores it.
 - What a native build does check is file size, not route size. Each web
   bundle file that a host copies must be at most 16 MiB, and the generated
-  host source must be at most 4 MiB (`TY1605`, `native/host.rs`).
+  host source must be at most 4 MiB (`KW1605`, `native/host.rs`).
 - The other build errors in this ADR (accessibility, the API baseline) still
   run in a native build.
 

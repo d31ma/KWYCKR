@@ -179,7 +179,7 @@ implementation, and Tachyon generates each request.
   a method with a body, so those languages write a class whose methods are
   empty. F# writes an interface: a type with only `abstract` members, which
   Tachyon turns into a class for the F# behavior bodies of ADR 0073.
-- The build fails with `TY1308` (fail closed, rule table of ADR 0056) for a
+- The build fails with `YC1308` (fail closed, rule table of ADR 0056) for a
   class client where the language has a contract form, any method body, a
   field, a constructor, a method without a request or gateway annotation, and
   a client that also carries another role: "An HTTPClient has no

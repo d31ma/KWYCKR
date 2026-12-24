@@ -51,8 +51,8 @@ The element name is the component's tag name. The folder
 `client/components/shop/counter` gives `<shop-counter>`. The HTML standard
 says that a custom element name must contain a hyphen. So a component in one
 folder, such as `client/components/counter`, cannot be exported. The build
-fails with `TY1358`, and the message says to move the component into a
-folder with two parts. `TY1358` also reports an entry that names no
+fails with `KW1358`, and the message says to move the component into a
+folder with two parts. `KW1358` also reports an entry that names no
 component.
 
 ### Props: attributes and properties
@@ -173,17 +173,17 @@ A host page loads the element with one script tag and uses the tag:
 A project may only export elements. When `tac.elements` lists at least one
 component, discovery accepts a project with no page and no controller, and
 the build writes the element modules, the runtime and the services without
-an `index.html` (slice 2). `TY1002` still stops a project that has no page,
+an `index.html` (slice 2). `YC1002` still stops a project that has no page,
 no controller and no exported element.
 
 ### Named slots in Tac templates
 
 Named slots are a Tac template feature, not only an export feature, so a
 component behaves the same on a Tac page and in another app. `<slot
-name="title">` takes a fixed, non-empty name (`TY1302` otherwise). On a Tac
+name="title">` takes a fixed, non-empty name (`KW1302` otherwise). On a Tac
 page, a child element or component with a fixed `slot="title"` attribute
 goes into that slot, and the other children go into `<slot>`. A child for a
-slot that the component does not declare stops the build with `TY1404`, as
+slot that the component does not declare stops the build with `KW1404`, as
 children without any `<slot>` already did. No new code is needed.
 
 ## Consequences
@@ -199,7 +199,7 @@ children without any `<slot>` already did. No new code is needed.
 
 ## Acceptance (slice 1)
 
-- `tac.elements` in the manifest, with `TY1358` for a name without a hyphen
+- `tac.elements` in the manifest, with `KW1358` for a name without a hyphen
   and for a name that is not a component.
 - `ty build` writes `.tachyon/elements/<name>.js`.
 - A plain HTML host page, tested in Chromium, Firefox and WebKit, passes a

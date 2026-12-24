@@ -44,7 +44,7 @@ systemd-resolved do not resolve names under `.localhost`.
 2. Every server bound to a loopback address checks `Host` before routing. It
    answers a localhost name, an IP address, the host of `tac.origin`, and a
    name listed in the new `server.hosts` (`yon.server.hosts`, same syntax as
-   `outgoing.hosts`). Any other name gets `403` with `TY1366`, and a `Host`
+   `outgoing.hosts`). Any other name gets `403` with `KW1366`, and a `Host`
    that cannot be read gets `400`. The port is not compared, because proxies
    and tunnels change it. A request without `Host` (HTTP/1.0) passes:
    browsers always send one. A server opened with `--allow-non-loopback`
@@ -72,7 +72,7 @@ systemd-resolved do not resolve names under `.localhost`.
    The server binds `127.0.0.1` without asking the operating system, counts
    as loopback (no `--allow-non-loopback`), and prints the name in its ready
    line, such as `http://shop.localhost:8080/`. Other names stay refused with
-   `TY1302`.
+   `KW1302`.
 6. The guard answers a localhost name in `outgoing.hosts` with `[::1]` and
    then `127.0.0.1`, without asking the operating system and ignoring an
    `/etc/hosts` entry for the name. Loopback stays deny-by-default: the name
@@ -196,7 +196,7 @@ open either of them:
      `0.0.0.0/0`, loopback, link-local and public ranges are refused.
    - A host is named once.
 
-   A bad entry stops `ty serve`, `ty start` and `ty preview` with `TY2010`.
+   A bad entry stops `ty serve`, `ty start` and `ty preview` with `YC2010`.
    The check runs on the configuration after a `YON_PROFILE` profile is
    merged, so a profile cannot add an unchecked entry. A bad entry is never
    ignored.

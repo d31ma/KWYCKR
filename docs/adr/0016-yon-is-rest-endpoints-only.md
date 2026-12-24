@@ -38,7 +38,7 @@ Yon is only an HTTP endpoint framework.
   supplied body unchanged.
 - Yon never parses an HTML response. It never interpolates, escapes, expands
   components in, or evaluates structural tags in it.
-- Yon rejects `yon.html` with `TY1008` and a migration message that tells the
+- Yon rejects `yon.html` with `YC1008` and a migration message that tells the
   developer what to do.
 - These no longer exist: the private `view.context` operation, populated
   route-context declarations, the server template evaluator, and build-time

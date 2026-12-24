@@ -8,7 +8,7 @@
 
 ## Context
 
-Phase 3 refused every executable event attribute with `TY1306`. The
+Phase 3 refused every executable event attribute with `KW1306`. The
 diagnostic told authors to use an island companion instead. This kept
 arbitrary code out of views, which is a real invariant. But it left two
 defects.
@@ -29,7 +29,7 @@ bind the handler twice.
 
 ## Decision
 
-Accept `on:<event>` as the authored binding. Keep `TY1306` for anything
+Accept `on:<event>` as the authored binding. Keep `KW1306` for anything
 executable.
 
 The compiler parses a binding value and never evaluates it. The grammar is a
@@ -44,7 +44,7 @@ legacy compiler. A delegated runtime looks up the handler in the named exports
 of the route's client module. The `view.js` and `view.ts` companions already
 emit that module.
 
-A route that binds an event but has no client module fails with `TY1306`. So
+A route that binds an event but has no client module fails with `KW1306`. So
 the dead-marker case cannot happen.
 
 Native `onclick=` attributes stay refused. The diagnostic tells authors to use
@@ -91,6 +91,6 @@ answered this dependency question: use an external toolchain instead.
 
 - [x] `on:click="increment()"` compiles to `data-tac-on-click="increment"`.
 - [x] Literal arguments survive to the handler, and the event object is passed.
-- [x] Executable values are refused with `TY1306`.
+- [x] Executable values are refused with `KW1306`.
 - [x] A route binding events without a client module fails closed.
 - [x] Handlers fire in a real browser, proven by a CI gate.

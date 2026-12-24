@@ -19,9 +19,9 @@ commands. Each package has its own package name and imports the others with
 a module path. A consumer app kept these packages in `server/helpers/git`,
 `server/services/*`, `server/repositories`, `server/utils`,
 `server/models/spec` and `server/commands`. Almost every bundle error of
-that app came from them: `TY1363` because a concrete type in a role folder has
-no marker, and `TY1310`, `TY1315`, `TY1318` and the design rules (`TY1327` to
-`TY1333`) because the class-file conventions do not fit Go packages.
+that app came from them: `YC1363` because a concrete type in a role folder has
+no marker, and `YC1310`, `YC1315`, `YC1318` and the design rules (`YC1327` to
+`YC1333`) because the class-file conventions do not fit Go packages.
 
 Go Yon code had no place for such packages. Every Go handler is built as one
 `package main` in a module called `yonhandler`, with `GOPROXY=off`.
@@ -52,7 +52,7 @@ does not apply the role folder, class-file, file-name, cohesion, duplicate or
 design rules to it. The secret and code safety checks still run, because they
 protect the app whatever the folder.
 
-These limits fail with `TY1310`:
+These limits fail with `YC1310`:
 
 - A Go file in `server/packages/` without `server/packages/go.mod`.
 - A `go.mod` without a `module` line, or with any directive other than
@@ -66,7 +66,7 @@ These limits fail with `TY1310`:
 Other files, such as JSON schemas read with `go:embed`, are staged when they
 are UTF-8 text.
 
-The `TY1363` help for a Go file and the `TY1310` help for a Go model with
+The `YC1363` help for a Go file and the `YC1310` help for a Go model with
 another package name point to `server/packages/`.
 
 ## Consequences
@@ -77,7 +77,7 @@ another package name point to `server/packages/`.
 - Native packages are not injected, do not take part in role discovery and
   cannot be named by `Needs`. A role that needs one calls it directly.
 - A native type used as a route parameter or result is not a Tachyon model,
-  so typed mapping and `TY2015` model checks do not read it.
+  so typed mapping and `YC2015` model checks do not read it.
 - Third-party Go modules stay unsupported. Supporting them needs a module
   cache or vendor policy and is a separate decision. The amendment below
   makes it: vendored modules only.
@@ -91,10 +91,10 @@ vendored: Tachyon still never downloads a module.
 
 - `server/packages/go.mod` may hold `require` lines, in single or block form,
   next to `module`, `go` and `toolchain`. Other directives, such as
-  `replace`, still fail with `TY1310`.
+  `replace`, still fail with `YC1310`.
 - The app runs `go mod vendor` in `server/packages/` and commits `go.sum` and
   `vendor/` with `vendor/modules.txt`. When `go.mod` requires a module and
-  either file is missing, discovery fails with `TY1368`, whose help tells the
+  either file is missing, discovery fails with `YC1368`, whose help tells the
   author to run `go mod vendor`.
 - When a native module exists, Tachyon stages the whole folder as the main
   module of each Go handler build and writes the handler program into its
@@ -103,13 +103,13 @@ vendored: Tachyon still never downloads a module.
   `require` and `replace` wrapper: `vendor/modules.txt` must match the main
   module's `go.mod`, so the user's own `go.mod` has to be the main module.
   Handler code therefore compiles with the module's `go` version. A package
-  in `server/packages/yonhandler/` fails with `TY1310`. Without a native
+  in `server/packages/yonhandler/` fails with `YC1310`. Without a native
   module, the handler keeps its generated `yonhandler` module.
 - Every Go handler build sets `GOFLAGS=-mod=vendor` next to `GOPROXY=off`,
   so Go reads modules only from `vendor/` and never from a module cache or the
   network. Go checks `vendor/modules.txt` against `go.mod`; an inconsistent
   vendor folder or an import that `vendor/` does not provide fails with
-  `TY1368` and Go's own detail, with the temporary build folder shown as
+  `YC1368` and Go's own detail, with the temporary build folder shown as
   `server/packages`.
 - Files are staged as bytes, so vendored binary files (for example embedded
   protobuf defaults) work, and the native files no longer need to be UTF-8.

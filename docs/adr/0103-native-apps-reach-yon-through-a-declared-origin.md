@@ -53,7 +53,7 @@ Android can have, because they cannot run a Yon server beside the app.
 - `http://` is allowed only for a local Yon: `localhost`, a name under
   `.localhost`, or a loopback IP address, such as `http://localhost:8080` or
   `http://127.0.0.1:8080`.
-- Any other value stops the build with `TY1601`: "Manifest tac.yon.origin
+- Any other value stops the build with `YC1601`: "Manifest tac.yon.origin
   must be the https origin of the Yon server ...".
 - `yon` is a framework member of `tac`. Services do not receive it as
   configuration.
@@ -120,7 +120,7 @@ are lowercase letters and digits, so it is `origins`.
 
 - Each entry is written exactly as `scheme://host[:port]`, with no path.
 - `*`, `null`, a path, a trailing slash, user info and an uppercase host are
-  refused with `TY2010`: "yon.server.origins must be a list of app origins
+  refused with `YC2010`: "yon.server.origins must be a list of app origins
   written as a scheme and host with no path ...".
 - `yon.server` stays a closed set. It now holds `host`, `port`, `hosts`,
   `origins`, `proxies`, `environment` and `maxbody`.
@@ -141,7 +141,7 @@ For a request whose `Origin` header is in the list, Yon answers CORS:
 - When the list is set, every response carries `Vary: Origin`.
 
 An origin that is not listed gets no CORS headers, and its preflight goes to
-the routes as before. The `Host` check (`TY1366`, ADR 0094) still runs
+the routes as before. The `Host` check (`KW1366`, ADR 0094) still runs
 first.
 
 Streams and topic streams work over CORS, because an EventSource opens
@@ -164,7 +164,7 @@ The note also tells the author to set `tac.yon.origin`.
 `tac.yon.origin` is not set:
 
 1. When the project has Tac remotes (any file in `client/remotes/`, or in the
-   legacy `client/clients/`), the build stops with `TY1601`: "The <target>
+   legacy `client/clients/`), the build stops with `YC1601`: "The <target>
    app calls Yon through client/remotes, but a native app has no Yon on its
    own origin. Add tac.yon.origin ... and list the app origin in
    server.origins ... (ADR 0103)."
@@ -508,7 +508,7 @@ The run found two faults, both fixed:
 
 - The fixture's generated `RustReachService.js` and `CsharpReachService.js`
   put two decisions in the private `#label` method, so the build refused
-  them with `TY1314`. `#text` now reads the answer and `#label` only
+  them with `YC1314`. `#text` now reads the answer and `#label` only
   compares it. The Linux app's linked Rust run uses the same file.
 - The Windows build left `TachyonRustCompanion.dll.lib` and
   `TachyonRustCompanion.dll.exp` in `bin`. Nothing loads them, so the build
@@ -526,7 +526,7 @@ a topic, a `@Check` 422 and a signed-in route; the linked Rust and C#
 `HTTPClient` reads answered; and the page held a linked C# service's stream
 (three ticks) and socket (an echo) clients (LS1). The fixture's C# held
 clients are `CsharpTicksClient` and `CsharpEchoClient`, with JavaScript twins
-that make no decisions, so `TY1314` does not apply. No local network prompt
+that make no decisions, so `YC1314` does not apply. No local network prompt
 appeared.
 
 ## Amendment (2026-10-19): WSL and linked Rust on iOS

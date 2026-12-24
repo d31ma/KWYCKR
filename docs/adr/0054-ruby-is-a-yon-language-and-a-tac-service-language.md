@@ -162,7 +162,7 @@ checked by the shared rule table (ADR 0056); Ruby has no checks of its own.
   used to build. Tachyon kept the field off the page but injected only
   stores, converters and HTTP clients, so the field stayed `nil`, and the
   first call through it failed in the browser (`handler_failed`).
-- Now the build stops with `TY2015` at the `attr_reader` line, the code
+- Now the build stops with `KW2015` at the `attr_reader` line, the code
   that Lua Tac uses for a field that the page would leave `nil`
   (ADR 0085). The message names the field, the service and this ADR.
   Another service is a file of that name in `client/services/`, in any
@@ -183,7 +183,7 @@ checked by the shared rule table (ADR 0056); Ruby has no checks of its own.
   the Helper with `.new` the first time the owner uses it, so each service
   object gets its own Helper. A Helper may need another Helper the same way.
 - Because the Helper is made on first use, it has no lifecycle. A Ruby
-  Helper with `#[OnStart]`, `#[OnStop]` or `#[OnEvent]` fails with `TY1605`
+  Helper with `#[OnStart]`, `#[OnStop]` or `#[OnEvent]` fails with `KW1605`
   and names the Helper; the hook belongs on the service.
 - A Tac Ruby `@HTTPClient` method may carry `#[StreamRequest]` or
   `#[SocketRequest]` (ADR 0058, ADR 0060). The browser's JavaScript holds the
@@ -208,7 +208,7 @@ checked by the shared rule table (ADR 0056); Ruby has no checks of its own.
   Before, the page left the field `nil`. Calling `Clipboard.new` in the
   service still works.
 - A Tac Ruby `#[Needs]` field without a `# @return [Type]` comment stops the
-  build with `TY2015` at the `attr_reader` line. The page fills a field only
+  build with `KW2015` at the `attr_reader` line. The page fills a field only
   from its type, so such a field stayed `nil`. The message names the field
   and this ADR.
 - The `@return` comment may come before or after the marker for every field
@@ -228,6 +228,6 @@ this decision.
 - The 2026-10-16 amendment lists the Tac languages whose services can need
   another service as JavaScript, TypeScript, Go, Python, Dart, C++ and F#.
   Java services can too, since the ADR 0083 amendment of 2026-10-18. The
-  `TY2015` help text that Ruby and Lua share now names Java as well
+  `KW2015` help text that Ruby and Lua share now names Java as well
   (`tac_ruby/needed_services.rs`). The test that runs it is
   `java_needs_tests.rs a_java_web_service_shares_the_java_service_it_needs_with_the_page`.

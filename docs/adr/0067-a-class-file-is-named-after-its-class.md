@@ -10,7 +10,7 @@
 
 ## Context
 
-Role files (`TY1310`) and utility files (ADR 0064) already had to carry the
+Role files (`YC1310`) and utility files (ADR 0064) already had to carry the
 name of their class. Other class files did not. `server/models/Order.ts` could
 declare `Invoice`, and `client/tests/ShellServiceTest.js` could hold
 `class ShellChecks`; both built and ran. A reader then had to open a file to
@@ -39,8 +39,8 @@ engineering instructions ask for the same rule in Tachyon's own code.
    no type, such as a Python script with functions only, has nothing to
    follow. The code that creates the framework's annotations is framework
    code, not project code.
-4. **The error.** A file with another name fails the build with `TY1318` in
-   the `TY1310` family, before the compiler composes the program. The message
+4. **The error.** A file with another name fails the build with `YC1318` in
+   the `YC1310` family, before the compiler composes the program. The message
    names the file, the class and both fixes: rename the file or rename the
    class.
 5. **The migration.** `ty migrate fix --write` renames the file after its
@@ -80,7 +80,7 @@ classes, Go types) and ignores nested types, imports and comments.
 
 1. **The rule.** A file in `client/models/` or `server/models/` declares one
    model, and the file is named after it (Decision 1). A second model, even a small
-   enum, fails the build with `TY1318` before the compiler composes the
+   enum, fails the build with `YC1318` before the compiler composes the
    program. The message names every model in the file and the file for the
    second one.
 2. **The migration.** `ty migrate fix --write` splits the file. The model
@@ -105,7 +105,7 @@ classes, Go types) and ignores nested types, imports and comments.
    a model outside its folder: `ty migrate fix --write` moves it, keeps one
    file for identical copies, imports an existing model that the copy matches,
    and lists a manual step for a copy that differs. The build rule that refuses
-   an inline `@typedef` (TY1310) stays off until the website examples, fixtures
+   an inline `@typedef` (YC1310) stays off until the website examples, fixtures
    and templates follow it.
 
 ## Amendment: Rust language filename style (2026-10-01)

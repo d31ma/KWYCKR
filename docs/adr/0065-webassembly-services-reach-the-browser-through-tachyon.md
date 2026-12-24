@@ -48,7 +48,7 @@ unit), and a native target has no browser at all.
      none of these: `SystemTime::now()` and `thread::sleep` trap, and
      `println!` prints nothing.
 3. Tachyon refuses direct browser interop in Tac code at build time with
-   `TY1317`: "<Language> services cannot call browser APIs. Put this code in a
+   `YC1317`: "<Language> services cannot call browser APIs. Put this code in a
    JS or TS service and send the result to this service with an event."
    - The check covers every Rust, Go, C#, Dart and Ruby file under `client/`
      that project discovery reads, so `ty build`, `ty preview`, `ty serve`
@@ -116,7 +116,7 @@ unit), and a native target has no browser at all.
      `Notifications` (`permission`, `requestPermission`, `show`) and
      `Geolocation` (`currentPosition`, 10 second timeout) need a grant:
      `tac.browserApis` in `client/manifest.json` (`BrowserApiGrants`, known
-     names only, each once, `TY1601` otherwise) becomes
+     names only, each once, `YC1601` otherwise) becomes
      `<meta name="tachyon-browser-apis">` in the page head, and the page
      refuses an API that is not listed (fail closed).
    - Clipboard calls, `Share.open` and `Notifications.requestPermission`
@@ -142,7 +142,7 @@ unit), and a native target has no browser at all.
    - A service that is linked into a native app has no page. The build
      refuses the nine API types (Rust and C#, whose preludes hold them) and
      the eight built-in event models (Rust, C#, Swift and Kotlin) in such a
-     service with `TY1317` (`NativeWebApis`, run on the natively linked
+     service with `YC1317` (`NativeWebApis`, run on the natively linked
      companions only). Swift and Kotlin keep their own `Clock`. Rust's
      native `Clock.now_ms` no longer applies, because the build refuses
      `Clock` there.
@@ -253,7 +253,7 @@ host when the host says it can answer them.
    without control characters. A native build for iOS, macOS or Android that
    grants `geolocation` without a reason, or an Android build that grants
    `notifications` without one (Android 13 and later ask), stops with
-   `TY1601` and names the member. The iOS host writes the reason as
+   `YC1601` and names the member. The iOS host writes the reason as
    `NSLocationWhenInUseUsageDescription`, the macOS host as
    `NSLocationUsageDescription` and `NSLocationWhenInUseUsageDescription`,
    and the Android host as the string resources
@@ -499,7 +499,7 @@ package registered in Developer Mode in the notification history.
 `ApplicationStateChanged { state }` (`background` or `foreground`) is the
 ninth built-in event model (ADR 0028 amendment of 2026-10-18). Every
 language that gets the eight others gets it too. Unlike them, it does not
-belong to the page: `TY1317` lets a natively linked Rust, C#, F#, Swift or
+belong to the page: `YC1317` lets a natively linked Rust, C#, F#, Swift or
 Kotlin service name it, and refuses the other eight as before. To publish
 it, `template/tac-web.js` now holds at most 11,500 bytes (it was 11,000).
 
@@ -552,16 +552,16 @@ on a run.
 ## Amendment (2026-10-25): a browser service that needs another service is refused at the field
 
 - A Rust, Kotlin or Swift browser service whose field has the type of
-  another Tac service of the page now stops the build with `TY1406`, at the
+  another Tac service of the page now stops the build with `KW1406`, at the
   field, before the language's compiler runs. Before, a Rust web build
   accepted `#[Needs] counter: Arc<CounterService>` and `#[Needs] counter:
   CounterService`, and each field held its own copy of the service instead of
   the page's instance; Kotlin and Swift stopped inside their compilers with
-  `TY1605` ("no value passed for parameter", "missing argument for
+  `KW1605` ("no value passed for parameter", "missing argument for
   parameter"). The check reads `Needs` fields (including the Swift form `var
   counter: CounterService!`), fields that Tachyon fills because they have no
   value, and the parameters of a Rust `fn new`.
-- A C# browser service is still refused with `TY1308`, because its `Needs`
+- A C# browser service is still refused with `YC1308`, because its `Needs`
   takes only an assembled canonical HTTPClient.
 - Linked native builds are unchanged: they share one Rust page graph, so a
   native Rust `Arc<Service>` field holds the page's instance there.
@@ -582,7 +582,7 @@ Wayland desktop session with a person's clicks is not run.
 
 The Refused list in the Decision now reads, for Go: imports of `syscall/js`,
 `net/http` and any `net/http/...` package, and `//go:wasmimport` directives
-(`TY1317`; the network ones point to an HTTPClient). A Go service that sent
+(`YC1317`; the network ones point to an HTTPClient). A Go service that sent
 its own requests would bypass the page's HTTPClient and its cache rules.
 Imports in backquotes are found too, and directives only where a line comment
 starts (`annotation_layout/browser_interop.rs`). The Context's "Go
@@ -599,7 +599,7 @@ Each new browser API adds built-in event models (`FilePicked`,
 added to every page. So an app that declared its own model with one of these
 names stopped building after a Tachyon update, although it never used the new
 feature. One app found this with a Go model `UploadFinished`: Go reported
-`UploadFinished redeclared` (`TY1605`), and the help line said to install a
+`UploadFinished redeclared` (`KW1605`), and the help line said to install a
 toolchain. More built-in names will come, so one rule must cover every name in
 every Tac language.
 
@@ -616,10 +616,10 @@ every Tac language.
    `ClientModelNames` reads the declared names from the files in
    `client/models/` of the service's language, because the clash is between
    types of one language. A natively linked C#, F#, Swift or Kotlin service
-   may use such a model too: `TY1317` no longer refuses the name of an app
+   may use such a model too: `YC1317` no longer refuses the name of an app
    model of its own language. Rust keeps its stricter check by model path
    (`RustKnownModelPaths`).
-2. **A clash that matters stops the build with `TY1376`.** Each row of the
+2. **A clash that matters stops the build with `YC1376`.** Each row of the
    shared table (`WebEventModels`) names what sends the event
    (`WebEventSender`): `Page` (the page always sends it: the three page state
    events, `ApplicationStateChanged` and `BrowserCallFailed`), `Grant(api)`
@@ -647,8 +647,8 @@ every Tac language.
 - Apps that built with 26.46.02 build again, whatever new built-in names
   `develop` adds.
 - An app that wants a built-in event must not declare a model of the same
-  name; `TY1376` says so when it matters.
-- Python services get the same types rule, but the `TY1376` check runs in the
+  name; `YC1376` says so when it matters.
+- Python services get the same types rule, but the `YC1376` check runs in the
   shared event step, which Python's own provider step does not use yet.
 - Tested by `events::app_model_name_tests` (JavaScript, TypeScript, the grant,
   page and socket senders), `tac_web::app_model_name_tests` (Rust, Go, C#,

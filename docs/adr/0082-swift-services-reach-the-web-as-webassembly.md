@@ -15,7 +15,7 @@
 
 Before this decision, a Swift service ran only inside the macOS and iOS apps.
 On the web, and on Windows, Linux and Android, it needed a JavaScript,
-TypeScript or Dart copy, and the build failed with `TY1010` without one.
+TypeScript or Dart copy, and the build failed with `KW1010` without one.
 
 swift.org ships an official Swift SDK for WebAssembly. With it, `swiftc`
 compiles Swift to WebAssembly for WASI (`wasm32-unknown-wasip1`). The program
@@ -45,8 +45,8 @@ static standard library:
   first one in this order: Rust, Go, C#, Swift, Kotlin, Ruby. Swift comes
   before Kotlin because it uses linear memory and needs no WasmGC.
 - Every service language now reaches every target. So no build fails any
-  more because a service has no language for the target, and the `TY1010`
-  check for that case is removed. `TY1010` still means that a native app has
+  more because a service has no language for the target, and the `KW1010`
+  check for that case is removed. `KW1010` still means that a native app has
   more than 128 native services.
 
 ### One protocol core, two platforms
@@ -96,7 +96,7 @@ static standard library:
 
 ### Browser interop
 
-- The browser-interop guard (TY1317) now also covers Swift. It refuses
+- The browser-interop guard (YC1317) now also covers Swift. It refuses
   `JavaScriptKit`, `JavaScriptEventLoop`, `JSObject`, `JSValue`, `JSClosure`,
   `JSPromise`, `@_extern` and `@_expose`. Tachyon does not use JavaScriptKit.
 
@@ -293,7 +293,7 @@ Foundation and no JavaScriptKit.
   to the view; the page cannot read such a value. Before this, the website's
   Swift `OrdersService` did not build for the web.
 - A native (Apple) Swift service still cannot use these APIs: there is no
-  page, and the build refuses them (`TY1317`).
+  page, and the build refuses them (`YC1317`).
 
 ### Waits
 
