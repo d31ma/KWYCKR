@@ -12,6 +12,11 @@ own, independent major versions.
 
 ### Changed
 
+- **A `@Needs` name that matches nothing stops the build.** In a JavaScript or
+  TypeScript client service or delegate, such a field stayed undefined, and
+  the build said nothing. Now the build stops with `KW2015`. The message names
+  the class, the field and the names that exist. A service with one instance
+  for each component still gets a property that a page passes under that name.
 - **Children that an element has used are not drawn again.** A custom element
   can read its `<option>` children and draw its own list. When a bound observed
   attribute changed, the page put the written options back beside that list.

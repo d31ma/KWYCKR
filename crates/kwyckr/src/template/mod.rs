@@ -57,6 +57,7 @@ mod native_view_use;
 mod nearest_name;
 mod owner_alias;
 mod owner_method_binding;
+mod passed_properties;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod random_id_tests;
@@ -118,6 +119,7 @@ pub(crate) use model::{
 };
 pub(crate) use native_view_check::NativeViewCheck;
 pub(crate) use native_view_use::NativeViewUse;
+pub(crate) use passed_properties::PassedProperties;
 pub(crate) use service::{ServiceDefinition, ServiceRegistry};
 pub(crate) use service_escape_notes::ServiceEscapeNotes;
 pub(crate) use service_reach::ServiceReach;
