@@ -44,9 +44,30 @@ impl ServiceReach {
             .0
             .get(name)
             .filter(|definition| !definition.linked())
-            .map(|definition| Self::dependencies(definition, definitions.1))
+            .map(|definition| Self::reached_by(definition, definitions))
             .unwrap_or_default();
         pending.extend(dependencies);
+    }
+
+    fn reached_by(
+        definition: &ServiceDefinition,
+        (registry, names): (&ServiceRegistry, &BTreeSet<String>),
+    ) -> BTreeSet<String> {
+        let mut reached = Self::dependencies(definition, names);
+        reached.extend(Self::delegate_dependencies(definition, registry, names));
+        reached
+    }
+
+    fn delegate_dependencies(
+        definition: &ServiceDefinition,
+        registry: &ServiceRegistry,
+        names: &BTreeSet<String>,
+    ) -> BTreeSet<String> {
+        definition
+            .script_path()
+            .and_then(|path| std::fs::read_to_string(path).ok())
+            .map(|source| registry.delegates().services(&source, names))
+            .unwrap_or_default()
     }
 
     fn dependencies(definition: &ServiceDefinition, names: &BTreeSet<String>) -> BTreeSet<String> {

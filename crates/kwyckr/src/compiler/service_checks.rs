@@ -19,7 +19,8 @@ impl ServiceChecks {
         services.iter().try_for_each(|(_, service)| {
             names.refuse(service)?;
             Self::validate(snapshot_root, service, target)
-        })
+        })?;
+        names.refuse_delegates()
     }
 
     #[cfg(test)]

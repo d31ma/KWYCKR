@@ -1,5 +1,6 @@
 use super::ClientViewRenderer;
 use super::required_fields::RequiredFields;
+use super::script_delegates::ScriptDelegates;
 use crate::Failure;
 use crate::KwyckrCode;
 use crate::fsharp_source::FsharpConstructorProps;
@@ -22,6 +23,7 @@ pub(crate) struct ServiceRegistry {
     topics: BTreeMap<NativeCompanion, serde_json::Value>,
     remotes: BTreeMap<String, String>,
     view_models: BTreeMap<&'static str, ModelTable>,
+    delegates: ScriptDelegates,
 }
 
 #[derive(Clone, Debug)]
@@ -299,6 +301,11 @@ impl ServiceRegistry {
         }
         Self::hash_utilities(project_root, &mut hasher)?;
         Self::hash_utility_folder(project_root, Path::new(Self::MODEL_ROOT), &mut hasher)?;
+        Self::hash_utility_folder(
+            project_root,
+            Path::new(ScriptDelegates::FOLDER),
+            &mut hasher,
+        )?;
         set_native_service_scopes(&mut services);
         set_required_fields(&mut services, Self::provider_names(project_root)?);
         set_stored_fields(&mut services);
@@ -316,6 +323,7 @@ impl ServiceRegistry {
             topics: Self::native_topics(project_root, &services)?,
             remotes: Self::remote_names(project_root)?,
             view_models: Self::read_view_models(project_root),
+            delegates: ScriptDelegates::read(project_root)?,
             services,
             digest: hex_digest(hasher.finalize()),
         })
@@ -502,6 +510,10 @@ impl ServiceRegistry {
             .values_mut()
             .for_each(|service| service.services_folder = Some(folder.clone()));
         self
+    }
+
+    pub(crate) const fn delegates(&self) -> &ScriptDelegates {
+        &self.delegates
     }
 
     pub(crate) fn names(&self) -> BTreeSet<String> {

@@ -66,6 +66,7 @@ mod reconnect_tests;
 pub(crate) use crate::annotation_rules::required_fields;
 mod rust_private_read;
 mod rust_view_members;
+mod script_delegates;
 mod script_service_references;
 mod service;
 mod service_escape_notes;

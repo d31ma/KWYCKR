@@ -24,18 +24,47 @@ impl ScriptNeedNamesProject {
     }
 
     async fn built(extension: &str, field: &str) -> Result<(), String> {
+        let path = format!("client/services/BasketService.{extension}");
+        let service = Self::basket("@Service", field);
+        Self::page_with(&[(&path, &service)]).await.map(|_| ())
+    }
+
+    fn basket(markers: &str, field: &str) -> String {
+        format!(
+            "{markers}\nexport default class BasketService {{\n  {field}\n\n  total() {{\n    return 2\n  }}\n}}\n"
+        )
+    }
+
+    fn delegate(field: &str) -> String {
+        format!(
+            "@Delegate\nexport default class TaxDelegate {{\n  @Needs\n  {field}\n\n  tax() {{\n    return this.{field}.one()\n  }}\n}}\n"
+        )
+    }
+
+    async fn delegate_page(field: &str) -> Result<String, String> {
+        let delegate = Self::delegate(field);
+        let service = Self::basket("@Service", "@Needs\n  taxDelegate")
+            .replace("return 2", "return this.taxDelegate.tax()");
+        Self::page_with(&[
+            (
+                "client/components/basket/panel/view.html",
+                "<p>{basket.total()}</p>",
+            ),
+            ("client/delegates/TaxDelegate.js", &delegate),
+            ("client/services/BasketService.js", &service),
+        ])
+        .await
+    }
+
+    async fn page_with(files: &[(&str, &str)]) -> Result<String, String> {
         let root = tempfile::tempdir().unwrap_or_else(|failure| panic!("project: {failure}"));
-        for (relative, source) in Self::PAGE {
+        for (relative, source) in Self::PAGE.iter().chain(files) {
             Self::write(root.path(), relative, source);
         }
-        let service = format!(
-            "@Service\nexport default class BasketService {{\n  {field}\n\n  total() {{\n    return 2\n  }}\n}}\n"
-        );
-        let path = format!("client/services/BasketService.{extension}");
-        Self::write(root.path(), &path, &service);
-        WebCompiler::build_async(root.path(), &BuildOptions::default())
+        let result = WebCompiler::build_async(root.path(), &BuildOptions::default())
             .await
-            .map(|_| ())
+            .map_err(|failure| failure.to_string())?;
+        std::fs::read_to_string(result.output_directory().join("index.html"))
             .map_err(|failure| failure.to_string())
     }
 
@@ -76,4 +105,65 @@ async fn a_needs_field_with_the_name_of_the_service_builds() {
 async fn a_field_without_the_marker_keeps_its_name() {
     let built = ScriptNeedNamesProject::built("js", "priceService").await;
     assert_eq!(built, Ok(()));
+}
+
+#[tokio::test]
+async fn a_prototype_needs_field_with_the_class_name_of_a_service_is_refused() {
+    let service = ScriptNeedNamesProject::basket(
+        "@Service\n@Lifetime({\"value\":\"prototype\"})",
+        "@Needs\n  priceService",
+    );
+    let error =
+        ScriptNeedNamesProject::page_with(&[("client/services/BasketService.js", &service)])
+            .await
+            .err()
+            .unwrap_or_else(|| panic!("the field must not build"));
+    assert!(error.contains("KW2015"), "{error}");
+    assert!(error.contains("PriceService is 'price'"), "{error}");
+}
+
+#[tokio::test]
+async fn a_delegate_needs_field_with_the_class_name_of_a_service_is_refused() {
+    let error = ScriptNeedNamesProject::delegate_page("priceService")
+        .await
+        .err()
+        .unwrap_or_else(|| panic!("the field must not build"));
+    assert!(error.contains("KW2015"), "{error}");
+    assert!(error.contains("PriceService is 'price'"), "{error}");
+    assert!(error.contains("client/delegates/TaxDelegate.js"), "{error}");
+}
+
+#[tokio::test]
+async fn a_page_loads_a_service_that_only_a_delegate_needs() {
+    let page = ScriptNeedNamesProject::delegate_page("price")
+        .await
+        .unwrap_or_else(|failure| panic!("the page builds: {failure}"));
+    assert!(page.contains("services/PriceService.js"), "{page}");
+}
+
+#[tokio::test]
+async fn a_needs_field_whose_named_is_a_service_is_refused() {
+    let field = "@Needs\n  @Named(\"PriceService\")\n  costs";
+    let error = ScriptNeedNamesProject::refusal("js", field).await;
+    assert!(error.contains("'costs' names no client service"), "{error}");
+    assert!(error.contains("PriceService is 'price'"), "{error}");
+}
+
+#[tokio::test]
+async fn a_typescript_delegate_needs_the_name_of_the_service() {
+    let delegate = ScriptNeedNamesProject::delegate("priceService")
+        .replace("priceService\n", "priceService!: PriceService\n")
+        .replace("tax()", "tax(): number");
+    let service = ScriptNeedNamesProject::basket("@Service", "@Needs\n  taxDelegate!: TaxDelegate")
+        .replace("total()", "total(): number")
+        .replace("return 2", "return this.taxDelegate.tax()");
+    let error = ScriptNeedNamesProject::page_with(&[
+        ("client/delegates/TaxDelegate.ts", &delegate),
+        ("client/services/BasketService.ts", &service),
+    ])
+    .await
+    .err()
+    .unwrap_or_else(|| panic!("the field must not build"));
+    assert!(error.contains("client/delegates/TaxDelegate.ts"), "{error}");
+    assert!(error.contains("PriceService is 'price'"), "{error}");
 }

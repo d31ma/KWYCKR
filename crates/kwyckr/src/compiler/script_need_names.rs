@@ -17,6 +17,7 @@ impl<'a> ScriptNeedNames<'a> {
     const BODY_START: char = '{';
     const MARKER: &'static str = "@Needs";
     const NAMED: &'static str = "@Named";
+    const QUOTES: [char; 2] = ['"', '\''];
     const DECLARATION_ENDS: [char; 2] = [';', '}'];
 
     pub(super) const fn new(snapshot_root: &'a Path, services: &'a ServiceRegistry) -> Self {
@@ -30,8 +31,14 @@ impl<'a> ScriptNeedNames<'a> {
         service
             .script_path()
             .filter(|path| Self::is_script(path))
-            .filter(|_| !service.is_prototype())
             .map_or(Ok(()), |path| self.refuse_file(service.class(), path))
+    }
+
+    pub(super) fn refuse_delegates(&self) -> Result<(), Failure> {
+        self.services
+            .delegates()
+            .iter()
+            .try_for_each(|(class, path)| self.refuse_file(class, path))
     }
 
     fn is_script(path: &Path) -> bool {
@@ -55,21 +62,23 @@ impl<'a> ScriptNeedNames<'a> {
         let fields = crate::yon::required_fields(path, source, place).ok()?;
         body.match_indices(Self::MARKER)
             .filter_map(|(at, _)| Self::marked_field(body, at + Self::MARKER.len(), &fields))
-            .find_map(|(at, field)| self.wrong_name(path, start + at, field))
+            .find_map(|(marker, at, field)| {
+                let meant = self.meant_by(&source[start + marker..start + at], field)?;
+                Some(self.failure(path, (start + at, &field.0), meant))
+            })
     }
 
     fn marked_field<'f>(
         body: &str,
         start: usize,
         fields: &'f [(String, String)],
-    ) -> Option<(usize, &'f (String, String))> {
+    ) -> Option<(usize, usize, &'f (String, String))> {
         let declaration = Self::declaration(&body[start..])?;
         fields
             .iter()
             .filter_map(|field| Some((Self::word_position(declaration, &field.0)?, field)))
             .min_by_key(|(at, _)| *at)
-            .filter(|(at, _)| !declaration[..*at].contains(Self::NAMED))
-            .map(|(at, field)| (start + at, field))
+            .map(|(at, field)| (start, start + at, field))
     }
 
     fn declaration(rest: &str) -> Option<&str> {
@@ -95,23 +104,35 @@ impl<'a> ScriptNeedNames<'a> {
         character.is_alphanumeric() || ['_', '$'].contains(&character)
     }
 
-    fn wrong_name(&self, path: &Path, at: usize, field: &(String, String)) -> Option<Failure> {
+    fn meant_by(&self, markers: &str, field: &(String, String)) -> Option<(&str, &str)> {
         let (name, field_type) = field;
-        self.services
-            .get(name)
-            .is_none()
-            .then(|| self.meant_service(name, field_type))
-            .flatten()
-            .map(|(instance, class)| self.failure(path, (at, name), (instance, class)))
+        if self.services.get(name).is_some() {
+            return None;
+        }
+        match markers.split_once(Self::NAMED) {
+            Some((_, argument)) => self.named_service(argument),
+            None => self.meant_service(name, field_type),
+        }
     }
 
-    fn meant_service(&self, name: &str, field_type: &str) -> Option<(&str, &str)> {
+    fn named_service(&self, argument: &str) -> Option<(&str, &str)> {
+        self.classes().find(|(_, class)| {
+            Self::QUOTES
+                .iter()
+                .any(|quote| argument.contains(&format!("{quote}{class}{quote}")))
+        })
+    }
+
+    fn classes(&self) -> impl Iterator<Item = (&str, &str)> {
         self.services
             .iter()
             .map(|(instance, service)| (instance.as_str(), service.class()))
-            .find(|(_, class)| {
-                [field_type, name].contains(&Self::wanted(class, field_type).as_str())
-            })
+    }
+
+    fn meant_service(&self, name: &str, field_type: &str) -> Option<(&str, &str)> {
+        self.classes().find(|(_, class)| {
+            [field_type, name].contains(&Self::wanted(class, field_type).as_str())
+        })
     }
 
     fn wanted(class: &str, field_type: &str) -> String {

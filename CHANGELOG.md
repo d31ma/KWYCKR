@@ -12,6 +12,12 @@ own, independent major versions.
 
 ### Changed
 
+- **The check of `@Needs` names covers more JavaScript and TypeScript code.**
+  `KW2015` now also stops a wrong name in a service with one instance for each
+  component, in a class in `client/delegates`, and in a field whose `@Named`
+  names a service. These fields stayed undefined, and the build said nothing.
+  Rename the field to the name in the message, such as `price` for
+  `PriceService`. A page also loads a service that only a delegate needs.
 - **`construct` in a client test builds the real services.** When the type
   under test needs other services, `construct(Type)` builds them too, with the
   services that those need. One call shares one object for each service. A
@@ -43,8 +49,7 @@ own, independent major versions.
 - **A wrong `@Needs` name or component tag no longer gives an empty page.**
   The page fills a JavaScript or TypeScript `@Needs` field by the name of the
   service, so a field `priceService` for `PriceService` stayed undefined. The
-  build now stops with `KW2015` and says that the field must be `price`. A
-  field with `@Named` is not checked. A tag that lost its folder name, such as
+  build now stops with `KW2015` and says that the field must be `price`. A tag that lost its folder name, such as
   `<theme-switch>` for `<site-theme-switch>`, or that has one wrong letter,
   gets a build note with the file, the line and the right tag. The build goes
   on, because a script can define its own elements.
