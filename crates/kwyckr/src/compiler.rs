@@ -13,6 +13,7 @@ mod component_script;
 mod component_style_boundary;
 #[cfg(test)]
 mod component_style_boundary_tests;
+mod component_style_imports;
 mod component_styles;
 #[cfg(test)]
 mod component_tag_notes_tests;
@@ -138,6 +139,8 @@ mod setup_sharing;
 #[cfg(test)]
 mod setup_sharing_tests;
 mod shared_assets;
+#[cfg(test)]
+mod shared_component_styles_tests;
 pub(crate) mod shared_scripts;
 #[cfg(test)]
 mod shared_scripts_tests;

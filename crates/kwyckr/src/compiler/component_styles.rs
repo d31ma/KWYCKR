@@ -1,72 +1,89 @@
 use super::component_style_boundary::ComponentStyleBoundary;
+use super::component_style_imports::ComponentStyleImports;
 use crate::Failure;
 use crate::KwyckrCode;
 use crate::template::{ComponentDefinition, ComponentRegistry};
+use std::collections::BTreeMap;
 use std::ffi::OsStr;
-use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::portable_path::PortablePath;
 
-pub(super) struct ComponentStyles;
+#[derive(Default)]
+pub(super) struct ComponentStyles {
+    pub(super) bundle: String,
+    pub(super) shared: BTreeMap<String, String>,
+}
 
 impl ComponentStyles {
     const MAX_STYLE_BYTES: usize = 1_048_576;
 
-    pub(super) fn collect(components: &ComponentRegistry) -> Result<String, Failure> {
+    pub(super) fn collect(
+        components: &ComponentRegistry,
+        snapshot: &Path,
+    ) -> Result<Self, Failure> {
         let mut bundle = String::new();
+        let mut imports = ComponentStyleImports::new(snapshot);
         components
             .names()
             .iter()
-            .try_for_each(|name| Self::add_style(components, name, &mut bundle))?;
-        Ok(bundle)
+            .try_for_each(|name| Self::add_style(components, name, &mut imports, &mut bundle))?;
+        Ok(Self {
+            bundle,
+            shared: imports.into_shared(),
+        })
     }
 
     fn add_style(
         components: &ComponentRegistry,
         name: &str,
+        imports: &mut ComponentStyleImports<'_>,
         bundle: &mut String,
     ) -> Result<(), Failure> {
-        components.get(name).map_or(Ok(()), |component| {
-            Self::add_component(name, component, bundle)
-        })
+        let component = components.get(name);
+        let scoped =
+            component.map_or(Ok(None), |component| Self::scoped(name, component, imports))?;
+        bundle.push_str(&scoped.unwrap_or_default());
+        Ok(())
     }
 
-    fn add_component(
+    fn scoped(
         name: &str,
         component: &ComponentDefinition,
-        bundle: &mut String,
-    ) -> Result<(), Failure> {
+        imports: &mut ComponentStyleImports<'_>,
+    ) -> Result<Option<String>, Failure> {
         let view = Path::new(&component.program().source_path);
-        component.style_path().map_or(Ok(()), |style| {
-            let source_path = PortablePath::of(&view.with_file_name(Self::file_name(style)));
-            Self::append_style(name, style, &source_path, bundle)
-        })
+        component
+            .style_path()
+            .map(|style| {
+                let source_path = PortablePath::of(&view.with_file_name(Self::file_name(style)));
+                Self::scoped_style(name, style, &source_path, imports)
+            })
+            .transpose()
     }
 
     fn file_name(style: &Path) -> &OsStr {
         style.file_name().unwrap_or_default()
     }
 
-    fn append_style(
+    fn scoped_style(
         name: &str,
         style: &Path,
         source_path: &str,
-        bundle: &mut String,
-    ) -> Result<(), Failure> {
+        imports: &mut ComponentStyleImports<'_>,
+    ) -> Result<String, Failure> {
         let source = Self::read(name, style, source_path)?;
         ComponentStyleBoundary::validate(source_path, &source)?;
-        let _ = writeln!(
-            bundle,
-            "@scope ({}[{}=\"{name}\"]) to ({}[{}]) {{\n{}\n}}",
+        let source = imports.expand(source_path, &source)?;
+        Ok(format!(
+            "@scope ({}[{}=\"{name}\"]) to ({}[{}]) {{\n{}\n}}\n",
             ComponentRegistry::CONTAINER_TAG,
             ComponentRegistry::SCOPE_ATTRIBUTE,
             ComponentRegistry::CONTAINER_TAG,
             ComponentRegistry::SCOPE_ATTRIBUTE,
             source.trim_end()
-        );
-        Ok(())
+        ))
     }
 
     fn read(name: &str, style: &Path, source_path: &str) -> Result<String, Failure> {

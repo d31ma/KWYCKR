@@ -32,6 +32,10 @@ class ComponentScopeBrowserGate {
   static #childBackground = 'rgb(20, 140, 20)'
   /** @type {string} */
   static #transparent = 'rgba(0, 0, 0, 0)'
+  /** @type {string} */
+  static #sharedBackground = 'rgb(10, 90, 160)'
+  /** @type {string} */
+  static #changedBackground = 'rgb(160, 90, 10)'
 
   /** @returns {Promise<void>} */
   static async run() {
@@ -129,6 +133,8 @@ class ComponentScopeBrowserGate {
       assert.equal(delegated.scopeToken, 'plain-child')
       diagnostics.phase = 'state-above-the-component'
       await ComponentScopeBrowserGate.#darkTheme(page)
+      diagnostics.phase = 'one-style-in-two-components'
+      await ComponentScopeBrowserGate.#sharedStyle(page)
       diagnostics.phase = 'dispose-and-remount'
       await page.getByRole('button', { name: 'Hide parent', exact: true }).click()
       await page.locator('#first-parent [data-probe="parent"]').waitFor({ state: 'detached' })
@@ -144,6 +150,19 @@ class ComponentScopeBrowserGate {
     } finally {
       await browser.close()
     }
+  }
+
+  /** @param {import('playwright').Page} page @returns {Promise<void>} */
+  static async #sharedStyle(page) {
+    const first = await ComponentScopeBrowserGate.#style(page, '#first-ring [data-probe="ring"]')
+    const second = await ComponentScopeBrowserGate.#style(page, '#second-ring [data-probe="ring"]')
+    const plain = await ComponentScopeBrowserGate.#style(page, '#first-ring [data-probe="plain-ring"]')
+    assert.equal(first.background, ComponentScopeBrowserGate.#sharedBackground)
+    assert.equal(first.outlineStyle, 'solid')
+    assert.equal(second.background, ComponentScopeBrowserGate.#changedBackground)
+    assert.equal(second.outlineStyle, 'solid')
+    assert.equal(plain.background, ComponentScopeBrowserGate.#transparent)
+    assert.equal(plain.outlineStyle, 'none')
   }
 
   /** @param {import('playwright').Page} page @returns {Promise<void>} */

@@ -115,8 +115,11 @@ impl<'a> SiteBuild<'a> {
         ServiceChecks::validate_all(snapshot_root, &services, native_target)?;
         let mut service_notes = crate::template::ServiceEscapeNotes::of(&services, snapshot_root);
         let shared_data = SharedAssets::data_names(snapshot_root);
-        let component_styles = ComponentStyles::collect(&components)?;
-        service_notes.extend(UnreachedStyleNotes::of(&components));
+        let component_styles = ComponentStyles::collect(&components, snapshot_root)?;
+        service_notes.extend(UnreachedStyleNotes::of(
+            &components,
+            &component_styles.shared,
+        ));
         let build_config_digest = BuildStage::config_digest(snapshot_root)?;
         Ok(Self {
             project,
@@ -126,7 +129,7 @@ impl<'a> SiteBuild<'a> {
             services,
             view_services: BTreeSet::new(),
             shared_data,
-            component_styles,
+            component_styles: component_styles.bundle,
             build_config_digest,
             tool_build: ToolBuild::id(
                 env!("CARGO_PKG_VERSION"),

@@ -698,7 +698,12 @@ describe('feature catalogue', () => {
 describe('house style', () => {
   test('every page section uses the shared eyebrow, title and lede', async () => {
     const sheets = await Promise.all(['home/hero', 'home/pillars', 'home/quickstart'].map(owner => read(`client/components/${owner}/view.css`)))
-    for (const rule of ['.eyebrow', '.section-title', '.section-lede', '.panel', '.command', '.stat-value']) {
+    expect(await read('client/shared/styles/eyebrow.css')).toContain('.eyebrow {')
+    for (const sheet of sheets) {
+      expect(sheet).toStartWith('@import "/shared/styles/eyebrow.css";')
+      expect(sheet).not.toContain('.eyebrow')
+    }
+    for (const rule of ['.section-title', '.section-lede', '.panel', '.command', '.stat-value']) {
       expect(sheets.join('\n')).toContain(rule)
     }
     expect(await read('client/shared/styles/site.css')).not.toContain('.section-title')

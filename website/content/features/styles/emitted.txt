@@ -1,6 +1,8 @@
 @scope (tachyon-component[data-tac-scope="product-card"]) to (tachyon-component[data-tac-scope]) {
+.framed {
+  border: 1px solid var(--w-border);
+}
 .card {
   padding: 1rem;
-  border: 1px solid var(--w-border);
 }
 }

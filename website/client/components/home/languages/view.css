@@ -1,3 +1,5 @@
+@import "/shared/styles/eyebrow.css";
+
 @layer brand {
 .w-btn {
 font-size: var(--step-sm);
@@ -10,15 +12,6 @@ scroll-margin-top: 5rem;
 
 .section {
 padding-block: var(--section-space);
-}
-
-.eyebrow {
-display: block;
-  font-size: var(--step-xs);
-  font-weight: 700;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--w-primary);
 }
 
 .section-title {

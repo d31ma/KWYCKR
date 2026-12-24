@@ -77,3 +77,39 @@ A component is a view and its style. Behaviour is a service.
   its service destination.
 - Existing per-instance component state moves to a prototype-scoped service,
   or to keyed state on a singleton.
+
+## Amendment (2026-12-24): Components share a style file by importing it
+
+A class rule in `view.css` reaches only its own component, and a stylesheet in
+`tac.styles` holds no class rule (`KW1403`, ADR 0052). So a class that several
+components use had to be copied into the `view.css` of each one.
+
+### Decision
+
+- `view.css` may start with `@import "/shared/styles/name.css";`. The build
+  puts the rules of that file in the place of the import, inside the `@scope`
+  of the component. A rule that `view.css` writes itself comes later.
+- Each component that uses the style imports it. Another component, also one
+  nested inside, does not get it. The scope of every other style and the audit
+  of `tac.styles` stay the same.
+- The import holds one quoted path to a `.css` file in `client/shared/` and
+  nothing else, and it stands before every other rule. Only `@charset`, a list
+  of layer names and other imports may come before it. The shared file imports
+  no other file. Anything else stops the build with `KW1418`.
+- The shared file keeps the limits of `view.css`: 1 MiB, closed blocks, and a
+  warning (`KW1417`) for a selector that starts above the component.
+
+Two other ways were refused. A mark for a global class rule in `tac.styles`
+would let one file style every component, which the audit prevents. A list in
+the manifest would put a detail of a component far from the component.
+
+### Consequences
+
+- The built stylesheet holds the rules once for each component that imports
+  them. Compression removes most of this repetition.
+- The browser reads no `@import`, so the page makes no extra request.
+- An address in `url()` is read from the built stylesheet, as in `view.css`.
+  Write it from the root, such as `/shared/assets/line.svg`.
+- An `@import` in `view.css` had no effect before, because a browser ignores
+  it inside `@scope`. A project that holds one gets the style now, or
+  `KW1418`.

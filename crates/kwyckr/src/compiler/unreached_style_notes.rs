@@ -6,6 +6,7 @@ use super::unreached_selector::UnreachedSelector;
 use crate::Failure;
 use crate::KwyckrCode;
 use crate::template::{ComponentDefinition, ComponentRegistry};
+use std::collections::BTreeMap;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 use yckr_core::portable_path::PortablePath;
@@ -28,14 +29,25 @@ impl UnreachedStyleNotes {
     ];
     const HELP: &'static str = "To style the component itself, write :scope. To style the whole page, put the rule in a stylesheet that tac.styles lists in client/manifest.json.";
 
-    pub(super) fn of(components: &ComponentRegistry) -> Vec<String> {
+    pub(super) fn of(
+        components: &ComponentRegistry,
+        shared: &BTreeMap<String, String>,
+    ) -> Vec<String> {
         components
             .names()
             .iter()
             .filter_map(|name| components.get(name))
             .filter_map(Self::read)
+            .chain(shared.iter().map(Self::shared))
             .flat_map(|style| style.notes())
             .collect()
+    }
+
+    fn shared((path, source): (&String, &String)) -> Self {
+        Self {
+            path: format!("client{path}"),
+            source: source.clone(),
+        }
     }
 
     fn read(component: &ComponentDefinition) -> Option<Self> {

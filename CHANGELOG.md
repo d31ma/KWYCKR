@@ -12,6 +12,12 @@ own, independent major versions.
 
 ### Changed
 
+- **Several components can use one class style.** Write the style once in
+  `client/shared/`, and put `@import "/shared/styles/section.css";` at the top
+  of the `view.css` of each component that uses it. The build puts the rules
+  inside the scope of each of these components, so no other component gets
+  them. An `@import` in `view.css` had no effect before. One that the build
+  cannot use now stops it with `KW1418`.
 - **An element that used its written children keeps the focus.** A custom
   element can read its `<option>` children and draw its own input. The page
   replaced such an element at every redraw that changed no observed attribute,

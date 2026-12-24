@@ -1,7 +1,7 @@
 {
   "id": "styles",
   "title": "Styles next to each view",
-  "summary": "A `view.css` file next to a component view is the stylesheet of that component. A component folder holds only its view and its stylesheet. A page holds no CSS file in any folder (`YC1309`). The compiler wraps the stylesheet in CSS `@scope`, which limits styles to one part of the page. The scope starts at the component and stops at every nested component, also one without a stylesheet and one placed in a slot. So the rules of a parent never style a child component. KWYCKR does not rewrite selectors. To style a component by a state above it, such as a theme on the page, write `:scope` for the component after the state: `html[data-theme=\"dark\"] :scope .icon`. Without `:scope`, a selector that starts at `html`, `body` or `:root` never matches, and the build warns with `KW1417`. Component HTML cannot hold a `<style>` element or a stylesheet link (`KW1403`). Global colors, fonts, custom properties and resets go in the stylesheets that `tac.styles` lists in `client/manifest.json`; layout and animation stay in the component's `view.css`. A third-party stylesheet is declared in `tac.styleSources` with its package, exact version, license and SHA-256. Other global CSS stops the build with `KW1403`. A Python service also needs the `tac.python` runtime setting in `client/manifest.json`.",
+  "summary": "A `view.css` file next to a component view is the stylesheet of that component. A component folder holds only its view and its stylesheet. A page holds no CSS file in any folder (`YC1309`). The compiler wraps the stylesheet in CSS `@scope`, which limits styles to one part of the page. The scope starts at the component and stops at every nested component, also one without a stylesheet and one placed in a slot. So the rules of a parent never style a child component. KWYCKR does not rewrite selectors. To style a component by a state above it, such as a theme on the page, write `:scope` for the component after the state: `html[data-theme=\"dark\"] :scope .icon`. Without `:scope`, a selector that starts at `html`, `body` or `:root` never matches, and the build warns with `KW1417`. To use one class style in several components, write it once in a file such as `client/shared/styles/section.css` and put `@import \"/shared/styles/section.css\";` at the top of the `view.css` of each component that uses it. The build puts the rules inside the scope of each of these components, so no other component gets them, and a rule in `view.css` itself comes later. An import with another form, another place or a file that does not exist stops the build with `KW1418`. Component HTML cannot hold a `<style>` element or a stylesheet link (`KW1403`). Global colors, fonts, custom properties and resets go in the stylesheets that `tac.styles` lists in `client/manifest.json`; layout and animation stay in the component's `view.css`. A third-party stylesheet is declared in `tac.styleSources` with its package, exact version, license and SHA-256. Other global CSS stops the build with `KW1403`. A Python service also needs the `tac.python` runtime setting in `client/manifest.json`.",
   "group": "Client views",
   "files": [
     {
@@ -19,6 +19,10 @@
     {
       "name": "client/components/product/card/view.css",
       "code": { "file": "client/components/product/card/view.css" }
+    },
+    {
+      "name": "client/shared/styles/frame.css",
+      "code": { "file": "client/shared/styles/frame.css" }
     },
     {
       "name": "client/services/CardService.js",
