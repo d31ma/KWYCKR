@@ -15,6 +15,7 @@ import { ProductBinaries } from './product-binaries.mjs'
 /** @typedef {{count: number, first: boolean}} RenderedDetail */
 /** @typedef {{renders: number, events: RenderedDetail[], boxInserted: number, pinnedRemoved: string[], applied: Record<string, boolean>, kept: Record<string, boolean>, titleKept: boolean, sameBox: boolean, order: string[], count: string, renderedAtLoad: boolean}} KeepSnapshot */
 /** @typedef {{sameField: boolean, sameInput: boolean, sameSelect: boolean, sameRepaint: boolean, active: string, value: string, caret: Array<number | null>, choice: string, hint: string | null, seen: Array<string | null>, repaintHint: string | null, repaintShows: string | null, repaintChildren: number}} FormSnapshot */
+/** @typedef {{sameHost: boolean, sameInput: boolean, reads: number, active: string, value: string, caret: Array<number | null>, title: string | null, choices: string, writtenOptions: number}} ReaderSnapshot */
 /** @typedef {{sameHost: boolean, calls: number, tacInputs: number, inputInHost: boolean, ownNodes: number, ownFirst: boolean, ownShows: string | null, hint: string | null, active: string}} RebuildSnapshot */
 
 class DomKeepBrowserGate {
@@ -32,6 +33,7 @@ class DomKeepBrowserGate {
   static _typedFirst = 'abc'
   static _typedLater = 'def'
   static _choice = 'Cherry'
+  static _readChoices = 'Red, Blue'
   static _updates = 3
   static _inputHints = ['Hint 0', 'Hint 1', null, 'Hint 3']
   static _selectHints = ['Hint 4', null, 'Hint 6']
@@ -112,6 +114,8 @@ class DomKeepBrowserGate {
       await DomKeepBrowserGate._checkRebuiltChildren(page)
       diagnostics.phase = 'focus-not-stolen'
       await DomKeepBrowserGate._checkFocusNotStolen(page)
+      diagnostics.phase = 'read-children'
+      await DomKeepBrowserGate._checkReadChildren(page)
       assert.deepEqual(diagnostics.errors, [])
       console.log(JSON.stringify({ status: 'pass', engine, browserVersion: browser.version() }))
     } catch (error) {
@@ -266,6 +270,72 @@ class DomKeepBrowserGate {
         this.replaceChildren(this.own)
       }
     })
+    customElements.define('field-item', class extends HTMLElement {
+      entry = null
+    })
+    customElements.define('field-list', class extends HTMLElement {
+      connectedCallback() {
+        const item = this.querySelector('field-item')
+        if (item) this.replaceChildren(String(item.entry.turn))
+      }
+    })
+    customElements.define('field-reader', class extends HTMLElement {
+      reads = 0
+      connectedCallback() {
+        const options = [...this.querySelectorAll('option')]
+        if (!options.length) return
+        this.reads += 1
+        const input = document.createElement('input')
+        input.id = 'reader-input'
+        input.setAttribute('aria-label', 'Reader')
+        const choices = document.createElement('small')
+        choices.textContent = options.map((option) => option.textContent).join(', ')
+        this.replaceChildren(input, choices)
+      }
+    })
+  }
+
+  /** @param {import('playwright').Page} page @returns {Promise<ReaderSnapshot>} */
+  static _readerSnapshot(page) {
+    return page.evaluate(() => {
+      const [reader, input] = globalThis.__keptReader
+      const current = document.getElementById('reader')
+      return {
+        sameHost: current === reader,
+        sameInput: document.getElementById('reader-input') === input,
+        reads: current.reads,
+        active: document.activeElement?.id ?? '',
+        value: input.value,
+        caret: [input.selectionStart, input.selectionEnd],
+        title: current.getAttribute('title'),
+        choices: current.querySelector('small')?.textContent ?? '',
+        writtenOptions: current.querySelectorAll('option').length,
+      }
+    })
+  }
+
+  /** @param {import('playwright').Page} page @returns {Promise<void>} */
+  static async _checkReadChildren(page) {
+    await page.evaluate(() => { globalThis.__keptReader = ['reader', 'reader-input'].map((id) => document.getElementById(id)) })
+    await page.focus('#reader-input')
+    await page.keyboard.type(DomKeepBrowserGate._typedFirst)
+    for (let turn = 1; turn <= DomKeepBrowserGate._updates; turn += 1) {
+      await DomKeepBrowserGate._updateHint(page)
+      const snapshot = await DomKeepBrowserGate._readerSnapshot(page)
+      assert.deepEqual(snapshot, {
+        sameHost: true,
+        sameInput: true,
+        reads: 1,
+        active: 'reader-input',
+        value: DomKeepBrowserGate._typedFirst,
+        caret: [DomKeepBrowserGate._typedFirst.length, DomKeepBrowserGate._typedFirst.length],
+        title: await page.evaluate(() => document.getElementById('repaint').getAttribute('hint')),
+        choices: DomKeepBrowserGate._readChoices,
+        writtenOptions: 0,
+      }, `an element that used its written children is kept at redraw ${turn}`)
+      const [turnText, listText] = await page.evaluate(() => ['hint-turn', 'list'].map((id) => document.getElementById(id)?.textContent))
+      assert.equal(listText, turnText, 'an element is made new when a value of a child it used changed')
+    }
   }
 
   /** @param {import('playwright').Page} page @returns {Promise<RebuildSnapshot>} */

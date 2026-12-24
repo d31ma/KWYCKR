@@ -6,6 +6,8 @@
   Tac builds it are not Tac's children)
 - Amended: 2026-11-15 (TAC-RND2: a changed observed attribute no longer
   replaces a custom element)
+- Amended: 2026-12-24 (an element that used its written children is kept at
+  every update, not only when an observed attribute changed)
 - Amends: [ADR 0052](0052-the-manifest-is-the-tac-configuration.md) (what a script in
   `tac.scripts` can count on)
 
@@ -112,7 +114,13 @@ WebKit, with `ty preview --static` and with the development server:
        page does not render them again (amendment 2026-12-23). When the new
        written children are equal to the old ones, the element is kept with
        its own nodes. When they differ, the page replaces the element, so it
-       reads the new children.
+       reads the new children. Since the amendment of 2026-12-24 this holds
+       for every update. Before, it held only when an observed attribute
+       changed; at any other update the page replaced the element, and the
+       focus and the typed text inside it were lost. Children are equal when
+       their markup is equal and the values bound to their properties are
+       equal. A plain HTML element and a component element are not covered:
+       when their children are gone, the page replaces them, as before.
      - Tac writes the changed attributes of such an element while it plans
        the update, before it checks the element's children, so the check
        sees what the element holds after its callback. Tac does not write
@@ -141,7 +149,12 @@ WebKit, with `ty preview --static` and with the development server:
        callback detaches Tac's `<input>`: it is kept, the callback runs once
        per update, the input is rendered again exactly once after the
        element's own node, and the focus comes back to it; when the user
-       moved the focus elsewhere first, the focus stays there.
+       moved the focus elsewhere first, the focus stays there. A fourth
+       element reads its `<option>` children and paints an `<input>`: after
+       three updates without a changed observed attribute, the element, the
+       input, the focus, the typed text and the caret are the same. A fifth
+       element reads a child with a bound object: it is made new when that
+       object changed.
 3. **Tac fires `tachyon:rendered` on `document` after each render.**
    - The event is a `CustomEvent`. Its `detail` is `{ count, first }`:
      `count` is the number of renders on this page so far, starting at 1,
@@ -160,7 +173,10 @@ WebKit, with `ty preview --static` and with the development server:
 - When other code removes or moves a node that Tac owns, Tac replaces the
   parent element, as before. One exception (TAC-RND2): a node that an
   element's `attributeChangedCallback` removed while Tac wrote an observed
-  attribute is rendered again in the kept element. A vendor element that wraps Tac's children in
+  attribute is rendered again in the kept element. Another exception: a custom
+  element that no longer holds any of its written children is kept while those
+  children stay equal. The page cannot see who removed them, so this also holds
+  when another script did. A vendor element that wraps Tac's children in
   its own node is still replaced (the `authored-node` browser gate checks
   this).
 - In the focused update path, the children of the focused element itself

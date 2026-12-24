@@ -153,12 +153,15 @@ class AuthoredRootUpdate {
   }
   _layout(pair) {
     if (!this._retainable(pair)) return null
-    const consumed = AuthoredRootUpdate._consumed(pair.previous.children)
+    const consumed = AuthoredRootUpdate._usesOwnChildren(pair) && AuthoredRootUpdate._consumed(pair.previous.children)
     const rewritten = AuthoredRootUpdate._writeObserved(pair)
     const slots = this._lightSlots(pair)
     if (slots.length) return this._slotLayout(pair, slots, rewritten)
-    if (consumed && rewritten) return AuthoredRootUpdate._consumedLayout(pair)
+    if (consumed) return AuthoredRootUpdate._consumedLayout(pair)
     return this._directLayout(pair, rewritten)
+  }
+  static _usesOwnChildren(pair) {
+    return AuthoredRootUpdate._isCustom(pair.old) && pair.previous.node.k !== AuthoredRootUpdate._componentKind
   }
   static _consumed(children) {
     const written = children.filter((child) => AuthoredRootUpdate._hasContent(child))
@@ -173,7 +176,18 @@ class AuthoredRootUpdate {
     return [{ parent: pair.old, previous: [], desired: [] }]
   }
   static _sameContent(previous, desired) {
-    return previous.length === desired.length && previous.every((child, index) => child.isEqualNode(desired[index]))
+    return previous.length === desired.length && previous.every((child, index) => AuthoredRootUpdate._sameNode(child, desired[index]))
+  }
+  static _sameNode(previous, desired) {
+    return previous.isEqualNode(desired) && AuthoredRootUpdate._sameProperties(previous, desired)
+  }
+  static _sameProperties(previous, desired) {
+    const next = AuthoredRootUpdate._withDescendants(desired)
+    return AuthoredRootUpdate._withDescendants(previous).every((node, index) => BoundProperty.same(node, next[index]))
+  }
+  static _withDescendants(node) {
+    if (node.nodeType !== Node.ELEMENT_NODE) return []
+    return [node, ...node.querySelectorAll('*')]
   }
   static _writeObserved(pair) {
     if (!changesObservedAttribute(pair)) return false

@@ -12,6 +12,11 @@ own, independent major versions.
 
 ### Changed
 
+- **An element that used its written children keeps the focus.** A custom
+  element can read its `<option>` children and draw its own input. The page
+  replaced such an element at every redraw that changed no observed attribute,
+  so the focus and the typed text inside it were lost. Now the page keeps the
+  element while its written children, and the values bound to them, stay equal.
 - **A `@Needs` name that matches nothing stops the build.** In a JavaScript or
   TypeScript client service or delegate, such a field stayed undefined, and
   the build said nothing. Now the build stops with `KW2015`. The message names

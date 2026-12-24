@@ -11,5 +11,7 @@
   </field-box>
   <field-repaint id="repaint" :hint="hint.text"></field-repaint>
   <field-rebuild id="rebuild" :hint="hint.text"><input id="rebuild-input" aria-label="Rebuilt" /></field-rebuild>
+  <field-reader id="reader" :title="hint.text"><option>Red</option><option>Blue</option></field-reader>
+  <field-list id="list"><field-item :entry="hint.entry"></field-item></field-list>
   <input id="elsewhere" aria-label="Elsewhere" />
 </section>
