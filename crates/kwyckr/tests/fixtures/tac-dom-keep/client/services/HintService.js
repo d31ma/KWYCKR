@@ -9,10 +9,14 @@ export default class HintService {
   /** @type {string | null} */
   text = 'Hint 0'
 
+  /** @type {{turn: number}} */
+  entry = { turn: 0 }
+
   /** @returns {void} */
   bump() {
     this.turn += 1
     this.text = this.#textFor(this.turn)
+    this.entry = { turn: this.turn }
   }
 
   /** @param {number} turn @returns {string | null} */

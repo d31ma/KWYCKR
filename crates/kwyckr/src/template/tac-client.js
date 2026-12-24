@@ -502,6 +502,11 @@ class BoundProperty {
     return BoundProperty.#written.get(element) ?? new Map()
   }
 
+  /** @param {Element} element @param {Element} other @returns {boolean} */
+  static same(element, other) {
+    return sameLocals([...BoundProperty.recorded(element)], [...BoundProperty.recorded(other)])
+  }
+
   /** @param {Element} element @param {{properties: Map<string, unknown>}} previous @param {{properties: Map<string, unknown>}} next @returns {void} */
   static sync(element, previous, next) {
     for (const property of previous.properties.keys()) BoundProperty.#clearRemoved(element, property, next.properties)
