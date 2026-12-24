@@ -94,6 +94,25 @@ impl NeutralBuiltNames {
         "x-tachyon-used-at",
     ];
 
+    const TYPE_FILES: [&'static str; 2] = ["app-behaviors.d.ts", "app-env.d.ts"];
+    const OLD_TOOL_NAMES: [&'static str; 3] = ["tachyon", "fylo", "dyckr"];
+    const OLD_TYPE_NAMES: [&'static str; 6] = [
+        "fylodocument",
+        "tachyoncaptureresult",
+        "tachyoncapturewindow",
+        "tachyoncontentsurfacestate",
+        "tachyonshortcut",
+        "tachyonshortcutlistresult",
+    ];
+    const OLD_MEMBER_NAMES: [&'static str; 3] = [
+        "__tachyonnativehostcall",
+        "__tachyonnativeui",
+        "tachyoncomponent",
+    ];
+    const HIDDEN_FOLDER: &'static str = ".tachyon/";
+    const NEW_APP: &'static str = "plain";
+    const DEPRECATED: &'static str = "@deprecated Use `";
+
     fn write(root: &Path, relative: &str, contents: &str) -> CheckResult {
         let path = root.join(relative);
         std::fs::create_dir_all(path.parent().ok_or("the fixture file has no folder")?)?;
@@ -261,6 +280,41 @@ impl NeutralBuiltNames {
         Ok(())
     }
 
+    fn type_file(name: &str) -> Result<String, Box<dyn Error>> {
+        Ok(std::fs::read_to_string(
+            Self::workspace().join("types").join(name),
+        )?)
+    }
+
+    fn old_tool_words(text: &str) -> Vec<String> {
+        let lower = text.replace(Self::HIDDEN_FOLDER, "").to_ascii_lowercase();
+        Self::OLD_TOOL_NAMES
+            .iter()
+            .flat_map(|name| Self::words_with(&lower, name))
+            .filter(|word| !Self::OLD_MEMBER_NAMES.contains(&word.as_str()))
+            .collect()
+    }
+
+    fn unknown_old_tool_words(text: &str) -> BTreeSet<String> {
+        Self::old_tool_words(text)
+            .into_iter()
+            .filter(|word| !Self::OLD_TYPE_NAMES.contains(&word.as_str()))
+            .collect()
+    }
+
+    fn new_app(folder: &Path) -> Result<PathBuf, Box<dyn Error>> {
+        let output = Command::new(env!("CARGO_BIN_EXE_kwyckr"))
+            .args(["init", Self::NEW_APP])
+            .current_dir(folder)
+            .output()?;
+        assert!(
+            output.status.success(),
+            "init failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        Ok(folder.join(Self::NEW_APP))
+    }
+
     fn findings(site: &Path, path: &Path, new_words: &mut BTreeSet<String>) -> CheckResult {
         let lower = Self::text(site, path)?;
         new_words.extend(Self::words_with(&lower, Self::TOOL_NAME));
@@ -360,4 +414,61 @@ fn an_old_layer_word_is_found_in_text_but_not_in_a_code_name() {
     assert!(!NeutralBuiltNames::holds_old_layer_word(
         "YON_APPLICATION_JSON and TacStore"
     ));
+}
+
+#[test]
+fn shipped_type_files_use_no_old_tool_name() -> CheckResult {
+    let mut words = BTreeSet::new();
+    for name in NeutralBuiltNames::TYPE_FILES {
+        words.extend(NeutralBuiltNames::unknown_old_tool_words(
+            &NeutralBuiltNames::type_file(name)?,
+        ));
+    }
+    assert!(
+        words.is_empty(),
+        "shipped type files hold an old tool name: {words:?}"
+    );
+    Ok(())
+}
+
+#[test]
+fn an_old_type_name_only_points_at_its_new_name() -> CheckResult {
+    let types = NeutralBuiltNames::type_file("app-env.d.ts")?;
+    let mut declared = Vec::new();
+    let lines: Vec<&str> = types.lines().collect();
+    for pair in lines.windows(2) {
+        let words = NeutralBuiltNames::old_tool_words(pair[1]);
+        if words.is_empty() {
+            continue;
+        }
+        assert!(
+            pair[0].contains(NeutralBuiltNames::DEPRECATED),
+            "an old type name is still used: {}",
+            pair[1]
+        );
+        declared.extend(words);
+    }
+    declared.sort();
+    assert_eq!(declared, NeutralBuiltNames::OLD_TYPE_NAMES);
+    Ok(())
+}
+
+#[test]
+fn a_new_app_holds_no_old_tool_name() -> CheckResult {
+    let workspace = tempfile::tempdir()?;
+    let app = NeutralBuiltNames::new_app(workspace.path())?;
+    let mut files = Vec::new();
+    NeutralBuiltNames::files(&app, &mut files)?;
+    assert!(!files.is_empty(), "init wrote no files");
+    let mut words = BTreeSet::new();
+    for path in &files {
+        words.extend(NeutralBuiltNames::unknown_old_tool_words(
+            &NeutralBuiltNames::text(&app, path)?,
+        ));
+    }
+    assert!(
+        words.is_empty(),
+        "a new app holds an old tool name: {words:?}"
+    );
+    Ok(())
 }

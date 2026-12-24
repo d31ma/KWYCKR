@@ -22,6 +22,12 @@ own, independent major versions.
   so it matches nothing. The build now prints `KW1417` with the file, the
   selector and the selector to write, such as
   `html[data-theme="dark"] :scope .icon`.
+- **The type files of an app hold neutral names.** `app-env.d.ts` and
+  `app-behaviors.d.ts` no longer name an earlier tool in their texts. The
+  types are now `StoredDocument`, `AppShortcut`, `AppShortcutList`,
+  `AppContentSurfaceState`, `AppCaptureWindow` and `AppCaptureResult`. The
+  earlier type names still work and are marked as deprecated. Copy both files
+  again to get the new names.
 - **A built page holds its fixed text for readers without scripts.** The build
   writes the headings, paragraphs, lists, tables and links of a page into the
   `noscript` part of its HTML, so a search engine that runs no scripts can read
