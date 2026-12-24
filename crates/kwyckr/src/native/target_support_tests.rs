@@ -33,6 +33,7 @@ impl TargetSupportTests {
         (AppTarget::Ios, NativeTarget::Ios),
         (AppTarget::Android, NativeTarget::Android),
     ];
+    const READ_ONLY_HERE: [&'static str; 1] = ["html"];
     const UNPROVEN_WORDS: [&'static str; 4] = ["owed", "code only", "no host test", "not run"];
 
     fn project(manifest: &Value) -> tempfile::TempDir {
@@ -94,6 +95,24 @@ fn native_views_apply_exactly_where_the_app_has_a_toolkit() {
             "{target:?}: the table and the toolkit list differ"
         );
     }
+}
+
+#[test]
+fn every_member_that_the_shared_crate_does_not_know_is_listed() {
+    let table = TargetSupport::load().expect("table");
+    let unknown: BTreeSet<&str> = table
+        .entries()
+        .iter()
+        .flat_map(super::target_support_entry::TargetSupportEntry::paths)
+        .filter_map(|path| path.strip_prefix("tac."))
+        .filter_map(|path| path.split(['.', '[']).next())
+        .filter(|member| !TacMember::FRAMEWORK_MEMBERS.contains(member))
+        .collect();
+    assert_eq!(
+        unknown,
+        BTreeSet::from(TargetSupportTests::READ_ONLY_HERE),
+        "the shared crate treats these members as a project's own settings"
+    );
 }
 
 #[test]
