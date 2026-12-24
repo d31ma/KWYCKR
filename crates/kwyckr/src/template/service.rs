@@ -263,7 +263,7 @@ impl ServiceRegistry {
     const VIEW_MODEL_LANGUAGES: [&'static str; 2] = ["rs", "go"];
     const MAX_SERVICES: usize = 256;
     const MAX_SERVICE_BYTES: u64 = 1_048_576;
-    const PROVIDER_FOLDERS: [&'static str; 10] = [
+    pub(crate) const PROVIDER_FOLDERS: [&'static str; 10] = [
         "client/stores",
         "client/remotes",
         "client/clients",

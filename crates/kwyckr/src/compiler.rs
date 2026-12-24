@@ -111,6 +111,8 @@ mod script_marker_proof_tests;
 mod script_marker_tests;
 #[cfg(test)]
 mod script_named_needs_tests;
+mod script_need_field;
+mod script_need_fields;
 mod script_need_names;
 #[cfg(test)]
 mod script_need_names_tests;
@@ -156,6 +158,9 @@ mod tac_utility_import_tests;
 mod typescript_cache;
 mod typescript_compiler;
 mod typescript_field_type;
+mod unfilled_script_needs;
+#[cfg(test)]
+mod unfilled_script_needs_tests;
 mod unprovided_capability;
 #[cfg(test)]
 mod utility_reach_tests;
@@ -662,6 +667,7 @@ impl WebCompiler {
         remote_origins::RemoteOrigins::check(build.snapshot_root, &site.yon_origins)?;
         let cache_rules = ServiceWorker::cache_rules_literal(&site.cache_rules)?;
         let programs = build.compile_route_programs()?;
+        build.check_need_names(&programs, &site)?;
         build.add_tag_notes(&programs);
         let previous = options
             .incremental

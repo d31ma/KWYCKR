@@ -22,6 +22,7 @@ use super::service_worker::ServiceWorker;
 use super::setup_sharing::SetupSharing;
 use super::shared_assets::SharedAssets;
 use super::shell_layout::ShellLayout;
+use super::unfilled_script_needs::UnfilledScriptNeeds;
 use super::web_artifact_manifest::WebArtifactManifest;
 use super::web_push::WebPush;
 use super::yon_reads::YonReads;
@@ -169,6 +170,18 @@ impl<'a> SiteBuild<'a> {
         self.compile_each_route(&mut programs, &mut diagnostics)?;
         PageComposition::sort_diagnostics(&mut diagnostics);
         Self::programs_or_failure(programs, diagnostics)
+    }
+
+    pub(super) fn check_need_names(
+        &self,
+        programs: &BTreeMap<String, TemplateProgram>,
+        site: &yckr_core::native_site::SiteSettings,
+    ) -> Result<(), Failure> {
+        let passed = site
+            .elements
+            .is_empty()
+            .then(|| crate::template::PassedProperties::names(&self.components, programs.values()));
+        UnfilledScriptNeeds::new(self.snapshot_root, &self.services, passed)?.refuse_all()
     }
 
     pub(super) fn add_tag_notes(&mut self, programs: &BTreeMap<String, TemplateProgram>) {
