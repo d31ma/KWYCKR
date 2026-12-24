@@ -53,7 +53,7 @@ C# work.
 - An F# file holds its type and nothing else at file level. It has no
   `module` or `namespace` line (Tachyon places every file in one recursive
   namespace, so file order does not matter), and no file-level `let` or `do`,
-  which would be a file-level variable. These forms are TY1335.
+  which would be a file-level variable. These forms are YC1335.
 
 ### How Tachyon reads F#
 
@@ -241,7 +241,7 @@ parameters stay the recommended form.
   constructor parameter or as a Needs property. (Amended 2026-10-16: it may
   also take HTTP clients; amended 2026-10-18: it may also take another F#
   service of the page.)
-- `TY2015` refuses `[<Needs>]` on anything but a settable `member val` with a
+- `YC2015` refuses `[<Needs>]` on anything but a settable `member val` with a
   written type, and a type that takes the same role twice: as a constructor
   parameter and as a Needs property, or as two Needs properties.
 
@@ -295,7 +295,7 @@ F# never ignores an annotation.
   type with the properties of the start-up request, so the service exists
   once per component. Without `[<NeedsAll>]`, and for a parameter typed as
   another service, the constructor still takes only its
-  `ApplicationEventPublisher` (TY1405). (Amended 2026-10-18: a parameter
+  `ApplicationEventPublisher` (KW1405). (Amended 2026-10-18: a parameter
   typed as another F# service of the page is now accepted.)
 
 ## Amendment (2026-10-16): a Tac service takes its HTTP clients
@@ -306,7 +306,7 @@ F# never ignores an annotation.
   On the page, the member table sets the property to `GreetingClient()`
   after the constructor runs, as for the C# private readonly field. The
   page does not see the property. A service takes at most five clients;
-  any other Needs type is still refused with TY1405. (Amended 2026-10-18:
+  any other Needs type is still refused with KW1405. (Amended 2026-10-18:
   another F# service of the page is now accepted.)
 - An F# Tac HTTPClient has two constructors: `GreetingClient()` builds its
   context from its Setup, and `GreetingClient(context)` uses a given
@@ -351,7 +351,7 @@ F# never ignores an annotation.
   parameter takes that parameter's type in the C# shadow, so the page can
   read and set it.
 - A Tac `[<Needs>]` property of a browser API such as `Clock`, or of a
-  Store, stays TY1405. A Tac service creates a browser API with
+  Store, stays KW1405. A Tac service creates a browser API with
   `let clock = Clock()`.
 
 ## Amendment (2026-10-18): an F# test unit takes its settings and models
@@ -416,16 +416,16 @@ F# never ignores an annotation.
   check to StreamRequest and SocketRequest, is gone: F# Tac code holds
   stream and socket clients now (see the amendment above).
 - Named has its own reach list, `TAC_NAMED`, without F#, so F# Tac code
-  refuses it by name with `TY1308`. Before, Named failed with `TY1405`,
+  refuses it by name with `TY1308`. Before, Named failed with `KW1405`,
   because an F# Tac constructor parameter or `Needs` property may only be
   the `ApplicationEventPublisher`, an HTTPClient or a NeedsAll property.
   The F# reach check reads a view of the file that keeps the `[<Needs>]`
   and `[<Named>]` lines of a property; the C# view moves those properties
   into the constructor and drops their markers.
 - A `Needs` property of a browser API such as Clock still stops with
-  `TY1405`, by design: an F# service builds it, as in
+  `KW1405`, by design: an F# service builds it, as in
   `let clock = Clock()`. A `Needs` property of another service stops with
-  `TY1405` too.
+  `KW1405` too.
 - `[<Lifetime({"value":"prototype"})>]` on an F# Tac service works. The
   page registry read only the `@Lifetime` spelling, so it ignored the F#
   attribute and shared one instance. It now reads the service through the
@@ -436,7 +436,7 @@ F# never ignores an annotation.
 An F# Tac service can now need another F# Tac service of the same page, as
 Go (ADR 0045 amendment of 2026-10-11) and C++ (ADR 0099) already allow.
 Before this amendment the build refused such a property or parameter with
-TY1405.
+KW1405.
 
 - There are two forms. A Needs property:
   `[<Needs>] member val Counter : CounterService = Unchecked.defaultof<CounterService> with get, set`,
@@ -448,10 +448,10 @@ TY1405.
   service that fills a property whose type is a base service, for example
   `member val Greeter : GreeterService` when `LoudGreeterService` writes
   `inherit GreeterService()` and overrides its `default` members. A client
-  model cannot be an interface (TY1310), so the base type is a service too.
+  model cannot be an interface (YC1310), so the base type is a service too.
   `"fs"` is now in `TAC_NAMED`, so the rule table accepts F# Tac `Named`;
   the amendment above, which refused it by name with TY1308, is
-  superseded on this point, and so is its TY1405 for a `Needs` property of
+  superseded on this point, and so is its KW1405 for a `Needs` property of
   another service. The member table of a C# or F# service now
   also reads `virtual` and `override` members, so a base service and its
   provider expose their methods to the page.
@@ -480,14 +480,14 @@ TY1405.
   needs another one always runs its OnStop before the service it needs. In a
   linked native app the needed service stays a page singleton until the host
   disposes the page, as before.
-- TY1406 refuses a needed service that has one instance for each component
+- KW1406 refuses a needed service that has one instance for each component
   (`Lifetime` prototype or `NeedsAll`), because one property cannot hold
   several instances. It also refuses services that need each other in a
   circle; break the circle with an event that one service publishes and the
   other handles with `OnEvent`.
 - A Needs of a C# service from F#, of a browser API such as `Clock`, or of
   any other type that is not an F# service, an HTTPClient or the
-  `ApplicationEventPublisher` is still refused with TY1405.
+  `ApplicationEventPublisher` is still refused with KW1405.
 - Proof: `tac_web/fsharp_needs_tests.rs` builds a page where one F# service
   needs another, runs it as WebAssembly under Node, and checks that the page
   and the needing service share one instance and that OnStart and OnStop run

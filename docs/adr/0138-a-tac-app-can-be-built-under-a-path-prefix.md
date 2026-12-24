@@ -34,7 +34,7 @@ A Tac app can declare a path prefix in its manifest:
 `tac.mount` has one to four segments of lowercase letters, digits and single
 hyphens, such as `/chat` or `/admin/people`. It has no trailing slash, no
 `_parameter` segment, and it cannot start with `/shared`, because the site's
-shared files live there. A wrong value stops the build with `TY1601`.
+shared files live there. A wrong value stops the build with `YC1601`.
 
 ### Pages keep their full addresses
 
@@ -67,7 +67,7 @@ the service worker and its registration, `manifest.webmanifest`,
 `robots.txt`, `sitemap.xml` and `.well-known/`. Its pages still link
 `/manifest.webmanifest`, the site's manifest. A mounted app that grants
 `push`, declares `tac.application.links` or declares `tac.sitemap` stops
-with `TY1601`: those settings belong to the site's shell, the app at `/`.
+with `KW1601`: those settings belong to the site's shell, the app at `/`.
 
 Author paths do not change. A `tac.styles` or `tac.scripts` entry such as
 `/shared/styles/app.css` still means the site's shared file; the app's own
@@ -77,7 +77,7 @@ files are under its prefix, such as `/chat/shared/styles/chat.css`.
 
 A native app holds the whole site, so a mounted app is not built alone for a
 native target. `ty bundle --target <native>` on a mounted app stops with
-`TY1601` and says to build the shell's project.
+`YC1601` and says to build the shell's project.
 
 ## Consequences
 
@@ -90,11 +90,11 @@ native target. `ty bundle --target <native>` on a mounted app stops with
 
 ## Acceptance (slice 1)
 
-- `tac.mount` with `TY1601` for a bad value and a row in
+- `tac.mount` with `YC1601` for a bad value and a row in
   `target_support.json`.
 - A mounted build writes its pages, runtime, services and shared files under
   the prefix, writes no worker, registration, manifest, site map, robots
   file or site association, and its pages load the runtime and services
   from the prefix.
 - A mounted app that grants push, declares deep links or a site map, or is
-  built for a native target, stops with `TY1601`.
+  built for a native target, stops with `KW1601` or `YC1601`.

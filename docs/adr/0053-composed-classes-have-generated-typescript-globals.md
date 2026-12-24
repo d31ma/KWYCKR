@@ -60,7 +60,7 @@ what Tachyon composes.
   root. Each includes `../app-env.d.ts` and its own
   `../.tachyon/types/<realm>` folder.
 - If `.tachyon/types` cannot be written, for example because it is a symlink,
-  the command stops with `TY1410`. Nothing is written outside the project.
+  the command stops with `KW1410`. Nothing is written outside the project.
 
 ## Consequences
 

@@ -76,7 +76,7 @@ to pin and limit what it loads.
 
 ### Limits
 
-These fail at build time with `TY1605`, which names the file:
+These fail at build time with `KW1605`, which names the file:
 
 - `async def` methods and asynchronous `@on_start` or `@on_stop`. The bridge
   is synchronous; the asynchronous settlement contract of other Tac
@@ -100,7 +100,7 @@ The annotation rule table (ADR 0056) therefore leaves Python out of
 `AllOrNothing` in Tac. A Python Tac service with one of them fails once, with
 `TY1308` "... is not available in Python Tac code; it works in ...". Before, a
 saved field built and was never saved, and a synchronous `@retry` method
-failed with "must use async def" while an `async def` failed with `TY1605`.
+failed with "must use async def" while an `async def` failed with `KW1605`.
 `OnEvent`, `Order` and `InBackground` stay available: see the events and
 topics amendment below. (Replaced: Python joins the Tac lists of these
 behavior annotations and of the saved fields; see the amendment of
@@ -156,7 +156,7 @@ the runtime files; `ty doctor` names the folder.
 - A listener for a model marked `@topic` opens the topic stream
   `/.tachyon/topics/<name>` by itself, like the other WebAssembly services.
 - `async def` methods, streams and browser API resources still fail with
-  `TY1605`. (Replaced for streams: see the amendment of 2026-10-18.)
+  `KW1605`. (Replaced for streams: see the amendment of 2026-10-18.)
 
 ## Amendment 2026-10-11: routes with several web runtimes
 
@@ -192,7 +192,7 @@ the runtime files; `ty doctor` names the folder.
   every task.
 - At most 256 tasks wait at once; another `async def` call is refused
   before the method starts.
-- Still refused with `TY1605`: asynchronous `@on_start`, `@on_stop` and
+- Still refused with `KW1605`: asynchronous `@on_start`, `@on_stop` and
   `@on_event` methods, streams and browser API resources. Python has no
   HTTPClient; that is a separate product decision. (Replaced: Python has an
   `HTTPClient`, and an asynchronous `@on_start` builds; see the amendment of
@@ -274,7 +274,7 @@ gate's fixture has no Python service.
   2026-10-16 `async def` amendment above gives the details.
 - `@on_start` may be `async def`. A call that arrives before it finishes
   waits for it. `@on_stop` and `@on_event` stay synchronous; an
-  `async def` one still fails with `TY1605`.
+  `async def` one still fails with `KW1605`.
 - Python reaches the page's storage and HTTP hosts. With no adapter in its
   Setup, a Python behavior context uses the page cache for `CacheSettings`,
   the page entity store (adapter `indexeddb`) for `Entity` and
@@ -301,7 +301,7 @@ gate's fixture has no Python service.
 - This amendment replaces the 2026-10-04 limits on behaviors, saved fields
   and `HTTPClient`, and the `async def` limit in "Limits" above. It also
   replaces two limits of the 2026-10-16 amendments above: an asynchronous
-  `@on_start` no longer fails with `TY1605`, and Python now has an
+  `@on_start` no longer fails with `KW1605`, and Python now has an
   `HTTPClient` and the other behavior annotations listed here.
 
 ## Amendment 2026-10-18: stream and socket clients
@@ -411,14 +411,14 @@ not checked.
 
 ## Amendment 2026-10-19: the "Still refused" list of 2026-10-16
 
-This amendment supersedes the "Still refused with `TY1605`" list in the
+This amendment supersedes the "Still refused with `KW1605`" list in the
 2026-10-16 `async def` amendment above, which already carries inline
 replacement notes. The list stays as the history of this decision. Today:
 
 - An asynchronous `@on_start` builds (the 2026-10-17 amendment), and Python
   holds stream and socket clients and has an `HTTPClient` (the 2026-10-18
   and 2026-10-17 amendments).
-- Still refused with `TY1605`: an asynchronous `@on_stop` or `@on_event`
+- Still refused with `KW1605`: an asynchronous `@on_stop` or `@on_event`
   method, and browser API resources such as `Clock()`. The test
   `backend_tests.rs python_async_methods_and_async_start_build_but_async_stop_is_pending`
   checks both sides of the first line.
@@ -431,7 +431,7 @@ replacement notes. The list stays as the history of this decision. Today:
   `product_converter: Annotated[ProductConverter, needs]`. Before this
   amendment Python Tac found providers only in `client/services`,
   `client/helpers`, `client/stores` and `client/remotes`, so that field
-  failed with `TY1605` ("Python Tac Needs must name a declared
+  failed with `KW1605` ("Python Tac Needs must name a declared
   same-language provider").
 - `Convert` works as in Yon: a JSON-value method maps with its literal field
   plan, and a method between two `client/models` dataclasses copies the
@@ -440,7 +440,7 @@ replacement notes. The list stays as the history of this decision. Today:
   mapping reads and writes models with the behavior runtime's own reader
   when the page has no Yon model reader, so the result is the same under
   Pyodide and under CPython.
-- A converter method with a body still fails with `TY1308` ("Convert writes
+- A converter method with a body still fails with `YC1308` ("Convert writes
   the whole method; declare its signature with an empty body").
 
 Evidence: `tac_python::converter_tests` runs one service with a typed

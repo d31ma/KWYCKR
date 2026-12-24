@@ -10,7 +10,7 @@
 
 ## Context
 
-ADR 0074 gives every route a script budget of 200 KB as sent (`TY1337`).
+ADR 0074 gives every route a script budget of 200 KB as sent (`KW1337`).
 The budget counts every `.js` and `.mjs` file that the route loads. A
 service in Rust, Go, C#, F#, Dart, Kotlin, Swift, C++, Java, Ruby or Lua
 reaches the page through the web runtime of its language: a shared module
@@ -146,7 +146,7 @@ does not check budgets.
 
 ### The error
 
-The `TY1337` error of a route that got an allowance names the computed
+The `KW1337` error of a route that got an allowance names the computed
 budget and the runtimes that it counted, for example:
 
 > Route '/' loads 303 KB of script, and its budget is 300 KB. It is 200 KB
@@ -161,7 +161,7 @@ The error of a route without an allowance does not change.
   runtime or one runtime keeps 200 KB, its message does not change, and the
   budget-refusal controls of the cached-client, window-controls and storage
   gates still fail an oversized single-language script with exactly one
-  `TY1337` at 200 KB.
+  `KW1337` at 200 KB.
 - The space for application script on a route stays the same: each further
   runtime adds about what that runtime itself costs, so the application
   code of a multi-language route gets no more room than on a

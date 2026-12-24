@@ -8,9 +8,9 @@
 ## Context
 
 `ty preview` stopped whenever the project had an error at start: a broken
-`server/application.json` (`TY2010`), a build rule (`TY1328`, `TY1333`), a
-view that did not compile, or the coverage gate (`TY2023`). Every rebuild of
-`ty` restarts a running preview (`TY1320`), and the new `ty` loads the
+`server/application.json` (`YC2010`), a build rule (`YC1328`, `YC1333`), a
+view that did not compile, or the coverage gate (`YC2023`). Every rebuild of
+`ty` restarts a running preview (`YC1320`), and the new `ty` loads the
 project again, so a new rule that the project did not pass yet took the site
 down: this happened six times in one day. Development servers such as Vite
 and Next.js keep serving and show the error in the page instead.
@@ -19,7 +19,7 @@ and Next.js keep serving and show the error in the page instead.
 
 1. `ty preview` and `ty serve` (while they watch sources) never exit because
    of a problem in the project. Only a process problem stops them: the
-   address is not allowed (`TY1301`) or the port cannot be bound (`TY1302`).
+   address is not allowed (`KW1301`) or the port cannot be bound (`YC1302`).
    `ty build`, `ty bundle`, `ty start`, `ty serve --no-watch`,
    `ty test --coverage` and CI keep failing on every error.
 2. A failed rebuild keeps the last good build: the build writes into a stage
@@ -40,7 +40,7 @@ and Next.js keep serving and show the error in the page instead.
    change, while the error page stays up. When the project loads, the error
    page stops, the real server binds the address, and open error pages
    reload into the site.
-6. A coverage refusal (`TY2023`) or a failed test run (`TY2020`) at start no
+6. A coverage refusal (`YC2023`) or a failed test run (`TY2020`) at start no
    longer blocks the preview: the site starts and the overlay lists the
    untested methods.
 7. Before a self-restart, the old server runs the new `ty` with the same

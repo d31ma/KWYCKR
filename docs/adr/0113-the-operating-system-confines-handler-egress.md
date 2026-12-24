@@ -80,7 +80,7 @@ layer cannot be applied (no working `sandbox-exec`, a Linux kernel without
 Landlock ABI 4, a seccomp filter that cannot be built, no `ty` program to
 launch handlers with, or Windows):
 
-- `ty start` does not start. It reports `TY2113` with the reason.
+- `ty start` does not start. It reports `KY2113` with the reason.
 - `ty serve` and `ty preview` start, and log a `handler.egress_unenforced`
   warning with the reason. They are development servers that run the
   developer's own code, and refusing them would stop development on Windows
@@ -93,7 +93,7 @@ network policy, a VPC egress rule or a container network policy, sets
 can set it, and handlers never receive it (`YON_*` is reserved). With it,
 `ty start` runs the guard as before and logs `handler.egress_unenforced` once
 at startup, and the risk is the operator's. The default value is `os`; any
-other value fails with `TY2113`.
+other value fails with `KY2113`.
 
 ### Firecracker
 

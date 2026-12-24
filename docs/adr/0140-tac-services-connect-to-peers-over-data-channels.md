@@ -44,7 +44,7 @@ hold for the other device.
      (optionally `?transport=udp` or `tcp`) or `turns:host:port` (optionally
      `?transport=tcp`); at most 8 entries of at most 256 characters. Each host
      must be in `tac.outgoing.hosts`, except `localhost` and loopback
-     addresses. A failure stops the build with `TY1601`.
+     addresses. A failure stops the build with `YC1601`.
    - `relayOnly: true` sets `iceTransportPolicy: "relay"`: all traffic goes
      through the TURN relay, and the other side never learns this device's
      addresses. It needs at least one `turn:` or `turns:` entry.
@@ -86,7 +86,7 @@ hold for the other device.
    | Python | `peers: Annotated[Peers, needs]` | snake_case |
 
    Natively linked services cannot use `Peers`, like every page client
-   (`TY1317`).
+   (`YC1317`).
 5. **Channels.** `ordered: true` is ordered and reliable. `ordered: false` is
    unordered with no retransmits (`maxRetransmits: 0`), for data where the
    newest value matters, such as "typing". A label is 1 to 64 letters, digits,
@@ -228,7 +228,7 @@ two changes in the shells and a check in each built app.
   network, and WebRTC does that when it looks for candidates. An iOS build
   that grants `peers` needs `tac.application.permissions.peers`; it is
   written as `NSLocalNetworkUsageDescription`, and without it the build stops
-  with TY1601, like the other reasons. macOS 15 and later can also ask
+  with YC1601, like the other reasons. macOS 15 and later can also ask
   before an app reaches devices on the local network; the macOS check used
   only a loopback relay, so it did not show that prompt. The macOS shell
   writes no local network reason yet; a connection to a device on the local

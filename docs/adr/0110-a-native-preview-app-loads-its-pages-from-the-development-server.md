@@ -62,7 +62,7 @@ for development only, so the preview would test a different app.
    its network security policy allows clear text to that host only.
 
 5. **A release never reaches the development server.** A release build with
-   a development origin stops with TY1601. Tests check that every host
+   a development origin stops with KW1601. Tests check that every host
    fetches from the development server only in a preview build, and that a
    plain build holds no development origin.
 
@@ -73,7 +73,7 @@ for development only, so the preview would test a different app.
    browser (ADR 0013).
 
 7. **The preview needs a fixed loopback port.** The app is built to reach
-   one address, so port 0 and hosts other than loopback stop with TY1301.
+   one address, so port 0 and hosts other than loopback stop with KW1301.
 
 Native UI live update, which would replace native views without a rebuild,
 stays a separate decision.

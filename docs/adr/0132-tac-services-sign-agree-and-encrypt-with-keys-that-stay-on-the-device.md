@@ -39,7 +39,7 @@ at most 32,768 bytes per message.
    `crypto Crypto` with `// @Needs`, C# and F# `new()` and `Crypto()`,
    Kotlin, Java, Dart, C++ `Crypto`, Swift `Crypto()`, Ruby `Crypto.new`,
    the Lua table `Crypto`, Python `crypto: Annotated[Crypto, needs]`).
-   Natively linked services cannot use it (`TY1317`), like every page
+   Natively linked services cannot use it (`YC1317`), like every page
    client.
 2. **Keys are names.** The service names each key (1 to 64 letters, digits,
    dots, dashes or underscores). No call returns a private key, a secret

@@ -46,7 +46,7 @@ header-only types, shaped like .NET's `System.Text.Json.Nodes` and
   `#include <tachyon/...>`, and keeps the standard includes.
 - A C++ file holds no namespace, no template class, no free function and no
   file-level variable. A service declares no nested type: models go in
-  `client/models`. These forms fail with `TY1371`.
+  `client/models`. These forms fail with `YC1371`.
 
 ### Markers
 
@@ -55,14 +55,14 @@ header-only types, shaped like .NET's `System.Text.Json.Nodes` and
   `[[Needs]] OrderStore& orders;`, `[[OnEvent]] void placed(const PlacedOrder& order)`.
 - The C++ grammar decides the places. A class attribute goes after the class
   key (`class [[Service]] Name`); an attribute before `class` belongs to no
-  class and fails with `TY1371`. Member and parameter attributes lead the
+  class and fails with `YC1371`. Member and parameter attributes lead the
   declaration. Several markers may share one `[[A, B(1)]]` or follow each
   other (`[[OnEvent]] [[Order(10)]]`).
 - PascalCase keeps the markers clear of the names that the C++ standard
   reserves for its own attributes (lowercase). So Tachyon refuses lowercase
   spellings such as `[[service]]` ("write [[Service]]"), a namespace such as
   `[[tachyon::Service]]`, and an unknown PascalCase name, with the closest
-  marker as a suggestion (`TY1371`). Standard attributes (`[[nodiscard]]`,
+  marker as a suggestion (`YC1371`). Standard attributes (`[[nodiscard]]`,
   `[[maybe_unused]]`, ...) and vendor attributes (`[[gnu::...]]`) pass
   through.
 - The rule table lists C++ (`hpp`) as a Tac language and is the one place
@@ -72,11 +72,11 @@ header-only types, shaped like .NET's `System.Text.Json.Nodes` and
   `TY1308`.) The same shared checker (`PlacedMarker`) reports
   a wrong target, missing or extra arguments, a missing partner, a clash and a
   class requirement, in the C++ spelling. A `[[Needs]]` field whose type is
-  neither a C++ service nor a C++ HTTP client fails with `TY1372`.
+  neither a C++ service nor a C++ HTTP client fails with `YC1372`.
 - Tachyon removes the markers before it compiles, so the compiler never sees
   them. Editors warn about unknown attributes; `ty init` writes a `.clangd`
   file with `-std=c++20 -Wno-unknown-attributes` for C++ projects.
-- `TY1317` refuses direct browser interop in C++ as in the other languages:
+- `YC1317` refuses direct browser interop in C++ as in the other languages:
   `emscripten` headers and `emscripten::val`, `EM_JS`, `EM_ASM`,
   `EMSCRIPTEN_KEEPALIVE` and the `import_module`, `import_name` and
   `export_name` attributes.
@@ -85,7 +85,7 @@ header-only types, shaped like .NET's `System.Text.Json.Nodes` and
 
 - Public non-static fields are page fields; public non-static methods are
   page methods. A `const` field is read-only. Page names are the C++ names in
-  lowerCamel case. Overloaded page methods fail with `TY1371`, because a page
+  lowerCamel case. Overloaded page methods fail with `YC1371`, because a page
   call names a method only by its name.
 - `[[Needs]] T& name;` injects another C++ service of the same page program.
   Tachyon lowers it to `T& name = ::tachyon::TacNeeds::of<T>();`, so the
@@ -97,7 +97,7 @@ header-only types, shaped like .NET's `System.Text.Json.Nodes` and
 - `class [[Service, Lifetime({"value":"prototype"})]] TallyService` makes a
   new object for each component that uses the service and for each
   `[[Needs]]` field that names it; `"singleton"` is the default.
-  `"application"` fails with `TY1372`, because a C++ page program has no
+  `"application"` fails with `YC1372`, because a C++ page program has no
   native host to keep an application object. `[[Named("FastGreeterService")]]`
   beside `[[Needs]]` chooses the class that fills a base-class field.
 - A `[[NeedsAll]]` class declares no constructor. Each reference field
@@ -105,7 +105,7 @@ header-only types, shaped like .NET's `System.Text.Json.Nodes` and
   without an initial value is a component property: the page passes it once
   per component, so a `[[NeedsAll]]` service is a prototype unless
   `[[Lifetime]]` says otherwise. A property is never empty, so a
-  `std::optional` or pointer property fails with `TY1331`.
+  `std::optional` or pointer property fails with `YC1331`.
 - `[[LocalState]] int count = 0;` and `[[SessionState]]` keep a public page
   field in `localStorage` or `sessionStorage`, as in the other languages.
 - `[[Description("Keeps the score")]]` gives a class a one-line description
@@ -310,7 +310,7 @@ header-only types, shaped like .NET's `System.Text.Json.Nodes` and
   leaves a test unit.
 - `[[Fake]] GreetingClient greetingClient;` is a field of the test class that
   holds the stand-in object itself: no reference, no pointer, no `static`.
-  Its type is a C++ service or HTTP client of the project (`TY1372`
+  Its type is a C++ service or HTTP client of the project (`YC1372`
   otherwise). Tachyon writes a member `construct<T>()` into the test class:
   while it makes a `T`, every `[[Needs]]` field of a Fake's type gets the
   Fake field's object instead of the program-wide one. A shared service that
@@ -372,22 +372,22 @@ services, helpers, injection, lifecycle hooks and workers.
   `StreamRoute`, the behavior markers, ...) fails with its rule's code, and the message says that
   C++ gets it in a later step. (Superseded: every Yon marker reaches C++;
   see the 2026-10-19 amendment "the Yon slice is complete".) A C++ file in `server/controllers` without
-  `[[RequestRoute]]` fails with `TY1363` or `TY2015`.
+  `[[RequestRoute]]` fails with `YC1363` or `YC2015`.
 
 ### Routes
 
 - A route method is an instance method whose name starts with its verb
   (`getOrder` for `[[GetRoute]]`). It may be private: Tachyon adds a
   `friend` declaration for the generated dispatcher. A static route method
-  fails with `TY2015`.
+  fails with `YC2015`.
 - Every parameter names its source with `[[FromPath]]`, `[[FromQuery]]`,
   `[[FromBody]]`, `[[FromHeader]]` or `[[FromCookie]]`; a quoted argument
   renames it, as in the other languages. One parameter may have no source
   marker when its type is `const tachyon::http::HttpRequestMessage&`: it
   receives the whole request (amendment of 2026-10-18). Any other parameter
-  without a source marker fails with `TY2015`. One parameter at most reads the
+  without a source marker fails with `YC2015`. One parameter at most reads the
   body, and a GET route reads none. A parameter with a default value fails
-  with `TY2015`, because the server never sees the default: write
+  with `YC2015`, because the server never sees the default: write
   `std::optional<T>` and choose the value in the method.
 - Parameter and return types map to route shapes: `bool`; `int`, `long`,
   `std::int64_t` and the other integer types; `double` and `float`;
@@ -406,7 +406,7 @@ services, helpers, injection, lifecycle hooks and workers.
 - `clang++ -std=c++20 -O2` compiles it into a native program. The handler
   cache keys it by the program, the compiler version, the architecture and
   the operating system, and shares it through `runtime/handlers-v1` like the
-  other compiled languages. A missing `clang++` fails with `TY2112`, and
+  other compiled languages. A missing `clang++` fails with `KY2112`, and
   `ty doctor` lists "Yon C++ compiler 'clang++'" when a controller is C++.
 - The program reads one request frame (at most 16 MiB) from standard input
   and writes one direct answer, like a Rust or Go handler. A returned value is
@@ -431,7 +431,7 @@ Tac languages (ADR 0022).
   `[[Setup]]`, no member markers, and it declares
   `static BehaviorAdapters configure(const BehaviorExecution& execution)`.
   The execution names the environment (`"tac"`), the partition and the
-  sorted profiles. `[[Setup]]` on a class anywhere else fails with `TY1371`.
+  sorted profiles. `[[Setup]]` on a class anywhere else fails with `YC1371`.
 - `[[WhenProfile("public")]]` and
   `[[WhenSetting({"name":"TAC_CATALOG_CACHE_ENABLED","havingValue":"true","matchIfMissing":false})]]`
   use the shared parsers, so a setting name must start with `TAC_`. Tachyon
@@ -505,7 +505,7 @@ events and scheduled workers. The rule table lists `hpp` for `Service`,
   file. `[[Needs]] T& name;` names its provider by type, or by
   `[[Named("Class")]]`; a `[[NeedsAll]]` class declares no constructor and
   gets every reference field without an initial value. A needed class that is
-  not in those folders fails with `TY2015`, and a circle fails with `TY1371`.
+  not in those folders fails with `YC2015`, and a circle fails with `YC1371`.
 - Tachyon lowers each `[[Needs]]` field to
   `T& name = ::tachyon::yon::YonNeeds::of<T>();`. `YonNeeds::of<T>` is a
   template that the program specializes for each provider, so a controller,
@@ -518,7 +518,7 @@ events and scheduled workers. The rule table lists `hpp` for `Service`,
   too). A controller is request-scoped and every other class a singleton,
   and both are made once per invocation. A transient class is made for each
   field that needs it. A singleton that keeps a request-scoped object,
-  directly or through another class, fails with `TY2015`. One invocation
+  directly or through another class, fails with `YC2015`. One invocation
   makes at most 4096 objects.
 
 ### Lifecycle and events
@@ -539,9 +539,9 @@ events and scheduled workers. The rule table lists `hpp` for `Service`,
   after the other listeners of the event, and their return value is not
   published again.
 - C++ Yon code is synchronous: a hook or listener that returns `Task` fails
-  with `TY2015`, as does an `[[OnStart]]` or `[[OnStop]]` method with
+  with `YC2015`, as does an `[[OnStart]]` or `[[OnStop]]` method with
   parameters. A transient class in a graph with hooks or listeners fails
-  with `TY2015`, as in the other languages. `[[Topic]]` models came with
+  with `YC2015`, as in the other languages. `[[Topic]]` models came with
   the amendment "Yon C++ HTTP clients, gateways and topics" below.
 - `[[Description("...")]]` on a role class is checked as on the Tac side.
 
@@ -553,7 +553,7 @@ events and scheduled workers. The rule table lists `hpp` for `Service`,
   is the root of its own provider graph, so it may use `[[Needs]]`.
   `[[Schedule({"fixedDelaySeconds":300,"initialDelaySeconds":30})]]` goes
   after the class key and has the shared limits; declaring it here and in
-  `.tachyonrc` fails with `TY1502`.
+  `.tachyonrc` fails with `YC1502`.
 
 ## Amendment (2026-10-18): Tac C++ streams and sockets
 
@@ -564,7 +564,7 @@ page as for the ADR 0090 languages (ADR 0090, "C++ streams and sockets").
   body: `[[StreamRequest]] void receive(const Tick& tick);` or
   `[[SocketRequest]] void receive(const ChatMessage& message);`. It returns
   `void` and takes the message model as its one parameter; anything else
-  fails with `TY1371`. An optional quoted path that starts with `/` is added
+  fails with `YC1371`. An optional quoted path that starts with `/` is added
   to the client's path, and a class has at most one `[[SocketRequest]]`. A
   socket client may not declare its own method named `send`.
 - A C++ service that keeps the client in a `[[Needs]]` field lists the
@@ -593,7 +593,7 @@ languages (ADR 0022, ADR 0023). The rule table lists `hpp` for them
   `CppSetup` serves both realms: the realm of the path picks the folder and
   the environment, so a Yon WhenSetting name must start with `YON_`.
   `[[Setup]]` on a controller, worker, service, helper or model fails with
-  `TY1371`. Every program of the project includes every Setup, after the
+  `YC1371`. Every program of the project includes every Setup, after the
   models.
 - `[[Settings({"prefix":"YON_CATALOG_"})]]` and
   `[[Setting("${yon.active.profile:development}")]]` go on models in
@@ -736,7 +736,7 @@ C++ Yon code now has the behavior policies and Stores. The rule table lists
   declares a `BehaviorContext behaviors;` field and opens it from a Setup,
   for example in `[[OnStart]]` with
   `behaviors = Behaviors::create<CatalogSetup>(options);`, and disposes it in
-  `[[OnStop]]`. Without the field the build fails with `TY1371`. `[[Retry]]`,
+  `[[OnStop]]`. Without the field the build fails with `YC1371`. `[[Retry]]`,
   `[[MaxAtOnce]]` and `[[PageDefaults]]` need no context. A cache key holds
   the partition of the context; Tac C++ keeps `"default"`.
 - `BehaviorAdapters` gains `caches`
@@ -770,7 +770,7 @@ C++ Yon code now has the behavior policies and Stores. The rule table lists
   options, or by default the Store name with `Setup` instead of `Store`
   (`ProductStore` opens `ProductSetup`); the partition is the Store name in
   lowerCamel case without `Store` (`"product"`). A missing Setup fails with
-  `TY2015` and names `server/setups/<Setup>.hpp`. A controller, service or
+  `YC2015` and names `server/setups/<Setup>.hpp`. A controller, service or
   helper reaches the Store with `[[Needs]] ProductStore& products;`;
   `server/stores` is the fourth folder in `CppYonGraph::FOLDERS`. Each Entity
   has at most one Store.
@@ -799,7 +799,7 @@ HTTP" and "Gateways", APPLICATION_EVENTS.md "Topics"). The rule table lists
 - Yon C++ code is synchronous, so a request method returns its answer
   (`Product`, `std::vector<Product>`, `tachyon::json::JsonNode`, `void`, ...)
   instead of a `Task`; a method that returns a `Task`, has a body or has no
-  single request marker fails with `TY1371`. The Tac form keeps `Task<T>`.
+  single request marker fails with `YC1371`. The Tac form keeps `Task<T>`.
 - Tachyon writes each method as on the Tac side: the path is the client path
   plus the method path, `{name}` takes the parameter of that name or the one
   whose `[[PathVariable("name")]]` names it (this now works on the Tac side
@@ -814,7 +814,7 @@ HTTP" and "Gateways", APPLICATION_EVENTS.md "Topics"). The rule table lists
   `tachyonBehaviors` field, opened with
   `tachyon::yon::YonRemote::open<CatalogSetup>("catalog")` when the client is
   made. A client with a request method and no such Setup file fails with
-  `TY2015`; a missing adapter throws `HTTP_ADAPTER`. A client whose methods
+  `YC2015`; a missing adapter throws `HTTP_ADAPTER`. A client whose methods
   are all gateways needs no Setup.
 
 ### Gateways
@@ -823,7 +823,7 @@ HTTP" and "Gateways", APPLICATION_EVENTS.md "Topics"). The rule table lists
   parameters and result are `tachyon::json::JsonNode` (a `const` reference
   is accepted):
   `[[Gateway({"class":"server/services/ReportService.java"})]] tachyon::json::JsonNode summarize(const tachyon::json::JsonNode& period) const;`.
-  The configuration and its checks are the shared ones (`TY1308`, `TY1312`);
+  The configuration and its checks are the shared ones (`YC1308`, `YC1312`);
   the key is `<Client>.<method>`. `[[Gateway]]` on any other class, or next
   to another method marker, fails at build time.
 - The build reads the declarations from the C++ graph of the caller, so the
@@ -889,15 +889,15 @@ C++ Yon code now has test units in `server/tests`. The rule table lists
   `BehaviorContext behaviors;` field work as in Tac C++ test units (see "Test
   units" above and the Tac C++ Setup amendment).
 - `[[Fake]] RateHelper rates;` holds the stand-in object itself: no
-  reference, no pointer, no `static` (`TY1371`). Its type is a C++ class of
+  reference, no pointer, no `static` (`YC1371`). Its type is a C++ class of
   the project in `server/services`, `server/helpers`, `server/converters`,
-  `server/stores`, `server/remotes` or `server/controllers` (`TY1372`
+  `server/stores`, `server/remotes` or `server/controllers` (`YC1372`
   otherwise). Tachyon writes a
   member `construct<T>()` into the test class. While it makes a `T`, every
   `[[Needs]]` field whose type is a Fake's type gets the Fake object. A
   shared (singleton or request) object that is first made during `construct`
   keeps the real objects, so a Fake never leaks into it. A `[[Fake]]` field
-  in the TestSetup class fails with `TY1371`. Yon Rust and Go have no
+  in the TestSetup class fails with `YC1371`. Yon Rust and Go have no
   construct helper; C++ has one, as in Tac C++.
 - Each case is one invocation. Objects are new for each case, singletons
   too. `[[OnStart]]` runs when an object is made, also for an object that a
@@ -933,12 +933,12 @@ C++ Yon code now answers with streams and WebSockets. The rule table lists
   GET requests with server-sent events, as in the other languages (ADR 0058).
   Its parameters use the usual source markers. A `[[StreamRoute]]` method
   with another result, or another route method that returns a generator,
-  fails with `TY2015`, and the message names the shape.
+  fails with `YC2015`, and the message names the shape.
 - The program pulls one item at a time and writes it as one length-prefixed
   Handler Protocol event frame, like Rust and Go; when the generator ends,
   the process exits and the server sends `event: end`. A thrown exception,
-  or an item that cannot be written, sends the fixed `TY2204` frame, and an
-  item larger than the frame limit sends `TY2203`, so the browser gets
+  or an item that cannot be written, sends the fixed `KY2204` frame, and an
+  item larger than the frame limit sends `KY2203`, so the browser gets
   `event: error` and never the error text. Backpressure, the request time
   limit and process-group cleanup are the same as in every language.
 - The provider graph works as for any route: `[[OnStart]]` runs before the
@@ -950,7 +950,7 @@ C++ Yon code now answers with streams and WebSockets. The rule table lists
   `[[SocketRoute("/chat")]]` and an access marker. The path has no
   `{variables}`. Tachyon starts one process for each connection, so the
   class's fields hold that connection's state (ADR 0060). A socket class
-  holds no route methods; a `[[GetRoute]]` in it fails with `TY2015`.
+  holds no route methods; a `[[GetRoute]]` in it fails with `YC2015`.
 - `[[OnOpen]]`, `[[OnMessage]]`, `[[OnClose]]` and `[[OnError]]` mark
   instance methods that return `void`. `[[OnMessage]]` is required and takes
   `(SocketSession& session, ChatMessage message)`, where the message type is
@@ -1015,7 +1015,7 @@ fixture's `yon.cpp` and builds a migrated handler with `clang++`.
 
 - Root middleware is `middleware.hpp` at the project root with one plain
   `class Middleware`, as in the other Yon languages. It used to compile as
-  a handler and fail with a `clang++` link error (`TY2004`).
+  a handler and fail with a `clang++` link error (`YC2004`).
 - `before` and `after` are methods, instance or static, that take
   `const tachyon::http::HttpRequestMessage& request` or nothing. Each
   returns `std::optional<tachyon::http::HttpResponseMessage>`,
@@ -1024,7 +1024,7 @@ fixture's `yon.cpp` and builds a migrated handler with `clang++`.
   other status answers instead of the route (or replaces its answer, after
   it). A missing phase lets the request pass.
 - Any other class name, a marker anywhere in the class, a second method of
-  a phase's name, another parameter or another result fails with `TY2015`,
+  a phase's name, another parameter or another result fails with `YC2015`,
   and the message shows the shape. `CppYonMiddleware` reads the file into
   the controller pipeline, so the program is composed like a controller's;
   its dispatcher picks the phase from the frame's `operation` and answers
@@ -1084,7 +1084,7 @@ behavior markers go on `Task` methods and on client request methods.
   option, or the class name without `Client` in lowerCamel case
   (`greeting`). `[[HTTPClient]]` takes a path in quotes or an object of
   strings with `"path"`, `"adapter"` and `"setup"`; another key fails with
-  `TY1371`.
+  `YC1371`.
 - The context opens at the first request, not when the client is made, so a
   Setup whose WhenProfile does not match fails that request with
   `inactive-configuration`. One configuration is shared by every context of
@@ -1094,7 +1094,7 @@ behavior markers go on `Task` methods and on client request methods.
   leaves the page. Otherwise the request goes through the page's transport.
   A client whose default Setup does not exist sends through the page, as it
   did before; a `"setup"` option that names a missing file fails with
-  `TY1371`. A test unit still answers from the TestSetup's adapters.
+  `YC1371`. A test unit still answers from the TestSetup's adapters.
 - `TacLazyContext` holds the context in a `tachyonBehaviors` member that
   Tachyon adds to the client class.
 
@@ -1107,11 +1107,11 @@ behavior markers go on `Task` methods and on client request methods.
   written after it ends, the retry waits between attempts, and the
   MaxAtOnce slot is held while the body waits. `[[AllOrNothing]]` stays on
   methods that return no `Task`, because its transaction cannot stay open
-  while the method waits (`TY1371`).
+  while the method waits (`YC1371`).
 - A client request method takes `[[Cached]]`, `[[UpdateCache]]` or
   `[[ClearCache]]` with `[[CacheKey]]` parameters and `[[CacheSettings]]` on
   the client class, as in Rust. `[[Retry]]`, `[[MaxAtOnce]]`,
-  `[[AllOrNothing]]` and `[[PageDefaults]]` fail there with `TY1371`; they
+  `[[AllOrNothing]]` and `[[PageDefaults]]` fail there with `YC1371`; they
   belong on a service method.
 - A `Cached` GET is sent as a public read (`publicRead`), and the first read
   after a successful `ClearCache` revalidates the browser HTTP cache
@@ -1128,7 +1128,7 @@ behavior markers go on `Task` methods and on client request methods.
   (`LedgerStore` uses `LedgerSetup`); the partition is the stem in lowerCamel
   case (`ledger`). The Store keeps it in a `TacStoreContext` member.
 - An Entity may name any adapter. A Store whose Entity names an adapter other
-  than `"indexeddb"` needs its Setup, or the build fails with `TY1371`, and
+  than `"indexeddb"` needs its Setup, or the build fails with `YC1371`, and
   its commands go to `adapters.entities` of that name; a query also needs
   `adapters.authorizeEntity`. A Store on `"indexeddb"` without a Setup keeps
   the page's IndexedDB mirror; with a Setup, an entity adapter of that name
@@ -1154,7 +1154,7 @@ of the plan.
   `tachyon::json::JsonNode summarize(tachyon::json::JsonNode mode, const tachyon::json::JsonNode& detail);`.
   The class is in `server/services`, `server/helpers`, `server/converters`,
   `server/stores` or `server/remotes`. A static, private or bodiless method,
-  another type or another argument count fails with `TY1312`, with the
+  another type or another argument count fails with `YC1312`, with the
   shared messages of ADR 0042. `CppYonGatewayUnit::signatures` reads the
   method with the C++ reader, so overloads are chosen by argument count and
   JSON types as in the other languages.
@@ -1247,8 +1247,8 @@ controller could not see its class.
 - A file in `server/shared/` (nested folders too) is one plain class and its
   `#include` lines, read with the C++ reader (`CppYonShared`). The file may
   have any name without quotes or control characters. A Tachyon marker on the
-  class, a member or a parameter fails with `TY1310`; a second class fails
-  with `TY1371`, as in the other C++ files. Standard attributes such as
+  class, a member or a parameter fails with `YC1310`; a second class fails
+  with `YC1371`, as in the other C++ files. Standard attributes such as
   `[[nodiscard]]` stay.
 - The shared classes go into the programs that `CppYonGraph` composes: a
   controller (Tachyon reads workers and middleware as controllers), a test
@@ -1257,24 +1257,24 @@ controller could not see its class.
   providers, and before the providers themselves, so a service, a delegate or
   a controller may use them, and they may use a model or an error type. The
   other direction does not work: a model or an error type that uses a shared
-  class fails in the compiler (`TY2004`, naming the authored file), because
+  class fails in the compiler (`YC2004`, naming the authored file), because
   the shared class comes later.
 - `#pragma once` and project `#include "..."` lines are removed, as in the
   other C++ files, so `#include "../shared/OrderNames.hpp"` only helps the
   editor. Shared classes are ordered so that each one comes after the shared
   classes whose names its code uses (comments and strings do not count); two
-  that use each other fail with `TY1310`, and the message names a class in
+  that use each other fail with `YC1310`, and the message names a class in
   the circle.
 - A shared class is not a provider: a `[[Needs]]` field cannot name it, so
   `CppYonGraph::FOLDERS` does not list `server/shared`. A controller calls its
-  static methods or makes its own object. Each of these fails with `TY1310`:
+  static methods or makes its own object. Each of these fails with `YC1310`:
   two shared classes with one name, a shared class with the name of a
   provider, and a shared class whose code names a provider.
-- A symlink in `server/shared/`, for a file or a folder, fails with `TY1310`,
+- A symlink in `server/shared/`, for a file or a folder, fails with `YC1310`,
   as the shared folder of the other languages does. Tachyon no longer follows
   a symlinked folder in any C++ role folder, Tac or Yon, so a link that points
   back up cannot make the folder walk loop. The folder's files are not read,
-  and reading the link as a class fails with `TY1371`.
+  and reading the link as a class fails with `YC1371`.
 - `src/yon_cpp/shared_tests.rs` and `tests/it/yon_cpp.rs
   a_cpp_controller_calls_a_server_shared_helper` prove this.
 

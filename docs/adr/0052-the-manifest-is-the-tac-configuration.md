@@ -120,8 +120,8 @@ inline scripts, so the work cannot move into the page head as text.
   rendering in all three.
 - `tac.scripts` does not change: each entry is still a deferred module
   after the runtime. A vendor in `tac.scriptSources` must still appear in
-  `tac.scripts` (`TY1365`). A blocking script is an authored shared script
-  and receives the authored-script check (`TY1364`).
+  `tac.scripts` (`YC1365`). A blocking script is an authored shared script
+  and receives the authored-script check (`YC1364`).
 
 ### Consequences
 
@@ -175,7 +175,7 @@ The iOS and Android apps now read four standard members (WIN5):
 - `display: "fullscreen"` hides the status bar (and the Android navigation
   bar).
 - `orientation` limits how the app turns. The member is now read, so a value
-  outside the eight web manifest values stops every build with `TY1601`, as
+  outside the eight web manifest values stops every build with `YC1601`, as
   `display` already did.
 
 Other color forms keep the system colors, and the build prints a note. The
@@ -195,7 +195,7 @@ builds of one version apart. Linux wrote the version only as
 
 - `tac.application.build` is the build number: a whole number from 1, and 1
   when absent. Zero, a negative number, a fraction or text stops the build
-  (`TY1601`).
+  (`YC1601`).
 - Each target takes the version and the build from the manifest:
   - macOS and iOS: `CFBundleShortVersionString` is the version and
     `CFBundleVersion` is the build.
@@ -209,7 +209,7 @@ builds of one version apart. Linux wrote the version only as
     `X-Tachyon-Version` and adds `X-Tachyon-Build`. Package metadata, such as
     AppStream, comes with Linux packaging.
 - A build refuses a version a target cannot carry, and only for that target
-  (`TY1601`, naming the target):
+  (`YC1601`, naming the target):
   - macOS and iOS need one to three numbers separated by dots, as the App
     Store does, so `1.4.0-beta` is refused there.
   - Windows needs the same, with each number at most 65535, and a build of
@@ -252,7 +252,7 @@ WIN1).
   system color; named colors and other CSS forms are not applied natively.
 - `display` must be one of the web manifest values `fullscreen`,
   `standalone`, `minimal-ui` or `browser`; any other value stops every build
-  with `TY1601`. `fullscreen` starts the Windows app borderless and covering
+  with `YC1601`. `fullscreen` starts the Windows app borderless and covering
   its monitor, with the same code as the `fullscreen` window control. The
   other values open a standard window.
 

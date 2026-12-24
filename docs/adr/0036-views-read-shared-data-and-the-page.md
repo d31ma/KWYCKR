@@ -34,7 +34,7 @@ page as WebAssembly (ADR 0035).
     server marks the document it serves. A built document never carries the
     mark.
 - When a view reads `data.<name>` and no file exists for it, the build fails
-  with TY1311. A view can reach only files whose stems are identifiers.
+  with KW1311. A view can reach only files whose stems are identifiers.
 - No service may be addressed as `data` or `page`. Discovery refuses
   `DataService` and `PageService`.
 - A view passes either root to a service as a property, for example
@@ -69,7 +69,7 @@ the browser looks members up by exact name.
 - When that service runs on the page as Go WebAssembly, the build reads its
   exposed member names from the Go source, the same names its member table
   uses. A member that is not one of them but equals one when ASCII case is
-  ignored fails with TY1311, at the view that names it: `The view reads
+  ignored fails with KW1311, at the view that names it: `The view reads
   settings.oauthNotice, but oauthNotice is not a member of SettingsService;
   did you mean oAuthNotice?`
 - Each component view is checked once, at its own file. A nested component's

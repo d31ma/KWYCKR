@@ -285,7 +285,8 @@ project-local `.tachyon/handlers` cache.
 - Authored module manifests fail with migration guidance. See
   [ADR 0027](adr/0027-scoped-discovery-and-managed-resources.md).
 - Machine fields use `snake_case`.
-- Diagnostic codes use `TY` plus four digits.
+- Diagnostic codes use a product prefix plus four digits: `KW` for KWYCKR,
+  `YC` for the shared YCKR crates and `KY` for the server engine.
 - Identifiers are opaque. Consumers do not infer security or type from the
   shape of an identifier.
 

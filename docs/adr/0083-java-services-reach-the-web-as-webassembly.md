@@ -82,12 +82,12 @@ not use TeaVM's JavaScript backend.
 - `@Service`, `@Lifetime` and `@NeedsAll` are removed as for every service
   language. `@OnStart`, `@OnStop`, `@LocalState` and `@SessionState` are
   replaced by spaces before `javac` runs, so no annotation type is needed.
-- The build stops with `TY1405` for a member it cannot pass to the page (for
+- The build stops with `KW1405` for a member it cannot pass to the page (for
   example `char` or `int[]`), several fields in one statement, a private or
   static member marked `@OnStart`, `@OnStop`, `@LocalState` or
   `@SessionState`, a lifecycle method with parameters, or any other
   annotation that Java web services do not support (the first step also refused `@Cached` and `@OnEvent`; the amendment below adds them). The message says what works.
-  It stops with `TY1406` when the file has no class of its name, or the class
+  It stops with `KW1406` when the file has no class of its name, or the class
   has nothing the page can use.
 
 ### Stored fields
@@ -98,7 +98,7 @@ not use TeaVM's JavaScript backend.
 
 ### Browser interop
 
-- The browser-interop guard (`TY1317`) now covers Java. It refuses
+- The browser-interop guard (`YC1317`) now covers Java. It refuses
   `org.teavm`, `JSBody`, `JSObject`, `JSExport`, `JSFunctor`, `JSProperty`,
   `JSMethod`, `JSClass`, `JSModule`, `JSTopLevel`, `JSByRef` and `native`
   methods. The Tachyon prelude uses `@JSExport`; a service may not.
@@ -280,7 +280,7 @@ method takes them like any other model, and Tachyon generates their readers
 with the project's models. The build adds an API class, and an event
 record, only when a service names it, so a service that uses none of them
 does not grow. A Java web service runs in the page, so the build no longer
-refuses these names in it (`TY1317` still refuses them in a service that is
+refuses these names in it (`YC1317` still refuses them in a service that is
 linked into a native app, and still refuses TeaVM's JavaScript interop).
 
 ### Waits
@@ -338,7 +338,7 @@ from the jars with `javap`), and the host calls of Tachyon's prelude. The
 table is keyed by the parameter names and the script; TeaVM rewrites a
 script before it hands it to the runtime (a host call gains `return`), so
 the lookup also compares the text without spaces and with one kind of quote.
-A service cannot add a body of its own, because `TY1317` refuses TeaVM
+A service cannot add a body of its own, because `YC1317` refuses TeaVM
 interop in a service. A body that is not in the table throws a clear error.
 When the runtime is not the one that Tachyon knows, the build stops and asks
 for TeaVM 0.15.0. The patch is part of the build cache key, and it adds
@@ -397,7 +397,7 @@ Java web service tests with a JDK 21.
   Central (`repo1.maven.org/maven2/org/teavm`), checks each one against the
   SHA-256 that Tachyon pins (the list of the CI job; a test compares the
   two), and moves the folder to `<Tachyon cache>/teavm-0.15.0` only when all
-  five match. A wrong jar stops the install with `TY1409` and is deleted. The
+  five match. A wrong jar stops the install with `KW1409` and is deleted. The
   jars never go into the project.
 - `ty init` and `ty add` offer the install like any other tool.
   `ty doctor --install` (with `--yes` to skip the question) offers every
@@ -428,7 +428,7 @@ images, fonts and connections over `https:`.
   `init_wizard::a_java_page_service_passes_its_tests_with_coverage_and_builds_with_teavm`,
   and the server policy (a `'sha256-` source, no
   `'inline-speculation-rules'`). The TeaVM plan test compares the pinned
-  jars with the CI job; a wrong jar stops the install with `TY1409` and
+  jars with the CI job; a wrong jar stops the install with `KW1409` and
   leaves no TeaVM folder; `TeaVmToolchain` falls back to the cache folder.
 - On the Mac, with `TAC_TEAVM_HOME` unset, `ty doctor --install --yes`
   downloaded the five jars from Maven Central, every SHA-256 matched, and the
@@ -451,8 +451,8 @@ images, fonts and connections over `https:`.
   accepted by name, and the table states what Java still refuses.
 - Java Tac code still refuses Helper, Named, StreamRequest and
   SocketRequest, with `TY1308`. Named has its own reach list, `TAC_NAMED`,
-  without Java, so it fails by name instead of with `TY1405`. A `@Needs`
-  field of another service still stops with `TY1405`. Each of these has
+  without Java, so it fails by name instead of with `KW1405`. A `@Needs`
+  field of another service still stops with `KW1405`. Each of these has
   its own follow-up.
 - `@TestSettings` in a Java Tac test unit works. The generated test passed
   its properties as dotted keys with JSON-quoted values, which the Java
@@ -476,7 +476,7 @@ Helper and Named are still refused.
 A Java Tac service can now take another Java service of the page through
 `@Needs`, as Go (ADR 0045 amendment of 2026-10-11) and C++ (ADR 0099)
 already allow, and `@Named` names the provider. Before this amendment the
-build stopped both with `TY1405`.
+build stopped both with `KW1405`.
 
 ### A service that needs another service
 
@@ -519,7 +519,7 @@ build stopped both with `TY1405`.
 
 ### Refusals
 
-The build refuses these fields with `TY1406`, at the field:
+The build refuses these fields with `KW1406`, at the field:
 
 - a needed service that is `@Lifetime` prototype or `@NeedsAll`, because it
   has one instance for each component, so a field cannot name one;
@@ -588,13 +588,13 @@ that does not come from their own files:
   or a service file declares a Setup itself.
 - The page-program fixture (ADR 0022) is `"shared"` for Java. Its route
   loads 40 KB of script and 82 KB of WebAssembly, against 86 KB before
-  (TY1337, the same Linux container, no Binaryen).
+  (KW1337, the same Linux container, no Binaryen).
 
 ## Amendment (2026-10-18): the native minimum system
 
 A native app that bundles a Java web service needs a web view that runs
 WasmGC. The build raises the app's minimum system for it, or refuses a
-`tac.application.minimumSystem` below that floor (`TY1601`). The floors and
+`tac.application.minimumSystem` below that floor (`YC1601`). The floors and
 the Windows and Linux startup checks are in the
 [ADR 0033 amendment of 2026-10-18](0033-dart-browser-services.md#amendment-2026-10-18-native-apps-raise-their-minimum-system-for-wasmgc-services).
 
@@ -606,7 +606,7 @@ of this decision.
 
 - "Java Tac code still refuses Helper, Named, StreamRequest and
   SocketRequest" and "A `@Needs` field of another service still stops with
-  `TY1405`" (the rule table amendment of 2026-10-18). Java Tac code accepts
+  `KW1405`" (the rule table amendment of 2026-10-18). Java Tac code accepts
   all four markers and a `@Needs` field of another service: see "Java streams
   and sockets", "Java services need services and Named providers" and "Java
   Tac Helpers" above.
@@ -617,7 +617,7 @@ of this decision.
 
 The Java web service reader also stops calling an annotation it does not read
 a feature that comes "yet". `@SafeVarargs` on a service method, for example,
-fails with `TY1405` and "@SafeVarargs does not work in a Java web service."
+fails with `KW1405` and "@SafeVarargs does not work in a Java web service."
 followed by the list of what does. A behavior marker such as `@Retry` never
 reaches that check, because the build lowers it first; the reader test
 `a_behavior_marker_reaches_the_reader_lowered_as_in_a_build` reads a lowered
@@ -671,7 +671,7 @@ Chrome, Edge, Firefox and the Android WebView.
   18.4 and newer." instead of a compile error.
 - A native app with a Java web service raises its minimum system to iOS 18.4,
   macOS 15.4, the WebView2 Runtime 137.0 or WebKitGTK 2.48, and refuses a
-  lower `tac.application.minimumSystem` with `TY1601`. The Windows and Linux
+  lower `tac.application.minimumSystem` with `YC1601`. The Windows and Linux
   apps check that version when they start, as before.
 - Android keeps its API level. The build note names Android System WebView
   137 for Java, and 119 for Dart alone.

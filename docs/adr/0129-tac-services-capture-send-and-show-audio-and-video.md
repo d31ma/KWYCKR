@@ -92,7 +92,7 @@ that forwarder.
 ### Native apps
 
 - **Reasons.** `tac.application.permissions.microphone` is required for iOS,
-  macOS and Android builds (`TY1601`), like `camera`. iOS and macOS write it
+  macOS and Android builds (`YC1601`), like `camera`. iOS and macOS write it
   as `NSMicrophoneUsageDescription`; that text is also what makes WKWebView
   show `navigator.mediaDevices` at all. macOS adds the hardened-runtime
   entitlement `com.apple.security.device.audio-input`. The `screen` reason
@@ -123,7 +123,7 @@ that forwarder.
   when that grant is on), with `FOREGROUND_SERVICE` permissions.
   `tac.media.callNotice` (1 to 100 characters) is the text of Android's
   ongoing call notification, required on Android when `background` is
-  true (`TY1601`).
+  true (`YC1601`).
 - `Media.callActive(on, title)` answers `MediaCallActive { on, background }`.
   On iOS it sets the audio session to `playAndRecord` in `voiceChat` mode
   with Bluetooth, and turns it off again. On Android it sets

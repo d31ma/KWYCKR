@@ -35,9 +35,9 @@ A menu item has exactly one of `route` or `action`. An action is
   method forwards to the page.
 
 The build checks each action against the selected native companions and stops
-with `TY1370` when the service is not a client Rust application service, the
+with `KW1370` when the service is not a client Rust application service, the
 method does not exist or takes more than `&self`, or the event is not a Rust
-model. Shape errors (names, exactly one destination) keep `TY1601`.
+model. Shape errors (names, exactly one destination) keep `YC1601`.
 
 The generated Rust library exports `tac_native_menu_action(id)` and
 `tac_native_menu_ready(event)`. The action dispatch is generated from the
@@ -112,7 +112,7 @@ The Linux host (GTK 4 and WebKitGTK 6.0) and the Windows host (Win32 and
 WebView2) now accept `tac.application.menus` and a client Rust Service marked
 `#[Lifetime({"value":"application"})]`. The build no longer refuses them for
 `--target linux` and `--target windows`. iOS and Android still refuse both
-(`TY1601` for menus, `TY1406` for the application lifetime): they have no menu
+(`TY1601` for menus, `YC1406` for the application lifetime): they have no menu
 bar and no application lifetime in their hosts.
 
 ### Application lifetime
@@ -274,7 +274,7 @@ web view exists; otherwise it beeps.
 A shortcut that uses `control` now gets an accelerator on Linux and Windows:
 `control` is Ctrl there, the same key as `command`. On macOS `control` stays
 Control. Because two shortcuts that differ only by `control` would get the
-same key, `--target linux` and `--target windows` refuse them with `TY1601`.
+same key, `--target linux` and `--target windows` refuse them with `YC1601`.
 They also refuse a shortcut that becomes a standard one there (for example
 Command-Control-Q becomes Ctrl+Q, which is Quit), and on Windows a shortcut
 that becomes Ctrl+Y (Redo). macOS builds keep the rules they had.
@@ -345,12 +345,12 @@ says in one `Note:` line that it does not, or the build refuses it:
 | Web | No `--arch`: the web build holds no native code. |
 
 When none of the targets being built honors the choice, the build stops
-with `TY1001` and names what each target takes. A build for the build
+with `KW1001` and names what each target takes. A build for the build
 machine's own architecture runs the same commands as before; only another
 architecture, or `universal`, passes `-target` and `--target`. A Rust
 companion for another architecture needs its standard library (`rustup
 target add x86_64-apple-darwin` on Apple silicon); without it the build stops
-with `TY1605` and that command. The notes come from the
+with `KW1605` and that command. The notes come from the
 `build architecture (--arch)` entry of the per-target support table
 (ADR 0102).
 
@@ -358,7 +358,7 @@ with `TY1605` and that command. The notes come from the
 
 - Cloud: `native_architecture_cli` stages the macOS host for `universal`,
   `x64` and `arm64` and reads the architecture back from the artifact
-  manifest, checks the `TY1001` refusals, and checks the notes for Windows
+  manifest, checks the `KW1001` refusals, and checks the notes for Windows
   and Android in a three-target build.
 - Mac: `native_rust_crate_tests::the_universal_macos_bundle_holds_both_architectures_and_its_helper_runs`
   (ignored; run on the Mac lane) builds, joins and signs the app and its Rust
@@ -406,7 +406,7 @@ bar) above the web view when the manifest declares items, and lists them in
 its overflow menu, File, View and Help as three groups with dividers. An app
 without items shows no app bar, as before. Shortcuts follow the Linux and
 Windows rules: `command` and `control` are both Ctrl, so shortcuts that then
-collide, or that become a standard one, stop the build with `TY1601`. The
+collide, or that become a standard one, stop the build with `YC1601`. The
 activity's `dispatchKeyEvent` runs a matching shortcut before the web view
 sees the key, and `onProvideKeyboardShortcuts` lists the shortcuts in the
 system keyboard shortcuts list, grouped as File, View and Help.
@@ -451,10 +451,10 @@ code and runs on every ABI. `--arch` still does not choose Android ABIs.
 ## Amendment (2026-10-24): Application lifetime and menu actions on iOS and Android (LT1, MN1b)
 
 iOS and Android builds no longer refuse a client Rust Service marked
-`#[Lifetime({"value":"application"})]` (`TY1406`), or a menu item with an
+`#[Lifetime({"value":"application"})]` (`YC1406`), or a menu item with an
 `action` (`TY1601`). Both work as on the desktop: an application service is a
 client Rust Service, and it lives only inside the app. The browser still
-refuses it with `TY1406`; the message names a page or singleton Service as
+refuses it with `YC1406`; the message names a page or singleton Service as
 the alternative, because a browser page has no application lifetime.
 
 ### When the services start and stop
@@ -546,7 +546,7 @@ This amendment supersedes "It has not run yet" in the evidence of the
 On a Mac (Apple silicon, macOS 26.6.2, Xcode 27.1),
 `native_rust_crate_tests::the_universal_macos_bundle_holds_both_architectures_and_its_helper_runs`
 passed once `rustup target add x86_64-apple-darwin` had installed the x86_64
-standard library; without it the build stops with `TY1605` and names that
+standard library; without it the build stops with `KW1605` and names that
 command. `ty bundle --target macos --arch universal` gave `lipo -archs`
 `x86_64 arm64` for the app and its Rust helper, and `codesign --verify
 --strict` passed. Started with `open`, the arm64 slice ran; started with

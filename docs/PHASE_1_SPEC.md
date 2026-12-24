@@ -74,7 +74,7 @@ To bind to an address that is not loopback, you must pass
 
 A failure has:
 
-- a stable `TY####` code;
+- a stable `KW####` or `YC####` code;
 - source locations relative to the project;
 - help that tells the developer what to do;
 - a non-zero exit status.
