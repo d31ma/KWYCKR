@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { FyloStaging } from '../scripts/fylo-staging.mjs'
+import { DocumentStoreStaging } from '../scripts/document-store-staging.mjs'
 
 class StagingFiles {
   static fylo = [{ name: 'server/application.json', code: '{"datasource":{"driver":"byckr","url":"data"}}' }]
@@ -7,20 +7,20 @@ class StagingFiles {
   static none = [{ name: 'server/controllers/EchoController.js', code: 'export default class EchoController {}' }]
 }
 
-describe('FyloStaging.serverOptions', () => {
+describe('DocumentStoreStaging.serverOptions', () => {
   test('a FYLO example lets its server keep data on the system disk', () => {
-    expect(FyloStaging.serverOptions(StagingFiles.fylo).env?.YCKR_ALLOW_SYSTEM_DISK).toBe('1')
+    expect(DocumentStoreStaging.serverOptions(StagingFiles.fylo).env?.YCKR_ALLOW_SYSTEM_DISK).toBe('1')
   })
 
   test('a FYLO example keeps the rest of the environment', () => {
-    expect(FyloStaging.serverOptions(StagingFiles.fylo).env?.PATH).toBe(process.env.PATH)
+    expect(DocumentStoreStaging.serverOptions(StagingFiles.fylo).env?.PATH).toBe(process.env.PATH)
   })
 
   test('an example with another datasource gets no options', () => {
-    expect(FyloStaging.serverOptions(StagingFiles.sqlite)).toEqual({})
+    expect(DocumentStoreStaging.serverOptions(StagingFiles.sqlite)).toEqual({})
   })
 
   test('an example without settings gets no options', () => {
-    expect(FyloStaging.serverOptions(StagingFiles.none)).toEqual({})
+    expect(DocumentStoreStaging.serverOptions(StagingFiles.none)).toEqual({})
   })
 })

@@ -3,10 +3,10 @@ import path from 'node:path'
 
 /** @typedef {(command: string, args: string[], options: {timeout: number}) => Promise<string>} CommandRunner */
 
-export class TacRubyWarmUp {
+export class ClientRubyWarmUp {
   static label = 'Client Ruby runtime, built once before the first Ruby example [rb]'
   static rubyStep = /\[rb[\] ]/
-  static folderPrefix = 'tac-ruby-warm-up-'
+  static folderPrefix = 'client-ruby-warm-up-'
   static scaffoldLimitMilliseconds = 60_000
   static buildLimitMilliseconds = 20 * 60_000
   static millisecondsPerSecond = 1000
@@ -40,7 +40,7 @@ export class TacRubyWarmUp {
    * @returns {boolean}
    */
   static needs(label) {
-    return TacRubyWarmUp.rubyStep.test(label)
+    return ClientRubyWarmUp.rubyStep.test(label)
   }
 
   /** @returns {Promise<void>} */
@@ -60,14 +60,14 @@ export class TacRubyWarmUp {
    */
   #warm(startedAt) {
     return this.#buildInScratchProject().then(
-      () => this.#report(`  ok  ${TacRubyWarmUp.label} in ${TacRubyWarmUp.#secondsSince(startedAt)}`),
-      error => this.#report(`  --  ${TacRubyWarmUp.label} failed after ${TacRubyWarmUp.#secondsSince(startedAt)}; each Ruby example reports its own result: ${error}`),
+      () => this.#report(`  ok  ${ClientRubyWarmUp.label} in ${ClientRubyWarmUp.#secondsSince(startedAt)}`),
+      error => this.#report(`  --  ${ClientRubyWarmUp.label} failed after ${ClientRubyWarmUp.#secondsSince(startedAt)}; each Ruby example reports its own result: ${error}`),
     )
   }
 
   /** @returns {Promise<void>} */
   async #buildInScratchProject() {
-    const folder = mkdtempSync(path.join(this.#scratchRoot, TacRubyWarmUp.folderPrefix))
+    const folder = mkdtempSync(path.join(this.#scratchRoot, ClientRubyWarmUp.folderPrefix))
     try {
       await this.#scaffoldAndBundle(path.join(folder, 'app'))
     } finally {
@@ -81,8 +81,8 @@ export class TacRubyWarmUp {
    */
   async #scaffoldAndBundle(project) {
     const scaffold = ['init', project, '--tac', 'rb', '--yon', 'js', '--skip-tools']
-    await this.#runCommand(this.#binary, scaffold, { timeout: TacRubyWarmUp.scaffoldLimitMilliseconds })
-    await this.#runCommand(this.#binary, ['bundle', project], { timeout: TacRubyWarmUp.buildLimitMilliseconds })
+    await this.#runCommand(this.#binary, scaffold, { timeout: ClientRubyWarmUp.scaffoldLimitMilliseconds })
+    await this.#runCommand(this.#binary, ['bundle', project], { timeout: ClientRubyWarmUp.buildLimitMilliseconds })
   }
 
   /**
@@ -90,6 +90,6 @@ export class TacRubyWarmUp {
    * @returns {string}
    */
   static #secondsSince(startedAt) {
-    return `${((Date.now() - startedAt) / TacRubyWarmUp.millisecondsPerSecond).toFixed(1)}s`
+    return `${((Date.now() - startedAt) / ClientRubyWarmUp.millisecondsPerSecond).toFixed(1)}s`
   }
 }

@@ -2,25 +2,25 @@ import { describe, expect, test } from 'bun:test'
 import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { TacRubyWarmUp } from '../scripts/tac-ruby-warm-up.mjs'
+import { ClientRubyWarmUp } from '../scripts/client-ruby-warm-up.mjs'
 
 class RecordedCommands {
   /** @type {{command: string, args: string[], timeout: number}[]} */
   calls = []
   /** @type {string[]} */
   reports = []
-  scratchRoot = mkdtempSync(path.join(tmpdir(), 'tac-ruby-warm-up-test-'))
+  scratchRoot = mkdtempSync(path.join(tmpdir(), 'client-ruby-warm-up-test-'))
 
   /**
    * @param {(args: string[]) => Promise<string>} answer
-   * @returns {TacRubyWarmUp}
+   * @returns {ClientRubyWarmUp}
    */
   warmUp(answer) {
     const runCommand = (/** @type {string} */ command, /** @type {string[]} */ args, /** @type {{timeout: number}} */ options) => {
       this.calls.push({ command, args, timeout: options.timeout })
       return answer(args)
     }
-    return new TacRubyWarmUp(runCommand, '/bin/kwyckr', this.scratchRoot, text => this.reports.push(text))
+    return new ClientRubyWarmUp(runCommand, '/bin/kwyckr', this.scratchRoot, text => this.reports.push(text))
   }
 
   remove() {
@@ -30,11 +30,11 @@ class RecordedCommands {
 
 describe('verify-snippets builds the client Ruby runtime once before the first Ruby example', () => {
   test('a Ruby step needs the warm-up', () => {
-    expect([TacRubyWarmUp.needs('iteration [rb]'), TacRubyWarmUp.needs('annotations / Roles: Client [rb native]')]).toEqual([true, true])
+    expect([ClientRubyWarmUp.needs('iteration [rb]'), ClientRubyWarmUp.needs('annotations / Roles: Client [rb native]')]).toEqual([true, true])
   })
 
   test('a step in another language does not need the warm-up', () => {
-    expect([TacRubyWarmUp.needs('iteration [go]'), TacRubyWarmUp.needs('iteration [rs]'), TacRubyWarmUp.needs('shared-data')]).toEqual([false, false, false])
+    expect([ClientRubyWarmUp.needs('iteration [go]'), ClientRubyWarmUp.needs('iteration [rs]'), ClientRubyWarmUp.needs('shared-data')]).toEqual([false, false, false])
   })
 
   test('the warm-up scaffolds a client Ruby project and bundles it under the long build limit', async () => {
@@ -42,13 +42,13 @@ describe('verify-snippets builds the client Ruby runtime once before the first R
     await recorded.warmUp(async () => '').ready()
     recorded.remove()
     expect(recorded.calls.map(call => [call.command, call.args[0], call.args.slice(2), call.timeout])).toEqual([
-      ['/bin/kwyckr', 'init', ['--tac', 'rb', '--yon', 'js', '--skip-tools'], TacRubyWarmUp.scaffoldLimitMilliseconds],
-      ['/bin/kwyckr', 'bundle', [], TacRubyWarmUp.buildLimitMilliseconds],
+      ['/bin/kwyckr', 'init', ['--tac', 'rb', '--yon', 'js', '--skip-tools'], ClientRubyWarmUp.scaffoldLimitMilliseconds],
+      ['/bin/kwyckr', 'bundle', [], ClientRubyWarmUp.buildLimitMilliseconds],
     ])
   })
 
   test('the build limit is longer than the two minutes each example gets', () => {
-    expect(TacRubyWarmUp.buildLimitMilliseconds).toBeGreaterThan(120_000)
+    expect(ClientRubyWarmUp.buildLimitMilliseconds).toBeGreaterThan(120_000)
   })
 
   test('Ruby steps that start together share one warm-up', async () => {

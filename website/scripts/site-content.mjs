@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { FyloStaging } from './fylo-staging.mjs'
+import { DocumentStoreStaging } from './document-store-staging.mjs'
 import { RecordedRuns } from './recorded-runs.mjs'
 
 /** @typedef {{ source: string, output: string, escapeNonAscii: boolean, omit?: string[] }} GeneratedFile */
@@ -125,7 +125,7 @@ export class SiteContent {
    * @returns {string | undefined}
    */
   static reasonFor(files) {
-    if (FyloStaging.tools(files).length > 0) return SiteContent.NEEDS_FYLO
+    if (DocumentStoreStaging.tools(files).length > 0) return SiteContent.NEEDS_FYLO
     if (files.some(file => SiteContent.TEST_UNIT_PATH.test(file.name))) return SiteContent.CHECKED_BY_TESTS
     return undefined
   }
