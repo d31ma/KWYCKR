@@ -1,6 +1,6 @@
 {
   "title": "Services",
-  "summary": "A service is a class in `client/services` that holds the data and the actions of a view. The view names the service, and Tachyon creates it. For example, a view refers to `BasketService` as `basket` and shows `{basket.count}`. When a field changes, the page updates.",
+  "summary": "A service is a class in `client/services` that holds the data and the actions of a view. The view names the service, and KWYCKR creates it. For example, a view refers to `BasketService` as `basket` and shows `{basket.count}`. When a field changes, the page updates.",
   "before": [
     "templates"
   ],

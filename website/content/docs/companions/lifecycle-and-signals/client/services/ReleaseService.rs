@@ -9,7 +9,7 @@ struct ReleaseService {
 
 impl ReleaseService {
     pub fn announce(&mut self) {
-        let changed = ReleaseChanged { release: String::from("TACHYON") };
+        let changed = ReleaseChanged { release: String::from("KWYCKR") };
         self.application_event_publisher.publish_event(changed, true);
     }
 

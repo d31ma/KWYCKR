@@ -14,5 +14,5 @@ type Middleware =
 
     static member after(request: HttpRequestMessage) : HttpResponseMessage =
         let response = new HttpResponseMessage(HttpStatusCode.NoContent)
-        response.Headers.Add("x-served-by", "tachyon")
+        response.Headers.Add("x-served-by", "kwyckr")
         response

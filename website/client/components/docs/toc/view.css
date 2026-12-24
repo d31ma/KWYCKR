@@ -36,7 +36,7 @@ max-width: var(--text-measure);
   color: var(--w-text);
 }
 
-/* @tachyon-generated-tailwind:start */
+/* @generated-tailwind:start */
 /*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
 @layer utilities {
   .m-0 {
@@ -49,4 +49,4 @@ max-width: var(--text-measure);
     padding: 0px;
   }
 }
-/* @tachyon-generated-tailwind:end */
+/* @generated-tailwind:end */

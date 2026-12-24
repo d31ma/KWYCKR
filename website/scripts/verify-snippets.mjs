@@ -803,7 +803,7 @@ async function bundleNativeAlternatives(label, clientFiles, nativeFiles) {
 
 /** @param {string} label */
 function reportMissingPythonRuntime(label) {
-  const reason = `the pinned Python web runtime (Pyodide ${PythonWebRuntime.version}) is not in the Tachyon cache; yckr --kw doctor shows where it goes`
+  const reason = `the pinned Python web runtime (Pyodide ${PythonWebRuntime.version}) is not in the KWYCKR cache; yckr --kw doctor shows where it goes`
   if (Settings.requireToolchains) fail(label, new Error(reason))
   else skip(label, reason)
 }
@@ -1262,7 +1262,7 @@ async function executeMiddleware(label, middleware) {
       const allowedBody = await readBodyWithLimit(allowed)
       assert.equal(allowed.status, 200, `before must let the token through: ${allowedBody}`)
       assert.deepEqual(JSON.parse(allowedBody), { secret: 42 })
-      assert.equal(allowed.headers.get('x-served-by'), 'tachyon', 'after must add its header')
+      assert.equal(allowed.headers.get('x-served-by'), 'kwyckr', 'after must add its header')
       pass(`${label} before and after`, 'http')
     })
   })

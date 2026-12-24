@@ -84,7 +84,7 @@ color: var(--w-text);
   text-wrap: pretty;
 }
 
-/* @tachyon-generated-tailwind:start */
+/* @generated-tailwind:start */
 /*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
 @layer utilities {
   .mt-10 {
@@ -94,4 +94,4 @@ color: var(--w-text);
     text-align: center;
   }
 }
-/* @tachyon-generated-tailwind:end */
+/* @generated-tailwind:end */

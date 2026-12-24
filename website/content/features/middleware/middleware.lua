@@ -9,5 +9,5 @@ function Middleware.before(request)
 end
 
 function Middleware.after(request)
-  return { 204, { ["x-served-by"] = "tachyon" }, "" }
+  return { 204, { ["x-served-by"] = "kwyckr" }, "" }
 end

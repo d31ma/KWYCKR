@@ -9,7 +9,7 @@ ReleaseService = {
 
 ---@return nil
 function ReleaseService:announce()
-  local changed = setmetatable({ release = "TACHYON" }, ReleaseChanged)
+  local changed = setmetatable({ release = "KWYCKR" }, ReleaseChanged)
   self.application_event_publisher:publish_event(changed, true)
 end
 
