@@ -6,6 +6,7 @@ use crate::behavior::LuaBehaviorPlan;
 use crate::behavior::ServiceRolesExt;
 use crate::lua_source::{LuaBehaviorEdits, LuaSource, LuaTestUnit, LuaView};
 use crate::model_sources::ModelSources;
+use crate::tac_ruby::NeededServices;
 use std::path::Path;
 use yckr_core::failure::{diagnostic, source_span};
 
@@ -29,6 +30,9 @@ impl LuaClientUnit {
                 .unwrap_or_else(|| source.to_owned());
         let view = LuaView::joined(relative, &assembled);
         let mapped = |failure: Failure| view.failure(&failure);
+        NeededServices::LUA
+            .refuse(project, view.path(), view.text())
+            .map_err(mapped)?;
         let roles = Self::roles(&view)?;
         let units = crate::behavior::unit_tables(view.path(), &roles.source, Self::REALM)
             .map_err(mapped)?;

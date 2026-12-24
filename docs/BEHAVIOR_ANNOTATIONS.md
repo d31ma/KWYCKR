@@ -586,7 +586,9 @@ on that type.
 In a Client unit in JavaScript, TypeScript, Java, Groovy, Kotlin, Dart, C#, F#,
 Swift, Rust, Go and Ruby, `construct` also builds the real services that the
 type needs when no `@Fake` has the name of the field. One call shares one object
-for each service, and a circle of services is refused.
+for each service, and a circle of services is refused. A Lua client service
+cannot need another client service (ADR 0085), so a Lua test of such a service
+stops with `KW2015`, as the page build does.
 
 **Refused Spring test markers.** YCKR refuses Spring's slicing and mocking
 markers; it does not silently ignore them. `@WebMvcTest`, `@WebFluxTest`,

@@ -74,7 +74,12 @@ own, independent major versions.
   declare one of them as a `@Fake`. A Go test now gets a generated `construct`
   when it has a type to build, and an F# test when a type has a `Needs`
   property, also without a `@Fake`. Rename your own method of that name. C++
-  and Lua tests are not changed. In Lua, a needed service stays empty.
+  tests are not changed.
+- **A Lua test names a needed service that Lua cannot fill.** A Lua client
+  service cannot need another client service, and the page build says so. A Lua
+  test of such a service ran with an empty field, and the first call through
+  it failed without a reason. Now the test stops with the same `KW2015`
+  message, also when a `@Fake` has the name of the field.
 - **A listener that waits for a request draws its result.** A method with
   `@OnEvent`, such as one for `UploadFinished`, can call an `@HTTPClient` and
   keep the answer. In a client language that is compiled to WebAssembly, the

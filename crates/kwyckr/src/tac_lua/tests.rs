@@ -429,6 +429,8 @@ struct NeededServicePage;
 impl NeededServicePage {
     const COUNTER: &str = "// @Service\nexport default class CounterService {\n  count = 0\n\n  increment() {\n    this.count += 1\n  }\n}\n";
     const TALLY: &str = "-- @Service\n---@class TallyService\nTallyService = {\n  -- @Needs\n  ---@type CounterService\n  counter = nil,\n}\n\n---@return nil\nfunction TallyService:bump()\n  self.counter:increment()\nend\n";
+    const SETUP: &str = "-- @TestSetup\n---@class TallyTestSetup\nTallyTestSetup = {}\n\n---@param execution table\n---@return table\nfunction TallyTestSetup.configure(execution)\n  return {}\nend\n";
+    const UNIT: &str = "-- @Test(TallyTestSetup)\n---@class TallyServiceTest\nTallyServiceTest = {}\n\nfunction TallyServiceTest:test_the_tally_counts()\n  self:construct(TallyService):bump()\nend\n";
     const MESSAGE: &str = "The `-- @Needs` field 'counter' names CounterService, another client service. A Lua client service cannot need another service yet (ADR 0085): the page does not fill the field, so it would stay nil and the first call through it would fail.";
 }
 
@@ -471,6 +473,30 @@ async fn a_lua_service_that_needs_another_service_stops_the_build_at_the_field()
     let start = usize::try_from(span.start).expect("start");
     let end = usize::try_from(span.end).expect("end");
     assert_eq!(&NeededServicePage::TALLY[start..end], "  counter = nil,");
+}
+
+#[test]
+fn a_lua_test_names_the_service_that_its_type_cannot_need() {
+    let root = tempfile::tempdir().expect("project");
+    for (relative, text) in [
+        (
+            "client/services/CounterService.js",
+            NeededServicePage::COUNTER,
+        ),
+        ("client/services/TallyService.lua", NeededServicePage::TALLY),
+        ("client/tests/TallyTestSetup.lua", NeededServicePage::SETUP),
+        ("client/tests/TallyServiceTest.lua", NeededServicePage::UNIT),
+    ] {
+        Page::write(root.path(), relative, text);
+    }
+    let tested =
+        crate::client_tests::run(root.path(), Path::new("client/tests/TallyServiceTest.lua"));
+    let Err(failure) = tested else {
+        panic!("the test ran a Lua service that needs another service");
+    };
+    let diagnostic = &failure.diagnostics()[0];
+    assert_eq!(diagnostic.code.to_string(), "KW2015", "{failure}");
+    assert_eq!(diagnostic.message, NeededServicePage::MESSAGE, "{failure}");
 }
 
 #[test]

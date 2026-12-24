@@ -654,3 +654,11 @@ module: on a Windows Server 2025 x64 runner each wait took 12 to 23 s to
 start, and two Retry delays passed the 30 s handler deadline. The .NET call
 needs no module and started in 0.13 s in the same environment. The wait still
 uses no processor and the handler environment is unchanged.
+
+## Amendment (2026-12-24): a Lua test refuses a needed service too
+
+The page build refuses a Lua client service with a `-- @Needs` field that
+names another client service (`KW2015`). A Lua test unit did not check this:
+`self:construct(Role)` left the field `nil`. Now the test unit stops with the
+same message, before any case runs
+(`tac_lua::tests::a_lua_test_names_the_service_that_its_type_cannot_need`).
