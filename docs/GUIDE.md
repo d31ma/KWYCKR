@@ -229,7 +229,7 @@ Some files in this tree have a special role:
 - `client/manifest.json` is the web app manifest and the whole Client
   configuration (ADR 0052). Its `tac` member holds the public Client settings
   and the framework's own settings: `origin`, `application`, `scripts`,
-  `blockingScripts`, `styles`, `cache`, `metadata` and `sitemap`.
+  `blockingScripts`, `styles`, `cache`, `metadata`, `html` and `sitemap`.
 - `server/application.json` holds the Server settings that are not secret. It
   has no root key. Secrets go in the ignored `.env` file.
 - `.yckrrc` holds only worker intervals.

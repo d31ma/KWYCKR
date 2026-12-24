@@ -2,6 +2,7 @@ use super::build_stage::BuildStage;
 use super::build_state::BuildState;
 use super::component_styles::ComponentStyles;
 use super::exported_elements::ExportedElements;
+use super::html_attributes::HtmlAttributes;
 use super::output_path::OutputPath;
 use super::page_blobs::PageBlobs;
 use super::page_code_scanner::PageCodeScanner;
@@ -83,6 +84,7 @@ pub(super) struct SiteBuild<'a> {
     app_budgets: Vec<(&'a Path, yckr_core::routing::MountPath)>,
     locks_tag: &'static str,
     layout: ShellLayout,
+    html_attributes: HtmlAttributes,
     phase_started: Instant,
     timings: Vec<(String, Duration)>,
     service_timings: Vec<(String, Duration)>,
@@ -157,6 +159,7 @@ impl<'a> SiteBuild<'a> {
             app_budgets: Vec::new(),
             locks_tag: "",
             layout: ShellLayout::none(),
+            html_attributes: HtmlAttributes::read(snapshot_root)?,
             phase_started,
             timings: Vec::new(),
             service_timings: Vec::new(),
@@ -789,6 +792,7 @@ impl<'a> SiteBuild<'a> {
         let html = self.add_runtime_links(&html);
         let html =
             super::page_native_view::PageNativeView::with_tag(html, self.draws_native_views());
+        let html = self.html_attributes.written_on(&html);
         let key = PortablePath::route_key(route.route());
         let ir_path = PathBuf::from(format!(".tachyon/view-ir/{key}.json"));
         let map_path = PathBuf::from(format!(".tachyon/source-maps/{key}.map.json"));

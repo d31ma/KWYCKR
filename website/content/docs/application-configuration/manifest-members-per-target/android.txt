@@ -192,6 +192,9 @@ tac.nativeCapabilities loginItem
 tac.nativeCapabilities quit
   not applicable: Android ends apps itself. Application.quit answers unsupported.
 
+tac.html
+  honored: the same html element as the web build
+
 tac.viewportFit
   run owed: viewport-fit in the viewport tag of every page, which the web view reads; still to run: a built Android app with viewportFit cover on a device with a screen cutout
 

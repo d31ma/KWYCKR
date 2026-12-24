@@ -40,6 +40,11 @@ mod foundation_values;
 mod guarded_api_reference_tests;
 #[cfg(test)]
 pub(crate) mod guarded_route_project;
+mod html_attribute;
+mod html_attributes;
+#[cfg(test)]
+mod html_attributes_tests;
+mod html_member;
 #[cfg(test)]
 mod included_folder_tests;
 #[cfg(test)]

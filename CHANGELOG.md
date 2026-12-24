@@ -112,6 +112,13 @@ own, independent major versions.
 
 ### Added
 
+- **The manifest sets fixed attributes on the `<html>` element.**
+  `tac.html.attributes` lists up to 16 of them, such as
+  `[{ "name": "w-theme", "value": "auto" }]` for a component library that reads
+  its theme there. Every page has them before a script runs, and also with
+  scripts off. A name holds a hyphen, or is `class`, `dir`, `id` or
+  `translate`. An event attribute, `style`, a script address or a name that
+  repeats stops the build with `KW1601`.
 - **An app can have several tray items** (ADR 0155). `tac.application.tray`
   takes one item, as before, or a list of 1 to 16 items, each with its own
   `id`. A missing or repeated id stops the build with `YC1601`. A service picks

@@ -185,6 +185,11 @@ tac.metadata                                            build
   canonical, image, siteName, lang, noindex, keywords, author.
   A route may also list languages: { "fr": "/fr/about" }.
 
+tac.html                                                build
+  attributes: up to 16 fixed attributes for the <html> element
+  of every page: [{ "name": "w-theme", "value": "auto" }].
+  A name needs a hyphen, or is class, dir, id or translate.
+
 tac.sitemap                                             build
   Values for a dynamic page route, read from a shared data file:
   { "/docs/_topic": { "data": "/shared/data/docs.json",

@@ -192,6 +192,9 @@ tac.nativeCapabilities loginItem
 tac.nativeCapabilities quit
   run owed: Application.quit ends the app with NSApplication.terminate, the same path as the Quit entry of the tray menu (ADR 0163); still to run: a packaged app whose tray page button quits it, with no process left
 
+tac.html
+  honored: the same html element as the web build
+
 tac.viewportFit
   adapted: tac.viewportFit is written into the viewport tag of each page, but a macOS window has no screen cutout, so it changes nothing there.
 
