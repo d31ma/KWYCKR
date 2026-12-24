@@ -6,6 +6,7 @@
     },
     "metadata": {
       "defaults": {
+        "title": "Catalog",
         "image": "/shared/assets/card.png",
         "siteName": "Catalog"
       },
@@ -20,7 +21,7 @@
           "canonical": "/products"
         },
         "/products/_id": {
-          "title": "Product — Catalog",
+          "title": "Product {id} — Catalog",
           "noindex": true
         }
       }

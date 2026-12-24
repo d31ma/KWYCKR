@@ -184,6 +184,8 @@ tac.metadata                                            build
   defaults, and routes keyed by route: title, description,
   canonical, image, siteName, lang, noindex, keywords, author.
   A route may also list languages: { "fr": "/fr/about" }.
+  A title may hold a path value: "{topic} | Docs" for /docs/_topic.
+  A name that the route does not have stops the build (KW1601).
 
 tac.html                                                build
   attributes: up to 16 fixed attributes for the <html> element

@@ -104,6 +104,9 @@ mod precompression;
 mod remote_origins;
 mod route_budget;
 mod route_build_state;
+mod route_title;
+#[cfg(test)]
+mod route_title_tests;
 mod script_assets;
 #[cfg(test)]
 mod script_assets_tests;
@@ -163,6 +166,7 @@ mod tac_component_scope_tests;
 mod tac_source_convention_tests;
 #[cfg(test)]
 mod tac_utility_import_tests;
+mod title_piece;
 mod typescript_cache;
 mod typescript_compiler;
 mod typescript_field_type;
