@@ -41,7 +41,7 @@ Two things made this hard to see and to survive:
    supervisor writes one `handler.storage_failed` JSON line to the standard
    error of `ty`, with the `request_id` and each diagnostic's `code` and
    `message`. For FYLO the message names FYLO's error code, for example
-   `TY2160` "FYLO operation failed (EROOTLOCKED)." The line holds no command,
+   `KY2160` "FYLO operation failed (EROOTLOCKED)." The line holds no command,
    stored data, SQL text, capability token or FYLO's own message (which names
    the root path and a process ID). It is always on: storage failures are
    rare and an operator needs them. The handler's answer does not change.
@@ -96,7 +96,7 @@ were measured, much longer than the 2-second wait above. A broken pipe
    the root in time fails with the deadline error, not `EROOTLOCKED`, and
    the process stays in the slot for the call after it.
 4. **Name the operation, and log the exit.** A deadline that stops the FYLO
-   process fails the call with `TY2160` "Managed storage operation deadline
+   process fails the call with `KY2160` "Managed storage operation deadline
    exceeded during FYLO putData; writes may have committed. ..." (with the
    real operation), which the supervisor writes as `handler.storage_failed`.
    When the old process has exited, the datasource writes one line
@@ -107,7 +107,7 @@ were measured, much longer than the 2-second wait above. A broken pipe
 5. **The store-call deadline is a setting.** The FYLO datasource takes
    `timeout`, in milliseconds, a whole number from 1000 to 60000 (default
    5000). (It was first named `operationTimeoutMs`; `application.json` keys
-   may hold only lowercase letters and digits, `TY2010`, so it is `timeout`.)
+   may hold only lowercase letters and digits, `YC2010`, so it is `timeout`.)
    It replaces the 5-second operation deadline for that datasource. The
    first page of a scroll keeps its 30 seconds.
 
@@ -204,7 +204,7 @@ test there could prove that the next call waits for the old process.
 `ty test` runs each server test unit, with all its cases, as one handler
 invocation. Since amendment 2, all store calls of one invocation share one
 deadline (`timeout`). So a unit whose cases together spent more time than
-`timeout` failed every later case with `TY2160` ("... deadline exceeded
+`timeout` failed every later case with `KY2160` ("... deadline exceeded
 ...") although no single store call was slow. The app's directory tests showed
 it: of about 30 `G1DevicesTest` cases, the early ones passed and 18 later ones
 failed with the Go client's "Yon managed resource operation failed.".
@@ -295,7 +295,7 @@ waited for the FYLO process or worked.
    next call's wait for that exit (the grace, a kill, and a disk read the
    kill must wait for, which can take seconds on a busy disk) counts as
    start-up time under decision 9: it shows in `wait_ms` and `startup_ms`
-   and may use the start-up allowance, so the caller fails with `TY2160` at
+   and may use the start-up allowance, so the caller fails with `KY2160` at
    the cap instead of waiting forever.
 11. **Stop FYLO gently when `ty` stops.** Floci stops an old Lambda
    container with `docker stop --time 10`: SIGTERM to `ty`, then SIGKILL to
@@ -343,7 +343,7 @@ waited for the FYLO process or worked.
    it was sent, dropped at once, and FYLO was stopped for nothing. Now a FYLO
    request is sent only when at least 100 ms of the deadline is left (for a
    start-up request, the start-up allowance counts too). Otherwise the call
-   fails at once with `TY2160` "Managed storage operation deadline exceeded
+   fails at once with `KY2160` "Managed storage operation deadline exceeded
    before the FYLO request was sent; nothing was written." and FYLO keeps
    running.
 14. **Log slow store calls.** When a storage command of a Yon handler takes
@@ -375,7 +375,7 @@ waited for the FYLO process or worked.
    stalls still uses up the budget, and every later store call of the answer
    then fails at once, so amendment 2's goal holds: one stall fails the
    answer after about one `timeout`. Start-up time given back by decision 9
-   adds to the budget. The `TY2160` deadline messages say "the store-time
+   adds to the budget. The `KY2160` deadline messages say "the store-time
    budget is spent". Deadlines only get longer in practice, so this is not a
    breaking change.
 16. **The handler's store client waits for the server.** Every language
@@ -483,7 +483,7 @@ waited for the FYLO process or worked.
     the second with `YON_PROFILE=lambda`, an `application-lambda.json` and
     the datasource in `.env`, as the app's Lambda image runs it): a held root
     gives one `handler.storage_slow` line with `wait_ms` of 1.5 seconds or
-    more and `result` `TY2160`.
+    more and `result` `KY2160`.
 - For the lease mode `call` (one `fylo` per request, a later change), every
   request starts a new process; its first request must be marked with
   `StoreCall::startup` too.

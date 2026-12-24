@@ -797,7 +797,7 @@ opens them, checks each message against its model, publishes it as that
 model's event for the service's `@on_event` method, and closes them when the
 owner goes away. A Python service that does not hold the client opens
 nothing. A service holds at most 16 such methods through its clients; more
-fail the build with `TY1605`.
+fail the build with `KW1605`.
 
 A socket client gets a generated `async def send(self, message) -> None`. The
 Pyodide runtime knows which owner a call or task belongs to, because each
@@ -884,7 +884,7 @@ page's event bus opens them, checks each message against its model, publishes
 it as that model's event for the service's `[[OnEvent]]` method, and closes
 them when the owner goes away. A C++ service that does not hold the client
 opens nothing. A service holds at most 16 such methods through its clients;
-more fail the build with `TY1371`, and a message type that is not a model in
+more fail the build with `YC1371`, and a message type that is not a model in
 `client/models` fails the same way.
 
 A socket client gets a generated member
@@ -972,7 +972,7 @@ Before this change, a C# browser HTTPClient member or a browser `[Service]`
 member could only return `Task` of one registered record from
 `client/models`. The record could hold plain fields and a one-level list of
 plain-field records. The build refused `ValueTask`, a top-level list, a plain
-value and a nested record with `TY1405`. This amendment supersedes the
+value and a nested record with `YC1405`. This amendment supersedes the
 "registered scalar record results" scope of "Bounded .NET browser extension"
 above for browser C#.
 
@@ -1001,7 +1001,7 @@ nested record without a required field. The transport codes, such as
 page as a promise of the plain value: a list becomes an array, and a record a
 plain object with camel-case names.
 
-The build still refuses, with `TY1405` and the file location: a map or
+The build still refuses, with `YC1405` and the file location: a map or
 `Dictionary`, a nested list (`List<List<X>>`), a nullable result
 (`Task<int?>`), an unknown type, a record nested two levels or deeper, a
 recursive record graph, and a nested record that holds a list. Native

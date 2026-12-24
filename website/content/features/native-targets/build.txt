@@ -8,12 +8,12 @@ The WebView renders the application's HTML, CSS and JavaScript.
 Client elements are not translated into platform-native widgets.
 
 A native host serves each bundle file of at most 16 MiB. A bigger
-file stops the build with TY1605; make it smaller or split it.
+file stops the build with KW1605; make it smaller or split it.
 
 The Windows host needs the WebView2 SDK: restore the
 Microsoft.Web.WebView2 package and set toolchains.webview2Sdk in
 application.local.json to the extracted folder (it holds build/native/include/WebView2.h).
-Without it the Windows build stops with TY1605.
+Without it the Windows build stops with KW1605.
 
 --arch x64 or --arch arm64 chooses the Windows architecture. Without
 it, an ARM64 build machine builds for ARM64 and other machines build
@@ -27,7 +27,7 @@ Android App Bundle (.aab) for Google Play. In application.local.json,
 set signing.android.keystore to the keystore file and
 signing.android.keyAlias to the upload key's alias, and
 signing.android.keystorePasswordFile to a file outside the project
-that holds the password. A missing one stops the build with TY1605 before Gradle runs. R8 shrinks the
+that holds the password. A missing one stops the build with KW1605 before Gradle runs. R8 shrinks the
 release; its keep rules keep the host, bridge and service classes.
 --arch arm64 or --arch x64 builds an Android app for one ABI
 (arm64-v8a or x86_64); without --arch it holds both. Once Gradle's

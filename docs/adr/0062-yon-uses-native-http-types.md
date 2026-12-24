@@ -59,7 +59,7 @@ response types that its own HTTP libraries use.
   handler classes). User code cannot name them: a `__Yon` name is refused.
 - In the languages that had them (PHP, Java, Kotlin, C#, Rust, Dart and Go),
   the build refuses `YonRequest`, `YonResponse`, `YonJSON` and `YonEmpty` with
-  TY2015 and names the native type of the language.
+  YC2015 and names the native type of the language.
   `ty migrate fix --write` removes an unused `YonRequest` parameter and lists
   every other use as a manual step with the native request and response.
 - A handler answer never sets `content-length`, `transfer-encoding` or

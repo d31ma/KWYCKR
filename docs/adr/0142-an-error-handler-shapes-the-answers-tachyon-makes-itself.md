@@ -58,8 +58,8 @@ the status.
 - The types live in the language's lowered Yon unit, and only when a
   `@HandlesError` method names one of them. They are not files in
   `server/errors/`. An app error type in `server/errors/` with one of these
-  names, or `BrokenRule`, is refused (TY1310).
-- `@ResponseStatus` on a method for a built-in type is refused (TY2015):
+  names, or `BrokenRule`, is refused (YC1310).
+- `@ResponseStatus` on a method for a built-in type is refused (YC2015):
   the type fixes the status.
 - App code may throw a built-in type itself. It is then matched in process
   like any error type, and the method answers with the type's status.

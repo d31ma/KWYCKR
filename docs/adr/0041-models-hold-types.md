@@ -39,7 +39,7 @@ compiler check that folder.
   models folder, as `/shared/` is its shared folder. TypeScript removes the
   import, so no runtime loads the models file.
 - Project discovery reads `client/models/` as it reads the role folders, and
-  checks every models file with diagnostic TY1310:
+  checks every models file with diagnostic YC1310:
   - A role annotation fails with the existing role layout message, which
     names the role folder that the type belongs in.
   - A class, a function, a constant, an enum, a value import or any other

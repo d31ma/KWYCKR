@@ -31,7 +31,7 @@ and it was one more line to get wrong.
   language. A source file uses them without an import.
 - In JavaScript and TypeScript, an import from `tachyon:behaviors` is refused.
   Every form is refused: named, type-only, default, namespace, side-effect,
-  dynamic and re-export. The error is `TY1308`, and its message names the file
+  dynamic and re-export. The error is `YC1308`, and its message names the file
   and the line and says: "Tachyon annotations and types are global; delete
   this import". This is a breaking change.
 - Tachyon still installs no global runtime decorators. The compiler erases the

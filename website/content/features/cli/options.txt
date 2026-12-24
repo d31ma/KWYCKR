@@ -102,7 +102,7 @@ yckr --k handler invoke <source>          run one controller or worker file, no 
   --timeout-ms <ms>                complete invocation deadline (30000)
   --allow-env <NAME>               one inherited environment variable; TAC_*,
                                    TACHYON_*, YON_* and the proxy variables
-                                   stay with yckr (TY2006)
+                                   stay with yckr (KY2006)
   --javascript-runtime (node), --python-runtime, --ruby-runtime
 
 yckr --kw --help lists the commands, doctor and migrate among them. handler is
@@ -111,7 +111,7 @@ left out of that list, but yckr --k handler --help still works.
 Environment variables
   YON_EGRESS_ENFORCEMENT=proxy     yckr --kw start --backend <url> --key-file <file> without the operating-system egress
                                    confinement, where the platform limits egress
-                                   (default os; TY2113 when os cannot apply)
+                                   (default os; KY2113 when os cannot apply)
   NODE_ENV=production              yckr --kw serve neither builds nor watches
   TAC_JAVASCRIPT_RUNTIME           the program that runs JavaScript and TypeScript
                                    test units (default: node, then bun, then deno)

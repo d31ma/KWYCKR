@@ -29,10 +29,10 @@ configuration, so the key can never be named there.
    into a generated file or prints it.
 3. `--release` is refused when it cannot do what it says:
    - a target that has no release packaging yet stops the build with
-     `TY1601` before anything is built;
+     `KW1601` before anything is built;
    - `--native`, which only stages the host project, refuses `--release`
-     (`TY1001`);
-   - a web-only build refuses `--release` (`TY1001`), because the web bundle
+     (`KW1001`);
+   - a web-only build refuses `--release` (`KW1001`), because the web bundle
      is always a release build.
 4. **Android.** `ty bundle --target android --release` runs Gradle's
    `assembleRelease` and `bundleRelease` and publishes
@@ -46,7 +46,7 @@ configuration, so the key can never be named there.
    | `TAC_ANDROID_KEYSTORE_ALIAS` | The alias of the key in the keystore. |
    | `TAC_ANDROID_KEYSTORE_KEY_PASSWORD` | Optional. The key's own password; the keystore password when it is not set. |
 
-   - `ty` checks the first three before Gradle runs and stops with `TY1605`,
+   - `ty` checks the first three before Gradle runs and stops with `KW1605`,
      naming every missing variable, or when the keystore is not a file.
    - The generated `app/build.gradle.kts` reads the same variables in its
      `release` signing config, so the staged project also builds a signed
@@ -118,10 +118,10 @@ Apple Developer team. A Mac App Store variant comes later and is not built.
    `TAC_APPLE_TEAM_ID` and `TAC_APPLE_NOTARY_PROFILE` are shared with the iOS
    release (PKG2); the identity variable names the platform because macOS and
    iOS sign with different certificates.
-3. A missing variable or a malformed team ID stops the build with `TY1605`
+3. A missing variable or a malformed team ID stops the build with `KW1605`
    before the web build starts. No certificate for the team, or several,
-   stops it with `TY1605` before signing. A notarization answer other than
-   `Accepted` stops it with `TY1605`, naming the submission and the
+   stops it with `KW1605` before signing. A notarization answer other than
+   `Accepted` stops it with `KW1605`, naming the submission and the
    `xcrun notarytool log` command that shows Apple's reasons.
 4. `TAC_MACOS_SIGNING_IDENTITY=-` is the test path for a Mac without the
    team's certificate: the same hardened runtime and entitlements, an ad hoc
@@ -163,7 +163,7 @@ Samuel chose AppImage and `.deb` for Linux (decision D4); Flatpak comes later.
 
    `<id>` is the GTK application id: `tac.application.id` with each hyphen
    turned into an underscore, so the desktop file matches the window.
-3. The `.deb` version is `<version>-<build>`. A release stops with `TY1601`
+3. The `.deb` version is `<version>-<build>`. A release stops with `KW1601`
    before anything is built when `tac.application.version` does not start
    with a digit, when the lowercase executable name is shorter than two
    characters, or when the build machine is not x86_64 or aarch64. The
@@ -225,14 +225,14 @@ app an identity, which toast notifications and protocol activation need.
    | `TAC_WINDOWS_CERTIFICATE_PUBLISHER` | The certificate's subject. MSIX requires the package publisher to equal it. |
    | `TAC_WINDOWS_CERTIFICATE_TIMESTAMP_URL` | Optional. A timestamp server (`signtool /tr ... /td SHA256`). |
 
-   `ty` checks them before the host is compiled and stops with `TY1605` when
+   `ty` checks them before the host is compiled and stops with `KW1605` when
    the publisher has no `CN=` part, when neither or both of the file and the
    thumbprint are set, when the file is missing, when the thumbprint is not 40
    hexadecimal digits, or when the timestamp URL is not `http(s)`. The
    password reaches `signtool` as an argument and is never printed.
 3. The package identity comes from the manifest. The name is
    `tac.application.id` with every character other than a letter, digit, dot
-   or hyphen changed to a hyphen, and must be 3 to 50 characters (`TY1601`).
+   or hyphen changed to a hyphen, and must be 3 to 50 characters (`KW1601`).
    The version is the executable's four-part version (ADR 0052), so the
    fourth number is `tac.application.build`; the Microsoft Store needs that
    number to be 0, so a Store submission sets `build` to 0. The architecture
@@ -290,7 +290,7 @@ Store) on the developer's own Apple Developer team.
    iPad, and `--release` builds one for App Store Connect. Both publish
    `<Name>.app` and `<Name>.ipa` in `dist/ios/`, and the artifact manifest
    names the `.ipa` (`ios`, `aarch64`, `wkwebview`). `--device` without an iOS
-   target, and `--device` with `--native`, stop with `TY1001`.
+   target, and `--device` with `--native`, stop with `KW1001`.
 2. **Signing material** comes only from the build machine:
 
    | Variable | Value |
@@ -299,17 +299,17 @@ Store) on the developer's own Apple Developer team.
    | `TAC_IOS_PROVISIONING_PROFILE` | The `.mobileprovision` file. A relative path is read from the directory where `ty` runs. |
    | `TAC_IOS_SIGNING_IDENTITY` | Optional. A keychain certificate name or SHA-1. |
 
-   - Before the web build, `ty` stops with `TY1605` when a variable is missing,
+   - Before the web build, `ty` stops with `KW1605` when a variable is missing,
      the team ID is not 10 capital letters and digits, or the profile is not a
      file.
    - Before compiling, it decodes the profile (`security cms -D`) and stops
-     with `TY1605` when the profile's team is not `TAC_APPLE_TEAM_ID`, its app
+     with `KW1605` when the profile's team is not `TAC_APPLE_TEAM_ID`, its app
      ID does not cover `<team>.<tac.application.id>`, or its kind does not fit
      the build: `--release` needs an App Store profile (no device list, not
      debuggable) and `--device` a development, ad hoc or enterprise one.
    - The certificate is the keychain identity (`security find-identity -v -p
      codesigning`) whose SHA-1 is one of the profile's certificates. None, or
-     more than one, stops the build with `TY1605`, unless
+     more than one, stops the build with `KW1605`, unless
      `TAC_IOS_SIGNING_IDENTITY` names it.
 3. **The bundle.**
    - `Info.plist` names `iPhoneOS`, `LSRequiresIPhoneOS`, `arm64` and
@@ -318,7 +318,7 @@ Store) on the developer's own Apple Developer team.
      others) that App Store Connect checks, read from `xcodebuild -version`,
      `xcrun --show-sdk-version` and `sw_vers`.
    - The largest raster icon in `icons` becomes a 1024x1024 asset catalog icon
-     compiled by `actool`. `--release` stops with `TY1601` when there is no
+     compiled by `actool`. `--release` stops with `KW1601` when there is no
      icon or it has an alpha channel, which App Store Connect refuses.
    - `PrivacyInfo.xcprivacy` declares no tracking and the two required-reason
      APIs the host and its Swift prelude use: file attributes (`C617.1`, sizes
@@ -329,7 +329,7 @@ Store) on the developer's own Apple Developer team.
      Store builds, `beta-reports-active`. When `tac.application.links` lists
      `hosts` (ADR 0106), they are added as `applinks:` associated domains, and
      a profile without the Associated Domains capability stops the build with
-     `TY1605` before compiling.
+     `KW1605` before compiling.
    - `codesign --force --generate-entitlement-der --timestamp=none` signs the
      app, `codesign --verify --strict` checks it, and `ditto` zips
      `Payload/<Name>.app` into the `.ipa`.
@@ -342,7 +342,7 @@ Store) on the developer's own Apple Developer team.
 
 - Cloud (Linux): unit tests for the profile checks, the certificate choice,
   the entitlements, the Xcode build keys and the device `Info.plist`; CLI
-  tests for the `TY1001` and `TY1605` refusals.
+  tests for the `KW1001` and `KW1605` refusals.
 - Mac (macOS 26.6, Xcode 27.1 27A9275, iphoneos SDK 27.1, develop fd0384ad):
   `scripts/ios/native-test.mjs` passed without signing variables and again
   with team JAU9V4WH99 and a wildcard development profile. The `--device` app
@@ -472,7 +472,7 @@ This amendment narrows "Only the staging and the artifact manifest are
 tested" in the Decision above, which stays as the history of this decision.
 On an Apple M4 Mac with macOS 26.6.2 and Xcode 27.1 (develop `4c052177`),
 `native_rust_crate_tests::the_universal_macos_bundle_holds_both_architectures_and_its_helper_runs`
-passed. It first failed with `TY1605` because the `x86_64-apple-darwin`
+passed. It first failed with `KW1605` because the `x86_64-apple-darwin`
 standard library was missing; the message named
 `rustup target add x86_64-apple-darwin`, and the test passed after that
 command. `ty bundle --target macos --arch universal` of the same project

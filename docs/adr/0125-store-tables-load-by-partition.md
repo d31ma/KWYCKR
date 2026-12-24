@@ -33,11 +33,11 @@ one value of a field, such as one conversation.
    options: `@Entity({"adapter":"indexeddb","partition":"conversationId"})`
    (in every language's marker form). The value is a field name. Only the
    `"indexeddb"` adapter accepts it; another adapter fails the build
-   (`TY1308`).
+   (`YC1308`).
 2. **Every query names one partition.** On a partitioned Entity, a derived
    query or `@Query` must compare the partition field with Equals, for example
    `findByConversationIdAndSentAfter`. Otherwise the build fails with
-   `TY1308`, as every other Store rule does. Such a Store cannot extend
+   `YC1308`, as every other Store rule does. Such a Store cannot extend
    `Repository`, because the base's `findById` and `findAll` name no
    partition. The resolved query keeps `"partition"` in its entity, and every
    entity command of a partitioned Entity carries `"partition": "<field>"`.

@@ -36,7 +36,7 @@ new one.
   end of a line is optional.
 - Every class member has a declared type: `String name`,
   `List<Order> findOrders()`. A field or method declared with `def` is a
-  build error (TY1334), because Tachyon reads member types to check routes,
+  build error (YC1334), because Tachyon reads member types to check routes,
   models and injection. A local variable inside a method may use `def`.
 - Single-quoted, double-quoted (GString) and triple-quoted strings are text
   for Tachyon. Tachyon reads slashy strings (`/.../` and `$/.../$`) as code,
@@ -96,7 +96,7 @@ listener runtime unchanged.
 - A Groovy `@StreamRoute` method declares `Iterator<T>` or
   `java.util.stream.Stream<T>` as its return type, for example
   `return (2..1).collect { new Tick('ANVIL-1', it) }.iterator()`. An untyped
-  `def` method or any other return type is refused with TY2015, and so is a
+  `def` method or any other return type is refused with YC2015, and so is a
   route that returns a Stream or Iterator without `@StreamRoute`.
 - `@InBackground` on an `@OnEvent` listener runs it after the other listeners
   of the same event, on the same thread, and never republishes its return

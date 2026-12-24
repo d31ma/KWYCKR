@@ -65,7 +65,7 @@ amendments).
    `tac.storage.blobs { "maxBytes": ..., "maxBlobBytes": ... }`, in bytes.
    The defaults are 536,870,912 (512 MiB) for all blobs and 67,108,864
    (64 MiB), or `maxBytes` when that is smaller, for one blob. The build
-   stops with `TY1601` when `maxBlobBytes` is 0 or more than `maxBytes`, or
+   stops with `YC1601` when `maxBlobBytes` is 0 or more than `maxBytes`, or
    `maxBytes` is more than 1 PiB, and on an unknown member. A save that
    would pass `maxBytes` fails with reason `quota` before anything is
    written; the check and the write run in one IndexedDB transaction, so

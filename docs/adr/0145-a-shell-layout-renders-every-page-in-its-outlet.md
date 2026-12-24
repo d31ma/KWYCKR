@@ -49,7 +49,7 @@ The shell names a layout component in its manifest:
 - Only the shell, the app at `/`, may declare `tac.layout`. Every target
   honors it: native apps render the same documents.
 
-Errors are `TY1601`.
+Errors are `KW1601`.
 
 ## Consequences
 

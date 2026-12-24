@@ -13,7 +13,7 @@
   gateway, and the data-only rules of models files
 - Amended by: [ADR 0047](0047-annotation-names-are-plain-english.md): annotations and role folders have plain English names (for example `Needs`, `NeedsAll`, `Store`, `OnStart`, `stores/`); the old names are refused and `ty migrate fix --write` renames them
 - Amended by: [ADR 0048](0048-yon-routes-come-from-annotations.md): Yon routes come from annotations in `server/controllers/` (`RequestRoute`, `GetRoute`, ...), not from `server/routes/` folders; clients use `HTTPClient` and `GetRequest`, ...; `OPTIONS.schema.json` is replaced by schemas built from models
-- Amended by: [ADR 0091](0091-role-folders-allow-nesting-and-require-explicit-registration.md): every concrete class in a role folder needs its role marker (`TY1363`), so a Tac service in `services/` can no longer leave out `@Service`; settings and validation data move to `models/` ([ADR 0092](0092-settings-and-validation-data-live-in-models.md))
+- Amended by: [ADR 0091](0091-role-folders-allow-nesting-and-require-explicit-registration.md): every concrete class in a role folder needs its role marker (`YC1363`), so a Tac service in `services/` can no longer leave out `@Service`; settings and validation data move to `models/` ([ADR 0092](0092-settings-and-validation-data-live-in-models.md))
 - Amended by: [ADR 0112](0112-a-delegate-takes-on-the-methods-of-its-service.md): the `Helper` role is now `Delegate`, in `delegates/`; "helper code" below means plain functions and classes, not that role
 
 ## Context
@@ -47,7 +47,7 @@ annotation.
   interface, type alias, enum, constant, variable or statement.
 - An empty or comment-only `yon.<ext>` route marker is allowed only when a
   controller for that route exists in `controllers/`. Without a controller,
-  the marker fails with TY2015 because it does not declare a Yon Handler.
+  the marker fails with YC2015 because it does not declare a Yon Handler.
   Once the route file contains code, the one-class rule applies.
 - Root middleware is a class named `Middleware`. The runtime calls its
   `before(request)` before the route and its `after(request)` after the
@@ -55,7 +55,7 @@ annotation.
   `after` lets that phase pass. A 204 answer continues (in the after phase,
   its headers are added to the response); any other status answers the
   request or replaces the response. A class named `Handler` in a middleware
-  file fails with TY1310, and the message says that root middleware declares
+  file fails with YC1310, and the message says that root middleware declares
   class `Middleware` with `before(request)` and `after(request)`.
 - What counts as the one class, its imports and the few other lines a file
   may hold, per language. These lines are accepted:
@@ -173,7 +173,7 @@ annotation.
   The unit names it in `@TachyonTest({"configuration": "..."})` as today,
   and the compiler composes it into the unit, so it still never reaches a
   browser bundle.
-- A file that breaks the rule fails with TY1310. The message names what else
+- A file that breaks the rule fails with YC1310. The message names what else
   the file declares and where it belongs: another annotated class in its own
   file in its role folder, a type in `models/`, and plain code in `shared/`.
   A second annotated class is named as another annotated class that belongs

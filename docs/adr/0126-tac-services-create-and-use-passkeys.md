@@ -67,7 +67,7 @@ in a later decision.
    | Python | a `needs` field `passkeys: Annotated[Passkeys, needs]` | `supported()`, `check()`, `create(options_json, prf_key)`, `get`, `offer`, `cancel()` |
 
    Natively linked services cannot use `Passkeys`, like every page client
-   (`TY1317`).
+   (`YC1317`).
 3. **JSON text in and out.** The options and the credential stay WebAuthn
    Level 3 JSON **text** in every language. Services pass them between the
    page and the server and need no WebAuthn model. The page uses the

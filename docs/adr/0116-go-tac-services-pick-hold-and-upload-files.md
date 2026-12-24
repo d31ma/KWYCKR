@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2026-11-10
 - Amends: [ADR 0089](0089-native-capabilities-are-activation-owned-service-providers.md)
-  (the Go answer to `TY1407`)
+  (the Go answer to `KW1407`)
 - Relates to: [ADR 0065](0065-webassembly-services-reach-the-browser-through-tachyon.md),
   [ADR 0094](0094-local-host-names-and-host-validation.md),
   [ADR 0102](0102-every-manifest-member-states-its-reach-per-target.md)
@@ -13,7 +13,7 @@
 A Go Tac service runs in the page as WebAssembly. It had no way to let the
 user choose a file. `FilePicker` (ADR 0089) needs an activation-owned native
 provider, and Go has none, so a Go service that named `FilePicker` stopped the
-build with `TY1407`. Applications written in Go still need to
+build with `KW1407`. Applications written in Go still need to
 attach files, show their name, size and type, check them by hash, and send
 them to storage.
 
@@ -116,10 +116,10 @@ use the web view's file chooser and drops:
 - iOS, Windows and Linux: the web views show their own chooser. iOS takes drops
   on iPad only.
 
-### TY1407 for Go
+### KW1407 for Go
 
 `FilePicker` stays a native-provider capability (ADR 0089), and Go still has
-no provider for it. `Files` is the Go way to pick files, so `TY1407` for Go
+no provider for it. `Files` is the Go way to pick files, so `KW1407` for Go
 now says to use `Files` instead. Java keeps its old help text.
 
 ### Languages
@@ -139,7 +139,7 @@ five event models, in its own style:
 | Python | `files: Annotated[Files, needs]` (ADR 0122) | `pick`, `read`, `release`, `upload`, `cancel`; a refusal raises `RuntimeError` |
 
 `Files` is one of the browser API types (`WebApiClients::TYPE_NAMES`), so a
-native service that is linked into an app cannot use it (`TY1317`), as with
+native service that is linked into an app cannot use it (`YC1317`), as with
 the other browser APIs.
 
 ## Consequences

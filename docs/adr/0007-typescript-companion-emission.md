@@ -63,7 +63,7 @@ Costs:
   checked this against 5.6, 5.9, 6.0.3 and 7.0.2.
 - This is a new toolchain requirement at build time. It applies only to
   projects that use the convention.
-- Without the compiler, the build fails closed: it stops with `TY1009`, and
+- Without the compiler, the build fails closed: it stops with `KW1009`, and
   the message names the fix.
 - Emission starts one process per TypeScript companion.
 
@@ -90,6 +90,6 @@ correct.
 - [x] The generated document references the emitted module.
 - [x] A compiler older than version 7 reports a version requirement rather
       than an unknown-option error.
-- [x] An absent compiler fails closed with `TY1009` and names the remedy.
+- [x] An absent compiler fails closed with `KW1009` and names the remedy.
 - [x] Emission ignores a project's `tsconfig.json`, so output is deterministic
       across projects.

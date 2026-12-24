@@ -57,14 +57,14 @@ func (c *MessagesController) PostMessage(
 
 ### Build rules
 
-- One `@FromIdentity` parameter per method at most (TY2015).
+- One `@FromIdentity` parameter per method at most (YC2015).
 - Only on a request route (`@GetRoute`, `@PostRoute`, `@PutRoute`,
   `@PatchRoute`, `@DeleteRoute`) or a stream route (`@StreamRoute`). An
   identity provider, a worker, a socket method or a gateway method with
-  `@FromIdentity` stops the build (TY2015).
+  `@FromIdentity` stops the build (YC2015).
 - Not on a route whose rule is `@Public`. The rule on the method wins over
   the rule on the class, as always. A `@Public` route does not ask the
-  identity provider, so it has no identity to give (TY1322).
+  identity provider, so it has no identity to give (YC1322).
 - The type must be a model, not text, a number or a list.
 
 ### The server

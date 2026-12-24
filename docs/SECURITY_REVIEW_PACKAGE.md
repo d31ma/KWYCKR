@@ -94,7 +94,7 @@ We list these here so a reviewer does not spend time finding them again.
   guard and the resource endpoint on macOS and Linux
   ([ADR 0113](adr/0113-the-operating-system-confines-handler-egress.md)).
   `yckr --k serve --production` refuses to start where it cannot apply that
-  layer (`TY2113`), unless the operator sets `YON_EGRESS_ENFORCEMENT=proxy`.
+  layer (`KY2113`), unless the operator sets `YON_EGRESS_ENFORCEMENT=proxy`.
   - Their public error responses must not expose process diagnostics.
   - Startup binds the initial build, routes, middleware, schedules, and worker
     sources to one immutable Project snapshot. Runtime process mode still

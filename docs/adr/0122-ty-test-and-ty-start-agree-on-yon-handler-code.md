@@ -22,7 +22,7 @@ written down:
    such as `core.Order` from `server/packages`, passed `ty test`. `ty start`
    and `ty bundle` failed to compile with "undefined: core".
 3. An identity provider or a worker that used an error type from
-   `server/errors/` failed to compile (`TY2004`). Only route controllers and
+   `server/errors/` failed to compile (`YC2004`). Only route controllers and
    test units composed `server/errors`.
 
 ## Decision
@@ -57,7 +57,7 @@ written down:
   `@HandlesError` error types and the socket message type. An import without
   a name is named after the last part of its path.
 - A type whose package no file imports, and two files that import different
-  packages under one name, stop the build with `TY2015` and a message that
+  packages under one name, stop the build with `YC2015` and a message that
   names the package. The fix is to import the package, or to give one import
   another name.
 - Other Yon languages append their generated code to the one composed file,

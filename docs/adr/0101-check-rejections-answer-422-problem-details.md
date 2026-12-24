@@ -28,7 +28,7 @@ content-type: text/plain; charset=utf-8
 Handler execution failed. Reference: <id>.
 ```
 
-JavaScript, TypeScript, Python and Ruby sent a `TY2201` error frame and the
+JavaScript, TypeScript, Python and Ruby sent a `KY2201` error frame and the
 client got a 500 with an empty body. Rust and Go controllers had to map the
 error themselves; the website examples answered 400 with
 `{"error":"validation"}`.
@@ -101,11 +101,11 @@ The change is additive: a frame without it means what it meant before.
 
 ```json
 {"protocol_version":1,"kind":"response","request_id":"r1","status":422,"headers":{},
- "error":{"code":"TY2205","message":"Input breaks a Checked rule.","retryable":false,
+ "error":{"code":"KY2205","message":"Input breaks a Checked rule.","retryable":false,
           "violations":[{"field":"name","rule":"NotEmpty"}]}}
 ```
 
-- `TY2205` is the only code that may carry `violations`, it must carry at
+- `KY2205` is the only code that may carry `violations`, it must carry at
   least one, and its status must be 422.
 - A frame may carry at most 1,024 violations. A field path has at most 512
   bytes and must match the grammar above. `rule` must be one of the six
@@ -113,7 +113,7 @@ The change is additive: a frame without it means what it meant before.
   answers 500.
 - Languages that write a direct response (Java, Groovy, Kotlin, C#, F#,
   Dart, PHP, Go, Rust) write `{"status":422,"violations":[...]}`. The server
-  turns it into the same `TY2205` response.
+  turns it into the same `KY2205` response.
 
 ### What does not change
 
@@ -179,4 +179,4 @@ Lua joins the languages that support `@Check` in Yon (ADR 0092 amendment of
 `validation` error whose path is the first broken rule, so an
 `@ErrorHandler` still catches it. The Lua runner writes a direct response,
 `{"status":422,"violations":[...]}`, and the server turns it into the same
-`TY2205` answer. The cross-language test sends the same inputs to Lua.
+`KY2205` answer. The cross-language test sends the same inputs to Lua.

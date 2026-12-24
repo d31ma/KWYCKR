@@ -149,7 +149,7 @@ no implementation, and Tachyon generates each query.
   F# type with only `abstract` members, or a class with empty methods in
   JavaScript, TypeScript and Ruby. Each method is a derived query
   (`findBy…`, `countBy…`, `existsBy…`) or a `@Query`.
-- The build fails with `TY1308` for a Store without an Entity (a Spring Data
+- The build fails with `YC1308` for a Store without an Entity (a Spring Data
   repository always names its entity), a class store where the language has a
   contract form, any method body, a field, a constructor, a method that is not
   a query, and a store that also carries another role: "A Store has no
@@ -195,7 +195,7 @@ no implementation, and Tachyon generates each query.
 - So a service method with `@AllOrNothing` covers the stores it injects: a
   failure in the store's second query rolls back the first. The Store
   exception above ends: an `@AllOrNothing` method on a Store is refused with
-  `TY1308` like any other method that is not a query, and
+  `YC1308` like any other method that is not a query, and
   `ty migrate fix --write` leaves that logic for a person to move into a
   service. Each runtime has a test with two behavior contexts in which the
   second write fails and the first is rolled back.
@@ -207,7 +207,7 @@ no implementation, and Tachyon generates each query.
   interface. Each method is a `@Convert` signature, and the existing mapping
   generation writes its body. A method body, a field, a constructor, a method
   without `@Convert`, or a class form where the language has a contract form
-  fails with `TY1308`: "A Converter has no implementation: Tachyon generates
+  fails with `YC1308`: "A Converter has no implementation: Tachyon generates
   each mapping."
 - The concrete converter is still built by each language's behavior lowering,
   as before; the contract lowering only adds the `@Needs behaviors` field of a
@@ -255,7 +255,7 @@ no implementation, and Tachyon generates each query.
   `inherit` line, a Python base before `Protocol`, a Ruby superclass). It then
   gets `findById`, `findAll(page)`, `save` and `deleteById` without declaring
   them. `ContractCheck` refuses the base on a type that is not a Store and a
-  Repository that names another Entity than its Store (`TY1308`).
+  Repository that names another Entity than its Store (`YC1308`).
 - The compiler removes the base and appends the four methods from one
   template row per language. `findById`, `findAll` and `deleteById` are
   bodiless derived queries, so the normal query lowering writes them; `save`
@@ -355,7 +355,7 @@ no implementation, and Tachyon generates each query.
   table entry different text, two imports name different types alike, or a
   Setup is declared in a service file, each service keeps its own holder
   with its own copies, as before. Route size of the page-program fixture
-  (TY1337, the same Linux container): 40 KB of script before and after,
+  (KW1337, the same Linux container): 40 KB of script before and after,
   86 KB of WebAssembly before and 82 KB after.
 - The former limit, where each browser service of some languages was lowered
   on its own with its own copy of each Setup, client and store, is gone
@@ -376,7 +376,7 @@ no implementation, and Tachyon generates each query.
   declare with different text stops the build and names both files. Each
   service keeps its own bridge class (`__TacDartBridge<Service>`) and its
   own JavaScript module. The page-program fixture went from 37 KB of script
-  and 46 KB of WebAssembly to 37 KB and 44 KB (TY1337, same container).
+  and 46 KB of WebAssembly to 37 KB and 44 KB (KW1337, same container).
 - Rust (2026-10-18): the Rust browser services of a page build into one
   `mod TachyonPage` (`native/page_program/rust_page_program.rs`). Each
   service file comes in once, and each Setup, HTTP client, Store, entity,
@@ -385,7 +385,7 @@ no implementation, and Tachyon generates each query.
   behavior runtime and one Setup registry, and a Setup's key names
   `TachyonPage::<Setup>` for every service. Each service keeps only its
   member table, in `TachyonPage::TachyonService<N>`. The one-class rule for
-  service files (TY1310) means two service files cannot both declare a
+  service files (YC1310) means two service files cannot both declare a
   top-level type or function. The page's `use` lines are merged into one
   set, and a name that two of them bind to different paths stops the build.
   The fixture went from separate to shared in Chromium, Firefox and
@@ -400,7 +400,7 @@ no implementation, and Tachyon generates each query.
   Only a `pub` method of a Rust service reaches the page (2026-10-19), the
   way a C# service shows only its public and internal members, so a helper
   such as the fixture's `fn show` stays inside the service. A view
-  that reads a private Rust method stops the build with TY1311.
+  that reads a private Rust method stops the build with KW1311.
 - Swift builds one page program. `native/page_program/shared_page_program.rs`
   lowers every Swift browser service of a page together: each service's
   source and its role files are split into top-level declarations, a
@@ -413,14 +413,14 @@ no implementation, and Tachyon generates each query.
   namespace for each service, and the Swift services that a native app
   links in are still lowered one by one. (Replaced: linked Swift, Kotlin
   and C# services share one program too; see the amendment of 2026-10-24.) The Swift fixture went from 35 KB
-  of script and 1519 KB of WebAssembly to 35 KB and 1513 KB (TY1337, same
+  of script and 1519 KB of WebAssembly to 35 KB and 1513 KB (KW1337, same
   container).
 - Kotlin builds one page program the same way, with the same code. The
   declarations that the Kotlin services share (the behavior runtime, each
   Setup, client, store and entity) are kept once at the top of `services.kt`,
   and each `private object TachyonService<N>` keeps only its service's
   member table, required fields and lifetime. The Kotlin fixture went from
-  36 KB of script and 195 KB of WebAssembly to 36 KB and 190 KB (TY1337,
+  36 KB of script and 195 KB of WebAssembly to 36 KB and 190 KB (KW1337,
   same container, without Binaryen).
 - C# and F# (2026-10-18): `native/page_program/dotnet_page_program.rs`
   builds the C# browser services of a page into one
@@ -436,11 +436,11 @@ no implementation, and Tachyon generates each query.
   bindings look for that namespace prefix, so `TachyonServiceCsharp` and
   `TachyonServiceFsharp` get the Store, HTTP and socket hosts too. One path
   that brings different text for two services stops the build with
-  `TY1605`. A C# service and an F# service on one page still have two
+  `KW1605`. A C# service and an F# service on one page still have two
   registries, one for each language. The fixtures went from separate to
   shared in Chromium: C# from 116 KB of script and 1136 KB of WebAssembly
   to 116 KB and 1129 KB, F# from 116 KB and 1278 KB to 116 KB and 1269 KB
-  (TY1337, Linux container without Binaryen). Firefox and WebKit runs are
+  (KW1337, Linux container without Binaryen). Firefox and WebKit runs are
   owed on a machine that has them. (Replaced: they ran on 2026-10-19; see
   the amendment of that date on the page-program gate.)
 - The page-program gate (`scripts/page-program-browser-gate.mjs`,
@@ -498,7 +498,7 @@ C#, Dart, F#, Go, Java, JavaScript, Kotlin, Rust and Swift) are `"shared"` in
 all three: both services see one Setup configuration, the reader sees the
 writer's increment, the reader's Store finds the writer's record, and no page
 threw. The C++ fixture is no longer owed (CPP3 landed), so the gate runs it by
-default. The zero-budget build reported these route sizes (TY1337, without
+default. The zero-budget build reported these route sizes (KW1337, without
 Binaryen): C++ 36 KB of script and 48 KB of WebAssembly, C# 117 and 1130,
 Dart 38 and 44, F# 117 and 1271, Go 38 and 987, Java 42 and 82, JavaScript
 49 and 0, Kotlin 38 and 88, Rust 124 and 0, Swift 36 and 1059.
@@ -526,7 +526,7 @@ gate (332 checks), the held clients for nine languages, storage with every
 service (392 checks), async listeners and window controls. The cached client
 gate, which had never run outside Chromium, failed twice. Its fixture loads
 every service language on one route and went over the default WebAssembly
-budget (3656 KB against 3584 KB, TY1337), so, like the storage fixture, it
+budget (3656 KB against 3584 KB, KW1337), so, like the storage fixture, it
 now sets its own 6 MB budget. Then Firefox reached `networkidle` before the
 page had registered the stamp services, so the gate now waits for every
 service and names the page errors if one never starts. Run 39229993683 passed
@@ -547,7 +547,7 @@ behavior runtime, one Setup registry and one copy of each declaration, and
 each `TachyonService<N>` keeps only its member table. Linked Rust services
 already built as one crate (`RustPageGraph`). Two services that bring
 different declarations under one name still fall back to one namespace each
-for Swift and Kotlin, and stop the C# build with `TY1605`, as in the browser.
+for Swift and Kotlin, and stop the C# build with `KW1605`, as in the browser.
 
 The shared Kotlin program puts the service classes at the top of the file,
 so the generated constructor that receives required props is now `internal`

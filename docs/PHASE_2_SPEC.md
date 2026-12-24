@@ -57,7 +57,7 @@ the server. The target (or the route when there is no target) chooses the
 controller route and supplies path and query values. `--header` and `--body`
 supply the rest. A value that does not match its model gets the same `400`
 JSON answer as the server, and the controller does not run. A target that no
-route of the controller answers is a `TY2005` diagnostic. A plain `Handler`
+route of the controller answers is a `KY2005` diagnostic. A plain `Handler`
 gets the request without arguments, as before.
 
 `ty handler invoke` is a local operator tool. It does not run the identity
@@ -174,18 +174,18 @@ back to another language or to a shell command.
 
 ## Stable Failure Families
 
-- `TY2001`–`TY2009`: invalid handler source, request, runtime, or environment.
-- `TY2101`–`TY2109`: failures in spawn, framing, protocol, exit, or stderr.
-- `TY2110`: deadline exceeded.
-- `TY2111`: invocation cancelled.
-- `TY2112`: a required Server runtime executable is missing. This can happen
+- `KY2001`–`KY2009`: invalid handler source, request, runtime, or environment.
+- `KY2101`–`KY2109`: failures in spawn, framing, protocol, exit, or stderr.
+- `KY2110`: deadline exceeded.
+- `KY2111`: invocation cancelled.
+- `KY2112`: a required Server runtime executable is missing. This can happen
   during the readiness check, or in the race when the process is spawned after
   readiness. KYCKR hides (redacts) configured executable paths.
-- `TY2113`: the operating system cannot confine handler network access, so
+- `KY2113`: the operating system cannot confine handler network access, so
   `ty start` does not start, or `YON_EGRESS_ENFORCEMENT` is neither `os` nor
   `proxy` (ADR 0113).
-- `TY2201`–`TY2209`: handler authoring or execution failures that the adapter
-  reports. `TY2205` ("Input breaks a Checked rule.") carries the broken rules
+- `KY2201`–`KY2209`: handler authoring or execution failures that the adapter
+  reports. `KY2205` ("Input breaks a Checked rule.") carries the broken rules
   of a `@Check` parameter in the optional `violations` member of the v1 error
   object; the server answers `422` with problem details (ADR 0101).
 

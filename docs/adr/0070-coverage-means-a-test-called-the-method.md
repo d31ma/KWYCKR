@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-09-27
-- Amends: the method coverage rule of the test units (`TY2022`, `TY2023`),
+- Amends: the method coverage rule of the test units (`YC2022`, `YC2023`),
   introduced with compiled test units; preserves
   [ADR 0063](0063-services-and-controllers-are-cohesive.md) (services and
   controllers are cohesive) and
@@ -40,9 +40,9 @@ A method is covered only when a test case called it while `ty test` ran.
    call on it never reaches the real body.
 4. **The record.** `ty test` merges the reports, keeps the first case that
    called each method per realm, and writes
-   `.tachyon/coverage/calls.json` (`TY2024` when it cannot). With `--coverage`
+   `.tachyon/coverage/calls.json` (`YC2024` when it cannot). With `--coverage`
    it prints every class with its called methods and the first case, and it
-   fails with `TY2022` when a method was not called. The record also states
+   fails with `YC2022` when a method was not called. The record also states
    whether all executed cases passed. Before any new test run, the previous
    record is marked unsuccessful; a write failure stops the run. This keeps
    an interrupted or failed run from leaving an older successful record valid.
@@ -50,7 +50,7 @@ A method is covered only when a test case called it while `ty test` ran.
    older than a role file or a test, or does not record a successful run, it
    runs the test units once and writes a new record. Records written before
    the run-result field was added are read but must be refreshed. It refuses
-   to start with `TY2023` and
+   to start with `YC2023` and
    `no test case called X.y`. `TAC_ALLOW_UNTESTED=1`, the exempt method names,
    and `ty start` (never checked) are unchanged. The compatibility `ty serve`
    command does not run this gate either. A failed automatic test case stops

@@ -13,7 +13,7 @@ Every Tac service language except Python could use Tachyon's browser APIs:
 `Clock`, `SecureRandom`, `Connectivity`, `PageVisibility`, `Preferences`,
 `Clipboard`, `Share`, `Notifications`, `Geolocation`, `WindowControls` and
 `Focus` (ADR 0115). A
-Python service that named one of them stopped the build with `TY1605`.
+Python service that named one of them stopped the build with `KW1605`.
 
 The page already has one host for these APIs, `web.host(text)`
 (`template/tac-web.js`). Every language sends it the same JSON request,
@@ -44,7 +44,7 @@ service language, Python included.
    `{"browserApi": "Clock", "name": "clock"}`, and the page passes a new client
    when it creates the service. Such a field is not a page property and the
    view cannot read it. A client-typed field without `needs` stops the build
-   with `TY1605`, and the message shows the `needs` form.
+   with `KW1605`, and the message shows the `needs` form.
 4. **Event models.** A Python service may listen for every built-in browser
    event model (`ConnectivityChanged`, `VisibilityChanged`,
    `PreferencesChanged`, `ClipboardTextRead`, `ShareFinished`,
@@ -58,7 +58,7 @@ service language, Python included.
    passes it itself (`StampService(Clock())`) or passes its own fake object.
 6. **Page-only clients stay refused.** `DocumentTitle`, `PreferenceStrings`
    and `FilePicker` have no Python client, so a Python service that names
-   them still stops with `TY1605` (or `TY1407` for a `FilePicker` property).
+   them still stops with `KW1605` (or `KW1407` for a `FilePicker` property).
 
 ## How to add a browser API to Python
 

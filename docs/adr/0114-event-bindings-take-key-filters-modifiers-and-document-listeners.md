@@ -41,7 +41,7 @@ on:[document:|window:]<event>(.<modifier>)*
   event named `document:...` or `window:...` was valid. No project in the
   repository used one.
 - The modifiers come from one closed list. An unknown modifier, a repeated
-  modifier, or a second key fails the build with `TY1306`, and the message
+  modifier, or a second key fails the build with `KW1306`, and the message
   lists every allowed name:
 
 | Modifier | Meaning |
@@ -161,7 +161,7 @@ every event (`pointerdown`, `focusin`) and keeps the name rule simple.
 ## Acceptance Gate
 
 - [x] The parser accepts the grammar and refuses unknown, repeated and
-  conflicting modifiers with `TY1306` (`template::frontend` tests).
+  conflicting modifiers with `KW1306` (`template::frontend` tests).
 - [x] The plan carries only the written options (`compiler` test
   `event_modifiers_reach_the_client_plan_only_when_written`).
 - [x] Exact modifier keys, `.prevent`, `.stop`, `.outside` and the

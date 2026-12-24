@@ -15,7 +15,7 @@ A dialog, a menu or a drawer must move keyboard focus. When it opens, focus
 goes inside it. While it is open, Tab and Shift+Tab stay inside it. When it
 closes, focus goes back to the control that opened it. A JavaScript service
 can call `element.focus()`, but a Go Tac service cannot: ADR 0065 refuses
-`syscall/js` (`TY1317`), and the curated browser APIs had no focus call. One
+`syscall/js` (`YC1317`), and the curated browser APIs had no focus call. One
 mail app (Go on Tac) needs accessible dialogs.
 
 A service also cannot focus an element at once. The view that shows the
@@ -101,7 +101,7 @@ when the method runs.
        Its test is `tac_python::browser_api_tests`.
    - A service that is linked into a native app (Rust, C#, Swift or Kotlin
      as a native companion) has no page, so the build refuses `Focus` there
-     with `TY1317`, like the other curated types.
+     with `YC1317`, like the other curated types.
    - Each language has a test that builds a small service with the
      language's real toolchain and drives it in Node against the shared page
      runtime (`tac_web::focus_tests`).

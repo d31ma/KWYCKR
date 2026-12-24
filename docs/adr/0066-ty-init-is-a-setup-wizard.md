@@ -31,7 +31,7 @@ writes only what was chosen.
    `--target` and `--features`. Without a terminal and without options,
    `ty init` keeps the defaults (both realms, JavaScript, the web), so scripts
    and the existing guides keep working. `--interactive` asks even without a
-   terminal. An unknown or conflicting answer stops with `TY1408` before any
+   terminal. An unknown or conflicting answer stops with `KW1408` before any
    file is written.
 2. **Generated files.** Each chosen language gets one greeting class, a test
    unit that calls each public method, and a separate test setup. JavaScript
@@ -53,13 +53,13 @@ writes only what was chosen.
    Java, Kotlin and Gradle, and emsdk for Emscripten. Each archive is checked
    against the SHA-256 that its vendor publishes; the emsdk hash is pinned in
    `runtimes/ruby-web/sources.txt`. A mismatch deletes the download and stops
-   with `TY1409`. Tachyon never runs a command with administrator rights: it
+   with `KW1409`. Tachyon never runs a command with administrator rights: it
    prints it (for example `sudo apt-get install -y php-cgi`). Xcode and the
    Android SDK get a link and plain steps.
 5. **Growing an app.** `ty add language client|server <language>`,
    `ty add target <target>` and `ty add feature <example>` write the same
    files and run the same tool check. They read the existing app from its
-   folders, never overwrite a file (`TY1402`), and add the new component to
+   folders, never overwrite a file (`KW1402`), and add the new component to
    the home page.
 
 ## Consequences
@@ -147,7 +147,7 @@ PKG7 adds three rows to `ty doctor`.
   Tachyon's MSIX package test on Linux and macOS. On Windows the rows are
   not listed.
 - `ty doctor` now reads the project folder by its canonical path, so
-  `ty doctor .` (or a path ending in `..`) no longer stops with `TY2101` in a
+  `ty doctor .` (or a path ending in `..`) no longer stops with `YC2101` in a
   project with services.
 - Evidence (2026-10-24, x86_64 Linux cloud container): on the PKG7 probe app
   with android and windows declared, the NDK row was ready from the SDK's

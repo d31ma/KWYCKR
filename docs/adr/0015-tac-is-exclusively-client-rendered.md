@@ -122,7 +122,7 @@ The `<if :when>`, `<else>` and `<for :each>` elements are removed. This
 overrides the compatibility requirement in `docs/RECONCILIATION.md`, which
 kept them as legacy spellings. `<switch>` and `<case>` stay unchanged.
 
-- The template compiler refuses `<if>`, `<else>` and `<for>` with TY1367. The
+- The template compiler refuses `<if>`, `<else>` and `<for>` with KW1367. The
   message names the canonical form.
 - The static HTML frontend no longer treats them as controls. They are unknown
   elements there (TY1106).

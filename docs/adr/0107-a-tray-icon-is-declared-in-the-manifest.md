@@ -43,7 +43,7 @@ integrations.
    ```
 
    - `icon` names a PNG file in the client bundle. The build stops with
-     `TY1601` when the file is missing from the built bundle, is not a PNG,
+     `YC1601` when the file is missing from the built bundle, is not a PNG,
      is larger than 1 MiB, or is not 16 to 1024 pixels on each edge.
    - `tooltip` is 1 to 127 UTF-8 bytes; it defaults to the app name.
    - `template` makes the macOS menu bar tint the icon for light and dark mode.
@@ -51,7 +51,7 @@ integrations.
      exactly one of `route` or `action`. A tray item has no `shortcut`. At
      most 32 items, and the ids must differ from the File, View and Help item
      ids, because one generated dispatch serves menus and tray. Actions are
-     checked like menu actions (`TY1370`).
+     checked like menu actions (`KW1370`).
    - `closeHidesWindow` makes closing the window hide it. The page and its
      services keep running until the user quits from the tray.
    - `dock: false` runs a macOS app from the menu bar only (`LSUIElement`).
@@ -77,7 +77,7 @@ integrations.
      AppIndicator extension) shows nothing, so `closeHidesWindow` hides the
      window only while a watcher accepted the item, and the window comes back
      if the watcher goes away.
-   - **iOS and Android:** refused with `TY1601`. Neither has a status area.
+   - **iOS and Android:** refused with `KW1601`. Neither has a status area.
    - **Web:** not applicable, like the rest of `tac.application`.
 4. **No page verbs come back.** The page still cannot call `tray.set`,
    `window.show`, `window.hide` or `app.quit`, and the host test that forbids
