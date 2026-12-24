@@ -148,5 +148,5 @@ the 2026-10-17 amendment.
 - `Length` now counts UTF-8 bytes in Lua, as documented, instead of
   characters. This also applies to Tac Lua.
 
-A role or behavior marker on a Lua model is still refused with `TY1310`, as
+A role or behavior marker on a Lua model is still refused with `YC1310`, as
 in every language.

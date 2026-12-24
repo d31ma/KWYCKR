@@ -131,7 +131,7 @@ so a Kotlin `FilePicker` field also builds for `--target android --native`.
 
 A Lua service has no provider for either capability. A `---@type FilePicker`
 or `---@type WindowControls` annotation in a Lua service fails the build with
-`TY2015`, like the other Lua resource refusals, instead of leaving the field
+`KW2015`, like the other Lua resource refusals, instead of leaving the field
 nil at run time. Go, Java, Ruby, Python and F# page services still have no
 FilePicker provider; their `NeedsAll` field remains a page property.
 
@@ -516,12 +516,12 @@ under Wayland.
 This amendment replaces "Go, Java, Ruby, Python and F# page services still
 have no FilePicker provider" with Dart, Go, Java, Ruby, Python and F#. In each
 of them a `NeedsAll` `FilePicker` field stays a page property, and the build
-stops with `TY1407` when the page does not pass it.
+stops with `KW1407` when the page does not pass it.
 
 ## Amendment (2026-11-10): Go services pick files with `Files` (ADR 0116)
 
 Go page services still have no `FilePicker` provider, and a Go service that
-names `FilePicker` still stops the build with `TY1407`. Its help text now
+names `FilePicker` still stops the build with `KW1407`. Its help text now
 points at the `files` browser API instead
 ([ADR 0116](0116-go-tac-services-pick-hold-and-upload-files.md)): grant
 `"files"` in `tac.browserApis`, add a `// @Needs` field `files Files`, and

@@ -95,7 +95,7 @@ record), so deleting the folder to clean up also deleted the app's events.
   `data/topics` at the project root. `ty init` does not ignore `data` in
   `.gitignore`; the guides explain backup and when to commit it.
 - The value is a plain path inside the project or an absolute path. The
-  server refuses to start (`TY1303`) for a path with `..` or `.`, a path
+  server refuses to start (`KY1303`) for a path with `..` or `.`, a path
   inside `.tachyon`, an absolute path that passes through a symbolic link,
   and a project folder that a symbolic link leads out of the project. Logs
   are still opened without following a symbolic link.
@@ -145,17 +145,17 @@ by default.
   | C++ | `struct [[Topic]] [[SignedIn]] OrderPlaced`, `[[Allow(Admin)]]` |
 
 - The rules of ADR 0068 apply unchanged:
-  - A server topic without a rule stops the build with `TY1322`.
+  - A server topic without a rule stops the build with `YC1322`.
   - A topic has one rule. `@Public` and `@SignedIn` take no arguments, and
     `@Allow` takes one or more role types from `server/roles/`. A role
-    with no type there stops the build with `TY1322`.
+    with no type there stops the build with `YC1322`.
   - A `@SignedIn` or `@Allow` topic without an identity provider stops the
-    build with `TY1323`.
+    build with `YC1323`.
 - Each language declares its own model (see Decision). When several
   languages declare one topic, they all write the same rule, or the build
-  stops with `TY1322` and names both files.
+  stops with `YC1322` and names both files.
 - A page cannot grant itself access. An access marker on a `@Topic` model in
-  `client/` stops the build with `TY1308`: the rule goes on the server model.
+  `client/` stops the build with `YC1308`: the rule goes on the server model.
 
 ### The server checks every subscription
 
@@ -198,7 +198,7 @@ Static files cannot ask who is calling, so the build now lists only the
 routes that `RouteGuard` lets a caller without an identity call, and only
 the models those routes name. A signed-in caller reads a guarded route's
 schema from `OPTIONS`. A project whose routes are all guarded publishes
-neither file. `ty api freeze` and the `TY1338` check still compare every
+neither file. `ty api freeze` and the `KW1338` check still compare every
 route in `server/api-baseline.json`, which is not published.
 
 ### Consequences

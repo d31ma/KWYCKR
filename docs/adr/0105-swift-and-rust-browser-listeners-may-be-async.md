@@ -53,7 +53,7 @@ every saved user through its client.
 ## Amendment (2026-10-24): every language and linked services (LS3)
 
 The decision above left Kotlin, C# and F# listeners, and every listener of a
-native app, synchronous. They were refused with TY1405. That rule is
+native app, synchronous. They were refused with KW1405. That rule is
 replaced.
 
 - An `@OnEvent` method may be async in every Tac service language that has

@@ -69,7 +69,7 @@ file.
   In every language, a models file may not contain methods, functions,
   computed properties or logic in property bodies, operators, traits or interfaces with behavior,
   top-level variables or constants, service or role markers, or any other
-  statement. Anything else fails with TY1310, and the message says where the
+  statement. Anything else fails with YC1310, and the message says where the
   code belongs: a service or role file for behavior, or `shared/` for plain
   code.
 - A service imports a model in its language's usual way:

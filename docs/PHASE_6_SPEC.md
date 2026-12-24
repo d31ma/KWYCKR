@@ -107,9 +107,9 @@ Exit behavior:
 | Condition | Exit |
 | --- | --- |
 | No `unsupported` findings | success |
-| Any `unsupported` finding | `TY1702` |
+| Any `unsupported` finding | `YC1702` |
 | Any `unsupported` finding with `--allow-unsupported` | success |
-| Target cannot be read or is not a directory | `TY1701` |
+| Target cannot be read or is not a directory | `KW1701` |
 
 `--json` prints the report in the Migration Report v1 format instead of the
 human-readable summary.
@@ -118,8 +118,8 @@ human-readable summary.
 
 | Code | Condition |
 | --- | --- |
-| `TY1701` | The migration target cannot be read, is not a directory, or is larger than the analysis limits allow. |
-| `TY1702` | The project contains constructs that have no equivalent in this implementation. |
+| `KW1701` | The migration target cannot be read, is not a directory, or is larger than the analysis limits allow. |
+| `YC1702` | The project contains constructs that have no equivalent in this implementation. |
 
 ## 7. Exit Gate
 

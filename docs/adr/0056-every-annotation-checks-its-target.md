@@ -36,7 +36,7 @@ accepted, and `@Order` without `@OnEvent` was accepted in some languages.
     needs `RequestRoute`);
   - whether a method may have it on at most one parameter (`FromBody`);
   - what it means, in one plain sentence;
-  - its error code (TY1308, TY2015 for routes, TY1502 for Schedule).
+  - its error code (YC1308, YC2015 for routes, YC1502 for Schedule).
 - Every source file of every language passes the same gate
   (`annotation_layout::validate`), and the gate runs the table after the role
   and layout checks. So Tac and Yon, and all twelve languages (JavaScript,
@@ -116,12 +116,12 @@ accepted, and `@Order` without `@OnEvent` was accepted in some languages.
 - Java Tac services stay outside the table's Tac language list for now.
   TeaVM services are read by their own declaration reader, which accepts
   only the annotations that the TeaVM path lowers and refuses the rest with
-  `TY1405`. Adding Java to the Tac list would make the table refuse Java a
+  `KW1405`. Adding Java to the Tac list would make the table refuse Java a
   second time, with a different code, wherever its lists and the reader's
   list differ. The table lists Java only where a shared path reads it
   (`Service`, `NeedsAll`). Java joins the Tac list when the TeaVM reader
   reads the table instead of its own list; until then, tools take Java's
-  refusals from `TY1405`.
+  refusals from `KW1405`.
 
 ## Amendment 2026-10-17: Python Tac behaviors, stores and clients
 

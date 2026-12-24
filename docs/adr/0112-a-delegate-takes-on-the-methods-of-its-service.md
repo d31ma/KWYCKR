@@ -7,7 +7,7 @@
   share, step 4b2 gives JavaScript, TypeScript, Go, Java and Dart Tac
   Delegates the page's shared service, and step 4b3 gives it to F#; step 4c,
   the marker matrix survey of `develop` at `48c2c09d`, adds the
-  `Delegate override` and `Delegate overload` rows; after 4b, `TY1333`
+  `Delegate override` and `Delegate overload` rows; after 4b, `YC1333`
   counts a call through a Delegate's forward and Tac tests call each
   override and overload)
 - Date: 2026-10-28
@@ -48,8 +48,8 @@ the author writes only the methods that change.
 - `helpers/` stays as a folder that is not a role. It keeps the programs that
   a `Gateway` command runs (`server/helpers/`) and behavior-only holders such
   as a `Checked` DTO (data transfer object). A `@Delegate` class there fails
-  with `TY1310` and names `delegates/`.
-- The build refuses `@Helper` with `TY1308` and names `Delegate`.
+  with `YC1310` and names `delegates/`.
+- The build refuses `@Helper` with `YC1308` and names `Delegate`.
 - `ty migrate fix --write` moves each `@Helper` class from `helpers/` to
   `delegates/`, renames `<Name>Helper` to `<Name>Delegate` with its `Needs`
   fields and types, and rewrites the marker. Gateway programs and other
@@ -91,9 +91,9 @@ Delegate's own methods.
 Rules:
 
 1. **One base.** A Delegate needs at most one service. Two service fields
-   fail with `TY1373`. A Delegate with no service field has no base and
+   fail with `YC1373`. A Delegate with no service field has no base and
    forwards nothing. The base must be a service of the same realm; a store,
-   client, converter or another Delegate as the base fails with `TY1373`.
+   client, converter or another Delegate as the base fails with `YC1373`.
 2. **What is taken on.** Every public instance method that the base's own
    class declares. Not taken on: constructors, static methods, fields and
    properties, the lifecycle and event methods (`OnStart`, `OnStop`,
@@ -101,7 +101,7 @@ Rules:
    build writes (`construct`, `startBehaviors`, `stopBehaviors`).
 3. **Override.** A method of the Delegate with the same name and the same
    parameters as a base method replaces it. The return type must match
-   (`TY1375`). The Delegate calls the base version through its field
+   (`YC1375`). The Delegate calls the base version through its field
    (`tax.rate(region)`), the way a subclass calls `super`.
 4. **Overload.** A method of the Delegate with the same name and other
    parameters sits next to the base method. Both answer to the same name.
@@ -119,7 +119,7 @@ Rules:
    type does not get the Delegate. A class that wants the Delegate's methods
    names the Delegate.
 8. **Name clashes.** A base method whose name is also a field, property or
-   `Needs` field of the Delegate fails with `TY1375`.
+   `Needs` field of the Delegate fails with `YC1375`.
 9. **Instances.** As with Helper today, each class that needs a Delegate gets
    its own Delegate. Every Delegate of one base shares the one base instance.
 
@@ -129,7 +129,7 @@ The build writes the forwards when it copies the project into its source
 snapshot. The Delegate's copy in the snapshot gets one forwarding method per
 taken-on method, placed at the end of its class. Every language's build reads
 the snapshot, so they all see the forwards. The design checks, coverage
-(`TY2023`) and error locations read the files as written, so they never see a
+(`YC2023`) and error locations read the files as written, so they never see a
 forward and never point into one.
 
 To list the base's methods, the build reads the same public method list that
@@ -182,13 +182,13 @@ parameter.
 | Java, Groovy, Kotlin, C#, F#, C++, Swift | the same parameter types in order (Swift: and the same argument labels) | native overloading; the build writes forwards only for the base signatures the Delegate does not declare |
 | TypeScript | the same number of parameters (required and optional) | the build writes overload signatures for the type checker and one body that picks a method by the number of arguments |
 | JavaScript, Python, Ruby, Lua, PHP | the same range of argument counts (required to most, a rest parameter counts as no upper limit); Python also matches keyword names | the build writes one method that picks a method by the arguments it gets |
-| Go, Rust, Dart | the same name (these languages allow one method per name) | refused with `TY1374`, because these languages have no overloading. The help offers another name, or a call to the base field |
+| Go, Rust, Dart | the same name (these languages allow one method per name) | refused with `YC1374`, because these languages have no overloading. The help offers another name, or a call to the base field |
 
 In the languages that pick by argument count, two methods whose ranges of
-argument counts overlap but differ fail with `TY1374`, because a call could
+argument counts overlap but differ fail with `YC1374`, because a call could
 match both. A typed method with the same parameters as a base method but
 another return type is an override with another return type, and fails with
-`TY1375`.
+`YC1375`.
 
 In the languages that pick by argument count, an overload is written like
 this. The build renames the Delegate's own method to `_own_<name>` in the
@@ -217,7 +217,7 @@ text, so `List<String>` and `java.util.List<String>` count as different.
   repositories and clients.
 - Services, controllers and Delegates may need a Delegate.
 - A loop such as `TaxService -> TaxDelegate -> TaxService` still fails with
-  `TY1327`.
+  `YC1327`.
 
 A Delegate with a base sits between two services in the layer order, so the
 order becomes: view or controller, then service, then Delegate, then service
@@ -226,7 +226,7 @@ order becomes: view or controller, then service, then Delegate, then service
 ### Tests
 
 Every forwarding method is written by the build, so it has no authored logic
-and is exempt from `TY2023`, as a declared HTTP request is. Every override
+and is exempt from `YC2023`, as a declared HTTP request is. Every override
 and overload is authored, so it needs a test. A `Fake` of a Delegate fakes
 the whole Delegate, including the methods it takes on.
 
@@ -234,11 +234,11 @@ the whole Delegate, including the methods it takes on.
 
 | Code | When |
 | --- | --- |
-| `TY1308` | `@Helper` is used (names `Delegate`) |
-| `TY1310` | a `@Delegate` class is outside `delegates/`, or a class there does not end in `Delegate` |
-| `TY1373` | a Delegate needs more than one service, or its base is not a service of its realm |
-| `TY1374` | an overload the language cannot tell apart: Go, Rust and Dart; overlapping argument counts |
-| `TY1375` | an override with another return type, or a base method name that is also a field or property of the Delegate |
+| `YC1308` | `@Helper` is used (names `Delegate`) |
+| `YC1310` | a `@Delegate` class is outside `delegates/`, or a class there does not end in `Delegate` |
+| `YC1373` | a Delegate needs more than one service, or its base is not a service of its realm |
+| `YC1374` | an overload the language cannot tell apart: Go, Rust and Dart; overlapping argument counts |
+| `YC1375` | an override with another return type, or a base method name that is also a field or property of the Delegate |
 
 The numbers are checked against `develop` again before merge.
 
@@ -247,7 +247,7 @@ The numbers are checked against `develop` again before merge.
 - The marker matrix replaces its `Helper` rows (Tac and Yon) with
   `Delegate` rows, and adds two rows, `Delegate override` and
   `Delegate overload`, so that each behavior has its own proof. The overload
-  row is `refused` for Go, Rust and Dart, with `TY1374` as its proof.
+  row is `refused` for Go, Rust and Dart, with `YC1374` as its proof.
 - Every Helper proof is earned again under the new name, because the rename
   changes the marker, the folder and the suffix that the proofs name.
 - The website's language-coverage sections that show Helper get Delegate
@@ -276,18 +276,18 @@ Each step is edited in the cloud and gated on a local macOS machine through Remo
 then merged to `develop` by fast-forward.
 
 1. **Rename.** `Helper` to `Delegate` in every language and both realms,
-   `delegates/` as the role folder, `TY1308` and `TY1310` refusals, `ty
+   `delegates/` as the role folder, `YC1308` and `YC1310` refusals, `ty
    migrate fix`, docs, website, Graphify, marker matrix rows. No new behavior.
 2. **Base and forwards.** Find the base, list the base's public methods with
-   their parameters (extending the method lists that `TY2023` and `TY1329`
-   already read), and write the forwards in every language. `TY1373`.
+   their parameters (extending the method lists that `YC2023` and `YC1329`
+   already read), and write the forwards in every language. `YC1373`.
    Done in two parts: first JavaScript, TypeScript, Python, PHP and Ruby,
    which forward every argument unchanged; then Lua, which forwards `...`
    the same way, and the typed languages, which copy each base signature.
 3. **Override and overload.** Done in two parts: first the signature
-   comparison in the typed languages, `TY1374` for Go, Rust and Dart, and
-   `TY1375`; then the dispatch bodies for TypeScript, JavaScript, Python,
-   Ruby, Lua and PHP, with `TY1374` for overlapping argument counts.
+   comparison in the typed languages, `YC1374` for Go, Rust and Dart, and
+   `YC1375`; then the dispatch bodies for TypeScript, JavaScript, Python,
+   Ruby, Lua and PHP, with `YC1374` for overlapping argument counts.
 4. **Proofs.** One Tac and one Yon example per language for base, override
    and overload (or its refusal), the new matrix rows, and a fresh marker
    matrix iteration. The Java, C# and F# Tac builds write a Delegate's `Needs`
@@ -296,12 +296,12 @@ then merged to `develop` by fast-forward.
    base field, and the proofs show one shared state. Done in two parts:
    4a is the website section "Take on a service: override and overload" in
    the 15 Yon languages, which the published-section tests serve and call,
-   with the `TY1374` refusal for Go, Rust and Dart and the error-code rows;
+   with the `YC1374` refusal for Go, Rust and Dart and the error-code rows;
    4b is the Tac shared base instance and the Tac proofs. Kotlin, Swift,
    C#, Rust (browser), Ruby and Lua browser services cannot need another
    service (ADR 0065), so a Tac Delegate there has no shared service for its
    base field; Samuel chose (2026-10-28) that those languages refuse a Tac
-   Delegate's base service with `TY1406` at the field (4b1), and that the
+   Delegate's base service with `YC1406` or `KW1406` at the field (4b1), and that the
    languages whose browser services share fill the base with the page's
    instance. Python and C++ already did. 4b2 does it for JavaScript and
    TypeScript (the factory leaves an unnamed Delegate field empty and the
@@ -319,11 +319,11 @@ then merged to `develop` by fast-forward.
    the page's instance when its service makes it. The base counts as a need
    of the service that holds the Delegate, so it is shared and checked for
    circles like any other F# need, and a base that is not a page service
-   fails with `TY1406`.
-   After 4b (iteration 12, DL2): the visibility check (`TY1333`, ADR 0071)
+   fails with `KW1406`.
+   After 4b (iteration 12, DL2): the visibility check (`YC1333`, ADR 0071)
    counts a call that reaches a base method through a Delegate's forward,
    so `this.taxDelegate.total(3)` keeps `TaxService.total` public and the
    Tac tests run with the check on. Tac tests compile and call an override
    in Dart, Python, C++ and native Rust, and an overload in JavaScript,
    TypeScript and Python (by argument count) and Java, C++ and F# (by
-   signature); a unit test covers the Rust browser `TY1406` refusal.
+   signature); a unit test covers the Rust browser `KW1406` refusal.

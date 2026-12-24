@@ -30,7 +30,7 @@ Android) also need files on the web site and the app's signing identity.
      schemes Tachyon uses (`tachyon`, `tachyon-app`) are refused.
    - `hosts`: up to 16 lowercase host names with a dot, without scheme, port,
      path or wildcard.
-   - Anything else stops the build with `TY1601`.
+   - Anything else stops the build with `YC1601`.
 2. **One rule for every host.** A link opens the app when its scheme is listed,
    or when it is an `https` link whose host is listed (no user name, no port).
    - For a scheme link, the route is everything after `scheme:` without its
@@ -88,7 +88,7 @@ Android) also need files on the web site and the app's signing identity.
      entitlements it signs with its provisioning profile (ADR 0104 amendment).
    - The team ID and the fingerprints are environment variables, never
      manifest members (ADR 0104). A malformed value stops the build with
-     `TY1601`.
+     `KW1601`.
 5. **Support table.** `tac.application.links` is honored on the web and
    adapted, with a note, on every native target. The note names what each
    target does not do yet: links to hosts on macOS (PKG1), Windows (no app URI
@@ -133,7 +133,7 @@ Links to the listed `hosts` were a note only on macOS and Windows.
    `tac.application.id`, `_`, and the 13-character publisher ID that Windows
    derives from the publisher: the first 8 bytes of the SHA-256 of its UTF-16LE
    text, as base32 with the alphabet `0-9a-z` without `i`, `l`, `o` and `u`.
-   A publisher without `CN=` stops the web build with `TY1601`; without the
+   A publisher without `CN=` stops the web build with `KW1601`; without the
    variable the web build prints a note and writes nothing for Windows.
    Windows launches a packaged desktop app for such a link only when the shell
    opens it (another app, Run, `start`); a link clicked in Edge or another
@@ -144,12 +144,12 @@ Links to the listed `hosts` were a note only on macOS and Windows.
    `.provisionprofile`. When `hosts` are listed, a `--release` build decodes it
    with `security cms -D`, checks that it belongs to `TAC_APPLE_TEAM_ID`, covers
    `<team>.<tac.application.id>` and has the Associated Domains capability
-   (`TY1605` otherwise), copies it to `Contents/embedded.provisionprofile`, and
+   (`KW1605` otherwise), copies it to `Contents/embedded.provisionprofile`, and
    signs the app with `com.apple.application-identifier`,
    `com.apple.developer.team-identifier` and
    `com.apple.developer.associated-domains` (`applinks:<host>`). An ad hoc
    release (`TAC_MACOS_SIGNING_IDENTITY=-`) with the variable stops with
-   `TY1605`, because an ad hoc signature cannot carry a restricted entitlement.
+   `KW1605`, because an ad hoc signature cannot carry a restricted entitlement.
    Without the profile, and in builds without `--release`, the app keeps
    leaving host links in the browser. The `AppDelegate` now answers
    `application(_:continue:restorationHandler:)` for

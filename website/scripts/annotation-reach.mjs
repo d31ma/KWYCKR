@@ -12,7 +12,7 @@ export class AnnotationReach {
   static ruleFile = 'annotation_rule.rs'
   /** @type {string} */
   static realmFile = 'realm.rs'
-  static codePrefix = 'TY'
+  static codePrefix = 'YC'
 
   /** @type {Record<Realm, string[]>} */
   realmLanguages

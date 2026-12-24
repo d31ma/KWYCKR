@@ -53,7 +53,7 @@ own language.
   success. Any other exit status is a failure.
 - A gateway target cannot declare a gateway itself. Only one hop is allowed,
   so cycles cannot happen.
-- The build checks every target and fails with TY1312 when:
+- The build checks every target and fails with YC1312 when:
   - the target is missing, outside `server/`, or not in the snapshot;
   - the target is in the caller's language (inject it instead);
   - the target's language is not a Yon language;
@@ -61,7 +61,7 @@ own language.
   - the argument counts differ;
   - a typed parameter or result is not the language's JSON value type;
   - the target declares a gateway itself.
-  A misused annotation fails with TY1308: in Tac, on an HTTP verb method, on a
+  A misused annotation fails with YC1308: in Tac, on an HTTP verb method, on a
   stream, or together with another method annotation.
 - The caller asks the supervisor through its per-call resource endpoint and
   sends only a key that the build declared. The supervisor starts a new
@@ -90,7 +90,7 @@ own language.
   the way to forward a whole request.
 - Each call starts a process. JVM and .NET targets pay their start-up time on
   every call.
-- `server/gateways/` is reserved for generated units (TY1310).
+- `server/gateways/` is reserved for generated units (YC1310).
 - A relay program that read `YON_APPLICATION_JSON` no longer receives it. It
   must get its configuration from its own files or explicit environment
   variables.
@@ -110,16 +110,16 @@ These details were settled while implementing the decision:
   `{"result"}` envelopes. The endpoint always answers HTTP 200 with
   `{"result": value}` or `{"error": kind}`.
 - One hop is enforced twice: a target class that declares a gateway fails
-  with `TY1312`, and a generated unit runs without a gateway table, so a
+  with `YC1312`, and a generated unit runs without a gateway table, so a
   gateway reached from inside it fails with `adapter`.
 - A command target does not receive `YON_HANDLER_PROTOCOL`; it speaks plain
   JSON. A relay program still receives it.
 - A target language whose composed role files use local events or lifecycle
-  hooks cannot host a generated unit yet (`TY1312`). A private or `suspend`
-  JVM target method fails when the unit compiles, not with `TY1312`.
+  hooks cannot host a generated unit yet (`YC1312`). A private or `suspend`
+  JVM target method fails when the unit compiles, not with `YC1312`.
 - Overloaded targets select one concrete JSON-valued signature with the
   declared argument count. Ambiguous matches and callers requesting different
-  argument counts for the same target method fail with `TY1312`. Rust targets
+  argument counts for the same target method fail with `YC1312`. Rust targets
   use `&self`; consuming or mutably borrowing the shared provider is refused.
 - Reserved environment names stay excluded even when explicitly allowlisted,
   using case-insensitive comparison. PHP captures its relay context in a
@@ -163,5 +163,5 @@ These details were settled while implementing the decision:
 - On Windows, the preflight looks for a program the way Rust's spawn does: a
   name without a dot gets `.exe` appended, and `.cmd` or `.bat` files do not
   count. A command entry with a drive prefix such as `C:x` counts as a path,
-  so it fails with `TY1312` (or `TY1308` as the program) because it is not a
+  so it fails with `YC1312` (or `YC1308` as the program) because it is not a
   file under `server/delegates/`.

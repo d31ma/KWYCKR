@@ -44,12 +44,12 @@ This is deny by default, like Spring Security.
   the method wins. A `@SocketRoute` class takes the rule on the class. A
   `@StreamRoute` method takes it like any other route.
 - A route without a rule, directly or from its class, stops the build with
-  `TY1322`. There is no switch that turns this off.
+  `YC1322`. There is no switch that turns this off.
 - `@Allow` takes role types, not strings, like the other annotation
   arguments (ADR 0055): `@Allow(Admin)`, `Admin.class` in Java,
   `Admin::class` in Kotlin and PHP, `typeof(Admin)` in C#. A role type is an
   empty class in `server/roles/<Role>.<ext>`, in any Yon language. A role
-  with no type there stops the build with `TY1322`.
+  with no type there stops the build with `YC1322`.
 - The app has exactly one class marked `@IdentityProvider` (Spring's
   `AuthenticationProvider`), in `server/controllers/<Name>IdentityProvider.<ext>`,
   in any of the eleven Yon languages. Its one method `identify` (`Identify`
@@ -58,7 +58,7 @@ This is deny by default, like Spring Security.
   the names of their roles (`{"user": "ada", "roles": ["Admin"]}`), or no
   value when nobody is signed in. PHP reads `$_SERVER`.
 - A `@SignedIn` or `@Allow` route without an identity provider, or a second
-  identity provider, stops the build with `TY1323`.
+  identity provider, stops the build with `YC1323`.
 - The server, not each language, enforces the rule, so it is the same for
   every language. Before a `@SignedIn` or `@Allow` route, the server calls
   the identity provider with the headers and the URL of the request. No
@@ -80,7 +80,7 @@ This is deny by default, like Spring Security.
   a private key or a JSON Web Token, or a long random text (16 characters or
   more, two kinds of characters, high entropy) given to a name such as
   `password`, `secret`, `token`, `apiKey`, `accessKey`, `privateKey`,
-  `credential` or `signingKey`, stops the build with `TY1324`. The message
+  `credential` or `signingKey`, stops the build with `YC1324`. The message
   names the file and the line, never the value, and points to `.env` (the
   private settings, docs/APPLICATION_CONFIGURATION.md).
 - There is no switch. A test or a guide may keep an obvious example value:
@@ -91,14 +91,14 @@ This is deny by default, like Spring Security.
 
 ### 3. No text runs as code, and queries take parameters
 
-- `TY1325` refuses calls that run a text as code: `eval` and `new Function`
+- `YC1325` refuses calls that run a text as code: `eval` and `new Function`
   in JavaScript and TypeScript, `eval` and `exec` in Python, `eval`,
   `instance_eval`, `class_eval` and `module_eval` with a text in Ruby (the
   block forms stay), `eval` and `create_function` in PHP, `ScriptEngineManager`
   and `.eval(` in Java and Kotlin, `CSharpScript` in C#, `evaluateScript` in
   Swift and Kotlin and `evaluateJavascript` in Dart. Go and Rust have no such
   call. Comments and strings do not count.
-- `TY1325` also refuses a data-access call (`query`, `execute`, `exec`,
+- `YC1325` also refuses a data-access call (`query`, `execute`, `exec`,
   `prepare` and their spellings) on a `DataSource` or a receiver named like
   one (`dataSource`, `db`, `database`, `cursor`, `connection`, `statement`,
   `pool`) whose query text is not one text literal or an UPPER_CASE
@@ -119,7 +119,7 @@ This is deny by default, like Spring Security.
   `file_get_contents`, `curl_init`, `GetAsync`, `http.Get`, `reqwest::get`
   and the other spellings), or any argument of `http.NewRequest` or
   `HttpRequestMessage`, must name a listed host, or the build stops with
-  `TY1326`. A URL whose host is built while the code runs (`https://${host}`)
+  `YC1326`. A URL whose host is built while the code runs (`https://${host}`)
   is refused too, because nobody can check it. A URL that is only text, such
   as a link, is not a request and is not checked.
 - Run time, pages: the server adds the listed hosts to the `connect-src`
@@ -143,13 +143,13 @@ This is deny by default, like Spring Security.
   > Superseded on 2026-10-31 by [ADR 0113](0113-the-operating-system-confines-handler-egress.md):
   > the operating system now refuses a raw socket and every other connection
   > that skips the guard, on macOS and Linux. `ty start` refuses to start
-  > where it cannot (`TY2113`), unless `YON_EGRESS_ENFORCEMENT=proxy`.
+  > where it cannot (`KY2113`), unless `YON_EGRESS_ENFORCEMENT=proxy`.
 
 ## Consequences
 
-- The codes are `TY1322` (route access and role types), `TY1323` (identity
-  provider), `TY1324` (secrets), `TY1325` (text run as code and built
-  queries) and `TY1326` (undeclared hosts).
+- The codes are `YC1322` (route access and role types), `YC1323` (identity
+  provider), `YC1324` (secrets), `YC1325` (text run as code and built
+  queries) and `YC1326` (undeclared hosts).
 
 - Every controller of every example, fixture, corpus project and `ty init`
   template now says `@Public` or another rule. An existing app must do the
@@ -175,7 +175,7 @@ This is deny by default, like Spring Security.
   checks that answer first, so a handler added later is covered too.
 - Bun, which reads the proxy variables itself, and Node.js 24.5 or newer are
   accepted. Any other answer, including an older Node.js, is refused with
-  `TY2101` ("Required Yon JavaScript runtime 'node' is not usable."), so a
+  `KY2101` ("Required Yon JavaScript runtime 'node' is not usable."), so a
   handler never runs without the guard.
 
 ## Amendment (2026-10-18): every native host sends the policy and enforces `tac.outgoing.hosts`
@@ -197,7 +197,7 @@ This is deny by default, like Spring Security.
   makes itself has its own policy (`default-src 'none'`, its one inline
   script allowed).
 - A native build reads `tac.outgoing.hosts` and refuses an entry that is not
-  a host name, such as one with a scheme or a port, with `TY1601`, because
+  a host name, such as one with a scheme or a port, with `YC1601`, because
   the hosts are written into the generated host source.
 - Android no longer blanks the declared hosts: a request to a listed host
   over `https` goes to the network, and every other request outside the
@@ -206,7 +206,7 @@ This is deny by default, like Spring Security.
   lists a host.
 - The Windows response header buffer is sized from the policy, so a long
   host list is never cut short.
-- The build check (`TY1326`) is unchanged. The run-time half now holds on
+- The build check (`YC1326`) is unchanged. The run-time half now holds on
   the web server and in every native host, as `host_check.rs` already told
   developers.
 

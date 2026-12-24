@@ -43,7 +43,7 @@ Two environment variables tune the warm mode:
 | `YON_WARM_MAX_REQUESTS` | Requests one warm process serves before Yon replaces it | `1000`; 1 to 1,000,000 |
 | `YON_WARM_IDLE_SECONDS` | Seconds a warm process may wait unused before Yon stops it | `60`; 1 to 3,600 |
 
-Setting either one with `process` or `firecracker` fails with `TY2010`, like
+Setting either one with `process` or `firecracker` fails with `KY2010`, like
 the Firecracker values do with the other modes.
 
 ### How a warm process lives
@@ -192,7 +192,7 @@ runs in a row on WSL and 3 of 3 on Windows ARM64.
 
 The run found an open Windows problem: with Ruby 4.0.6 (`aarch64-mingw-ucrt`) a
 warm Ruby handler's second relay never starts, and the supervisor times out
-(`TY2110`). It matches the `Process.spawn` hang that WG1 fixed in the Ruby
+(`KY2110`). It matches the `Process.spawn` hang that WG1 fixed in the Ruby
 runner, which a warm handler's second relay still hits. Until a fix in
 `ruby_runner.rb`, the Ruby case of this test skips the warm-up on Windows,
 so its timed relay stays the handler's first request (`docs/SUPPORT_TIERS.md`,
@@ -228,7 +228,7 @@ The warm protocol gains a fourth addition:
    `{"protocol_version":1,"kind":"ready"}`. Yon waits for that frame, within
    the request's deadline and cancellation, and only then writes the request
    with its `deadline_ms`. A process that writes any other frame first breaks
-   the protocol (`TY2103`), and one that exits first fails like any warm
+   the protocol (`KY2103`), and one that exits first fails like any warm
    process that exits.
 
 Every warm runner now measures every request's deadline, the first one too,

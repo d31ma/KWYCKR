@@ -24,7 +24,7 @@ error.
 ## Decision
 
 1. **iOS starts at 17.4.** The default `MinimumOSVersion` is 17.4, and a
-   `tac.application.minimumSystem.ios` below it stops the build (`TY1601`).
+   `tac.application.minimumSystem.ios` below it stops the build (`YC1601`).
    Dart, Kotlin and Java web services still raise it to 18.2.
 2. **Windows starts at the WebView2 Runtime 118.0.** The app checks the
    installed runtime at startup, as before, and explains an older one.

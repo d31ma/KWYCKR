@@ -71,7 +71,7 @@ Decisions:
   FYLO reserved word. The server checks the name before every FYLO call, for
   Store tables too. Names never become paths in Tachyon; FYLO maps them below
   its canonical root. `..`, separators, `_` and upper case are refused
-  (`TY2160`).
+  (`KY2160`).
 - **New commands on the existing resource channel**, shaped like the Redis
   commands: `{"operation":"document","command":...}` for `findById`
   (`getLatest`), `insert` (`putData`), `patch`, `deleteById` (`delDoc`),
@@ -127,7 +127,7 @@ values out of the statement's structure instead:
   doubled quote is the only escape, and there are no backslash escapes and no
   comments. `$n` is accepted only outside quotes. A `$` followed by a digit
   inside quotes is refused, and so are an unterminated string, a `;`, a NUL, a
-  `$` without digits, and an index outside the parameter array (`TY2160`).
+  `$` without digits, and an index outside the parameter array (`KY2160`).
 - **Each value becomes one self-contained literal token**, with a space on
   each side, so it can never join a neighbouring token:
   - A string becomes `'…'` with each `'` doubled. Backslashes, `"`, Unicode

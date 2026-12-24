@@ -168,7 +168,7 @@ WebKit, with `ty preview --static` and with the development server:
 - A pinned script that changes the `<body>` before the first render loses
   that change: before the first render Tac owns the whole `<body>`.
 - Changing a Tac component's own markup from outside is still not the way to
-  build a view. `TY1364` keeps refusing it in services and shared scripts;
+  build a view. `YC1364` keeps refusing it in services and shared scripts;
   only a declared vendor file in `tac.scriptSources` may do it.
 
 ## Consequences
