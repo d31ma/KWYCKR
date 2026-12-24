@@ -1621,7 +1621,7 @@ checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 [[package]]
 name = "yckr-contracts"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=eb1b701a90172ee7b3f472470eaf8c1b0e518981#eb1b701a90172ee7b3f472470eaf8c1b0e518981"
+source = "git+https://github.com/d31ma/YCKR?rev=71bcffbcefab4f23b0b3c7ee7c0199d1b17035fe#71bcffbcefab4f23b0b3c7ee7c0199d1b17035fe"
 dependencies = [
  "serde",
  "serde_json",
@@ -1631,7 +1631,7 @@ dependencies = [
 [[package]]
 name = "yckr-core"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=eb1b701a90172ee7b3f472470eaf8c1b0e518981#eb1b701a90172ee7b3f472470eaf8c1b0e518981"
+source = "git+https://github.com/d31ma/YCKR?rev=71bcffbcefab4f23b0b3c7ee7c0199d1b17035fe#71bcffbcefab4f23b0b3c7ee7c0199d1b17035fe"
 dependencies = [
  "cap-std",
  "command-group",
@@ -1649,7 +1649,7 @@ dependencies = [
 [[package]]
 name = "yckr-diagnostics"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=eb1b701a90172ee7b3f472470eaf8c1b0e518981#eb1b701a90172ee7b3f472470eaf8c1b0e518981"
+source = "git+https://github.com/d31ma/YCKR?rev=71bcffbcefab4f23b0b3c7ee7c0199d1b17035fe#71bcffbcefab4f23b0b3c7ee7c0199d1b17035fe"
 dependencies = [
  "serde",
 ]
@@ -1657,12 +1657,12 @@ dependencies = [
 [[package]]
 name = "yckr-duplication"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=eb1b701a90172ee7b3f472470eaf8c1b0e518981#eb1b701a90172ee7b3f472470eaf8c1b0e518981"
+source = "git+https://github.com/d31ma/YCKR?rev=71bcffbcefab4f23b0b3c7ee7c0199d1b17035fe#71bcffbcefab4f23b0b3c7ee7c0199d1b17035fe"
 
 [[package]]
 name = "yckr-serve"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=eb1b701a90172ee7b3f472470eaf8c1b0e518981#eb1b701a90172ee7b3f472470eaf8c1b0e518981"
+source = "git+https://github.com/d31ma/YCKR?rev=71bcffbcefab4f23b0b3c7ee7c0199d1b17035fe#71bcffbcefab4f23b0b3c7ee7c0199d1b17035fe"
 dependencies = [
  "axum",
  "base64",
@@ -1682,7 +1682,7 @@ dependencies = [
 [[package]]
 name = "yckr-source"
 version = "0.0.0-phase4"
-source = "git+https://github.com/d31ma/YCKR?rev=eb1b701a90172ee7b3f472470eaf8c1b0e518981#eb1b701a90172ee7b3f472470eaf8c1b0e518981"
+source = "git+https://github.com/d31ma/YCKR?rev=71bcffbcefab4f23b0b3c7ee7c0199d1b17035fe#71bcffbcefab4f23b0b3c7ee7c0199d1b17035fe"
 dependencies = [
  "brotli",
  "cap-fs-ext",
