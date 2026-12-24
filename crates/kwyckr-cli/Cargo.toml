@@ -30,6 +30,9 @@ serde_json.workspace = true
 yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "71bcffbcefab4f23b0b3c7ee7c0199d1b17035fe" }
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "rt-multi-thread", "sync", "time"] }
 
+[build-dependencies]
+yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "71bcffbcefab4f23b0b3c7ee7c0199d1b17035fe" }
+
 [dev-dependencies]
 jsonschema = { version = "0.58.6", default-features = false }
 serde_json.workspace = true

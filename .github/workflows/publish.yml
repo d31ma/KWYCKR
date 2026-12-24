@@ -209,7 +209,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod 0755 "release/${ASSET}"
-          "release/${ASSET}" --version | grep -Fx "${RELEASE_VERSION}"
+          "release/${ASSET}" --version | cut -d ' ' -f 1 | grep -Fx "${RELEASE_VERSION}"
 
       - name: Install Node.js for the lifecycle drill's sample app
         if: runner.os != 'Windows'
@@ -756,7 +756,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod 0755 "release/${ASSET}"
-          test "$("release/${ASSET}" --version)" = "${VERSION}"
+          test "$("release/${ASSET}" --version | cut -d ' ' -f 1)" = "${VERSION}"
 
       - name: Clean-install the Unix executable
         if: runner.os != 'Windows'
@@ -802,7 +802,7 @@ jobs:
 
           mv release/SHA256SUMS.valid release/SHA256SUMS
           sh release/install.sh
-          test "$("${installed}" --version)" = "${VERSION}"
+          test "$("${installed}" --version | cut -d ' ' -f 1)" = "${VERSION}"
 
       - name: Check the downloaded Windows executable version
         if: runner.os == 'Windows'
@@ -811,7 +811,7 @@ jobs:
           VERSION: ${{ needs.validate.outputs.version }}
           ASSET: ${{ matrix.asset }}
         run: |
-          if ((& "release/$env:ASSET" --version) -ne $env:VERSION) { throw 'raw executable version mismatch' }
+          if (((& "release/$env:ASSET" --version) -split ' ')[0] -ne $env:VERSION) { throw 'raw executable version mismatch' }
 
       - name: Make a copy of the release with a corrupted Windows executable
         if: runner.os == 'Windows'
@@ -859,7 +859,7 @@ jobs:
             if ((Get-FileHash -Algorithm SHA256 $installed).Hash -ne $knownGood) { throw 'failed upgrade replaced the installed executable' }
             $env:TAC_BASE_URL = 'http://127.0.0.1:38191/release'
             & ./release/install.ps1
-            if ((& "$env:TAC_INSTALL_DIR/kwyckr.exe" --version) -ne $env:VERSION) { throw 'installed executable version mismatch' }
+            if (((& "$env:TAC_INSTALL_DIR/kwyckr.exe" --version) -split ' ')[0] -ne $env:VERSION) { throw 'installed executable version mismatch' }
           } finally {
             Stop-Process -Id $server.Id -Force
           }

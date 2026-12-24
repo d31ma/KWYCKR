@@ -12,6 +12,10 @@ own, independent major versions.
 
 ### Changed
 
+- **`--version` names the commit.** `kwyckr --version` prints the release
+  version and the commit of the build, such as `26.46.02 (23453c221aa5)`. A
+  build outside a git repository prints only the version. A script that
+  compares the whole line must now compare its first word.
 - **The check of `@Needs` names covers more JavaScript and TypeScript code.**
   `KW2015` now also stops a wrong name in a service with one instance for each
   component, in a class in `client/delegates`, and in a field whose `@Named`

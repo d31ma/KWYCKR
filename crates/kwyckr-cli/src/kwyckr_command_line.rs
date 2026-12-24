@@ -11,6 +11,7 @@ use crate::types_command::TypesCommand;
 use clap::{CommandFactory, FromArgMatches as _, Parser};
 use kwyckr::Failure;
 use yckr_cli::{CacheCommand, CommandWords, DiagnosticFormat};
+use yckr_contracts::BuildCommit;
 
 #[derive(Debug, Parser)]
 #[command(
@@ -36,7 +37,10 @@ impl KwyckrCommandLine {
     pub async fn run() {
         let cli = Self::parsed();
         if cli.version || cli.version_upper {
-            println!("{}", yckr_contracts::PRODUCT_VERSION);
+            println!(
+                "{}",
+                BuildCommit::version_text(option_env!("PRODUCT_COMMIT"))
+            );
             return;
         }
         let Some(command) = &cli.command else {

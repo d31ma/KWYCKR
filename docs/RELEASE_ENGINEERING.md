@@ -21,6 +21,9 @@ implementation metadata. They do not replace the product version in `VERSION`
 and in the artifact manifest. The build embeds `VERSION` at compile time in
 `kwyckr --version` and in native artifact manifests. So when the release identity
 changes, the executable cannot keep reporting the internal Cargo version.
+`kwyckr --version` also prints the commit of the build after the version, such
+as `26.12.03.07 (23453c221aa5)`. A build outside a git repository prints only
+the version. A script that needs the version reads the first word.
 
 The version form is `YY.MM.WW.DD`, taken from the UTC release date: the
 two-digit year, the month, the week of the month and the ISO weekday

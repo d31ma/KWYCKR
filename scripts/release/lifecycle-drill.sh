@@ -201,7 +201,7 @@ check_installed() {
   expected_version="$(node -p 'require(process.argv[1]).release_version' "${artifact}/manifest.json")"
   local installed
   installed="$("${prefix}/bin/kwyckr" --version)" || fail "the installed binary does not run"
-  [ "${installed}" = "${expected_version}" ] \
+  [ "${installed%% *}" = "${expected_version}" ] \
     || fail "installed version '${installed}' does not match the archive manifest '${expected_version}'"
   [ "$(checksum "${prefix}/bin/kwyckr")" = "$(checksum "${artifact}/bin/kwyckr")" ] \
     || fail "the installed binary is not the archive's binary"
