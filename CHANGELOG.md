@@ -12,6 +12,11 @@ own, independent major versions.
 
 ### Changed
 
+- **A `@Needs` name that matches nothing stops the build.** In a JavaScript or
+  TypeScript client service or delegate, such a field stayed undefined, and
+  the build said nothing. Now the build stops with `KW2015`. The message names
+  the class, the field and the names that exist. A service with one instance
+  for each component still gets a property that a page passes under that name.
 - **A built page holds its fixed text for readers without scripts.** The build
   writes the headings, paragraphs, lists, tables and links of a page into the
   `noscript` part of its HTML, so a search engine that runs no scripts can read
