@@ -12,7 +12,7 @@ object Middleware {
     }
 
     fun after(exchange: HttpExchange) {
-        exchange.responseHeaders.add("x-served-by", "tachyon")
+        exchange.responseHeaders.add("x-served-by", "kwyckr")
         exchange.sendResponseHeaders(204, -1)
     }
 }

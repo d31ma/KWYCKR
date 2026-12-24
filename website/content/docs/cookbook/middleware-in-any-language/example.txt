@@ -12,4 +12,4 @@ class Middleware:
 
     @staticmethod
     def after(request):
-        return (HTTPStatus.NO_CONTENT, {"x-served-by": "tachyon"}, "")
+        return (HTTPStatus.NO_CONTENT, {"x-served-by": "kwyckr"}, "")

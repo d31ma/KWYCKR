@@ -18,7 +18,7 @@ public:
     yckr::http::HttpResponseMessage after(const yckr::http::HttpRequestMessage& request) {
         yckr::http::HttpResponseMessage response;
         response.statusCode = yckr::http::HttpStatusCode::NoContent;
-        response.headers.add("x-served-by", "tachyon");
+        response.headers.add("x-served-by", "kwyckr");
         return response;
     }
 };

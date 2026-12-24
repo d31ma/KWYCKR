@@ -46,7 +46,7 @@ padding: .05em .35em;
 }
 }
 
-/* @tachyon-generated-tailwind:start */
+/* @generated-tailwind:start */
 /*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
 @layer utilities {
   .mx-auto {
@@ -68,4 +68,4 @@ padding: .05em .35em;
     opacity: 85%;
   }
 }
-/* @tachyon-generated-tailwind:end */
+/* @generated-tailwind:end */

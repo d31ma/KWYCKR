@@ -14,7 +14,7 @@ application's client/services/ReportService.<extension>, replacing that
 language's browser example. Keep the same page and component HTML.
 
 Each native alternative is Service + NeedsAll. Its typed WindowControls
-field is filled by Tachyon's native activation provider. The service does
+field is filled by KWYCKR's native activation provider. The service does
 not construct the provider or import a platform API. The native host
 registers its window adapter and checks the manifest grants again.
 

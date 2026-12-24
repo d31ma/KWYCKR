@@ -16,6 +16,6 @@ func (Middleware) Before(request *http.Request) *http.Response {
 }
 
 func (Middleware) After(request *http.Request) *http.Response {
-	header := http.Header{"X-Served-By": {"tachyon"}}
+	header := http.Header{"X-Served-By": {"kwyckr"}}
 	return &http.Response{StatusCode: http.StatusNoContent, Header: header}
 }

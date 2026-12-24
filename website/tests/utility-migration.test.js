@@ -64,7 +64,7 @@ describe('actual documentation source with the published catalogues', () => {
   })
 
   test('search reads a section summary', async () => {
-    const hits = DocumentationUtils.search('Tachyon passes one when it creates the service', await PublishedData.read('docs'), await PublishedData.read('features'), 100)
+    const hits = DocumentationUtils.search('KWYCKR passes one when it creates the service', await PublishedData.read('docs'), await PublishedData.read('features'), 100)
     expect(hits.map(entry => entry.path)).toContain('/docs/annotations#lifecycle-and-events-client')
   })
 })

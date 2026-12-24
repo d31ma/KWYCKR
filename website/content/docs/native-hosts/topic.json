@@ -1,6 +1,6 @@
 {
   "title": "Native hosts",
-  "summary": "A native host is the desktop or mobile app that Tachyon builds for a target. It shows your pages in the WebView, the browser view that is built into the operating system. So the app shows exactly what the browser shows.",
+  "summary": "A native host is the desktop or mobile app that KWYCKR builds for a target. It shows your pages in the WebView, the browser view that is built into the operating system. So the app shows exactly what the browser shows.",
   "before": [
     "devices"
   ],

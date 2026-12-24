@@ -58,7 +58,7 @@
   "groups": [
     {
       "title": "Get started",
-      "summary": "Install Tachyon, build your first app, learn where each file goes, and preview it.",
+      "summary": "Install KWYCKR, build your first app, learn where each file goes, and preview it.",
       "topics": [
         "install",
         "first-app",
@@ -68,7 +68,7 @@
     },
     {
       "title": "Pages (client)",
-      "summary": "The client is the frontend part of Tachyon. Make pages, show values, and keep data in the browser.",
+      "summary": "The client is the frontend part of KWYCKR. Make pages, show values, and keep data in the browser.",
       "topics": [
         "pages",
         "templates",
@@ -80,7 +80,7 @@
     },
     {
       "title": "Server",
-      "summary": "The server is the backend part of Tachyon. Answer requests, return models, check values, and read settings and data.",
+      "summary": "The server is the backend part of KWYCKR. Answer requests, return models, check values, and read settings and data.",
       "topics": [
         "controllers",
         "models",
@@ -186,7 +186,7 @@
   "topics": {
     "install": {
       "title": "Install",
-      "summary": "Tachyon is a full-stack framework: it makes both the frontend (the pages that run in the browser) and the backend (the server that answers requests). The client is the frontend part. The server is the backend part. You install one program, `yckr`. It creates, previews, builds and tests your app."
+      "summary": "KWYCKR is a full-stack framework: it makes both the frontend (the pages that run in the browser) and the backend (the server that answers requests). The client is the frontend part. The server is the backend part. You install one program, `yckr`. It creates, previews, builds and tests your app."
     },
     "first-app": {
       "title": "Your first app",
@@ -197,7 +197,7 @@
     },
     "project-folders": {
       "title": "Project folders and roles",
-      "summary": "Tachyon finds your code by its folder and its file name, so you write no setup code. A role is the job of a class, such as service or controller. The role decides the folder. A file in the wrong folder fails with `TY1310` before the app runs. Role types for `Allow`, such as `Admin`, are empty classes in `server/roles`.",
+      "summary": "KWYCKR finds your code by its folder and its file name, so you write no setup code. A role is the job of a class, such as service or controller. The role decides the folder. A file in the wrong folder fails with `TY1310` before the app runs. Role types for `Allow`, such as `Admin`, are empty classes in `server/roles`.",
       "before": [
         "first-app"
       ]
@@ -225,7 +225,7 @@
     },
     "services": {
       "title": "Services",
-      "summary": "A service is a class in `client/services` that holds the data and the actions of a view. The view names the service, and Tachyon creates it. For example, a view refers to `BasketService` as `basket` and shows `{basket.count}`. When a field changes, the page updates.",
+      "summary": "A service is a class in `client/services` that holds the data and the actions of a view. The view names the service, and KWYCKR creates it. For example, a view refers to `BasketService` as `basket` and shows `{basket.count}`. When a field changes, the page updates.",
       "before": [
         "templates"
       ]
@@ -284,7 +284,7 @@
     },
     "route-access": {
       "title": "Who may call a route",
-      "summary": "Every route says who may call it: anyone, any signed-in user, or only some roles. One identity provider class tells Tachyon who is signed in, and Tachyon answers 401 or 403 before your code runs.",
+      "summary": "Every route says who may call it: anyone, any signed-in user, or only some roles. One identity provider class tells KWYCKR who is signed in, and KWYCKR answers 401 or 403 before your code runs.",
       "before": [
         "controllers"
       ]
@@ -306,7 +306,7 @@
     },
     "server-data": {
       "title": "Server data",
-      "summary": "The server can connect to a SQL database, to the FYLO document store and to Redis for you. You name them in `server/application.json`, and a Store class gets them with `Needs`. Values always go in as parameters: Tachyon refuses query text built from pieces. With FYLO, DataSource also reads and changes documents by id, scrolls through any number of them with a cursor, manages collections and runs a durable queue.",
+      "summary": "The server can connect to a SQL database, to the FYLO document store and to Redis for you. You name them in `server/application.json`, and a Store class gets them with `Needs`. Values always go in as parameters: KWYCKR refuses query text built from pieces. With FYLO, DataSource also reads and changes documents by id, scrolls through any number of them with a cursor, manages collections and runs a durable queue.",
       "before": [
         "controllers",
         "application-configuration"
@@ -330,14 +330,14 @@
     },
     "topics": {
       "title": "Topics",
-      "summary": "A topic is a model marked `Topic`. When one part of the app publishes a value of that model, Tachyon sends it to the listeners in the server languages that have topics and in open pages.",
+      "summary": "A topic is a model marked `Topic`. When one part of the app publishes a value of that model, KWYCKR sends it to the listeners in the server languages that have topics and in open pages.",
       "before": [
         "application-events"
       ]
     },
     "service-languages": {
       "title": "Choosing a service language",
-      "summary": "You can write a client service in JavaScript, TypeScript, Rust, Go, C#, F#, Swift, Kotlin, Java, Dart or Ruby. Lua, Python and C++ work with limits. \"Which languages can I use?\" lists every language, what it can do, and the languages that Tachyon does not support. A service runs in the page on every target, also inside a native app. Some native hosts link Rust, Swift, Kotlin or C# services instead.",
+      "summary": "You can write a client service in JavaScript, TypeScript, Rust, Go, C#, F#, Swift, Kotlin, Java, Dart or Ruby. Lua, Python and C++ work with limits. \"Which languages can I use?\" lists every language, what it can do, and the languages that KWYCKR does not support. A service runs in the page on every target, also inside a native app. Some native hosts link Rust, Swift, Kotlin or C# services instead.",
       "before": [
         "services"
       ]
@@ -351,7 +351,7 @@
     },
     "native-services": {
       "title": "Rust, Go and C# in the browser",
-      "summary": "A service written in Rust, Go, C#, F#, Swift, Kotlin, Java, Dart or Ruby can run in the browser as WebAssembly, a compiled format that browsers run. Lua and Python services run there too, on runtimes that Tachyon ships, and C++ services that Emscripten compiles, all with limits. In a desktop or mobile app, Swift, Kotlin, C# and Rust services can run as native code instead.",
+      "summary": "A service written in Rust, Go, C#, F#, Swift, Kotlin, Java, Dart or Ruby can run in the browser as WebAssembly, a compiled format that browsers run. Lua and Python services run there too, on runtimes that KWYCKR ships, and C++ services that Emscripten compiles, all with limits. In a desktop or mobile app, Swift, Kotlin, C# and Rust services can run as native code instead.",
       "before": [
         "service-languages"
       ]
@@ -365,7 +365,7 @@
     },
     "native-hosts": {
       "title": "Native hosts",
-      "summary": "A native host is the desktop or mobile app that Tachyon builds for a target. It shows your pages in the WebView, the browser view that is built into the operating system. So the app shows exactly what the browser shows.",
+      "summary": "A native host is the desktop or mobile app that KWYCKR builds for a target. It shows your pages in the WebView, the browser view that is built into the operating system. So the app shows exactly what the browser shows.",
       "before": [
         "devices"
       ]
@@ -386,14 +386,14 @@
     },
     "native-menus": {
       "title": "Native menus",
-      "summary": "A macOS, Linux or Windows app that Tachyon builds has a menu bar. `tac.application.menus` in `client/manifest.json` adds your own items to the File, View and Help menus, and `tac.application.tray` adds one or more icons with their own menus to the system tray. An item opens a page of the app, or it runs a menu action: a method of a service that lives as long as the app.",
+      "summary": "A macOS, Linux or Windows app that KWYCKR builds has a menu bar. `tac.application.menus` in `client/manifest.json` adds your own items to the File, View and Help menus, and `tac.application.tray` adds one or more icons with their own menus to the system tray. An item opens a page of the app, or it runs a menu action: a method of a service that lives as long as the app.",
       "before": [
         "window-controls"
       ]
     },
     "dependency-injection": {
       "title": "Dependency injection",
-      "summary": "Dependency injection means that Tachyon creates the objects that a class needs and puts them into its fields. Mark a field with `Needs`, or mark the class with `NeedsAll`. `Lifetime` says how long one object lives.",
+      "summary": "Dependency injection means that KWYCKR creates the objects that a class needs and puts them into its fields. Mark a field with `Needs`, or mark the class with `NeedsAll`. `Lifetime` says how long one object lives.",
       "before": [
         "services",
         "controllers"
@@ -423,7 +423,7 @@
     },
     "modules-and-lifecycle": {
       "title": "Modules and lifecycle",
-      "summary": "This page explains how Tachyon groups your files into programs, and how it starts and stops the process that answers a request.",
+      "summary": "This page explains how KWYCKR groups your files into programs, and how it starts and stops the process that answers a request.",
       "before": [
         "project-folders",
         "controllers"
@@ -431,7 +431,7 @@
     },
     "isolation-and-security": {
       "title": "Isolation and security",
-      "summary": "Tachyon refuses four dangerous mistakes when it builds, runs each request in a supervised process that it replaces after any failure, and adds security headers to every answer. This page explains these rules and limits, and the rules for code that runs in the browser.",
+      "summary": "KWYCKR refuses four dangerous mistakes when it builds, runs each request in a supervised process that it replaces after any failure, and adds security headers to every answer. This page explains these rules and limits, and the rules for code that runs in the browser.",
       "before": [
         "controllers"
       ]
@@ -446,7 +446,7 @@
     },
     "utilities": {
       "title": "Utilities",
-      "summary": "Tachyon refuses a block of code that repeats (TY1315). Move it into a static method of a utility class in client/shared/utils (client) or server/utils (server), and call it from both places.",
+      "summary": "KWYCKR refuses a block of code that repeats (TY1315). Move it into a static method of a utility class in client/shared/utils (client) or server/utils (server), and call it from both places.",
       "before": [
         "cohesive-services"
       ]
@@ -488,7 +488,7 @@
     },
     "public-only-when-used": {
       "title": "Public only when used",
-      "summary": "A method or field of a class is public only when a view, another class or Tachyon uses it. Everything else is private. The build checks this with TY1333.",
+      "summary": "A method or field of a class is public only when a view, another class or KWYCKR uses it. Everything else is private. The build checks this with TY1333.",
       "before": [
         "cohesive-services",
         "named-values"
@@ -539,11 +539,11 @@
     },
     "cookbook": {
       "title": "Cookbook",
-      "summary": "Practical recipes for building Tachyon apps with a frontend-first workflow (you build the client first). Most recipes need only client/. When a recipe needs a server, it shows the smallest controller that answers it."
+      "summary": "Practical recipes for building KWYCKR apps with a frontend-first workflow (you build the client first). Most recipes need only client/. When a recipe needs a server, it shows the smallest controller that answers it."
     },
     "annotations": {
       "title": "Annotations A\u2013Z",
-      "summary": "An annotation is a marker that you put on a class, a field or a method. It tells Tachyon what to do. This page first lists every annotation from A to Z with one line about what it does. Then each group of annotations has a working example in every language that accepts it. The client is the frontend realm (one side of the app), and the server is the backend realm. When a realm or a language does not accept an annotation, the section says so and explains why."
+      "summary": "An annotation is a marker that you put on a class, a field or a method. It tells KWYCKR what to do. This page first lists every annotation from A to Z with one line about what it does. Then each group of annotations has a working example in every language that accepts it. The client is the frontend realm (one side of the app), and the server is the backend realm. When a realm or a language does not accept an annotation, the section says so and explains why."
     },
     "routing-annotations": {
       "title": "Routing glossary",

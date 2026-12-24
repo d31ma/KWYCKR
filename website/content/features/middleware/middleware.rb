@@ -6,6 +6,6 @@ class Middleware
   end
 
   def self.after(request)
-    [204, { "x-served-by" => "tachyon" }, []]
+    [204, { "x-served-by" => "kwyckr" }, []]
   end
 end

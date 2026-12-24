@@ -150,7 +150,7 @@ tac.styleSources, tac.scriptSources                     build
   { "kind": "foundation" } for your own style, or a pinned vendor
   file with package, version, license and sha256 (styleSources
   adds "kind": "vendor"). A vendor script must also be in
-  tac.scripts (TY1365). Tachyon publishes vendor files unchanged.
+  tac.scripts (TY1365). KWYCKR publishes vendor files unchanged.
 
 tac.outgoing.hosts                                      build
   Other hosts that page code may send requests to, such as
@@ -169,7 +169,7 @@ tac.yon.origin                         build, browser, native
 tac.python                                              build
   Exactly { "runtime": "pyodide-314.0.7", "profile": "offline" }
   to run Python services; other values are refused. The build
-  copies the pinned Pyodide files from the Tachyon cache.
+  copies the pinned Pyodide files from the KWYCKR cache.
 
 tac.elements                                            build
   Components to export as custom elements, such as

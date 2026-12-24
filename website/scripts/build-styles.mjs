@@ -4,8 +4,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export class StyleBuild {
-  static _start = '/* @tachyon-generated-tailwind:start */'
-  static _end = '/* @tachyon-generated-tailwind:end */'
+  static _start = '/* @generated-tailwind:start */'
+  static _end = '/* @generated-tailwind:end */'
   static _properties = /@property\s+--[\w-]+\s*\{[^}]*\}/g
 
   /** @type {string} */

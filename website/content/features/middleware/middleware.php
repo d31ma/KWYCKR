@@ -13,6 +13,6 @@ final class Middleware
 
     public static function after(): void
     {
-        header('x-served-by: tachyon');
+        header('x-served-by: kwyckr');
     }
 }

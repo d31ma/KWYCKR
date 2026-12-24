@@ -7,6 +7,6 @@ export class Middleware {
   }
 
   static after(request: Request): Response {
-    return new Response(null, { status: 204, headers: { 'x-served-by': 'tachyon' } })
+    return new Response(null, { status: 204, headers: { 'x-served-by': 'kwyckr' } })
   }
 }

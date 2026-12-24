@@ -15,7 +15,7 @@ impl Middleware {
     fn after(_request: &http::Request<Vec<u8>>) -> http::Response<Vec<u8>> {
         http::Response::builder()
             .status(204)
-            .header("x-served-by", "tachyon")
+            .header("x-served-by", "kwyckr")
             .body(Vec::new())
             .unwrap_or_default()
     }
