@@ -34,6 +34,10 @@ export default class RetentionService {
   ]
   /** @type {string} */
   picked = 'beta'
+  /** @type {string} */
+  menuValue = 'alpha'
+  /** @type {string} */
+  menuLabel = 'Beta'
 
   /** @returns {void} */
   update() {
@@ -64,6 +68,17 @@ export default class RetentionService {
   /** @returns {void} */
   changeObserved() {
     this.mode = 'after'
+  }
+
+  /** @returns {void} */
+  pickMenu() {
+    this.menuValue = 'beta'
+  }
+
+  /** @returns {void} */
+  renameMenu() {
+    this.menuValue = 'alpha'
+    this.menuLabel = 'Second'
   }
 
   /** @returns {void} */

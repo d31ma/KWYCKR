@@ -4,4 +4,7 @@
   <output id="updates">{retention.updates}</output>
   <unknown-wrap><input id="wrapped" aria-label="Wrapped" value="abcdef" /></unknown-wrap>
   <observed-wrap :mode="retention.mode"><input id="observed-input" aria-label="Observed" value="abcdef" /></observed-wrap>
+  <button id="pick-beta" on:click="retention.pickMenu()">Pick beta</button>
+  <button id="rename-menu" on:click="retention.renameMenu()">Rename beta</button>
+  <option-menu id="menu" :value="retention.menuValue"><option value="alpha">Alpha</option><option value="beta">{retention.menuLabel}</option></option-menu>
 </main>

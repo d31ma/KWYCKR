@@ -12,6 +12,11 @@ own, independent major versions.
 
 ### Changed
 
+- **Children that an element has used are not drawn again.** A custom element
+  can read its `<option>` children and draw its own list. When a bound observed
+  attribute changed, the page put the written options back beside that list.
+  Now the element stays as it is when its written children did not change, and
+  the page makes it new when they did.
 - **`--version` names the commit.** `kwyckr --version` prints the release
   version and the commit of the build, such as `26.46.02 (23453c221aa5)`. A
   build outside a git repository prints only the version. A script that

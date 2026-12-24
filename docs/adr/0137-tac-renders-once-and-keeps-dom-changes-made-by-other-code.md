@@ -107,6 +107,12 @@ WebKit, with `ty preview --static` and with the development server:
        removal. Leaving the children out loses Tac's content, and replacing
        the element brings the focus loss back. The element's own nodes are
        not touched, and Tac's children appear once.
+     - **The element removed its written children before this update** (for
+       example, it read `<option>` children and drew its own list): the
+       page does not render them again (amendment 2026-12-23). When the new
+       written children are equal to the old ones, the element is kept with
+       its own nodes. When they differ, the page replaces the element, so it
+       reads the new children.
      - Tac writes the changed attributes of such an element while it plans
        the update, before it checks the element's children, so the check
        sees what the element holds after its callback. Tac does not write

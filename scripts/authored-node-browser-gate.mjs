@@ -123,6 +123,21 @@ class AuthoredNodeBrowserGate {
         this.replaceChildren(document.createTextNode('vendor callback'))
       }
     })
+    customElements.define('option-menu', class extends HTMLElement {
+      static observedAttributes = ['value']
+      connectedCallback() {
+        this.paint()
+      }
+      attributeChangedCallback(name, previous, value) {
+        if (this.isConnected && previous !== value) this.paint()
+      }
+      paint() {
+        const select = document.createElement('select')
+        for (const option of this.querySelectorAll('option')) select.append(new Option(option.textContent, option.value))
+        select.value = this.getAttribute('value')
+        this.replaceChildren(select)
+      }
+    })
   }
 
   /** @param {import('playwright').Browser} browser @param {string} origin @param {RetentionDiagnostics} diagnostics @returns {Promise<void>} */
@@ -415,9 +430,30 @@ class AuthoredNodeBrowserGate {
         }
       }, AuthoredNodeBrowserGate._settle)
       assert.deepEqual(observed, { sameHost: true, replaced: true, focused: true, caret: 2, callbacks: 1 })
+      diagnostics.phase = 'consumed-options'
+      const picked = await AuthoredNodeBrowserGate._menuAfter(page, 'pick-beta')
+      assert.deepEqual(picked, { sameHost: true, children: ['SELECT'], labels: ['Alpha', 'Beta'], value: 'beta' })
+      const renamed = await AuthoredNodeBrowserGate._menuAfter(page, 'rename-menu')
+      assert.deepEqual(renamed, { sameHost: false, children: ['SELECT'], labels: ['Alpha', 'Second'], value: 'alpha' })
     } finally {
       await page.close()
     }
+  }
+
+  /** @param {import('playwright').Page} page @param {string} button @returns {Promise<{sameHost: boolean, children: string[], labels: string[], value: string}>} */
+  static _menuAfter(page, button) {
+    return page.evaluate(async ([id, settle]) => {
+      const host = document.getElementById('menu')
+      document.getElementById(id).click()
+      await new Promise((resolve) => setTimeout(resolve, settle))
+      const menu = document.getElementById('menu')
+      return {
+        sameHost: menu === host,
+        children: [...menu.children].map((child) => child.tagName),
+        labels: [...menu.querySelectorAll('option')].map((option) => option.textContent),
+        value: menu.querySelector('select').value,
+      }
+    }, /** @type {[string, number]} */ ([button, AuthoredNodeBrowserGate._settle]))
   }
 
   /** @param {import('playwright').Browser} browser @param {string} origin @param {RetentionDiagnostics} diagnostics @returns {Promise<void>} */

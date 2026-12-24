@@ -153,10 +153,27 @@ class AuthoredRootUpdate {
   }
   _layout(pair) {
     if (!this._retainable(pair)) return null
+    const consumed = AuthoredRootUpdate._consumed(pair.previous.children)
     const rewritten = AuthoredRootUpdate._writeObserved(pair)
     const slots = this._lightSlots(pair)
     if (slots.length) return this._slotLayout(pair, slots, rewritten)
+    if (consumed && rewritten) return AuthoredRootUpdate._consumedLayout(pair)
     return this._directLayout(pair, rewritten)
+  }
+  static _consumed(children) {
+    const written = children.filter((child) => AuthoredRootUpdate._hasContent(child))
+    return written.length > 0 && written.every((child) => !child.isConnected)
+  }
+  static _hasContent(node) {
+    return node.nodeType !== Node.TEXT_NODE || node.data.trim() !== ''
+  }
+  static _consumedLayout(pair) {
+    const desired = Elements.records.get(pair.fresh).children
+    if (!AuthoredRootUpdate._sameContent(pair.previous.children, desired)) return null
+    return [{ parent: pair.old, previous: [], desired: [] }]
+  }
+  static _sameContent(previous, desired) {
+    return previous.length === desired.length && previous.every((child, index) => child.isEqualNode(desired[index]))
   }
   static _writeObserved(pair) {
     if (!changesObservedAttribute(pair)) return false
