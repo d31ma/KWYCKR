@@ -5,7 +5,11 @@ import (
 
 type PriceUtils struct{}
 
-func (PriceUtils) WithTax(cents int64) (int64, error) {
+func (prices PriceUtils) WithTax(cents int64) (int64, error) {
+	return prices.taxedPrice(cents)
+}
+
+func (PriceUtils) taxedPrice(cents int64) (int64, error) {
 	if cents < 0 {
 		return 0, errors.New("A price is never negative.")
 	}

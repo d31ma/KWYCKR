@@ -12675,7 +12675,7 @@
             },
             {
               "name": "server/utils/PriceUtils.go",
-              "code": "import (\n\t\"errors\"\n\t\"math\"\n)\n\ntype PriceUtils struct{}\n\nfunc (PriceUtils) WithTax(cents int64) (int64, error) {\n\tif cents < 0 {\n\t\treturn 0, errors.New(\"A price is never negative.\")\n\t}\n\treturn int64(math.Round(float64(cents) * 1.2)), nil\n}\n"
+              "code": "import (\n\t\"errors\"\n\t\"math\"\n)\n\ntype PriceUtils struct{}\n\nfunc (prices PriceUtils) WithTax(cents int64) (int64, error) {\n\treturn prices.taxedPrice(cents)\n}\n\nfunc (PriceUtils) taxedPrice(cents int64) (int64, error) {\n\tif cents < 0 {\n\t\treturn 0, errors.New(\"A price is never negative.\")\n\t}\n\treturn int64(math.Round(float64(cents) * 1.2)), nil\n}\n"
             },
             {
               "name": "server/tests/PriceTestSetup.go",
@@ -12687,7 +12687,7 @@
             },
             {
               "name": "server/utils/PriceUtils.rb",
-              "code": "class PriceUtils\n  def self.with_tax(cents)\n    raise ArgumentError, \"A price is never negative.\" if cents.negative?\n\n    (cents * 1.2).round\n  end\nend\n"
+              "code": "class PriceUtils\n  def self.with_tax(cents)\n    _taxed_price(cents)\n  end\n\n  def self._taxed_price(cents)\n    raise ArgumentError, \"A price is never negative.\" if cents.negative?\n\n    (cents * 1.2).round\n  end\nend\n"
             },
             {
               "name": "server/tests/PriceTestSetup.rb",
