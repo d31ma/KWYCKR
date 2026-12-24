@@ -9,7 +9,7 @@
       "include": "../storage/signals-between-components/section.json"
     },
     {
-      "include": "based-on-spring-owned-by-tachyon/section.json"
+      "include": "based-on-spring-with-its-own-rules/section.json"
     },
     {
       "include": "browser-services-javascript-and-typescript/section.json"

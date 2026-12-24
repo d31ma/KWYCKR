@@ -182,7 +182,7 @@ min-height: 44px;
   text-underline-offset: .2em;
 }
 
-/* @tachyon-generated-tailwind:start */
+/* @generated-tailwind:start */
 /*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
 @layer utilities {
   .px-4 {
@@ -200,4 +200,4 @@ min-height: 44px;
     line-height: var(--tw-leading, var(--text-xs--line-height, 1.5));
   }
 }
-/* @tachyon-generated-tailwind:end */
+/* @generated-tailwind:end */

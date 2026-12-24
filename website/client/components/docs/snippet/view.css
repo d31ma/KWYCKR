@@ -254,7 +254,7 @@ display: flex;
 }
 }
 
-/* @tachyon-generated-tailwind:start */
+/* @generated-tailwind:start */
 /*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
 @layer utilities {
   .sr-only {
@@ -269,4 +269,4 @@ display: flex;
     border-width: 0;
   }
 }
-/* @tachyon-generated-tailwind:end */
+/* @generated-tailwind:end */

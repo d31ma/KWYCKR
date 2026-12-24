@@ -19,7 +19,7 @@ Runtime selection belongs to the deployment. Set the runtime programs in server/
 Node is the default JavaScript runtime. Overrides must support the
 authored JavaScript or TypeScript syntax and pass the capability probe.
 
-Every language uses the same annotations. Tachyon reads the method
+Every language uses the same annotations. KWYCKR reads the method
 signature and the models, and checks the request before the method runs.
 No framework imports, runtime annotation libraries,
 base classes, registration calls, or third-party packages are required.

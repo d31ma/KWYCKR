@@ -14,7 +14,7 @@ Which languages a socket is written in
   .dart      a @SocketRoute class; the session has openSessions()
   .hpp       a [[SocketRoute]] class; the session has openSessions()
 
-Every server language holds a socket. Tachyon keeps one handler
+Every server language holds a socket. KWYCKR keeps one handler
 process running for the whole connection, and the runner or
 prelude of each language reads the socket's message frames while
 the class runs. Each language names the session methods in its

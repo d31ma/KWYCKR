@@ -803,7 +803,7 @@ async function bundleNativeAlternatives(label, clientFiles, nativeFiles) {
 
 /** @param {string} label */
 function reportMissingPythonRuntime(label) {
-  const reason = `the pinned Python web runtime (Pyodide ${PythonWebRuntime.version}) is not in the Tachyon cache; yckr --kw doctor shows where it goes`
+  const reason = `the pinned Python web runtime (Pyodide ${PythonWebRuntime.version}) is not in the KWYCKR cache; yckr --kw doctor shows where it goes`
   if (Settings.requireToolchains) fail(label, new Error(reason))
   else skip(label, reason)
 }

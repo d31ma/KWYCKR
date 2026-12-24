@@ -482,7 +482,7 @@ describe('language coverage', () => {
     expect(swift.code).not.toContain('YON_CATALOG_PAGE_SIZE')
   })
 
-  test('every language Tachyon supports has a snippet in both layers', async () => {
+  test('every language KWYCKR supports has a snippet in both layers', async () => {
     const languages = await SiteData.languages()
     const tac = languages.tac.files.map((file) => file.name.split('.').pop())
     const yon = languages.yon.entries.map((entry) => entry.id)
