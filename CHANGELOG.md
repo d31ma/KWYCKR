@@ -32,9 +32,10 @@ own, independent major versions.
   services that those need. One call shares one object for each service. A
   `@Fake` with the name of the field still wins. Services that need each other
   in a circle are refused, also in a Go or Ruby test that passed before:
-  declare one of them as a `@Fake`. A Go or F# test class now always gets a
-  generated `construct`, so rename your own method of that name. C++ and Lua
-  tests are not changed. In Lua, a needed service stays empty.
+  declare one of them as a `@Fake`. A Go test now gets a generated `construct`
+  when it has a type to build, and an F# test when a type has a `Needs`
+  property, also without a `@Fake`. Rename your own method of that name. C++
+  and Lua tests are not changed. In Lua, a needed service stays empty.
 - **A page with a title and no image gets a small sharing card.** Its head now
   has `twitter:card` with the value `summary`. A page with an image keeps
   `summary_large_image`.
