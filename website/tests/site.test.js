@@ -740,6 +740,12 @@ describe('house style', () => {
     expect(css).toContain(':root[w-theme="dark"],\n:root[w-theme="light"],\n:root[w-theme="auto"] {\n--page-background: var(--w-surface);')
   })
 
+  test('every page has a theme before a script runs, so its text is readable with scripts off', async () => {
+    for (const route of ['dist/web/index.html', 'dist/web/docs/index.html', 'dist/web/docs/_topic/index.html', 'dist/web/docs/features/index.html', 'dist/web/docs/features/_id/index.html']) {
+      expect(await read(route), route).toContain('<html lang="en" w-theme="auto">')
+    }
+  })
+
   test('the page calls the snippet API on its own origin', async () => {
     const manifest = await readJson('client/manifest.json')
     expect(manifest.tac.yon).toBeUndefined()
