@@ -21,6 +21,8 @@ class PageAppsBrowserGate {
   static _engines = ['chromium', 'firefox', 'webkit']
   /** @type {AppsDeploy[]} */
   static _deploys = ['bundle', 'separate']
+  static _roomTitle = 'Blue & <b> | Rooms'
+  static _serviceTitle = 'Title from the service'
   static _plainHttpPrefetch = 'Prefetch request denied: URL must be secure (HTTPS)'
   static _repository = fileURLToPath(new URL('..', import.meta.url))
   static _fixture = 'crates/kwyckr/tests/fixtures/tac-page-apps'
@@ -199,6 +201,8 @@ class PageAppsBrowserGate {
       diagnostics.phase = 'forward-to-chat'
       await PageAppsBrowserGate._checkForward(page)
       assert.equal(diagnostics.shellScripts, 1, 'the shell app loads tac-shell.js once')
+      diagnostics.phase = 'path-titles'
+      if (deploy === 'bundle') await PageAppsBrowserGate._checkPathTitles(page, origin)
       diagnostics.phase = 'direct-chat-load'
       await PageAppsBrowserGate._checkDirectChat(page, origin)
       diagnostics.phase = 'shell-script-failure'
@@ -299,6 +303,40 @@ class PageAppsBrowserGate {
     const snapshot = await PageAppsBrowserGate._waitForHeading(page, 'Chat page')
     assert.equal(snapshot.kept, true, 'Forward between page apps does not reload the document')
     assert.equal(snapshot.chat, 'Chat 0', 'a page service ends when its page leaves the outlet')
+  }
+
+  /** @param {import('playwright').Page} page @param {string} origin @returns {Promise<void>} */
+  static async _checkPathTitles(page, origin) {
+    await PageAppsBrowserGate._checkRoom(page, '#to-room', PageAppsBrowserGate._roomTitle)
+    await page.click('#to-home')
+    await PageAppsBrowserGate._waitForHeading(page, 'Home page')
+    await PageAppsBrowserGate._checkRoom(page, '#to-named', PageAppsBrowserGate._serviceTitle)
+    await page.goBack()
+    await PageAppsBrowserGate._waitForHeading(page, 'Home page')
+    await page.goBack()
+    await PageAppsBrowserGate._waitForTitle(page, PageAppsBrowserGate._roomTitle)
+    await PageAppsBrowserGate._waitForHeading(page, 'Room page')
+    assert.equal((await PageAppsBrowserGate._snapshot(page)).kept, true, 'a link to a page with a path title does not reload the document')
+    const elements = await page.locator('b').count()
+    assert.equal(elements, 0, 'the path value stays text')
+    await page.goto(`${origin}/chat/room/Blue%20%26%20%3Cb%3E`, { waitUntil: 'load', timeout: PageAppsBrowserGate._timeout })
+    await PageAppsBrowserGate._waitForTitle(page, PageAppsBrowserGate._roomTitle)
+    await PageAppsBrowserGate._waitForHeading(page, 'Room page')
+    await page.goto(`${origin}/chat/room/named`, { waitUntil: 'load', timeout: PageAppsBrowserGate._timeout })
+    await PageAppsBrowserGate._waitForTitle(page, PageAppsBrowserGate._serviceTitle)
+    await PageAppsBrowserGate._waitForHeading(page, 'Room page')
+  }
+
+  /** @param {import('playwright').Page} page @param {string} link @param {string} title @returns {Promise<void>} */
+  static async _checkRoom(page, link, title) {
+    await page.click(link)
+    await PageAppsBrowserGate._waitForTitle(page, title)
+    await PageAppsBrowserGate._waitForHeading(page, 'Room page')
+  }
+
+  /** @param {import('playwright').Page} page @param {string} title @returns {Promise<void>} */
+  static async _waitForTitle(page, title) {
+    await page.waitForFunction((text) => document.title === text, title, { timeout: PageAppsBrowserGate._timeout })
   }
 
   /** @param {import('playwright').Page} page @param {string} origin @returns {Promise<void>} */

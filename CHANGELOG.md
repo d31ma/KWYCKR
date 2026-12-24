@@ -12,6 +12,12 @@ own, independent major versions.
 
 ### Changed
 
+- **A route title can hold the value of a path part.** In `tac.metadata`, the
+  route `/products/_id` can have the title `{id} | Catalog`. The page fills in
+  the value from its address, as text, before the first render and after each
+  link between page apps. A service that sets the title comes later and wins.
+  The built HTML holds the `defaults` title, for readers without scripts. A
+  name that the route does not have stops the build with `KW1601`.
 - **Several components can use one class style.** Write the style once in
   `client/shared/`, and put `@import "/shared/styles/section.css";` at the top
   of the `view.css` of each component that uses it. The build puts the rules

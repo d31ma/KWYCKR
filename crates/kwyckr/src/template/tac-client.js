@@ -16,7 +16,7 @@ class ShellView {
     const text = await ShellView.text().catch(() => null)
     if (text === null) return
     const shell = await import('/.tachyon/tac-shell.js').catch(() => null)
-    const parts = { ClientView, Page, Services, ShellView, TacEntityStorage, render, renderNodes, disposeSharedInstance }
+    const parts = { ClientView, Page, PathTitle, Services, ShellView, TacEntityStorage, render, renderNodes, disposeSharedInstance }
     ShellView.module = await shell?.ShellApp.start(text, parts).catch(() => null) ?? null
   }
 
@@ -2183,6 +2183,7 @@ Object.defineProperty(globalThis, '__tachyonTac', {
 })
 globalThis.__tc_rerender = render
 addEventListener('tachyon:rerender', render)
+PathTitle.show()
 await ShellView.load()
 await TacStorage.ready()
 await render().catch(Rendering.alreadyReported)

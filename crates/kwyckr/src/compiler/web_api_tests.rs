@@ -69,10 +69,10 @@ fn a_javascript_service_needs_every_curated_browser_api() {
 fn granted_browser_apis_reach_the_page_head_and_no_grant_adds_nothing() {
     let html = String::from("<html lang=\"en\"><head></head><body></body></html>");
     let mut site = yckr_core::native_site::SiteSettings::default();
-    let plain = super::page_head::PageHead::apply(&site, html.clone(), "/");
+    let plain = super::page_head::PageHead::apply(&site, html.clone(), "/").expect("page head");
     assert!(!plain.contains("tachyon-browser-apis"), "{plain}");
     site.browser_apis = vec![String::from("clipboard"), String::from("share")];
-    let granted = super::page_head::PageHead::apply(&site, html, "/");
+    let granted = super::page_head::PageHead::apply(&site, html, "/").expect("page head");
     assert!(
         granted.contains(r#"<meta name="tachyon-browser-apis" content="clipboard share"></head>"#),
         "{granted}"
@@ -83,10 +83,10 @@ fn granted_browser_apis_reach_the_page_head_and_no_grant_adds_nothing() {
 fn a_declared_yon_origin_reaches_the_page_head_and_none_adds_nothing() {
     let html = String::from("<html lang=\"en\"><head></head><body></body></html>");
     let mut site = yckr_core::native_site::SiteSettings::default();
-    let plain = super::page_head::PageHead::apply(&site, html.clone(), "/");
+    let plain = super::page_head::PageHead::apply(&site, html.clone(), "/").expect("page head");
     assert!(!plain.contains("tachyon-yon-origin"), "{plain}");
     site.yon_origin = Some(String::from("https://api.example.com"));
-    let declared = super::page_head::PageHead::apply(&site, html, "/");
+    let declared = super::page_head::PageHead::apply(&site, html, "/").expect("page head");
     assert!(
         declared.contains(
             r#"<meta name="tachyon-yon-origin" content="https://api.example.com"></head>"#

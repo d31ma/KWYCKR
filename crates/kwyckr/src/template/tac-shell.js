@@ -166,7 +166,7 @@ class SoftNavigation {
   }
 
   static enter({ plan, document: parsed }) {
-    const { ClientView, Page, Services } = ShellApp.runtime
+    const { ClientView, Page, PathTitle, Services } = ShellApp.runtime
     SoftNavigation.disposePageServices()
     ClientView.page = plan
     ClientView.plan = plan
@@ -174,7 +174,7 @@ class SoftNavigation {
     Services.catalog = { ...ShellApp.plan.services, ...plan.services }
     Services.saved = { ...ShellApp.plan.saved, ...plan.saved }
     SoftNavigation.enterApp(parsed)
-    document.title = parsed.title
+    document.title = PathTitle.read(parsed, location)
   }
 
   static enterApp(parsed) {

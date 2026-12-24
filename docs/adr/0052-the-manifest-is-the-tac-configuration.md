@@ -509,3 +509,33 @@ no theme.
   A blocking script may still change one, for example to apply a saved theme.
 - Every page has the same attributes. A page app has its own manifest, so it
   has its own list.
+
+## Amendment (2026-12-24): A route title with a path value
+
+The build writes one HTML file for all values of a path variable, so every
+page of `/products/_id` had the same title. A service had to set a better one.
+
+### Decision
+
+- A `title` in `tac.metadata` may hold `{name}`, where `name` is a path part of
+  the route: `{id}` for `/products/_id`. Other braces, such as `{ id }` with
+  spaces, stay text.
+- A name that the route does not have stops the build (`KW1601`). This also
+  holds for a title in `defaults` on every route that uses it.
+- The build writes the pieces of the title into the `data-path-title` attribute
+  of the `<title>` element, escaped. The page reads the value from its address,
+  decodes it and sets the title as text, so a value is never read as markup.
+- The page does this once before its first render, and again when a link opens
+  a page of another page app without a reload (ADR 0146). A service that sets
+  the title does so later, so the service wins.
+- The `<title>` text and the social tags in the HTML file cannot know the value.
+  They hold the `defaults` title. Without one, or when that title holds a value
+  too, the name stands in the place of the value: `id | Catalog`. The text for
+  readers without scripts leaves out a value in the same way.
+
+### Consequences
+
+- A search engine that runs no scripts reads the same title for each value.
+- Only `title` has this form. The other members stay fixed.
+- A title that held a word in braces as text now stops the build, or shows the
+  value. Put a space inside the braces to keep the text.
