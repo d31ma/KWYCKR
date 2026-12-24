@@ -40,6 +40,13 @@ mod event_modifier_languages_tests;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod feature_inputs_tests;
+mod fixed_element;
+mod fixed_piece;
+mod fixed_places;
+mod fixed_text;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod fixed_text_tests;
 mod frontend;
 mod go_page_models;
 mod html_names;

@@ -757,7 +757,10 @@ impl<'a> SiteBuild<'a> {
         site: &yckr_core::native_site::SiteSettings,
     ) -> Result<RouteBuildState, Failure> {
         let output_portable = PortablePath::of(&output);
+        let layout = site.layout.as_deref();
+        let layout = layout.and_then(|name| self.components.get(name));
         let rendered = ClientViewRenderer::new(&self.components, &self.services, &self.shared_data)
+            .with_layout(layout)
             .render(
                 program,
                 &output_portable,

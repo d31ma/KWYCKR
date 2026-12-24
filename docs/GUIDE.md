@@ -19,7 +19,9 @@ If you built only `kwyckr`, write `kwyckr` where this guide says `yckr --kw`.
 - Files and directories define routes, components, handlers, and middleware.
 - Client templates support bounded expressions, conditionals, loops,
   components, and slots. The browser renders them. The Client has no
-  server-side rendering (SSR) mode.
+  server-side rendering (SSR) mode. The build writes the fixed text of each
+  page into a `noscript` part for readers without scripts; see
+  [Text for readers without scripts](#text-for-readers-without-scripts).
 - Server handlers return an HTTP status, headers, and a body. The framework does not
   render Server templates. It does not run handlers during a build.
 - A Client service can be written in 14 languages: JavaScript, TypeScript, Dart,
@@ -476,6 +478,27 @@ props and own those values. They do not inherit the caller's loop scope.
   </loop>
 </loop>
 ```
+
+### Text for readers without scripts
+
+The build writes the fixed text of every page into the `noscript` part of its
+HTML, in reading order. A search engine that runs no scripts, and a visitor
+with scripts off, read the same words. A browser with scripts on does not show
+this part.
+
+| Written | Left out |
+| --- | --- |
+| Text of the page's components, of children in their slots, and of the layout component | A sentence with a value in braces: the whole heading, paragraph, link or text beside it |
+| Headings, paragraphs, lists, tables, quotes and `pre` text, without attributes | Everything inside `<logic>`, `<loop>` and `<switch>`, and a sentence around such a part when the part can show text |
+| Links with their fixed `href` | A bound `:href`: only the text of the link is written |
+| The fixed `alt` text of a picture | A property that a component shows as `{title}`; pass the text as a child in a slot instead |
+| The line "This page needs JavaScript." after the text | Elements with `hidden`, `<dialog>`, form values, `<svg>` and `<style>` |
+
+A page without fixed text has only the last line. A page app with its own
+`tac.mount` holds its own text, without the text of the site's layout. The
+build evaluates no expression for this part, and there is no setting to turn
+it off, because it holds only text that the page's files already hold
+([ADR 0015](adr/0015-tac-is-exclusively-client-rendered.md)).
 
 ## Server REST endpoints
 

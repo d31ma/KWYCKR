@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2026-08-10
 - Supersedes: ADR 0006, ADR 0009, ADR 0010, and the production-rendering assumptions of ADR 0013
-- Amended: 2026-10-03 (control elements), 2026-11-10 (`aria-*` booleans), 2026-11-14 (objects and arrays on custom elements, ADR 0136)
+- Amended: 2026-10-03 (control elements), 2026-11-10 (`aria-*` booleans), 2026-11-14 (objects and arrays on custom elements, ADR 0136), 2026-12-23 (fixed text in `noscript`)
 
 ## Context
 
@@ -188,3 +188,27 @@ closed, and a closed menu had no state at all.
   `true` after `toggle()`; the JavaScript service runs in the browser test
   (`scripts/tac-client-test.mjs`). The docs section "ARIA states from
   true-or-false fields" shows the service in every language.
+
+## Amendment (2026-12-23): the `noscript` part holds the fixed text of the page
+
+By user decision, the build writes the fixed text of each page into the
+`noscript` element of its document, before the message that the page needs
+JavaScript. Without it, a search engine that runs no scripts found no text in
+a built page.
+
+- The text is a copy for readers without scripts. It is not a rendered view:
+  the renderer never reads it, takes it over or updates it, and a browser with
+  scripts on treats it as inert text. So no hydration mismatch can come back.
+- The compiler still evaluates no expression, chooses no branch and expands no
+  loop. Text that depends on one of these is left out. A sentence with such a
+  part is left out whole.
+- Components, slots and the layout component are followed, because their fixed
+  text does not depend on a value. A property that a component shows with an
+  expression is a value, so it is left out.
+- Only text, a fixed set of text elements and fixed link targets are written.
+  There are no ids, classes, styles, scripts, pictures or other attributes, so
+  the part loads nothing and cannot match a query for the render plan.
+- "Emit a rendered component subtree" in the decision above, and the first
+  acceptance gate, still hold for everything outside `noscript`.
+- There is no setting. The part holds only text that the render plan in the
+  same document already holds.

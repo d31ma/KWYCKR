@@ -12,6 +12,12 @@ own, independent major versions.
 
 ### Changed
 
+- **A built page holds its fixed text for readers without scripts.** The build
+  writes the headings, paragraphs, lists, tables and links of a page into the
+  `noscript` part of its HTML, so a search engine that runs no scripts can read
+  them. Text with a value in braces, and text inside `logic`, `loop` and
+  `switch`, is left out. The page with scripts on is the same. Every page with
+  fixed text gets larger by about the size of that text.
 - **Children that an element has used are not drawn again.** A custom element
   can read its `<option>` children and draw its own list. When a bound observed
   attribute changed, the page put the written options back beside that list.

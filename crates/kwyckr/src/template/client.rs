@@ -1,4 +1,5 @@
 use super::component_slots::ComponentSlots;
+use super::fixed_text::FixedText;
 use super::model::{ConditionalBranch, EventArgument, EventBinding};
 use super::slotted_children::SlottedChildren;
 use super::{
@@ -28,6 +29,7 @@ pub(crate) struct ClientViewRenderer<'a> {
     components: &'a ComponentRegistry,
     services: &'a ServiceRegistry,
     shared_data: &'a BTreeSet<String>,
+    layout: Option<&'a ComponentDefinition>,
 }
 
 impl<'a> ClientViewRenderer<'a> {
@@ -89,7 +91,12 @@ impl<'a> ClientViewRenderer<'a> {
             components,
             services,
             shared_data,
+            layout: None,
         }
+    }
+
+    pub(crate) const fn with_layout(self, layout: Option<&'a ComponentDefinition>) -> Self {
+        Self { layout, ..self }
     }
 
     pub(crate) fn render(
@@ -120,12 +127,17 @@ impl<'a> ClientViewRenderer<'a> {
             Vec::new(),
         );
         Ok(ClientRenderedView {
-            html: page_html(&plan),
+            html: page_html(&plan, &self.fixed_text(program)),
             source_map,
             components: encoder.used_components,
             services: reached,
             page_bindings: encoder.page_bindings,
         })
+    }
+
+    fn fixed_text(&self, program: &TemplateProgram) -> String {
+        let layout = self.layout.map(|layout| layout.program().nodes.as_slice());
+        FixedText::of_page(self.components, &program.nodes, layout)
     }
 
     pub(crate) fn element(
@@ -751,14 +763,23 @@ impl<'a> Encoder<'a> {
     }
 }
 
-fn page_html(plan: &str) -> String {
+fn page_html(plan: &str, fixed_text: &str) -> String {
+    let without_scripts = without_scripts(fixed_text);
     format!(
         "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\
          <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
          <script id=\"tachyon-view\" type=\"application/json\" data-tachyon-runtime>{plan}</script>\
          <script type=\"module\" src=\"/.tachyon/tac-client.js\" data-tachyon-runtime></script>\
-         </head><body><noscript>This page needs JavaScript.</noscript></body></html>"
+         </head><body><noscript>{without_scripts}</noscript></body></html>"
     )
+}
+
+fn without_scripts(fixed_text: &str) -> String {
+    let notice = "This page needs JavaScript.";
+    if fixed_text.is_empty() {
+        return String::from(notice);
+    }
+    format!("{fixed_text}<p>{notice}</p>")
 }
 
 fn mount_policy(

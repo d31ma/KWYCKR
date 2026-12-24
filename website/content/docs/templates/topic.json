@@ -33,6 +33,9 @@
       "include": "shared-data-and-the-page/section.json"
     },
     {
+      "include": "text-for-visitors-without-scripts/section.json"
+    },
+    {
       "include": "what-an-update-keeps/section.json"
     },
     {

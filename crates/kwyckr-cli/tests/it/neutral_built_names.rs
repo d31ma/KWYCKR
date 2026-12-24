@@ -23,7 +23,8 @@ impl NeutralBuiltNames {
     const RUST_EXTENSION: &'static str = "rs";
     const OLD_LAYER_WORDS: [&'static str; 4] = ["Tac", "TAC", "Yon", "YON"];
     const CLASS_DECLARATION: &'static str = "class ";
-    const NO_JAVASCRIPT: &'static str = "<noscript>This page needs JavaScript.</noscript>";
+    const NO_JAVASCRIPT: &'static str =
+        "<noscript><h1>Home</h1><p>This page needs JavaScript.</p></noscript>";
     const OLD_NAMES: [&'static str; 2] = ["tachyon", "tac-"];
     const OLD_NAMES_STILL_WRITTEN: [&'static str; 65] = [
         "--_tac-owner",
