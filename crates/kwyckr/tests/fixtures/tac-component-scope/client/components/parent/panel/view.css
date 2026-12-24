@@ -8,3 +8,11 @@
   background: rgb(240, 20, 20);
   outline: 3px solid rgb(240, 20, 20);
 }
+
+html[data-theme="dark"] :scope .probe {
+  background: rgb(20, 20, 60);
+}
+
+html[data-theme="dark"] .probe {
+  background: rgb(200, 200, 0);
+}

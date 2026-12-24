@@ -162,6 +162,10 @@ mod unfilled_script_needs;
 #[cfg(test)]
 mod unfilled_script_needs_tests;
 mod unprovided_capability;
+mod unreached_selector;
+mod unreached_style_notes;
+#[cfg(test)]
+mod unreached_style_notes_tests;
 #[cfg(test)]
 mod utility_reach_tests;
 pub(crate) use crate::annotation_modules::utility_module;
