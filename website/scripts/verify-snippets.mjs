@@ -28,6 +28,7 @@ import { PythonWebRuntime } from './python-web-runtime.mjs'
 import { RecordedRuns } from './recorded-runs.mjs'
 import { RunnableExamples } from './runnable-examples.mjs'
 import { SnippetShard } from './snippet-shard.mjs'
+import { TestUnitProjects } from './test-unit-projects.mjs'
 import { ToolchainFingerprint } from './toolchain-fingerprint.mjs'
 import { TypeCheckProjects } from './type-check-projects.mjs'
 import { MachineToolchains } from '../../scripts/machine-toolchains.mjs'
@@ -859,27 +860,43 @@ function testUnitExtensions(files) {
 }
 
 /**
- * @param {Snippet[]} files
+ * @param {string} label
  * @param {string} extension
- * @returns {string}
+ * @param {string} folder
  */
-function testUnitToolName(files, extension) {
-  const units = files.filter(file => isTestUnit(file.name) && path.extname(file.name) === extension)
-  const serverOnly = units.length > 0 && units.every(file => file.name.startsWith('server/'))
-  return serverOnly ? `server/unit${extension}` : `unit${extension}`
+async function canRunTestUnits(label, extension, folder) {
+  if (extension !== '.swift') return canRun(label, `${folder}/unit${extension}`)
+  if (stopAfterRepeatedLoadFailures(label, extension)) return false
+  if (await isToolAvailable('swiftc')) return true
+  skip(label, 'toolchain unavailable or failed its bounded startup probe: swiftc')
+  return false
+}
+
+/**
+ * @param {string} binary
+ * @param {string[]} testArguments
+ */
+async function checkTestUnits(binary, testArguments) {
+  const output = await runCommand(binary, testArguments, { timeout: 300_000 })
+  assert.match(output, /^\d+ passed, 0 failed\.$/m, output)
+  assert.doesNotMatch(output, /^No test units found/m, output)
 }
 
 /**
  * @param {string} label
  * @param {string} extension
- * @param {Snippet[]} files
+ * @param {import('./test-unit-projects.mjs').TestUnitProject} project
+ * @param {string[]} coverage
  */
-async function canRunTestUnits(label, extension, files) {
-  if (extension !== '.swift') return canRun(label, testUnitToolName(files, extension))
-  if (stopAfterRepeatedLoadFailures(label, extension)) return false
-  if (await isToolAvailable('swiftc')) return true
-  skip(label, 'toolchain unavailable or failed its bounded startup probe: swiftc')
-  return false
+async function runTestUnitProject(label, extension, project, coverage) {
+  if (!await canRunTestUnits(label, extension, project.folder)) return
+  await inStagingDirectory(label, async root => {
+    for (const file of project.files) writeSnippetFile(root, file.name, file.code)
+    const testArguments = ['test', root, ...coverage]
+    const binary = Settings.products[project.product].path
+    const cached = await unlessPassedBefore(label, root, [project.product, ...testArguments], () => checkTestUnits(binary, testArguments))
+    pass(`${label}${cached}`, 'unit')
+  })
 }
 
 /**
@@ -891,20 +908,9 @@ async function runTestUnits(label, files, earlierSteps) {
   const coverage = earlierSteps.length > 0 ? ['--coverage'] : []
   for (const extension of testUnitExtensions(files)) {
     if (!isSelectedLanguage(`unit${extension}`)) continue
-    const stepLabel = `${label} [${extension.slice(1)}]`
-    if (!await canRunTestUnits(stepLabel, extension, files)) continue
-    await inStagingDirectory(stepLabel, async root => {
-      for (const file of [...earlierSteps, ...files]) {
-        if (path.extname(file.name) === extension) writeSnippetFile(root, file.name, file.code)
-      }
-      const testArguments = ['test', root, ...coverage]
-      const cached = await unlessPassedBefore(stepLabel, root, testArguments, async () => {
-        const output = await runCommand(Settings.binary, testArguments, { timeout: 300_000 })
-        assert.match(output, /^\d+ passed, 0 failed\.$/m, output)
-        assert.doesNotMatch(output, /^No test units found/m, output)
-      })
-      pass(`${stepLabel}${cached}`, 'unit')
-    })
+    for (const project of TestUnitProjects.collect(files, earlierSteps, extension)) {
+      await runTestUnitProject(`${label} / ${project.folder} tests [${extension.slice(1)}]`, extension, project, coverage)
+    }
   }
 }
 
