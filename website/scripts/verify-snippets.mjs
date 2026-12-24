@@ -15,7 +15,7 @@ import { CommandExampleRun } from './command-example-run.mjs'
 import { CommandExamples } from './command-examples.mjs'
 import { NativeCoverage } from './native-coverage.mjs'
 import { LoadFailures } from './load-failures.mjs'
-import { FyloStaging } from './fylo-staging.mjs'
+import { DocumentStoreStaging } from './document-store-staging.mjs'
 import { SiteContent } from './site-content.mjs'
 import { SharedModuleProbe } from './shared-module-probe.mjs'
 import { SnippetCache } from './snippet-cache.mjs'
@@ -23,7 +23,7 @@ import { SnippetRequest } from './snippet-request.mjs'
 import { SnippetScope } from './snippet-scope.mjs'
 import { SnippetScratch } from './snippet-scratch.mjs'
 import { SocketProbe } from './socket-probe.mjs'
-import { TacRubyWarmUp } from './tac-ruby-warm-up.mjs'
+import { ClientRubyWarmUp } from './client-ruby-warm-up.mjs'
 import { PythonWebRuntime } from './python-web-runtime.mjs'
 import { RecordedRuns } from './recorded-runs.mjs'
 import { RunnableExamples } from './runnable-examples.mjs'
@@ -59,7 +59,7 @@ class Settings {
   static onlySection = readOption('--section=')
   static onlyFeature = readOption('--feature=')
   static shard = SnippetShard.parse(readOption('--shard='))
-  static tacRuby = new TacRubyWarmUp(runCommand, Settings.binary, Settings.scratchRoot, reportWarmUp)
+  static clientRuby = new ClientRubyWarmUp(runCommand, Settings.binary, Settings.scratchRoot, reportWarmUp)
   static commandRun = new CommandExampleRun(Settings.binary, Settings.products, Settings.scratchRoot)
   static cache = new SnippetCache(path.join(Settings.scratchRoot, SnippetCache.folderName), !process.argv.includes('--no-cache'), '')
   static concurrency = chooseConcurrency()
@@ -386,7 +386,7 @@ function pass(label, kind) {
 
 /** @param {string} text */
 function reportWarmUp(text) {
-  record(TacRubyWarmUp.label, 'warm-up')
+  record(ClientRubyWarmUp.label, 'warm-up')
   emit('log', text)
 }
 
@@ -645,7 +645,7 @@ async function inStagingDirectory(label, operation) {
   assert.ok(!Staging.activeDirectories.has(root), `Two steps share one staging directory: ${label}`)
   Staging.activeDirectories.add(root)
   try {
-    if (TacRubyWarmUp.needs(label)) await Settings.tacRuby.ready()
+    if (ClientRubyWarmUp.needs(label)) await Settings.clientRuby.ready()
     emptyStagingDirectory(root)
     await operation(root)
   } catch (error) {
@@ -1089,13 +1089,13 @@ async function executeHandler(label, files, handler, checkValue, expectedError) 
   const handlerExtension = path.extname(handler.name)
   const sameLanguageFiles = files.filter(file => path.extname(file.name) === handlerExtension)
   const source = sameLanguageFiles.map(file => file.code).join('\n')
-  const extraTools = [...(usesRelay(source) ? ['ruby'] : []), ...gatewayTools(sameLanguageFiles), ...FyloStaging.tools(files)]
+  const extraTools = [...(usesRelay(source) ? ['ruby'] : []), ...gatewayTools(sameLanguageFiles), ...DocumentStoreStaging.tools(files)]
   if (!await canRun(label, handler.name, extraTools)) return
   const streaming = isStreamingHandler(handler.code)
   const socket = handler.code.match(Patterns.socketRoute)
   await inStagingDirectory(label, async root => {
     for (const file of files) writeSnippetFile(root, file.name, file.code)
-    FyloStaging.prepare(root)
+    DocumentStoreStaging.prepare(root)
     await withWholeApp(root, async request => {
       if (socket) {
         await checkSocket(label, request, socket[1] || '/')
@@ -1169,7 +1169,7 @@ function recordedExchange(requestPath, options, response, body) {
  */
 function stageRunnable(label, handler, files, routes) {
   if (Settings.runnableFolder === undefined || handler.source === undefined || routes.length === 0) return
-  if (FyloStaging.tools(files).length > 0) return
+  if (DocumentStoreStaging.tools(files).length > 0) return
   const runId = new RunnableExamples(Settings.runnableFolder).stage(handler.source, files, routes)
   emit('log', `staged runnable ${label} as ${runId}`)
 }

@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
-export class FyloStaging {
+export class DocumentStoreStaging {
   static settingsFile = 'server/application.json'
   static systemDiskVariable = 'YCKR_ALLOW_SYSTEM_DISK'
 
@@ -10,8 +10,8 @@ export class FyloStaging {
    * @returns {string[]}
    */
   static tools(files) {
-    const settings = files.find(file => file.name === FyloStaging.settingsFile)
-    if (!settings || !FyloStaging.isFylo(JSON.parse(settings.code))) return []
+    const settings = files.find(file => file.name === DocumentStoreStaging.settingsFile)
+    if (!settings || !DocumentStoreStaging.isFylo(JSON.parse(settings.code))) return []
     return ['fylo']
   }
 
@@ -20,16 +20,16 @@ export class FyloStaging {
    * @returns {{env?: NodeJS.ProcessEnv}}
    */
   static serverOptions(files) {
-    if (FyloStaging.tools(files).length === 0) return {}
-    return { env: { ...process.env, [FyloStaging.systemDiskVariable]: '1' } }
+    if (DocumentStoreStaging.tools(files).length === 0) return {}
+    return { env: { ...process.env, [DocumentStoreStaging.systemDiskVariable]: '1' } }
   }
 
   /** @param {string} root */
   static prepare(root) {
-    const settingsPath = path.join(root, FyloStaging.settingsFile)
+    const settingsPath = path.join(root, DocumentStoreStaging.settingsFile)
     if (!existsSync(settingsPath)) return
     const settings = JSON.parse(readFileSync(settingsPath, 'utf8'))
-    if (!FyloStaging.isFylo(settings)) return
+    if (!DocumentStoreStaging.isFylo(settings)) return
     const dataRoot = `${root}.fylo`
     rmSync(dataRoot, { recursive: true, force: true })
     mkdirSync(dataRoot, { recursive: true })

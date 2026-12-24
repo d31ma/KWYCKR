@@ -173,7 +173,7 @@ impl PythonTacFixture {
     async fn browser(&self) {
         let mut command = yckr_core::node_driver::NodeDriver::async_command();
         command
-            .arg(self.repo.join("scripts/python-tac-browser-test.mjs"))
+            .arg(self.repo.join("scripts/python-browser-test.mjs"))
             .current_dir(&self.repo)
             .env("TAC_PYTHON_FIXTURE_OUT", &self.root)
             .env("TAC_PYTHON_SOURCE_COMMIT", &self.source)

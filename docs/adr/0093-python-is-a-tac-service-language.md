@@ -357,7 +357,7 @@ first-app tutorial has Python tabs for step 4 and step 5.
 
 ## Amendment 2026-10-18: browser engines and `SessionState`
 
-- `scripts/python-tac-browser-test.mjs` runs the Python Tac browser test in
+- `scripts/python-browser-test.mjs` runs the Python Tac browser test in
   Chromium, Firefox and WebKit. `TAC_PYTHON_BROWSERS` picks engines, as
   `TAC_*_BROWSERS` does for the other browser gates; the default is all
   three. Each engine writes its own receipt,

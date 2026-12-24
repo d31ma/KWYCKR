@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { chromium, firefox, webkit } from 'playwright'
-import { PythonTacTestOrigin } from './python-tac-test-origin.mjs'
+import { PythonTestOrigin } from './python-test-origin.mjs'
 import { ProductBinaries } from './product-binaries.mjs'
 
 class PythonTacGate {
@@ -22,7 +22,7 @@ class PythonTacGate {
     const compilerSha256 = createHash('sha256').update(await readFile(binary)).digest('hex')
     const engines = PythonTacGate.selectedEngines()
     const run = { fixture, sourceCommit, compilerReferenceBinary: binary, compilerReferenceBinarySha256: compilerSha256 }
-    await PythonTacTestOrigin.publicStatic(fixture, async site => {
+    await PythonTestOrigin.publicStatic(fixture, async site => {
       for (const engine of engines) await PythonTacGate.runEngine(engine, site, run)
     })
   }

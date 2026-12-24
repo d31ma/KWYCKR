@@ -9,7 +9,7 @@ import { ProductBinaries } from '../product-binaries.mjs'
 import { withServer } from '../release/server-probe.mjs'
 import { SupervisedCommand } from '../supervised-command.mjs'
 import { LinuxDisplaySession } from './linux-display-session.mjs'
-import { YonTlsFront } from './yon-tls-front.mjs'
+import { OriginTlsFront } from './origin-tls-front.mjs'
 
 class LinuxYonOriginTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
@@ -480,7 +480,7 @@ timeout 240s python3 "$PROBE" "$STEPS"`
   static async main() {
     const yonPort = await this.freePort()
     const files = this.tlsFiles()
-    const front = files && new YonTlsFront(files, yonPort)
+    const front = files && new OriginTlsFront(files, yonPort)
     const yonOrigin = await this.declaredOrigin(front, yonPort)
     try {
       await this.prepare(yonOrigin)
