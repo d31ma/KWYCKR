@@ -17,6 +17,11 @@ own, independent major versions.
   the build said nothing. Now the build stops with `KW2015`. The message names
   the class, the field and the names that exist. A service with one instance
   for each component still gets a property that a page passes under that name.
+- **The build warns about a component style that never matches.** A selector in
+  `view.css` that starts at `html`, `body` or `:root` is above the component,
+  so it matches nothing. The build now prints `KW1417` with the file, the
+  selector and the selector to write, such as
+  `html[data-theme="dark"] :scope .icon`.
 - **Children that an element has used are not drawn again.** A custom element
   can read its `<option>` children and draw its own list. When a bound observed
   attribute changed, the page put the written options back beside that list.
