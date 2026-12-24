@@ -1,3 +1,5 @@
+use super::route_title::RouteTitle;
+use crate::Failure;
 use std::collections::BTreeMap;
 use yckr_core::browser_api_grants::BrowserApiGrants;
 use yckr_core::native_site::{PageMetadata, SiteSettings};
@@ -11,16 +13,17 @@ impl PageHead {
     const HEAD_END: &'static str = "</head>";
     const RUNTIME_SCRIPT: &'static str = r#"<script type="module" src="/.tachyon/tac-client.js""#;
 
-    pub(super) fn apply(site: &SiteSettings, html: String, route: &str) -> String {
+    pub(super) fn apply(site: &SiteSettings, html: String, route: &str) -> Result<String, Failure> {
+        let title = RouteTitle::read(site, route)?;
         let html = Self::with_viewport(site, html);
-        let html = Self::with_route_metadata(site, html, route);
+        let html = Self::with_route_metadata(site, html, route, title.as_ref());
         let html = Self::with_manifest_head(site, html);
         let html = Self::with_browser_api_grants(site, html);
         let html = Self::with_yon_origin(site, html);
         let html = Self::with_yon_origins(site, html);
         let html = Self::with_styles(site, &html);
         let html = Self::with_blocking_scripts(site, &html);
-        Self::with_scripts(site, &html)
+        Ok(Self::with_scripts(site, &html))
     }
 
     pub(super) fn inject_before(html: &str, close: &str, value: &str) -> String {
@@ -50,10 +53,16 @@ impl PageHead {
         format!("<meta name=\"viewport\" content=\"{}\">", fit.content())
     }
 
-    fn with_route_metadata(site: &SiteSettings, html: String, route: &str) -> String {
-        match site.metadata.for_route(route) {
-            Some(declared) => Self::with_declared(&declared, &html),
-            None => html,
+    fn with_route_metadata(
+        site: &SiteSettings,
+        html: String,
+        route: &str,
+        title: Option<&RouteTitle>,
+    ) -> String {
+        let declared = site.metadata.for_route(route).unwrap_or_default();
+        match title {
+            Some(title) => title.written_on(&Self::with_declared(&title.fixed_in(declared), &html)),
+            None => Self::with_declared(&declared, &html),
         }
     }
 

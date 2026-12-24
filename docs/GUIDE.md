@@ -978,7 +978,7 @@ data file under `client/shared/`:
       "defaults": { "siteName": "Catalog", "image": "/shared/logo.png" },
       "routes": {
         "/": { "title": "Catalog", "canonical": "/" },
-        "/products/_id": { "title": "Product", "noindex": true }
+        "/products/_id": { "title": "Product {id}", "noindex": true }
       }
     },
     "sitemap": {
@@ -990,7 +990,8 @@ data file under `client/shared/`:
 
 `values` is a JSON pointer to a list in the data file. `field` names the
 member of each listed object that fills the path variable; leave it out when
-the list holds strings. A `canonical` or `image` that starts with `/` is
+the list holds strings. `{id}` in a title is the value of that path part; the
+page fills it in from its address. A `canonical` or `image` that starts with `/` is
 joined to `tac.origin`.
 
 ## Determinism and failure behavior

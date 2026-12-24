@@ -1,1 +1,1 @@
-{"name":"Chat","tac":{"mount":"/chat"}}
+{"name":"Chat","tac":{"mount":"/chat","metadata":{"routes":{"/room/_room":{"title":"{room} | Rooms"}}}}}

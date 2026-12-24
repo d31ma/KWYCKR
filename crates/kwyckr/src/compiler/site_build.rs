@@ -791,7 +791,7 @@ impl<'a> SiteBuild<'a> {
         Self::check_page_bindings(route.route(), rendered.page_bindings)?;
         ShellLayout::check_page(route.route(), &rendered.html)?;
         self.view_services.extend(rendered.services.iter().cloned());
-        let html = PageHead::apply(site, rendered.html, route.route());
+        let html = PageHead::apply(site, rendered.html, route.route())?;
         let html = self.add_runtime_links(&html);
         let html =
             super::page_native_view::PageNativeView::with_tag(html, self.draws_native_views());
