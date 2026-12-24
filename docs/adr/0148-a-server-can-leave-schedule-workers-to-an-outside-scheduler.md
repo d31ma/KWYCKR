@@ -37,7 +37,7 @@ boolean:
   build. The server prints one line on standard error that says the workers
   are off and how many will not run.
 - Any other value, such as the string `"false"`, stops `ty start` with
-  `TY2010` and the message `yon.server.workers must be true or false`.
+  `YC2010` and the message `yon.server.workers must be true or false`.
 
 The setting belongs in a profile, for example
 `server/application-lambda.json`, that only the host with the outside

@@ -35,7 +35,7 @@ beside a page use their language's native toolchain and run inside the host.
 - Selection happens per route. The compiler builds only the selected
   companion.
 - A route may have companions, but none that reaches the requested target.
-  Then the build fails with TY1010. It does not publish a page with its
+  Then the build fails with KW1010. It does not publish a page with its
   behavior silently left out.
 
 ### Protocol
@@ -97,7 +97,7 @@ and Tachyon builds them.
 - A dependency is an exact version (`=MAJOR.MINOR.PATCH`), or an object
   with `version`, optional `features` and optional `defaultFeatures`.
   Exact versions keep the build equal to the vendored copy. Git, path and
-  registry fields are refused; the manifest check (`TY1601`) names the
+  registry fields are refused; the manifest check (`YC1601`) names the
   field.
 - `platformDependencies` uses the Tachyon target names `linux`, `macos` and
   `windows`. They become Cargo `cfg(target_os = "linux")`,
@@ -170,11 +170,11 @@ This amendment covers iOS; Android follows in its own amendment.
 - The library is built for `aarch64-apple-ios` in a `--device` or
   `--release` build, and for `aarch64-apple-ios-sim` (`x86_64-apple-ios` on
   an Intel Mac) in a simulator build. When that Rust standard library is
-  missing, the build stops with `TY1605` and names the
+  missing, the build stops with `KW1605` and names the
   `rustup target add` command.
 - `tac.application.rust.dependencies` now apply to the iOS app too, and
   `platformDependencies` gains an `ios` table (`cfg(target_os = "ios")`).
-  `executables` stay refused on iOS (`TY1601`), because an iOS app may not
+  `executables` stay refused on iOS (`KW1601`), because an iOS app may not
   start other programs.
 - An application-lifetime Rust service is still desktop-only (ADR 0097);
   the iOS app does not start one yet.
@@ -195,7 +195,7 @@ This amendment covers iOS; Android follows in its own amendment.
   is at or below the app's Android floor. Tachyon does this itself, so no
   `cargo-ndk` is needed. With `tac.application.rust` crates, Cargo gets the
   same linker and the same clang as `CC_<target>` for build scripts. A
-  missing NDK or Rust standard library stops the build with TY1605, which
+  missing NDK or Rust standard library stops the build with KW1605, which
   names `sdkmanager` or `rustup target add`.
 - `tac.application.rust.platformDependencies` accepts `android`
   (`cfg(target_os = "android")`). Helper executables stay refused on

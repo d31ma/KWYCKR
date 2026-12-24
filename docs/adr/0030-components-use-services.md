@@ -34,7 +34,7 @@ A component is a view and its style. Behaviour is a service.
 - A component directory under `client/components/<name>/` holds `view.html`
   and, optionally, `view.css`. A `view.js`, `view.ts`, `view.swift`, `view.kt`,
   `view.cs` or `view.rs` file beside a component view fails discovery with
-  `TY1310`. The error names the service file to move the code into.
+  `KW1310`. The error names the service file to move the code into.
 - Services live in `client/services/`, with one class per file:
   - The file is named `<Name>Service.<ext>`.
   - The class is named `<Name>Service`.

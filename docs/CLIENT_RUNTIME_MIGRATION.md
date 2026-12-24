@@ -284,7 +284,7 @@ See [application events](APPLICATION_EVENTS.md) for lifecycle ordering,
 asynchronous work and the limits of each language.
 
 The retired spellings `@onMount`, `@publish` and `@subscribe` fail with
-`TY1306` and a migration message. KWYCKR does not pass them to a JavaScript
+`KW1306` and a migration message. KWYCKR does not pass them to a JavaScript
 runtime. It also does not silently treat them as syntax that does nothing.
 
 This does not forbid the optional polyglot behavior annotations that ADR 0022
@@ -326,7 +326,7 @@ At runtime:
   includes nested empty loops that emit no nodes.
 - Nested loops can see the lexical locals of outer loops.
 
-The `<if>`, `<else>` and `<for>` elements were removed (TY1367). Write
+The `<if>`, `<else>` and `<for>` elements were removed (KW1367). Write
 `<logic :if>`, `<logic :else-if>`, `<logic else>` and `<loop :for>`;
 `yckr --kw migrate fix --write` rewrites the old elements. Iterable bindings
 without a declaration are still accepted.
@@ -353,7 +353,7 @@ same service beside it. Add one file for each language the service must reach:
   service language reaches every target.
 - Python is not a Client service language. Dart is: it compiles to JavaScript
   for every target (ADR 0033).
-- A native `view.*` file beside a component view is `TY1310`.
+- A native `view.*` file beside a component view is `KW1310`.
 
 ### The native bridge
 
@@ -454,7 +454,7 @@ discovery exists, use a field assignment or an explicit table.
 ## Pages compose components
 
 A page's `view.html` holds component tags only, and a page has no companion
-files: markup, a `view.css` or a `view.js` beside a page fails with `TY1309`.
+files: markup, a `view.css` or a `view.js` beside a page fails with `YC1309` or `KW1309`.
 `yckr --kw migrate fix --write` moves a 26.36.01 page's markup into
 `client/components/page/<name>/`, its global style rules into
 `client/shared/styles/<name>-page.css`, and, in an app with one page, its

@@ -55,13 +55,13 @@ constructor reads it from the component's props.
 
 Build time: when a page or component uses a component whose prototype service
 has required prop fields, the compiler refuses a usage that does not pass each
-one (`TY1407`), for example "DrawerService needs `open`; pass :open="..." to
+one (`KW1407`), for example "DrawerService needs `open`; pass :open="..." to
 <docs-sidebar> (from <docs-layout>)". A usage that forwards a bare name
 (`:open="open"`) must itself receive that name, unless the name is a loop
 binding, a service of the enclosing component, `data` or `page`.
 A usage that passes a property which a service of that component gets
 injected, and which no service of that component requires, is refused with
-`TY1407` too. A field named like a service instance (`documentation` next to
+`KW1407` too. A field named like a service instance (`documentation` next to
 `DocumentationService`) is that service, as the list above says, so a view
 that passes `:documentation` would lose the value. Spring semantics decide:
 a name or a type that points at a provider is a declaration of injection,
@@ -94,7 +94,7 @@ native Kotlin service it adds a secondary constructor
 and `lateinit var x: T`. The native glue creates the service with these
 props. If a value is missing or has the wrong type, the Swift constructor
 returns `nil` and the Kotlin constructor throws; the page gets
-`TY_NATIVE_REQUIRED` and the service is not created. The `TY1407` build check
+`TY_NATIVE_REQUIRED` and the service is not created. The `KW1407` build check
 and the browser runtime check run first, as for every other language. In Yon,
 Kotlin already gets a generated constructor that takes the injected
 dependencies, and Yon has no Swift.
@@ -132,7 +132,7 @@ declared".
 A required field and a `Needs` field are never null when the class runs:
 Tachyon fills them first, and it refuses a missing or null value. A nullable
 declaration (`label?: string`, `final String? path;`) says the opposite, so
-the reader cannot trust it. The build now refuses it with `TY1331`, in both
+the reader cannot trust it. The build now refuses it with `YC1331`, in both
 realms and in every language that has a nullable field form, and it shows the
 language's own "filled by the framework" form:
 
@@ -180,7 +180,7 @@ Decisions:
 A field that holds an injected class copied the class name in some examples
 (`CartStore CartStore;`, `ledgerStore: LedgerStore` in Python). The reader
 then sees a type where the language shows a variable. The build now refuses
-such a field with `TY1332` and names the spelling to write:
+such a field with `YC1332` and names the spelling to write:
 
 | Language | Case | Example |
 | --- | --- | --- |

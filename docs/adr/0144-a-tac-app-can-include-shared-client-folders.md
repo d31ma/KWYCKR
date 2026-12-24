@@ -49,7 +49,7 @@ An app's manifest can list folders of shared client code:
 - Every target honors the member: the included files are part of the app
   on the web and in the native shells.
 
-Errors are `TY1601`.
+Errors are `YC1601`.
 
 ## Consequences
 

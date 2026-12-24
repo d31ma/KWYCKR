@@ -23,7 +23,7 @@ behaviour that the view or another class sees.
 ## Decision
 
 The build refuses a public member of a class when nothing outside the class
-uses it (`TY1333`). The check is the fifth design rule of ADR 0069 and runs
+uses it (`YC1333`). The check is the fifth design rule of ADR 0069 and runs
 in the same module and at the same time.
 
 ### Which classes

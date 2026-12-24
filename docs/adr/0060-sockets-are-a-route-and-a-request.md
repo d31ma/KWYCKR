@@ -302,7 +302,7 @@ cloud container with `ty` built from develop `d7110f74` (Rust, Dart and C#
 again on `162064a0`). Before, a
 compiled-language held client had only unit tests. The first run found that
 the published Dart and C# services of both features no longer built
-(`TY1314` and `TY1330`); they now keep their message and tick limits in a
+(`YC1314` and `YC1330`); they now keep their message and tick limits in a
 named constant and a private method.
 
 

@@ -193,7 +193,7 @@ Decided and built on 2026-09-26 (the typed events phase). An event is a model.
 
 String event names are refused, so there is one way: an `event` or `events`
 key on OnEvent, and a text first argument to `publishEvent`, fail with
-TY1308 and a message that names `ty migrate fix --write`. The fix converts a
+YC1308 and a message that names `ty migrate fix --write`. The fix converts a
 listener whose event name matches a model (the same name, or the name in
 PascalCase, such as `order.placed` to `OrderPlaced`) when its parameter
 already has that type, or, in JavaScript and TypeScript, when the parameter

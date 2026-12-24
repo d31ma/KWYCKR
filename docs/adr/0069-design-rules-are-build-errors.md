@@ -43,10 +43,10 @@ every break with its line.
 
 | Rule | Code | What the build refuses |
 |---|---|---|
-| Dependencies point down | `TY1327` | A loop of classes that need each other; a class that needs a class of a higher layer; any class that needs a controller |
-| Plain-English names | `TY1328` | A class, method, field or parameter name with a word that is not English |
-| Small signatures | `TY1329` | A method with more than 4 parameters; a class that needs more than 5 other classes |
-| Named values | `TY1330` | A text or number (not 0, 1 or -1) written twice or more in a class; a number (not 0, 1 or -1) in a condition |
+| Dependencies point down | `YC1327` | A loop of classes that need each other; a class that needs a class of a higher layer; any class that needs a controller |
+| Plain-English names | `YC1328` | A class, method, field or parameter name with a word that is not English |
+| Small signatures | `YC1329` | A method with more than 4 parameters; a class that needs more than 5 other classes |
+| Named values | `YC1330` | A text or number (not 0, 1 or -1) written twice or more in a class; a number (not 0, 1 or -1) in a condition |
 
 ### 1. Dependencies point down
 

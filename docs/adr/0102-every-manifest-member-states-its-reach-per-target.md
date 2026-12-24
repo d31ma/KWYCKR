@@ -31,7 +31,7 @@ A developer cannot trust a manifest that is ignored without a word.
 2. For each of the six targets, an entry is one of:
    - **honored**: the target uses the member natively, with a short "how";
    - **adapted**: the target uses the closest thing it has, with one note;
-   - **refused**: the build stops with a TY code and an alternative;
+   - **refused**: the build stops with an error code and an alternative;
    - **not applicable**: the member has no meaning there, with one note.
 3. A build checks only the members that the manifest declares. A path such as
    `tac.application.window.width` is declared when it is present, and an item
@@ -42,7 +42,7 @@ A developer cannot trust a manifest that is ignored without a word.
    - A member that is not declared prints nothing.
 4. The table seeds today's behavior. It changes no build result except one:
    `tac.application.rust.executables` on iOS and Android is now refused with
-   `TY1601`, because a mobile app may not start other programs. It was ignored
+   `KW1601`, because a mobile app may not start other programs. It was ignored
    before. Menus on iOS and Android and application lifetime services on Web,
    iOS and Android stay refused by their existing checks; the table records
    them.
@@ -53,7 +53,7 @@ A developer cannot trust a manifest that is ignored without a word.
 6. Every later change to how a target treats a member changes its entry in the
    same commit. A test requires an entry for every name in
    `TacMember::FRAMEWORK_MEMBERS`, all six targets in every entry, and a real
-   TY code in every refusal.
+   error code in every refusal.
 
 ## Consequences
 

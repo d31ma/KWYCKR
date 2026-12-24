@@ -55,7 +55,7 @@ secure context, so WKWebView has no `navigator.storage` there.
    | Python | a `needs` field `storage_space: Annotated[StorageSpace, needs]` (ADR 0121) | `estimate()`, `persist()` |
 
    A Swift, Kotlin, C# or Rust service that is linked into a native app as
-   native code cannot use `StorageSpace`, like every page client (`TY1317`).
+   native code cannot use `StorageSpace`, like every page client (`YC1317`).
 3. **In a web browser** the page answers from `navigator.storage`:
    `usage` and `quota` from `estimate()`, `persisted` from `persisted()`,
    and `persist()` as the browser answers it. On an insecure page, where

@@ -30,7 +30,7 @@ folder:
 { "tac": { "apps": { "/chat": "../chat", "/mail": "../mail" } } }
 ```
 
-The build stops with `TY1601` when:
+The build stops with `KW1601` when:
 
 - a key is not a valid `tac.mount` value;
 - a folder is absolute, cannot be opened, or lies inside the shell's
@@ -48,12 +48,12 @@ folder. Each app is built as in the mounted form, so the files are the same
 in both forms: the shell at `/`, each app under its prefix. The apps'
 route manifests, API references and build states are not copied; the
 shell's `route-manifest.json` lists every app page. Two apps that would
-write the same file stop the build with `TY1601`.
+write the same file stop the build with `KW1601`.
 
 The shell then writes the service worker over all files, so its asset
 table holds every app's files, and one `manifest.webmanifest`.
 
-Each route still meets its route budget (`TY1337`): the shell's pages use
+Each route still meets its route budget (`KW1337`): the shell's pages use
 the shell's `tac.budgets`, and each app's pages use that app's settings.
 
 The apps are built without incremental route reuse inside a bundle.
@@ -75,7 +75,7 @@ the server again, or start the app alone with `ty start <app>`.
 
 ### Native apps
 
-A native build of a shell with `tac.apps` stops with `TY1601` until the
+A native build of a shell with `tac.apps` stops with `KW1601` until the
 native form of a site ships.
 
 ## Consequences
@@ -90,7 +90,7 @@ native form of a site ships.
 
 ## Acceptance (slice 3)
 
-- `tac.apps` with every `TY1601` case above and a row in
+- `tac.apps` with every `KW1601` case above and a row in
   `target_support.json`.
 - `ty bundle <shell>` writes the shell and every app, one route manifest
   that lists every app page, `/.tachyon/apps.json`, and a worker whose asset

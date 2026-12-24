@@ -20,7 +20,7 @@ five edges where Go code behaved in a way the docs did not say:
    a view uses, but not on a service that only another Go service injects.
 3. A `// @Schedule` worker in `server/workers/` received no injected
    services.
-4. TY1314 refused the plain Go error check `if err != nil { return ..., err }`
+4. YC1314 refused the plain Go error check `if err != nil { return ..., err }`
    in a public method, although Rust's `?` operator does the same job and is
    allowed.
 5. `YON_APPLICATION_JSON` holds `{"yon":{...}}`, while
@@ -105,9 +105,9 @@ How it works:
 | F# | yes, `[<Needs>]` | saved (runtime lists `needs`) |
 | Python | yes, `Annotated[T, needs]` | saved (runtime lists `needs`) |
 | C++ | yes, `[[Needs]]` | saved (the build lists `needs`) |
-| C# | no: TY1308 | not applicable |
-| Rust, Kotlin, Swift (WebAssembly) | no: TY1406 | not applicable |
-| Ruby, Lua | no: TY2015 | not applicable |
+| C# | no: YC1308 | not applicable |
+| Rust, Kotlin, Swift (WebAssembly) | no: KW1406 | not applicable |
+| Ruby, Lua | no: KW2015 | not applicable |
 | Rust linked into a native app | yes, through `Arc<T>` | saved (the native page graph lists `needs`): see below |
 
 Native targets (macOS, Windows, Linux, iOS, Android) run Go, Java, F#,
@@ -134,7 +134,7 @@ A Rust service linked into a native app can hold another Rust service through
 - `Arc` gives shared access only, so a saved field on such a service is a
   `std::sync::Mutex<T>` or `std::sync::RwLock<T>`, where `T` is a type a
   page field can have. The page reads and restores the value through the
-  lock. A plain saved field there stops the build (`TY1406`), because the
+  lock. A plain saved field there stops the build (`YC1406`), because the
   page could not restore it.
 
 Point 2 of the Context is no longer a limit.
@@ -153,7 +153,7 @@ and make the request in an @OnEvent method." The language's HTTP client and
 socket error keep that message. Languages whose `OnStart` may be `async`
 wait as before.
 
-**Item 4.** TY1314 allows each language's short early exit that does the job
+**Item 4.** YC1314 allows each language's short early exit that does the job
 of Rust's `?` (ADR 0063 lists the exact shapes). Languages that report
 errors with exceptions need no exception to the rule.
 
@@ -168,9 +168,9 @@ errors with exceptions need no exception to the rule.
 | Java | Fails with `HTTP_REQUEST` and the message (HTTP and socket). | Exceptions; nothing to allow. |
 | Dart | An `async` `OnStart` returns a `Future`, and the page waits for it as for JavaScript. No change. | Exceptions; nothing to allow. |
 | Ruby | Fails with `HTTP_REQUEST` and the message (HTTP and socket). | Exceptions; nothing to allow. |
-| Lua | Fails with `HTTP_REQUEST` and the message (HTTP and socket). | TY1314 does not scan Lua. |
+| Lua | Fails with `HTTP_REQUEST` and the message (HTTP and socket). | YC1314 does not scan Lua. |
 | Python | An `async` `OnStart` is awaited, so the request waits. No change. | Exceptions; nothing to allow. |
-| C++ | `OnStart` is synchronous and a request needs `co_await`, so no request can start. A socket send without an owner fails with `HTTP_REQUEST`. No change. | TY1314 does not scan C++. |
+| C++ | `OnStart` is synchronous and a request needs `co_await`, so no request can start. A socket send without an owner fails with `HTTP_REQUEST`. No change. | YC1314 does not scan C++. |
 
 The native hosts keep their own socket answer outside a call: Kotlin and
 Swift services that run natively still fail with `HTTP_REQUEST` and "The
@@ -181,7 +181,7 @@ Tests: Go `a_go_request_in_on_start_explains_why_it_cannot_wait`, Java
 `a_ruby_service_waits_for_the_browser_transport_without_blocking_the_page`,
 Lua `a_lua_call_parks_on_browser_http_until_the_answer_arrives`, and
 `tac_web::on_start_wait_tests` for the answers of every language and the
-Kotlin and Swift readers. The TY1314 shapes are in
+Kotlin and Swift readers. The YC1314 shapes are in
 `annotation_layout::single_class::cohesion::tests`.
 
 ## Workers get injected services in every Yon language (2026-11-11)
@@ -207,7 +207,7 @@ worker to the generated name `YonWork`, treats `YonWork` as a request-scoped
 controller with one `POST` route that has no URL, and emits the usual
 `Handler` dispatcher that resolves `YonWork` from the container. So no
 language runtime changed. A worker that already uses the name `YonWork` fails
-with TY2015.
+with YC2015.
 
 | Language | Needs field in a worker | POST |
 | --- | --- | --- |

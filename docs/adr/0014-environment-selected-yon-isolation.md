@@ -44,7 +44,7 @@ process:
 
 No project file can set these values, and no handler request can override
 them. If the configuration is malformed, partial, not Unicode, or out of
-range, Yon fails with `TY2010` before any handler runs.
+range, Yon fails with `KY2010` before any handler runs.
 
 ### The two backends
 
@@ -78,7 +78,7 @@ transfers.
 TypeScript and the Java, PHP, Kotlin, C#, and Rust direct paths depend on a
 runtime workspace that Tachyon prepares. The project-relative `--source`
 argument never represents those workspaces. Firecracker mode therefore
-rejects them with `TY2010` before the driver starts.
+rejects them with `KY2010` before the driver starts.
 
 A future extension must define an authenticated, bounded transfer of a set of
 artifacts. Passing one prepared artifact path, or the authored source, instead

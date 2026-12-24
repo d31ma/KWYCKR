@@ -128,7 +128,7 @@ above stay the same.
 - The cache moves to `dart-wasm/<key>/` under the Tachyon cache directory. The
   key is still the SDK version and the program digest.
 - The Dart SDK must be 3.13 or newer (`ty doctor` says so). The build refuses
-  with `TY1009` when `dart compile wasm` fails.
+  with `KW1009` when `dart compile wasm` fails.
 
 ### Two bridge differences, closed in the bridge
 
@@ -215,7 +215,7 @@ system each native app runs on:
   desktop web view is part of the system on macOS only, so `windows` names
   the WebView2 Runtime version and `linux` the WebKitGTK version.
 - Every key is optional. A malformed value or an unknown key stops every
-  build, web builds included (`TY1601`).
+  build, web builds included (`YC1601`).
 
 ### The floor
 
@@ -234,7 +234,7 @@ Each host has its own floor, the oldest system its host code supports:
 - Without the member, the build uses the floor in the third column when the
   app bundles such a service, and prints one note that names the languages.
 - A declared value below the host floor, or below the WasmGC floor when such
-  a service is bundled, stops the build with `TY1601`. The message names the
+  a service is bundled, stops the build with `YC1601`. The message names the
   languages and the version to raise it to. A declared value at or above both
   floors is used as written, with no note.
 - WebKitGTK turned WasmGC on by default in 2.46 (`useWasmGC` defaults to
@@ -281,7 +281,7 @@ CSS `@scope`, which component styles compile to. The table now reads:
 
 A declared `tac.application.minimumSystem.ios` below 17.4, or
 `tac.application.minimumSystem.windows` below 118.0, stops the build with
-`TY1601`.
+`YC1601`.
 
 ## Amendment (2026-10-25): Java needs a later floor
 
@@ -334,4 +334,4 @@ before it loads the program, and names the versions below in its message.
 | Windows | WebView2 119.0 |
 | Linux | WebKitGTK 2.48 |
 
-A declared floor below these stops the build with `TY1601`, as before.
+A declared floor below these stops the build with `YC1601`, as before.

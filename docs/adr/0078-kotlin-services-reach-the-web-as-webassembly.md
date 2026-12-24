@@ -65,7 +65,7 @@ Kotlin/Wasm has none of these.
   service creates the API it needs, for example
   `private val clock = Clock()`. If the page refuses a call, the call throws
   `IllegalStateException` with the page's message.
-- The browser-interop guard (TY1317) now also covers Kotlin. It refuses
+- The browser-interop guard (YC1317) now also covers Kotlin. It refuses
   `external`, `@JsFun`, `@JsExport`, `@JsModule`, `@JsName`, `js(…)`,
   `kotlinx.browser`, `org.w3c` and `kotlin.js`.
 - A Kotlin service that Android links has no browser APIs. On Android, a name
@@ -153,7 +153,7 @@ Kotlin/Wasm has none of these.
 
 A native app that bundles a Kotlin web service needs a web view that runs
 WasmGC. The build raises the app's minimum system for it, or refuses a
-`tac.application.minimumSystem` below that floor (`TY1601`). The floors and
+`tac.application.minimumSystem` below that floor (`YC1601`). The floors and
 the Windows and Linux startup checks are in the
 [ADR 0033 amendment of 2026-10-18](0033-dart-browser-services.md#amendment-2026-10-18-native-apps-raise-their-minimum-system-for-wasmgc-services).
 

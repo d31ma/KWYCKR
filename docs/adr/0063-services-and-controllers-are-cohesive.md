@@ -34,7 +34,7 @@ The build checks every class in `client/services`, `server/services` and
    decides.** A loop is not a decision for this rule. Calls through `this`,
    `self`, `$this`, `Self::`, the Go receiver or a bare name count.
 
-A break is refused with `TY1314`. The message names the method and the
+A break is refused with `YC1314`. The message names the method and the
 construct, and the help shows the private spelling of the language. `ty
 migrate check` lists every place as a `cohesion.method` finding with its line.
 

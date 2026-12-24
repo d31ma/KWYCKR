@@ -113,7 +113,7 @@ an explicit, opt-in allowlist of the variables of `ty`'s own environment that
 handler processes receive, like Spring's externalized configuration bound
 explicitly instead of read ambiently. Each entry is an exact name or a prefix
 pattern ending in `*` (`HD_*`). The list is empty by default, so nothing
-beyond the baseline passes. Validation refuses, with `TY2010`, `*` alone, any
+beyond the baseline passes. Validation refuses, with `YC2010`, `*` alone, any
 other use of `*`, and every entry that names or covers a variable `ty` owns:
 `TAC_*`, `TACHYON_*`, `YON_*`, and the proxy variables of the outgoing request
 guard (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY`,

@@ -83,7 +83,7 @@ Each field is written like the language's existing `Clipboard` field.
 `WindowControls` goes through the page, like `Clipboard`. A service that a
 native app links in instead of running it in the page (a companion: Rust and
 C# on the desktop, Swift on Apple, Kotlin on Android) has no page, so the
-build refuses `WindowControls` there with `TY1317`, as ADR 0065 decided for
+build refuses `WindowControls` there with `YC1317`, as ADR 0065 decided for
 every browser API. A native `WindowControls` in the companion preludes, which
 asks the host directly with the same grants, is planned as a later slice.
 
@@ -173,16 +173,16 @@ an HTTP cache.
 
 ### Two refusals
 
-- `TY1360`: a Tac JavaScript or TypeScript service file reads `globalThis`.
+- `YC1360`: a Tac JavaScript or TypeScript service file reads `globalThis`.
   The message points to `@Needs windowControls` for the window and to the
   other browser APIs.
-- `TY1361`: a Tac JavaScript or TypeScript service file calls `fetch`. The
+- `YC1361`: a Tac JavaScript or TypeScript service file calls `fetch`. The
   message points to an `HTTPClient` method, with `Cached` for a public read.
 
 A Setup is not a service: its HTTP adapter is where a custom transport lives,
 so a Setup may call `fetch`. A shared script (`tac.scripts`) is not a service
 either. The WebAssembly languages already cannot reach either global
-(`TY1317`). Both rules are build errors, like the safety rules of ADR 0068,
+(`YC1317`). Both rules are build errors, like the safety rules of ADR 0068,
 and were switched on only after the website, the fixtures, the corpus and the
 `ty init` templates passed them. A later slice refuses the `cache` option of
 `@HTTPClient`, with a message that names `CacheSettings` and `Cached`, and
@@ -200,7 +200,7 @@ removes its IndexedDB store.
 4. The website: both feature pages with a tab for every Tac language, and
    the caching, `HTTPClient`, browser API, annotation, glossary and error
    code pages.
-5. `TY1360` and `TY1361`, switched on after the website passes them. The
+5. `YC1360` and `YC1361`, switched on after the website passes them. The
    shim drops `globalThis.tachyonWindow` in the same slice.
 6. The `cache` option of `@HTTPClient` is refused, and its IndexedDB store
    (`FetchCache` in `tac-client.js`) and its storage-gate rows are removed.
@@ -542,13 +542,13 @@ is left to the developer (iteration 7, D21; `docs/SUPPORT_TIERS.md`,
 One app builds its web UI in the strict order page, component,
 service, remote. Two holes in that order had no build error:
 
-1. `TY1361` refused `fetch` only in JavaScript and TypeScript services. A
+1. `YC1361` refused `fetch` only in JavaScript and TypeScript services. A
    service in another Tac language could still reach the network by itself:
    `HttpClient` in C# or F#, `package:http` in Dart, `reqwest` in Rust,
    `URLSession` in Swift, Ktor or `HttpURLConnection` in Kotlin and Java,
    `emscripten_fetch` in C++, `Net::HTTP` in Ruby, or `from js import fetch`,
    `pyodide.http` and `requests` in Python. Only Go's `net/http` was refused,
-   under `TY1317` with a network message.
+   under `YC1317` with a network message.
 2. A view that named a remote, such as `on:click="ordersClient.list()"`,
    passed the build. Views see only client services, so the name became a
    component property, and the page failed at run time with "Tac handler is
@@ -556,7 +556,7 @@ service, remote. Two holes in that order had no build error:
 
 Decision:
 
-- `TY1361` is now the one code for "Tac code calls the network itself", in
+- `YC1361` is now the one code for "Tac code calls the network itself", in
   every Tac language. The message names the class (from the file name), the
   file and the line, and the help tells the author to move the request into a
   remote (an `HTTPClient` in `client/remotes`) and inject it with `@Needs`.
@@ -565,7 +565,7 @@ Decision:
     `navigator.sendBeacon`. A Setup and a shared script may still call
     `fetch`.
   - Every other Tac language, in every file under `client/` (the scope that
-    `TY1317` already had): Rust `reqwest`, `ureq`, `gloo_net`, `ehttp`,
+    `YC1317` already had): Rust `reqwest`, `ureq`, `gloo_net`, `ehttp`,
     `isahc`, `attohttpc`, `surf::` and `hyper::`; Go `net/http`; C# and F#
     `System.Net.Http`, `HttpClient`, `HttpWebRequest`, `WebRequest` and
     `WebClient`; Dart `package:http/`, `package:dio/` and `dart:io`; Kotlin
@@ -581,20 +581,20 @@ Decision:
     count.
   - Lua needs no list: a Tac Lua service cannot `require` a module, and the
     pinned Lua runtime has no sockets (ADR 0085).
-  - Go's `net/http` moves from `TY1317` to `TY1361`. `//go:wasmimport` stays
-    under `TY1317`, now with the browser message, because it reaches the
+  - Go's `net/http` moves from `YC1317` to `YC1361`. `//go:wasmimport` stays
+    under `YC1317`, now with the browser message, because it reaches the
     host, not the network.
-- Python joins `TY1317`: `import js`, `from js`, and `pyodide.ffi` are browser
+- Python joins `YC1317`: `import js`, `from js`, and `pyodide.ffi` are browser
   interop, which a Python service reaches through the page (ADR 0121). When a
   network word and a browser word cover the same text (`from js import fetch`,
-  `<emscripten/fetch.h>`), only `TY1361` is reported.
-- `TY1377`: a component view names a remote. The build reads each
+  `<emscripten/fetch.h>`), only `YC1361` is reported.
+- `KW1377`: a component view names a remote. The build reads each
   component's `view.html` and refuses a name that is a class in
   `client/remotes` (with its first letter lowered, such as `ordersClient`)
   and not a client service or a property passed to the component. The
   message names the view and the remote; the help names a service that
   already needs the remote, or proposes a new one (`OrdersClient` gives
-  `OrdersService`). This is the same order as `TY1327`: a view is an entry
+  `OrdersService`). This is the same order as `YC1327`: a view is an entry
   point, and entry points reach data access only through a service.
 
 Evidence: `annotation_layout::browser_interop::network_tests` (one test per

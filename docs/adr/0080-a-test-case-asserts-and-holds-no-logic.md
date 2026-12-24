@@ -106,7 +106,7 @@ commas: `[<ValueSource([0, 5, 1000])>]`) (a `$` in a string is written as
 `\u0024`, which all three JVM languages read as a plain `$`). The annotation belongs on a `test` method of a `Test` class.
 Methods are found by name, so no `@ParameterizedTest` is needed.
 
-### 3. The rule (TY1339)
+### 3. The rule (YC1339)
 
 The build refuses a test case (a `test` method of a `Test` class in
 `client/tests` or `server/tests`) that has no assertion, or that holds a

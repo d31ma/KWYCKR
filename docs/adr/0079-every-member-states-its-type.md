@@ -21,7 +21,7 @@ started with `// @ts-nocheck`, which switches the whole checker off.
 
 ## Decision
 
-The build refuses a class member without a type (`TY1356`). The check is
+The build refuses a class member without a type (`YC1356`). The check is
 the sixth design rule of ADR 0069: it runs in the same module, on the same
 class files (every role folder of `client/` and `server/`, public and
 private members, not test files), and it has the same switch,
@@ -41,7 +41,7 @@ fixtures, the corpus and the `ty init` templates pass it.
 
 JavaScript and Ruby type comments sit in the comment block directly above
 the member; annotation lines (`@Needs`, `#[Needs]`) may stand between them.
-Groovy members already need a declared type (`TY1334`, ADR 0072); the typed
+Groovy members already need a declared type (`YC1334`, ADR 0072); the typed
 languages (Java, Kotlin, C#, Dart, Swift, Go, Rust, F#) need no rule.
 
 ### What needs no type
@@ -71,12 +71,12 @@ qualified library class (`Net::HTTPGenericRequest`), or `Boolean`, `nil`,
 Amendment (2026-09-28). `tsc` with `strict` also checks that every field
 gets a value in the constructor (`strictPropertyInitialization`, `TS2564`).
 TypeScript marks a field that Tachyon fills later with `!`
-(`taxHelper!: TaxHelper`, `TY1331`); JavaScript has no such mark, so the
+(`taxHelper!: TaxHelper`, `YC1331`); JavaScript has no such mark, so the
 check refused every `@Needs` field. The `jsconfig.json` that `ty init`
 writes for a realm with JavaScript code turns only this check off; a realm
 that uses only TypeScript keeps the full `strict` check. The type rule
 checks the fields instead: in a JavaScript class file, a field without a
-starting value is refused with `TY1356` unless the constructor or an
+starting value is refused with `YC1356` unless the constructor or an
 `@OnStart` method sets it (`this.name = ...`, as `tsc` accepts a constructor
 assignment) or Tachyon fills it. Tachyon fills a field marked `@Needs`,
 `@Setting` or `@Fake`, every field of a class marked `@NeedsAll` or

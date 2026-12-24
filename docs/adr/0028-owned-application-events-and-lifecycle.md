@@ -141,7 +141,7 @@ is: it is about the page, not the app.
    and keeps the last one, so a `replay` listener hears the current state
    first. A native page starts in `foreground`.
 4. **How it reaches natively linked services.** A natively linked Rust,
-   Swift, C# or Kotlin service may name `ApplicationStateChanged`: `TY1317`
+   Swift, C# or Kotlin service may name `ApplicationStateChanged`: `YC1317`
    no longer refuses this one model, because it belongs to the app, not to
    the page. When the page binds a native owner, it also registers that
    owner's listeners for this model, and each delivery is an `event` call to
