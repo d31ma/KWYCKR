@@ -14,12 +14,30 @@ OrderService = {
 
 ---@return nil
 function OrderService:send()
-  local ok, failure = pcall(self.order_client.send, self.order_client, { name = "", level = 12 })
-  if ok then
-    return
+  local sent, failure = pcall(self.order_client.send, self.order_client, { name = "", level = 12 })
+  self:_show_unless(sent, failure)
+end
+
+---@param sent boolean
+---@param failure any
+---@return nil
+function OrderService:_show_unless(sent, failure)
+  if not sent then
+    self:_show(failure)
   end
-  local problem = BehaviorError.body_of(failure, Problem) or { title = "", errors = {} }
+end
+
+---@param failure any
+---@return Problem
+function OrderService:_problem_of(failure)
+  return BehaviorError.body_of(failure, Problem) or { title = "", errors = {} }
+end
+
+---@param failure any
+---@return nil
+function OrderService:_show(failure)
+  local problem = self:_problem_of(failure)
   self.status = BehaviorError.status_of(failure)
-  self.title = problem.title or ""
-  self.mistakes = #(problem.errors or {})
+  self.title = problem.title
+  self.mistakes = #problem.errors
 end

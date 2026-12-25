@@ -1,6 +1,11 @@
 -- @IdentityProvider
 ---@class AppIdentityProvider
-AppIdentityProvider = {}
+AppIdentityProvider = {
+  SESSIONS = {
+    ["ada-token"] = { user = "ada", roles = { "Admin" } },
+    ["bob-token"] = { user = "bob", roles = {} },
+  },
+}
 
 ---@param request table
 ---@return Identity|nil
@@ -20,11 +25,5 @@ end
 ---@param token string|nil
 ---@return Identity|nil
 function AppIdentityProvider:_find(token)
-  if token == "ada-token" then
-    return { user = "ada", roles = { "Admin" } }
-  end
-  if token == "bob-token" then
-    return { user = "bob", roles = {} }
-  end
-  return nil
+  return self.SESSIONS[token]
 end

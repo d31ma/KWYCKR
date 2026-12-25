@@ -168,7 +168,7 @@ errors with exceptions need no exception to the rule.
 | Java | Fails with `HTTP_REQUEST` and the message (HTTP and socket). | Exceptions; nothing to allow. |
 | Dart | An `async` `OnStart` returns a `Future`, and the page waits for it as for JavaScript. No change. | Exceptions; nothing to allow. |
 | Ruby | Fails with `HTTP_REQUEST` and the message (HTTP and socket). | Exceptions; nothing to allow. |
-| Lua | Fails with `HTTP_REQUEST` and the message (HTTP and socket). | YC1314 does not scan Lua. |
+| Lua | Fails with `HTTP_REQUEST` and the message (HTTP and socket). | YC1314 scans Lua since 2026-12-25 (ADR 0063). |
 | Python | An `async` `OnStart` is awaited, so the request waits. No change. | Exceptions; nothing to allow. |
 | C++ | `OnStart` is synchronous and a request needs `co_await`, so no request can start. A socket send without an owner fails with `HTTP_REQUEST`. No change. | YC1314 does not scan C++. |
 

@@ -12,6 +12,21 @@ own, independent major versions.
 
 ### Changed
 
+- **An error names the line and the column.** A build, `serve`, `preview` and
+  the other commands print `client/services/BasketService.js:4:3` where they
+  printed a byte range such as `57..69`. Both numbers start at 1. An error
+  about a whole file names only the file, and an error in a Go delegate names
+  the file of the delegate. `--diagnostic-format json` still gives `start` and
+  `end` in bytes.
+- **`YC1314` also reads Lua and Groovy.** A decision or a loop in a public Lua
+  function or Groovy method of a service, a controller or a shared utility now
+  stops the build. Move it into a private function, whose name starts with `_`.
+  `if not note then return nil, err end` only returns an error and is allowed.
+  A Ruby method that `private_class_method` hides counts as private.
+- **`tac.html` and `tac.frames` are no longer service settings.** The build
+  checked their values with the rules for the settings of a service, so an
+  `html` attribute with the value `${name}` stopped it with `YC2010`. A native
+  build now also says that `tac.frames` changes nothing in the app.
 - **A route title can hold the value of a path part.** In `tac.metadata`, the
   route `/products/_id` can have the title `{id} | Catalog`. The page fills in
   the value from its address, as text, before the first render and after each
@@ -964,7 +979,7 @@ own, independent major versions.
   request for `/docs/%2e%2e` matches no route and gets 404. Before, the page
   opened or the method got the value.
 - **The shared crates and the backend have new pins.** YCKR is pinned at
-  `eaa927bc` and the `kyckr` engine at `7b6d5ece`. This backend accepts a
+  `ebbb54b2` and the `kyckr` engine at `7b6d5ece`. This backend accepts a
   project that has only `view.<ext>` page files. It also refuses a number that
   does not fit the type of its field. An answer to `HEAD` has a
   `Content-Length` of 0 only when the handler declares it, and a 304 answer

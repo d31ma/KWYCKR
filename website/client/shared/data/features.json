@@ -3377,7 +3377,7 @@
         },
         {
           "name": "client/services/StreamService.lua",
-          "code": "-- @Service\n---@class StreamService\nStreamService = {\n  -- @Needs\n  ---@type TicksClient\n  ticks_client = nil,\n  ---@type Tick[]\n  ticks = {},\n}\n\n---@param tick Tick\n---@return nil\n-- @OnEvent\nfunction StreamService:add_tick(tick)\n  self.ticks[#self.ticks + 1] = tick\n  if #self.ticks > self:_tick_limit() then\n    table.remove(self.ticks, 1)\n  end\nend\n\n---@return integer\nfunction StreamService:_tick_limit()\n  return 128\nend\n"
+          "code": "-- @Service\n---@class StreamService\nStreamService = {\n  -- @Needs\n  ---@type TicksClient\n  ticks_client = nil,\n  ---@type Tick[]\n  ticks = {},\n}\n\n---@param tick Tick\n---@return nil\n-- @OnEvent\nfunction StreamService:add_tick(tick)\n  self.ticks[#self.ticks + 1] = tick\n  self:_drop_oldest()\nend\n\n---@return nil\nfunction StreamService:_drop_oldest()\n  if #self.ticks > self:_tick_limit() then\n    table.remove(self.ticks, 1)\n  end\nend\n\n---@return integer\nfunction StreamService:_tick_limit()\n  return 128\nend\n"
         },
         {
           "name": "client/remotes/TicksClient.py",
@@ -3693,7 +3693,7 @@
         },
         {
           "name": "client/services/InventoryService.lua",
-          "code": "-- @Service\n---@class InventoryService\nInventoryService = {\n  ---@type InventoryRecord[]\n  records = {},\n}\n\n---@param record InventoryRecord\n---@return nil\n-- @OnEvent\nfunction InventoryService:add_record(record)\n  self.records[#self.records + 1] = record\n  if #self.records > 64 then\n    table.remove(self.records, 1)\n  end\nend\n"
+          "code": "-- @Service\n---@class InventoryService\nInventoryService = {\n  ---@type InventoryRecord[]\n  records = {},\n}\n\n---@param record InventoryRecord\n---@return nil\n-- @OnEvent\nfunction InventoryService:add_record(record)\n  self.records[#self.records + 1] = record\n  self:_drop_oldest()\nend\n\n---@return nil\nfunction InventoryService:_drop_oldest()\n  if #self.records > 64 then\n    table.remove(self.records, 1)\n  end\nend\n"
         },
         {
           "name": "client/models/InventoryRecord.py",
@@ -3985,7 +3985,7 @@
         },
         {
           "name": "client/services/ChatService.lua",
-          "code": "-- @Service\n---@class ChatService\nChatService = {\n  -- @Needs\n  ---@type ChatClient\n  chat_client = nil,\n  ---@type ChatMessage[]\n  messages = {},\n}\n\n---@param message ChatMessage\n---@return nil\n-- @OnEvent\nfunction ChatService:add_message(message)\n  self.messages[#self.messages + 1] = message\n  if #self.messages > self:_message_limit() then\n    table.remove(self.messages, 1)\n  end\nend\n\n---@return nil\nfunction ChatService:say_hello()\n  self.chat_client:send(setmetatable({ text = \"Hello from a tab\" }, ChatMessage))\nend\n\n---@return integer\nfunction ChatService:_message_limit()\n  return 50\nend\n"
+          "code": "-- @Service\n---@class ChatService\nChatService = {\n  -- @Needs\n  ---@type ChatClient\n  chat_client = nil,\n  ---@type ChatMessage[]\n  messages = {},\n}\n\n---@param message ChatMessage\n---@return nil\n-- @OnEvent\nfunction ChatService:add_message(message)\n  self.messages[#self.messages + 1] = message\n  self:_drop_oldest()\nend\n\n---@return nil\nfunction ChatService:_drop_oldest()\n  if #self.messages > self:_message_limit() then\n    table.remove(self.messages, 1)\n  end\nend\n\n---@return nil\nfunction ChatService:say_hello()\n  self.chat_client:send(setmetatable({ text = \"Hello from a tab\" }, ChatMessage))\nend\n\n---@return integer\nfunction ChatService:_message_limit()\n  return 50\nend\n"
         },
         {
           "name": "client/remotes/ChatClient.py",
@@ -4397,7 +4397,7 @@
       "files": [
         {
           "name": "shell",
-          "code": "error[KW1306]: Retired client lifecycle and signal decorators are no longer supported.\n  --> client/services/CatalogService.js:0..0\n  help: Use @OnStart/@OnStop for lifecycle, an injected applicationEventPublisher with OnEvent for local events, and @Needs fields named after the owner-bound browser resources.\n\nerror[YC1310]: 'server/routes/orders/yon.py' is inside server/routes, which Tachyon no longer reads\n  --> server/routes/orders/yon.py:0..0\n  help: Routes now come from annotations (ADR 0048): put each controller in server/controllers/ and mark it with @RequestRoute(\"/path\"), which gives the path its routes start with. `yckr --k migrate fix --write` moves route files there.\n\nerror[KW1009]: Cannot compile TypeScript companion 'client/services/CatalogService.ts': cannot start the TypeScript compiler 'tsc': cannot spawn tool: No such file or directory (os error 2). Install typescript 6 or newer in the project or on PATH.\n  help: yckr --kw compiles TypeScript services with the TypeScript compiler. Install typescript 6 or newer as a project dependency or on PATH.\n"
+          "code": "error[KW2015]: The @Needs field 'priceService' names no client service, so it would stay undefined. The page fills a Needs field by the name of the service: PriceService is 'price'.\n  --> client/services/BasketService.js:4:3\n  help: Rename the field to 'price'.\n\nerror[KW1306]: Retired client lifecycle and signal decorators are no longer supported.\n  --> client/services/CatalogService.js\n  help: Use @OnStart/@OnStop for lifecycle, an injected applicationEventPublisher with OnEvent for local events, and @Needs fields named after the owner-bound browser resources.\n\nerror[YC1310]: 'server/routes/orders/yon.py' is inside server/routes, which Tachyon no longer reads\n  --> server/routes/orders/yon.py\n  help: Routes now come from annotations (ADR 0048): put each controller in server/controllers/ and mark it with @RequestRoute(\"/path\"), which gives the path its routes start with. `yckr --k migrate fix --write` moves route files there.\n\nerror[KW1009]: Cannot compile TypeScript companion 'client/services/CatalogService.ts': cannot start the TypeScript compiler 'tsc': cannot spawn tool: No such file or directory (os error 2). Install typescript 6 or newer in the project or on PATH.\n  help: yckr --kw compiles TypeScript services with the TypeScript compiler. Install typescript 6 or newer as a project dependency or on PATH.\n"
         }
       ]
     },
