@@ -108,6 +108,7 @@ pub fn masked_code(source: &str, source_path: &str) -> Result<String, Failure> {
     yckr_core::source_mask::masked_source(Path::new(source_path), source)
 }
 
+#[must_use]
 pub fn in_own_file(path: &Path, failure: Failure, program: &str) -> Failure {
     if path.extension().is_some_and(|extension| extension == "go") {
         return go_source::GoFile::locate(&failure, program);
