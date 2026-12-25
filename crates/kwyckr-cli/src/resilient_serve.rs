@@ -120,7 +120,7 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
         failure: &Failure,
         stopped: watch::Receiver<bool>,
     ) -> Result<StartStep<B::Server>, Failure> {
-        TerminalText::error_block(&failure.to_string());
+        self.print_problem(failure);
         let mut page = self.error_page(error_page, failure).await?;
         let waited = Self::waited(&mut page, stopped).await;
         Self::after_wait(waited, page).await
@@ -154,7 +154,7 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
             .source
             .start(&project, &options, &application, stop)
             .await?;
-        Self::show_untested(&server, untested);
+        self.show_untested(&server, untested);
         self.advice.start_once();
         Ok(server)
     }
@@ -201,9 +201,14 @@ impl<B: BackendSource + 'static> ResilientServe<B> {
         self.source.require_tested(root).await.err()
     }
 
-    fn show_untested(server: &B::Server, untested: Option<Failure>) {
+    fn print_problem(&self, failure: &Failure) {
+        let located = failure.clone().located(&self.request.project);
+        TerminalText::error_block(&located.to_string());
+    }
+
+    fn show_untested(&self, server: &B::Server, untested: Option<Failure>) {
         if let Some(failure) = untested {
-            TerminalText::error_block(&failure.to_string());
+            self.print_problem(&failure);
             B::show_start_diagnostics(server, &failure);
         }
     }

@@ -138,7 +138,7 @@ impl BundleCommand {
                     }
                     fingerprint = next;
                     if let Err(failure) = Self::build_targets(project, out_dir, targets, options).await {
-                        TerminalText::error_block(&failure.to_string());
+                        TerminalText::error_block(&failure.located(project).to_string());
                     }
                 }
             }

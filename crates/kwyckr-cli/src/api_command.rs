@@ -1,6 +1,6 @@
 use clap::Subcommand;
 use kwyckr::{ApiBaselineCheck, Failure};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Debug, Subcommand)]
 pub enum ApiCommand {
@@ -15,6 +15,11 @@ pub enum ApiCommand {
 }
 
 impl ApiCommand {
+    pub fn project(&self) -> &Path {
+        let Self::Freeze { project } = self;
+        project
+    }
+
     pub fn execute(&self) -> Result<(), Failure> {
         let Self::Freeze { project } = self;
         let path = ApiBaselineCheck::freeze(project)?;

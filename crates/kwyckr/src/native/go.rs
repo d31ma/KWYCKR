@@ -571,7 +571,8 @@ fn service_files(input: &ServiceInput<'_>) -> Result<ServiceParts, Failure> {
     let assembled =
         crate::annotation_modules::assemble(input.snapshot_root, relative, &authored, "tac")?;
     let authored = assembled.unwrap_or(authored);
-    let mut events = crate::events::extract(relative, &authored, "tac")?;
+    let mut events = crate::events::extract(relative, &authored, "tac")
+        .map_err(|failure| GoFile::locate(&failure, &authored))?;
     if let Some(module) = events.as_mut() {
         crate::events::describe(module, relative, input.snapshot_root, "client")?;
     }

@@ -40,7 +40,8 @@ impl ServiceChecks {
     ) -> Result<(), Failure> {
         let assembled = crate::annotation_modules::assemble(snapshot_root, path, source, "tac")?;
         let assembled_source = assembled.as_deref().unwrap_or(source);
-        let events = crate::events::extract(path, assembled_source, "tac")?;
+        let events = crate::events::extract(path, assembled_source, "tac")
+            .map_err(|failure| crate::go::in_own_file(path, failure, assembled_source))?;
         let lowered_source = events
             .as_ref()
             .map_or(assembled_source, |module| module.source.as_str());
@@ -53,7 +54,7 @@ impl ServiceChecks {
             lowered_source,
             |text| {
                 Self::lower(snapshot_root, path, text, browser)
-                    .map_err(|failure| Self::located_failure(path, failure, text))
+                    .map_err(|failure| crate::go::in_own_file(path, failure, text))
             },
         )?;
         Ok(())
@@ -137,12 +138,5 @@ impl ServiceChecks {
         } else {
             crate::behavior::lower(path, source, "tac")
         }
-    }
-
-    fn located_failure(path: &Path, failure: Failure, lowered_source: &str) -> Failure {
-        if path.extension().is_some_and(|extension| extension == "go") {
-            return yckr_core::go_source::GoFile::locate(&failure, lowered_source);
-        }
-        failure
     }
 }

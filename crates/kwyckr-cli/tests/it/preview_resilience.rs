@@ -17,6 +17,7 @@ impl ResilientPreview {
     const FIRST_VIEW: &'static str = "<main aria-label=\"Resilient\"><h1>First</h1></main>";
     const SECOND_VIEW: &'static str = "<main aria-label=\"Resilient\"><h1>Second</h1></main>";
     const BROKEN_VIEW: &'static str = "<main><logic :else>orphan</logic></main>";
+    const BROKEN_PLACE: &'static str = "client/components/test/view1/view.html:1:7";
     const DIAGNOSTICS: &'static str = "/.tachyon/diagnostics";
     const NO_DIAGNOSTICS: &'static str = "[]";
     const CONFIG_CODE: &'static str = "YC2010";
@@ -120,6 +121,9 @@ fn a_broken_config_after_start_keeps_the_last_good_site_and_shows_the_problem() 
     preview.wait_for_no_diagnostics()?;
     project.write(ResilientPreview::COMPONENT, ResilientPreview::BROKEN_VIEW)?;
     preview.wait_for_diagnostics("\"code\":\"KW")?;
+    preview
+        .process
+        .wait_for(ResilientPreview::BROKEN_PLACE, ResilientPreview::WAIT)?;
     assert!(
         preview.page_text().contains(ResilientPreview::FIRST),
         "a failed build replaced the site"

@@ -10,7 +10,7 @@ use crate::preview_args::PreviewArgs;
 use crate::serve_args::ServeArgs;
 use crate::start_args::StartArgs;
 use clap::Subcommand;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use yckr_cli::{CacheCommand, CommandWords};
 
 #[derive(Debug, Subcommand)]
@@ -94,4 +94,26 @@ pub enum KwyckrCommand {
         #[command(subcommand)]
         command: MigrateCommand,
     },
+}
+
+impl KwyckrCommand {
+    const WORKING_FOLDER: &'static str = ".";
+
+    pub fn project_root(&self) -> &Path {
+        match self {
+            Self::Init(args) => &args.target,
+            Self::Add { what } => what.project(),
+            Self::Bundle(args) => &args.project,
+            Self::Build(args) => &args.project,
+            Self::NativeBundle(args) => &args.project,
+            Self::Serve(args) => &args.project,
+            Self::Start(args) => &args.project,
+            Self::Preview(args) => &args.project,
+            Self::Doctor(args) => &args.project,
+            Self::Test { project, .. } | Self::Types { project } => project,
+            Self::Api { command } => command.project(),
+            Self::Migrate { command } => command.project(),
+            Self::Cache { .. } => Path::new(Self::WORKING_FOLDER),
+        }
+    }
 }

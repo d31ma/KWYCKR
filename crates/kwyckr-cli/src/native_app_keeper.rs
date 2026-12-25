@@ -145,17 +145,20 @@ impl NativeAppKeeper {
         let build = self
             .build()
             .await
-            .map_err(|failure| self.build_failed(&failure))
+            .map_err(|failure| self.build_failed(failure))
             .ok()?;
         NativeBuildReport::print(self.development.target(), &build);
         NativeAppLaunch::start(&build, &self.development, self.simulator.as_deref())
             .await
             .map(|app| self.opened(app))
-            .map_err(|failure| TerminalText::error_block(&failure.to_string()))
+            .map_err(|failure| {
+                TerminalText::error_block(&failure.located(&self.project).to_string());
+            })
             .ok()
     }
 
-    fn build_failed(&self, failure: &Failure) {
+    fn build_failed(&self, failure: Failure) {
+        let failure = failure.located(&self.project);
         TerminalText::error_block(&format!(
             "{failure}Fix the problem and save; {} preview builds the app again.\n",
             self.tool

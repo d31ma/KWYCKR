@@ -292,7 +292,8 @@ fn lower_unit(
     let assembled = crate::annotation_modules::assemble(project, relative, source, "tac")?
         .unwrap_or_else(|| source.to_owned());
     let assembled = native_source(relative, extension, assembled)?;
-    let events = crate::events::extract(relative, &assembled, "tac")?;
+    let events = crate::events::extract(relative, &assembled, "tac")
+        .map_err(|failure| crate::go::in_own_file(relative, failure, &assembled))?;
     let resources = event_resources(events.as_ref());
     let assembled = events
         .as_ref()
@@ -305,12 +306,8 @@ fn lower_unit(
     } else {
         lower(assembled)
     };
-    let lowered = lowered.map_err(|failure| {
-        if extension == "go" {
-            return yckr_core::go_source::GoFile::locate(&failure, assembled);
-        }
-        failure
-    })?;
+    let lowered =
+        lowered.map_err(|failure| crate::go::in_own_file(relative, failure, assembled))?;
     lowered.ok_or_else(|| {
         fail(
             portable,

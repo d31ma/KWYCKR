@@ -37,7 +37,7 @@ impl PreviewRebuild {
         let awake = Self::paused(cancelled).await;
         let changed = self.changed(fingerprint);
         let build = self.build_when([awake, changed] == [true, true]);
-        Self::rebuilt(build, cancelled).await
+        self.rebuilt(build, cancelled).await
     }
 
     async fn paused(cancelled: &mut watch::Receiver<bool>) -> bool {
@@ -78,18 +78,21 @@ impl PreviewRebuild {
     }
 
     async fn rebuilt(
+        &self,
         build: Pin<Box<dyn Future<Output = Result<(), Failure>> + Send + '_>>,
         cancelled: &mut watch::Receiver<bool>,
     ) -> bool {
         tokio::select! {
             biased;
             () = Self::cancelled(cancelled) => false,
-            result = build => Self::reported(result),
+            result = build => self.reported(result),
         }
     }
 
-    fn reported(result: Result<(), Failure>) -> bool {
-        let _shown = result.map_err(|failure| TerminalText::error_block(&failure.to_string()));
+    fn reported(&self, result: Result<(), Failure>) -> bool {
+        let _shown = result.map_err(|failure| {
+            TerminalText::error_block(&failure.located(&self.project).to_string());
+        });
         true
     }
 

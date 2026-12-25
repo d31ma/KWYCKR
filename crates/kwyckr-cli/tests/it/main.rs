@@ -73,6 +73,7 @@ mod process_tree;
 #[cfg(unix)]
 mod real_engine_link;
 mod reconciled_templates;
+mod refusal_places;
 mod release_cli;
 mod scaffold_upgrade_cli;
 #[cfg(unix)]

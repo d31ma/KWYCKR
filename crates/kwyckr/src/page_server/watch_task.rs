@@ -327,7 +327,7 @@ impl WatchTask {
         match project {
             Err(failure) => {
                 self.hot_updates.publish_diagnostics(paths, &failure);
-                TerminalText::error_block(&failure.to_string());
+                self.print_problem(failure);
                 true
             }
             Ok(project) => {
@@ -375,10 +375,14 @@ impl WatchTask {
             }
             Some(Err(failure)) => {
                 self.hot_updates.publish_diagnostics(paths, &failure);
-                TerminalText::error_block(&failure.to_string());
+                self.print_problem(failure);
                 true
             }
         }
+    }
+
+    fn print_problem(&self, failure: Failure) {
+        TerminalText::error_block(&failure.located(&self.project_root).to_string());
     }
 
     fn print_rebuilt(

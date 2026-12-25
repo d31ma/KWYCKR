@@ -1,5 +1,6 @@
 use crate::add_options::AddOptions;
 use clap::Subcommand;
+use std::path::Path;
 
 #[derive(Clone, Debug, Subcommand)]
 pub enum AddWhat {
@@ -30,4 +31,14 @@ pub enum AddWhat {
         #[command(flatten)]
         options: AddOptions,
     },
+}
+
+impl AddWhat {
+    pub fn project(&self) -> &Path {
+        match self {
+            Self::Language { options, .. }
+            | Self::Target { options, .. }
+            | Self::Feature { options, .. } => &options.project,
+        }
+    }
 }
