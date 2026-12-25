@@ -34,6 +34,7 @@ pub enum MigrateCommand {
 }
 
 impl MigrateCommand {
+    #[must_use]
     pub fn project(&self) -> &Path {
         match self {
             Self::Check { project, .. } | Self::Fix { project, .. } => project,

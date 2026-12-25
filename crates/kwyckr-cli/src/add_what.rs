@@ -34,6 +34,7 @@ pub enum AddWhat {
 }
 
 impl AddWhat {
+    #[must_use]
     pub fn project(&self) -> &Path {
         match self {
             Self::Language { options, .. }

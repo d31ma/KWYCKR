@@ -15,6 +15,7 @@ pub enum ApiCommand {
 }
 
 impl ApiCommand {
+    #[must_use]
     pub fn project(&self) -> &Path {
         let Self::Freeze { project } = self;
         project
