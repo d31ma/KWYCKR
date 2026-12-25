@@ -195,6 +195,9 @@ tac.nativeCapabilities quit
 tac.html
   honored: the same html element as the web build
 
+tac.frames
+  not applicable: tac.frames is read only by the page server of a site. The iOS app has no page server, so tac.frames changes nothing there (ADR 0160).
+
 tac.viewportFit
   run owed: viewport-fit in the viewport tag of every page, which the web view reads; still to run: a built iOS app with viewportFit cover on a device with a screen cutout
 

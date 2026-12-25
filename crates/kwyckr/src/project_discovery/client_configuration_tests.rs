@@ -189,3 +189,27 @@ fn the_implicit_members_switch_in_the_manifest_turns_on_receiver_suggestions() {
         "{report}"
     );
 }
+
+#[test]
+fn the_page_and_frame_settings_never_become_service_settings() {
+    let root = ConfigurationProject::project();
+    ConfigurationProject::write(
+        root.path(),
+        ConfigurationProject::MANIFEST,
+        r#"{"name":"Catalog","tac":{"html":{"attributes":[{"name":"data-template","value":"${name}"}]},"frames":{"files":["documents"]},"catalog":{"title":"Books"}}}"#,
+    );
+    let settings = crate::ApplicationConfig::load_client(root.path()).expect("service settings");
+    assert_eq!(
+        settings.handler_json(),
+        Some(r#"{"tac":{"catalog":{"title":"Books"}}}"#)
+    );
+    let project = ProjectDiscovery::discover(root.path()).expect("project");
+    WebCompiler::build_project(&project, &ConfigurationProject::options(root.path()))
+        .expect("bundle");
+    let page = root
+        .path()
+        .join(ConfigurationProject::OUTPUT)
+        .join("index.html");
+    let html = fs::read_to_string(page).expect("page");
+    assert!(html.contains(r#"data-template="${name}""#), "{html}");
+}

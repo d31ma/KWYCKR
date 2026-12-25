@@ -195,6 +195,9 @@ tac.nativeCapabilities quit
 tac.html
   honored: the same html element as the web build
 
+tac.frames
+  not applicable: tac.frames is read only by the page server of a site. The Linux app has no page server, so tac.frames changes nothing there (ADR 0160).
+
 tac.viewportFit
   adapted: tac.viewportFit is written into the viewport tag of each page, but a Linux window has no screen cutout, so it changes nothing there.
 

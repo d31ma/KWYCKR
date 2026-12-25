@@ -33,7 +33,7 @@ impl TargetSupportTests {
         (AppTarget::Ios, NativeTarget::Ios),
         (AppTarget::Android, NativeTarget::Android),
     ];
-    const READ_ONLY_HERE: [&'static str; 1] = ["html"];
+    const READ_ONLY_HERE: [&'static str; 0] = [];
     const UNPROVEN_WORDS: [&'static str; 4] = ["owed", "code only", "no host test", "not run"];
 
     fn project(manifest: &Value) -> tempfile::TempDir {

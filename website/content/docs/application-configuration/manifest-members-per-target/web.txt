@@ -195,6 +195,9 @@ tac.nativeCapabilities quit
 tac.html
   honored: fixed attributes on the html element of every page
 
+tac.frames
+  honored: the page server lets a page of the same site show the listed file answers in a frame
+
 tac.viewportFit
   honored: viewport-fit in the viewport tag of every page
 

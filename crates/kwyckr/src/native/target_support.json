@@ -650,6 +650,16 @@
     "android": {"reach": "honored", "how": "the same html element as the web build"}
   },
   {
+    "member": "tac.frames",
+    "paths": ["tac.frames"],
+    "web": {"reach": "honored", "how": "the page server lets a page of the same site show the listed file answers in a frame"},
+    "macos": {"reach": "notApplicable", "note": "tac.frames is read only by the page server of a site. The macOS app has no page server, so tac.frames changes nothing there (ADR 0160)."},
+    "windows": {"reach": "notApplicable", "note": "tac.frames is read only by the page server of a site. The Windows app has no page server, so tac.frames changes nothing there (ADR 0160)."},
+    "linux": {"reach": "notApplicable", "note": "tac.frames is read only by the page server of a site. The Linux app has no page server, so tac.frames changes nothing there (ADR 0160)."},
+    "ios": {"reach": "notApplicable", "note": "tac.frames is read only by the page server of a site. The iOS app has no page server, so tac.frames changes nothing there (ADR 0160)."},
+    "android": {"reach": "notApplicable", "note": "tac.frames is read only by the page server of a site. The Android app has no page server, so tac.frames changes nothing there (ADR 0160)."}
+  },
+  {
     "member": "tac.viewportFit",
     "paths": ["tac.viewportFit"],
     "web": {"reach": "honored", "how": "viewport-fit in the viewport tag of every page"},
