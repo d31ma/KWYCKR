@@ -596,8 +596,12 @@ The Client configuration is the `tac` member of `client/manifest.json`.
 - The KWYCKR members of `tac` in the field reference above (`origin`,
   `application`, `scripts`, `blockingScripts`, `styles`, `outgoing`, `budgets`, the `check` and
   `suggest` switches, `python`, `go`, `dotnet` and the others) are build
-  settings. KWYCKR removes them before services bind, so `Settings` and
-  `Setting` never see them.
+  settings. When KWYCKR checks the names and the size of your own settings, it
+  leaves these members out.
+- The published manifest still holds these members, because KWYCKR publishes
+  the file as you wrote it. A service that loads the manifest and binds it can
+  read their text, number and true/false values with `Settings` and `Setting`.
+  Never put private data in them.
 - No profile overlays it.
 - Compilation never opens `.env` or a Server profile. It never publishes the
   `yon` namespace.
@@ -629,6 +633,9 @@ class SettingsClient {
 - The manifest binds as it is, for
   `Behaviors.properties(PublicSettings, application)` or
   `Behaviors.values(PublicValues, application)`.
+- Every name inside `tac` must start with a lower-case letter and hold only
+  lower-case letters and digits. With any other name, such as
+  `blockingScripts`, both calls fail with the code `configuration-properties`.
 - Native services keep a platform loader that they own explicitly, or a public
   snapshot that is supplied to them.
 - KWYCKR adds no implicit synchronous filesystem or network access. It adds no
