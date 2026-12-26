@@ -69,13 +69,17 @@ impl NativeAppKeeper {
             .as_mut()
             .is_some_and(NativeAppLaunch::has_exited);
         if [exited, !self.exit_reported] == [true, true] {
-            ProductOutput::line(&format!(
-                "The {} app closed. {} preview keeps serving; save a source file to start it again.",
-                self.target_name(),
-                self.tool
-            ));
+            ProductOutput::line(&self.closed_text());
         }
         self.exit_reported |= exited;
+    }
+
+    fn closed_text(&self) -> String {
+        format!(
+            "The {} app closed. {} preview keeps serving; save a source file to start it again.",
+            self.target_name(),
+            self.tool
+        )
     }
 
     async fn relaunch_when_changed(&mut self) {
@@ -85,12 +89,16 @@ impl NativeAppKeeper {
         }
         self.sources = next;
         self.close().await;
-        ProductOutput::line(&format!(
-            "Rebuilding the {} app because its manifest or native sources changed.",
-            self.target_name()
-        ));
+        ProductOutput::line(&self.rebuilding_text());
         self.running = self.launch().await;
         self.exit_reported = false;
+    }
+
+    fn rebuilding_text(&self) -> String {
+        format!(
+            "Rebuilding the {} app because its manifest or native sources changed.",
+            self.target_name()
+        )
     }
 
     async fn close(&mut self) {
@@ -126,15 +134,19 @@ impl NativeAppKeeper {
             .is_ok();
         let late = tokio::time::Instant::now() >= deadline;
         late.then(|| {
-            TerminalLine::error(&format!(
-                "The development server did not start, so {} preview did not open the app.",
-                self.tool
-            ));
+            TerminalLine::error(&self.late_server_text());
         });
         if [*reached, late].contains(&true) {
             return false;
         }
         self.pause().await
+    }
+
+    fn late_server_text(&self) -> String {
+        format!(
+            "The development server did not start, so {} preview did not open the app.",
+            self.tool
+        )
     }
 
     fn server_address(&self) -> String {
@@ -152,26 +164,38 @@ impl NativeAppKeeper {
             .await
             .map(|app| self.opened(app))
             .map_err(|failure| {
-                TerminalText::error_block(&failure.located(&self.project).to_string());
+                TerminalText::error_block(&self.start_failed_text(failure));
             })
             .ok()
     }
 
+    fn start_failed_text(&self, failure: Failure) -> String {
+        failure.located(&self.project).to_string()
+    }
+
     fn build_failed(&self, failure: Failure) {
+        TerminalText::error_block(&self.build_failed_text(failure));
+    }
+
+    fn build_failed_text(&self, failure: Failure) -> String {
         let failure = failure.located(&self.project);
-        TerminalText::error_block(&format!(
+        format!(
             "{failure}Fix the problem and save; {} preview builds the app again.\n",
             self.tool
-        ));
+        )
     }
 
     fn opened(&self, app: NativeAppLaunch) -> NativeAppLaunch {
-        ProductOutput::line(&format!(
+        ProductOutput::line(&self.opened_text());
+        app
+    }
+
+    fn opened_text(&self) -> String {
+        format!(
             "Opened the {} app against {}; edits reach it as hot updates.",
             self.target_name(),
             self.development.origin()
-        ));
-        app
+        )
     }
 
     async fn build(&self) -> Result<NativeBuildResult, Failure> {
@@ -187,3 +211,6 @@ impl NativeAppKeeper {
         .await
     }
 }
+
+#[cfg(test)]
+mod print_tests;
