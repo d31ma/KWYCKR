@@ -120,7 +120,11 @@ fn a_broken_config_after_start_keeps_the_last_good_site_and_shows_the_problem() 
     project.write(ResilientPreview::CONFIG, ResilientPreview::GOOD_CONFIG)?;
     preview.wait_for_no_diagnostics()?;
     project.write(ResilientPreview::COMPONENT, ResilientPreview::BROKEN_VIEW)?;
-    preview.wait_for_diagnostics("\"code\":\"KW")?;
+    let refused = preview.wait_for_diagnostics("\"code\":\"KW")?;
+    assert!(
+        refused.contains(ResilientPreview::BROKEN_PLACE),
+        "{refused}"
+    );
     preview
         .process
         .wait_for(ResilientPreview::BROKEN_PLACE, ResilientPreview::WAIT)?;

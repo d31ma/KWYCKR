@@ -64,7 +64,7 @@ mod tests {
     use yckr_core::failure::{diagnostic, source_span};
 
     #[test]
-    fn entries_carry_the_message_the_line_and_the_help() {
+    fn entries_carry_the_message_the_place_and_the_help() {
         let project = tempfile::tempdir().expect("project");
         std::fs::write(project.path().join("view.html"), "<main>\n<p>\n").expect("source");
         let failure = Failure::one(diagnostic(
@@ -76,7 +76,7 @@ mod tests {
         let entries = DiagnosticEntry::list(project.path(), &failure);
         assert_eq!(
             DiagnosticEntry::text(&entries),
-            "KW1002: The paragraph is not closed.\n  at view.html:2\n  help: Close it with </p>."
+            "KW1002: The paragraph is not closed.\n  at view.html:2:1\n  help: Close it with </p>."
         );
     }
 }
