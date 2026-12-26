@@ -1,18 +1,25 @@
 use std::path::Path;
+use yckr_core::source_places::SourcePlaces;
+use yckr_core::source_position::SourcePosition;
 use yckr_diagnostics::SourceSpan;
 
 pub(crate) struct SourceLocation;
 
 impl SourceLocation {
     pub(crate) fn describe(project_root: &Path, span: &SourceSpan) -> String {
-        Self::line_number(project_root, span)
-            .map_or_else(|| span.file.clone(), |line| format!("{}:{line}", span.file))
+        Self::position(project_root, span).map_or_else(
+            || span.file.clone(),
+            |position| format!("{}:{position}", span.file),
+        )
     }
 
-    fn line_number(project_root: &Path, span: &SourceSpan) -> Option<usize> {
-        let source = std::fs::read(project_root.join(&span.file)).ok()?;
-        let start = usize::try_from(span.start).ok()?.min(source.len());
-        Some(source[..start].split(|byte| *byte == b'\n').count())
+    fn position(project_root: &Path, span: &SourceSpan) -> Option<SourcePosition> {
+        if SourcePlaces::names_whole_file(span) {
+            return None;
+        }
+        let source = std::fs::read_to_string(project_root.join(&span.file)).ok()?;
+        let start = usize::try_from(span.start).ok()?;
+        SourcePosition::at(&source, start)
     }
 }
 
