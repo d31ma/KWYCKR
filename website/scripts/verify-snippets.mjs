@@ -538,7 +538,7 @@ function versionFlag(tool) {
 function isToolAvailable(tool) {
   const cached = Toolchains.checks.get(tool)
   if (cached) return cached
-  const check = runCommand(tool, [versionFlag(tool)], { timeout: 15_000 }).then(() => true, () => false)
+  const check = runCommand(tool, [versionFlag(tool)], { timeout: Settings.startLimit.milliseconds() }).then(() => true, () => false)
   Toolchains.checks.set(tool, check)
   return check
 }

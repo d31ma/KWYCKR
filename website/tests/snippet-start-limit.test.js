@@ -42,7 +42,7 @@ describe('the start limit of verify-snippets', () => {
   })
 
   test('names itself and its option for the run header', () => {
-    expect(SnippetStartLimit.parse('45').describe()).toBe('45 s for a server to start (--start-limit=<seconds> changes it)')
+    expect(SnippetStartLimit.parse('45').describe()).toBe('45 s for a server or tool to start (--start-limit=<seconds> changes it)')
   })
 
   test('lets a slow server start when the limit is long enough', async () => {
@@ -52,6 +52,10 @@ describe('the start limit of verify-snippets', () => {
   test('stops a server that is slower than the limit and names the limit', async () => {
     await expect(SlowServer.answer('1')).rejects.toThrow('Server readiness timed out after 1000 ms')
   }, 70_000)
+
+  test('covers the first answer of a tool, which had its own fixed 15 seconds', () => {
+    expect(StartSources.snippets).toContain('[versionFlag(tool)], { timeout: Settings.startLimit.milliseconds() }')
+  })
 
   test('reaches every server that the check starts', () => {
     expect(StartSources.snippets).toContain('{ ...Settings.startLimit.probeOptions(), env: app.environment }')
