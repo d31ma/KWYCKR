@@ -1,7 +1,6 @@
 #![allow(clippy::expect_used)]
 
 use std::path::Path;
-use std::process::Command;
 
 struct ImportedUtilityUnit;
 
@@ -14,13 +13,6 @@ impl ImportedUtilityUnit {
     const SERVICE: &'static str = "import { PriceUtils } from '/shared/utils/PriceUtils.EXT';\nimport { CountUtils } from '../shared/utils/nested/CountUtils.EXT';\n\n@Service\nexport default class BasketService {\n  total() {\n    return PriceUtils.label(2) + CountUtils.label(3)\n  }\n}\n";
     const UNIT: &'static str = "@Test(BasketTestSetup, {\"partition\":\"tests\"})\nexport default class BasketServiceTest {\n  async testTotal() {\n    Assert.equals('23', this.construct(BasketService).total(), 'priced')\n  }\n}\n";
     const RELATIVE: &'static str = "client/tests/BasketServiceTest.EXT";
-
-    fn available(program: &str) -> bool {
-        Command::new(program)
-            .arg("--version")
-            .output()
-            .is_ok_and(|output| output.status.success())
-    }
 
     fn write(root: &Path, relative: &str, source: &str, extension: &str) {
         let path = root.join(relative.replace("EXT", extension));
@@ -60,8 +52,7 @@ impl ImportedUtilityUnit {
 #[test]
 fn a_script_unit_records_the_calls_of_imported_shared_utilities() {
     for runtime in ImportedUtilityUnit::RUNTIMES {
-        if !ImportedUtilityUnit::available(runtime) {
-            eprintln!("skipping {runtime}: it is unavailable");
+        if !super::script_runtime::ScriptRuntime::ready(runtime) {
             continue;
         }
         for extension in ImportedUtilityUnit::EXTENSIONS {

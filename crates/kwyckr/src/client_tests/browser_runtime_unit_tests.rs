@@ -2,7 +2,6 @@
 
 use crate::one_test_per_case::one_test_per_case;
 use std::path::Path;
-use std::process::Command;
 
 struct BrowserUnit;
 
@@ -27,10 +26,7 @@ impl BrowserUnit {
     const UNIT: &'static str = "@Test(ShopSetup, {\"partition\":\"tests\"})\nexport default class BasketServiceTest {\n  async testTotalAddsTax() {\n    Assert.equals(12, new BasketService().total(10))\n  }\n}\n";
 
     fn installed(runtime: &str) -> bool {
-        Command::new(runtime)
-            .arg("--version")
-            .output()
-            .is_ok_and(|output| output.status.success())
+        super::script_runtime::ScriptRuntime::ready(runtime)
     }
 
     fn installed_runtimes() -> Vec<&'static str> {
@@ -72,7 +68,6 @@ impl BrowserUnit {
 
 fn runs_a_browser_unit_on(runtime: &str) {
     if !BrowserUnit::installed(runtime) {
-        eprintln!("skipping {runtime}: it is unavailable");
         return;
     }
     let report = BrowserUnit::report(runtime);

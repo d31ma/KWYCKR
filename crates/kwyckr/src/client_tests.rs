@@ -137,6 +137,10 @@ mod dart_injected_service_tests;
 mod fsharp_called_members_tests;
 #[cfg(test)]
 mod own_realm_unit_tests;
+#[cfg(test)]
+mod script_runtime;
+#[cfg(test)]
+mod script_runtime_tests;
 
 pub use crate::method_coverage::test_units::units;
 
