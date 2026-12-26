@@ -27,10 +27,11 @@ and Next.js keep serving and show the error in the page instead.
    whole. The problems go to open pages as a hot `diagnostics` message and to
    the terminal.
 3. The server keeps the current problems and answers them at
-   `/.tachyon/diagnostics` (JSON: code, message, `file:line` locations and
-   help). The live-reload client reads it when a page opens and after each
-   `diagnostics` message, so a page opened after the failure shows it too.
-   The file and line come from the byte span of the diagnostic and the file
+   `/.tachyon/diagnostics` (JSON: code, message, `file:line:column`
+   locations and help). The live-reload client reads it when a page opens and
+   after each `diagnostics` message, so a page opened after the failure shows
+   it too.
+   The line and column come from the byte span of the diagnostic and the file
    on disk; the hot-update contract does not change.
 4. The overlay is an `alertdialog` with a heading, one item per problem and a
    Dismiss button (Escape works too). The next good build removes it.

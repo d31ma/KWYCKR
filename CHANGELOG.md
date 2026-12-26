@@ -18,6 +18,10 @@ own, independent major versions.
   about a whole file names only the file, and an error in a Go delegate names
   the file of the delegate. `--diagnostic-format json` still gives `start` and
   `end` in bytes.
+- **The browser names the column too.** The error page and the problem list of
+  `serve` and `preview` show `client/components/shop/cart/view.html:4:3` where
+  they showed `client/components/shop/cart/view.html:4`. An error about a whole
+  file names only the file.
 - **`YC1314` also reads Lua and Groovy.** A decision or a loop in a public Lua
   function or Groovy method of a service, a controller or a shared utility now
   stops the build. Move it into a private function, whose name starts with `_`.
