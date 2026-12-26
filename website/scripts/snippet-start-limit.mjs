@@ -25,15 +25,20 @@ export class SnippetStartLimit {
     return SnippetStartLimit.#fromText(text ?? SnippetStartLimit.defaultSeconds)
   }
 
+  /** @returns {number} */
+  milliseconds() {
+    return this.seconds * SnippetStartLimit.millisecondsPerSecond
+  }
+
   /** @returns {StartOptions} */
   probeOptions() {
-    const readinessTimeoutMilliseconds = this.seconds * SnippetStartLimit.millisecondsPerSecond
+    const readinessTimeoutMilliseconds = this.milliseconds()
     return { readinessTimeoutMilliseconds, timeoutMilliseconds: readinessTimeoutMilliseconds + SnippetStartLimit.probeMilliseconds }
   }
 
   /** @returns {string} */
   describe() {
-    return `${this.seconds} s for a server to start (--start-limit=<seconds> changes it)`
+    return `${this.seconds} s for a server or tool to start (--start-limit=<seconds> changes it)`
   }
 
   /**
