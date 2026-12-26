@@ -620,12 +620,9 @@ fn a_bad_lifetime_is_refused_at_its_marker_in_every_tac_language() {
         );
         let lifetime = source.find("Lifetime(").expect("marker");
         let line_start = source[..lifetime].rfind('\n').expect("line") + 1;
-        let marker_start = if language == "go" {
-            line_start + "// ".len()
-        } else {
-            line_start
-        };
-        let location = format!("client/services/PhaseFourService.{language}:{marker_start}..");
+        let line = source[..line_start].lines().count() + 1;
+        let column = if language == "go" { "// @".len() } else { 1 };
+        let location = format!("client/services/PhaseFourService.{language}:{line}:{column}\n");
         assert!(message.contains(&location), "{language}: {message}");
     }
 }
