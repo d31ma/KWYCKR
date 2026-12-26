@@ -21,11 +21,14 @@ impl ProgramProbe {
     }
 
     fn runs(program: &str, flag: &str) -> bool {
+        Self::commands(program).any(|mut command| Self::succeeds(command.arg(flag)))
+    }
+
+    pub(crate) fn commands(program: &str) -> impl Iterator<Item = Command> {
         let launcher = Some(yckr_core::kotlin_home::KotlinHome::command(program));
         [launcher, Self::shell_command(program)]
             .into_iter()
             .flatten()
-            .any(|mut command| Self::succeeds(command.arg(flag)))
     }
 
     fn succeeds(command: &mut Command) -> bool {

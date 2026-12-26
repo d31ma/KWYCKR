@@ -288,15 +288,16 @@ impl DoctorProject {
     }
 
     fn kotlin_web_library_missing() -> bool {
-        let library = crate::MachineToolchains::current()
-            .ok()
-            .and_then(crate::MachineToolchains::kotlin_wasm_stdlib);
-        let installed = library.is_some_and(|path| path.is_file()) && WasmOptimizer::is_installed();
+        let no_optimizer =
+            || (!WasmOptimizer::is_installed()).then(|| String::from("wasm-opt is missing"));
+        let problem =
+            crate::kotlin_web_tools::KotlinWebTools::installed_problem().or_else(no_optimizer);
         assert!(
-            installed || std::env::var_os(Self::KOTLIN_WEB_REQUIRED).is_none(),
-            "the Kotlin Wasm stdlib and wasm-opt are required on this runner"
+            problem.is_none() || std::env::var_os(Self::KOTLIN_WEB_REQUIRED).is_none(),
+            "{} is set, so this test must run, but {problem:?}",
+            Self::KOTLIN_WEB_REQUIRED
         );
-        Self::skipped(installed, "the Kotlin Wasm stdlib or wasm-opt is missing")
+        Self::skipped(problem.is_none(), &problem.unwrap_or_default())
     }
 
     fn lua_runtime_built() -> bool {

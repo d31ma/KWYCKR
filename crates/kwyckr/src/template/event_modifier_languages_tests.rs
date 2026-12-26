@@ -1,9 +1,11 @@
 #![allow(clippy::expect_used)]
 
+use crate::kotlin_web_tools::KotlinWebTools;
 use crate::one_test_per_case::one_test_per_case;
 use crate::program_probe::ProgramProbe;
 use crate::published_files::PublishedFiles;
 use crate::required_toolchain::RequiredToolchain;
+use crate::tea_vm_tools::TeaVmTools;
 use crate::{BuildOptions, WebCompiler};
 use std::fs;
 use std::path::Path;
@@ -20,6 +22,8 @@ impl MenuLanguage {
     const SERVICE_STEM: &'static str = "client/services/MenuService.";
     const PYTHON: &'static str = "py";
     const SWIFT: &'static str = "swift";
+    const KOTLIN: &'static str = "kt";
+    const JAVA: &'static str = "java";
     const NODE: &'static str = "node";
     const DOTNET: &'static str = "dotnet";
     const VERSION_FLAG: &'static str = "--version";
@@ -42,8 +46,8 @@ impl MenuLanguage {
         Self::new("js", Self::NODE, Self::VERSION_FLAG),
         Self::new("ts", Self::NODE, Self::VERSION_FLAG),
         Self::new(Self::PYTHON, "python3", Self::VERSION_FLAG),
-        Self::new("java", "javac", Self::VERSION_FLAG),
-        Self::new("kt", "kotlinc", "-version"),
+        Self::new(Self::JAVA, "javac", Self::VERSION_FLAG),
+        Self::new(Self::KOTLIN, "kotlinc", "-version"),
         Self::new("cs", Self::DOTNET, Self::VERSION_FLAG),
         Self::new("fs", Self::DOTNET, Self::VERSION_FLAG),
         Self::new("rs", "rustc", Self::VERSION_FLAG),
@@ -71,8 +75,16 @@ impl MenuLanguage {
         match self.extension {
             Self::PYTHON => Self::pyodide_found(),
             Self::SWIFT => Self::swift_sdk_found(),
+            Self::KOTLIN => Self::web_tools_found(KotlinWebTools::installed_problem()),
+            Self::JAVA => Self::web_tools_found(TeaVmTools::problem()),
             _ => true,
         }
+    }
+
+    fn web_tools_found(problem: Option<String>) -> bool {
+        let found = problem.is_none();
+        let needed = format!("a web toolchain ({})", problem.unwrap_or_default());
+        RequiredToolchain::checked(&needed, found)
     }
 
     fn swift_sdk_found() -> bool {

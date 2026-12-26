@@ -174,18 +174,16 @@ impl KotlinFixtures {
 }
 
 pub(super) fn kotlin_web_ready() -> bool {
-    let library = crate::MachineToolchains::current()
-        .ok()
-        .and_then(crate::MachineToolchains::kotlin_wasm_stdlib);
-    let has_library = library.is_some_and(|path| path.is_file());
-    let ready = has_library
-        && crate::program_probe::ProgramProbe::answers("kotlinc-js", "-version")
-        && NodeDriver::available();
-    assert!(
-        ready || std::env::var_os("TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS").is_none(),
-        "kotlinc-js, toolchains.kotlinWasmStdlib and node are required on this runner"
-    );
-    ready
+    let no_node = || (!NodeDriver::available()).then(|| String::from("node is unavailable"));
+    let problem = crate::kotlin_web_tools::KotlinWebTools::installed_problem().or_else(no_node);
+    if let Some(problem) = &problem {
+        assert!(
+            std::env::var_os("TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS").is_none(),
+            "TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS is set, so this Kotlin web test must run, but {problem}"
+        );
+        eprintln!("skipping: {problem}");
+    }
+    problem.is_none()
 }
 
 fn write(root: &Path, relative: &str, text: &str) -> PathBuf {

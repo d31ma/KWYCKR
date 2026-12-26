@@ -156,9 +156,11 @@ pub(super) fn java_web_ready() -> bool {
             .output()
             .is_ok_and(|output| output.status.success())
     };
-    crate::web_services::JavaWebServices::teavm_installed()
-        && runs("javac", "-version")
-        && runs("node", "--version")
+    let tea_vm_problem = crate::tea_vm_tools::TeaVmTools::problem();
+    if let Some(problem) = &tea_vm_problem {
+        eprintln!("{problem}");
+    }
+    tea_vm_problem.is_none() && runs("javac", "-version") && runs("node", "--version")
 }
 
 pub(super) fn run_driver(root: &Path, script: &str) -> serde_json::Value {

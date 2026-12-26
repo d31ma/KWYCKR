@@ -43,8 +43,14 @@ pub mod go;
 pub mod hot_update;
 pub mod kotlin_header;
 pub mod kotlin_members;
+#[cfg(test)]
+mod kotlin_web_tools;
+#[cfg(test)]
+mod kotlin_web_tools_tests;
 mod kwyckr_code;
 pub mod linkage;
+#[cfg(test)]
+mod local_toolchain_advice;
 #[cfg(test)]
 mod login_item_page_tests;
 pub mod machine_toolchains;
@@ -80,6 +86,8 @@ mod tac_lua;
 mod tac_python;
 mod tac_ruby;
 mod tac_web;
+#[cfg(test)]
+mod tea_vm_tools;
 mod template;
 mod terminal_text;
 #[cfg(test)]
