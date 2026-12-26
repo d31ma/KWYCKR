@@ -70,7 +70,7 @@ class ServerProbe {
       const origin = await Promise.race([
         this.ready,
         command.completion.then(result => { throw this.#readinessFailure(result) }),
-        /** @type {Promise<never>} */ (new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`Server readiness timed out: ${this.logs}`)), this.readinessMilliseconds) })),
+        /** @type {Promise<never>} */ (new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`Server readiness timed out after ${this.readinessMilliseconds} ms: ${this.logs}`)), this.readinessMilliseconds) })),
       ])
       clearTimeout(timer)
       return await Promise.race([

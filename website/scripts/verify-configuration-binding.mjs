@@ -5,8 +5,9 @@ import { withServer } from '../../scripts/release/server-probe.mjs'
 /**
  * @param {string} binary
  * @param {string} root
+ * @param {import('./snippet-start-limit.mjs').SnippetStartLimit} startLimit
  */
-export async function checkConfigurationBrowser(binary, root) {
+export async function checkConfigurationBrowser(binary, root, startLimit) {
   await withServer(binary, ['preview', root, '--static', '--port', '0'], async request => {
     const response = await request('/')
     assert.equal(response.status, 200)
@@ -32,7 +33,7 @@ export async function checkConfigurationBrowser(binary, root) {
     } finally {
       await browser.close()
     }
-  })
+  }, startLimit.probeOptions())
 }
 
 /**
