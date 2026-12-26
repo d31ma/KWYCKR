@@ -4692,7 +4692,7 @@
             },
             {
               "name": "server/controllers/AppIdentityProvider.lua",
-              "code": "-- @IdentityProvider\n---@class AppIdentityProvider\nAppIdentityProvider = {\n  SESSIONS = {\n    [\"ada-token\"] = { user = \"ada\", roles = { \"Admin\" } },\n    [\"bob-token\"] = { user = \"bob\", roles = {} },\n  },\n}\n\n---@param request table\n---@return Identity|nil\nfunction AppIdentityProvider:identify(request)\n  local token = request.headers[\"authorization\"]\n  self:_refuse_broken(token)\n  return self:_find(token)\nend\n\n---@param token string|nil\nfunction AppIdentityProvider:_refuse_broken(token)\n  if token == \"broken-token\" then\n    error(\"the session store is down\")\n  end\nend\n\n---@param token string|nil\n---@return Identity|nil\nfunction AppIdentityProvider:_find(token)\n  return self.SESSIONS[token]\nend\n"
+              "code": "-- @IdentityProvider\n---@class AppIdentityProvider\nAppIdentityProvider = {\n  SESSIONS = { [\"ada-token\"] = { user = \"ada\", roles = { \"Admin\" } }, [\"bob-token\"] = { user = \"bob\", roles = {} } },\n}\n\n---@param request table\n---@return Identity|nil\nfunction AppIdentityProvider:identify(request)\n  local token = request.headers[\"authorization\"]\n  self:_refuse_broken(token)\n  return self:_find(token)\nend\n\n---@param token string|nil\nfunction AppIdentityProvider:_refuse_broken(token)\n  if token == \"broken-token\" then\n    error(\"the session store is down\")\n  end\nend\n\n---@param token string|nil\n---@return Identity|nil\nfunction AppIdentityProvider:_find(token)\n  return self.SESSIONS[token]\nend\n"
             },
             {
               "name": "server/controllers/OrdersController.lua",
@@ -4951,7 +4951,7 @@
             },
             {
               "name": "server/controllers/AppIdentityProvider.lua",
-              "code": "-- @IdentityProvider\n---@class AppIdentityProvider\nAppIdentityProvider = {\n  SESSIONS = {\n    [\"ada-token\"] = { user = \"ada\", roles = { \"Admin\" } },\n    [\"bob-token\"] = { user = \"bob\", roles = {} },\n  },\n}\n\n---@param request table\n---@return Identity|nil\nfunction AppIdentityProvider:identify(request)\n  return self:_find(request.headers[\"authorization\"])\nend\n\n---@param token string|nil\n---@return Identity|nil\nfunction AppIdentityProvider:_find(token)\n  return self.SESSIONS[token]\nend\n"
+              "code": "-- @IdentityProvider\n---@class AppIdentityProvider\nAppIdentityProvider = {\n  SESSIONS = { [\"ada-token\"] = { user = \"ada\", roles = { \"Admin\" } }, [\"bob-token\"] = { user = \"bob\", roles = {} } },\n}\n\n---@param request table\n---@return Identity|nil\nfunction AppIdentityProvider:identify(request)\n  return self:_find(request.headers[\"authorization\"])\nend\n\n---@param token string|nil\n---@return Identity|nil\nfunction AppIdentityProvider:_find(token)\n  return self.SESSIONS[token]\nend\n"
             },
             {
               "name": "server/controllers/OrdersController.lua",
@@ -5231,7 +5231,7 @@
             },
             {
               "name": "server/controllers/AppIdentityProvider.lua",
-              "code": "-- @IdentityProvider\n---@class AppIdentityProvider\nAppIdentityProvider = {\n  SESSIONS = {\n    [\"ada-token\"] = { user = \"ada\", roles = { \"Admin\" } },\n    [\"bob-token\"] = { user = \"bob\", roles = {} },\n  },\n}\n\n---@param request table\n---@return Identity|nil\nfunction AppIdentityProvider:identify(request)\n  return self:_find(request.headers[\"authorization\"])\nend\n\n---@param token string|nil\n---@return Identity|nil\nfunction AppIdentityProvider:_find(token)\n  return self.SESSIONS[token]\nend\n"
+              "code": "-- @IdentityProvider\n---@class AppIdentityProvider\nAppIdentityProvider = {\n  SESSIONS = { [\"ada-token\"] = { user = \"ada\", roles = { \"Admin\" } }, [\"bob-token\"] = { user = \"bob\", roles = {} } },\n}\n\n---@param request table\n---@return Identity|nil\nfunction AppIdentityProvider:identify(request)\n  return self:_find(request.headers[\"authorization\"])\nend\n\n---@param token string|nil\n---@return Identity|nil\nfunction AppIdentityProvider:_find(token)\n  return self.SESSIONS[token]\nend\n"
             },
             {
               "name": "server/controllers/MeController.lua",

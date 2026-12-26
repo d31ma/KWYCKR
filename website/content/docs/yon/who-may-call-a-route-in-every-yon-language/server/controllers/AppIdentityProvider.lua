@@ -1,10 +1,7 @@
 -- @IdentityProvider
 ---@class AppIdentityProvider
 AppIdentityProvider = {
-  SESSIONS = {
-    ["ada-token"] = { user = "ada", roles = { "Admin" } },
-    ["bob-token"] = { user = "bob", roles = {} },
-  },
+  SESSIONS = { ["ada-token"] = { user = "ada", roles = { "Admin" } }, ["bob-token"] = { user = "bob", roles = {} } },
 }
 
 ---@param request table
