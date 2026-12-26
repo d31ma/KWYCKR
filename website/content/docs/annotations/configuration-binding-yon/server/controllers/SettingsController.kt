@@ -17,5 +17,5 @@ class SettingsController {
     }
 
     private fun application(): Map<String, Any?> =
-        (Json.parse(System.getenv("YON_APPLICATION_JSON")) as Map<*, *>).mapKeys { (key, _) -> key as String }
+        mapOf("yon" to Json.parse(System.getenv("APPLICATION_JSON")))
 }

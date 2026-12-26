@@ -7,8 +7,9 @@ impl ConfigurationController {
     fn new() -> Self { Self {} }
     #[GetRoute]
     fn get_configuration(&self) -> Configuration {
-        let application_json = std::env::var("YON_APPLICATION_JSON").expect("supervisor configuration");
-        let application: BehaviorValue = Json::parse(&application_json).expect("validated configuration").into();
+        let application_json = std::env::var("APPLICATION_JSON").expect("supervisor configuration");
+        let members: BehaviorValue = Json::parse(&application_json).expect("validated configuration").into();
+        let application = BehaviorValue::object([("yon", members)]);
         let settings = Behaviors::properties::<CatalogSettings>(&application).expect("catalog settings");
         let endpoint = Behaviors::values::<Endpoint>(&application).expect("endpoint settings");
         Configuration { pageSize: Self::number(settings.get("pageSize")), port: Self::number(endpoint.get("port")) }

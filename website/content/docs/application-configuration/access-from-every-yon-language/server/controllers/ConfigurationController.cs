@@ -5,7 +5,8 @@ using Models;
 class ConfigurationController {
     [GetRoute]
     public Configuration GetConfiguration() {
-        var application = BehaviorJSON.Parse(System.Environment.GetEnvironmentVariable("YON_APPLICATION_JSON")!);
+        var members = BehaviorJSON.Parse(System.Environment.GetEnvironmentVariable("APPLICATION_JSON")!);
+        var application = BehaviorJSON.Object(new System.Collections.Generic.Dictionary<string, BehaviorJSON> { ["yon"] = members });
         var settings = Behaviors.properties(typeof(CatalogSettings), application);
         var endpoint = Behaviors.values(typeof(Endpoint), application);
         var pageSize = settings.Get("pageSize").Integer;

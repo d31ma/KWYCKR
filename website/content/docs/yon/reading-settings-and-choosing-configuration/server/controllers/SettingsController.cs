@@ -5,7 +5,8 @@ using Models;
 class SettingsController {
     [GetRoute]
     public Settings GetSettings() {
-        var application = BehaviorJSON.Parse(System.Environment.GetEnvironmentVariable("YON_APPLICATION_JSON")!);
+        var members = BehaviorJSON.Parse(System.Environment.GetEnvironmentVariable("APPLICATION_JSON")!);
+        var application = BehaviorJSON.Object(new System.Collections.Generic.Dictionary<string, BehaviorJSON> { ["yon"] = members });
         var catalog = Behaviors.properties(typeof(CatalogSetup), application);
         var endpoint = Behaviors.values(typeof(Endpoint), application);
         var profile = endpoint.Get("profile").Text;

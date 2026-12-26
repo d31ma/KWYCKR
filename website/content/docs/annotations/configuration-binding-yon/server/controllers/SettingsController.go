@@ -10,8 +10,9 @@ type SettingsController struct{}
 
 // @GetRoute
 func (controller *SettingsController) GetSettings() (Settings, error) {
-	var application map[string]any
-	parseErr := json.Unmarshal([]byte(os.Getenv("YON_APPLICATION_JSON")), &application)
+	var members map[string]any
+	parseErr := json.Unmarshal([]byte(os.Getenv("APPLICATION_JSON")), &members)
+	application := map[string]any{"yon": members}
 	catalog, catalogErr := BehaviorsProperties[CatalogSetup](application)
 	endpoint, endpointErr := BehaviorsValues[Endpoint](application)
 	profile := controller.text(endpoint, "profile")

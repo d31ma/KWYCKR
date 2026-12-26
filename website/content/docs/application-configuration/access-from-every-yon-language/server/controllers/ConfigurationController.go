@@ -10,8 +10,9 @@ type ConfigurationController struct{}
 
 // @GetRoute
 func (controller *ConfigurationController) GetConfiguration() (Configuration, error) {
-	var application map[string]any
-	parseErr := json.Unmarshal([]byte(os.Getenv("YON_APPLICATION_JSON")), &application)
+	var members map[string]any
+	parseErr := json.Unmarshal([]byte(os.Getenv("APPLICATION_JSON")), &members)
+	application := map[string]any{"yon": members}
 	settings, settingsErr := BehaviorsProperties[CatalogSettings](application)
 	endpoint, endpointErr := BehaviorsValues[Endpoint](application)
 	configuration := Configuration{PageSize: controller.number(settings, "pageSize"), Port: controller.number(endpoint, "port")}

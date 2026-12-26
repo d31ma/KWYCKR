@@ -5,8 +5,8 @@ import models.Configuration
 class ConfigurationController {
     @GetRoute
     Configuration getConfiguration() {
-        var applicationJson = System.getenv("YON_APPLICATION_JSON")
-        var application = (java.util.Map<?, ?>) Json.parse(applicationJson)
+        var applicationJson = System.getenv("APPLICATION_JSON")
+        var application = java.util.Map.of("yon", Json.parse(applicationJson))
         var settings = Behaviors.properties("CatalogSettings", application)
         var endpoint = Behaviors.values("Endpoint", application)
         int pageSize = ((Number) settings.get("pageSize")).intValue()
