@@ -28,6 +28,7 @@ import { PythonWebRuntime } from './python-web-runtime.mjs'
 import { RecordedRuns } from './recorded-runs.mjs'
 import { RunnableExamples } from './runnable-examples.mjs'
 import { SnippetShard } from './snippet-shard.mjs'
+import { SnippetStartLimit } from './snippet-start-limit.mjs'
 import { TestUnitProjects } from './test-unit-projects.mjs'
 import { ToolchainFingerprint } from './toolchain-fingerprint.mjs'
 import { TypeCheckProjects } from './type-check-projects.mjs'
@@ -59,6 +60,7 @@ class Settings {
   static onlySection = readOption('--section=')
   static onlyFeature = readOption('--feature=')
   static shard = SnippetShard.parse(readOption('--shard='))
+  static startLimit = SnippetStartLimit.parse(readOption('--start-limit='))
   static clientRuby = new ClientRubyWarmUp(runCommand, Settings.binary, Settings.scratchRoot, reportWarmUp)
   static commandRun = new CommandExampleRun(Settings.binary, Settings.products, Settings.scratchRoot)
   static cache = new SnippetCache(path.join(Settings.scratchRoot, SnippetCache.folderName), !process.argv.includes('--no-cache'), '')
@@ -189,7 +191,7 @@ function stageWholeApp() {
  */
 async function withWholeApp(root, probe) {
   const app = stagedWholeApp()
-  return await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', root, ['--no-watch', '--port', '0']), probe, { env: app.environment })
+  return await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', root, ['--no-watch', '--port', '0']), probe, { ...Settings.startLimit.probeOptions(), env: app.environment })
 }
 
 /**
@@ -1572,7 +1574,7 @@ async function verifyTacConfiguration(label, files) {
       }
       await runCommand(Settings.binary, ['bundle', root], { timeout: 300_000 })
       pass(stepLabel, 'bundle')
-      await checkConfigurationBrowser(Settings.binary, root)
+      await checkConfigurationBrowser(Settings.binary, root, Settings.startLimit)
       pass(`${stepLabel} (browser runtime)`, 'browser')
       if (extension === '.fs') await testConfigurationBinding(stepLabel, root, files, extension)
     })
@@ -1963,6 +1965,7 @@ async function main() {
   if (Settings.runnableFolder) console.log(`Staging runnable examples to ${Settings.runnableFolder}`)
   console.log(`Concurrency: ${Settings.concurrency} of ${cpus().length} cores, load ${loadavg()[0].toFixed(1)}`)
   console.log(`Shard: ${Settings.shard.describe()} (--shard=<index>/<count> splits the steps between runs)`)
+  console.log(`Start limit: ${Settings.startLimit.describe()}`)
   console.log((await runCommand(Settings.binary, ['--version'], { timeout: 10_000 })).trim())
   Settings.cache.fingerprint = await ToolchainFingerprint.read(Settings.repo, Object.values(Settings.products))
   removeOldCacheEntries()
