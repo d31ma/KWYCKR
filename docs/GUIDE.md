@@ -167,8 +167,10 @@ without the Server on `127.0.0.1:3000`.
 
 `yckr --kw --k preview` and `yckr --kw --k serve` start fast. When the output
 folder already holds a build, they serve it at once and rebuild in the
-background; open pages reload when the new build is ready. Each build prints
-how long every phase took. The WebAssembly languages build in parallel:
+background. After a restart, an open page reloads only when the new build
+differs from the one that the page shows, or when the page shows a problem or a
+notice. Each build prints how long every phase took. The WebAssembly languages
+build in parallel:
 `yckr --kw bundle --jobs <n>` sets how many toolchains run at once (the default
 is a third of the CPU cores, from 1 to 4). The development server builds C#
 services without the slow native relink; `yckr --kw bundle` keeps the release

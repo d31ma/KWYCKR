@@ -12,6 +12,13 @@ own, independent major versions.
 
 ### Changed
 
+- **A restart of `serve` or `preview` keeps an open page when nothing changed.**
+  Every open page reloaded once after a restart, so a click in that moment was
+  lost. Now a page reloads after a restart only when the build differs from the
+  one that the page shows, or when the page shows a problem or a notice.
+- **A new project names the private settings `APPLICATION_JSON`.** The README,
+  the type file and the documentation showed an old name with a root key. The
+  snapshot has no root key; a binding call puts it below `yon`.
 - **An error names the line and the column.** A build, `serve`, `preview` and
   the other commands print `client/services/BasketService.js:4:3` where they
   printed a byte range such as `57..69`. Both numbers start at 1. An error

@@ -1,3 +1,6 @@
+use super::hot_frame::HotFrame;
+use super::hot_frame_receiver::HotFrameReceiver;
+use super::page_version::PageVersion;
 use super::{DiagnosticEntry, EventStream, ProducerTasks, ServerResponse};
 use crate::hot_update::SourceAction;
 use crate::terminal_text::TerminalText;
@@ -7,7 +10,7 @@ use axum::body::Body;
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{Request, Response, StatusCode};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, RwLock};
 use tokio::io::DuplexStream;
 use tokio::sync::broadcast;
@@ -17,9 +20,10 @@ use yckr_serve::framework_paths::FrameworkPaths;
 
 #[derive(Clone, Debug)]
 pub(crate) struct HotUpdateHub {
-    sender: broadcast::Sender<String>,
+    sender: broadcast::Sender<HotFrame>,
     sequence: Arc<AtomicU64>,
     build_id: Arc<RwLock<Option<String>>>,
+    first_build_is_pending: Arc<AtomicBool>,
     project_root: Arc<PathBuf>,
     current_diagnostics: Arc<RwLock<Vec<DiagnosticEntry>>>,
     start_diagnostics: Arc<RwLock<Vec<DiagnosticEntry>>>,
@@ -34,6 +38,7 @@ impl HotUpdateHub {
     pub(crate) const DIAGNOSTICS_ENDPOINT: &str = FrameworkPaths::DIAGNOSTICS;
     const ORIGIN_META_NAME: &'static str = "tachyon-development-origin";
 
+    const CONNECTED: &'static str = ": connected\n";
     const STREAM_BUFFER_BYTES: usize = 16 * 1_024;
 
     pub(crate) fn new(build_id: Option<String>, project_root: &Path) -> Self {
@@ -42,6 +47,7 @@ impl HotUpdateHub {
             sender,
             sequence: Arc::new(AtomicU64::new(Self::first_sequence())),
             build_id: Arc::new(RwLock::new(build_id)),
+            first_build_is_pending: Arc::new(AtomicBool::new(false)),
             project_root: Arc::new(project_root.to_path_buf()),
             current_diagnostics: Arc::new(RwLock::new(Vec::new())),
             start_diagnostics: Arc::new(RwLock::new(Vec::new())),
@@ -60,6 +66,13 @@ impl HotUpdateHub {
                     "Cannot serve the client.",
                 )
             })
+    }
+
+    pub(crate) fn with_first_build_pending(self, pending: bool) -> Self {
+        Self {
+            first_build_is_pending: Arc::new(AtomicBool::new(pending)),
+            ..self
+        }
     }
 
     pub(crate) fn reached_from(self, origin: Option<&str>) -> Self {
@@ -169,12 +182,11 @@ impl HotUpdateHub {
         producers: &ProducerTasks,
         cancellation: &CancellationToken,
     ) -> Response<Body> {
-        let receiver = self.sender.subscribe();
-        let reconnect_sequence = EventStream::last_event_sequence(request);
+        let receiver = HotFrameReceiver::new(self.sender.subscribe(), PageVersion::of(request));
         let (writer, reader) = tokio::io::duplex(Self::STREAM_BUFFER_BYTES);
-        let producer =
-            self.clone()
-                .send_updates(writer, receiver, reconnect_sequence, cancellation.clone());
+        let producer = self
+            .clone()
+            .send_updates(writer, receiver, cancellation.clone());
         let _accepted = producers.spawn(producer);
         EventStream::response(reader, "Cannot open the hot-update stream.")
     }
@@ -200,6 +212,8 @@ impl HotUpdateHub {
         diagnostics: Option<yckr_diagnostics::DiagnosticReport>,
     ) {
         self.remember_build_id(build_id.as_ref());
+        let was_pending = self.first_build_is_pending.swap(false, Ordering::AcqRel);
+        let first_build_id = build_id.clone().filter(|_| was_pending);
         let sequence = self.sequence.fetch_add(1, Ordering::AcqRel) + 1;
         let update = HotUpdate::v2(
             sequence,
@@ -209,7 +223,7 @@ impl HotUpdateHub {
             boundaries,
             diagnostics,
         );
-        self.broadcast(&update);
+        self.broadcast(&update, first_build_id);
     }
 
     fn remember_diagnostics(&self, entries: Vec<DiagnosticEntry>) {
@@ -235,9 +249,10 @@ impl HotUpdateHub {
         }
     }
 
-    fn broadcast(&self, update: &HotUpdate) {
+    fn broadcast(&self, update: &HotUpdate, first_build_id: Option<String>) {
         if let Ok(payload) = serde_json::to_string(update) {
-            let _unused = self.sender.send(Self::sse_frame(update, &payload));
+            let frame = Self::sse_frame(update, &payload);
+            let _unused = self.sender.send(HotFrame::new(frame, first_build_id));
         }
     }
 
@@ -267,47 +282,55 @@ impl HotUpdateHub {
     }
 
     fn sse_frame(update: &HotUpdate, payload: &str) -> String {
-        format!("id: {}\nevent: hot\ndata: {payload}\n\n", update.sequence)
+        let build_id = update.build_id.as_deref();
+        let shown_build = build_id.filter(|_| update.kind != HotUpdateKind::Diagnostics);
+        let event_id = PageVersion::event_id(update.sequence, shown_build);
+        format!("id: {event_id}\nevent: hot\ndata: {payload}\n\n")
     }
 
-    fn catch_up_frame(&self, reconnect_sequence: Option<u64>) -> Option<String> {
-        reconnect_sequence
-            .filter(|sequence| *sequence < self.sequence())
-            .and_then(|_| self.reload_snapshot())
+    fn catch_up_frame(&self, page: &PageVersion, build_id: Option<&str>) -> Option<String> {
+        let is_outdated = page.is_older_than(self.sequence()) && !page.shows(build_id);
+        is_outdated.then(|| self.reload_snapshot()).flatten()
+    }
+
+    fn greeting(&self, build_id: Option<&str>) -> String {
+        let shown_build = build_id.filter(|_| self.current_diagnostics().is_empty());
+        let event_id = PageVersion::event_id(self.sequence(), shown_build);
+        format!("{}id: {event_id}\n\n", Self::CONNECTED)
+    }
+
+    fn opening(&self, page: &PageVersion) -> String {
+        if self.first_build_is_pending.load(Ordering::Acquire) {
+            return format!("{}\n", Self::CONNECTED);
+        }
+        self.opening_after_the_first_build(page)
+    }
+
+    fn opening_after_the_first_build(&self, page: &PageVersion) -> String {
+        let build_id = self.build_id();
+        self.catch_up_frame(page, build_id.as_deref()).map_or_else(
+            || self.greeting(build_id.as_deref()),
+            |frame| format!("{}\n{frame}", Self::CONNECTED),
+        )
     }
 
     async fn send_updates(
         self,
         mut writer: DuplexStream,
-        mut receiver: broadcast::Receiver<String>,
-        reconnect_sequence: Option<u64>,
+        mut receiver: HotFrameReceiver,
         cancellation: CancellationToken,
     ) {
-        let connected = EventStream::write(&mut writer, b": connected\n\n", &cancellation).await;
-        let catch_up = self.catch_up_frame(reconnect_sequence);
-        let open = Self::write_catch_up(&mut writer, connected, catch_up, &cancellation).await;
+        let opening = self.opening(receiver.page());
+        let open = EventStream::write(&mut writer, opening.as_bytes(), &cancellation).await;
         self.forward_updates(open, &mut writer, &mut receiver, &cancellation)
             .await;
-    }
-
-    async fn write_catch_up(
-        writer: &mut DuplexStream,
-        connected: bool,
-        catch_up: Option<String>,
-        cancellation: &CancellationToken,
-    ) -> bool {
-        match (connected, catch_up) {
-            (false, _) => false,
-            (true, None) => true,
-            (true, Some(frame)) => EventStream::write(writer, frame.as_bytes(), cancellation).await,
-        }
     }
 
     async fn forward_updates(
         &self,
         open: bool,
         writer: &mut DuplexStream,
-        receiver: &mut broadcast::Receiver<String>,
+        receiver: &mut HotFrameReceiver,
         cancellation: &CancellationToken,
     ) {
         let mut open = open;
@@ -319,7 +342,7 @@ impl HotUpdateHub {
     async fn forward_next(
         &self,
         writer: &mut DuplexStream,
-        receiver: &mut broadcast::Receiver<String>,
+        receiver: &mut HotFrameReceiver,
         cancellation: &CancellationToken,
     ) -> bool {
         let update = Self::next_update(receiver, cancellation).await;
@@ -327,13 +350,13 @@ impl HotUpdateHub {
     }
 
     async fn next_update(
-        receiver: &mut broadcast::Receiver<String>,
+        receiver: &mut HotFrameReceiver,
         cancellation: &CancellationToken,
     ) -> Option<Result<String, broadcast::error::RecvError>> {
         tokio::select! {
             biased;
             () = cancellation.cancelled() => None,
-            update = receiver.recv() => Some(update),
+            update = receiver.receive() => Some(update),
         }
     }
 

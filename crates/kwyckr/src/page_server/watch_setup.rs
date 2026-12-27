@@ -15,7 +15,9 @@ impl WatchSetup {
             .native
             .as_ref()
             .map(crate::DevelopmentOrigin::origin);
-        HotUpdateHub::new(build_id, project.root()).reached_from(origin)
+        HotUpdateHub::new(build_id, project.root())
+            .with_first_build_pending(Self::rebuilds_before_watching(options, build))
+            .reached_from(origin)
     }
 
     pub(crate) fn tool_restart(options: &DevServerOptions) -> Option<ToolRestart> {
@@ -27,6 +29,13 @@ impl WatchSetup {
                 env!("CARGO_PKG_VERSION"),
             )
         })
+    }
+
+    const fn rebuilds_before_watching(
+        options: &DevServerOptions,
+        build: Option<&BuildResult>,
+    ) -> bool {
+        options.watch && Self::rebuilds_first(options, build)
     }
 
     pub(crate) const fn rebuilds_first(
