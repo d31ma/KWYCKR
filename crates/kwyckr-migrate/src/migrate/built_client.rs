@@ -1,6 +1,6 @@
 use super::MigrationFinding;
 use super::built_role::BuiltRole;
-use std::path::Path;
+use super::scanned_file::ScannedFile;
 
 pub(super) struct BuiltClient;
 
@@ -19,9 +19,10 @@ impl BuiltClient {
     };
     const ACTION: &'static str = "Remove the code that builds the client, such as CatalogClient::new() or new CatalogClient(), and ask for it with Needs: in Rust #[Needs] catalog_client: std::sync::Arc<CatalogClient>, in the other languages a Needs field.";
 
-    pub(super) fn read_finding(root: &Path, relative: &str) -> Option<MigrationFinding> {
+    pub(super) fn read_finding(file: &ScannedFile<'_>) -> Option<MigrationFinding> {
+        let relative = file.relative();
         relative.starts_with(Self::SERVICES).then_some(())?;
-        Self::finding(relative, &BuiltRole::source(root, relative)?)
+        Self::finding(relative, file.small_text()?)
     }
 
     pub(super) fn finding(relative: &str, source: &str) -> Option<MigrationFinding> {

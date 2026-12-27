@@ -12,6 +12,12 @@ own, independent major versions.
 
 ### Changed
 
+- **`bundle` and `migrate check` open your files less often.** `bundle` finds
+  the files of the app once, where it did so twice before each build. `migrate
+  check` no longer opens a script again for each of its own checks. In a small
+  JavaScript app, `bundle` opens project files 283 times instead of 533, and
+  `migrate check` 248 times instead of 393. The built files and the report stay
+  the same.
 - **An error names the line and the column.** A build, `serve`, `preview` and
   the other commands print `client/services/BasketService.js:4:3` where they
   printed a byte range such as `57..69`. Both numbers start at 1. An error

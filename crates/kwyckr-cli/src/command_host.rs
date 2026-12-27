@@ -1,4 +1,4 @@
-use kwyckr::{ClientToolchains, Failure, ProjectDiscovery};
+use kwyckr::{ClientToolchains, Failure, Project, ProjectDiscovery};
 use std::path::Path;
 use yckr_cli::{CommandWords, ToolchainReport};
 use yckr_source::toolchain::Toolchain;
@@ -6,14 +6,14 @@ use yckr_source::toolchain::Toolchain;
 #[derive(Clone, Copy)]
 pub struct CommandHost {
     pub name: &'static str,
-    pub project_check: fn(&Path) -> Result<(), Failure>,
+    pub discovery: fn(&Path) -> Result<Project, Failure>,
     pub toolchains: fn(&Path) -> Result<Vec<Toolchain>, Failure>,
 }
 
 impl CommandHost {
     pub const KWYCKR: Self = Self {
         name: CommandWords::YCKR.frontend,
-        project_check: Self::frontend_check,
+        discovery: Self::discover,
         toolchains: Self::client_toolchains,
     };
 
@@ -25,8 +25,8 @@ impl CommandHost {
         Ok(toolchains)
     }
 
-    fn frontend_check(project: &Path) -> Result<(), Failure> {
-        ProjectDiscovery::discover(project).map(|_project| ())
+    fn discover(project: &Path) -> Result<Project, Failure> {
+        ProjectDiscovery::discover(project)
     }
 
     fn client_toolchains(root: &Path) -> Result<Vec<Toolchain>, Failure> {

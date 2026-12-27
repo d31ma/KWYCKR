@@ -45,7 +45,6 @@ impl TargetBuild<'_> {
             }
             return Ok(());
         }
-        (self.host.project_check)(self.project)?;
         if let Some(native) = target.native() {
             return self.native(out_dir, native, plan).await;
         }
@@ -54,8 +53,9 @@ impl TargetBuild<'_> {
     }
 
     async fn web(&self, out_dir: &Path) -> Result<(), Failure> {
-        let result = WebCompiler::build_async(
-            self.project,
+        let project = (self.host.discovery)(self.project)?;
+        let result = WebCompiler::build_project_async(
+            &project,
             &BuildOptions {
                 output_directory: out_dir.to_path_buf(),
                 incremental: !self.no_incremental,
@@ -73,8 +73,9 @@ impl TargetBuild<'_> {
         native: NativeTarget,
         plan: PackagePlan,
     ) -> Result<(), Failure> {
-        let result = NativeCompiler::build_async(
-            self.project,
+        let project = (self.host.discovery)(self.project)?;
+        let result = NativeCompiler::build_project_async(
+            &project,
             &NativeBuildOptions {
                 output_directory: out_dir.to_path_buf(),
                 target: native,
