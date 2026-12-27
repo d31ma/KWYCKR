@@ -983,8 +983,9 @@ own, independent major versions.
   request for `/docs/%2e%2e` matches no route and gets 404. Before, the page
   opened or the method got the value.
 - **The shared crates and the backend have new pins.** YCKR is pinned at
-  `ebbb54b2` and the `kyckr` engine at `7b6d5ece`. This backend accepts a
-  project that has only `view.<ext>` page files. It also refuses a number that
+  `ebbb54b2` and the `kyckr` engine at `95b35330`. This backend gives a
+  handler its settings in `APPLICATION_JSON`. It accepts a project that has
+  only `view.<ext>` page files. It also refuses a number that
   does not fit the type of its field. An answer to `HEAD` has a
   `Content-Length` of 0 only when the handler declares it, and a 304 answer
   has a `Content-Type` only when the handler sets it. A 304 answer is sent

@@ -346,6 +346,10 @@ test('the kyckr engine comes from KYCKR at one full pinned commit with the shipp
   assert.deepEqual(ProductBinaries.backendInstallArguments('/engine'), ['install', '--locked', '--git', 'https://github.com/d31ma/KYCKR', '--rev', ProductBinaries.backendRevision, 'kyckr-cli', '--bin', 'kyckr', '--features', 'shipped', '--root', '/engine'])
 })
 
+test('the pinned kyckr engine is a version that gives a handler its settings in APPLICATION_JSON', () => {
+  assert.equal(ProductBinaries.backendRevision, '95b353306d5734de05cc454fc04b5c6a707ba1d1')
+})
+
 test('installing kyckr runs cargo install once and stops with the pinned commit when it fails', WholeAppRun.shellRecorder, () => {
   const folder = WholeAppRun.folder()
   const result = WholeAppRun.run(folder, {}, 'installKyckr()')
