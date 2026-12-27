@@ -3,7 +3,6 @@ use crate::KwyckrCode;
 use crate::project::{CompanionKind, NativeCompanion};
 use crate::template::{ComponentRegistry, TemplateFrontend};
 use html5gum::{Token, Tokenizer};
-use serde_json::Value;
 use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::fs;
@@ -39,8 +38,10 @@ mod report_word_tests;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod scaffold_check_tests;
+mod scanned_file;
 pub use fix::{MigrationFix, MigrationFixPlan};
 use page_name::PageName;
+use scanned_file::ScannedFile;
 
 pub(crate) trait MigrationFindingExt {
     fn realm_imports(relative: &str, source: &str) -> Vec<MigrationFinding> {
@@ -171,7 +172,8 @@ impl MigrationAnalysis {
         let mut findings = Vec::new();
         let mut signals = ProjectSignals::default();
         scan_project(root, &mut signals, &mut findings)?;
-        findings.extend(compile_views(root));
+        let registry = ComponentRegistry::discover_named(root, PageName::current);
+        findings.extend(compile_views(root, &registry));
         findings.extend(crate::annotation_layout::CohesionCheck::migration_findings(
             root,
         ));
@@ -182,7 +184,7 @@ impl MigrationAnalysis {
         findings.extend(signals.findings());
         findings.extend(yckr_source::old_topic_logs::OldTopicLogs::migration_findings(root));
         findings.extend(env_names::EnvNames::findings(root));
-        findings.extend(page_markup::PageMarkup::findings(root));
+        findings.extend(page_markup::PageMarkup::findings(root, &registry));
         Ok(build_report(findings))
     }
 }
@@ -228,7 +230,9 @@ fn scan_project(
                 continue;
             }
             let relative = portable_path(path.strip_prefix(root).unwrap_or(&path));
-            if let Err(unreadable) = classify_file(root, &relative, &name, signals, findings) {
+            if let Err(unreadable) =
+                classify_file(&ScannedFile::new(root, &relative), &name, signals, findings)
+            {
                 findings.push(MigrationFinding::unreadable(&relative, &unreadable));
             }
             if findings.len() > MigrationAnalysis::MAX_FINDINGS {
@@ -387,11 +391,11 @@ impl ProjectSignals {
 }
 
 fn configuration_findings(
-    root: &Path,
-    relative: &str,
+    file: &ScannedFile<'_>,
     name: &str,
     findings: &mut Vec<MigrationFinding>,
 ) {
+    let relative = file.relative();
     let is_yon_configuration = is_yon_configuration(name);
     if let Some(finding) = configuration_location_finding(relative, name, is_yon_configuration) {
         findings.push(finding);
@@ -402,7 +406,7 @@ fn configuration_findings(
     if relative != name && relative != format!("server/{name}") {
         return;
     }
-    let Some(document) = read_json(root, relative) else {
+    let Some(document) = file.json() else {
         return;
     };
     if relative.starts_with("server/") && document.get("yon").is_some() {
@@ -478,41 +482,31 @@ fn tac_key_finding(relative: &str) -> MigrationFinding {
     )
 }
 
-fn read_json(root: &Path, relative: &str) -> Option<Value> {
-    let source = fs::read_to_string(root.join(relative)).ok()?;
-    serde_json::from_str::<Value>(&source).ok()
-}
-
-fn read_source(root: &Path, relative: &str, what: &str) -> Result<String, Failure> {
-    fs::read_to_string(root.join(relative))
-        .map_err(|error| migration_failure(&format!("Cannot read {what} '{relative}': {error}")))
-}
-
 fn classify_file(
-    root: &Path,
-    relative: &str,
+    file: &ScannedFile<'_>,
     name: &str,
     signals: &mut ProjectSignals,
     findings: &mut Vec<MigrationFinding>,
 ) -> Result<(), Failure> {
-    if let Some(retired) = retired_publisher_finding(root, relative, name) {
+    let relative = file.relative();
+    if let Some(retired) = retired_publisher_finding(file, name) {
         findings.push(retired);
     }
-    if let Some(built) = built_converter::BuiltConverter::read_finding(root, relative) {
+    if let Some(built) = built_converter::BuiltConverter::read_finding(file) {
         findings.push(built);
     }
-    if let Some(built) = built_client::BuiltClient::read_finding(root, relative) {
+    if let Some(built) = built_client::BuiltClient::read_finding(file) {
         findings.push(built);
     }
-    configuration_findings(root, relative, name, findings);
+    configuration_findings(file, name, findings);
     let path = Path::new(relative);
     let language = path
         .extension()
         .and_then(|value| value.to_str())
         .unwrap_or("");
     if yckr_core::realm::LANGUAGES.contains(&language) || language == "fs" {
-        let source = read_source(root, relative, "role source")?;
-        if let Err(failure) = crate::annotation_layout::FolderRoleCheck::check(path, &source) {
+        let source = file.text("role source")?;
+        if let Err(failure) = crate::annotation_layout::FolderRoleCheck::check(path, source) {
             for item in failure.diagnostics().iter().filter(|item| {
                 item.code.number() == crate::annotation_layout::FolderRoleCheck::CODE
             }) {
@@ -525,7 +519,7 @@ fn classify_file(
                 ));
             }
         }
-        findings.extend(MigrationFinding::realm_imports(relative, &source));
+        findings.extend(MigrationFinding::realm_imports(relative, source));
     }
 
     if relative.starts_with("client/clients/") || relative.starts_with("server/clients/") {
@@ -540,20 +534,20 @@ fn classify_file(
     let Some(mut finding) = classify_name(relative, name) else {
         return Ok(());
     };
-    if is_settings_file(name) && declares_interpreters(root, relative) {
+    if is_settings_file(name) && declares_interpreters(file) {
         mark_interpreters_removed(&mut finding);
     }
-    check_supervised_handler(root, relative, &mut finding)?;
+    check_supervised_handler(file, &mut finding)?;
     findings.push(finding);
-    observe_file_contents(root, relative, name, signals, findings)
+    observe_file_contents(file, name, signals, findings)
 }
 
 fn is_settings_file(name: &str) -> bool {
     matches!(name, ".yckrrc" | ".tachyonrc")
 }
 
-fn declares_interpreters(root: &Path, relative: &str) -> bool {
-    let Some(document) = read_json(root, relative) else {
+fn declares_interpreters(file: &ScannedFile<'_>) -> bool {
+    let Some(document) = file.json() else {
         return false;
     };
     let Some(interpreters) = document.get("interpreters") else {
@@ -576,16 +570,15 @@ fn mark_interpreters_removed(finding: &mut MigrationFinding) {
 }
 
 fn check_supervised_handler(
-    root: &Path,
-    relative: &str,
+    file: &ScannedFile<'_>,
     finding: &mut MigrationFinding,
 ) -> Result<(), Failure> {
-    let path = Path::new(relative);
+    let path = Path::new(file.relative());
     if finding.feature != "handler.supervised" || !crate::convention::is_yon_language(path) {
         return Ok(());
     }
-    let source = read_source(root, relative, "handler")?;
-    let Err(failure) = crate::convention::check_handler(path, &source) else {
+    let source = file.text("handler")?;
+    let Err(failure) = crate::convention::check_handler(path, source) else {
         return Ok(());
     };
     let Some(diagnostic) = failure.diagnostics().first() else {
@@ -605,26 +598,26 @@ fn check_supervised_handler(
 }
 
 fn observe_file_contents(
-    root: &Path,
-    relative: &str,
+    file: &ScannedFile<'_>,
     name: &str,
     signals: &mut ProjectSignals,
     findings: &mut Vec<MigrationFinding>,
 ) -> Result<(), Failure> {
+    let relative = file.relative();
     if PageName::is_view(name) {
-        let source = read_source(root, relative, "view")?;
-        signals.observe(&source);
-        classify_view(relative, &source, findings);
+        let source = file.text("view")?;
+        signals.observe(source);
+        classify_view(relative, source, findings);
     }
     if matches!(PageName::extension(name), Some("js" | "ts")) {
-        signals.observe(&read_source(root, relative, "client module")?);
+        signals.observe(file.text("client module")?);
         signals.client_module = true;
     }
     let is_handler_or_middleware = name.starts_with("yon.")
         || name.starts_with("middleware.")
         || relative.starts_with("server/controllers/");
     if is_handler_or_middleware && crate::convention::is_yon_language(Path::new(name)) {
-        signals.observe(&read_source(root, relative, "handler")?);
+        signals.observe(file.text("handler")?);
     }
     Ok(())
 }
@@ -680,7 +673,8 @@ fn classify_native_service(relative: &str, language: NativeCompanion) -> Migrati
     )
 }
 
-fn retired_publisher_finding(root: &Path, relative: &str, name: &str) -> Option<MigrationFinding> {
+fn retired_publisher_finding(file: &ScannedFile<'_>, name: &str) -> Option<MigrationFinding> {
+    let relative = file.relative();
     let extension = Path::new(name).extension().and_then(OsStr::to_str);
     let is_source_file = matches!(
         extension,
@@ -689,11 +683,7 @@ fn retired_publisher_finding(root: &Path, relative: &str, name: &str) -> Option<
     if !is_source_file {
         return None;
     }
-    let bytes = fs::read(root.join(relative)).ok()?;
-    if bytes.len() > MigrationAnalysis::MAX_PUBLISHER_SCAN_BYTES {
-        return None;
-    }
-    let source = std::str::from_utf8(&bytes).ok()?;
+    let source = file.small_text()?;
     if !uses_event_publisher_annotation(relative, source) {
         return None;
     }
@@ -1161,8 +1151,11 @@ fn migration_failure(message: &str) -> Failure {
     ))
 }
 
-fn compile_views(root: &Path) -> Vec<MigrationFinding> {
-    let (names, mut findings) = match ComponentRegistry::discover_named(root, PageName::current) {
+fn compile_views(
+    root: &Path,
+    registry: &Result<ComponentRegistry, Failure>,
+) -> Vec<MigrationFinding> {
+    let (names, mut findings) = match registry {
         Ok(registry) => (registry.names(), Vec::new()),
         Err(failure) => (
             BTreeSet::new(),

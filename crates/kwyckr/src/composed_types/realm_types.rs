@@ -158,14 +158,19 @@ impl<'a> RealmTypes<'a> {
     fn add_file(&mut self, path: &Path) {
         self.add_java_file(path);
         self.add_kotlin_file(path);
-        let classes = self.classes_where(path, CompositionCheck::is_composed);
+        self.add_script_file(path);
+    }
+
+    fn add_script_file(&mut self, path: &Path) {
         let source = self.read_source(path);
+        let text = source.as_deref();
+        let classes = Self::classes_where(path, text, CompositionCheck::is_composed);
+        let test_units = Self::classes_where(path, text, CompositionCheck::is_test_unit);
+        let models = self.model_names(path, text);
         self.delegate_bases
             .add((self.realm, path), source, &classes);
         Self::declare(&mut self.declarations, path, classes);
-        let models = self.model_names(path);
         self.add_models(path, models);
-        let test_units = self.classes_where(path, CompositionCheck::is_test_unit);
         Self::declare(&mut self.test_units, path, test_units);
     }
 
@@ -187,14 +192,10 @@ impl<'a> RealmTypes<'a> {
         self.kotlin.add(path, source);
     }
 
-    fn model_names(&self, path: &Path) -> Vec<String> {
-        let source = self.javascript_model_source(path).unwrap_or_default();
-        yckr_core::model_blocks::ModelBlocks::names(path, &source).unwrap_or_default()
-    }
-
-    fn javascript_model_source(&self, path: &Path) -> Option<String> {
-        let model = self.is_javascript_model(path);
-        model.then(|| self.read_source(path)).flatten()
+    fn model_names(&self, path: &Path, source: Option<&str>) -> Vec<String> {
+        let model = source.filter(|_| self.is_javascript_model(path));
+        yckr_core::model_blocks::ModelBlocks::names(path, model.unwrap_or_default())
+            .unwrap_or_default()
     }
 
     fn is_javascript_model(&self, path: &Path) -> bool {
@@ -212,10 +213,14 @@ impl<'a> RealmTypes<'a> {
         }
     }
 
-    fn classes_where(&self, path: &Path, wanted: fn(&Path, &str) -> bool) -> Vec<ExportedClass> {
-        self.read_source(path)
+    fn classes_where(
+        path: &Path,
+        source: Option<&str>,
+        wanted: fn(&Path, &str) -> bool,
+    ) -> Vec<ExportedClass> {
+        source
             .filter(|source| wanted(path, source))
-            .map(|source| ExportedClass::find(path, &source))
+            .map(|source| ExportedClass::find(path, source))
             .unwrap_or_default()
     }
 

@@ -1,6 +1,7 @@
 use super::page_component::PageComponent;
 use super::page_name::PageName;
 use super::{MigrationFinding, MigrationStatus, portable_path, view_sources};
+use crate::Failure;
 use crate::compiler::PageUpgrade;
 use crate::template::ComponentRegistry;
 use std::collections::BTreeSet;
@@ -13,8 +14,11 @@ pub(super) struct PageMarkup;
 impl PageMarkup {
     const COMPONENTS: &'static str = "client/components";
 
-    pub(super) fn findings(root: &Path) -> Vec<MigrationFinding> {
-        let names = Self::component_names(root);
+    pub(super) fn findings(
+        root: &Path,
+        registry: &Result<ComponentRegistry, Failure>,
+    ) -> Vec<MigrationFinding> {
+        let names = Self::registered_names(root, registry);
         view_sources(&root.join(PageComponent::PAGES))
             .iter()
             .filter_map(|path| Self::finding(root, path, &names))
@@ -26,8 +30,19 @@ impl PageMarkup {
     }
 
     pub(super) fn component_names(root: &Path) -> BTreeSet<String> {
-        ComponentRegistry::discover_named(root, PageName::current)
-            .map_or_else(|_| Self::folder_names(root), |registry| registry.names())
+        Self::registered_names(
+            root,
+            &ComponentRegistry::discover_named(root, PageName::current),
+        )
+    }
+
+    fn registered_names(
+        root: &Path,
+        registry: &Result<ComponentRegistry, Failure>,
+    ) -> BTreeSet<String> {
+        registry
+            .as_ref()
+            .map_or_else(|_| Self::folder_names(root), ComponentRegistry::names)
     }
 
     fn folder_names(root: &Path) -> BTreeSet<String> {

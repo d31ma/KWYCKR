@@ -1,5 +1,4 @@
 use super::{MigrationFinding, MigrationStatus};
-use std::fs;
 use std::path::Path;
 
 pub(super) struct BuiltRole {
@@ -10,14 +9,6 @@ pub(super) struct BuiltRole {
 }
 
 impl BuiltRole {
-    const MAX_SOURCE_BYTES: usize = 1024 * 1024;
-
-    pub(super) fn source(root: &Path, relative: &str) -> Option<String> {
-        let bytes = fs::read(root.join(relative)).ok()?;
-        (bytes.len() <= Self::MAX_SOURCE_BYTES).then_some(())?;
-        String::from_utf8(bytes).ok()
-    }
-
     pub(super) fn finding(
         &self,
         relative: &str,

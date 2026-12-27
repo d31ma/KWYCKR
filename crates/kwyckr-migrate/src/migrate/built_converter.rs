@@ -1,5 +1,6 @@
 use super::MigrationFinding;
 use super::built_role::BuiltRole;
+use super::scanned_file::ScannedFile;
 use std::path::Path;
 
 pub(super) struct BuiltConverter;
@@ -26,9 +27,10 @@ impl BuiltConverter {
     };
     const ACTION: &'static str = "Remove the code that builds the converter with a context, such as new ProductConverter(context) or Behaviors.construct(ProductConverter, ...), and ask for it with Needs: a Needs field, an F# constructor parameter, or Needs above a Ruby attr_reader.";
 
-    pub(super) fn read_finding(root: &Path, relative: &str) -> Option<MigrationFinding> {
+    pub(super) fn read_finding(file: &ScannedFile<'_>) -> Option<MigrationFinding> {
+        let relative = file.relative();
         Self::scans(relative).then_some(())?;
-        Self::finding(relative, &BuiltRole::source(root, relative)?)
+        Self::finding(relative, file.small_text()?)
     }
 
     fn scans(relative: &str) -> bool {
