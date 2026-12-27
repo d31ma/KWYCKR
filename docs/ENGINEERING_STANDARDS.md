@@ -154,7 +154,7 @@ composition ([ADR 0044](adr/0044-an-annotated-file-holds-one-class.md)).
     change;
   - start outside programs with only the baseline environment and the
     explicit allowlist (a relay program also keeps `YON_HANDLER_PROTOCOL`
-    and its handler's `NO_PROXY` values), never `YON_APPLICATION_JSON` or a
+    and its handler's `NO_PROXY` values), never `APPLICATION_JSON` or a
     `YON_RESOURCE_*` value, and never with a descriptor above 2 that the
     handler opened. Treat this as protection against accidental inheritance,
     not as a sandbox;
