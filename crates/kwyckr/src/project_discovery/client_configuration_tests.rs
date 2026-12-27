@@ -191,13 +191,10 @@ fn the_implicit_members_switch_in_the_manifest_turns_on_receiver_suggestions() {
 }
 
 #[test]
-fn the_page_and_frame_settings_never_become_service_settings() {
+fn the_published_manifest_keeps_the_page_and_frame_settings_that_the_handler_copy_leaves_out() {
+    let authored = r#"{"name":"Catalog","tac":{"html":{"attributes":[{"name":"data-template","value":"${name}"}]},"frames":{"files":["documents"]},"catalog":{"title":"Books"}}}"#;
     let root = ConfigurationProject::project();
-    ConfigurationProject::write(
-        root.path(),
-        ConfigurationProject::MANIFEST,
-        r#"{"name":"Catalog","tac":{"html":{"attributes":[{"name":"data-template","value":"${name}"}]},"frames":{"files":["documents"]},"catalog":{"title":"Books"}}}"#,
-    );
+    ConfigurationProject::write(root.path(), ConfigurationProject::MANIFEST, authored);
     let settings = crate::ApplicationConfig::load_client(root.path()).expect("service settings");
     assert_eq!(
         settings.handler_json(),
@@ -212,4 +209,5 @@ fn the_page_and_frame_settings_never_become_service_settings() {
         .join("index.html");
     let html = fs::read_to_string(page).expect("page");
     assert!(html.contains(r#"data-template="${name}""#), "{html}");
+    assert_eq!(ConfigurationProject::published(root.path()), authored);
 }
