@@ -412,7 +412,7 @@ fn an_old_layer_word_is_found_in_text_but_not_in_a_code_name() {
         "public partial class Tac"
     ));
     assert!(!NeutralBuiltNames::holds_old_layer_word(
-        "YON_APPLICATION_JSON and TacStore"
+        "YON_PROFILE and TacStore"
     ));
 }
 

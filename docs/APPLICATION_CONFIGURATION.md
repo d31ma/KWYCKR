@@ -662,20 +662,20 @@ Path and name rules:
 - Server startup reads the configuration and `.env` once, into a private
   snapshot that cannot change.
 - Handlers, middleware and workers receive the snapshot as the reserved
-  supervisor output `KYCKR_APPLICATION_JSON`.
+  supervisor output `APPLICATION_JSON`.
 - A value from the parent process cannot replace that output.
-- The snapshot has one root key, `yon`. The loader puts the whole file under
-  that namespace (ADR 0034), so a file with `"server":{"port":8080}` arrives as
-  `{"yon":{"server":{"port":8080}}}`. The selected profile and the `.env`
-  secrets are already merged in, and the server's host and port are filled in.
-  That is why every path in `@Setting("${yon.server.port}")` starts with
-  `yon.`. When the configuration is empty, the variable is not set; read it as
-  `{}`.
-- Pass the whole snapshot to `Behaviors.properties`/`Behaviors.values` (in Go,
-  `BehaviorsProperties[T]` and `BehaviorsValues[T]`, called with the snapshot,
-  with a `// @Settings` or `// @Setting` model). They expect the `yon` root.
-  Code that reads a value by hand reads it below `yon`, for example
-  `application["yon"]["catalog"]["page"]["size"]`.
+- The snapshot has no root key. A file with `"server":{"port":8080}` arrives as
+  `{"server":{"port":8080}}`. The selected profile and the `.env` secrets are
+  already merged in, and the server's host and port are filled in. When the
+  configuration is empty, the variable is not set; read it as `{}`.
+- The binding calls need the root key `yon`, because every path in
+  `@Setting("${yon.server.port}")` starts with `yon.`. Put the snapshot below
+  that key: `{ yon: JSON.parse(process.env.APPLICATION_JSON ?? '{}') }`.
+- Pass that object to `Behaviors.properties`/`Behaviors.values` (in Go,
+  `BehaviorsProperties[T]` and `BehaviorsValues[T]`, called with that object,
+  with a `// @Settings` or `// @Setting` model). Code that reads a value by hand
+  reads the snapshot without a root key, for example
+  `settings["catalog"]["page"]["size"]`.
 - Changes to Server settings, profiles or `.env` need a restart.
 - A change to `client/manifest.json` reloads the Client. It does not replace the
   live private snapshot.
@@ -739,7 +739,7 @@ class Endpoint {
 class ConfigurationController {
   @GetRoute
   getConfiguration() {
-    const application = JSON.parse(process.env.KYCKR_APPLICATION_JSON ?? '{}');
+    const application = { yon: JSON.parse(process.env.APPLICATION_JSON ?? '{}') };
     const settings = Behaviors.properties(CatalogSettings, application);
     const endpoint = Behaviors.values(Endpoint, application);
     return { pageSize: settings.pageSize, port: endpoint.port };
@@ -779,7 +779,7 @@ class Endpoint {
 class ConfigurationController {
   @GetRoute
   getConfiguration() {
-    const application = JSON.parse(process.env.KYCKR_APPLICATION_JSON ?? '{}');
+    const application = { yon: JSON.parse(process.env.APPLICATION_JSON ?? '{}') };
     const settings = Behaviors.properties(CatalogSettings, application);
     const endpoint = Behaviors.values(Endpoint, application);
     return { pageSize: settings.pageSize, port: endpoint.port };
@@ -824,7 +824,7 @@ import os
 class ConfigurationController:
     @get_route
     def get_configuration(self, request):
-        application = json.loads(os.environ.get("KYCKR_APPLICATION_JSON", "{}"))
+        application = {"yon": json.loads(os.environ.get("APPLICATION_JSON", "{}"))}
         settings = Behaviors.properties(CatalogSettings, application)
         endpoint = Behaviors.values(Endpoint, application)
         return {"pageSize": settings["pageSize"], "port": endpoint["port"]}
@@ -868,8 +868,8 @@ class Endpoint {
 class ConfigurationController {
     #[GetRoute]
     public function getConfiguration($request) {
-        $applicationJson = getenv('KYCKR_APPLICATION_JSON') ?: '{}';
-        $application = json_decode($applicationJson, true, 512, JSON_THROW_ON_ERROR);
+        $applicationJson = getenv('APPLICATION_JSON') ?: '{}';
+        $application = ['yon' => json_decode($applicationJson, true, 512, JSON_THROW_ON_ERROR)];
         $settings = Behaviors::properties(CatalogSettings::class, $application);
         $endpoint = Behaviors::values(Endpoint::class, $application);
         return ['pageSize' => $settings['pageSize'], 'port' => $endpoint['port']];
@@ -909,8 +909,8 @@ class Endpoint {
 class ConfigurationController {
     @GetRoute
     Object getConfiguration() {
-        var applicationJson = System.getenv("KYCKR_APPLICATION_JSON");
-        var application = (java.util.Map<?, ?>) Json.parse(applicationJson);
+        var applicationJson = System.getenv("APPLICATION_JSON");
+        var application = java.util.Map.of("yon", Json.parse(applicationJson));
         var settings = Behaviors.properties("CatalogSettings", application);
         var endpoint = Behaviors.values("Endpoint", application);
         return java.util.Map.of("pageSize", settings.get("pageSize"), "port", endpoint.get("port"));
@@ -950,9 +950,8 @@ class Endpoint {
 class ConfigurationController {
     @GetRoute
     fun getConfiguration(): Any {
-        val applicationJson = System.getenv("KYCKR_APPLICATION_JSON")
-        val parsed = Json.parse(applicationJson) as Map<*, *>
-        val application = parsed.mapKeys { (key, _) -> key as String }
+        val applicationJson = System.getenv("APPLICATION_JSON")
+        val application = mapOf("yon" to Json.parse(applicationJson))
         val settings = Behaviors.properties("CatalogSettings", application)
         val endpoint = Behaviors.values("Endpoint", application)
         return mapOf("pageSize" to settings["pageSize"], "port" to endpoint["port"])
@@ -992,8 +991,9 @@ public sealed class Endpoint {
 class ConfigurationController {
     [GetRoute]
     public object GetConfiguration() {
-        var applicationJson = System.Environment.GetEnvironmentVariable("KYCKR_APPLICATION_JSON") ?? "{}";
-        var application = BehaviorJSON.Parse(applicationJson);
+        var applicationJson = System.Environment.GetEnvironmentVariable("APPLICATION_JSON") ?? "{}";
+        var members = BehaviorJSON.Parse(applicationJson);
+        var application = BehaviorJSON.Object(new System.Collections.Generic.Dictionary<string, BehaviorJSON> { ["yon"] = members });
         var settings = Behaviors.properties(typeof(CatalogSettings), application);
         var endpoint = Behaviors.values(typeof(Endpoint), application);
         var pageSize = settings.Get("pageSize").Integer;
@@ -1037,8 +1037,9 @@ impl ConfigurationController {
     #[allow(non_snake_case)]
     #[GetRoute]
     fn get_configuration(&self) -> Json {
-        let application_json = std::env::var("KYCKR_APPLICATION_JSON").expect("supervisor configuration");
-        let application: BehaviorValue = Json::parse(&application_json).expect("validated configuration").into();
+        let application_json = std::env::var("APPLICATION_JSON").expect("supervisor configuration");
+        let members: BehaviorValue = Json::parse(&application_json).expect("validated configuration").into();
+        let application = BehaviorValue::object([("yon", members)]);
         let settings = Behaviors::properties::<CatalogSettings>(&application).expect("catalog settings");
         let endpoint = Behaviors::values::<Endpoint>(&application).expect("endpoint settings");
         let page_size = settings.get("pageSize").expect("page size").clone();
@@ -1091,9 +1092,8 @@ import 'dart:io';
 class ConfigurationController {
   @GetRoute
   Object? getConfiguration() {
-    final applicationJson = Platform.environment['KYCKR_APPLICATION_JSON'] ?? '{}';
-    final parsed = jsonDecode(applicationJson) as Map;
-    final application = parsed.cast<String, Object?>();
+    final applicationJson = Platform.environment['APPLICATION_JSON'] ?? '{}';
+    final application = <String, Object?>{'yon': jsonDecode(applicationJson)};
     final settings = Behaviors.properties(CatalogSettings, application) as Map;
     final endpoint = Behaviors.values(Endpoint, application) as Map;
     return {'pageSize': settings['pageSize'], 'port': endpoint['port']};
@@ -1137,11 +1137,12 @@ type ConfigurationController struct{}
 
 // @GetRoute
 func (controller *ConfigurationController) GetConfiguration() (any, error) {
-	var application map[string]any
-	err := json.Unmarshal([]byte(os.Getenv("KYCKR_APPLICATION_JSON")), &application)
+	var members map[string]any
+	err := json.Unmarshal([]byte(os.Getenv("APPLICATION_JSON")), &members)
 	if err != nil {
 		return nil, err
 	}
+	application := map[string]any{"yon": members}
 	settings, err := BehaviorsProperties[CatalogSettings](application)
 	if err != nil {
 		return nil, err
@@ -1241,7 +1242,7 @@ export default class Endpoint {
 class ProductsController {
   @GetRoute
   async getProducts() {
-    const application = JSON.parse(String(process.env.KYCKR_APPLICATION_JSON));
+    const application = { yon: JSON.parse(String(process.env.APPLICATION_JSON)) };
     const catalog = Behaviors.properties(CatalogProperties, application);
     const endpoint = Behaviors.values(Endpoint, application);
     const lifetime = new AbortController();

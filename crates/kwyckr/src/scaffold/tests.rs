@@ -980,3 +980,15 @@ fn a_new_project_has_type_files_without_a_tool_name() {
         assert!(settings.contains("\"../app-env.d.ts\""), "{settings}");
     }
 }
+
+#[test]
+fn a_new_project_names_the_private_settings_by_their_new_name_only() {
+    let root = tempfile::tempdir().expect("workspace");
+    let target = root.path().join("app");
+    Scaffold::create(&target, Some("Settings App")).expect("scaffold");
+    for file in ["README.md", "app-env.d.ts"] {
+        let text = fs::read_to_string(target.join(file)).expect("project file");
+        assert!(text.contains("`APPLICATION_JSON`"), "{file}");
+        assert!(!text.contains("_APPLICATION_JSON"), "{file}");
+    }
+}
