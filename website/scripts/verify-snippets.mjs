@@ -68,6 +68,7 @@ class Settings {
   static requireToolchains = process.env.TAC_SNIPPETS_REQUIRE_TOOLCHAINS === '1'
   static recordRuns = process.env.TAC_SNIPPETS_RECORD === '1'
   static recordedRuns = RecordedRuns.forSite(RecordedRuns.scratchFolder(Settings.scratchRoot))
+  static serverTool = ''
   static runnableFolder = process.env.TAC_SNIPPETS_STAGE_RUNNABLE ? path.resolve(process.env.TAC_SNIPPETS_STAGE_RUNNABLE) : undefined
   static identityToken = 'ada-token'
   static loadFailureLimit = Number(process.env.TAC_SNIPPETS_READINESS_BUDGET ?? 2)
@@ -1185,7 +1186,7 @@ function stageRunnable(label, handler, files, routes) {
 function saveRecording(label, handler, files, exchanges) {
   if (!Settings.recordRuns || handler.source === undefined || exchanges.length === 0) return
   const inputs = files.filter(file => file.source !== undefined).map(file => ({ source: String(file.source), code: file.code }))
-  if (Settings.recordedRuns.write(handler.source, inputs, exchanges)) emit('log', `recorded ${label}`)
+  if (Settings.recordedRuns.write(handler.source, inputs, exchanges, Settings.serverTool)) emit('log', `recorded ${label}`)
 }
 
 /**
@@ -1967,6 +1968,8 @@ async function main() {
   console.log(`Shard: ${Settings.shard.describe()} (--shard=<index>/<count> splits the steps between runs)`)
   console.log(`Start limit: ${Settings.startLimit.describe()}`)
   console.log((await runCommand(Settings.binary, ['--version'], { timeout: 10_000 })).trim())
+  Settings.serverTool = (await runCommand(Settings.products.backend.path, ['--version'], { timeout: Settings.startLimit.milliseconds() })).trim()
+  console.log(`Server engine: ${Settings.serverTool} (each recording names it)`)
   Settings.cache.fingerprint = await ToolchainFingerprint.read(Settings.repo, Object.values(Settings.products))
   removeOldCacheEntries()
   console.log(`Cache: ${Settings.cache.reads ? Settings.cache.folder : 'off (--no-cache); passes are still written'}`)

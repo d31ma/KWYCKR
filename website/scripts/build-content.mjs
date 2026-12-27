@@ -42,7 +42,8 @@ class BuildContent {
     BuildContent.syncFiles(new Map(/** @type {[string, string][]} */ (expected)))
     BuildContent.removeUnpublished(runs.publishedFolder, new Set(published.keys()))
     console.log(`Published ${published.size} recorded runs from ${runs.recordingFolder} to ${path.relative(SiteContent.website, runs.publishedFolder)}.`)
-    BuildContent.reportOutdatedRecordings(runs.stale())
+    BuildContent.reportOutdatedRecordings(runs.unpublished())
+    BuildContent.reportOtherToolRecordings(runs.fromOtherTool().length, runs.toolRevision)
   }
 
   /**
@@ -103,6 +104,15 @@ class BuildContent {
   static reportOutdatedRecordings(handlers) {
     if (handlers.length === 0) return
     console.warn(`These recorded runs no longer match their example files and are not published: ${handlers.join(', ')}`)
+  }
+
+  /**
+   * @param {number} count
+   * @param {string} toolRevision
+   */
+  static reportOtherToolRecordings(count, toolRevision) {
+    if (count === 0) return
+    console.warn(`${count} published recorded runs are stale: they were not made with the pinned server engine ${toolRevision}. Record them again.`)
   }
 
   /** @param {string[]} staleFiles */

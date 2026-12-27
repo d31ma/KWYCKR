@@ -2,13 +2,14 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ProductBinaries } from '../../scripts/product-binaries.mjs'
 
 /**
  * @typedef {{ method: string, path: string, headers: Record<string, string>, body?: string }} RecordedRequest
  * @typedef {{ status: number, contentType: string, body: string }} RecordedResponse
  * @typedef {{ request: RecordedRequest, response: RecordedResponse }} RecordedExchange
  * @typedef {{ source: string, code: string }} RecordedInput
- * @typedef {{ schema: number, handler: string, inputs: Record<string, string>, exchanges: RecordedExchange[] }} Recording
+ * @typedef {{ schema: number, handler: string, tool?: string, inputs: Record<string, string>, exchanges: RecordedExchange[] }} Recording
  * @typedef {{ schema: number, exchanges: RecordedExchange[] }} PublishedRun
  */
 
@@ -19,16 +20,19 @@ export class RecordedRuns {
   static SCRATCH_FOLDER = '.runs'
   static SOCKET_ROUTE = /^\s*(?:class\s+)?(?:\/\/ @|-- @|@|#\[|\[\[|\[<|\[)(?:SocketRoute|socket_route)\b(?:\(\s*["']([^"']*)["']\s*\))?/m
   static CONTROLLER = /^server\/controllers\/[A-Z]\w*Controller\.(js|ts|py|php|java|groovy|kt|cs|fs|rs|dart|go|rb|lua|hpp)$/
+  static TOOL_COMMIT = /\(([0-9a-f]{12,40})\)/
   static website = fileURLToPath(new URL('..', import.meta.url))
   static sampleFolder = path.join(RecordedRuns.website, 'runs')
 
   /**
    * @param {string} website
    * @param {string} recordingFolder
+   * @param {string} toolRevision
    */
-  constructor(website, recordingFolder) {
+  constructor(website, recordingFolder, toolRevision) {
     this.contentFolder = path.join(website, 'content')
     this.recordingFolder = recordingFolder
+    this.toolRevision = toolRevision
     this.publishedFolder = path.join(website, 'client', 'shared', 'data', 'runs')
   }
 
@@ -37,7 +41,7 @@ export class RecordedRuns {
    * @returns {RecordedRuns}
    */
   static forSite(recordingFolder) {
-    return new RecordedRuns(RecordedRuns.website, recordingFolder)
+    return new RecordedRuns(RecordedRuns.website, recordingFolder, ProductBinaries.backendRevision)
   }
 
   /**
@@ -69,10 +73,11 @@ export class RecordedRuns {
    * @param {string} source
    * @param {RecordedInput[]} inputs
    * @param {RecordedExchange[]} exchanges
+   * @param {string} tool
    * @returns {boolean}
    */
-  write(source, inputs, exchanges) {
-    const text = RecordedRuns.render(RecordedRuns.recording(source, inputs, exchanges))
+  write(source, inputs, exchanges, tool) {
+    const text = RecordedRuns.render(RecordedRuns.recording(source, inputs, exchanges, tool))
     const file = this.recordingPath(source)
     mkdirSync(path.dirname(file), { recursive: true })
     return RecordedRuns.writeWhenChanged(file, text)
@@ -80,13 +85,24 @@ export class RecordedRuns {
 
   /** @returns {Map<string, string>} */
   published() {
-    const current = this.recordings().filter(recording => this.isCurrent(recording))
+    const current = this.recordings().filter(recording => this.matchesFiles(recording))
     return new Map(current.map(recording => [RecordedRuns.publishedName(recording), RecordedRuns.publishedText(recording)]))
   }
 
   /** @returns {string[]} */
   stale() {
     return this.recordings().filter(recording => !this.isCurrent(recording)).map(recording => recording.handler)
+  }
+
+  /** @returns {string[]} */
+  unpublished() {
+    return this.recordings().filter(recording => !this.matchesFiles(recording)).map(recording => recording.handler)
+  }
+
+  /** @returns {string[]} */
+  fromOtherTool() {
+    const published = this.recordings().filter(recording => this.matchesFiles(recording))
+    return published.filter(recording => !this.isFromPinnedTool(recording)).map(recording => recording.handler)
   }
 
   /** @returns {Recording[]} */
@@ -123,12 +139,13 @@ export class RecordedRuns {
    * @param {string} source
    * @param {RecordedInput[]} inputs
    * @param {RecordedExchange[]} exchanges
+   * @param {string} tool
    * @returns {Recording}
    */
-  static recording(source, inputs, exchanges) {
+  static recording(source, inputs, exchanges, tool) {
     const sorted = [...inputs].sort((first, second) => first.source.localeCompare(second.source))
     const hashes = Object.fromEntries(sorted.map(input => [input.source, RecordedRuns.hash(input.code)]))
-    return { schema: RecordedRuns.SCHEMA, handler: source, inputs: hashes, exchanges }
+    return { schema: RecordedRuns.SCHEMA, handler: source, tool, inputs: hashes, exchanges }
   }
 
   /**
@@ -170,11 +187,28 @@ export class RecordedRuns {
   }
 
   /**
-   * @param {Recording | undefined} recording
+   * @param {Recording} recording
    * @returns {boolean}
    */
   isCurrent(recording) {
-    if (recording?.schema !== RecordedRuns.SCHEMA) return false
+    return this.matchesFiles(recording) && this.isFromPinnedTool(recording)
+  }
+
+  /**
+   * @param {Recording} recording
+   * @returns {boolean}
+   */
+  isFromPinnedTool(recording) {
+    const commit = recording.tool?.match(RecordedRuns.TOOL_COMMIT)?.[1]
+    return commit !== undefined && this.toolRevision.startsWith(commit)
+  }
+
+  /**
+   * @param {Recording} recording
+   * @returns {boolean}
+   */
+  matchesFiles(recording) {
+    if (recording.schema !== RecordedRuns.SCHEMA) return false
     return Object.entries(recording.inputs).every(([source, hash]) => this.inputMatches(source, hash))
   }
 

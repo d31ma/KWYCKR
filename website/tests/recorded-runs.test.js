@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { ProductBinaries } from '../../scripts/product-binaries.mjs'
 import { RecordedRuns } from '../scripts/recorded-runs.mjs'
 
 class RunFixture {
@@ -11,6 +12,9 @@ class RunFixture {
   static model = 'features/echo/server/models/Message.py'
   static handlerCode = 'class EchoController: pass\n'
   static modelCode = 'class Message: pass\n'
+  static toolRevision = '95b353306d5734de05cc454fc04b5c6a707ba1d1'
+  static tool = '26.46.02 (95b353306d57)'
+  static otherTool = '26.46.02 (53a9356d362c)'
   /** @type {import('../scripts/recorded-runs.mjs').RecordedExchange[]} */
   static exchanges = [{
     request: { method: 'POST', path: '/echo', headers: {}, body: '{"name":"snippet"}' },
@@ -21,7 +25,7 @@ class RunFixture {
   static runs() {
     const website = mkdtempSync(path.join(tmpdir(), 'recorded-runs-'))
     RunFixture.folders.push(website)
-    const runs = new RecordedRuns(website, path.join(website, 'runs'))
+    const runs = new RecordedRuns(website, path.join(website, 'runs'), RunFixture.toolRevision)
     RunFixture.writeContent(runs, RunFixture.handler, RunFixture.handlerCode)
     RunFixture.writeContent(runs, RunFixture.model, RunFixture.modelCode)
     return runs
@@ -38,13 +42,16 @@ class RunFixture {
     writeFileSync(file, code)
   }
 
-  /** @param {RecordedRuns} runs */
-  static record(runs) {
+  /**
+   * @param {RecordedRuns} runs
+   * @param {string} [tool]
+   */
+  static record(runs, tool = RunFixture.tool) {
     const inputs = [
       { source: RunFixture.model, code: RunFixture.modelCode },
       { source: RunFixture.handler, code: RunFixture.handlerCode },
     ]
-    return runs.write(RunFixture.handler, inputs, RunFixture.exchanges)
+    return runs.write(RunFixture.handler, inputs, RunFixture.exchanges, tool)
   }
 }
 
@@ -98,6 +105,55 @@ describe('RecordedRuns', () => {
     RunFixture.record(runs)
     rmSync(path.join(runs.contentFolder, RunFixture.model))
     expect(runs.published().size).toBe(0)
+  })
+
+  test('a recording of the pinned tool version with unchanged files is not stale', () => {
+    const runs = RunFixture.runs()
+    RunFixture.record(runs)
+    expect(runs.stale()).toEqual([])
+    expect(runs.fromOtherTool()).toEqual([])
+  })
+
+  test('a recording made with another tool version is stale', () => {
+    const runs = RunFixture.runs()
+    RunFixture.record(runs, RunFixture.otherTool)
+    expect(runs.stale()).toEqual([RunFixture.handler])
+    expect(runs.fromOtherTool()).toEqual([RunFixture.handler])
+  })
+
+  test('a recording made with a tool that names no commit is stale', () => {
+    const runs = RunFixture.runs()
+    RunFixture.record(runs, '26.46.02')
+    expect(runs.stale()).toEqual([RunFixture.handler])
+  })
+
+  test('a recording that names no tool version is stale', () => {
+    const runs = RunFixture.runs()
+    RunFixture.record(runs)
+    const file = runs.recordingPath(RunFixture.handler)
+    const { tool, ...older } = JSON.parse(readFileSync(file, 'utf8'))
+    expect(tool).toBe(RunFixture.tool)
+    writeFileSync(file, RecordedRuns.render(older))
+    expect(runs.stale()).toEqual([RunFixture.handler])
+  })
+
+  test('a recording made with another tool version stays on the site until it is recorded again', () => {
+    const runs = RunFixture.runs()
+    RunFixture.record(runs, RunFixture.otherTool)
+    expect(runs.published().size).toBe(1)
+    expect(runs.unpublished()).toEqual([])
+  })
+
+  test('a recording with changed files is not published and not counted as another tool version', () => {
+    const runs = RunFixture.runs()
+    RunFixture.record(runs, RunFixture.otherTool)
+    RunFixture.writeContent(runs, RunFixture.model, 'class Message:\n    name: str\n')
+    expect(runs.unpublished()).toEqual([RunFixture.handler])
+    expect(runs.fromOtherTool()).toEqual([])
+  })
+
+  test('the site compares its recordings with the pinned server engine', () => {
+    expect(RecordedRuns.forSite('runs').toolRevision).toBe(ProductBinaries.backendRevision)
   })
 
   test('a recording from another schema is stale', () => {

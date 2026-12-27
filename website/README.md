@@ -162,7 +162,7 @@ The recordings are refreshed and committed at each release. They live in
 1. `TAC_SNIPPETS_RECORD=1 bun run verify:snippets` records each controller
    that passes to `.runs/` in the staging folder (`TAC_SNIPPETS_SCRATCH`), at its path under
    `content/`. Each recording keeps a SHA-256 hash of every example file the
-   run used. The release gates run this on the release commit, with every
+   run used, and the version of the server engine that gave the answers. The release gates run this on the release commit, with every
    server toolchain, Redis and a `kwyckr` built with all storage features.
 2. Before the release branch is cut, the recordings replace the contents of
    `runs/` in a commit to `develop`
@@ -171,6 +171,8 @@ The recordings are refreshed and committed at each release. They live in
    match their hashes to `client/shared/data/runs/<id>.json`, and lists the
    recordings it left out. An example that changed after it was recorded
    shows "No recorded output" until the next release records it again.
+   A recording made with another server engine than the pinned one counts as
+   stale too. It stays published, and the command prints how many there are.
 4. `bun run bundle`, which the release workflow runs, runs step 3 and then
    `yckr --kw bundle`, which copies them into the site.
 
