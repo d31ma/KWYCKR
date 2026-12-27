@@ -48,6 +48,8 @@ mod linked_start_stop;
 mod macos_release_cli;
 mod native_architecture_cli;
 mod native_capability_cli;
+#[cfg(target_os = "macos")]
+mod native_preview_output;
 mod native_settings_files;
 mod native_view_cli;
 mod neutral_built_names;
