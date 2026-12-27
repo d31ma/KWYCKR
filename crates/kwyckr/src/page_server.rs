@@ -71,6 +71,8 @@ mod host_guard;
 mod host_guard_tests;
 #[cfg(test)]
 mod host_name_wiring_tests;
+mod hot_frame;
+mod hot_frame_receiver;
 mod hot_update_hub;
 #[cfg(test)]
 mod hot_update_hub_tests;
@@ -93,6 +95,7 @@ mod page_drain_tests;
 mod page_routes;
 #[cfg(test)]
 mod page_serving_tests;
+mod page_version;
 mod pooled_body;
 mod preview_dispatch;
 mod preview_server;
@@ -104,6 +107,8 @@ mod public_assets_tests;
 mod rebuild_discovery;
 #[cfg(test)]
 mod recording_backend;
+#[cfg(test)]
+mod reload_after_restart_tests;
 mod replay_request;
 mod shutdown_cut;
 mod site_address;
