@@ -62,7 +62,7 @@ class Settings {
   static shard = SnippetShard.parse(readOption('--shard='))
   static startLimit = SnippetStartLimit.parse(readOption('--start-limit='))
   static clientRuby = new ClientRubyWarmUp(runCommand, Settings.binary, Settings.scratchRoot, reportWarmUp)
-  static commandRun = new CommandExampleRun(Settings.binary, Settings.products, Settings.scratchRoot)
+  static commandRun = new CommandExampleRun(Settings.binary, Settings.products, Settings.scratchRoot, Settings.startLimit)
   static cache = new SnippetCache(path.join(Settings.scratchRoot, SnippetCache.folderName), !process.argv.includes('--no-cache'), '')
   static concurrency = chooseConcurrency()
   static requireToolchains = process.env.TAC_SNIPPETS_REQUIRE_TOOLCHAINS === '1'
@@ -1308,7 +1308,7 @@ async function checkSyntax(label, name, code) {
     const source = extension === '.go' && !/^package\s/m.test(code) ? `package main\n\n${code}` : code
     writeSnippetFile(root, file, source)
     const [command, args] = syntaxCheckCommand(extension, file)
-    const output = await runCommand(command, args, { cwd: root, timeout: 30_000 })
+    const output = await runCommand(command, args, { cwd: root, timeout: Settings.startLimit.milliseconds() })
     if (extension === '.go') assert.equal(output.trim(), '', `${label} needs gofmt`)
     pass(label, 'syntax')
   })
@@ -1785,7 +1785,7 @@ async function verifyGoFormatting() {
       const code = /^package\s/m.test(file.code) ? file.code : `package main\n\n${file.code}`
       writeSnippetFile(root, `${String(index).padStart(4, '0')}.go`, code)
     })
-    const output = await runCommand('gofmt', ['-e', '-l', '.'], { cwd: root, timeout: 60_000 })
+    const output = await runCommand('gofmt', ['-e', '-l', '.'], { cwd: root, timeout: Settings.startLimit.milliseconds() })
     const changed = output.split('\n').filter(Boolean).map(line => files[Number(path.basename(line, '.go'))]?.name ?? line)
     assert.deepEqual(changed, [], `gofmt would change these published Go files: ${changed.join(', ')}`)
     pass(`${label} (${files.length}) [gofmt]`, 'syntax')
@@ -1809,7 +1809,7 @@ async function verifyContentSyntax(syntax) {
     const failed = []
     for (const file of files) {
       try {
-        await runCommand(syntax.tool, syntax.args(file, root), { cwd: SiteContent.contentFolder, timeout: 30_000 })
+        await runCommand(syntax.tool, syntax.args(file, root), { cwd: SiteContent.contentFolder, timeout: Settings.startLimit.milliseconds() })
       } catch (error) {
         failed.push(`${file}: ${error instanceof Error ? error.message : String(error)}`)
       }
@@ -1843,7 +1843,7 @@ async function scaffoldTypeFiles(extension) {
   const files = []
   await inStagingDirectory(`tsc scaffold [${language}]`, async root => {
     const project = path.join(root, 'app')
-    await runCommand(Settings.binary, ['init', project, '--tac', language, '--yon', language, '--skip-tools'], { timeout: 60_000 })
+    await runCommand(Settings.binary, ['init', project, '--tac', language, '--yon', language, '--skip-tools'], { timeout: Settings.startLimit.milliseconds() })
     for (const name of Patterns.typeScaffoldFiles) files.push({ name, code: readFileSync(path.join(project, name), 'utf8') })
   })
   return files
@@ -1858,9 +1858,9 @@ async function typeCheckProject(project, scaffoldFiles) {
     for (const file of [...scaffoldFiles, ...project.files]) writeSnippetFile(root, file.name, file.code)
     const work = ['types', root, 'tsc', ...project.realms]
     const cached = await unlessPassedBefore(project.label, root, work, async () => {
-      await runCommand(Settings.binary, ['types', root], { timeout: 60_000 })
+      await runCommand(Settings.binary, ['types', root], { timeout: Settings.startLimit.milliseconds() })
       for (const realm of project.realms) {
-        await runCommand('bun', ['check', '-p', path.join(root, realm, 'jsconfig.json')], { cwd: root, timeout: 60_000 })
+        await runCommand('bun', ['check', '-p', path.join(root, realm, 'jsconfig.json')], { cwd: root, timeout: Settings.startLimit.milliseconds() })
       }
     })
     pass(`${project.label} [tsc]${cached}`, 'types')

@@ -10,6 +10,7 @@ import { CommandExamples } from './command-examples.mjs'
 /** @typedef {{name:string, path:string, sha256:string}} ResolvedBinary */
 /** @typedef {{frontend:ResolvedBinary, backend:ResolvedBinary, launcher:ResolvedBinary}} ProductSet */
 /** @typedef {import('../../scripts/supervised-command.mjs').CommandResult} CommandResult */
+/** @typedef {import('./snippet-start-limit.mjs').SnippetStartLimit} SnippetStartLimit */
 
 export class CommandExampleRun {
   static folderName = 'commands'
@@ -17,7 +18,6 @@ export class CommandExampleRun {
   static workFolder = 'work'
   static missing = 'missing'
   static onceMilliseconds = 10 * 60 * 1000
-  static readinessMilliseconds = 60_000
   static requestMilliseconds = 10_000
   static serverMilliseconds = 3 * 60 * 1000
   static largestServerError = 499
@@ -31,10 +31,12 @@ export class CommandExampleRun {
    * @param {string} frontend
    * @param {ProductSet} products
    * @param {string} scratchRoot
+   * @param {SnippetStartLimit} startLimit
    */
-  constructor(frontend, products, scratchRoot) {
+  constructor(frontend, products, scratchRoot, startLimit) {
     this.frontend = frontend
     this.products = products
+    this.startLimit = startLimit
     this.root = path.join(scratchRoot, CommandExampleRun.folderName)
     /** @type {string | undefined} */
     this.runFolder = undefined
@@ -214,11 +216,11 @@ export class CommandExampleRun {
    */
   async #runPlan(binary, plan, work, environment) {
     if (plan.kind === 'server' && plan.arguments.includes('--kw')) {
-      await CommandExampleRun.#serveWithBackend(binary, plan.arguments, work, environment)
+      await this.#serveWithBackend(binary, plan.arguments, work, environment)
       return
     }
     if (plan.kind === 'server') {
-      await CommandExampleRun.#serve(binary, plan.arguments, work, environment)
+      await this.#serve(binary, plan.arguments, work, environment)
       return
     }
     const result = await SupervisedCommand.run(binary, plan.arguments, this.#onceOptions(work, environment))
@@ -239,12 +241,12 @@ export class CommandExampleRun {
    * @param {string} work
    * @param {NodeJS.ProcessEnv} environment
    */
-  static async #serveWithBackend(binary, args, work, environment) {
-    const backend = await CommandExampleRun.#startServer(binary, CommandExampleRun.backendArguments, work, environment)
+  async #serveWithBackend(binary, args, work, environment) {
+    const backend = await this.#startServer(binary, CommandExampleRun.backendArguments, work, environment)
     /** @type {Error | undefined} */
     let failure
     try {
-      await CommandExampleRun.#serve(binary, args, work, environment)
+      await this.#serve(binary, args, work, environment)
     } catch (error) {
       failure = /** @type {Error} */ (error)
     }
@@ -259,14 +261,14 @@ export class CommandExampleRun {
    * @param {NodeJS.ProcessEnv} environment
    * @returns {Promise<SupervisedCommand>}
    */
-  static async #startServer(binary, args, work, environment) {
+  async #startServer(binary, args, work, environment) {
     const ready = CommandExampleRun.#readySignal()
     const command = await SupervisedCommand.start(binary, args, {
-      cwd: work, env: environment, timeoutMilliseconds: CommandExampleRun.serverMilliseconds,
+      cwd: work, env: environment, timeoutMilliseconds: this.startLimit.milliseconds() + CommandExampleRun.serverMilliseconds,
       onStdout: ready.listen, onStderr: ready.listen,
     })
     try {
-      await CommandExampleRun.#readyAddress(command, ready.address)
+      await this.#readyAddress(command, ready.address)
     } catch (error) {
       CommandExampleRun.#requireCleanStop(command.exited, await command.stop(), /** @type {Error} */ (error))
     }
@@ -279,16 +281,16 @@ export class CommandExampleRun {
    * @param {string} work
    * @param {NodeJS.ProcessEnv} environment
    */
-  static async #serve(binary, args, work, environment) {
+  async #serve(binary, args, work, environment) {
     const ready = CommandExampleRun.#readySignal()
     const command = await SupervisedCommand.start(binary, args, {
-      cwd: work, env: environment, timeoutMilliseconds: CommandExampleRun.serverMilliseconds,
+      cwd: work, env: environment, timeoutMilliseconds: this.startLimit.milliseconds() + CommandExampleRun.serverMilliseconds,
       onStdout: ready.listen, onStderr: ready.listen,
     })
     /** @type {Error | undefined} */
     let failure
     try {
-      await CommandExampleRun.#answers(await CommandExampleRun.#readyAddress(command, ready.address))
+      await CommandExampleRun.#answers(await this.#readyAddress(command, ready.address))
     } catch (error) {
       failure = /** @type {Error} */ (error)
     }
@@ -320,11 +322,12 @@ export class CommandExampleRun {
    * @param {Promise<string>} address
    * @returns {Promise<string>}
    */
-  static async #readyAddress(command, address) {
+  async #readyAddress(command, address) {
+    const limitMilliseconds = this.startLimit.milliseconds()
     /** @type {ReturnType<typeof setTimeout> | undefined} */
     let timer
     const limit = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error(`no "ready at" line within ${CommandExampleRun.readinessMilliseconds} ms`)), CommandExampleRun.readinessMilliseconds)
+      timer = setTimeout(() => reject(new Error(`no "ready at" line within ${limitMilliseconds} ms`)), limitMilliseconds)
     })
     const exit = command.completion.then(result => { throw new Error(`exited before it was ready (${result.status ?? result.signal})`) })
     try {

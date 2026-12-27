@@ -57,6 +57,14 @@ describe('the start limit of verify-snippets', () => {
     expect(StartSources.snippets).toContain('[versionFlag(tool)], { timeout: Settings.startLimit.milliseconds() }')
   })
 
+  test('covers each syntax, scaffold and type command, which had fixed limits of 30 and 60 seconds', () => {
+    expect(StartSources.snippets).not.toMatch(/timeout: [36]0_000/)
+  })
+
+  test('reaches the command examples, which had a fixed limit of 60 seconds', () => {
+    expect(StartSources.snippets).toContain('new CommandExampleRun(Settings.binary, Settings.products, Settings.scratchRoot, Settings.startLimit)')
+  })
+
   test('reaches every server that the check starts', () => {
     expect(StartSources.snippets).toContain('{ ...Settings.startLimit.probeOptions(), env: app.environment }')
     expect(StartSources.snippets).toContain('checkConfigurationBrowser(Settings.binary, root, Settings.startLimit)')

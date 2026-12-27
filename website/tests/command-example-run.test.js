@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { CommandExampleRun } from '../scripts/command-example-run.mjs'
 import { CommandExamples } from '../scripts/command-examples.mjs'
+import { SnippetStartLimit } from '../scripts/snippet-start-limit.mjs'
 
 class FakeProducts {
   static busyMachineMilliseconds = 120_000
@@ -33,7 +34,8 @@ if (command === 'serve' && !frontend) {
       const cut = line.indexOf('127.0.0.1:') + '127.0.0.1:'.length
       process.stderr.write(line.slice(0, cut))
       setTimeout(() => process.stderr.write(line.slice(cut)), 50)
-    } else process.stderr.write(line)
+    } else if (process.argv.includes('--slow-ready')) setTimeout(() => process.stderr.write(line), 3000)
+    else process.stderr.write(line)
   })
   process.on('SIGTERM', () => server.close(() => { fs.rmSync('backend.ready', { force: true }); process.exit(0) }))
 } else if (command === 'serve') {
@@ -60,13 +62,13 @@ if (command === 'serve' && !frontend) {
     return { name: path.basename(file), path: file, sha256: 'test' }
   }
 
-  /** @param {{launcher?: string}} [choice] */
+  /** @param {{launcher?: string, startSeconds?: string}} [choice] */
   static run(choice = {}) {
     const frontend = FakeProducts.write('kwyckr')
     const engine = FakeProducts.resolved(FakeProducts.write('engine'))
     const launcher = choice.launcher ?? FakeProducts.write('yckr')
     const products = { frontend: engine, backend: engine, launcher: { name: 'yckr', path: launcher, sha256: choice.launcher ? 'missing' : 'test' } }
-    return new CommandExampleRun(frontend, products, mkdtempSync(path.join(FakeProducts.folder, 'scratch-')))
+    return new CommandExampleRun(frontend, products, mkdtempSync(path.join(FakeProducts.folder, 'scratch-')), SnippetStartLimit.parse(choice.startSeconds))
   }
 
   /** @param {string} line */
@@ -119,13 +121,15 @@ describe('the command check runs each yckr line through the launcher', () => {
   })
 
   test('a yckr backend line passes when its ready line has no URL scheme', async () => {
-    const readiness = CommandExampleRun.readinessMilliseconds
-    CommandExampleRun.readinessMilliseconds = 2_000
-    try {
-      await FakeProducts.run().run(FakeProducts.check('yckr --k serve'))
-    } finally {
-      CommandExampleRun.readinessMilliseconds = readiness
-    }
+    await FakeProducts.run({ startSeconds: '2' }).run(FakeProducts.check('yckr --k serve'))
+  })
+
+  test('a server that is slower than the start limit fails, and the message names the limit', async () => {
+    await expect(FakeProducts.run({ startSeconds: '1' }).run(FakeProducts.check('yckr --k serve --slow-ready'))).rejects.toThrow('no "ready at" line within 1000 ms')
+  })
+
+  test('the same slow server passes with a longer start limit', async () => {
+    await FakeProducts.run({ startSeconds: '60' }).run(FakeProducts.check('yckr --k serve --slow-ready'))
   })
 
   test('a yckr init line finds the pin above its empty folder', async () => {
@@ -138,7 +142,7 @@ describe('the command check runs each yckr line through the launcher', () => {
     mkdirSync(older, { recursive: true })
     const frontend = FakeProducts.write('kwyckr')
     const engine = FakeProducts.resolved(frontend)
-    const run = new CommandExampleRun(frontend, { frontend: engine, backend: engine, launcher: engine }, scratch)
+    const run = new CommandExampleRun(frontend, { frontend: engine, backend: engine, launcher: engine }, scratch, SnippetStartLimit.parse(undefined))
     await run.run(FakeProducts.check('yckr --kw bundle'))
     const own = run.finish()
     expect(own && existsSync(own)).toBe(false)
