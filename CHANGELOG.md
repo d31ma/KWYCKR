@@ -2055,8 +2055,11 @@ and the migration step.
   write `WHERE name = $1`.
 - A `400` refusal never repeats request values, cookies or authorization
   headers, and values nested over 32 levels are refused.
-- Services cannot read the `tac` build settings, such as the outgoing host
-  list, through `Settings`.
+- The build leaves the `tac` build settings, such as the outgoing host list,
+  out of its check of the names and the size of your own settings. The
+  published manifest still holds them, so a service that binds the manifest
+  can read their text, number and true/false values through `Settings`. Never
+  put private data in them.
 - `tokio` 1.53.3 (RUSTSEC-2026-0386), `ctutils` 0.4.6 (RUSTSEC-2026-0385),
   and `webpki-roots` 1.0.11 with `rustls-webpki` 0.103.16, which drop the
   distrusted emSign roots (RUSTSEC-2026-0381, RUSTSEC-2026-0382).
