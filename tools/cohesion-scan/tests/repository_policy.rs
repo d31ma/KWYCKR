@@ -427,6 +427,46 @@ fn no_workflow_script_or_document_names_the_old_tachyon_site_zip()
 }
 
 #[test]
+fn a_release_never_starts_the_site_deploy_and_a_person_still_can()
+-> Result<(), Box<dyn std::error::Error>> {
+    let deploy = parsed_workflow("site-deploy.yml")?;
+    let triggers: Vec<&str> = deploy["on"]
+        .as_hash()
+        .ok_or("site-deploy.yml lists its triggers as a mapping")?
+        .keys()
+        .filter_map(Yaml::as_str)
+        .collect();
+    assert_eq!(
+        triggers,
+        ["workflow_dispatch"],
+        "only a person starts site-deploy.yml"
+    );
+    let inputs = &deploy["on"]["workflow_dispatch"]["inputs"];
+    assert_eq!(inputs["version"]["required"].as_bool(), Some(true));
+    assert_eq!(inputs["target"]["default"].as_str(), Some("after-staging"));
+    let deploy_commands = step_commands(&deploy["jobs"]["deploy-production"]);
+    assert!(
+        deploy_commands
+            .iter()
+            .any(|run| run.contains("scripts/site-deploy.mjs deploy")),
+        "a start by hand still deploys the site"
+    );
+
+    let publish = fs::read_to_string(repository_root().join(".github/workflows/publish.yml"))?;
+    for start in [
+        "site-deploy.yml",
+        "gh workflow run",
+        "site-deploy.mjs deploy",
+    ] {
+        assert!(
+            !publish.contains(start),
+            "publish.yml must not start the site deploy: {start}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn the_fuzz_workflow_parses_as_yaml_with_jobs() -> Result<(), Box<dyn std::error::Error>> {
     parsed_workflow("fuzz-scheduled.yml")?;
     Ok(())
