@@ -2,37 +2,33 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import path from 'node:path'
 
 /** @typedef {(command: string, args: string[], options: {timeout: number}) => Promise<string>} CommandRunner */
+/** @typedef {{binary: string, scratchRoot: string, startLimit: import('./snippet-start-limit.mjs').SnippetStartLimit}} WarmUpSettings */
 
 export class ClientRubyWarmUp {
   static label = 'Client Ruby runtime, built once before the first Ruby example [rb]'
   static rubyStep = /\[rb[\] ]/
   static folderPrefix = 'client-ruby-warm-up-'
-  static scaffoldLimitMilliseconds = 60_000
   static buildLimitMilliseconds = 20 * 60_000
   static millisecondsPerSecond = 1000
 
   /** @type {CommandRunner} */
   #runCommand
-  /** @type {string} */
-  #binary
-  /** @type {string} */
-  #scratchRoot
   /** @type {(text: string) => void} */
   #report
+  /** @type {WarmUpSettings} */
+  #settings
   /** @type {Promise<void>|undefined} */
   #started
 
   /**
    * @param {CommandRunner} runCommand
-   * @param {string} binary
-   * @param {string} scratchRoot
    * @param {(text: string) => void} report
+   * @param {WarmUpSettings} settings
    */
-  constructor(runCommand, binary, scratchRoot, report) {
+  constructor(runCommand, report, settings) {
     this.#runCommand = runCommand
-    this.#binary = binary
-    this.#scratchRoot = scratchRoot
     this.#report = report
+    this.#settings = settings
   }
 
   /**
@@ -67,7 +63,7 @@ export class ClientRubyWarmUp {
 
   /** @returns {Promise<void>} */
   async #buildInScratchProject() {
-    const folder = mkdtempSync(path.join(this.#scratchRoot, ClientRubyWarmUp.folderPrefix))
+    const folder = mkdtempSync(path.join(this.#settings.scratchRoot, ClientRubyWarmUp.folderPrefix))
     try {
       await this.#scaffoldAndBundle(path.join(folder, 'app'))
     } finally {
@@ -80,9 +76,10 @@ export class ClientRubyWarmUp {
    * @returns {Promise<void>}
    */
   async #scaffoldAndBundle(project) {
+    const { binary, startLimit } = this.#settings
     const scaffold = ['init', project, '--tac', 'rb', '--yon', 'js', '--skip-tools']
-    await this.#runCommand(this.#binary, scaffold, { timeout: ClientRubyWarmUp.scaffoldLimitMilliseconds })
-    await this.#runCommand(this.#binary, ['bundle', project], { timeout: ClientRubyWarmUp.buildLimitMilliseconds })
+    await this.#runCommand(binary, scaffold, { timeout: startLimit.milliseconds() })
+    await this.#runCommand(binary, ['bundle', project], { timeout: startLimit.plus(ClientRubyWarmUp.buildLimitMilliseconds) })
   }
 
   /**

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 
-/** @typedef {{readinessTimeoutMilliseconds: number, timeoutMilliseconds: number}} StartOptions */
+/** @typedef {{readinessTimeoutMilliseconds: number, requestTimeoutMilliseconds: number, timeoutMilliseconds: number}} StartOptions */
 
 export class SnippetStartLimit {
+  static option = '--start-limit='
   static pattern = /^[1-9][0-9]{0,3}$/
   static usage = 'Use --start-limit=<seconds> with a whole number from 1 to 9999, for example --start-limit=300'
   static defaultSeconds = '120'
@@ -25,15 +26,35 @@ export class SnippetStartLimit {
     return SnippetStartLimit.#fromText(text ?? SnippetStartLimit.defaultSeconds)
   }
 
+  /**
+   * @param {string[]} words
+   * @returns {SnippetStartLimit}
+   */
+  static fromArguments(words) {
+    const argument = words.find(word => word.startsWith(SnippetStartLimit.option))
+    return SnippetStartLimit.parse(argument?.slice(SnippetStartLimit.option.length))
+  }
+
   /** @returns {number} */
   milliseconds() {
     return this.seconds * SnippetStartLimit.millisecondsPerSecond
   }
 
+  /**
+   * @param {number} workMilliseconds
+   * @returns {number}
+   */
+  plus(workMilliseconds) {
+    return this.milliseconds() + workMilliseconds
+  }
+
   /** @returns {StartOptions} */
   probeOptions() {
-    const readinessTimeoutMilliseconds = this.milliseconds()
-    return { readinessTimeoutMilliseconds, timeoutMilliseconds: readinessTimeoutMilliseconds + SnippetStartLimit.probeMilliseconds }
+    return {
+      readinessTimeoutMilliseconds: this.milliseconds(),
+      requestTimeoutMilliseconds: this.milliseconds(),
+      timeoutMilliseconds: this.plus(SnippetStartLimit.probeMilliseconds),
+    }
   }
 
   /** @returns {string} */

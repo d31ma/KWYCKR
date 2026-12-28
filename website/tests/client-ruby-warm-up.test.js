@@ -3,12 +3,14 @@ import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ClientRubyWarmUp } from '../scripts/client-ruby-warm-up.mjs'
+import { SnippetStartLimit } from '../scripts/snippet-start-limit.mjs'
 
 class RecordedCommands {
   /** @type {{command: string, args: string[], timeout: number}[]} */
   calls = []
   /** @type {string[]} */
   reports = []
+  startLimit = SnippetStartLimit.parse('300')
   scratchRoot = mkdtempSync(path.join(tmpdir(), 'client-ruby-warm-up-test-'))
 
   /**
@@ -20,7 +22,7 @@ class RecordedCommands {
       this.calls.push({ command, args, timeout: options.timeout })
       return answer(args)
     }
-    return new ClientRubyWarmUp(runCommand, '/bin/kwyckr', this.scratchRoot, text => this.reports.push(text))
+    return new ClientRubyWarmUp(runCommand, text => this.reports.push(text), { binary: '/bin/kwyckr', scratchRoot: this.scratchRoot, startLimit: this.startLimit })
   }
 
   remove() {
@@ -37,13 +39,13 @@ describe('verify-snippets builds the client Ruby runtime once before the first R
     expect([ClientRubyWarmUp.needs('iteration [go]'), ClientRubyWarmUp.needs('iteration [rs]'), ClientRubyWarmUp.needs('shared-data')]).toEqual([false, false, false])
   })
 
-  test('the warm-up scaffolds a client Ruby project and bundles it under the long build limit', async () => {
+  test('the warm-up scaffolds a client Ruby project and bundles it, and both limits follow the start limit', async () => {
     const recorded = new RecordedCommands()
     await recorded.warmUp(async () => '').ready()
     recorded.remove()
     expect(recorded.calls.map(call => [call.command, call.args[0], call.args.slice(2), call.timeout])).toEqual([
-      ['/bin/kwyckr', 'init', ['--tac', 'rb', '--yon', 'js', '--skip-tools'], ClientRubyWarmUp.scaffoldLimitMilliseconds],
-      ['/bin/kwyckr', 'bundle', [], ClientRubyWarmUp.buildLimitMilliseconds],
+      ['/bin/kwyckr', 'init', ['--tac', 'rb', '--yon', 'js', '--skip-tools'], 300_000],
+      ['/bin/kwyckr', 'bundle', [], 300_000 + ClientRubyWarmUp.buildLimitMilliseconds],
     ])
   })
 

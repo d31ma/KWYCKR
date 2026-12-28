@@ -8,6 +8,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ProductBinaries } from '../../scripts/product-binaries.mjs'
 import { withServer } from '../../scripts/release/server-probe.mjs'
+import { SnippetStartLimit } from './snippet-start-limit.mjs'
 
 /** @typedef {{time: number, theme: string | null, background: string}} ThemeFrame */
 /** @typedef {{frames: ThemeFrame[], changes: {time: number, theme: string | null}[], paints: {name: string, time: number}[]}} ThemeTrace */
@@ -18,7 +19,7 @@ import { withServer } from '../../scripts/release/server-probe.mjs'
 /** @typedef {{sourceCommit: string, compilerSha256: string, clientSha256: string, output: string, browserVersion?: string, errors: string[], failedRequests: string[], externalRequests: string[], proof: Record<string, unknown>}} AcceptanceReceipt */
 
 class WebsiteMigrationAcceptance {
-  static #timeout = 45_000
+  static #startLimit = SnippetStartLimit.fromArguments(process.argv)
   static #scriptBudget = 320
   static #cssDefault = 'dark'
   static #website = fileURLToPath(new URL('..', import.meta.url))
@@ -45,7 +46,7 @@ class WebsiteMigrationAcceptance {
         const origin = new URL((await request('/')).url).origin
         receipt.proof.vendors = await WebsiteMigrationAcceptance.#vendors(request, manifest)
         await WebsiteMigrationAcceptance.#browser(origin, receipt)
-      })
+      }, WebsiteMigrationAcceptance.#startLimit.probeOptions())
       assert.equal(await WebsiteMigrationAcceptance.#clientFingerprint(), clientSha256, 'Website source remained frozen throughout qualification')
       assert.deepEqual(receipt.errors, [])
       assert.deepEqual(receipt.failedRequests, [])
@@ -134,7 +135,7 @@ class WebsiteMigrationAcceptance {
     const dependencies = path.resolve(WebsiteMigrationAcceptance.#required('TAC_BROWSER_DEPENDENCIES'))
     const load = createRequire(import.meta.url)
     const { chromium } = /** @type {typeof import('playwright')} */ (load(path.join(dependencies, 'playwright')))
-    const browser = await chromium.launch({ timeout: WebsiteMigrationAcceptance.#timeout })
+    const browser = await chromium.launch({ timeout: WebsiteMigrationAcceptance.#startLimit.milliseconds() })
     receipt.browserVersion = browser.version()
     try {
       const themes = []
@@ -186,7 +187,7 @@ class WebsiteMigrationAcceptance {
 
   /** @param {import('playwright').Page} page @param {string} origin @param {AcceptanceReceipt} receipt @returns {void} */
   static #observe(page, origin, receipt) {
-    page.setDefaultTimeout(WebsiteMigrationAcceptance.#timeout)
+    page.setDefaultTimeout(WebsiteMigrationAcceptance.#startLimit.milliseconds())
     page.on('pageerror', error => receipt.errors.push(String(error)))
     page.on('console', message => {
       if (message.type() === 'error') receipt.errors.push(`console: ${message.text()}`)
@@ -202,7 +203,7 @@ class WebsiteMigrationAcceptance {
 
   /** @param {import('playwright').Page} page @param {string} origin @param {string} route @returns {Promise<void>} */
   static async #open(page, origin, route) {
-    const response = await page.goto(origin + route, { waitUntil: 'networkidle', timeout: WebsiteMigrationAcceptance.#timeout })
+    const response = await page.goto(origin + route, { waitUntil: 'networkidle', timeout: WebsiteMigrationAcceptance.#startLimit.milliseconds() })
     assert.equal(response?.status(), 200, route)
     await page.waitForFunction(() => {
       const runtime = /** @type {typeof globalThis & WebsiteGlobals} */ (globalThis).__tachyonTac
@@ -294,7 +295,7 @@ class WebsiteMigrationAcceptance {
       await page.waitForFunction(() => localStorage.getItem('kwyckr.platform') === 'macos')
       assert.equal(await tabs.getByRole('tab', { name: 'macOS', exact: true }).getAttribute('aria-selected'), 'true')
       const desktop = await WebsiteMigrationAcceptance.#layout(page, false)
-      await page.reload({ waitUntil: 'networkidle', timeout: WebsiteMigrationAcceptance.#timeout })
+      await page.reload({ waitUntil: 'networkidle', timeout: WebsiteMigrationAcceptance.#startLimit.milliseconds() })
       assert.equal(await tabs.getByRole('tab', { name: 'macOS', exact: true }).getAttribute('aria-selected'), 'true', 'Real platform choice survives a raw reload')
       await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Docs', exact: true }).click()
       await page.waitForURL(/\/docs\/?$/)
