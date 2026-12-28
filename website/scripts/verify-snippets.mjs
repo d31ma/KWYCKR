@@ -40,6 +40,7 @@ import { MachineToolchains } from '../../scripts/machine-toolchains.mjs'
 /** @typedef {{status:number,type:string,value:any,method?:string}} ExpectedError */
 
 class Limits {
+  static workMilliseconds = 300_000
   static outputBytes = 1024 * 1024
   static responseBytes = 65536
 }
@@ -60,8 +61,8 @@ class Settings {
   static onlySection = readOption('--section=')
   static onlyFeature = readOption('--feature=')
   static shard = SnippetShard.parse(readOption('--shard='))
-  static startLimit = SnippetStartLimit.parse(readOption('--start-limit='))
-  static clientRuby = new ClientRubyWarmUp(runCommand, Settings.binary, Settings.scratchRoot, reportWarmUp)
+  static startLimit = SnippetStartLimit.fromArguments(process.argv)
+  static clientRuby = new ClientRubyWarmUp(runCommand, reportWarmUp, { binary: Settings.binary, scratchRoot: Settings.scratchRoot, startLimit: Settings.startLimit })
   static commandRun = new CommandExampleRun(Settings.binary, Settings.products, Settings.scratchRoot, Settings.startLimit)
   static cache = new SnippetCache(path.join(Settings.scratchRoot, SnippetCache.folderName), !process.argv.includes('--no-cache'), '')
   static concurrency = chooseConcurrency()
@@ -476,7 +477,7 @@ async function runEachStep(steps) {
  * @param {string[]} args
  * @returns {Promise<string>}
  */
-function runCommand(command, args, { cwd = Settings.repo, timeout = 120_000 } = {}) {
+function runCommand(command, args, { cwd = Settings.repo, timeout = Settings.startLimit.milliseconds() } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { cwd, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'] })
     let stdout = ''
@@ -880,7 +881,7 @@ async function canRunTestUnits(label, extension, folder) {
  * @param {string[]} testArguments
  */
 async function checkTestUnits(binary, testArguments) {
-  const output = await runCommand(binary, testArguments, { timeout: 300_000 })
+  const output = await runCommand(binary, testArguments, { timeout: Settings.startLimit.plus(Limits.workMilliseconds) })
   assert.match(output, /^\d+ passed, 0 failed\.$/m, output)
   assert.doesNotMatch(output, /^No test units found/m, output)
 }
@@ -1224,7 +1225,7 @@ async function checkSocket(label, request, routePath) {
   assert.equal(plain.status, 426, `A socket path answers a plain request with 426, not ${plain.status}`)
   const url = new URL(plain.url)
   url.protocol = 'ws:'
-  const first = await SocketProbe.firstMessage(url)
+  const first = await SocketProbe.firstMessage(url, Settings.startLimit)
   checkJsonData(`${label} WebSocket message`, first)
 }
 
@@ -1573,7 +1574,7 @@ async function verifyTacConfiguration(label, files) {
         await verifyNativeConfiguration(stepLabel, root, files, extension)
         return
       }
-      await runCommand(Settings.binary, ['bundle', root], { timeout: 300_000 })
+      await runCommand(Settings.binary, ['bundle', root], { timeout: Settings.startLimit.plus(Limits.workMilliseconds) })
       pass(stepLabel, 'bundle')
       await checkConfigurationBrowser(Settings.binary, root, Settings.startLimit)
       pass(`${stepLabel} (browser runtime)`, 'browser')
@@ -1638,7 +1639,7 @@ async function testConfigurationBinding(label, root, files, extension) {
   assert.ok(service, 'The configuration example must publish its SettingsService')
   for (const file of configurationTestFiles(extension, service.code)) writeSnippetFile(root, file.name, file.code)
   const tested = await unlessPassedBefore(label, root, ['test', root], async () => {
-    const output = await runCommand(Settings.binary, ['test', root], { timeout: 300_000 })
+    const output = await runCommand(Settings.binary, ['test', root], { timeout: Settings.startLimit.plus(Limits.workMilliseconds) })
     assert.match(output, /^1 passed, 0 failed\.$/m, output)
   })
   pass(`${label} (native runtime)${tested}`, 'unit')
@@ -1967,10 +1968,10 @@ async function main() {
   console.log(`Concurrency: ${Settings.concurrency} of ${cpus().length} cores, load ${loadavg()[0].toFixed(1)}`)
   console.log(`Shard: ${Settings.shard.describe()} (--shard=<index>/<count> splits the steps between runs)`)
   console.log(`Start limit: ${Settings.startLimit.describe()}`)
-  console.log((await runCommand(Settings.binary, ['--version'], { timeout: 10_000 })).trim())
+  console.log((await runCommand(Settings.binary, ['--version'], { timeout: Settings.startLimit.milliseconds() })).trim())
   Settings.serverTool = (await runCommand(Settings.products.backend.path, ['--version'], { timeout: Settings.startLimit.milliseconds() })).trim()
   console.log(`Server engine: ${Settings.serverTool} (each recording names it)`)
-  Settings.cache.fingerprint = await ToolchainFingerprint.read(Settings.repo, Object.values(Settings.products))
+  Settings.cache.fingerprint = await ToolchainFingerprint.read(Settings.repo, Object.values(Settings.products), Settings.startLimit)
   removeOldCacheEntries()
   console.log(`Cache: ${Settings.cache.reads ? Settings.cache.folder : 'off (--no-cache); passes are still written'}`)
   if (runsSingleCheck(scope, 'gofmt')) await verifyGoFormatting()

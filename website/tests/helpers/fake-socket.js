@@ -2,6 +2,8 @@ export class FakeSocket {
   /** @type {{code:number, reason:string} | null} */
   static serverClose = null
 
+  static silent = false
+
   /** @param {string} _url */
   constructor(_url) {
     /** @type {() => void} */
@@ -15,6 +17,7 @@ export class FakeSocket {
 
   talk() {
     this.onopen()
+    if (FakeSocket.silent) return
     if (FakeSocket.serverClose) this.onclose(FakeSocket.serverClose)
     else this.onmessage({ data: '{"text":"Welcome to the room"}' })
   }

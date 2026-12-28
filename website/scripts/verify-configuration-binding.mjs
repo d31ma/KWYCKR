@@ -1,19 +1,21 @@
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright'
 import { withServer } from '../../scripts/release/server-probe.mjs'
 
 /**
  * @param {string} binary
  * @param {string} root
  * @param {import('./snippet-start-limit.mjs').SnippetStartLimit} startLimit
+ * @param {import('playwright').BrowserType} [browserType]
  */
-export async function checkConfigurationBrowser(binary, root, startLimit) {
+export async function checkConfigurationBrowser(binary, root, startLimit, browserType) {
+  const chosenBrowser = browserType ?? (await import('playwright')).chromium
   await withServer(binary, ['preview', root, '--static', '--port', '0'], async request => {
     const response = await request('/')
     assert.equal(response.status, 200)
-    const browser = await chromium.launch({ timeout: 30_000 })
+    const browser = await chosenBrowser.launch({ timeout: startLimit.milliseconds() })
     try {
       const page = await browser.newPage()
+      page.setDefaultTimeout(startLimit.milliseconds())
       /** @type {string[]} */
       const errors = []
       page.on('pageerror', error => errors.push(error.message))

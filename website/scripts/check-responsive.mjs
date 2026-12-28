@@ -1,8 +1,10 @@
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import process from 'node:process'
+import { SnippetStartLimit } from './snippet-start-limit.mjs'
 
 class Sweep {
+  static startLimit = SnippetStartLimit.fromArguments(process.argv)
   static origin = process.env.SITE_ORIGIN ?? 'http://127.0.0.1:4700'
 
   static paths = ['/', '/docs', '/docs/features',
@@ -155,6 +157,7 @@ async function sweepWidth(browser, theme, width, summary) {
   })
   await context.addInitScript((/** @type {string} */ value) => localStorage.setItem('w-theme', value), theme)
   const page = await context.newPage()
+  page.setDefaultTimeout(Sweep.startLimit.milliseconds())
   /** @type {string[]} */
   const errors = []
   page.on('pageerror', (error) => errors.push(`page error: ${error.message.split('\n')[0].slice(0, 120)}`))
@@ -184,7 +187,7 @@ async function main() {
   const widths = Sweep.selectedWidths()
   const paths = Sweep.selectedPaths()
   const themes = Sweep.selectedThemes()
-  const browser = await Sweep.browser().launch()
+  const browser = await Sweep.browser().launch({ timeout: Sweep.startLimit.milliseconds() })
   const summary = { checks: 0, failures: [] }
 
   for (const theme of themes) {

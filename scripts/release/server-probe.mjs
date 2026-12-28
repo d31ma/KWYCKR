@@ -1,7 +1,7 @@
 import { SupervisedCommand } from '../supervised-command.mjs'
 
 /** @typedef {(path:string, options?:RequestInit)=>Promise<Response>} ProbeRequest */
-/** @typedef {import('../supervised-command.mjs').CommandOptions & {readinessTimeoutMilliseconds?:number}} ProbeOptions */
+/** @typedef {import('../supervised-command.mjs').CommandOptions & {readinessTimeoutMilliseconds?:number, requestTimeoutMilliseconds?:number}} ProbeOptions */
 /** @typedef {import('../supervised-command.mjs').CommandResult} CommandResult */
 
 class ServerProbe {
@@ -22,6 +22,7 @@ class ServerProbe {
     this.pending = { stdout: '', stderr: '' }
     this.started = Date.now()
     this.readinessMilliseconds = options.readinessTimeoutMilliseconds ?? ServerProbe.readinessMilliseconds
+    this.requestMilliseconds = options.requestTimeoutMilliseconds ?? ServerProbe.requestMilliseconds
     this.timeoutMilliseconds = options.timeoutMilliseconds ?? SupervisedCommand.defaultTimeoutMilliseconds
     /** @type {Promise<string>} */
     this.ready = new Promise(resolve => { this.resolveReady = resolve })
@@ -51,7 +52,7 @@ class ServerProbe {
   #request(origin) {
     return (path, options = {}) => fetch(`${origin}${path}`, {
       ...options,
-      signal: AbortSignal.timeout(Math.max(1, Math.min(ServerProbe.requestMilliseconds, this.timeoutMilliseconds - (Date.now() - this.started)))),
+      signal: AbortSignal.timeout(Math.max(1, Math.min(this.requestMilliseconds, this.timeoutMilliseconds - (Date.now() - this.started)))),
     })
   }
 

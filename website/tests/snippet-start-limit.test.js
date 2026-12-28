@@ -16,9 +16,25 @@ class SlowServer {
   }
 }
 
+class SlowAnswer {
+  static answerMilliseconds = 4000
+  static requestMilliseconds = 500
+  static program = `
+    const server = require('node:http').createServer((_, response) => setTimeout(() => response.end('answered'), ${SlowAnswer.answerMilliseconds}))
+    server.listen(0, '127.0.0.1', () => console.log('ready at http://127.0.0.1:' + server.address().port + '/'))`
+
+  /** @param {number} requestTimeoutMilliseconds @returns {Promise<string>} */
+  static read(requestTimeoutMilliseconds) {
+    const options = { ...SnippetStartLimit.parse('60').probeOptions(), requestTimeoutMilliseconds }
+    return withServer('node', ['-e', SlowAnswer.program], async request => (await request('/')).text(), options)
+  }
+}
+
 class StartSources {
   static snippets = readFileSync(new URL('../scripts/verify-snippets.mjs', import.meta.url), 'utf8')
   static configuration = readFileSync(new URL('../scripts/verify-configuration-binding.mjs', import.meta.url), 'utf8')
+  static commandRun = readFileSync(new URL('../scripts/command-example-run.mjs', import.meta.url), 'utf8')
+  static migration = readFileSync(new URL('../scripts/check-migration.mjs', import.meta.url), 'utf8')
 }
 
 describe('the start limit of verify-snippets', () => {
@@ -52,6 +68,48 @@ describe('the start limit of verify-snippets', () => {
   test('stops a server that is slower than the limit and names the limit', async () => {
     await expect(SlowServer.answer('1')).rejects.toThrow('Server readiness timed out after 1000 ms')
   }, 70_000)
+
+  test('is read from the arguments of a script', () => {
+    expect(SnippetStartLimit.fromArguments(['node', 'check.mjs', '--start-limit=300']).milliseconds()).toBe(300_000)
+    expect(SnippetStartLimit.fromArguments(['node', 'check.mjs']).milliseconds()).toBe(120_000)
+  })
+
+  test('comes on top of the time that a long command may work', () => {
+    expect(SnippetStartLimit.parse('300').plus(60_000)).toBe(360_000)
+  })
+
+  test('is also the limit for one answer of a server, which had a fixed 10 seconds', () => {
+    expect(SnippetStartLimit.parse('300').probeOptions().requestTimeoutMilliseconds).toBe(300_000)
+  })
+
+  test('stops a request that is slower than its limit', async () => {
+    await expect(SlowAnswer.read(SlowAnswer.requestMilliseconds)).rejects.toThrow(/timed out|timeout/)
+  }, 70_000)
+
+  test('lets a slow request end when the limit is long enough', async () => {
+    expect(await SlowAnswer.read(60_000)).toBe('answered')
+  }, 70_000)
+
+  test('reaches every command, so no command has a fixed number of milliseconds', () => {
+    expect(StartSources.snippets).not.toMatch(/timeout(?: =|:) \d/)
+    expect(StartSources.snippets).toContain('timeout = Settings.startLimit.milliseconds()')
+  })
+
+  test('reaches the socket probe, the Ruby warm-up and the tool versions', () => {
+    expect(StartSources.snippets).toContain('SocketProbe.firstMessage(url, Settings.startLimit)')
+    expect(StartSources.snippets).toContain('startLimit: Settings.startLimit }')
+    expect(StartSources.snippets).toContain('Object.values(Settings.products), Settings.startLimit)')
+  })
+
+  test('comes on top of the time of a one-time command example', () => {
+    expect(StartSources.commandRun).toContain('this.startLimit.plus(CommandExampleRun.onceMilliseconds)')
+  })
+
+  test('reaches the browser and the server of the migration check, which had a fixed 45 seconds', () => {
+    expect(StartSources.migration).not.toContain('45_000')
+    expect(StartSources.migration).toContain('SnippetStartLimit.fromArguments(process.argv)')
+    expect(StartSources.migration).toContain('WebsiteMigrationAcceptance.#startLimit.probeOptions())')
+  })
 
   test('covers the first answer of a tool, which had its own fixed 15 seconds', () => {
     expect(StartSources.snippets).toContain('[versionFlag(tool)], { timeout: Settings.startLimit.milliseconds() }')

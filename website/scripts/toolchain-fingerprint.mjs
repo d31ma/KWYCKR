@@ -6,9 +6,9 @@ import { MachineToolchains } from '../../scripts/machine-toolchains.mjs'
 
 /** @typedef {[string, string[]]} VersionCommand */
 /** @typedef {{ name: string, path: string }} NamedBinary */
+/** @typedef {import('./snippet-start-limit.mjs').SnippetStartLimit} SnippetStartLimit */
 
 export class ToolchainFingerprint {
-  static versionTimeoutMilliseconds = 30_000
   static versionOutputBytes = 1024 * 1024
   static unavailable = 'unavailable'
   static missing = 'missing'
@@ -60,10 +60,11 @@ export class ToolchainFingerprint {
   /**
    * @param {string} repo
    * @param {NamedBinary[]} binaries
+   * @param {SnippetStartLimit} startLimit
    * @returns {Promise<string>}
    */
-  static async read(repo, binaries) {
-    const versions = await Promise.all(ToolchainFingerprint.versionCommands().map(ToolchainFingerprint.version))
+  static async read(repo, binaries, startLimit) {
+    const versions = await Promise.all(ToolchainFingerprint.versionCommands().map(command => ToolchainFingerprint.version(command, startLimit)))
     const parts = [
       ...await ToolchainFingerprint.binaryDigests(binaries),
       ...ToolchainFingerprint.inputDigests(repo),
@@ -92,16 +93,27 @@ export class ToolchainFingerprint {
 
   /**
    * @param {VersionCommand} command
+   * @param {SnippetStartLimit} startLimit
    * @returns {Promise<string>}
    */
-  static version([tool, args]) {
-    const options = { timeout: ToolchainFingerprint.versionTimeoutMilliseconds, maxBuffer: ToolchainFingerprint.versionOutputBytes }
+  static version([tool, args], startLimit) {
+    const options = { timeout: startLimit.milliseconds(), maxBuffer: ToolchainFingerprint.versionOutputBytes }
     return new Promise(resolve => {
       execFile(tool, args, options, (error, stdout, stderr) => {
-        const answer = error ? ToolchainFingerprint.unavailable : `${stdout}${stderr}`.trim()
+        const answer = error ? ToolchainFingerprint.problem(error, startLimit) : `${stdout}${stderr}`.trim()
         resolve(`${tool} ${args.join(' ')}: ${answer}`)
       })
     })
+  }
+
+  /**
+   * @param {import('node:child_process').ExecFileException} error
+   * @param {SnippetStartLimit} startLimit
+   * @returns {string}
+   */
+  static problem(error, startLimit) {
+    if (error.killed && !error.code) return `no answer within ${startLimit.milliseconds()} ms`
+    return ToolchainFingerprint.unavailable
   }
 
   /**

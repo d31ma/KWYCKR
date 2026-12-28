@@ -26,7 +26,8 @@ if (command === 'quits') { say('ready at http://127.0.0.1:1/'); process.exit(0) 
 if (command === 'start' && !fs.existsSync('dist')) { console.error('nothing bundled'); process.exit(5) }
 if (command === 'bundle') { fs.mkdirSync('dist', { recursive: true }); process.exit(0) }
 if (command === 'serve' && !frontend) {
-  const server = http.createServer((request, response) => response.end('ok'))
+  const answerDelay = process.argv.includes('--slow-answer') ? 6000 : 0
+  const server = http.createServer((request, response) => setTimeout(() => response.end('ok'), answerDelay))
   server.listen(0, '127.0.0.1', () => {
     fs.writeFileSync('backend.ready', '')
     const line = 'yckr: kyckr 26.46.02 ready at 127.0.0.1:' + server.address().port + ', waiting for a frontend\\n'
@@ -130,6 +131,14 @@ describe('the command check runs each yckr line through the launcher', () => {
 
   test('the same slow server passes with a longer start limit', async () => {
     await FakeProducts.run({ startSeconds: '60' }).run(FakeProducts.check('yckr --k serve --slow-ready'))
+  })
+
+  test('a server that answers slower than the start limit fails', async () => {
+    await expect(FakeProducts.run({ startSeconds: '3' }).run(FakeProducts.check('yckr --k serve --slow-answer'))).rejects.toThrow(/timed out|timeout/)
+  })
+
+  test('the same slow answer passes with a longer start limit', async () => {
+    await FakeProducts.run({ startSeconds: '60' }).run(FakeProducts.check('yckr --k serve --slow-answer'))
   })
 
   test('a yckr init line finds the pin above its empty folder', async () => {
