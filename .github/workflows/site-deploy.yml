@@ -1,9 +1,6 @@
 name: Site Deploy
 
 on:
-  workflow_run:
-    workflows: [Stable Release]
-    types: [completed]
   workflow_dispatch:
     inputs:
       version:
@@ -30,17 +27,11 @@ env:
 jobs:
   resolve:
     name: Find the released site zip
-    if: >-
-      ${{
-        github.event_name == 'workflow_dispatch' ||
-        (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
-      }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
     outputs:
-      deploy: ${{ steps.release.outputs.deploy }}
       version: ${{ steps.release.outputs.version }}
       sha256: ${{ steps.release.outputs.sha256 }}
       commit: ${{ steps.release.outputs.commit }}
@@ -61,36 +52,17 @@ jobs:
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-          INPUT_VERSION: ${{ inputs.version }}
-          INPUT_TARGET: ${{ inputs.target }}
+          VERSION: ${{ inputs.version }}
+          TARGET: ${{ inputs.target }}
         run: |
           set -euo pipefail
           git fetch --force --tags origin
-          if [[ "$EVENT" == "workflow_dispatch" ]]; then
-            VERSION="$INPUT_VERSION"
-            TARGET="$INPUT_TARGET"
-          else
-            VERSION=$(git tag --points-at "$HEAD_SHA" --list 'v*' | sed -n 's/^v//p' | head -n 1)
-            TARGET=after-staging
-          fi
-          if [[ "$EVENT" == "workflow_run" && -z "$VERSION" ]]; then
-            echo "::notice::$HEAD_SHA has no release tag; nothing to deploy."
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           if ! node scripts/release/release-version.mjs check "$VERSION"; then
             echo "::error::Version $VERSION is not a release version (YY.MM.WW.DD, or the old YY.WW.DD)."
             exit 1
           fi
           TAG="v$VERSION"
           TAG_SHA=$(git rev-parse --verify --quiet "refs/tags/$TAG^{commit}" || true)
-          if [[ "$EVENT" == "workflow_run" && "$TAG_SHA" != "$HEAD_SHA" ]]; then
-            echo "::notice::$HEAD_SHA is not the release $TAG ($TAG_SHA); nothing to deploy."
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           if [[ -z "$TAG_SHA" ]]; then
             echo "::error::Release tag $TAG does not exist."
             exit 1
@@ -101,7 +73,6 @@ jobs:
           SHA256=$(cut -d' ' -f1 "site/$ZIP.sha256")
           bun scripts/site-deploy.mjs verify "site/$ZIP" "$SHA256"
           {
-            echo "deploy=true"
             echo "version=$VERSION"
             echo "sha256=$SHA256"
             echo "commit=$TAG_SHA"
@@ -110,7 +81,6 @@ jobs:
           echo "Deploying $ZIP ($SHA256) from $TAG_SHA, target $TARGET"
 
       - name: Keep the zip for the deploy job
-        if: steps.release.outputs.deploy == 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: site
@@ -121,7 +91,6 @@ jobs:
   deploy-production:
     name: Deploy production
     needs: resolve
-    if: needs.resolve.outputs.deploy == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     environment:

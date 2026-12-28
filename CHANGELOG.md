@@ -1172,6 +1172,9 @@ own, independent major versions.
   `KWYCKR_BASE_URL` names the download folder. The installers no longer read
   the earlier names of these settings. On Windows, the default folder is now
   `%LOCALAPPDATA%\Kwyckr`.
+- **A release no longer deploys the website.** A maintainer starts the
+  deployment by hand after the release is public:
+  `gh workflow run site-deploy.yml -f version=<version>`.
 
 ## [26.46.02] - 2026-11-10
 

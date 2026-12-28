@@ -147,7 +147,14 @@ release's zip there, probes it, and sets the commit status `site-staging/k3s`
 on the release commit, with the description
 `<version> <first 12 hex of the zip SHA-256>`.
 
-When `Stable Release` succeeds for a tag push, `site-deploy.yml` checks the zip's
+A release does not deploy the website. A maintainer starts the deployment by
+hand after the release is public:
+
+```sh
+gh workflow run site-deploy.yml -f version=<version>
+```
+
+`site-deploy.yml` then checks the zip's
 SHA-256 and waits up to 20 minutes for that status to be `success` for exactly
 this zip. It stops at once on `failure` or `error`. It then deploys the same zip
 to Amplify `production` (`tachyon.del.ma`) and probes it. If the production
