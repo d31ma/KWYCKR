@@ -386,7 +386,7 @@ jobs:
         run: |
           set -euo pipefail
           gh release create "${TAG}" --verify-tag --draft \
-            --title "Tachyon ${VERSION}" --notes-file release-notes.md release/*
+            --title "KWYCKR ${VERSION}" --notes-file release-notes.md release/*
 
   verify-release:
     name: Verify staged release (${{ matrix.os }})
@@ -764,22 +764,22 @@ jobs:
         env:
           VERSION: ${{ needs.validate.outputs.version }}
           ASSET: ${{ matrix.asset }}
-          TAC_BASE_URL: http://127.0.0.1:38191
-          TAC_INSTALL_DIR: ${{ runner.temp }}/tachyon-bin
+          KWYCKR_BASE_URL: http://127.0.0.1:38191
+          KWYCKR_INSTALL_DIR: ${{ runner.temp }}/kwyckr-bin
         run: |
           set -euo pipefail
-          python3 -m http.server 38191 --bind 127.0.0.1 --directory release >/tmp/tachyon-release-http.log 2>&1 &
+          python3 -m http.server 38191 --bind 127.0.0.1 --directory release >/tmp/kwyckr-release-http.log 2>&1 &
           server=$!
           trap 'kill "${server}"' EXIT
           for _ in 1 2 3 4 5; do
-            if curl --fail --silent "${TAC_BASE_URL}/SHA256SUMS" >/dev/null; then
+            if curl --fail --silent "${KWYCKR_BASE_URL}/SHA256SUMS" >/dev/null; then
               break
             fi
             sleep 1
           done
 
           sh release/install.sh
-          installed="${TAC_INSTALL_DIR}/kwyckr"
+          installed="${KWYCKR_INSTALL_DIR}/kwyckr"
           installed_mode=$(stat -c '%a' "${installed}" 2>/dev/null || stat -f '%Lp' "${installed}")
           if [ "${installed_mode}" != "755" ]; then
             echo "installer produced mode ${installed_mode}; expected 755" >&2
@@ -842,12 +842,12 @@ jobs:
                 Start-Sleep -Seconds 1
               }
             }
-            $env:TAC_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'tachyon-bin'
-            New-Item -ItemType Directory -Force -Path $env:TAC_INSTALL_DIR | Out-Null
-            $installed = Join-Path $env:TAC_INSTALL_DIR 'kwyckr.exe'
+            $env:KWYCKR_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'kwyckr-bin'
+            New-Item -ItemType Directory -Force -Path $env:KWYCKR_INSTALL_DIR | Out-Null
+            $installed = Join-Path $env:KWYCKR_INSTALL_DIR 'kwyckr.exe'
             [IO.File]::WriteAllText($installed, 'known-good')
             $knownGood = (Get-FileHash -Algorithm SHA256 $installed).Hash
-            $env:TAC_BASE_URL = 'http://127.0.0.1:38191/release-bad'
+            $env:KWYCKR_BASE_URL = 'http://127.0.0.1:38191/release-bad'
             $installerAccepted = $true
             try {
               & ./release/install.ps1
@@ -857,9 +857,9 @@ jobs:
             }
             if ($installerAccepted) { throw 'installer accepted a mismatched checksum' }
             if ((Get-FileHash -Algorithm SHA256 $installed).Hash -ne $knownGood) { throw 'failed upgrade replaced the installed executable' }
-            $env:TAC_BASE_URL = 'http://127.0.0.1:38191/release'
+            $env:KWYCKR_BASE_URL = 'http://127.0.0.1:38191/release'
             & ./release/install.ps1
-            if (((& "$env:TAC_INSTALL_DIR/kwyckr.exe" --version) -split ' ')[0] -ne $env:VERSION) { throw 'installed executable version mismatch' }
+            if (((& "$env:KWYCKR_INSTALL_DIR/kwyckr.exe" --version) -split ' ')[0] -ne $env:VERSION) { throw 'installed executable version mismatch' }
           } finally {
             Stop-Process -Id $server.Id -Force
           }

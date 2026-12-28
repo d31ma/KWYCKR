@@ -1167,6 +1167,11 @@ own, independent major versions.
   opens a field-only activation through the holding service. Such a field is
   a `std::sync::Mutex<T>` or `std::sync::RwLock<T>`; a plain one stops the
   build (`TY1406`), because `Arc` gives shared access only (ADR 0119).
+- **The installers and the release title use the KWYCKR name.** The setting
+  `KWYCKR_INSTALL_DIR` names the folder that receives `kwyckr`, and
+  `KWYCKR_BASE_URL` names the download folder. The installers no longer read
+  the earlier names of these settings. On Windows, the default folder is now
+  `%LOCALAPPDATA%\Kwyckr`.
 
 ## [26.46.02] - 2026-11-10
 
