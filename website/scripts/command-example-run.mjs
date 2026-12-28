@@ -18,7 +18,6 @@ export class CommandExampleRun {
   static workFolder = 'work'
   static missing = 'missing'
   static onceMilliseconds = 10 * 60 * 1000
-  static requestMilliseconds = 10_000
   static serverMilliseconds = 3 * 60 * 1000
   static largestServerError = 499
   static outputTailBytes = 4000
@@ -232,7 +231,7 @@ export class CommandExampleRun {
    * @param {NodeJS.ProcessEnv} environment
    */
   #onceOptions(folder, environment) {
-    return { cwd: folder, env: environment, timeoutMilliseconds: CommandExampleRun.onceMilliseconds }
+    return { cwd: folder, env: environment, timeoutMilliseconds: this.startLimit.plus(CommandExampleRun.onceMilliseconds) }
   }
 
   /**
@@ -264,7 +263,7 @@ export class CommandExampleRun {
   async #startServer(binary, args, work, environment) {
     const ready = CommandExampleRun.#readySignal()
     const command = await SupervisedCommand.start(binary, args, {
-      cwd: work, env: environment, timeoutMilliseconds: this.startLimit.milliseconds() + CommandExampleRun.serverMilliseconds,
+      cwd: work, env: environment, timeoutMilliseconds: this.startLimit.plus(CommandExampleRun.serverMilliseconds),
       onStdout: ready.listen, onStderr: ready.listen,
     })
     try {
@@ -284,13 +283,13 @@ export class CommandExampleRun {
   async #serve(binary, args, work, environment) {
     const ready = CommandExampleRun.#readySignal()
     const command = await SupervisedCommand.start(binary, args, {
-      cwd: work, env: environment, timeoutMilliseconds: this.startLimit.milliseconds() + CommandExampleRun.serverMilliseconds,
+      cwd: work, env: environment, timeoutMilliseconds: this.startLimit.plus(CommandExampleRun.serverMilliseconds),
       onStdout: ready.listen, onStderr: ready.listen,
     })
     /** @type {Error | undefined} */
     let failure
     try {
-      await CommandExampleRun.#answers(await this.#readyAddress(command, ready.address))
+      await this.#answers(await this.#readyAddress(command, ready.address))
     } catch (error) {
       failure = /** @type {Error} */ (error)
     }
@@ -338,9 +337,9 @@ export class CommandExampleRun {
   }
 
   /** @param {string} address */
-  static async #answers(address) {
+  async #answers(address) {
     const port = address.match(CommandExampleRun.portOfAddress)?.[1]
-    const response = await fetch(`${CommandExampleRun.localAddress}:${port}/`, { signal: AbortSignal.timeout(CommandExampleRun.requestMilliseconds) })
+    const response = await fetch(`${CommandExampleRun.localAddress}:${port}/`, { signal: AbortSignal.timeout(this.startLimit.milliseconds()) })
     await response.arrayBuffer()
     if (response.status > CommandExampleRun.largestServerError) throw new Error(`GET / answered ${response.status}`)
   }

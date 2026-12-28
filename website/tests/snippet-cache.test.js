@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { SnippetCache } from '../scripts/snippet-cache.mjs'
+import { SnippetStartLimit } from '../scripts/snippet-start-limit.mjs'
 import { ToolchainFingerprint } from '../scripts/toolchain-fingerprint.mjs'
 
 class CacheFixture {
@@ -121,6 +122,7 @@ describe('the toolchain fingerprint names every setting that changes a result', 
   })
 
   test('a missing tool is written as unavailable', async () => {
-    expect(await ToolchainFingerprint.version(['tachyon-no-such-tool', ['--version']])).toBe('tachyon-no-such-tool --version: unavailable')
+    const version = await ToolchainFingerprint.version(['no-such-tool', ['--version']], SnippetStartLimit.parse('60'))
+    expect(version).toBe('no-such-tool --version: unavailable')
   })
 })
