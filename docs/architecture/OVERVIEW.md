@@ -125,7 +125,7 @@ into one of three kinds:
 - a client render-plan update;
 - a safe fallback to a full reload.
 
-It publishes the change with Hot Update Protocol v1 over SSE. Diagnostics do
+It publishes the change with Hot Update Protocol v2 over SSE. Diagnostics do
 not replace the running page. The server injects the hot-update client only
 while it serves. That client does not enter production artifacts. See ADR 0013.
 
