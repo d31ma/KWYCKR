@@ -15,6 +15,7 @@ use super::page_peers::PagePeers;
 use super::page_recorder::PageRecorder;
 use super::page_state::PageState;
 use super::precompression::CompressedFiles;
+use super::request_credentials::RequestCredentials;
 use super::route_build_state::RouteBuildState;
 use super::script_assets::ScriptAssets;
 use super::service_checks::ServiceChecks;
@@ -85,6 +86,7 @@ pub(super) struct SiteBuild<'a> {
     locks_tag: &'static str,
     layout: ShellLayout,
     html_attributes: HtmlAttributes,
+    request_credentials: RequestCredentials,
     phase_started: Instant,
     timings: Vec<(String, Duration)>,
     service_timings: Vec<(String, Duration)>,
@@ -163,6 +165,7 @@ impl<'a> SiteBuild<'a> {
             locks_tag: "",
             layout: ShellLayout::none(),
             html_attributes: HtmlAttributes::read(snapshot_root)?,
+            request_credentials: RequestCredentials::read(snapshot_root)?,
             phase_started,
             timings: Vec::new(),
             service_timings: Vec::new(),
@@ -796,6 +799,7 @@ impl<'a> SiteBuild<'a> {
         let html =
             super::page_native_view::PageNativeView::with_tag(html, self.draws_native_views());
         let html = self.html_attributes.written_on(&html);
+        let html = self.request_credentials.written_on(&html);
         let key = PortablePath::route_key(route.route());
         let ir_path = PathBuf::from(format!(".tachyon/view-ir/{key}.json"));
         let map_path = PathBuf::from(format!(".tachyon/source-maps/{key}.map.json"));

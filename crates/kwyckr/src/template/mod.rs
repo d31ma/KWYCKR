@@ -71,6 +71,9 @@ mod random_id_tests;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod reconnect_tests;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod request_credentials_tests;
 pub(crate) use crate::annotation_rules::required_fields;
 mod rust_private_read;
 mod rust_view_members;
