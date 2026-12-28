@@ -715,10 +715,21 @@ class EmptyAnswer {
   }
 }
 
+class RequestCredentials {
+  static #tag = 'meta[name="request-credentials"]'
+
+  /** @param {string} url @param {boolean} publicRead @returns {{ credentials?: 'same-origin' }} */
+  static choose(url, publicRead) {
+    const wanted = globalThis.document?.querySelector?.(RequestCredentials.#tag)?.content
+    const carries = wanted === 'same-origin' && !publicRead && new URL(url).origin === location.origin
+    return carries ? { credentials: 'same-origin' } : {}
+  }
+}
+
 const clientRequest = async (input, init = {}, options = {}) => {
   const request = new Request(typeof input === 'string' ? new URL(input, location.href) : input, init)
   const send = globalThis[Symbol.for('tachyon.tac.yon-reads')]?.fetch ?? fetch
-  return EmptyAnswer.read(await send(new Request(request, { cache: options.publicRead !== true ? 'no-store' : options.revalidate === true ? 'no-cache' : 'default' })))
+  return EmptyAnswer.read(await send(new Request(request, { ...RequestCredentials.choose(request.url, options.publicRead === true), cache: options.publicRead !== true ? 'no-store' : options.revalidate === true ? 'no-cache' : 'default' })))
 }
 
 const webStorage = (persistent) => {

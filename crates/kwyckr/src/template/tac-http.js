@@ -7,6 +7,7 @@ class TacBrowserHttp {
   static pending = 0
   static yonOriginTag = 'meta[name="tachyon-yon-origin"]'
   static namedOriginsTag = 'meta[name="tachyon-yon-origins"]'
+  static credentialsTag = 'meta[name="request-credentials"]'
   static namedOrigin = /^\/\.tachyon\/origin\/([a-z][a-z0-9-]{0,31})(\/(?!\/).*)?$/
   static installed = TacBrowserHttp.install()
 
@@ -67,7 +68,14 @@ class TacBrowserHttp {
     const body = TacBrowserHttp.#body(request, headers)
     const cached = request.method === 'GET' && request.publicRead === true && !headers.has('authorization')
     return { url, headers, body, method: request.method, deadline: request.deadline, limit: request.maxResponseBytes,
+      credentials: TacBrowserHttp.#credentials(url, cached),
       mode: new URL(url).origin === location.origin ? 'same-origin' : 'cors', cache: cached ? request.revalidate === true ? 'no-cache' : 'default' : 'no-store' }
+  }
+
+  static #credentials(url, publicRead) {
+    const wanted = globalThis.document?.querySelector?.(TacBrowserHttp.credentialsTag)?.content
+    const carries = wanted === 'same-origin' && !publicRead && new URL(url).origin === location.origin
+    return carries ? 'same-origin' : 'omit'
   }
 
   static #url(request) {
@@ -141,7 +149,7 @@ class TacBrowserHttp {
     try {
       if (remaining <= 0) { controller.abort('DEADLINE'); TacBrowserHttp.#fail('HTTP_REQUEST') }
       const response = await TacBrowserHttp.#fetch(request.url, { method: request.method, headers: request.headers, body: request.body,
-        credentials: 'omit', redirect: 'error', mode: request.mode, cache: request.cache, signal: controller.signal })
+        credentials: request.credentials, redirect: 'error', mode: request.mode, cache: request.cache, signal: controller.signal })
       if (!response.ok) TacBrowserHttp.#fail('HTTP_STATUS', response.status, await TacBrowserHttp.#problem(response, request.limit))
       const text = await TacBrowserHttp.#read(response, request.limit)
       if (controller.signal.aborted) TacBrowserHttp.#fail('HTTP_REQUEST')

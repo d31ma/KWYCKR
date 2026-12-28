@@ -1,5 +1,6 @@
 use super::html_attribute::HtmlAttribute;
 use super::html_member::HtmlMember;
+use super::manifest_json::ManifestJson;
 use crate::{Failure, KwyckrCode};
 use serde::Deserialize;
 use serde_json::Value;
@@ -13,7 +14,6 @@ pub(super) struct HtmlAttributes {
 }
 
 impl HtmlAttributes {
-    const MANIFEST: &'static str = "client/manifest.json";
     const MEMBER: &'static str = "/tac/html";
     const MOST: usize = 16;
     const ELEMENT: &'static str = "<html";
@@ -22,7 +22,7 @@ impl HtmlAttributes {
     const ONCE_RULE: &'static str = "Write each name once.";
 
     pub(super) fn read(project_root: &Path) -> Result<Self, Failure> {
-        let member = Self::member(&Self::manifest(project_root))?;
+        let member = Self::member(&ManifestJson::read(project_root))?;
         Self::check_count(&member.attributes)?;
         member.attributes.iter().try_for_each(Self::check)?;
         Self::check_repeats(&member.attributes)?;
@@ -37,13 +37,6 @@ impl HtmlAttributes {
             .and_then(|start| html[start..].find(Self::TAG_END).map(|at| start + at));
         let (before, after) = html.split_at(end.unwrap_or(html.len()));
         [before, self.text.as_str(), after].concat()
-    }
-
-    fn manifest(project_root: &Path) -> Value {
-        std::fs::read(project_root.join(Self::MANIFEST))
-            .ok()
-            .and_then(|bytes| serde_json::from_slice(&bytes).ok())
-            .unwrap_or(Value::Null)
     }
 
     fn member(manifest: &Value) -> Result<HtmlMember, Failure> {

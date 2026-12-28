@@ -50,6 +50,7 @@ mod html_member;
 mod included_folder_tests;
 #[cfg(test)]
 mod inert_handler_bundle_tests;
+mod manifest_json;
 mod module_code;
 mod mounted_app;
 mod output_path;
@@ -102,6 +103,9 @@ mod page_upgrade;
 mod page_upgrade_tests;
 mod precompression;
 mod remote_origins;
+mod request_credentials;
+#[cfg(test)]
+mod request_credentials_tests;
 mod route_budget;
 mod route_build_state;
 mod route_title;
