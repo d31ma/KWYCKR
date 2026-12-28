@@ -72,7 +72,7 @@ write_install_notes() {
 
 Install by copying \`bin/${binary}\` onto your PATH.
 
-See https://tachyon.del.ma/docs/installation for platform-specific steps.
+See https://github.com/d31ma/KWYCKR/blob/v${version}/docs/GUIDE.md for platform-specific steps.
 
 Verify the artifact before installing:
 

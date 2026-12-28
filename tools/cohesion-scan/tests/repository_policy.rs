@@ -937,6 +937,62 @@ fn release_signatures_and_downloads_use_the_current_repository_name()
 }
 
 #[test]
+fn the_release_title_and_installer_texts_hold_no_old_tool_name()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = repository_root();
+    let workflow = fs::read_to_string(root.join(".github/workflows/publish.yml"))?;
+    let titles = workflow
+        .lines()
+        .filter(|line| line.contains("--title"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(titles.contains("--title \"KWYCKR ${VERSION}\""));
+    let archive = fs::read_to_string(root.join("scripts/release/build-artifact.sh"))?;
+    let notes = archive
+        .split_once("/INSTALL.md\" <<EOF\n")
+        .and_then(|(_, rest)| rest.split_once("\nEOF\n"))
+        .map(|(notes, _)| notes.to_owned())
+        .ok_or("build-artifact.sh writes INSTALL.md")?;
+    let texts = [
+        ("the release title", titles),
+        ("INSTALL.md", notes),
+        ("install.sh", fs::read_to_string(root.join("install.sh"))?),
+        ("install.ps1", fs::read_to_string(root.join("install.ps1"))?),
+    ];
+    let offenders: Vec<String> = texts
+        .iter()
+        .flat_map(|(name, text)| {
+            text.lines()
+                .filter(|line| names_an_old_tool(line))
+                .map(move |line| format!("{name}: {}", line.trim()))
+        })
+        .collect();
+    assert!(
+        offenders.is_empty(),
+        "a release publishes these texts, and they still hold an old tool name: {offenders:#?}"
+    );
+    Ok(())
+}
+
+fn names_an_old_tool(line: &str) -> bool {
+    line.to_lowercase()
+        .split(|character: char| !character.is_ascii_alphanumeric())
+        .any(|word| {
+            word.contains(&["tach", "yon"].concat())
+                || word.contains(&["fy", "lo"].concat())
+                || ["tac", "yon", "ty"].contains(&word)
+        })
+}
+
+#[test]
+fn the_old_tool_name_check_reads_whole_words() {
+    assert!(names_an_old_tool("BASE=\"${TAC_BASE_URL}\""));
+    assert!(names_an_old_tool("function Write-TachyonStep {"));
+    assert!(names_an_old_tool("run ty --help"));
+    assert!(!names_an_old_tool("empty=$((24 - filled)) # contact"));
+}
+
+#[test]
 fn the_snippet_job_runs_the_release_build_of_kwyckr() -> Result<(), Box<dyn std::error::Error>> {
     let root = repository_root();
     let workflow = fs::read_to_string(root.join(".github/workflows/rust-ci.yml"))?;

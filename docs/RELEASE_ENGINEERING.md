@@ -302,6 +302,8 @@ curl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.s
   | TAC_BASE_URL=https://github.com/d31ma/KWYCKR/releases/download/v26.46.02 sh
 ```
 
+The installers of releases after `v26.46.02` read `KWYCKR_BASE_URL` instead.
+
 Rolling back the binary does not roll back source changes. If you ran
 `yckr --kw migrate fix --write` after the upgrade, revert those source changes,
 for example with `git checkout`, before you run the older `ty`.
