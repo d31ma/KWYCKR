@@ -8,23 +8,17 @@ pub(super) enum NameAdvice {
 }
 
 impl NameAdvice {
-    const SETTINGS: [(&'static str, &'static str); 5] = [
+    const SETTINGS: [(&'static str, &'static str); 4] = [
         (
             "YON_PORT",
             "set server.port in server/application.json, or pass --port to yckr --k serve",
         ),
         ("YON_HOST", "set server.host in server/application.json"),
         ("YON_HOSTNAME", "set server.host in server/application.json"),
-        (
-            "YON_PROFILE",
-            "set YON_PROFILE in the shell that runs yckr --k serve",
-        ),
-        (
-            "YON_SKIP_BUNDLE",
-            "pass --no-bundle to yckr --kw preview, or set YON_SKIP_BUNDLE in the shell that runs it",
-        ),
+        ("YON_SKIP_BUNDLE", "pass --no-bundle to yckr --kw preview"),
     ];
-    const OTHER_SETTING: &'static str = "set this framework setting in server/application.json or a profile, or in the shell that runs yckr --k serve";
+    const OTHER_SETTING: &'static str =
+        "set this framework setting in server/application.json or a profile";
 
     pub(super) fn of(name: &str, refusal: NameRefusal) -> Self {
         Self::advised(name, refusal)
