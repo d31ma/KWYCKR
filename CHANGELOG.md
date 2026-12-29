@@ -1164,8 +1164,6 @@ own, independent major versions.
   Go, which names the event pattern to use instead. The browser HTTP docs of
   every Tac language say which languages can wait in an `async` `OnStart`
   (ADR 0119).
-- The docs now say that `YON_APPLICATION_JSON` holds the settings under a
-  `yon` root (ADR 0119).
 - `@SessionState` and `@LocalState` fields are now saved and restored on a
   service that only another service needs, in Go, Java, F#, Python and C++,
   as JavaScript, TypeScript and Dart already did. The key is the same as for
