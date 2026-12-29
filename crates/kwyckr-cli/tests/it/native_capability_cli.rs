@@ -17,6 +17,10 @@ impl PickerProject {
     const CSHARP: &'static str = "[Service]\n[NeedsAll]\npublic class PickerService\n{\n    private readonly FilePicker filePicker;\n    public string Status = \"\";\n\n    public void Check()\n    {\n        Status = Describe(filePicker.Available());\n    }\n\n    private string Describe(bool available)\n    {\n        return available ? \"available\" : \"unsupported\";\n    }\n}\n";
     const LUA: &'static str = "-- @Service\n---@class PickerService\nPickerService = {\n  -- @Needs\n  ---@type WindowControls\n  window_controls = nil,\n  ---@type string\n  status = \"\",\n}\n\n---@return nil\nfunction PickerService:check()\n  self.window_controls:set_title(\"Report\")\nend\n";
 
+    const CONTINUOUS_INTEGRATION: &'static str = "CI";
+    const KOTLIN_PAGE_TEST: &'static str =
+        "native_capability_cli::a_kotlin_needs_all_file_picker_runs_in_the_page_as_unsupported";
+
     fn new(extension: &str, service: &str) -> Self {
         let root = tempfile::tempdir().expect("project");
         let files = [
@@ -67,6 +71,15 @@ impl PickerProject {
         ready
     }
 
+    fn has_required_toolchain(name: &str, path: Option<PathBuf>) -> bool {
+        let ready = Self::has_toolchain(name, path);
+        assert!(
+            ready || std::env::var_os(Self::CONTINUOUS_INTEGRATION).is_none(),
+            "CI must provide toolchains.{name} in application.local.json, so this test must run instead of skipping"
+        );
+        ready
+    }
+
     fn toolchains() -> kwyckr::MachineToolchains {
         kwyckr::MachineToolchains::current()
             .cloned()
@@ -92,7 +105,7 @@ fn a_kotlin_needs_all_file_picker_bundles_for_android() {
 
 #[test]
 fn a_kotlin_needs_all_file_picker_runs_in_the_page_as_unsupported() {
-    if !PickerProject::has_toolchain(
+    if !PickerProject::has_required_toolchain(
         "kotlinWasmStdlib",
         PickerProject::toolchains().kotlin_wasm_stdlib(),
     ) {
@@ -100,6 +113,21 @@ fn a_kotlin_needs_all_file_picker_runs_in_the_page_as_unsupported() {
     }
     let project = PickerProject::new("kt", PickerProject::KOTLIN);
     project.assert_bundles("kt", &[]);
+}
+
+#[test]
+fn a_kotlin_page_test_without_the_settings_file_fails_in_ci() {
+    let folder = tempfile::tempdir().expect("empty folder");
+    let output = Command::new(std::env::current_exe().expect("test program"))
+        .args([PickerProject::KOTLIN_PAGE_TEST, "--exact", "--nocapture"])
+        .env(PickerProject::CONTINUOUS_INTEGRATION, "1")
+        .current_dir(folder.path())
+        .output()
+        .expect("child test");
+    let message = PickerProject::stderr(&output);
+    assert!(!output.status.success(), "{message}");
+    assert!(message.contains("application.local.json"), "{message}");
+    assert!(message.contains("toolchains.kotlinWasmStdlib"), "{message}");
 }
 
 #[test]

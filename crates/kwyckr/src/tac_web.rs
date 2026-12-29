@@ -961,6 +961,8 @@ mod shipped_glue_tests;
 
 #[cfg(test)]
 mod web_api_tests;
+#[cfg(test)]
+mod web_tools_required_tests;
 
 #[cfg(test)]
 mod focus_tests;
