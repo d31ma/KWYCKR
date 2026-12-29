@@ -6,7 +6,6 @@ final class BehaviorYonHttp: NSObject, URLSessionDataDelegate, @unchecked Sendab
     static let queryCharacters = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
     static let mostResponseBytes = 1_048_576
     static let mostWaitMilliseconds: Int64 = 60_000
-    static let mostPathBytes = 2048
     static let mostAddressBytes = 8192
     static let problemTypes: Set<String> = ["application/json", "application/problem+json"]
 
@@ -53,18 +52,11 @@ final class BehaviorYonHttp: NSObject, URLSessionDataDelegate, @unchecked Sendab
     }
 
     private static func address(_ request: BehaviorJSON) throws -> URL {
-        let path = try request.get("path").text
-        guard safePath(path) else { throw BehaviorError("HTTP_ORIGIN") }
+        guard let path = BehaviorRequestPath.written(try request.get("path").text) else { throw BehaviorError("HTTP_ORIGIN") }
         let query = try request.get("query").members.sorted { $0.key < $1.key }.map { try queryPair($0.key, $0.value) }
         let text = origin + path + (query.isEmpty ? "" : "?" + query.joined(separator: "&"))
         guard text.utf8.count <= mostAddressBytes, let url = URL(string: text) else { throw BehaviorError("HTTP_QUERY") }
         return url
-    }
-
-    private static func safePath(_ path: String) -> Bool {
-        guard path.hasPrefix("/"), !path.hasPrefix("//"), path.utf8.count <= mostPathBytes else { return false }
-        if path.unicodeScalars.contains(where: { $0.value <= 32 || "\\?#%".unicodeScalars.contains($0) }) { return false }
-        return !path.split(separator: "/", omittingEmptySubsequences: false).contains { $0 == "." || $0 == ".." }
     }
 
     private static func queryPair(_ name: String, _ value: BehaviorJSON) throws -> String {

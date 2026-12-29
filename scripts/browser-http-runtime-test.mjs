@@ -4,6 +4,8 @@ import { runInNewContext } from 'node:vm'
 
 class BrowserHttpRuntimeCheck {
   static source = new URL('../crates/kwyckr/src/template/tac-http.js', import.meta.url)
+  static paths = new URL('../crates/kwyckr/tests/fixtures/request-paths.json', import.meta.url)
+  static longPath = `/${'a'.repeat(2048)}`
 
   static request(values = {}) {
     return JSON.stringify({ method: 'GET', path: '/api/greeting', query: {}, headers: {}, redirect: 'error',
@@ -42,6 +44,13 @@ class BrowserHttpRuntimeCheck {
     await answer(BrowserHttpRuntimeCheck.request({ method: 'POST', body: { message: 'hello' }, headers: { 'X-Request': 'safe' } }))
     assert.equal(calls.at(-1).options.body, '{"message":"hello"}')
     assert.equal(calls.at(-1).options.headers.get('content-type'), 'application/json')
+    const table = JSON.parse(await readFile(BrowserHttpRuntimeCheck.paths, 'utf8'))
+    for (const { path, written } of [...table, { path: BrowserHttpRuntimeCheck.longPath, written: null }]) {
+      const sent = calls.length
+      const code = (await answer(BrowserHttpRuntimeCheck.request({ path }))).error?.code
+      const expected = written === null ? { code: 'HTTP_ORIGIN', urls: [] } : { code: undefined, urls: [`https://app.example${written}`] }
+      assert.deepEqual({ code, urls: calls.slice(sent).map(call => call.url) }, expected, path)
+    }
     const before = calls.length
     assert.equal((await answer(BrowserHttpRuntimeCheck.request({ path: '//foreign.example/private' }))).error.code, 'HTTP_ORIGIN')
     assert.equal((await answer(BrowserHttpRuntimeCheck.request({ headers: { Cookie: 'secret' } }))).error.code, 'HTTP_HEADER')

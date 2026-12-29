@@ -13,14 +13,12 @@ private object TacYonHttp {
     private const val FAILED = "The native HTTP request to the server failed."
     private const val MISSING = "This Android app declares no tac.yon.origin, so its Kotlin HTTP clients have no server to call. Set tac.yon.origin in client/manifest.json, or give this client an HTTP adapter in its Setup."
     private const val MOST_BYTES = 1048576
-    private const val MOST_PATH_BYTES = 2048
     private const val MOST_URL_BYTES = 8192
     private const val MOST_HEADERS = 128
     private val METHODS = setOf("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE")
     private val PROBLEM_TYPES = setOf("application/json", "application/problem+json")
     private val REFUSED_HEADERS = setOf("host", "connection", "content-length", "transfer-encoding", "cookie", "origin", "referer")
     private val HEADER_NAME = Regex("[!#$%&'*+.^_`|~0-9A-Za-z-]{1,128}")
-    private val PATH_REFUSED = Regex("[\\s\\\\?#%]")
     private val WORKER = java.util.concurrent.Executors.newCachedThreadPool { work ->
         Thread(work, "tachyon-yon-http").apply { isDaemon = true }
     }
@@ -57,10 +55,9 @@ private object TacYonHttp {
     private fun bytes(text: String): Int = text.toByteArray(Charsets.UTF_8).size
 
     private fun address(path: Any?, query: Any?): java.net.URL {
-        if (path !is String || !path.startsWith("/") || path.startsWith("//") || PATH_REFUSED.containsMatchIn(path)
-            || path.split('/').any { it == "." || it == ".." } || bytes(path) > MOST_PATH_BYTES) fail("HTTP_ORIGIN")
+        val written = (path as? String)?.let { TacRequestPath.written(it) } ?: fail("HTTP_ORIGIN")
         val search = queryText(query ?: emptyMap<String, Any?>())
-        val text = ORIGIN + path + if (search.isEmpty()) "" else "?$search"
+        val text = ORIGIN + written + if (search.isEmpty()) "" else "?$search"
         if (bytes(text) > MOST_URL_BYTES) fail("HTTP_QUERY")
         return java.net.URL(text)
     }

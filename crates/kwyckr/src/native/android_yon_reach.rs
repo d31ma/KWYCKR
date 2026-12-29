@@ -10,7 +10,10 @@ pub(super) struct AndroidYonReach {
 impl AndroidYonReach {
     const LOCAL_SCHEME: &'static str = "http";
     const ORIGIN_PLACEHOLDER: &'static str = "__YON_ORIGIN__";
-    const KOTLIN_TRANSPORT: &'static str = include_str!("android_yon_http.kt");
+    const KOTLIN_TRANSPORT: &'static str = concat!(
+        include_str!("android_yon_http.kt"),
+        include_str!("android_request_path.kt")
+    );
     const KOTLIN_TASK_IMPORT: &'static str = "import kotlin.coroutines.startCoroutine\n";
     const NETWORK_SECURITY_FILE: &'static str = "app/src/main/res/xml/tachyon_network_security.xml";
     const NETWORK_SECURITY_ATTRIBUTE: &'static str =

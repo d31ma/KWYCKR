@@ -158,6 +158,7 @@ impl NotesYon {
         let path = target.split('?').next().unwrap_or(target);
         match path {
             "/api/notes/first" => (200, String::new(), String::from("{\"title\":\"first\"}")),
+            "/api/notes/my%20note" => (200, String::new(), String::from("{\"title\":\"spaced\"}")),
             "/api/notes/missing" => (404, String::new(), String::from("{\"error\":\"missing\"}")),
             "/api/notes/moved" => (
                 302,
