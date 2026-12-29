@@ -26,8 +26,8 @@ func connect(this js.Value, arguments []js.Value) any {
 	}
 	if len(arguments) > 2 && arguments[2].Type() == js.TypeFunction {
 		web := arguments[2]
-		tac.Web.Connect(func(request string) string {
-			return web.Invoke(request).String()
+		tac.Web.Connect(func(owner string, request string) string {
+			return web.Invoke(owner, request).String()
 		})
 	}
 	if len(arguments) > 3 && arguments[3].Type() == js.TypeFunction {
