@@ -72,3 +72,19 @@ fn a_name_that_becomes_a_reserved_name_is_commented_out_not_renamed() {
         "# yckr --k serve refuses port in .env; set server.port in server/application.json, or pass --port to yckr --k serve.\n# port=3000\nYON_API_KEY=abc\n"
     );
 }
+
+#[test]
+fn the_advice_for_a_reserved_name_never_names_a_variable_that_nothing_reads() {
+    let project = tempfile::tempdir().expect("project");
+    let root = project.path();
+    fs::write(
+        root.join(".env.example"),
+        "YON_SKIP_BUNDLE=true\nYON_ISOLATION=process\n",
+    )
+    .expect("example");
+    plan(root).write(root).expect("write");
+    assert_eq!(
+        fs::read_to_string(root.join(".env.example")).expect("example"),
+        "# yckr --k serve refuses YON_SKIP_BUNDLE in .env; pass --no-bundle to yckr --kw preview.\n# YON_SKIP_BUNDLE=true\n# yckr --k serve refuses YON_ISOLATION in .env; set this framework setting in server/application.json or a profile.\n# YON_ISOLATION=process\n"
+    );
+}
