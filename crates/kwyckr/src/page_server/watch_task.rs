@@ -42,7 +42,7 @@ impl WatchTask {
     }
 
     pub(crate) async fn run(mut self, cancellation: CancellationToken) {
-        let keep_watching = self.rebuild_first_when_asked(&cancellation).await;
+        let keep_watching = self.finish_first_build(&cancellation).await;
         self.watch_while(keep_watching, &cancellation).await;
     }
 
@@ -64,6 +64,11 @@ impl WatchTask {
             discovery: plan.discovery,
             progress_output: options.progress_output,
         })
+    }
+
+    async fn finish_first_build(&self, cancellation: &CancellationToken) -> bool {
+        let _finished = self.hot_updates.first_build().finish_on_drop();
+        self.rebuild_first_when_asked(cancellation).await
     }
 
     async fn rebuild_first_when_asked(&self, cancellation: &CancellationToken) -> bool {
