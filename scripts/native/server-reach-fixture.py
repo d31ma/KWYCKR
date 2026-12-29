@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 
-class YonReachFixture:
+class ServerReachFixture:
     PAGE_ORIGINS = {
         "windows": "https://tachyon.local",
         "macos": "tachyon-app://bundle",
@@ -816,12 +816,12 @@ export default class __SERVICE__ {
 def main():
     parser = argparse.ArgumentParser(description="Write a project whose page reaches a Yon on another origin.")
     parser.add_argument("directory", type=Path)
-    parser.add_argument("target", choices=YonReachFixture.TARGETS)
+    parser.add_argument("target", choices=ServerReachFixture.TARGETS)
     parser.add_argument("yon_origin")
     parser.add_argument("--page-origin", default="")
     arguments = parser.parse_args()
     arguments.directory.mkdir(parents=True, exist_ok=True)
-    fixture = YonReachFixture(arguments.directory, arguments.target, arguments.yon_origin, arguments.page_origin)
+    fixture = ServerReachFixture(arguments.directory, arguments.target, arguments.yon_origin, arguments.page_origin)
     fixture.create()
 
 

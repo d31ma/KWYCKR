@@ -600,7 +600,7 @@ jobs:
       - name: Install checksum-pinned Kotlin, the Kotlin/Wasm stdlib, Dart and TeaVM for the website's services
         if: matrix.os == 'linux-x64'
         shell: bash
-        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" kotlin kotlin-wasm dart teavm
+        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/kwyckr-toolchains" kotlin kotlin-wasm dart teavm
 
       - name: Select JDK 21 for the website's Kotlin and Java services
         if: matrix.os == 'linux-x64'
@@ -670,7 +670,7 @@ jobs:
         shell: bash
         run: dotnet workload install wasm-tools wasm-tools-net9
 
-      - name: Install Ruby for the Tac Ruby runtime build
+      - name: Install Ruby for the browser Ruby runtime build
         if: matrix.os == 'linux-x64'
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
         with:
@@ -679,16 +679,16 @@ jobs:
       - name: Install the pinned Emscripten for the storage gate's Ruby, Lua and C++ services
         if: matrix.os == 'linux-x64'
         shell: bash
-        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/tachyon-emscripten"
+        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/kwyckr-emscripten"
 
-      - name: Restore the Tac Ruby runtime built from runtimes/ruby-web
+      - name: Restore the browser Ruby runtime built from runtimes/ruby-web
         if: matrix.os == 'linux-x64'
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ~/.cache/yckr/ruby-web
           key: kwyckr-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
-      - name: Restore the Tac Lua runtime built from runtimes/lua-web
+      - name: Restore the browser Lua runtime built from runtimes/lua-web
         if: matrix.os == 'linux-x64'
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
@@ -704,7 +704,7 @@ jobs:
           kotlinc-js -version && dart --version && javac -version
           "$(node scripts/machine-toolchains.mjs get swiftWasmCompiler)" --version
 
-      - name: Build the Tac Lua runtime once with the downloaded executable, outside the browser gates' build limits
+      - name: Build the browser Lua runtime once with the downloaded executable, outside the browser gates' build limits
         if: matrix.os == 'linux-x64'
         shell: bash
         run: node scripts/ci/build-lua-runtime.mjs "${KWYCKR_BIN}"
@@ -725,8 +725,8 @@ jobs:
           bunx playwright install --with-deps chromium firefox webkit
           bun run test:storage-browser
           bun run test:runtime-browser
-          "${KWYCKR_BIN}" build website --out-dir "${RUNNER_TEMP}/tachyon-website"
-          TAC_WEBSITE_OUTPUT="${RUNNER_TEMP}/tachyon-website" bun run test:website-browser
+          "${KWYCKR_BIN}" build website --out-dir "${RUNNER_TEMP}/kwyckr-website"
+          TAC_WEBSITE_OUTPUT="${RUNNER_TEMP}/kwyckr-website" bun run test:website-browser
 
       - name: Bundle and package the website for Amplify
         id: site

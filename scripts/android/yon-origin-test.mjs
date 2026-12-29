@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { ProductBinaries } from '../product-binaries.mjs'
 import { withServer } from '../release/server-probe.mjs'
-import { YonReachFixture } from '../yon-reach-fixture.mjs'
+import { ServerReachFixture } from '../server-reach-fixture.mjs'
 
 class AndroidYonOriginTest {
   static repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -103,7 +103,7 @@ export default class GreetingController {
   }
 
   static writeFixture(project, port) {
-    return new YonReachFixture({
+    return new ServerReachFixture({
       directory: project,
       yonOrigin: `http://localhost:${port}`,
       appOrigins: [this.appOrigin],

@@ -8,7 +8,7 @@ import path from 'node:path'
 import { chromium } from 'playwright'
 import { ProductBinaries } from './product-binaries.mjs'
 import { withServer } from './release/server-probe.mjs'
-import { YonReachFixture } from './yon-reach-fixture.mjs'
+import { ServerReachFixture } from './server-reach-fixture.mjs'
 
 class YonOriginTest {
   /** @type {'debug'|'release'} */
@@ -29,7 +29,7 @@ class YonOriginTest {
   }
 
   static prepare(pagePort, yonPort) {
-    new YonReachFixture({ directory: this.fixture, yonOrigin: `http://127.0.0.1:${yonPort}`, appOrigins: [`http://127.0.0.1:${pagePort}`] }).write()
+    new ServerReachFixture({ directory: this.fixture, yonOrigin: `http://127.0.0.1:${yonPort}`, appOrigins: [`http://127.0.0.1:${pagePort}`] }).write()
     const built = spawnSync(this.binary, ['bundle', this.fixture], { encoding: 'utf8' })
     assert.equal(built.status, 0, `${built.stdout}${built.stderr}`)
   }

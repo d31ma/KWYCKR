@@ -186,7 +186,7 @@ closed, and a closed menu had no state at all.
   language that builds for the web (`tac_web::aria_binding_tests`, and the
   Python page tests) and check that `aria-expanded` reads `false`, then
   `true` after `toggle()`; the JavaScript service runs in the browser test
-  (`scripts/tac-client-test.mjs`). The docs section "ARIA states from
+  (`scripts/page-client-test.mjs`). The docs section "ARIA states from
   true-or-false fields" shows the service in every language.
 
 ## Amendment (2026-12-23): the `noscript` part holds the fixed text of the page
