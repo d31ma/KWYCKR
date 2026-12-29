@@ -228,6 +228,9 @@ tac.budgets
 tac.outgoing
   honored: the build checks request hosts and the resource handler's connect-src allows only them; a page fetch to an undeclared host was refused and the host saw no request (SD1)
 
+tac.outgoing.credentials
+  not applicable: tac.outgoing.credentials is only for pages on the origin of a server. The Windows app loads its pages from the app itself, so it changes nothing there; sign in with a header.
+
 tac.media
   not applicable: A desktop app keeps running when its window is in the background, so tac.media.background changes nothing; Media.callActive only answers MediaCallActive with background false (ADR 0129).
 

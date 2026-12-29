@@ -760,6 +760,16 @@
     "android": {"reach": "adapted", "note": "The Android app lets page requests reach the hosts in tac.outgoing.hosts over https only: the platform refuses cleartext http and ws. It asks for the INTERNET permission only when the list names a host. On the Android 15 emulator, connect-src refused a page fetch to a host outside the list, and that host saw no request (MA3, scripts/android/page-checks-test.mjs)."}
   },
   {
+    "member": "tac.outgoing.credentials",
+    "paths": ["tac.outgoing.credentials"],
+    "web": {"reach": "honored", "how": "with same-origin, page requests to the page's own origin carry its cookies; requests to other origins and Cached reads never do"},
+    "macos": {"reach": "notApplicable", "note": "tac.outgoing.credentials is only for pages on the origin of a server. The macOS app loads its pages from the app itself, so it changes nothing there; sign in with a header."},
+    "windows": {"reach": "notApplicable", "note": "tac.outgoing.credentials is only for pages on the origin of a server. The Windows app loads its pages from the app itself, so it changes nothing there; sign in with a header."},
+    "linux": {"reach": "notApplicable", "note": "tac.outgoing.credentials is only for pages on the origin of a server. The Linux app loads its pages from the app itself, so it changes nothing there; sign in with a header."},
+    "ios": {"reach": "notApplicable", "note": "tac.outgoing.credentials is only for pages on the origin of a server. The iOS app loads its pages from the app itself, so it changes nothing there; sign in with a header."},
+    "android": {"reach": "notApplicable", "note": "tac.outgoing.credentials is only for pages on the origin of a server. The Android app loads its pages from the app itself, so it changes nothing there; sign in with a header."}
+  },
+  {
     "member": "tac.media",
     "paths": ["tac.media.background", "tac.media.callNotice"],
     "web": {"reach": "notApplicable", "note": "A web page cannot keep call audio running after the person leaves it. Media.callActive only answers MediaCallActive with background false (ADR 0129)."},
