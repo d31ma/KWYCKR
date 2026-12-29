@@ -80,7 +80,7 @@ function Get-FreePort {
 }
 
 function Build-ReachApp([string] $kwyckr, [string] $fixture, [string] $origin) {
-    python (Join-Path $PSScriptRoot '..\native\yon-reach-fixture.py') $fixture windows $origin
+    python (Join-Path $PSScriptRoot '..\native\server-reach-fixture.py') $fixture windows $origin
     if ($LASTEXITCODE -ne 0) { throw 'fixture generation failed' }
     & $kwyckr build $fixture --target windows
     if ($LASTEXITCODE -ne 0) { throw 'Windows WebView2/native companion packaging failed' }

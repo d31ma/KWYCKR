@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export class YonReachFixture {
+export class ServerReachFixture {
   static repository = fileURLToPath(new URL('..', import.meta.url))
   static features = ['sockets', 'realtime']
   static elements = ['chat-room', 'ticks-stream', 'note-panel', 'signal-panel', 'entry-panel', 'account-panel']
@@ -305,7 +305,7 @@ class AccountController {
   }
 
   copyFeature(name) {
-    const source = path.join(YonReachFixture.repository, 'website/content/features', name)
+    const source = path.join(ServerReachFixture.repository, 'website/content/features', name)
     const feature = JSON.parse(readFileSync(path.join(source, 'feature.json'), 'utf8'))
     for (const file of feature.files) {
       const selected = file.name.endsWith('.js') || file.name.endsWith('.html') || file.name.includes('/models/') && file.name.endsWith('.ts')
@@ -319,12 +319,12 @@ class AccountController {
   }
 
   pageText() {
-    return [...YonReachFixture.elements, ...this.extraElements].map((element) => `<${element} hydrate="load" />\n`).join('')
+    return [...ServerReachFixture.elements, ...this.extraElements].map((element) => `<${element} hydrate="load" />\n`).join('')
   }
 
   write() {
-    for (const feature of YonReachFixture.features) this.copyFeature(feature)
-    for (const [name, text] of Object.entries(YonReachFixture.files)) this.writeFile(name, text)
+    for (const feature of ServerReachFixture.features) this.copyFeature(feature)
+    for (const [name, text] of Object.entries(ServerReachFixture.files)) this.writeFile(name, text)
     this.writeFile('client/pages/view.html', this.pageText())
     this.writeFile('client/manifest.json', this.manifestText())
     this.writeFile('server/application.json', JSON.stringify({ server: { origins: this.appOrigins } }))

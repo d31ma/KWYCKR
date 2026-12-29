@@ -39,7 +39,7 @@ class BrandedBrowserGate {
     { name: 'svg-namespace', file: 'scripts/svg-namespace-browser-gate.mjs', engines: ['chromium', 'webkit'], webdriverNeeds: 'page.route()' },
     { name: 'scaffold', file: 'scripts/scaffold-browser-gate.mjs', engines: ['chromium', 'webkit'] },
     { name: 'authored-node', file: 'scripts/authored-node-browser-gate.mjs', engines: ['chromium', 'webkit'], webdriverNeeds: 'page.addInitScript() and page.route()' },
-    { name: 'yon-reads', file: 'scripts/yon-reads-browser-test.mjs', engines: ['chromium', 'webkit'] },
+    { name: 'yon-reads', file: 'scripts/server-reads-browser-test.mjs', engines: ['chromium', 'webkit'] },
     { name: 'preview-offline', file: 'scripts/preview-offline-browser-gate.mjs', engines: ['chromium', 'webkit'], webdriverNeeds: 'launchPersistentContext() and context.setOffline()' },
     { name: 'wasm-offline', file: 'scripts/wasm-offline-browser-gate.mjs', engines: ['chromium', 'webkit'], webdriverNeeds: 'launchPersistentContext() and context.setOffline()', androidNeeds: 'a persistent context' },
     { name: 'pwa-install', file: 'scripts/pwa-install-browser-gate.mjs', engines: ['chromium'], androidNeeds: 'a persistent context and a DevTools Protocol session' },

@@ -28,7 +28,7 @@ class DevLoopProbe:
         return loaded
 
     def read_web_process(self):
-        self.page = self.load("yon-origin-probe.py", "yon_origin_probe").WebProcessTree()
+        self.page = self.load("server-origin-probe.py", "server_origin_probe").WebProcessTree()
         print("Reading the page from the web process's own accessibility tree, because GTK does not "
               "embed it in the window under Wayland", flush=True)
 

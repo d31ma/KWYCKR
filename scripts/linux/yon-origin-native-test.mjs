@@ -449,7 +449,7 @@ timeout 240s python3 "$PROBE" "$STEPS"`
   static async drive() {
     const state = path.join(this.fixture, 'state')
     const app = path.join(this.fixture, 'dist/linux', this.application, 'bin', this.application)
-    const probe = path.join(this.repository, 'scripts/linux/yon-origin-probe.py')
+    const probe = path.join(this.repository, 'scripts/linux/server-origin-probe.py')
     const session = this.session()
     const env = {
       ...process.env,
