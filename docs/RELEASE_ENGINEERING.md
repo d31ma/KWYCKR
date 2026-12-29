@@ -326,6 +326,12 @@ release.
 The drill does not cover Windows; `install.ps1` has its own backup and restore
 test in `publish.yml`.
 
+The step "Verify features in the downloaded executable" in `publish.yml` also
+starts the KYCKR engine in production. Windows cannot confine handler egress, so
+the step passes `--egress-floor proxy` to `scripts/release/feature-smoke.mjs`
+there, and `os` on the other systems. The script writes the same value into
+`egress.enforcement` of its sample project. The engine needs both.
+
 ### Rolling Back an Install
 
 To put back a previous release, run the installer with that release's download
