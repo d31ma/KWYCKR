@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export class YonReachFixture {
+export class ServerReachFixture {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   static features = ['sockets', 'realtime']
   static docs = {
@@ -115,7 +115,7 @@ pub struct YonReachService {
 }
 
 impl YonReachService {
-    const PROOF_FILE: &'static str = "${YonReachFixture.proofFile}";
+    const PROOF_FILE: &'static str = "${ServerReachFixture.proofFile}";
 
     pub async fn ask_yon(&mut self) -> String {
         let answer = self.yon_note_client.read().await;
@@ -178,7 +178,7 @@ final class YonReachService {
     }
 
     func record() -> Int {
-        let destination = FileManager.default.temporaryDirectory.appendingPathComponent("${YonReachFixture.proofFile}")
+        let destination = FileManager.default.temporaryDirectory.appendingPathComponent("${ServerReachFixture.proofFile}")
         let record: [String: Any] = ["pid": Int(ProcessInfo.processInfo.processIdentifier), "phase": phase, "proof": proof]
         if let bytes = try? JSONSerialization.data(withJSONObject: record, options: [.sortedKeys]) {
             try? bytes.write(to: destination, options: .atomic)

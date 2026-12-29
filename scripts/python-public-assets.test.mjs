@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { PythonTacPublicAssets } from './python-tac-public-assets.mjs'
+import { PythonPublicAssets } from './python-public-assets.mjs'
 
 class PublicAssetResponse {
   writeHead(status, headers) {
@@ -25,7 +25,7 @@ test('public static fixture retains exact compiler bytes and MIME without previe
     await writeFile(path.join(root, 'index.html'), '<main>Exact compiler bytes</main>')
     const bytes = Buffer.from([0, 97, 115, 109, 1, 0, 0, 0])
     await writeFile(path.join(root, '.tachyon/runtime.wasm'), bytes)
-    const assets = await PythonTacPublicAssets.read(root)
+    const assets = await PythonPublicAssets.read(root)
     await writeFile(path.join(root, '.tachyon/runtime.wasm'), 'changed after capture')
     const response = new PublicAssetResponse()
     assets.respond({ method: 'GET', url: '/.tachyon/runtime.wasm?version=1' }, response)
@@ -53,7 +53,7 @@ test('public static fixture refuses traversal, malformed paths and non-read meth
   const root = await mkdtemp(path.join(tmpdir(), 'python-public-assets-'))
   try {
     await writeFile(path.join(root, 'index.html'), 'bounded')
-    const assets = await PythonTacPublicAssets.read(root)
+    const assets = await PythonPublicAssets.read(root)
     for (const url of ['/../private', '/%2e%2e/private', '/a/./b', '/%5cprivate', '/%00', '/%XX', 'https://outside.test/']) {
       const response = new PublicAssetResponse()
       assets.respond({ method: 'GET', url }, response)
@@ -78,9 +78,9 @@ test('public static capture refuses both linked files and linked roots', async (
     await mkdir(dist)
     await writeFile(path.join(root, 'private.txt'), 'must not enter captured assets')
     await symlink('../private.txt', path.join(dist, 'linked.txt'))
-    await assert.rejects(PythonTacPublicAssets.read(dist), /refuses symlinks/)
+    await assert.rejects(PythonPublicAssets.read(dist), /refuses symlinks/)
     await symlink(dist, path.join(root, 'linked-root'))
-    await assert.rejects(PythonTacPublicAssets.read(path.join(root, 'linked-root')), /non-symlinked directories/)
+    await assert.rejects(PythonPublicAssets.read(path.join(root, 'linked-root')), /non-symlinked directories/)
   } finally {
     await rm(root, { recursive: true, force: true })
   }

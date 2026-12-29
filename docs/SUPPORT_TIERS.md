@@ -1005,7 +1005,7 @@ install in an x86_64 Ubuntu 24.04 cloud container (GTK 4.14.5, WebKitGTK
   request, a topic, a `@Check` 422, a stream and a socket). Under Wayland,
   GTK never embedded WebKit's accessibility socket in the window, so the
   window's tree showed an empty web view; the web process's own tree held the
-  page, and `scripts/linux/yon-origin-probe.py` reads and clicks it there.
+  page, and `scripts/linux/server-origin-probe.py` reads and clicks it there.
   A screen reader in such a session would see the same empty web view; a
   Wayland desktop session has not been checked.
 - `scripts/linux/deb-install-test.sh`, as root: `apt-get install` of the
@@ -1252,7 +1252,7 @@ cell is `honored`. Still owed: an Intel Mac.
 
 ADR 0103 adds `tac.yon.origin` in `client/manifest.json` and `server.origins`
 in `server/application.json`. The contract is unit-tested in the cloud, and
-`scripts/yon-origin-browser-test.mjs` runs a web page on one port against
+`scripts/server-origin-browser-test.mjs` runs a web page on one port against
 the Server on another in Chromium, and `scripts/native/yon-reach-test.mjs
 --target=web` runs the probe that the native apps run. On 2026-10-19 it ran the
 macOS app and the iOS simulator on a Mac, the packaged Android app on the
@@ -1354,13 +1354,13 @@ started to reach `tac.yon.origin`. The cloud evidence:
 - the Windows resume message code was built with MinGW and run under wine;
 - a C# companion was built with .NET 10 and reached a local server
   (statuses, limits, deadline, cancel and the refusals);
-- `scripts/yon-reach-fixture-test.mjs` passed in Chromium against the Server on
+- `scripts/server-reach-fixture-test.mjs` passed in Chromium against the Server on
   another origin: HTTP, a stream, a socket, a topic, a `@Check` 422 and a
   `SignedIn` route.
 
 On 2026-10-19 (RW1) the reach fixture with linked Rust and C# services was
 built for Windows on Windows 11 ARM64 over SSH (MSVC 14.44, .NET 10.0.302):
-`scripts/native/yon-reach-fixture.py` and `ty build --target windows` gave
+`scripts/native/server-reach-fixture.py` and `ty build --target windows` gave
 an ARM64 `YonReach.exe`, a NativeAOT `TachyonCompanion.dll` (no CLR header;
 it exports the `tac_native_*` entry points) and `TachyonRustCompanion.dll`.
 The app was not launched. The run found two faults, now fixed: the
@@ -1439,7 +1439,7 @@ queue is refused. This release accepts that limit.
 
 A web build with `tac.yon.origin` and `tac.cache` ships the same page script
 as a native build, because the service worker leaves other origins alone
-(ADR 0087 amendment). `scripts/yon-reads-web-browser-test.mjs` passed in
+(ADR 0087 amendment). `scripts/server-reads-web-browser-test.mjs` passed in
 Chromium, Firefox and WebKit in the cloud: a bundled web app on one port
 read the Server on another, went offline while the Server still ran, and
 answered the public read from its kept copy.
@@ -1448,7 +1448,7 @@ answered the public read from its kept copy.
 
 A native build with `tac.yon.origin` and `tac.cache` applies the rules to
 Server reads in the page's Cache Storage (ADR 0087 amendment). It is tested in
-Node and by `scripts/yon-reads-browser-test.mjs` in Chromium, Firefox and
+Node and by `scripts/server-reads-browser-test.mjs` in Chromium, Firefox and
 WebKit in the cloud. The packaged Linux app ran it under Xvfb in RL1: a
 network-first Server read came from the cache with the Server stopped ("Linux
 runs owed, RL1" above; ADR 0087 amendment). On the iOS 26.5 simulator in RM2

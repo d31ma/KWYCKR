@@ -2,7 +2,7 @@ import { constants } from 'node:fs'
 import { lstat, open, readdir, realpath } from 'node:fs/promises'
 import path from 'node:path'
 
-export class PythonTacPublicAssets {
+export class PythonPublicAssets {
   static fileLimit = 16 * 1024 * 1024
   static totalLimit = 64 * 1024 * 1024
   static entryLimit = 8192
@@ -14,8 +14,8 @@ export class PythonTacPublicAssets {
   #entries = 0
 
   static async read(directory) {
-    PythonTacPublicAssets.#requireDirectory(await lstat(directory))
-    const assets = new PythonTacPublicAssets(await realpath(directory))
+    PythonPublicAssets.#requireDirectory(await lstat(directory))
+    const assets = new PythonPublicAssets(await realpath(directory))
     await assets.#directory(assets.root, 0)
     return assets
   }
@@ -58,13 +58,13 @@ export class PythonTacPublicAssets {
   }
 
   async #childDirectory(directory, depth, metadata) {
-    PythonTacPublicAssets.#requireDirectory(metadata)
+    PythonPublicAssets.#requireDirectory(metadata)
     await this.#directory(directory, depth + 1)
   }
 
   #countEntry() {
     this.#entries += 1
-    if (this.#entries > PythonTacPublicAssets.entryLimit) throw new Error('Public fixture entry count exceeds bounds')
+    if (this.#entries > PythonPublicAssets.entryLimit) throw new Error('Public fixture entry count exceeds bounds')
   }
 
   async #file(file, metadata) {
@@ -114,11 +114,11 @@ export class PythonTacPublicAssets {
   }
 
   #requireLength(size) {
-    if (size > PythonTacPublicAssets.fileLimit || this.#bytes + size > PythonTacPublicAssets.totalLimit) throw new Error('Public fixture bytes exceed bounds')
+    if (size > PythonPublicAssets.fileLimit || this.#bytes + size > PythonPublicAssets.totalLimit) throw new Error('Public fixture bytes exceed bounds')
   }
 
   #retain(file, bytes) {
-    if (this.#files.size >= PythonTacPublicAssets.fileCountLimit) throw new Error('Public fixture file count exceeds bounds')
+    if (this.#files.size >= PythonPublicAssets.fileCountLimit) throw new Error('Public fixture file count exceeds bounds')
     this.#bytes += bytes.length
     this.#files.set(`/${path.relative(this.root, file).split(path.sep).join('/')}`, bytes)
   }
@@ -129,7 +129,7 @@ export class PythonTacPublicAssets {
   }
 
   #asset(request, response) {
-    const name = PythonTacPublicAssets.#requestPath(request.url)
+    const name = PythonPublicAssets.#requestPath(request.url)
     const selected = this.#select(name)
     if (!selected) return response.writeHead(404, { 'cache-control': 'no-store' }).end()
     return this.#send(request, response, selected)
@@ -148,7 +148,7 @@ export class PythonTacPublicAssets {
   }
 
   #send(request, response, asset) {
-    response.writeHead(200, { 'content-type': PythonTacPublicAssets.mime[path.extname(asset.key)] ?? 'application/octet-stream', 'content-length': asset.bytes.length, 'cache-control': 'public, max-age=60', 'x-content-type-options': 'nosniff' })
+    response.writeHead(200, { 'content-type': PythonPublicAssets.mime[path.extname(asset.key)] ?? 'application/octet-stream', 'content-length': asset.bytes.length, 'cache-control': 'public, max-age=60', 'x-content-type-options': 'nosniff' })
     response.end(request.method === 'HEAD' ? undefined : asset.bytes)
   }
 }

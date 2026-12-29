@@ -1023,6 +1023,7 @@ fn names_an_old_tool(line: &str) -> bool {
         .any(|word| {
             word.contains(&["tach", "yon"].concat())
                 || word.contains(&["fy", "lo"].concat())
+                || word.contains(&["dy", "ckr"].concat())
                 || ["tac", "yon", "ty"].contains(&word)
         })
 }
@@ -1032,7 +1033,92 @@ fn the_old_tool_name_check_reads_whole_words() {
     assert!(names_an_old_tool("BASE=\"${TAC_BASE_URL}\""));
     assert!(names_an_old_tool("function Write-TachyonStep {"));
     assert!(names_an_old_tool("run ty --help"));
+    assert!(names_an_old_tool("node ../DYCKR/scripts/check.mjs"));
     assert!(!names_an_old_tool("empty=$((24 - filled)) # contact"));
+    assert!(!names_an_old_tool("node ../YCKR/scripts/check.mjs"));
+}
+
+#[test]
+fn only_the_waiting_scripts_hold_an_old_tool_name() -> Result<(), Box<dyn std::error::Error>> {
+    let old_names: BTreeSet<String> = script_paths()?
+        .into_iter()
+        .filter(|path| names_an_old_tool(path))
+        .collect();
+    let waiting = BTreeSet::from(scripts_waiting_for_a_new_name().map(str::to_owned));
+    assert_eq!(
+        old_names, waiting,
+        "a script file has an old tool name, or a renamed script is still in the waiting list"
+    );
+    Ok(())
+}
+
+fn scripts_waiting_for_a_new_name() -> [&'static str; 6] {
+    [
+        "scripts/android/yon-origin-test.mjs",
+        "scripts/ci/install-fylo.mjs",
+        "scripts/ci/install-fylo.test.mjs",
+        "scripts/linux/yon-origin-native-test.mjs",
+        "scripts/native/yon-reach-test.mjs",
+        "scripts/windows/yon-reach.ps1",
+    ]
+}
+
+fn script_paths() -> Result<Vec<String>, std::io::Error> {
+    let root = repository_root();
+    let mut files = all_files(&root.join("scripts"))?;
+    files.extend(all_files(&root.join("website/scripts"))?);
+    Ok(files
+        .iter()
+        .filter_map(|path| path.strip_prefix(&root).ok())
+        .map(|path| path.to_string_lossy().replace('\\', "/"))
+        .filter(|path| !path.contains("/fixtures/"))
+        .collect())
+}
+
+#[test]
+fn package_scripts_hold_no_old_tool_name() -> Result<(), Box<dyn std::error::Error>> {
+    let package = fs::read_to_string(repository_root().join("package.json"))?;
+    let package: serde_json::Value = serde_json::from_str(&package)?;
+    let scripts = package["scripts"]
+        .as_object()
+        .ok_or("package.json has scripts")?;
+    let offenders: Vec<String> = scripts
+        .iter()
+        .map(|(name, command)| without_waiting_scripts(&format!("{name}: {command}")))
+        .filter(|script| names_an_old_tool(script))
+        .collect();
+    assert!(
+        offenders.is_empty(),
+        "a package.json script holds an old tool name: {offenders:#?}"
+    );
+    Ok(())
+}
+
+fn without_waiting_scripts(line: &str) -> String {
+    scripts_waiting_for_a_new_name()
+        .iter()
+        .fold(line.to_owned(), |rest, path| rest.replace(path, ""))
+}
+
+#[test]
+fn workflow_job_and_step_names_hold_no_old_tool_name() -> Result<(), Box<dyn std::error::Error>> {
+    let folder = repository_root().join(".github/workflows");
+    let mut offenders = Vec::new();
+    for file in workflow_file_names()? {
+        let workflow = fs::read_to_string(folder.join(&file))?;
+        offenders.extend(
+            workflow
+                .lines()
+                .map(|line| line.trim().trim_start_matches("- "))
+                .filter(|line| line.starts_with("name:") && names_an_old_tool(line))
+                .map(|line| format!("{file}: {line}")),
+        );
+    }
+    assert!(
+        offenders.is_empty(),
+        "a workflow job or step name holds an old tool name: {offenders:#?}"
+    );
+    Ok(())
 }
 
 #[test]

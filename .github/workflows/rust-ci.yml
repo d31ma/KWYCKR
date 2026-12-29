@@ -101,15 +101,15 @@ jobs:
         with:
           python-version: 3.14.6
 
-      - name: Install Ruby for Ruby Yon handlers and client test units
+      - name: Install Ruby for Ruby server handlers and client test units
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
         with:
           ruby-version: "4.0.6"
 
-      - name: Install the pinned Emscripten for the Tac Ruby runtime
-        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/tachyon-emscripten"
+      - name: Install the pinned Emscripten for the browser Ruby runtime
+        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/kwyckr-emscripten"
 
-      - name: Restore the Tac Ruby runtime built from runtimes/ruby-web
+      - name: Restore the browser Ruby runtime built from runtimes/ruby-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -118,7 +118,7 @@ jobs:
             ~/AppData/Local/Yckr/Cache/ruby-web
           key: kwyckr-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
-      - name: Restore the Tac Lua runtime built from runtimes/lua-web
+      - name: Restore the browser Lua runtime built from runtimes/lua-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -133,7 +133,7 @@ jobs:
           npm install --no-save typescript@7.0.2 && npx tsc --version
           echo "${GITHUB_WORKSPACE}/node_modules/.bin" >> "${GITHUB_PATH}"
 
-      - name: Install Go for Go Yon handlers and Go web services
+      - name: Install Go for Go server handlers and Go web services
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version: '1.27'
@@ -159,7 +159,7 @@ jobs:
           echo "JAVA_HOME=${jdk}" >> "${GITHUB_ENV}"
           echo "${jdk}/bin" >> "${GITHUB_PATH}"
 
-      - name: Install PHP and php-cgi for PHP Yon handlers
+      - name: Install PHP and php-cgi for PHP server handlers
         if: runner.os != 'macOS'
         timeout-minutes: 10
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
@@ -168,14 +168,14 @@ jobs:
           coverage: none
           tools: none
 
-      - name: Install PHP 8.4 and php-cgi for PHP Yon handlers from Homebrew on macOS
+      - name: Install PHP 8.4 and php-cgi for PHP server handlers from Homebrew on macOS
         if: runner.os == 'macOS'
         timeout-minutes: 20
         run: node scripts/ci/install-homebrew-php.mjs 8.4
 
       - name: Install checksum-pinned Groovy, Kotlin, the Kotlin/Wasm stdlib, Dart, Lua, Pyodide, TeaVM and cargo-nextest
         shell: bash
-        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" groovy kotlin kotlin-wasm dart lua pyodide teavm nextest
+        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/kwyckr-toolchains" groovy kotlin kotlin-wasm dart lua pyodide teavm nextest
 
       - name: Show tool versions
         shell: bash
@@ -198,7 +198,7 @@ jobs:
       - name: Run Clippy with the default features
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
-      - name: Build the Tac Ruby runtime once, outside nextest's per-test time limit
+      - name: Build the browser Ruby runtime once, outside nextest's per-test time limit
         run: cargo test --workspace --locked --lib -- --exact tac_ruby::tests::the_runtime_is_built_once_into_the_user_cache_and_never_into_the_project
 
       - name: Run unit and Phase 4 real-process acceptance tests in the nextest groups
@@ -290,15 +290,15 @@ jobs:
           bun install --cwd website --frozen-lockfile
           bunx playwright install --with-deps chromium firefox webkit
 
-      - name: Install Ruby for the Tac Ruby runtime build
+      - name: Install Ruby for the browser Ruby runtime build
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
         with:
           ruby-version: "4.0.6"
 
-      - name: Install the pinned Emscripten for the Tac Ruby runtime
-        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/tachyon-emscripten"
+      - name: Install the pinned Emscripten for the browser Ruby runtime
+        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/kwyckr-emscripten"
 
-      - name: Restore the Tac Ruby runtime built from runtimes/ruby-web
+      - name: Restore the browser Ruby runtime built from runtimes/ruby-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -307,7 +307,7 @@ jobs:
             ~/AppData/Local/Yckr/Cache/ruby-web
           key: kwyckr-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
-      - name: Restore the Tac Lua runtime built from runtimes/lua-web
+      - name: Restore the browser Lua runtime built from runtimes/lua-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -317,7 +317,7 @@ jobs:
           key: kwyckr-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 
       - name: Install checksum-pinned Kotlin, the Kotlin/Wasm stdlib and TeaVM for the website's services
-        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" kotlin kotlin-wasm teavm
+        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/kwyckr-toolchains" kotlin kotlin-wasm teavm
 
       - name: Select JDK 21 for Kotlin and Java web services
         run: |
@@ -368,10 +368,10 @@ jobs:
       - name: Check that every website snippet language gap has an example or a stated reason
         run: node website/scripts/language-coverage.mjs --strict
 
-      - name: Build the debug kwyckr frontend the Tac client gates stage
+      - name: Build the debug kwyckr frontend the page client gates stage
         run: cargo build --locked -p kwyckr-cli --bin kwyckr
 
-      - name: Build the Tac Lua runtime once, outside the browser gates' 120 s build limit
+      - name: Build the browser Lua runtime once, outside the browser gates' 120 s build limit
         run: node scripts/ci/build-lua-runtime.mjs target/debug/kwyckr
 
       - name: Type-check the migrated website and browser harnesses
@@ -379,11 +379,11 @@ jobs:
           ./target/debug/kwyckr types website
           bun run typecheck
 
-      - name: Run the real-browser Tac component contract
+      - name: Run the real-browser client component contract
         run: bun run test:phase3-browser
 
-      - name: Verify Tac clients, injected providers and owner cancellation
-        run: node scripts/tac-client-test.mjs
+      - name: Verify page clients, injected providers and owner cancellation
+        run: node scripts/page-client-test.mjs
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/debug/kwyckr
 
@@ -393,7 +393,7 @@ jobs:
       - name: Verify injected-publisher application events and lifecycle resources
         run: |
           bun run test:application-events
-          bun run test:tac-events
+          bun run test:page-events
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/debug/kwyckr
 
@@ -403,13 +403,13 @@ jobs:
       - name: Build the release kwyckr for the event gate
         run: cargo build --release --locked -p kwyckr-cli --bin kwyckr
 
-      - name: Run the real-browser Tac event contract
+      - name: Run the real-browser client event contract
         run: bun run test:events-browser
 
       - name: Run the real-browser same-origin file frame contract
         run: bun run test:file-frame-browser
 
-      - name: Run the real-browser Tac stream contract
+      - name: Run the real-browser client stream contract
         run: bun run test:streams-browser
 
       - name: Build the release kwyckr engine the whole-app gates stage
@@ -423,20 +423,20 @@ jobs:
         run: |
           node --input-type=module -e "const { ProductBinaries } = await import('./scripts/product-binaries.mjs'); console.log(ProductBinaries.installLauncher())"
 
-      - name: Run the real-browser contract for a page calling Yon on another origin
-        run: bun run test:yon-origin-browser
+      - name: Run the real-browser contract for a page calling a server on another origin
+        run: bun run test:server-origin-browser
 
-      - name: Run the Yon reach fixture the native hosts use, in a browser
-        run: bun run test:yon-reach-fixture
+      - name: Run the server reach fixture the native hosts use, in a browser
+        run: bun run test:server-reach-fixture
 
-      - name: Run the real-browser contract for native Yon reads kept offline
-        run: bun run test:yon-reads-browser
+      - name: Run the real-browser contract for native server reads kept offline
+        run: bun run test:server-reads-browser
 
-      - name: Run the real-browser contract for web Yon reads kept offline on another origin
-        run: bun run test:yon-reads-web-browser
+      - name: Run the real-browser contract for web pages that keep reads from another origin offline
+        run: bun run test:server-reads-web-browser
 
-      - name: Run the Yon reach probe that the native apps also run
-        run: bun run test:yon-reach-browser
+      - name: Run the server reach probe that the native apps also run
+        run: bun run test:server-reach-browser
 
       - name: Run the real-browser offline cache contract
         run: bun run test:service-worker-browser
@@ -447,7 +447,7 @@ jobs:
       - name: Run the installable web app contract in Chromium
         run: bun run test:pwa-install-browser
 
-      - name: Run the real-browser Tac expression contract
+      - name: Run the real-browser client expression contract
         run: bun run test:island-expression
 
       - name: Install the checksum-pinned TeaVM 0.15 jars and select JDK 21 for Java web services
@@ -508,7 +508,7 @@ jobs:
       - name: Send, receive and measure audio and video between two pages and 59 tracks on one connection
         run: bun run test:media-calls-browser
 
-      - name: Carry a 59-track call's offer through Peers over a Tac socket and over Http
+      - name: Carry a 59-track call's offer through Peers over a client socket and over Http
         run: bun run test:peers-large-call-browser
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
@@ -522,7 +522,7 @@ jobs:
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
-      - name: Keep authored nodes across Tac updates in every browser
+      - name: Keep authored nodes across client updates in every browser
         run: bun run test:authored-node-browser
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
@@ -537,7 +537,7 @@ jobs:
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
-      - name: Keep SVG namespaces across Tac updates in every browser
+      - name: Keep SVG namespaces across client updates in every browser
         run: bun run test:svg-namespace-browser
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
@@ -552,7 +552,7 @@ jobs:
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
-      - name: Run Tac logic and loop controls in every browser
+      - name: Run client logic and loop controls in every browser
         run: bun run test:logic-controls-browser
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
@@ -562,7 +562,7 @@ jobs:
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
-      - name: Verify shared Tac and Yon behavior adapters
+      - name: Verify shared client and server behavior adapters
         run: |
           bun run test:behavior-runtime
           bun run test:behavior-browser
@@ -575,7 +575,7 @@ jobs:
       - name: Check native bridge byte limits, offline Python assets and the server probe
         run: |
           bun run test:native-bridge-bounds
-          bun run test:python-tac-public-assets
+          bun run test:python-public-assets
           bun run test:server-probe
           bun run test:product-binaries
           bun run test:release-version
@@ -595,7 +595,7 @@ jobs:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
 
       - name: Install the checksum-pinned Dart for the first app gate
-        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" dart
+        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/kwyckr-toolchains" dart
 
       - name: Run Lua, C++, Go and Dart services and the website's Lua service in browsers
         run: |
@@ -610,7 +610,7 @@ jobs:
       - name: Check the website layout at every responsive width
         run: |
           set -euo pipefail
-          site="${RUNNER_TEMP}/tachyon-responsive-site"
+          site="${RUNNER_TEMP}/kwyckr-responsive-site"
           ./target/release/kwyckr build website --out-dir "${site}"
           ./target/release/kwyckr preview website --static --out-dir "${site}" --port 4700 \
             > "${RUNNER_TEMP}/responsive-preview.log" 2>&1 &
@@ -631,7 +631,7 @@ jobs:
           node website/scripts/check-migration.mjs
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
-          TAC_WEBSITE_OUTPUT: ${{ runner.temp }}/tachyon-migration-site
+          TAC_WEBSITE_OUTPUT: ${{ runner.temp }}/kwyckr-migration-site
           TAC_WEBSITE_ACCEPTANCE_RECEIPT: ${{ runner.temp }}/website-acceptance-receipt.json
           TAC_WEBSITE_SOURCE_COMMIT: ${{ github.sha }}
           TAC_BROWSER_DEPENDENCIES: ${{ github.workspace }}/node_modules
@@ -643,7 +643,7 @@ jobs:
 
   browser-languages:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',browser-languages,'))
-    name: Tac service languages in Chromium, Firefox and WebKit (${{ matrix.gate }})
+    name: Client service languages in Chromium, Firefox and WebKit (${{ matrix.gate }})
     runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
     timeout-minutes: 60
     strategy:
@@ -700,15 +700,15 @@ jobs:
       - name: Install the C# WebAssembly workload
         run: dotnet workload install wasm-tools wasm-tools-net9
 
-      - name: Install Ruby for the Tac Ruby runtime build
+      - name: Install Ruby for the browser Ruby runtime build
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
         with:
           ruby-version: "4.0.6"
 
-      - name: Install the pinned Emscripten for C++ and the Tac Ruby runtime
-        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/tachyon-emscripten"
+      - name: Install the pinned Emscripten for C++ and the browser Ruby runtime
+        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/kwyckr-emscripten"
 
-      - name: Restore the Tac Ruby runtime built from runtimes/ruby-web
+      - name: Restore the browser Ruby runtime built from runtimes/ruby-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -717,7 +717,7 @@ jobs:
             ~/AppData/Local/Yckr/Cache/ruby-web
           key: kwyckr-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
-      - name: Restore the Tac Lua runtime built from runtimes/lua-web
+      - name: Restore the browser Lua runtime built from runtimes/lua-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -727,7 +727,7 @@ jobs:
           key: kwyckr-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 
       - name: Install checksum-pinned Kotlin, the Kotlin/Wasm stdlib, Dart and TeaVM
-        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" kotlin kotlin-wasm dart teavm
+        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/kwyckr-toolchains" kotlin kotlin-wasm dart teavm
 
       - name: Select JDK 21 for Kotlin and Java web services
         run: |
@@ -779,7 +779,7 @@ jobs:
       - name: Build the release kwyckr frontend the gates stage
         run: cargo build --release --locked -p kwyckr-cli --bin kwyckr
 
-      - name: Build the Tac Lua runtime once, outside the browser gates' build limits
+      - name: Build the browser Lua runtime once, outside the browser gates' build limits
         run: node scripts/ci/build-lua-runtime.mjs target/release/kwyckr
 
       - name: Install the kyckr engine from KYCKR at the commit pinned in scripts/product-binaries.mjs
@@ -851,19 +851,19 @@ jobs:
       - name: Install the C# WebAssembly workload
         run: dotnet workload install wasm-tools wasm-tools-net9
 
-      - name: Install PHP 8.4 and php-cgi for published Yon examples from Homebrew
+      - name: Install PHP 8.4 and php-cgi for published server examples from Homebrew
         timeout-minutes: 20
         run: node scripts/ci/install-homebrew-php.mjs 8.4
 
-      - name: Install Ruby for published Yon examples and Ruby test units
+      - name: Install Ruby for published server examples and Ruby test units
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
         with:
           ruby-version: "4.0.6"
 
-      - name: Install the pinned Emscripten for the Tac Ruby runtime
-        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/tachyon-emscripten"
+      - name: Install the pinned Emscripten for the browser Ruby runtime
+        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/kwyckr-emscripten"
 
-      - name: Restore the Tac Ruby runtime built from runtimes/ruby-web
+      - name: Restore the browser Ruby runtime built from runtimes/ruby-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -872,7 +872,7 @@ jobs:
             ~/AppData/Local/Yckr/Cache/ruby-web
           key: kwyckr-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
-      - name: Restore the Tac Lua runtime built from runtimes/lua-web
+      - name: Restore the browser Lua runtime built from runtimes/lua-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -881,7 +881,7 @@ jobs:
             ~/AppData/Local/Yckr/Cache/lua-web
           key: kwyckr-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 
-      - name: Install Go for Go Yon handlers and Go web services
+      - name: Install Go for Go server handlers and Go web services
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version: '1.27'
@@ -893,7 +893,7 @@ jobs:
           bun install --cwd website --frozen-lockfile
           bunx playwright install chromium
 
-      - name: Install checksum-pinned Kotlin compiler for published Yon examples
+      - name: Install checksum-pinned Kotlin compiler for published server examples
         run: |
           set -euo pipefail
           compiler="${RUNNER_TEMP}/kotlin-compiler.zip"
@@ -917,10 +917,10 @@ jobs:
           node scripts/machine-toolchains.mjs set kotlinWasmStdlib "${library}"
 
       - name: Install checksum-pinned Groovy for Groovy behavior annotations, Pyodide for Python snippets and Lua from runtimes/lua-web/sources.txt
-        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" groovy pyodide lua
+        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/kwyckr-toolchains" groovy pyodide lua
 
-      - name: Install checksum-pinned FYLO for the FYLO documents and queue snippets
-        run: node scripts/ci/install-fylo.mjs "${{ runner.temp }}/tachyon-fylo"
+      - name: Install checksum-pinned BYCKR for the documents and queue snippets
+        run: node scripts/ci/install-fylo.mjs "${{ runner.temp }}/byckr"
 
       - name: Install checksum-pinned Dart SDK for Dart services and published examples
         run: |
@@ -1092,7 +1092,7 @@ jobs:
         run: node website/scripts/verify-snippets.mjs --shard=${{ matrix.shard }}
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
-          TAC_SNIPPETS_SCRATCH: ${{ runner.temp }}/tachyon-snippets
+          TAC_SNIPPETS_SCRATCH: ${{ runner.temp }}/kwyckr-snippets
           TAC_SNIPPETS_REQUIRE_TOOLCHAINS: '1'
 
       - name: Verify website typing through custom elements on desktop and mobile
@@ -1202,7 +1202,7 @@ jobs:
           node-version: 24.22.2
 
       - name: Install the checksum-pinned Pyodide for the Python page service
-        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" pyodide
+        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/kwyckr-toolchains" pyodide
 
       - name: Install Bun for native WebView acceptance
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
@@ -1410,15 +1410,15 @@ jobs:
           npm install --no-save typescript@7.0.2 && npx tsc --version
           echo "${GITHUB_WORKSPACE}/node_modules/.bin" >> "${GITHUB_PATH}"
 
-      - name: Install Ruby for Ruby Yon handlers and client test units
+      - name: Install Ruby for Ruby server handlers and client test units
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
         with:
           ruby-version: "4.0.6"
 
-      - name: Install the pinned Emscripten for the Tac Ruby runtime
-        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/tachyon-emscripten"
+      - name: Install the pinned Emscripten for the browser Ruby runtime
+        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/kwyckr-emscripten"
 
-      - name: Restore the Tac Ruby runtime built from runtimes/ruby-web
+      - name: Restore the browser Ruby runtime built from runtimes/ruby-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -1427,7 +1427,7 @@ jobs:
             ~/AppData/Local/Yckr/Cache/ruby-web
           key: kwyckr-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
-      - name: Restore the Tac Lua runtime built from runtimes/lua-web
+      - name: Restore the browser Lua runtime built from runtimes/lua-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -1436,7 +1436,7 @@ jobs:
             ~/AppData/Local/Yckr/Cache/lua-web
           key: kwyckr-lua-web-${{ runner.os }}-${{ hashFiles('runtimes/lua-web/**') }}
 
-      - name: Install Go for Go Yon handlers and Go web services
+      - name: Install Go for Go server handlers and Go web services
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version: '1.27'
@@ -1463,7 +1463,7 @@ jobs:
           echo "JAVA_HOME=${jdk}" >> "${GITHUB_ENV}"
           echo "${jdk}/bin" >> "${GITHUB_PATH}"
 
-      - name: Install PHP and php-cgi for PHP Yon handlers
+      - name: Install PHP and php-cgi for PHP server handlers
         timeout-minutes: 10
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
@@ -1480,7 +1480,7 @@ jobs:
         run: dotnet workload install wasm-tools wasm-tools-net9
 
       - name: Install checksum-pinned Groovy, Kotlin, the Kotlin/Wasm stdlib, Lua, Pyodide and TeaVM
-        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" groovy kotlin kotlin-wasm lua pyodide teavm
+        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/kwyckr-toolchains" groovy kotlin kotlin-wasm lua pyodide teavm
 
       - name: Run the library suite under AddressSanitizer
         run: >-
@@ -1649,15 +1649,15 @@ jobs:
         with:
           bun-version: 1.4.3
 
-      - name: Install Ruby for Ruby Yon handlers and client test units
+      - name: Install Ruby for Ruby server handlers and client test units
         uses: ruby/setup-ruby@14594264cd68ce8a2345dd349bc3d138a4ef85c8 # v1.327.0
         with:
           ruby-version: "4.0.6"
 
-      - name: Install the pinned Emscripten for the Tac Ruby runtime
-        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/tachyon-emscripten"
+      - name: Install the pinned Emscripten for the browser Ruby runtime
+        run: node scripts/ci/install-emscripten.mjs "${{ runner.temp }}/kwyckr-emscripten"
 
-      - name: Restore the Tac Ruby runtime built from runtimes/ruby-web
+      - name: Restore the browser Ruby runtime built from runtimes/ruby-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -1666,7 +1666,7 @@ jobs:
             ~/AppData/Local/Yckr/Cache/ruby-web
           key: kwyckr-ruby-web-${{ runner.os }}-${{ hashFiles('runtimes/ruby-web/**') }}
 
-      - name: Restore the Tac Lua runtime built from runtimes/lua-web
+      - name: Restore the browser Lua runtime built from runtimes/lua-web
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: |
@@ -1709,7 +1709,7 @@ jobs:
           npm install --no-save typescript@7.0.2 && npx tsc --version
           echo "${GITHUB_WORKSPACE}/node_modules/.bin" >> "${GITHUB_PATH}"
 
-      - name: Install PHP and php-cgi for PHP Yon handlers
+      - name: Install PHP and php-cgi for PHP server handlers
         timeout-minutes: 10
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
@@ -1718,7 +1718,7 @@ jobs:
           tools: none
 
       - name: Install checksum-pinned Groovy, Kotlin, the Kotlin/Wasm stdlib, Dart, Lua, Pyodide, TeaVM and cargo-nextest
-        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/tachyon-toolchains" groovy kotlin kotlin-wasm dart lua pyodide teavm nextest
+        run: node scripts/ci/install-toolchains.mjs "${RUNNER_TEMP}/kwyckr-toolchains" groovy kotlin kotlin-wasm dart lua pyodide teavm nextest
 
       - name: Install pinned coverage tool
         run: cargo install cargo-llvm-cov --version 0.8.6 --locked
