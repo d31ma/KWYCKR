@@ -1,3 +1,4 @@
+use super::first_build::FirstBuild;
 use super::hot_frame::HotFrame;
 use super::hot_frame_receiver::HotFrameReceiver;
 use super::page_version::PageVersion;
@@ -24,6 +25,7 @@ pub(crate) struct HotUpdateHub {
     sequence: Arc<AtomicU64>,
     build_id: Arc<RwLock<Option<String>>>,
     first_build_is_pending: Arc<AtomicBool>,
+    first_build: FirstBuild,
     project_root: Arc<PathBuf>,
     current_diagnostics: Arc<RwLock<Vec<DiagnosticEntry>>>,
     start_diagnostics: Arc<RwLock<Vec<DiagnosticEntry>>>,
@@ -48,6 +50,7 @@ impl HotUpdateHub {
             sequence: Arc::new(AtomicU64::new(Self::first_sequence())),
             build_id: Arc::new(RwLock::new(build_id)),
             first_build_is_pending: Arc::new(AtomicBool::new(false)),
+            first_build: FirstBuild::pending(false),
             project_root: Arc::new(project_root.to_path_buf()),
             current_diagnostics: Arc::new(RwLock::new(Vec::new())),
             start_diagnostics: Arc::new(RwLock::new(Vec::new())),
@@ -71,8 +74,13 @@ impl HotUpdateHub {
     pub(crate) fn with_first_build_pending(self, pending: bool) -> Self {
         Self {
             first_build_is_pending: Arc::new(AtomicBool::new(pending)),
+            first_build: FirstBuild::pending(pending),
             ..self
         }
+    }
+
+    pub(crate) const fn first_build(&self) -> &FirstBuild {
+        &self.first_build
     }
 
     pub(crate) fn reached_from(self, origin: Option<&str>) -> Self {

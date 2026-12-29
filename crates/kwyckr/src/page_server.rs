@@ -35,6 +35,9 @@ mod error_page_wait;
 mod file_framing;
 #[cfg(test)]
 mod file_framing_tests;
+mod first_build;
+#[cfg(test)]
+mod first_build_wait_tests;
 mod forward_attempt;
 mod forwarded_headers;
 #[cfg(test)]
