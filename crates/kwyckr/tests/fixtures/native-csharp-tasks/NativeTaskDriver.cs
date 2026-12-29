@@ -65,6 +65,7 @@ public static class NativeTaskDriver
     private static async System.Threading.Tasks.Task CheckTransport()
     {
         await Expect(Http("\"method\":\"GET\",\"path\":\"/api/notes/first\""), "{\"value\":{\"title\":\"first\"}}");
+        await Expect(Http("\"method\":\"GET\",\"path\":\"/api/notes/my note\""), "{\"value\":{\"title\":\"spaced\"}}");
         await Expect(Http("\"method\":\"GET\",\"path\":\"/api/notes/missing\""), "{\"error\":{\"code\":\"HTTP_STATUS\",\"status\":404}}");
         await Expect(Http("\"method\":\"GET\",\"path\":\"/api/notes/moved\""), "{\"error\":{\"code\":\"HTTP_NETWORK\"}}");
         await Expect(Http("\"method\":\"GET\",\"path\":\"/api/notes/empty\""), "{\"value\":null}");
@@ -83,6 +84,7 @@ public static class NativeTaskDriver
         Check(TacNativeHttp.Start(Http("\"method\":\"GET\",\"path\":\"/api/notes/first\",\"extra\":1")) == "{\"error\":{\"code\":\"HTTP_REQUEST\"}}", "an unknown key was accepted");
         Check(TacNativeHttp.Start(Http("\"method\":\"GET\",\"path\":\"//other.example/first\"")) == "{\"error\":{\"code\":\"HTTP_ORIGIN\"}}", "another origin was accepted");
         Check(TacNativeHttp.Start(Http("\"method\":\"GET\",\"path\":\"/api/../first\"")) == "{\"error\":{\"code\":\"HTTP_ORIGIN\"}}", "a dot segment was accepted");
+        Check(TacNativeHttp.Start(Http("\"method\":\"GET\",\"path\":\"/api/%2e%2e/first\"")) == "{\"error\":{\"code\":\"HTTP_ORIGIN\"}}", "an encoded dot segment was accepted");
         Check(TacNativeHttp.Start(Http("\"method\":\"GET\",\"path\":\"/api/notes/first\"", 0)) == "{\"error\":{\"code\":\"HTTP_LIMIT\"}}", "a zero response limit was accepted");
         Check(TacNativeHttp.Start(Http("\"method\":\"GET\",\"path\":\"/api/notes/first\",\"headers\":{\"Cookie\":\"a=b\"}")) == "{\"error\":{\"code\":\"HTTP_HEADER\"}}", "a cookie header was accepted");
         Check(TacNativeHttp.Start(Http("\"method\":\"GET\",\"path\":\"/api/notes/first\",\"body\":{}")) == "{\"error\":{\"code\":\"HTTP_BODY\"}}", "a GET body was accepted");

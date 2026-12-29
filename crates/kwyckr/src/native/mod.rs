@@ -306,6 +306,8 @@ mod page_program;
 mod placeholder_fill;
 mod registry;
 mod release_packaging;
+#[cfg(test)]
+mod request_path_tests;
 mod routes;
 mod rust;
 #[cfg(test)]

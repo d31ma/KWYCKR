@@ -16,14 +16,12 @@ impl BehaviorNativeHttpRequest {
     ];
     const REFUSED_PREFIXES: [&'static str; 2] = ["sec-", "proxy-"];
     const TOKEN_MARKS: &'static str = "!#$%&'*+.^_`|~-";
-    const PATH_MARKS: &'static str = "\\?#%";
     const FORM_MARKS: &'static str = "*-._";
     const VALUE_BREAKS: [char; 3] = ['\r', '\n', '\0'];
     const MOST_HEADERS: usize = 128;
     const MOST_NAME: usize = 128;
     const MOST_TEXT: usize = 8192;
     const MOST_QUERY_KEY: usize = 256;
-    const MOST_PATH: usize = 2048;
     const MOST_URL: usize = 8192;
     const MOST_BYTES: usize = 1_048_576;
     const LATEST_MS: u64 = 60_000;
@@ -44,7 +42,7 @@ impl BehaviorNativeHttpRequest {
         let deadline = Self::deadline(&fields)?;
         let limit = Self::limit(&fields)?;
         let path = Self::path(&fields)?;
-        let target = Self::target(path, fields.get("query"))?;
+        let target = Self::target(&path, fields.get("query"))?;
         let mut headers = Self::headers(fields.get("headers"))?;
         let body = Self::body(method, fields.get("body"), &mut headers)?;
         let origin = Self::origin()?;
@@ -79,7 +77,10 @@ impl BehaviorNativeHttpRequest {
         }
     }
 
-    fn number(fields: &std::collections::BTreeMap<String, BehaviorValue>, key: &str) -> Option<f64> {
+    fn number(
+        fields: &std::collections::BTreeMap<String, BehaviorValue>,
+        key: &str,
+    ) -> Option<f64> {
         match fields.get(key) {
             Some(BehaviorValue::Number(number)) => Some(*number),
             _ => None,
@@ -96,14 +97,21 @@ impl BehaviorNativeHttpRequest {
             .ok_or(Self::REQUEST)
     }
 
-    fn policy(fields: &std::collections::BTreeMap<String, BehaviorValue>) -> Result<(), &'static str> {
-        let declared = [Self::text(fields, "redirect"), Self::text(fields, "credentials")];
+    fn policy(
+        fields: &std::collections::BTreeMap<String, BehaviorValue>,
+    ) -> Result<(), &'static str> {
+        let declared = [
+            Self::text(fields, "redirect"),
+            Self::text(fields, "credentials"),
+        ];
         (declared == [Some("error"), Some("omit")])
             .then_some(())
             .ok_or(Self::REQUEST)
     }
 
-    fn deadline(fields: &std::collections::BTreeMap<String, BehaviorValue>) -> Result<u64, &'static str> {
+    fn deadline(
+        fields: &std::collections::BTreeMap<String, BehaviorValue>,
+    ) -> Result<u64, &'static str> {
         let latest = TacNativeHttp::now_ms().saturating_add(Self::LATEST_MS);
         Self::number(fields, "deadline")
             .filter(|deadline| Self::whole(*deadline))
@@ -112,7 +120,9 @@ impl BehaviorNativeHttpRequest {
             .ok_or(Self::REQUEST)
     }
 
-    fn limit(fields: &std::collections::BTreeMap<String, BehaviorValue>) -> Result<usize, &'static str> {
+    fn limit(
+        fields: &std::collections::BTreeMap<String, BehaviorValue>,
+    ) -> Result<usize, &'static str> {
         Self::number(fields, "maxResponseBytes")
             .filter(|limit| Self::whole(*limit))
             .map(|limit| limit as usize)
@@ -121,23 +131,18 @@ impl BehaviorNativeHttpRequest {
     }
 
     fn whole(number: f64) -> bool {
-        [number.fract() == 0.0, (0.0..=Self::SAFE_INTEGER).contains(&number)] == [true, true]
+        [
+            number.fract() == 0.0,
+            (0.0..=Self::SAFE_INTEGER).contains(&number),
+        ] == [true, true]
     }
 
-    fn path(fields: &std::collections::BTreeMap<String, BehaviorValue>) -> Result<&str, &'static str> {
+    fn path(
+        fields: &std::collections::BTreeMap<String, BehaviorValue>,
+    ) -> Result<String, &'static str> {
         Self::text(fields, "path")
-            .filter(|path| Self::plain_path(path))
+            .and_then(BehaviorRequestPath::written)
             .ok_or(Self::ORIGIN)
-    }
-
-    fn plain_path(path: &str) -> bool {
-        let rooted = [path.starts_with('/'), !path.starts_with("//")];
-        let marks = path
-            .chars()
-            .any(|mark| mark.is_whitespace() | Self::PATH_MARKS.contains(mark));
-        let moves = path.split('/').any(|part| [".", ".."].contains(&part));
-        let checks = [rooted == [true, true], !marks, !moves, path.len() <= Self::MOST_PATH];
-        checks == [true; 4]
     }
 
     fn origin() -> Result<&'static str, &'static str> {
@@ -190,7 +195,8 @@ impl BehaviorNativeHttpRequest {
 
     fn number_text(number: f64) -> Option<String> {
         let whole = [number.fract() == 0.0, number.abs() <= Self::SAFE_INTEGER] == [true, true];
-        let written = [format!("{number}"), format!("{}", number as i64)][usize::from(whole)].clone();
+        let written =
+            [format!("{number}"), format!("{}", number as i64)][usize::from(whole)].clone();
         number.is_finite().then_some(written)
     }
 
@@ -201,9 +207,12 @@ impl BehaviorNativeHttpRequest {
     fn form_byte(byte: u8) -> String {
         let kept = byte.is_ascii_alphanumeric() | Self::FORM_MARKS.as_bytes().contains(&byte);
         let space = byte == b' ';
-        [format!("%{byte:02X}"), String::from(char::from(byte)), String::from("+")]
-            [usize::from(kept) + 2 * usize::from(space)]
-            .clone()
+        [
+            format!("%{byte:02X}"),
+            String::from(char::from(byte)),
+            String::from("+"),
+        ][usize::from(kept) + 2 * usize::from(space)]
+        .clone()
     }
 
     fn headers(values: Option<&BehaviorValue>) -> Result<Vec<(String, String)>, &'static str> {

@@ -79,8 +79,7 @@ class TacBrowserHttp {
   }
 
   static #url(request) {
-    const path = request.path
-    if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//') || /[\s\\?#%]/.test(path) || path.split('/').some((part) => part === '.' || part === '..') || new TextEncoder().encode(path).length > 2048) TacBrowserHttp.#fail('HTTP_ORIGIN')
+    const path = TacBrowserHttp.#path(request.path)
     const yonOrigin = TacBrowserHttp.#yonOrigin()
     const [, name, rest] = TacBrowserHttp.namedOrigin.exec(path) ?? []
     const named = name ? TacBrowserHttp.#namedOrigin(name) : null
@@ -95,6 +94,18 @@ class TacBrowserHttp {
     }
     if (new TextEncoder().encode(url.href).length > 8192) TacBrowserHttp.#fail('HTTP_QUERY')
     return url.href
+  }
+
+  static #path(path) {
+    if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//') || /[\u0000-\u001f\u007f\\?#]/.test(path) || new TextEncoder().encode(path).length > 2048) TacBrowserHttp.#fail('HTTP_ORIGIN')
+    if (!path.split('/').every((part) => TacBrowserHttp.#safePart(part))) TacBrowserHttp.#fail('HTTP_ORIGIN')
+    return encodeURI(path).replaceAll('%25', '%')
+  }
+
+  static #safePart(part) {
+    let text
+    try { text = decodeURIComponent(encodeURI(part).replaceAll('%25', '%')) } catch { return false }
+    return text !== '.' && text !== '..' && !/[\u0000-\u001f\u007f\\/]/.test(text)
   }
 
   static #fetch(url, init) {
