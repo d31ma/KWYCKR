@@ -68,6 +68,30 @@ fn scaffold_serializes_the_app_name_and_is_complete() {
 }
 
 #[test]
+fn scaffold_texts_name_the_settings_that_the_server_reads() {
+    let root = tempfile::tempdir().expect("workspace");
+    let target = root.path().join("app");
+    Scaffold::create(&target, Some("Settings App")).expect("scaffold");
+    let environment = fs::read_to_string(target.join(".env.example")).expect("environment");
+    let readme = fs::read_to_string(target.join("README.md")).expect("README");
+    assert!(
+        environment.contains("# DATABASE_PASSWORD=replace-me"),
+        "{environment}"
+    );
+    for text in [
+        "`yckr --k serve --profile <name>`",
+        "`server/application.<name>.json`",
+        "`DATABASE_PASSWORD=...`",
+        "`\"password\": \"${DATABASE_PASSWORD}\"`",
+    ] {
+        assert!(readme.contains(text), "README misses {text}: {readme}");
+    }
+    for generated in [&environment, &readme] {
+        assert!(!generated.contains("YON_"), "{generated}");
+    }
+}
+
+#[test]
 fn scaffold_keeps_the_layout_changes_from_the_released_scaffold() {
     let root = tempfile::tempdir().expect("workspace");
     let target = root.path().join("app");

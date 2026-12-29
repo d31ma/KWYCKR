@@ -12,6 +12,12 @@ own, independent major versions.
 
 ### Changed
 
+- **A new project names the settings that the server reads.** Its README and
+  `.env.example` still described an environment variable that selects a profile,
+  and secrets that become settings through their name. Now they show
+  `yckr --k serve --profile <name>` with `server/application.<name>.json`, and
+  a secret such as `DATABASE_PASSWORD` in `.env` that `server/application.json`
+  reads as `"${DATABASE_PASSWORD}"`.
 - **`bundle` and `migrate check` open your files less often.** `bundle` finds
   the files of the app once, where it did so twice before each build. `migrate
   check` no longer opens a script again for each of its own checks. In a small

@@ -5,7 +5,7 @@ pub(crate) struct ServerFiles;
 impl ServerFiles {
     pub(crate) const APPLICATION: &'static str = "server/application.json";
     pub(crate) const DEFAULT_ENV: &'static str = "# Copy to .env and add only server secrets. Never commit .env.\n\
-# YON_DATASOURCE_PASSWORD=replace-me\n";
+# DATABASE_PASSWORD=replace-me\n";
     const SERVER_HOST: &'static str = "  \"server\": {\n    \"host\": \"127.0.0.1\",\n";
     const SERVER_PORT: &'static str = "    \"port\": 8080\n  }";
     const CLANGD_PATH: &'static str = "server/.clangd";
