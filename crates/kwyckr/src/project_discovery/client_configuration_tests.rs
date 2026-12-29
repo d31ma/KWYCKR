@@ -190,24 +190,83 @@ fn the_implicit_members_switch_in_the_manifest_turns_on_receiver_suggestions() {
     );
 }
 
+struct BuildSettingsProject;
+
+impl BuildSettingsProject {
+    const AUTHORED: &'static str = r#"{
+  "name": "Catalog",
+  "start_url": "/",
+  "tac": {
+    "origin": "https://shop.example",
+    "outgoing": {"hosts": ["api.example.com"]},
+    "yon": {"origin": "https://server.example.com"},
+    "html": {"attributes": [{"name": "data-template", "value": "${name}"}]},
+    "frames": {"files": ["documents"]},
+    "browserApis": ["files"],
+    "budgets": {"script": 300},
+    "metadata": {"defaults": {"title": "Books"}},
+    "catalog": {"title": "Books"}
+  }
+}"#;
+
+    fn bundled() -> tempfile::TempDir {
+        let root = ConfigurationProject::project();
+        ConfigurationProject::write(root.path(), ConfigurationProject::MANIFEST, Self::AUTHORED);
+        let options = ConfigurationProject::options(root.path());
+        WebCompiler::build(root.path(), &options).expect("bundle");
+        root
+    }
+}
+
 #[test]
-fn the_published_manifest_keeps_the_page_and_frame_settings_that_the_handler_copy_leaves_out() {
-    let authored = r#"{"name":"Catalog","tac":{"html":{"attributes":[{"name":"data-template","value":"${name}"}]},"frames":{"files":["documents"]},"catalog":{"title":"Books"}}}"#;
+fn the_published_manifest_holds_no_build_settings() {
+    let root = BuildSettingsProject::bundled();
+    let published: serde_json::Value =
+        serde_json::from_str(&ConfigurationProject::published(root.path())).expect("JSON");
+    assert_eq!(
+        published,
+        serde_json::json!({
+            "name": "Catalog",
+            "start_url": "/",
+            "tac": {
+                "origin": "https://shop.example",
+                "outgoing": {"hosts": ["api.example.com"]},
+                "yon": {"origin": "https://server.example.com"},
+                "catalog": {"title": "Books"}
+            }
+        })
+    );
+}
+
+#[test]
+fn a_build_setting_that_is_not_published_still_shapes_the_page() {
+    let root = BuildSettingsProject::bundled();
+    let output = root.path().join(ConfigurationProject::OUTPUT);
+    let html = fs::read_to_string(output.join("index.html")).expect("page");
+    assert!(html.contains(r#"data-template="${name}""#), "{html}");
+    assert!(html.contains("<title>Books</title>"), "{html}");
+}
+
+#[test]
+fn a_built_bundle_still_names_the_hosts_that_its_pages_may_reach() {
+    let root = BuildSettingsProject::bundled();
+    let output = root.path().join(ConfigurationProject::OUTPUT);
+    let sources = yckr_core::safety::DeclaredHosts::published(&output).connect_sources();
+    assert!(sources.contains("https://api.example.com"), "{sources}");
+    assert!(sources.contains("https://server.example.com"), "{sources}");
+}
+
+#[test]
+fn the_handler_copy_leaves_out_the_page_and_frame_settings() {
     let root = ConfigurationProject::project();
-    ConfigurationProject::write(root.path(), ConfigurationProject::MANIFEST, authored);
+    ConfigurationProject::write(
+        root.path(),
+        ConfigurationProject::MANIFEST,
+        BuildSettingsProject::AUTHORED,
+    );
     let settings = crate::ApplicationConfig::load_client(root.path()).expect("service settings");
     assert_eq!(
         settings.handler_json(),
         Some(r#"{"tac":{"catalog":{"title":"Books"}}}"#)
     );
-    let project = ProjectDiscovery::discover(root.path()).expect("project");
-    WebCompiler::build_project(&project, &ConfigurationProject::options(root.path()))
-        .expect("bundle");
-    let page = root
-        .path()
-        .join(ConfigurationProject::OUTPUT)
-        .join("index.html");
-    let html = fs::read_to_string(page).expect("page");
-    assert!(html.contains(r#"data-template="${name}""#), "{html}");
-    assert_eq!(ConfigurationProject::published(root.path()), authored);
 }

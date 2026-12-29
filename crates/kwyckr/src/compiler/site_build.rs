@@ -15,6 +15,7 @@ use super::page_peers::PagePeers;
 use super::page_recorder::PageRecorder;
 use super::page_state::PageState;
 use super::precompression::CompressedFiles;
+use super::published_manifest::PublishedManifest;
 use super::request_credentials::RequestCredentials;
 use super::route_build_state::RouteBuildState;
 use super::script_assets::ScriptAssets;
@@ -1004,7 +1005,10 @@ impl<'a> SiteBuild<'a> {
             ))
         })?;
         crate::native::NativeSettings::require_publishable(&bytes, &manifest_source)?;
-        self.add_file(yckr_core::native_config::WebAppManifest::OUTPUT_NAME, bytes);
+        self.add_file(
+            yckr_core::native_config::WebAppManifest::OUTPUT_NAME,
+            PublishedManifest::from_source(&bytes)?,
+        );
         Ok(())
     }
 
