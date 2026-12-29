@@ -235,7 +235,7 @@ steps:
 8. Executable gates check compatibility, recovery, performance, supply-chain
    and release lifecycle behavior.
 
-The development server also publishes Hot Update Protocol v1. The
+The development server also publishes Hot Update Protocol v2. The
 Client's production renderer owns the initial structure and the reactive
 structure. Development updates must target that render-plan boundary, or
 reload safely. They must not bring back SSR (server-side rendering) islands

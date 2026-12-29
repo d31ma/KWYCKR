@@ -386,7 +386,7 @@ in [`adr/0013-semantic-hot-updates.md`](adr/0013-semantic-hot-updates.md) and
 superseded for current renderer ownership by ADR 0015.
 
 In development, bounded operating-system file events start rebuilds. A
-rebuild publishes Hot Update Protocol v1 over a same-origin event stream.
+rebuild publishes Hot Update Protocol v2 over a same-origin event stream.
 
 - CSS updates keep the document.
 - Client component boundaries that the renderer owns transfer state in a
