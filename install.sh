@@ -83,7 +83,7 @@ choose_hash_command() {
 
 verify_checksum() {
     choose_hash_command
-    curl -fsSL "${BASE}/SHA256SUMS" -o "$checksums"
+    curl -fsSL "${BASE}/${asset}.sha256" -o "$checksums" || fail "No checksum published for ${asset}. Aborting."
     expected=$(awk -v asset="$asset" '$2 == asset { print $1; exit }' "$checksums")
     [ -n "$expected" ] || fail "No checksum published for ${asset}. Aborting."
     actual=$($hash_cmd "$tmp" | awk '{print $1}')

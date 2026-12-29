@@ -85,7 +85,8 @@ Each target archive contains:
 
 The release contains:
 
-- SHA-256 checksums that fail closed (any mismatch counts as a failure);
+- SHA-256 checksums that fail closed (any mismatch counts as a failure): a
+  `.sha256` file beside each program, and `SHA256SUMS` for every file;
 - a CycloneDX SBOM (software bill of materials);
 - signed build provenance;
 - keyless Sigstore signatures bound to the release workflow;
@@ -104,7 +105,10 @@ it, and it never creates its own tag. It:
 6. runs the [lifecycle drill](#lifecycle-drill) on each Linux and macOS
    runner with the archive it just built: it installs the previous published
    release, upgrades to the new archive, and rolls back;
-7. generates checksums and an SBOM;
+7. generates an SBOM, and checksums from the files it is about to upload:
+   `scripts/release/program-checksums.mjs` writes the `.sha256` file of each
+   program and stops when one of the six is missing, and `SHA256SUMS` covers
+   every file;
 8. creates an attestation for every published archive;
 9. prepares a draft that is not public, from the tag that already exists;
 10. downloads the prepared assets on Linux x64/arm64, macOS x64/arm64, and

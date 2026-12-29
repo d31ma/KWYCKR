@@ -580,6 +580,7 @@ jobs:
           bun run test:product-binaries
           bun run test:release-version
           bun run test:installers
+          bun run test:program-checksums
           bun run test:install-kyckr
           bun run test:install-toolchains
 

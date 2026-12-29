@@ -335,6 +335,9 @@ jobs:
       - name: Add the installers and license files
         run: cp install.sh install.ps1 LICENSE NOTICE release/
 
+      - name: Write a checksum file beside each program
+        run: node scripts/release/program-checksums.mjs release
+
       - name: Write the release checksums
         working-directory: release
         run: |
@@ -470,6 +473,7 @@ jobs:
         run: |
           set -euo pipefail
           cp install.sh install.ps1 LICENSE NOTICE release/
+          node scripts/release/program-checksums.mjs release
           cd release
           if command -v sha256sum >/dev/null 2>&1; then
             sha256sum -- * | sed 's/ \*/  /' | LC_ALL=C sort -k2 > "${RUNNER_TEMP}/SHA256SUMS"
@@ -493,12 +497,14 @@ jobs:
       - name: Verify release checksums
         shell: bash
         working-directory: release
+        env:
+          ASSET: ${{ matrix.asset }}
         run: |
           set -euo pipefail
           if command -v sha256sum >/dev/null 2>&1; then
-            sha256sum --check --strict SHA256SUMS
+            sha256sum --check --strict SHA256SUMS "${ASSET}.sha256"
           else
-            shasum -a 256 --check --strict SHA256SUMS
+            shasum -a 256 --check --strict SHA256SUMS "${ASSET}.sha256"
           fi
 
       - name: Verify release attestations
@@ -772,7 +778,7 @@ jobs:
           server=$!
           trap 'kill "${server}"' EXIT
           for _ in 1 2 3 4 5; do
-            if curl --fail --silent "${KWYCKR_BASE_URL}/SHA256SUMS" >/dev/null; then
+            if curl --fail --silent "${KWYCKR_BASE_URL}/${ASSET}.sha256" >/dev/null; then
               break
             fi
             sleep 1
@@ -788,9 +794,8 @@ jobs:
 
           printf 'known-good' >"${installed}"
           known_good=$(sha256sum "${installed}" | awk '{print $1}')
-          cp release/SHA256SUMS release/SHA256SUMS.valid
-          awk -v asset="${ASSET}" '$2 == asset {$1="0000000000000000000000000000000000000000000000000000000000000000"} {print}' \
-            release/SHA256SUMS.valid >release/SHA256SUMS
+          mv "release/${ASSET}.sha256" "release/${ASSET}.sha256.valid"
+          printf '%064d  %s\n' 0 "${ASSET}" >"release/${ASSET}.sha256"
           if sh release/install.sh; then
             echo "installer accepted a mismatched checksum" >&2
             exit 1
@@ -800,7 +805,7 @@ jobs:
             exit 1
           fi
 
-          mv release/SHA256SUMS.valid release/SHA256SUMS
+          mv "release/${ASSET}.sha256.valid" "release/${ASSET}.sha256"
           sh release/install.sh
           test "$("${installed}" --version | cut -d ' ' -f 1)" = "${VERSION}"
 
@@ -821,7 +826,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path 'release-bad' | Out-Null
           Copy-Item "release/$env:ASSET" "release-bad/$env:ASSET"
-          Copy-Item 'release/SHA256SUMS' 'release-bad/SHA256SUMS'
+          Copy-Item "release/$env:ASSET.sha256" "release-bad/$env:ASSET.sha256"
           [IO.File]::AppendAllText((Join-Path $PWD "release-bad/$env:ASSET"), 'corrupt')
 
       - name: Clean-install the Windows executable
@@ -835,7 +840,7 @@ jobs:
           try {
             foreach ($attempt in 1..5) {
               try {
-                Invoke-WebRequest -Uri 'http://127.0.0.1:38191/release/SHA256SUMS' -UseBasicParsing | Out-Null
+                Invoke-WebRequest -Uri "http://127.0.0.1:38191/release/$env:ASSET.sha256" -UseBasicParsing | Out-Null
                 break
               } catch {
                 if ($attempt -eq 5) { throw }
