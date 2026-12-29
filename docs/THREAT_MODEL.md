@@ -681,7 +681,7 @@ run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
 
 ## Semantic Hot-Update Evidence
 
-- Hot Update Protocol v1 allows only `css`, `island`, `reload` and
+- Hot Update Protocol v2 allows only `css`, `island`, `reload` and
   `diagnostics`. It cannot carry source text or an instruction to evaluate
   code.
 - `--no-watch` turns off the development endpoint. The endpoint is
