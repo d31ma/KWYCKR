@@ -20,18 +20,18 @@ doc = false
 
 [dependencies]
 clap = { version = "4.6.4", default-features = false, features = ["derive", "error-context", "help", "std", "suggestions", "usage"] }
-yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "ebbb54b22a561b65f9ada46335718f444fc6fbb2" }
+yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "67935d9f9f71f6af8955e952ae7fe697296e1b3b" }
 yckr-cli.workspace = true
 yckr-serve.workspace = true
-yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "ebbb54b22a561b65f9ada46335718f444fc6fbb2" }
+yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "67935d9f9f71f6af8955e952ae7fe697296e1b3b" }
 kwyckr.workspace = true
 kwyckr-migrate.workspace = true
 serde_json.workspace = true
-yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "ebbb54b22a561b65f9ada46335718f444fc6fbb2" }
+yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "67935d9f9f71f6af8955e952ae7fe697296e1b3b" }
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "rt-multi-thread", "sync", "time"] }
 
 [build-dependencies]
-yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "ebbb54b22a561b65f9ada46335718f444fc6fbb2" }
+yckr-contracts = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "67935d9f9f71f6af8955e952ae7fe697296e1b3b" }
 
 [dev-dependencies]
 jsonschema = { version = "0.58.6", default-features = false }

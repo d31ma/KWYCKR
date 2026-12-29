@@ -38,6 +38,10 @@ own, independent major versions.
 - **`YC1314` also reads Lua and Groovy.** A decision or a loop in a public Lua
   function or Groovy method of a service, a controller or a shared utility now
   stops the build. Move it into a private function, whose name starts with `_`.
+- **A method of a private Swift extension or a private Kotlin class counts as
+  private (`YC1314`).** It may hold one decision or one loop. In Kotlin this
+  also holds for a private object, and for a method that says `public`. The
+  check for a public member that nothing uses no longer reports it.
   `if not note then return nil, err end` only returns an error and is allowed.
   A Ruby method that `private_class_method` hides counts as private.
 - **`tac.html` and `tac.frames` are no longer service settings.** The build
@@ -1008,7 +1012,7 @@ own, independent major versions.
   request for `/docs/%2e%2e` matches no route and gets 404. Before, the page
   opened or the method got the value.
 - **The shared crates and the backend have new pins.** YCKR is pinned at
-  `ebbb54b2` and the `kyckr` engine at `95b35330`. This backend gives a
+  `67935d9f` and the `kyckr` engine at `d8905797`. This backend gives a
   handler its settings in `APPLICATION_JSON`. It accepts a project that has
   only `view.<ext>` page files. It also refuses a number that
   does not fit the type of its field. An answer to `HEAD` has a
