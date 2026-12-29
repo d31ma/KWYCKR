@@ -158,6 +158,13 @@ tac.outgoing.hosts                                      build
   allows only these; any other request host stops the build
   (YC1326).
 
+tac.outgoing.credentials                       build, browser
+  "omit" (the default) or "same-origin". With "same-origin",
+  page requests to the page's own origin carry its cookies, so
+  an HttpOnly session cookie works. Requests to other origins
+  and Cached GETs never carry cookies. Any other value stops
+  the build (KW1601). It changes nothing in a native app.
+
 tac.yon.origin                         build, browser, native
   The server the pages call, such as https://api.example.com:
   https and a lowercase host, no path or trailing slash. http only
