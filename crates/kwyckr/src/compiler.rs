@@ -102,6 +102,7 @@ mod page_upgrade;
 #[allow(clippy::expect_used)]
 mod page_upgrade_tests;
 mod precompression;
+mod published_manifest;
 mod remote_origins;
 mod request_credentials;
 #[cfg(test)]
