@@ -106,6 +106,7 @@
     "test:release-version": "node --test scripts/release/release-version.test.mjs",
     "test:program-checksums": "bun test --timeout 60000 scripts/release/program-checksums.test.mjs",
     "test:installers": "node --test scripts/release/installers.test.mjs",
+    "test:lifecycle-drill": "node --test scripts/release/lifecycle-drill.test.mjs",
     "test:libtest-run": "node --test scripts/libtest-run.test.mjs"
   },
   "keywords": [
