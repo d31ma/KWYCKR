@@ -262,7 +262,7 @@ export class CommandExampleRun {
    */
   async #startServer(binary, args, work, environment) {
     const ready = CommandExampleRun.#readySignal()
-    const command = await SupervisedCommand.start(binary, args, {
+    const command = await SupervisedCommand.start(binary, this.#withStartLimit(args), {
       cwd: work, env: environment, timeoutMilliseconds: this.startLimit.plus(CommandExampleRun.serverMilliseconds),
       onStdout: ready.listen, onStderr: ready.listen,
     })
@@ -282,7 +282,7 @@ export class CommandExampleRun {
    */
   async #serve(binary, args, work, environment) {
     const ready = CommandExampleRun.#readySignal()
-    const command = await SupervisedCommand.start(binary, args, {
+    const command = await SupervisedCommand.start(binary, this.#withStartLimit(args), {
       cwd: work, env: environment, timeoutMilliseconds: this.startLimit.plus(CommandExampleRun.serverMilliseconds),
       onStdout: ready.listen, onStderr: ready.listen,
     })
@@ -295,6 +295,11 @@ export class CommandExampleRun {
     }
     const exitedEarly = command.exited
     CommandExampleRun.#requireCleanStop(exitedEarly, await command.stop(), failure)
+  }
+
+  /** @param {string[]} args @returns {string[]} */
+  #withStartLimit(args) {
+    return [...this.startLimit.launcherArguments(), ...args]
   }
 
   /** @returns {{listen:(chunk:Buffer)=>void, address:Promise<string>}} */

@@ -9,6 +9,8 @@ export class SnippetStartLimit {
   static defaultSeconds = '120'
   static millisecondsPerSecond = 1000
   static probeMilliseconds = 20 * 60 * 1000
+  static launcherOption = '--start-limit'
+  static launcherMaximumSeconds = 3600
 
   /** @type {number} */
   seconds
@@ -55,6 +57,11 @@ export class SnippetStartLimit {
       requestTimeoutMilliseconds: this.milliseconds(),
       timeoutMilliseconds: this.plus(SnippetStartLimit.probeMilliseconds),
     }
+  }
+
+  /** @returns {string[]} */
+  launcherArguments() {
+    return [SnippetStartLimit.launcherOption, String(Math.min(this.seconds, SnippetStartLimit.launcherMaximumSeconds))]
   }
 
   /** @returns {string} */

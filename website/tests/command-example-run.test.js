@@ -13,13 +13,18 @@ class FakeProducts {
   static product = `#!/usr/bin/env node
 const fs = require('node:fs')
 const http = require('node:http')
-const words = process.argv.slice(2).filter(word => !['--kw', '--k'].includes(word))
+const given = process.argv.slice(2)
+const limitPlace = given.indexOf('--start-limit')
+const startLimit = limitPlace < 0 ? 'none' : given.splice(limitPlace, 2)[1]
+const words = given.filter(word => !['--kw', '--k'].includes(word))
 const [command, ...rest] = words
 const launcher = require('node:path').basename(process.argv[1]) === 'yckr'
 const frontend = process.argv.includes('--kw')
 const say = launcher ? text => console.error(text) : text => console.log(text)
 if (launcher && !fs.existsSync('yckr.lock') && !fs.existsSync('../yckr.lock')) { console.error('no yckr.lock'); process.exit(2) }
 if (launcher && !process.env.XDG_CACHE_HOME) { console.error('no XDG_CACHE_HOME'); process.exit(2) }
+if (launcher && startLimit === 'none' && ['serve', 'preview', 'start'].includes(command)) { console.error('no start limit'); process.exit(2) }
+if (rest.includes('--show-limit')) { console.error('start limit ' + startLimit); process.exit(6) }
 if (command === 'init') { fs.mkdirSync(rest[0] ?? '.', { recursive: true }); process.exit(rest.includes('--skip-tools') ? 0 : 4) }
 if (command === 'fails') process.exit(3)
 if (command === 'quits') { say('ready at http://127.0.0.1:1/'); process.exit(0) }
@@ -131,6 +136,11 @@ describe('the command check runs each yckr line through the launcher', () => {
 
   test('the same slow server passes with a longer start limit', async () => {
     await FakeProducts.run({ startSeconds: '60' }).run(FakeProducts.check('yckr --k serve --slow-ready'))
+  })
+
+  test('the launcher gets the start limit with each server line', async () => {
+    await expect(FakeProducts.run({ startSeconds: '300' }).run(FakeProducts.check('yckr --k serve --show-limit'))).rejects.toThrow('start limit 300')
+    await expect(FakeProducts.run({ startSeconds: '9999' }).run(FakeProducts.check('yckr --kw preview --show-limit'))).rejects.toThrow('start limit 3600')
   })
 
   test('a server that answers slower than the start limit fails', async () => {

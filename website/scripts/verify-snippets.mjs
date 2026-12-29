@@ -194,7 +194,7 @@ function stageWholeApp() {
  */
 async function withWholeApp(root, probe) {
   const app = stagedWholeApp()
-  return await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', root, ['--no-watch', '--port', '0']), probe, { ...Settings.startLimit.probeOptions(), env: app.environment })
+  return await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', root, ['--no-watch', '--port', '0', ...Settings.startLimit.launcherArguments()]), probe, { ...Settings.startLimit.probeOptions(), env: app.environment })
 }
 
 /**

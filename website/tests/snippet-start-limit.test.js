@@ -74,6 +74,16 @@ describe('the start limit of verify-snippets', () => {
     expect(SnippetStartLimit.fromArguments(['node', 'check.mjs']).milliseconds()).toBe(120_000)
   })
 
+  test('goes to the launcher as its own start limit', () => {
+    expect(SnippetStartLimit.parse('300').launcherArguments()).toEqual(['--start-limit', '300'])
+    expect(SnippetStartLimit.parse(undefined).launcherArguments()).toEqual(['--start-limit', '120'])
+  })
+
+  test('is never more than the hour that the launcher accepts', () => {
+    expect(SnippetStartLimit.parse('3600').launcherArguments()).toEqual(['--start-limit', '3600'])
+    expect(SnippetStartLimit.parse('9999').launcherArguments()).toEqual(['--start-limit', '3600'])
+  })
+
   test('comes on top of the time that a long command may work', () => {
     expect(SnippetStartLimit.parse('300').plus(60_000)).toBe(360_000)
   })
@@ -125,6 +135,7 @@ describe('the start limit of verify-snippets', () => {
 
   test('reaches every server that the check starts', () => {
     expect(StartSources.snippets).toContain('{ ...Settings.startLimit.probeOptions(), env: app.environment }')
+    expect(StartSources.snippets).toContain("['--no-watch', '--port', '0', ...Settings.startLimit.launcherArguments()]")
     expect(StartSources.snippets).toContain('checkConfigurationBrowser(Settings.binary, root, Settings.startLimit)')
     expect(StartSources.configuration).toContain('startLimit.probeOptions())')
   })
