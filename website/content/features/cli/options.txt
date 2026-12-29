@@ -25,6 +25,9 @@ yckr --kw add feature <f>                 add an example with its tests
   --project <dir>, -y/--yes, --skip-tools
 
 yckr --k serve [project]                  the server; start it first
+  --egress-floor os|proxy          the weakest network limit that you allow (os);
+                                   proxy is for a platform that limits egress
+                                   itself, with egress.enforcement set to proxy
 yckr --kw serve [project]                 the client development server (port 8080)
   --static                         serve existing files; no build, no server
   --watch                          rebuild the selected target on change
@@ -109,13 +112,9 @@ yckr --kw --help lists the commands, doctor and migrate among them. handler is
 left out of that list, but yckr --k handler --help still works.
 
 Environment variables
-  YON_EGRESS_ENFORCEMENT=proxy     yckr --kw start --backend <url> --key-file <file> without the operating-system egress
-                                   confinement, where the platform limits egress
-                                   (default os; KY2113 when os cannot apply)
   NODE_ENV=production              yckr --kw serve neither builds nor watches
   TAC_JAVASCRIPT_RUNTIME           the program that runs JavaScript and TypeScript
                                    test units (default: node, then bun, then deno)
-  TAC_CACHE_DIR                    the KWYCKR cache folder
 
 Nothing here selects a rendering mode: --render-mode is rejected. The target
 and the output directory come only from --target and --out-dir.
