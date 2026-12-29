@@ -1658,14 +1658,14 @@ async function verifyConfigurationWorkedExample() {
   assert.equal(snippets.size, blocks.length, 'Worked example file names must be unique')
   assert.deepEqual([...snippets.keys()], [
     'server/application.json',
-    'server/application-production.json',
+    'server/application.production.json',
     'server/models/CatalogProperties.ts',
     'server/models/Endpoint.ts',
     'server/controllers/ProductsController.ts',
     'server/setups/ProductionSetup.ts',
   ], 'The worked example must publish every source as its own named file')
   const base = JSON.parse(snippets.get('server/application.json') ?? '')
-  const production = JSON.parse(snippets.get('server/application-production.json') ?? '')
+  const production = JSON.parse(snippets.get('server/application.production.json') ?? '')
   const application = mergeConfiguration(base, production)
   const sources = [...snippets].filter(([name]) => name.endsWith('.ts')).map(([name, code]) => ({ name, code }))
   const handler = sources.find(file => file.name === 'server/controllers/ProductsController.ts')

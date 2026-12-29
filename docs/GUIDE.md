@@ -893,10 +893,11 @@ The build links it from every page and publishes it at `/manifest.webmanifest`.
 The optional root `server/application.json` belongs only to the Server. The
 whole file is the `yon` namespace, so it has no root key.
 
-- `YON_PROFILE` selects an additional server profile.
+- `--profile <name>` adds the profile file `server/application.<name>.json`.
 - CLI endpoint arguments take precedence over file values.
-- Secrets are literal `YON_` assignments in the ignored `.env` file at the
-  project root. Underscores map to nested paths.
+- A secret is a `${NAME}` placeholder in these files. Its value comes from the
+  environment variable `NAME`, or from the ignored `.env` file at the project
+  root.
 - The private resolved Server snapshot never enters client bundles. Builds
   never open `.env`.
 - Datasource and Redis settings configure adapters that the application owns.
@@ -1182,7 +1183,7 @@ made, with no manual edits:
 - In `.env.example`, a name that `.env` cannot set (`YON_PORT`, `YON_HOST`,
   `YON_HOSTNAME`, `YON_SKIP_BUNDLE` and others) is commented out, with a note
   that says where the setting goes now. Another refused name gets a `YON_`
-  name, for example `DATABASE_URL` becomes `YON_DATABASE_URL`. Values never
+  name, for example `database_url` becomes `YON_DATABASE_URL`. Values never
   change.
 - `.env` is never written. `yckr --kw migrate check` lists each name in it that
   the Server refuses at startup (`environment.env_name`, `YC2010`), with its

@@ -228,6 +228,9 @@ tac.budgets
 tac.outgoing
   honored: the build checks request hosts and the scheme handler's connect-src allows only them; a page fetch to an undeclared host was refused on the iOS 26.5 simulator (RM2)
 
+tac.outgoing.credentials
+  not applicable: tac.outgoing.credentials is only for pages on the origin of a server. The iOS app loads its pages from the app itself, so it changes nothing there; sign in with a header.
+
 tac.media
   run owed: tac.media.background adds UIBackgroundModes audio to Info.plist; Media.callActive sets the audio session to playAndRecord in voiceChat mode with Bluetooth, and the host lists and chooses the earpiece, the speaker and connected headsets (ADR 0129); still to run: a call on an iPhone with the screen locked
 
