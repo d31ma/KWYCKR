@@ -118,11 +118,11 @@ names. To install one, follow the steps in the guide of that release:
 The installer checks the binary against its `.sha256` file in that release, and
 replaces the installed `kwyckr`.
 
-Rolling back `ty` alone is not enough after a project was migrated. An older
-`ty` does not read the new layout: 26.36.01 ignores `server/controllers/`,
-for example, and serves the page instead of the controller, without an
-error. Restore the project's sources from before
-`yckr --kw migrate fix --write` together with the older `ty`. See
+Rolling back the program alone is not enough after a project was migrated. An
+older program does not read the new layout: 26.36.01 ignores
+`server/controllers/`, for example, and serves the page instead of the
+controller, without an error. Restore the project's sources from before
+`yckr --kw migrate fix --write` together with the older program. See
 [Rollback after a migration](#rollback-after-a-migration) for the rest of a
 coordinated restore.
 
@@ -1174,8 +1174,8 @@ one the manifest already has is a manual step, never an overwrite.
 
 ### Upgrading a 26.36.01 app
 
-`yckr --kw migrate fix --write` upgrades the app that 26.36.01's `ty init`
-made, with no manual edits:
+`yckr --kw migrate fix --write` upgrades the app that the `init` command of
+26.36.01 made, with no manual edits:
 
 - A route file whose one class is marked `@Controller`, with static `GET`,
   `POST`, `PUT`, `PATCH` or `DELETE` methods, becomes a controller in
@@ -1238,10 +1238,10 @@ source.
 ## Rollback after a migration
 
 A rollback across the mandatory-layer migration is one coordinated restore.
-Restore the matching `ty` binary, the project sources from before
+Restore the matching program, the project sources from before
 `yckr --kw migrate fix --write`, and `.yckrrc` together. If you restore only one
 of them, removed interpreter, shebang, or `Handler` fallback assumptions can
-come back, or the older `ty` can skip the new layout without an error. That
+come back, or the older program can skip the new layout without an error. That
 is not a supported rollback.
 [Install a specific release, or roll back](#install-a-specific-release-or-roll-back)
 gives the installer command.
