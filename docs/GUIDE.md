@@ -60,61 +60,63 @@ If you built only `kwyckr`, write `kwyckr` where this guide says `yckr --kw`.
 
 ### Install a release
 
-There is no release of `kwyckr` yet. The steps here install 26.46.02, the last
-release from before the rename. Its program is one binary, `ty`. To use the
-current code, [build from source](#build-from-source).
+The steps here install the latest release. Its program is one binary, `kwyckr`.
+To use the current code, [build from source](#build-from-source).
 
 On macOS or Linux (x64 or arm64), run:
 
 ```sh
-curl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.sh \
-  | TAC_BASE_URL=https://github.com/d31ma/KWYCKR/releases/download/v26.46.02 sh
+curl -fsSL https://github.com/d31ma/KWYCKR/releases/latest/download/install.sh | sh
 ```
 
 On Windows (x64 or arm64), run this in PowerShell:
 
 ```powershell
-$env:TAC_BASE_URL = 'https://github.com/d31ma/KWYCKR/releases/download/v26.46.02'
-irm https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.ps1 | iex
+irm https://github.com/d31ma/KWYCKR/releases/latest/download/install.ps1 | iex
 ```
 
 Each installer does these steps:
 
-1. It downloads the `ty` binary for your system from the release that `TAC_BASE_URL` names.
+1. It downloads the `kwyckr` binary for your system from the latest release, or
+   from the folder that `KWYCKR_BASE_URL` names.
 2. It checks the binary against the release's `SHA256SUMS` file. If the
    checksum is missing or wrong, it stops and installs nothing.
-3. It installs `ty` and replaces an older `ty` safely:
+3. It installs `kwyckr` and replaces an older `kwyckr` safely:
    - macOS and Linux: into `/usr/local/bin` if you can write there, otherwise
      into `~/.local/bin`. If that folder is not on your `PATH`, the installer
      tells you the line to add.
-   - Windows: into `%LOCALAPPDATA%\Tachyon`, which it adds to your user
+   - Windows: into `%LOCALAPPDATA%\Kwyckr`, which it adds to your user
      `PATH`. Open a new terminal afterwards.
 
 Two environment variables change the defaults:
 
 | Variable | What it changes |
 |---|---|
-| `TAC_INSTALL_DIR` | The folder that receives `ty`. |
-| `TAC_BASE_URL` | Where the installer downloads the binary and `SHA256SUMS` from. |
+| `KWYCKR_INSTALL_DIR` | The folder that receives `kwyckr`. |
+| `KWYCKR_BASE_URL` | Where the installer downloads the binary and `SHA256SUMS` from. |
 
 ### Install a specific release, or roll back
 
-To install one release instead of the latest, point `TAC_BASE_URL` at that
+To install one release instead of the latest, point `KWYCKR_BASE_URL` at that
 release's download folder. Set it on `sh`, not on `curl`, and leave off the
-trailing slash. For example, to install 26.46.02:
+trailing slash. Put the release's version in place of `<version>`:
 
 ```sh
-curl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.sh \
-  | TAC_BASE_URL=https://github.com/d31ma/KWYCKR/releases/download/v26.46.02 sh
+curl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v<version>/install.sh \
+  | KWYCKR_BASE_URL=https://github.com/d31ma/KWYCKR/releases/download/v<version> sh
 ```
 
 ```powershell
-$env:TAC_BASE_URL = 'https://github.com/d31ma/KWYCKR/releases/download/v26.46.02'
-irm https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.ps1 | iex
+$env:KWYCKR_BASE_URL = 'https://github.com/d31ma/KWYCKR/releases/download/v<version>'
+irm https://github.com/d31ma/KWYCKR/releases/download/v<version>/install.ps1 | iex
 ```
 
+A release from before the rename has another program name and other setting
+names. To install one, follow the steps in the guide of that release:
+`https://github.com/d31ma/KWYCKR/blob/v<version>/docs/GUIDE.md`.
+
 The installer checks the binary against that release's `SHA256SUMS`, and
-replaces the installed `ty`.
+replaces the installed `kwyckr`.
 
 Rolling back `ty` alone is not enough after a project was migrated. An older
 `ty` does not read the new layout: 26.36.01 ignores `server/controllers/`,

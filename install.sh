@@ -2,7 +2,7 @@
 set -eu
 
 REPO="d31ma/KWYCKR"
-BASE="${KWYCKR_BASE_URL:-https://github.com/${REPO}/releases/download/v26.46.02}"
+BASE="${KWYCKR_BASE_URL:-https://github.com/${REPO}/releases/latest/download}"
 INSTALL_STEPS=5
 install_step=0
 

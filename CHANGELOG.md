@@ -1175,6 +1175,9 @@ own, independent major versions.
 - **A release no longer deploys the website.** A maintainer starts the
   deployment by hand after the release is public:
   `gh workflow run site-deploy.yml -f version=<version>`.
+- **The installers download the latest release.** They asked for one fixed
+  version before. To install another release, set `KWYCKR_BASE_URL` to its
+  download folder.
 
 ## [26.46.02] - 2026-11-10
 

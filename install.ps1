@@ -25,7 +25,7 @@ function Get-KwyckrBaseUrl {
         return $env:KWYCKR_BASE_URL
     }
     $repo = 'd31ma/KWYCKR'
-    return "https://github.com/$repo/releases/download/v26.46.02"
+    return "https://github.com/$repo/releases/latest/download"
 }
 
 function Get-KwyckrInstallDirectory {

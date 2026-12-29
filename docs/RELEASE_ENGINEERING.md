@@ -119,6 +119,12 @@ it, and it never creates its own tag. It:
     against the runtime that it emitted;
 13. makes the release public only after every verification succeeds.
 
+Without `KWYCKR_BASE_URL`, both installers download from
+`https://github.com/d31ma/KWYCKR/releases/latest/download`. GitHub sends that
+address to the release that step 13 marks as the latest, so no file holds a
+version that a release must change. `bun run test:installers` checks, without
+the network, that this release has every file that the installers ask for.
+
 The workflow never creates or moves a tag. It never overwrites a release
 asset. If a verification fails, the draft stays non-public so that people can
 investigate.
@@ -305,11 +311,12 @@ To put back a previous release, run the installer with that release's download
 folder:
 
 ```sh
-curl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v26.46.02/install.sh \
-  | TAC_BASE_URL=https://github.com/d31ma/KWYCKR/releases/download/v26.46.02 sh
+curl -fsSL https://github.com/d31ma/KWYCKR/releases/download/v<version>/install.sh \
+  | KWYCKR_BASE_URL=https://github.com/d31ma/KWYCKR/releases/download/v<version> sh
 ```
 
-The installers of releases after `v26.46.02` read `KWYCKR_BASE_URL` instead.
+A release from before the rename reads another setting. Follow the install
+steps in the guide of that release.
 
 Rolling back the binary does not roll back source changes. If you ran
 `yckr --kw migrate fix --write` after the upgrade, revert those source changes,
