@@ -777,7 +777,9 @@ fn stable_release_is_tag_gated_and_fail_closed() -> Result<(), Box<dyn std::erro
     assert!(workflow.contains("cosign verify-blob"));
     assert!(workflow.contains("sha256sum --check --strict SHA256SUMS"));
     assert!(workflow.contains("release-bad"));
-    assert!(workflow.contains("Copy-Item 'release/SHA256SUMS' 'release-bad/SHA256SUMS'"));
+    assert!(workflow.contains(
+        "Copy-Item \"release/$env:ASSET.sha256\" \"release-bad/$env:ASSET.sha256\""
+    ));
     assert!(workflow.contains("[IO.File]::AppendAllText"));
     assert!(workflow.contains("Checksum mismatch for $env:ASSET. Aborting."));
     assert!(

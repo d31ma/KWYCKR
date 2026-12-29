@@ -79,8 +79,8 @@ Each installer does these steps:
 
 1. It downloads the `kwyckr` binary for your system from the latest release, or
    from the folder that `KWYCKR_BASE_URL` names.
-2. It checks the binary against the release's `SHA256SUMS` file. If the
-   checksum is missing or wrong, it stops and installs nothing.
+2. It checks the binary against the `.sha256` file beside it in the release.
+   If the checksum is missing or wrong, it stops and installs nothing.
 3. It installs `kwyckr` and replaces an older `kwyckr` safely:
    - macOS and Linux: into `/usr/local/bin` if you can write there, otherwise
      into `~/.local/bin`. If that folder is not on your `PATH`, the installer
@@ -93,7 +93,7 @@ Two environment variables change the defaults:
 | Variable | What it changes |
 |---|---|
 | `KWYCKR_INSTALL_DIR` | The folder that receives `kwyckr`. |
-| `KWYCKR_BASE_URL` | Where the installer downloads the binary and `SHA256SUMS` from. |
+| `KWYCKR_BASE_URL` | Where the installer downloads the binary and its `.sha256` file from. |
 
 ### Install a specific release, or roll back
 
@@ -115,7 +115,7 @@ A release from before the rename has another program name and other setting
 names. To install one, follow the steps in the guide of that release:
 `https://github.com/d31ma/KWYCKR/blob/v<version>/docs/GUIDE.md`.
 
-The installer checks the binary against that release's `SHA256SUMS`, and
+The installer checks the binary against its `.sha256` file in that release, and
 replaces the installed `kwyckr`.
 
 Rolling back `ty` alone is not enough after a project was migrated. An older

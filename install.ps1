@@ -61,8 +61,8 @@ function Get-KwyckrAsset {
 }
 
 function Get-KwyckrChecksums {
-    param([string]$BaseUrl)
-    $sumsContent = (Invoke-WebRequest -Uri "$BaseUrl/SHA256SUMS" -UseBasicParsing).Content
+    param([string]$BaseUrl, [string]$asset)
+    $sumsContent = (Invoke-WebRequest -Uri "$BaseUrl/$asset.sha256" -UseBasicParsing).Content
     if ($sumsContent -is [byte[]]) {
         return [Text.Encoding]::UTF8.GetString($sumsContent)
     }
@@ -71,7 +71,7 @@ function Get-KwyckrChecksums {
 
 function Assert-KwyckrChecksum {
     param([string]$BaseUrl, [string]$asset, [string]$download)
-    $sums = Get-KwyckrChecksums $BaseUrl
+    $sums = Get-KwyckrChecksums $BaseUrl $asset
     $pattern = "^[0-9a-fA-F]{64}\s+$([regex]::Escape($asset))$"
     $line = $sums -split "`n" | Where-Object { $_.Trim() -match $pattern } | Select-Object -First 1
     if (-not $line) {

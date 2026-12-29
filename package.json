@@ -104,6 +104,7 @@
     "test:server-probe": "node scripts/release/server-probe-test.mjs",
     "test:product-binaries": "node --test scripts/product-binaries.test.mjs",
     "test:release-version": "node --test scripts/release/release-version.test.mjs",
+    "test:program-checksums": "bun test --timeout 60000 scripts/release/program-checksums.test.mjs",
     "test:installers": "node --test scripts/release/installers.test.mjs",
     "test:libtest-run": "node --test scripts/libtest-run.test.mjs"
   },

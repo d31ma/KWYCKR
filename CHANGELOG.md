@@ -1178,6 +1178,10 @@ own, independent major versions.
 - **The installers download the latest release.** They asked for one fixed
   version before. To install another release, set `KWYCKR_BASE_URL` to its
   download folder.
+- **Each program in a release has its own checksum file.** The file
+  `kwyckr-linux-x64.sha256` holds the SHA-256 and the name of
+  `kwyckr-linux-x64`, so `sha256sum --check` reads it. The installers check
+  this file. `SHA256SUMS` still covers every file of the release.
 
 ## [26.46.02] - 2026-11-10
 

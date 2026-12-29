@@ -32,6 +32,7 @@ Use a release `kwyckr` for tier 3
 | `scripts/product-binaries.mjs`, `scripts/machine-config.mjs` | `test:product-binaries`, `test:install-kyckr` and `test:install-toolchains` |
 | `scripts/release/release-version.mjs`, `.github/workflows/publish.yml`, `.github/workflows/site-deploy.yml` | `test:release-version` |
 | `install.sh`, `install.ps1`, `.github/workflows/publish.yml` | `test:installers` |
+| `scripts/release/program-checksums.mjs`, `.github/workflows/publish.yml` | `test:program-checksums` |
 | `scripts/ci/install-kyckr.mjs` | `test:install-kyckr` |
 | `scripts/ci/install-toolchains.mjs` | `test:install-toolchains` |
 | `scripts/ci/pinned-typescript.mjs` | `test:pinned-typescript` |

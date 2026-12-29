@@ -52,15 +52,14 @@ class LatestRelease {
     for (const name of ['tools', 'files', 'installed']) mkdirSync(join(folder, name))
     writeFileSync(join(folder, 'tools/curl'), LatestRelease.CURL, { mode: LatestRelease.EXECUTABLE_MODE })
     writeFileSync(join(folder, 'tools/uname'), LatestRelease.UNAME, { mode: LatestRelease.EXECUTABLE_MODE })
-    LatestRelease.programs().forEach((name) => writeFileSync(join(folder, 'files', name), LatestRelease.program(name)))
-    LatestRelease.writeChecksums(join(folder, 'files'))
+    LatestRelease.programs().forEach((name) => LatestRelease.writeProgram(join(folder, 'files', name), name))
     return folder
   }
 
-  /** @param {string} files */
-  static writeChecksums(files) {
-    const lines = LatestRelease.programs().map((name) => LatestRelease.checksum(name))
-    writeFileSync(join(files, 'SHA256SUMS'), lines.join(''))
+  /** @param {string} path @param {string} name */
+  static writeProgram(path, name) {
+    writeFileSync(path, LatestRelease.program(name))
+    writeFileSync(`${path}.sha256`, LatestRelease.checksum(name))
   }
 
   /** @param {string} name @returns {string} */
@@ -121,6 +120,28 @@ test('a release without the program installs nothing', () => {
   rmSync(join(folder, 'files/kwyckr-macos-arm64'))
   assert.notEqual(LatestRelease.install(folder, LatestRelease.UNIX_SYSTEMS[0]).status, 0)
   assert.deepEqual(LatestRelease.installed(folder), [])
+})
+
+test('a release without the checksum file of the program installs nothing', () => {
+  const folder = LatestRelease.folder()
+  rmSync(join(folder, 'files/kwyckr-macos-arm64.sha256'))
+  const answer = LatestRelease.install(folder, LatestRelease.UNIX_SYSTEMS[0])
+  assert.notEqual(answer.status, 0)
+  assert.match(answer.stderr, /No checksum published for kwyckr-macos-arm64\. Aborting\./)
+  assert.deepEqual(LatestRelease.installed(folder), [])
+})
+
+test('a checksum file that states another checksum or another program installs nothing', () => {
+  for (const record of [`${'0'.repeat(64)}  kwyckr-macos-arm64\n`, LatestRelease.checksum('kwyckr-macos-x64')]) {
+    const folder = LatestRelease.folder()
+    writeFileSync(join(folder, 'files/kwyckr-macos-arm64.sha256'), record)
+    assert.notEqual(LatestRelease.install(folder, LatestRelease.UNIX_SYSTEMS[0]).status, 0)
+    assert.deepEqual(LatestRelease.installed(folder), [])
+  }
+})
+
+test('the Windows installer reads the checksum file beside the program', () => {
+  assert.ok(LatestRelease.text('install.ps1').includes('Invoke-WebRequest -Uri "$BaseUrl/$asset.sha256"'))
 })
 
 test('the Windows installer asks the latest release for a program that the release has', () => {
