@@ -6,13 +6,13 @@ import (
 )
 
 type WebHost struct {
-	ask   func(request string) string
+	ask   func(owner string, request string) string
 	fakes map[string]any
 }
 
 var Web = &WebHost{}
 
-func (host *WebHost) Connect(ask func(request string) string) {
+func (host *WebHost) Connect(ask func(owner string, request string) string) {
 	host.ask = ask
 }
 
@@ -26,7 +26,7 @@ func (host *WebHost) send(key string, request string) string {
 	if host.ask == nil {
 		return host.fakeAnswer(key)
 	}
-	return host.ask(request)
+	return host.ask(executingOwner(), request)
 }
 
 func (host *WebHost) fake(key string, value any) {

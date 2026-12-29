@@ -549,7 +549,11 @@ try {
   if (pageOwnsFileSystem) globalThis.fs = pageFileSystem
 }
 const taskAnswers = new TacTaskAnswers()
-const invokeGo = globalThis.__tachyonGo((payload) => { published.push(payload) }, storageHost, webHost, (task, text) => { taskAnswers.done(task, text) }, (owner, text) => socketHost(owner, text))
+const ownedWebHost = (owner, text) => {
+  const service = shells.get(owner)?.deref()
+  return service ? calling(service, () => webHost(text)) : webHost(text)
+}
+const invokeGo = globalThis.__tachyonGo((payload) => { published.push(payload) }, storageHost, ownedWebHost, (task, text) => { taskAnswers.done(task, text) }, (owner, text) => socketHost(owner, text))
 delete globalThis.__tachyonGo
 const transport = (text) => invokeGo(text)
 "
@@ -901,6 +905,8 @@ mod ordinary_browser_fixture;
 #[cfg(test)]
 mod reach_tests;
 
+#[cfg(test)]
+mod go_focus_after_wait_tests;
 #[cfg(test)]
 mod go_stream_tests;
 #[cfg(test)]
