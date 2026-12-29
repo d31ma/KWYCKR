@@ -156,11 +156,16 @@ pub(super) fn java_web_ready() -> bool {
             .output()
             .is_ok_and(|output| output.status.success())
     };
-    let tea_vm_problem = crate::tea_vm_tools::TeaVmTools::problem();
-    if let Some(problem) = &tea_vm_problem {
-        eprintln!("{problem}");
-    }
-    tea_vm_problem.is_none() && runs("javac", "-version") && runs("node", "--version")
+    let missing = |program: &str, flag: &str| {
+        (!runs(program, flag)).then(|| format!("{program} is not on PATH"))
+    };
+    let problem = crate::tea_vm_tools::TeaVmTools::problem()
+        .or_else(|| missing("javac", "-version"))
+        .or_else(|| missing("node", "--version"));
+    problem.is_none_or(|problem| {
+        let tools = format!("the Java web toolchain ({problem})");
+        crate::required_toolchain::RequiredToolchain::checked(&tools, false)
+    })
 }
 
 pub(super) fn run_driver(root: &Path, script: &str) -> serde_json::Value {

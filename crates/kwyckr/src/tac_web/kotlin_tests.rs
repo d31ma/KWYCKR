@@ -181,9 +181,11 @@ pub(super) fn kotlin_web_ready() -> bool {
             std::env::var_os("TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS").is_none(),
             "TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS is set, so this Kotlin web test must run, but {problem}"
         );
-        eprintln!("skipping: {problem}");
     }
-    problem.is_none()
+    problem.is_none_or(|problem| {
+        let tools = format!("the Kotlin web toolchain ({problem})");
+        crate::required_toolchain::RequiredToolchain::checked(&tools, false)
+    })
 }
 
 fn write(root: &Path, relative: &str, text: &str) -> PathBuf {
