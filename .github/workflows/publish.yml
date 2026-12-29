@@ -188,7 +188,8 @@ jobs:
           TAC_RELEASE_TARGET: ${{ matrix.target }}
         run: |
           set -euo pipefail
-          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          export SOURCE_DATE_EPOCH
           ./scripts/release/build-artifact.sh
 
       - name: Collect the native executable and archive
