@@ -6,6 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { parseArgs } from 'node:util';
 import { withServer } from './server-probe.mjs';
 
 /** @typedef {{frontend: string, backend: string}} PairBinaries */
@@ -25,6 +26,9 @@ class FeatureSmoke {
   static privateFileMode = 0o600
   static projectFolder = 'project'
   static keyFileName = 'backend.key'
+  static settingsFile = 'server/application.json'
+  static egressFlag = 'egress-floor'
+  static systemConfinement = 'os'
   static passMessage = 'PASS: counted loops, single entity decoding, route identity, viewport, immutable production start'
 
   static async run() {
@@ -54,8 +58,10 @@ class FeatureSmoke {
     const view = await FeatureSmoke.#writeProject(project)
     const bundle = await FeatureSmoke.#checkBundle(binaries.frontend, project)
     await writeFile(join(view, 'view.html'), '<main>Unpublished change</main>')
+    const egressFloor = FeatureSmoke.#egressFloor()
+    await FeatureSmoke.#writeSettings(project, egressFloor)
     const keyFile = await FeatureSmoke.#writeKeyFile(folder)
-    await FeatureSmoke.#withBackend(binaries.backend, project, keyFile, address => FeatureSmoke.#checkProductionStart(binaries.frontend, project, keyFile, address, bundle.published))
+    await FeatureSmoke.#withBackend(binaries.backend, FeatureSmoke.#serveArguments(project, keyFile, egressFloor), address => FeatureSmoke.#checkProductionStart(binaries.frontend, project, keyFile, address, bundle.published))
     assert.equal(await readFile(bundle.output, 'utf8'), bundle.published, 'start must not rebuild sources')
   }
 
@@ -96,6 +102,23 @@ class FeatureSmoke {
     assert.ok(published.includes('name="viewport"'))
   }
 
+  /** @returns {string} */
+  static #egressFloor() {
+    const { values } = parseArgs({ options: { [FeatureSmoke.egressFlag]: { type: 'string', default: FeatureSmoke.systemConfinement } } })
+    return String(values[FeatureSmoke.egressFlag])
+  }
+
+  /** @param {string} project @param {string} enforcement @returns {Promise<void>} */
+  static async #writeSettings(project, enforcement) {
+    await mkdir(join(project, 'server'), { recursive: true })
+    await writeFile(join(project, FeatureSmoke.settingsFile), JSON.stringify({ egress: { enforcement } }))
+  }
+
+  /** @param {string} project @param {string} keyFile @param {string} egressFloor @returns {string[]} */
+  static #serveArguments(project, keyFile, egressFloor) {
+    return ['serve', project, '--production', '--key-file', keyFile, `--${FeatureSmoke.egressFlag}`, egressFloor]
+  }
+
   /** @param {string} folder @returns {Promise<string>} */
   static async #writeKeyFile(folder) {
     const keyFile = join(folder, FeatureSmoke.keyFileName)
@@ -106,14 +129,13 @@ class FeatureSmoke {
 
   /**
    * @param {string} binary
-   * @param {string} project
-   * @param {string} keyFile
+   * @param {string[]} serveArguments
    * @param {(address: string) => Promise<void>} work
    * @returns {Promise<void>}
    */
-  static async #withBackend(binary, project, keyFile, work) {
+  static async #withBackend(binary, serveArguments, work) {
     const readiness = FeatureSmoke.#readiness()
-    const backend = await SupervisedCommand.start(binary, ['serve', project, '--production', '--key-file', keyFile], { onStdout: readiness.read, onStderr: readiness.read })
+    const backend = await SupervisedCommand.start(binary, serveArguments, { onStdout: readiness.read, onStderr: readiness.read })
     try {
       await work(await FeatureSmoke.#backendAddress(readiness, backend))
     } finally {

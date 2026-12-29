@@ -589,12 +589,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          egress_floor=os
           if [ "${RUNNER_OS}" = Windows ]; then
-            export YON_EGRESS_ENFORCEMENT=proxy
+            egress_floor=proxy
           fi
           node scripts/schema-contract-smoke.mjs
           node scripts/native/companion-test.mjs
-          node scripts/release/feature-smoke.mjs
+          node scripts/release/feature-smoke.mjs --egress-floor "${egress_floor}"
 
       - name: Install checksum-pinned Kotlin, the Kotlin/Wasm stdlib, Dart and TeaVM for the website's services
         if: matrix.os == 'linux-x64'

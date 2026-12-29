@@ -582,6 +582,7 @@ jobs:
           bun run test:installers
           bun run test:program-checksums
           bun run test:lifecycle-drill
+          bun run test:feature-smoke
           bun run test:install-kyckr
           bun run test:install-toolchains
 

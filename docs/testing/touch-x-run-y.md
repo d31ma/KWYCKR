@@ -34,6 +34,7 @@ Use a release `kwyckr` for tier 3
 | `install.sh`, `install.ps1`, `.github/workflows/publish.yml` | `test:installers` |
 | `scripts/release/program-checksums.mjs`, `.github/workflows/publish.yml` | `test:program-checksums` |
 | `scripts/release/lifecycle-drill.sh`, `scripts/release/release-version.mjs` | `test:lifecycle-drill` |
+| `scripts/release/feature-smoke.mjs`, `.github/workflows/publish.yml` | `test:feature-smoke` |
 | `scripts/ci/install-kyckr.mjs` | `test:install-kyckr` |
 | `scripts/ci/install-toolchains.mjs` | `test:install-toolchains` |
 | `scripts/ci/pinned-typescript.mjs` | `test:pinned-typescript` |
