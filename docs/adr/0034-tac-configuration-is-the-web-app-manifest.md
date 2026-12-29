@@ -1,7 +1,8 @@
 # ADR 0034: Tac Configuration Is the Web App Manifest, and Each Realm Keeps Its Own
 
 - Status: Accepted; amended by [ADR 0052](0052-the-manifest-is-the-tac-configuration.md)
-  (the `tac` member also holds Tachyon's own settings)
+  (the `tac` member also holds Tachyon's own settings), and by the
+  amendment of 2026-12-29 below (the build settings are not published)
 - Date: 2026-09-23
 - Amends: [ADR 0026](0026-json-results-and-separated-configuration.md)
   (where public Tac configuration lives and is published)
@@ -74,3 +75,21 @@ which a browser ignores.
   `/manifest.webmanifest`.
 - The application-config contract moves to v3 (Yon only). The v2 schema stays
   as published history.
+
+## Amendment (2026-12-29): the build settings are not published
+
+The build no longer publishes the manifest unchanged. It leaves out the
+members of `tac` that only the build reads, such as `html`, `frames`,
+`metadata`, `browserApis` and `budgets`. The list is
+`TacMember::FRAMEWORK_MEMBERS` in the YCKR crates.
+
+Three of these members stay, because a server reads them from the built
+bundle:
+
+- `tac.origin`: the host name of the site itself;
+- `tac.outgoing`: the hosts that the pages may reach;
+- `tac.yon`: the origins of the Server.
+
+The browser's members, such as `name` and `icons`, stay. The application's own
+values in `tac` stay too, so a service binds them as before. A service can no
+longer read a build setting from `/manifest.webmanifest`.
