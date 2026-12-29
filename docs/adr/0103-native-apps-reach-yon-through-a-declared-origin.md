@@ -424,7 +424,7 @@ In the cloud on 2026-10-19:
 - A staged C# companion was built with .NET 10 and run against a local
   server. It covered task answers, status, limit, deadline, cancel and the
   refusals.
-- `scripts/yon-reach-fixture-test.mjs` passed in Chromium. It covers an HTTP
+- `scripts/server-reach-fixture-test.mjs` passed in Chromium. It covers an HTTP
   route, a stream, a socket, a topic, a `@Check` 422 and a `SignedIn` route,
   with the page on one origin and Yon on another.
 
@@ -495,7 +495,7 @@ and clicks the page in the web process's own accessibility tree there.
 ## Amendment (2026-10-19): the Windows app builds with MSVC and NativeAOT (RW1)
 
 The NET3 amendment left the MSVC and NativeAOT build of the Windows app
-unrun. On Windows 11 ARM64, over SSH, `scripts/native/yon-reach-fixture.py`
+unrun. On Windows 11 ARM64, over SSH, `scripts/native/server-reach-fixture.py`
 wrote the reach fixture with linked Rust and C# services, and
 `ty build --target windows` built it with MSVC 14.44 and .NET 10.0.302. The
 app folder held an ARM64 `YonReach.exe`, a NativeAOT `TachyonCompanion.dll`

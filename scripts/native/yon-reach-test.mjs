@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ProductBinaries } from '../product-binaries.mjs'
 import { withServer } from '../release/server-probe.mjs'
-import { YonReachFixture } from './yon-reach-fixture.mjs'
+import { ServerReachFixture } from './server-reach-fixture.mjs'
 
 class YonReachTest {
   /** @type {'debug'|'release'} */
@@ -20,7 +20,7 @@ class YonReachTest {
   static services = process.env.TAC_YON_SERVICES ?? 'swift'
   static serviceNames = { swift: 'Swift', rust: 'Rust', kotlin: 'Kotlin' }
   static androidOrigin = 'https://appassets.tachyon.local'
-  static androidPackage = YonReachFixture.applicationId.replaceAll('-', '_')
+  static androidPackage = ServerReachFixture.applicationId.replaceAll('-', '_')
   static appOrigin = 'tachyon-app://bundle'
   static proofTimeout = 90000
   static pause = 250
@@ -57,10 +57,10 @@ class YonReachTest {
     try {
       const yonPort = await this.freePort()
       const origin = yonOrigin ?? `http://127.0.0.1:${yonPort}`
-      YonReachFixture.prepare(fixture, { yonOrigin: typeof origin === 'function' ? origin(yonPort) : origin, appOrigins, native, services: this.services })
+      ServerReachFixture.prepare(fixture, { yonOrigin: typeof origin === 'function' ? origin(yonPort) : origin, appOrigins, native, services: this.services })
       const build = target === 'web' ? ['bundle', fixture] : ['build', fixture, '--target', target]
       this.run(this.binary, build)
-      if (native) YonReachFixture.assertLinked(path.join(fixture, 'dist', target), this.serviceNames[this.services])
+      if (native) ServerReachFixture.assertLinked(path.join(fixture, 'dist', target), this.serviceNames[this.services])
       const app = ProductBinaries.wholeApp(this.profile)
       await withServer(app.binary, ProductBinaries.wholeAppArguments('serve', fixture, ['--no-watch', '--port', String(yonPort)]), async () => {
         await body({ fixture, yonPort })
@@ -81,7 +81,7 @@ class YonReachTest {
           const page = await browser.newPage()
           await page.goto((await pages('/')).url)
           await page.waitForFunction(() => ['done', 'error'].includes(document.querySelector('#yon-phase')?.textContent), null, { timeout: this.proofTimeout })
-          YonReachFixture.assertProof(JSON.parse(await page.textContent('#yon-proof')), { pageOrigin, native: false })
+          ServerReachFixture.assertProof(JSON.parse(await page.textContent('#yon-proof')), { pageOrigin, native: false })
         } finally {
           await browser.close()
         }
@@ -109,11 +109,11 @@ class YonReachTest {
   static async macos() {
     await this.withYon(async ({ fixture }) => {
       const application = this.application(fixture, 'macos')
-      const file = path.join(this.run('/usr/bin/getconf', ['DARWIN_USER_TEMP_DIR']), YonReachFixture.proofFile)
+      const file = path.join(this.run('/usr/bin/getconf', ['DARWIN_USER_TEMP_DIR']), ServerReachFixture.proofFile)
       rmSync(file, { force: true })
       this.run('/usr/bin/open', ['-n', application])
       try {
-        YonReachFixture.assertProof(await this.proof(file), { pageOrigin: this.appOrigin, native: true })
+        ServerReachFixture.assertProof(await this.proof(file), { pageOrigin: this.appOrigin, native: true })
       } finally {
         spawnSync('/usr/bin/pkill', ['-f', path.join(application, 'Contents/MacOS')])
       }
@@ -153,10 +153,10 @@ class YonReachTest {
       const run = async ({ fixture }) => {
         const application = this.application(fixture, 'ios')
         this.simctl('install', this.device, application)
-        this.simctl('launch', this.device, YonReachFixture.applicationId)
-        const container = this.simctl('get_app_container', this.device, YonReachFixture.applicationId, 'data')
-        YonReachFixture.assertProof(await this.proof(path.join(container, 'tmp', YonReachFixture.proofFile)), { pageOrigin: this.appOrigin, native: true })
-        this.simctl('terminate', this.device, YonReachFixture.applicationId)
+        this.simctl('launch', this.device, ServerReachFixture.applicationId)
+        const container = this.simctl('get_app_container', this.device, ServerReachFixture.applicationId, 'data')
+        ServerReachFixture.assertProof(await this.proof(path.join(container, 'tmp', ServerReachFixture.proofFile)), { pageOrigin: this.appOrigin, native: true })
+        this.simctl('terminate', this.device, ServerReachFixture.applicationId)
       }
       const options = { appOrigins: [this.appOrigin], native: true, target: 'ios' }
       if (secure) await this.withTls((origin, body) => this.withYon(body, options, origin), run)
@@ -176,8 +176,8 @@ class YonReachTest {
   /** @param {string} fixture */
   static androidApk(fixture) {
     const output = path.join(fixture, 'dist/android')
-    YonReachFixture.assertLinked(output, this.serviceNames[this.services])
-    return path.join(output, YonReachFixture.applicationName, `${YonReachFixture.applicationName}.apk`)
+    ServerReachFixture.assertLinked(output, this.serviceNames[this.services])
+    return path.join(output, ServerReachFixture.applicationName, `${ServerReachFixture.applicationName}.apk`)
   }
 
   /** @param {string} apk */
@@ -212,7 +212,7 @@ class YonReachTest {
         const page = browser.contexts()[0].pages()[0]
         assert.ok(page, 'the Android WebView exposes a live document')
         await page.waitForFunction(() => ['done', 'error'].includes(globalThis.__tachyonTac?.service('yonReach')?.phase), null, { timeout: this.proofTimeout })
-        YonReachFixture.assertProof(JSON.parse(await page.evaluate(() => __tachyonTac.service('yonReach').proof)), { pageOrigin: this.androidOrigin, native: true })
+        ServerReachFixture.assertProof(JSON.parse(await page.evaluate(() => __tachyonTac.service('yonReach').proof)), { pageOrigin: this.androidOrigin, native: true })
         const linkedPid = await page.evaluate(() => __tachyonTac.service('yonReach').record())
         assert.equal(Number(linkedPid), Number(pid), 'the linked service ran inside the Android app process')
       } finally {

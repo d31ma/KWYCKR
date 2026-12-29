@@ -332,7 +332,7 @@ The per-target support table (ADR 0102) marks `tac.cache` honored on macOS,
 Windows, iOS and Android, and adapted on Linux, where the web view session
 is not kept after the app quits (ST1). `compiler::yon_reads_tests` checks the
 rules, the offline answer and the write eviction in Node, and
-`scripts/yon-reads-browser-test.mjs` checks them in Chromium, Firefox and
+`scripts/server-reads-browser-test.mjs` checks them in Chromium, Firefox and
 WebKit against a real `ty serve` on another origin that is then stopped.
 The airplane-mode runs on the iOS simulator and the Android emulator run on
 a Mac.
@@ -393,7 +393,7 @@ browser test called the exchange without that transport, so it did not see
 the hole.
 
 `compiler::yon_reads_tests` checks that a web build ships the file next to
-the worker registration. `scripts/yon-reads-web-browser-test.mjs` bundles a
+the worker registration. `scripts/server-reads-web-browser-test.mjs` bundles a
 web app, serves its pages with `ty preview --static` on one port and Yon
 with `ty serve` on another, makes a `Cached` read, takes the browser
 offline while Yon still runs, and checks in Chromium, Firefox and WebKit

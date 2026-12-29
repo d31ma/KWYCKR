@@ -3,7 +3,7 @@ import { createServer as createPlainServer, request } from 'node:http'
 import { createServer } from 'node:https'
 import { connect } from 'node:net'
 import path from 'node:path'
-import { PythonTacPublicAssets } from './python-tac-public-assets.mjs'
+import { PythonPublicAssets } from './python-public-assets.mjs'
 
 /** @typedef {{down: boolean, attempts: string[]}} PythonTacTestNetwork */
 /** @typedef {{origin: string, proxy: string, network: PythonTacTestNetwork}} PythonTacTestSite */
@@ -16,7 +16,7 @@ export class PythonTestOrigin {
   }
 
   static async publicStatic(fixture, probe) {
-    const assets = await PythonTacPublicAssets.read(path.join(fixture, 'dist'))
+    const assets = await PythonPublicAssets.read(path.join(fixture, 'dist'))
     return PythonTestOrigin.serve(fixture, (incoming, outgoing) => assets.respond(incoming, outgoing), probe)
   }
 

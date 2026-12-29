@@ -10,11 +10,11 @@ import { chromium } from 'playwright'
 import { ProductBinaries } from './product-binaries.mjs'
 import { withServer } from './release/server-probe.mjs'
 
-class YonReachFixtureTest {
+class ServerReachFixtureTest {
   static repository = fileURLToPath(new URL('..', import.meta.url))
   /** @type {'debug'|'release'} */
   static profile = 'release'
-  static binary = ProductBinaries.kwyckr(YonReachFixtureTest.profile)
+  static binary = ProductBinaries.kwyckr(ServerReachFixtureTest.profile)
   static python = process.env.TAC_PYTHON ?? 'python3'
   static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'yon-reach-'))
   static timeout = 15000
@@ -56,7 +56,7 @@ class YonReachFixtureTest {
   }
 
   static prepare(pageOrigin, yonOrigin) {
-    const script = path.join(this.repository, 'scripts/native/yon-reach-fixture.py')
+    const script = path.join(this.repository, 'scripts/native/server-reach-fixture.py')
     this.run(this.python, [script, this.fixture, 'web', yonOrigin, '--page-origin', pageOrigin])
     this.run(this.binary, ['bundle', this.fixture])
   }
@@ -140,4 +140,4 @@ class YonReachFixtureTest {
   }
 }
 
-await YonReachFixtureTest.main()
+await ServerReachFixtureTest.main()

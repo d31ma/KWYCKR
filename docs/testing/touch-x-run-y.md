@@ -25,9 +25,9 @@ Use a release `kwyckr` for tier 3
 | `template/tac-stream-query.js` | `test:streams-browser` and `test:application-events` |
 | `template/tac-client.js` | `test:native-task-answers`, `test:native-bridge-bounds` (and tier 3 below) |
 | `YCKR crates/yckr-source/src/behavior/runtime.js` | `test:behavior-runtime` |
-| `scripts/python-tac-public-assets.mjs` | `test:python-tac-public-assets` |
+| `scripts/python-public-assets.mjs` | `test:python-public-assets` |
 | `scripts/site-deploy.mjs` | `test:site-deploy` |
-| `scripts/ci/install-fylo.mjs` | `test:install-fylo` |
+| `scripts/ci/install-fylo.mjs` | `test:install-byckr` |
 | `scripts/release/server-probe.mjs`, `scripts/supervised-command.mjs`, `scripts/cargo-artifacts.mjs` | `test:server-probe` |
 | `scripts/product-binaries.mjs`, `scripts/machine-config.mjs` | `test:product-binaries`, `test:install-kyckr` and `test:install-toolchains` |
 | `scripts/release/release-version.mjs`, `.github/workflows/publish.yml`, `.github/workflows/site-deploy.yml` | `test:release-version` |
@@ -62,18 +62,18 @@ Use a release `kwyckr` for tier 3
 | --- | --- |
 | `template/native-view-builder.js`, `template/native-view-runtime.js`, `compiler/page_native_view.rs`, `scripts/native-view-web-browser-gate.mjs` | `test:native-view-web-browser` |
 | `native/native_view_host/**`, `native/native_view_host_source.rs`, `template/native-view-runtime.js`, `scripts/native/native-view-macos-test.mjs`, `scripts/native/NativeViewMacOsCheck.swift` | `test:native-view-macos` (macOS only, `mac-heavy --gui`) |
-| `template/tac-client.js` | `test:tac-client`, `test:runtime-browser`, `test:tac-events`, `test:dom-keep-browser`, `test:page-apps-browser` |
+| `template/tac-client.js` | `test:page-client`, `test:runtime-browser`, `test:page-events`, `test:dom-keep-browser`, `test:page-apps-browser` |
 | `template/tac-shell.js`, `compiler/shell_layout.rs`, `tests/fixtures/tac-page-apps/**`, `scripts/page-apps-browser-gate.mjs` | `test:page-apps-browser` |
 | `template/tac-storage.js`, `template/tac-preference-*.js`, `src/storage/**`, `src/storage.rs` | `test:storage-browser` |
 | `template/tac-web-push.js`, `template/tac-push-sw.js`, `src/web_api_clients.rs` | `test:web-apis-browser` |
-| `template/tac-yon-reads.js`, `template/tac-http.js` | `test:yon-reads-browser`, `test:yon-reads-web-browser` |
+| `template/tac-yon-reads.js`, `template/tac-http.js` | `test:server-reads-browser`, `test:server-reads-web-browser` |
 | `template/authored-root-update.js`, `tests/fixtures/tac-authored-node-retention/**` | `test:authored-node-browser`, `test:dom-keep-browser` |
 | `template/html_names.rs`, `tests/fixtures/tac-svg-namespace/**` | `test:svg-namespace-browser` |
 | `template/{bound_*,braced_attribute}.rs`, `tests/fixtures/tac-element-properties/**` | `test:element-properties-browser` |
 | `template/component*.rs`, `tests/fixtures/tac-component-scope/**` | `test:component-scope-browser` |
 | template logic/loop compile, `tests/fixtures/tac-logic-controls/**` | `test:logic-controls-browser` |
 | `template/expression.rs` | `test:island-expression` |
-| `template/{event_*,tac-event-options.js}`, `src/events/**` | `test:events-browser`, `test:tac-events` |
+| `template/{event_*,tac-event-options.js}`, `src/events/**` | `test:events-browser`, `test:page-events` |
 | `src/compiler/exported_elements.rs` | `test:web-components-browser` |
 | `src/topics.rs`, `src/topic_*.rs`, `src/server/topic_hub.rs`, `src/handler/topic_bus/**` | `test:topics-browser` |
 | `src/hot_update*`, `src/server/hot_update_hub.rs` | `test:hot-update-browser` |
@@ -81,7 +81,7 @@ Use a release `kwyckr` for tier 3
 | `src/tac_cpp/**`, `src/yon_cpp/**` | `test:cpp-services-browser` |
 | `src/tac_lua/**`, `src/lua_source/**` | `test:lua-null-arguments-browser` |
 | `src/tac_dart/**` | `test:first-app-dart-browser` |
-| `src/yon/**` | `test:yon-origin-browser`, `test:yon-reach-browser` |
+| `src/yon/**` | `test:server-origin-browser`, `test:server-reach-browser` |
 | `src/companion/**`, `src/companion.rs` | `test:native-companion` |
 | service worker / offline code in `src/compiler.rs`, `src/server/**`, `compiler/shell_layout.rs` | `test:preview-offline-browser`, `test:service-worker-browser` |
 | `src/server/**` (host, cookies) | `test:localhost-subdomain-browser` |
