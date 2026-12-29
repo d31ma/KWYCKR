@@ -105,7 +105,7 @@ async function checkScaffold() {
   assert.equal(await exists(path.join(project, '.env.test')), false, 'only root .env is supported');
   assert.equal(
     await readFile(path.join(project, '.env.example'), 'utf8'),
-    '# Copy to .env and add only server secrets. Never commit .env.\n# YON_DATASOURCE_PASSWORD=replace-me\n',
+    '# Copy to .env and add only server secrets. Never commit .env.\n# DATABASE_PASSWORD=replace-me\n',
     '.env.example contains only a commented secret placeholder',
   );
   assert.deepEqual(JSON.parse(await readFile(path.join(project, 'server/application.json'), 'utf8')), {

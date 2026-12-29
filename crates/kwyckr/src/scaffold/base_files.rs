@@ -92,9 +92,9 @@ impl BaseFiles {
              - Put startup behavior in a registered Service's `OnStart` method. {shell}Shared scripts do not run application startup.\n\
              - Stateless shared utilities belong in `client/shared/utils/TopicUtils.<ext>`, one matching class with static methods. Registered Services own state and lifecycle behavior.\n\
              - `server/application.json` belongs to the server only. Its members are the server's configuration without secrets, read as `yon.*` paths.\n\
-             - The server's host and port come from the CLI arguments first, then from `server/application-<profile>.json` (chosen with `YON_PROFILE`), then from `server/application.json`.\n\
+             - The server's host and port come from the CLI arguments first, then from `server/application.<name>.json` (chosen with `yckr --k serve --profile <name>`), then from `server/application.json`.\n\
              - Datasource and Redis settings configure adapters that the application owns. They do not open connections by themselves.\n\
-             - Put secrets only in `.env` at the project root, for example `YON_DATASOURCE_PASSWORD=...`. Each underscore becomes a nested lowercase key (`yon.datasource.password`). Never commit credentials.\n\
+             - Put secrets only in `.env` at the project root, for example `DATABASE_PASSWORD=...`. A setting in `server/application.json` reads a secret by its name, for example `\"password\": \"${{DATABASE_PASSWORD}}\"` in `datasource`. Never commit credentials.\n\
              - Server handlers can read their private `APPLICATION_JSON` snapshot.\n\
              - Only `client/manifest.json` reaches client builds, and builds never open `.env`. Settings from the parent environment cannot override application values.\n\
              - Restart the server after you change its configuration or secrets.\n"
