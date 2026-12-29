@@ -1662,7 +1662,18 @@ const renderComponent = async (node, environment, path) => {
 }
 
 const countIteration = () => {
-  if (++Rendering.iterationCount > 100000) throw new RangeError('Client view exceeds 100,000 iterations.')
+  if (++Rendering.iterationCount > ViewLimits.iterations) ViewLimits.refuse(`The loops of this view run more than ${ViewLimits.iterations} times together.`)
+}
+
+class ViewLimits {
+  static loopItems = 10000
+  static iterations = 100000
+  static nodes = 100000
+
+  /** @param {string} problem @returns {never} */
+  static refuse(problem) {
+    throw new RangeError(`${problem} The view was not updated. Show fewer items at a time, for example one page of a long list.`)
+  }
 }
 
 /** @param {RenderContext} context */
@@ -1670,7 +1681,7 @@ const renderIteration = async (node, environment, path, context) => {
   const fragment = document.createDocumentFragment()
   const values = await evaluate(node.iterable, environment)
   if (!Array.isArray(values)) return fragment
-  if (values.length > 10000) throw new RangeError('Iteration exceeds 10,000 items.')
+  if (values.length > ViewLimits.loopItems) ViewLimits.refuse(`The loop "${node.binding}" has ${values.length} items, but a loop can show at most ${ViewLimits.loopItems}.`)
   for (let index = 0; index < values.length; index += 1) {
     countIteration()
     const local = childEnvironment(environment, { [node.binding]: values[index], $index: index })
@@ -1698,7 +1709,7 @@ const renderCounted = async (node, environment, path, context) => {
   let index = 0
   for (let counter = from; countedLoopContinues(node.comparison, counter, to); counter += step) {
     countIteration()
-    if (index >= 10000) throw new RangeError('Iteration exceeds 10,000 items.')
+    if (index >= ViewLimits.loopItems) ViewLimits.refuse(`The loop "${node.binding}" runs more than ${ViewLimits.loopItems} times.`)
     const local = childEnvironment(environment, { [node.binding]: counter, $index: index })
     fragment.append(await renderNodes(node.children || [], local, `${path}.${index}`, context))
     index += 1
@@ -1725,7 +1736,7 @@ const renderSwitch = async (node, environment, path, context) => {
 /** @param {RenderContext} context */
 const renderNode = async (node, environment, path, context) => {
   Rendering.nodeCount += 1
-  if (Rendering.nodeCount > 100000) throw new RangeError('Client view exceeds 100,000 nodes.')
+  if (Rendering.nodeCount > ViewLimits.nodes) ViewLimits.refuse(`This view has more than ${ViewLimits.nodes} nodes.`)
   if (node.k === 'text') return renderText(node.parts, environment)
   if (node.k === 'comment') return document.createComment(node.value || '')
   if (node.k === 'outlet') return ShellView.module.renderOutlet(context)
