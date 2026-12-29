@@ -397,6 +397,21 @@ export default class BasketService {
 }
 ```
 
+A JavaScript or TypeScript method that an `on:` binding calls receives the
+browser event first, and then the arguments that you write in the view. For
+example, the view passes one argument, and the method has two parameters:
+
+```html
+<button on:click="basket.remove(item.id)">Remove</button>
+```
+
+```javascript
+remove(event, id) { this.items = this.items.filter((item) => item.id !== id) }
+```
+
+A method in any other language receives only the arguments that you write. In
+Python, the same method is `def remove(self, id: str) -> None:`.
+
 By default, a service is a page singleton:
 
 - The framework constructs it when the first component that names it renders.
