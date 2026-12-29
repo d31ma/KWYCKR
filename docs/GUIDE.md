@@ -947,6 +947,10 @@ JSON line to standard error per request; the path has no query string, and it
 is off by default. The old `TAC_BUILD_JOBS`, `TAC_ALLOW_UNTESTED` and
 `TAC_ACCESS_LOG` variables have no effect.
 
+The old `YON_EGRESS_ENFORCEMENT` variable has no effect either. The setting is
+now `egress.enforcement` in `server/application.json`. See
+[Security boundary](#security-boundary).
+
 | Variable | What it changes |
 | --- | --- |
 | `TAC_HANDLER_COMPILE_SECONDS` | How long one Server handler compile may run. Default 60, at most 900. `0` or a value that is not a whole number keeps the default. |
@@ -954,7 +958,6 @@ is off by default. The old `TAC_BUILD_JOBS`, `TAC_ALLOW_UNTESTED` and
 | `TAC_HANDLER_STDERR` | `1` or `true` writes each handler call's standard error to `yckr`'s standard error as `{"event":"handler.stderr","request_id","route","handler","stderr","truncated"}`. It covers every kind of call, including streams, sockets and calls that fail, and leaves out `YonLog` lines, which are written as `handler.log`. The event holds the handler's own output, so turn it on only where that output may be logged. Off by default. |
 | `TAC_HANDLER_LOG_LEVEL` | The lowest `YonLog` level that `yckr` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. Any other value keeps the default. |
 | `TAC_CPP_TEST_COMPILER` | The compiler for C++ test units. Default `clang++`. |
-| `YON_EGRESS_ENFORCEMENT` | `os` (the default): the operating system confines handler network access, and `yckr --k serve --production` refuses with `KY2113` where it cannot. `proxy`: only the outgoing request guard, for a platform that limits egress itself. Set it in the environment of `yckr`; no project file can set it, and handlers never receive it. Any other value fails with `KY2113`. See [Security boundary](#security-boundary). |
 
 `yckr --kw doctor` and `yckr --k doctor` name the tools that a project still
 needs.
@@ -1069,13 +1072,26 @@ When the server cannot apply the layer:
   `handler.egress_unenforced` warning.
 
 Where the platform already limits egress, such as a serverless network
-policy, a VPC egress rule or a container network policy, set
-`YON_EGRESS_ENFORCEMENT=proxy` in the environment of `yckr`.
-`yckr --k serve --production` then runs the guard without the operating-system
-layer, and logs `handler.egress_unenforced` once. On Windows, and on Linux
-kernels older than 6.7, `yckr --k serve --production` needs it. A handler can
-no longer open a connection that is not HTTP, such as its own database driver;
-managed storage goes through the resource endpoint and keeps working.
+policy, a VPC egress rule or a container network policy, the server can run
+with only the outgoing request guard. This needs two settings:
+
+- The project sets `"egress": {"enforcement": "proxy"}` in
+  `server/application.json` or in a profile. The default is `os`.
+- The operator starts the server with
+  `yckr --k serve --production --egress-floor proxy`.
+
+The floor is the weakest enforcement that the operator allows. Its default is
+`os`. A project that is weaker than the floor does not start, and `KY2113`
+names both values. A development server has the floor `os` too, so put `proxy`
+in a profile for production, such as `server/application.production.json`, and
+add `--profile production`.
+
+With both settings, `yckr --k serve --production` runs the guard without the
+operating-system layer, and logs `handler.egress_unenforced` once. On Windows,
+and on Linux kernels older than 6.7, `yckr --k serve --production` needs both.
+A handler can no longer open a connection that is not HTTP, such as its own
+database driver; managed storage goes through the resource endpoint and keeps
+working.
 
 ### Environment-selected Server isolation
 
