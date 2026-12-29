@@ -245,24 +245,31 @@ previous release and roll back to it. It runs on macOS and Linux:
 2. It checks the candidate archive the same way. It also checks that a
    modified binary fails verification, and that the candidate binary is not
    the previous release's binary.
-3. It installs the previous `ty` and scaffolds a sample app with it. The app
-   has a Server route that serves `server/data/notes.json`, a `.env` file with
-   one `YON_` secret, and a git commit of its source.
-4. It bundles and starts the app with the previous `ty`, checks that the app
+3. It installs the previous `kwyckr` and scaffolds a sample app with it. The
+   app has a Server controller that serves `server/data/notes.json`, a `.env`
+   file with one secret, and a git commit of its source.
+4. It bundles and starts the app with the previous `kwyckr`, checks that the app
    serves the stored data, and stops it with SIGTERM. Then it records the
    SHA-256 of every project file outside `dist/` and `.git/`.
 5. It upgrades the binary in place, using the same staged rename as
    `install.sh`, and checks that the upgrade changed no project file.
 6. It migrates the app the way a user would: `yckr --kw migrate check`, then
-   `yckr --kw migrate fix --write`, with no manual edits. The fix must move the
-   route to `server/controllers/` and the page's stylesheet and script out of
-   `client/pages/`. Then it bundles and serves the app with the cache and
-   `dist/` that the previous release left.
+   `yckr --kw migrate fix --write`, with no manual edits. After the fix, the app
+   has its controller in `server/controllers/`, no `server/routes/` folder, and
+   only `view.html` in `client/pages/`. Then it bundles and serves the app with
+   the cache and `dist/` that the previous release left.
 7. It rolls back by downloading the previous archive again and installing its
    binary. It reverts the migration's source changes with `git checkout` and
    `git clean`. Then it bundles and serves the app with the cache and `dist/`
    that the candidate left.
 8. It uninstalls and checks that nothing is left behind.
+
+Release `26.46.02` has no `kwyckr-*` archives. Only when the previous release is
+exactly `26.46.02`, the drill skips the steps that need it: 1, 3, 4, 5, 6 and 7.
+It prints a line that starts with `SKIPPED:`. It still checks the candidate
+archive, installs the candidate, bundles and serves the sample app with it, and
+uninstalls it. No other version is skipped: when the archive of another release
+is missing, the drill fails.
 
 Every installed binary must match its archive byte for byte. The data and
 config files (`server/data/notes.json`, `.env` and `package.json`) must be
@@ -270,9 +277,10 @@ unchanged after the migration and after each run. After the rollback, every
 project file must match what the previous release had.
 
 The drill marks each step with `=== <step> <UTC time>` and
-`=== <step> rc=<code>`. It writes `lifecycle-drill.log`, one `start-*.log`
-for each server run, `project.sums` and `kept.sums` to `--log-dir`. By
-default that is `$LOG_ROOT/TACHYON/lifecycle-drill-<UTC time>`. Without
+`=== <step> rc=<code>`. It writes `lifecycle-drill.log`, one
+`start-<run>-backend.log` and one `start-<run>.log` for each run of the app,
+`project.sums` and `kept.sums` to `--log-dir`. By
+default that is `$LOG_ROOT/KWYCKR/lifecycle-drill-<UTC time>`. Without
 `$LOG_ROOT`, it uses the runner's or the system's temp folder.
 
 Run it in these three places:
@@ -282,7 +290,7 @@ Run it in these three places:
 
   ```sh
   CARGO_TARGET_DIR=<build folder> scripts/release/build-artifact.sh <out>
-  scripts/release/lifecycle-drill.sh --from 26.36.01 --candidate <out>/tachyon-<version>-<arch>-<os>.tar.gz
+  scripts/release/lifecycle-drill.sh --from <previous version> --candidate <out>/kwyckr-<version>-<arch>-<os>.tar.gz
   ```
 
 - **In `rust-ci.yml`:** the `release-lifecycle` job runs it with no
@@ -293,12 +301,21 @@ Run it in these three places:
   no draft is created. The job keeps the drill logs as the
   `lifecycle-drill-<asset>` artifact.
 
+Each run starts the app as two production processes that share one new key file:
+`yckr --k serve --production --key-file <file>`, then
+`yckr --kw start --backend <url> --key-file <file>`. The launcher runs the
+installed `kwyckr` through `--kw-path`, so it downloads nothing.
+
 `yckr --k serve --production` refuses to run handlers on a host that cannot
 confine their egress (KY2113, ADR 0113), such as Linux without Landlock. When
-that happens, the drill logs the refusal and starts the server again with
-`YON_EGRESS_ENFORCEMENT=proxy`. Each run logs which enforcement it used.
+that happens, the drill logs the refusal and starts the backend again with
+`--egress-floor proxy` and the profile `server/application.drill.json`, which sets
+`egress.enforcement` to `proxy`. It removes that file after the run. Each run logs
+which enforcement it used.
 
 `--from` defaults to `TAC_DRILL_FROM`, or else to the latest published release.
+Its tag must be a version that `scripts/release/release-version.mjs` accepts, such
+as `v26.12.05.01`.
 The drill needs `node` 24.5 or later on `PATH` for the sample app's route, and
 `bun`, because `yckr --k serve --production` runs the sample app's JavaScript
 with Bun (KY2112 when it is missing). Every job that runs the drill installs

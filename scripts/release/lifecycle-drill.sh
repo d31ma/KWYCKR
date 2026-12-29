@@ -3,6 +3,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 RELEASES_URL="https://github.com/d31ma/KWYCKR/releases"
+RELEASE_WITHOUT_KWYCKR_ARCHIVES="26.46.02"
 
 usage() {
   cat <<EOF
@@ -24,6 +25,10 @@ with the kyckr backend that node scripts/ci/install-kyckr.mjs installs.
                        Defaults to \$LOG_ROOT/KWYCKR/lifecycle-drill-<UTC time>.
 
 TAC_DRILL_RELEASE_URL overrides the download folder of the --from release.
+
+Release ${RELEASE_WITHOUT_KWYCKR_ARCHIVES} has no kwyckr archives. Only when VERSION is ${RELEASE_WITHOUT_KWYCKR_ARCHIVES}, the drill
+prints SKIPPED, leaves out the upgrade and the rollback, and still checks,
+installs, runs and uninstalls the candidate.
 EOF
 }
 
@@ -89,7 +94,7 @@ latest_release() {
   [ -n "${location}" ] || fail "could not find the latest published release"
   local version
   version="$(basename "${location}" | sed 's/^v//')"
-  echo "${version}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || fail "the latest published release is '${version}', not a version"
+  node "${REPO_ROOT}/scripts/release/release-version.mjs" check "${version}" > /dev/null || fail "the latest published release is '${version}', not a version"
   echo "${version}"
 }
 
@@ -167,6 +172,24 @@ unpack_candidate() {
     fail "a modified candidate binary passed checksum verification"
   fi
   echo "    ok   a modified candidate fails verification"
+  echo "    candidate manifest:"
+  sed 's/^/      /' "${work}/candidate/artifact/manifest.json"
+}
+
+check_candidate_is_new() {
+  local work=$1
+  local previous_version=$2
+  local candidate_version
+  candidate_version="$(node -p 'require(process.argv[1]).release_version' "${work}/candidate/artifact/manifest.json")"
+  if [ -e "${work}/from-latest" ] && [ "${candidate_version}" = "${previous_version}" ]; then
+    fail "the latest published release is already ${candidate_version}; pass --from with the release before it"
+  fi
+}
+
+step_verify_candidate() {
+  local archive=$1
+  local work=$2
+  unpack_candidate "${archive}" "${work}"
   local previous_sum
   previous_sum="$(checksum "${work}/previous/artifact/bin/kwyckr")"
   [ "$(checksum "${work}/candidate/artifact/bin/kwyckr")" != "${previous_sum}" ] \
@@ -174,13 +197,14 @@ unpack_candidate() {
   echo "    ok   the candidate binary differs from the previous release"
   local previous_version
   previous_version="$(node -p 'require(process.argv[1]).release_version' "${work}/previous/artifact/manifest.json")"
-  local candidate_version
-  candidate_version="$(node -p 'require(process.argv[1]).release_version' "${work}/candidate/artifact/manifest.json")"
-  if [ -e "${work}/from-latest" ] && [ "${candidate_version}" = "${previous_version}" ]; then
-    fail "the latest published release is already ${candidate_version}; pass --from with the release before it"
-  fi
-  echo "    candidate manifest:"
-  sed 's/^/      /' "${work}/candidate/artifact/manifest.json"
+  check_candidate_is_new "${work}" "${previous_version}"
+}
+
+step_verify_first_candidate() {
+  local archive=$1
+  local work=$2
+  unpack_candidate "${archive}" "${work}"
+  check_candidate_is_new "${work}" "${RELEASE_WITHOUT_KWYCKR_ARCHIVES}"
 }
 
 install_binary() {
@@ -214,10 +238,12 @@ write_sample_app() {
   "${prefix}/bin/kwyckr" init "${project}" --name "Lifecycle Drill"
   printf '{"notes":["written before the upgrade"],"schema":1}\n' > "${project}/server/data/notes.json"
   printf 'YON_DRILL_SECRET=kept\n' > "${project}/.env"
-  cat > "${project}/server/routes/yon.js" <<'EOF'
-@Controller
-export class RootController {
-  static async GET() {
+  cat > "${project}/server/controllers/HomeController.js" <<'EOF'
+@RequestRoute("/")
+@Public
+export class HomeController {
+  @GetRoute
+  async get() {
     const { readFile } = await import('node:fs/promises')
     return JSON.parse(await readFile(new URL('../data/notes.json', import.meta.url), 'utf8'))
   }
@@ -239,9 +265,9 @@ migrate_sample_app() {
   "${prefix}/bin/kwyckr" migrate check "${project}" || fail "the candidate's kwyckr migrate check failed"
   "${prefix}/bin/kwyckr" migrate fix "${project}" --write || fail "the candidate's kwyckr migrate fix --write failed"
   [ ! -e "${project}/server/routes" ] || fail "kwyckr migrate fix --write left server/routes behind"
-  [ -f "${project}/server/controllers/HomeController.js" ] || fail "kwyckr migrate fix --write did not make the route a controller"
+  [ -f "${project}/server/controllers/HomeController.js" ] || fail "kwyckr migrate fix --write lost the app's controller"
   [ "$(ls -A "${project}/client/pages")" = "view.html" ] || fail "kwyckr migrate fix --write left more than view.html in client/pages"
-  echo "    ok   kwyckr migrate fix --write moved the route and the page companions with no manual edits"
+  echo "    ok   the candidate's kwyckr migrate check and fix --write keep the app in the current layout"
   git -C "${project}" status --short | sed 's/^/      /'
 }
 
@@ -263,21 +289,42 @@ stop_server() {
   return 1
 }
 
-whole_app_command() {
-  local frontend=$1
-  local project=$2
-  local port=$3
-  KWYCKR_BIN="${frontend}" node --input-type=module -e '
+product_binary() {
+  node --input-type=module -e '
     const { ProductBinaries } = await import(process.argv[1])
-    const app = ProductBinaries.wholeApp("release")
-    const start = ProductBinaries.wholeAppArguments("start", process.argv[2], ["--port", process.argv[3]])
-    console.log([app.environment.YCKR_CACHE_DIR, app.binary, ...start].join("\n"))
-  ' "${REPO_ROOT}/scripts/product-binaries.mjs" "${project}" "${port}"
+    console.log(ProductBinaries[process.argv[2]]())
+  ' "${REPO_ROOT}/scripts/product-binaries.mjs" "$1"
+}
+
+write_backend_key() {
+  (umask 077 && node -e 'console.log(require("node:crypto").randomBytes(32).toString("base64url"))' > "$1")
 }
 
 show_server_log() {
   echo "    last lines of $1:" >&2
   tail -20 "$1" | sed 's/^/      /' >&2
+}
+
+await_backend() {
+  local server=$1
+  local log=$2
+  for _ in $(seq 1 120); do
+    ! grep -qs 'ready at' "${log}" || return 0
+    kill -0 "${server}" 2> /dev/null || return 1
+    sleep 0.5
+  done
+  return 1
+}
+
+await_answer() {
+  local server=$1
+  local url=$2
+  for _ in $(seq 1 120); do
+    ! curl -fsS "${url}" 2> /dev/null || return 0
+    kill -0 "${server}" 2> /dev/null || return 1
+    sleep 0.5
+  done
+  return 1
 }
 
 serve_and_check() {
@@ -290,53 +337,60 @@ serve_and_check() {
   page="$(find "${project}/dist" -name index.html -type f | head -1)"
   [ -n "${page}" ] || fail "${label} published no index.html"
   echo "    ok   ${label} bundled the sample app"
+  local launcher
+  launcher="$(product_binary launcher)"
+  local kyckr
+  kyckr="$(product_binary presentKyckr)"
+  local key="${prefix}.key"
+  write_backend_key "${key}"
+  local backend_port
+  backend_port="$(free_port)"
+  local backend_log="${logs}/start-${label}-backend.log"
+  local start_backend=("${launcher}" --k --k-path "${kyckr}" serve "${project}" --production --key-file "${key}" --port "${backend_port}")
+  local enforcement=os
+  local proxy_profile="${project}/server/application.drill.json"
+  local backend
+  "${start_backend[@]}" > "${backend_log}" 2>&1 &
+  backend=$!
+  trap 'stop_server '"${backend}"' || true' EXIT
+  if ! await_backend "${backend}" "${backend_log}"; then
+    show_server_log "${backend_log}"
+    grep -q KY2113 "${backend_log}" || fail "${label} backend did not get ready"
+    echo "    note ${label}: this host cannot confine handler egress (KY2113), so the backend starts again with egress enforcement proxy"
+    enforcement=proxy
+    printf '{"egress":{"enforcement":"proxy"}}\n' > "${proxy_profile}"
+    backend_log="${logs}/start-${label}-backend-proxy.log"
+    "${start_backend[@]}" --profile drill --egress-floor proxy > "${backend_log}" 2>&1 &
+    backend=$!
+    trap 'stop_server '"${backend}"' || true' EXIT
+    if ! await_backend "${backend}" "${backend_log}"; then
+      show_server_log "${backend_log}"
+      fail "${label} backend did not get ready with egress enforcement proxy"
+    fi
+  fi
+  echo "    ok   ${label} backend got ready with handler egress enforcement ${enforcement}"
   local port
+  port="$(free_port)"
+  local log="${logs}/start-${label}.log"
   local server
+  "${launcher}" --kw --kw-path "${prefix}/bin/kwyckr" start "${project}" --backend "http://127.0.0.1:${backend_port}" --key-file "${key}" --port "${port}" > "${log}" 2>&1 &
+  server=$!
+  trap 'stop_server '"${server}"' || true; stop_server '"${backend}"' || true' EXIT
   local body
-  local tries
-  local attempt=1
-  local line
-  local whole_app
-  while :; do
-    port="$(free_port)"
-    whole_app=()
-    while IFS= read -r line; do
-      whole_app+=("${line}")
-    done < <(whole_app_command "${prefix}/bin/kwyckr" "${project}" "${port}")
-    [ "${#whole_app[@]}" -gt 2 ] || fail "${label} could not prepare the whole app"
-    YCKR_CACHE_DIR="${whole_app[0]}" "${whole_app[@]:1}" > "${logs}/start-${label}.log" 2>&1 &
-    server=$!
-    trap 'stop_server '"${server}"' || true' EXIT
-    body=""
-    tries=0
-    until body="$(curl -fsS "http://127.0.0.1:${port}/" 2> /dev/null)"; do
-      if ! kill -0 "${server}" 2> /dev/null; then
-        if [ "${attempt}" = 1 ] && [ -z "${YON_EGRESS_ENFORCEMENT:-}" ] && grep -q KY2113 "${logs}/start-${label}.log"; then
-          show_server_log "${logs}/start-${label}.log"
-          echo "    note ${label}: this host cannot confine handler egress (KY2113), so the whole app starts again with YON_EGRESS_ENFORCEMENT=proxy"
-          export YON_EGRESS_ENFORCEMENT=proxy
-          attempt=2
-          continue 2
-        fi
-        show_server_log "${logs}/start-${label}.log"
-        fail "${label} whole app exited early"
-      fi
-      tries=$((tries + 1))
-      if [ "${tries}" -ge 120 ]; then
-        show_server_log "${logs}/start-${label}.log"
-        fail "${label} whole app did not answer within 60 s"
-      fi
-      sleep 0.5
-    done
-    break
-  done
-  echo "    ok   ${label} answered with handler egress enforcement ${YON_EGRESS_ENFORCEMENT:-os}"
+  if ! body="$(await_answer "${server}" "http://127.0.0.1:${port}/")"; then
+    show_server_log "${log}"
+    fail "${label} whole app did not answer within 60 s, or it exited early"
+  fi
   node -e 'const served = JSON.parse(process.argv[1]); const stored = JSON.parse(require("node:fs").readFileSync(process.argv[2], "utf8")); process.exit(JSON.stringify(served) === JSON.stringify(stored) ? 0 : 1)' \
     "${body}" "${project}/server/data/notes.json" || fail "${label} served '${body}', not the stored data"
   echo "    ok   ${label} served the stored data: ${body}"
   trap - EXIT
-  stop_server "${server}" || fail "${label} whole app did not stop within 15 s of SIGTERM, so it was killed"
-  wait "${server}" 2> /dev/null || true
+  local stopped=yes
+  stop_server "${server}" || stopped=no
+  stop_server "${backend}" || stopped=no
+  [ "${stopped}" = yes ] || fail "${label} whole app did not stop within 15 s of SIGTERM, so it was killed"
+  wait "${server}" "${backend}" 2> /dev/null || true
+  rm -f "${key}" "${proxy_profile}"
   echo "    ok   ${label} stopped on SIGTERM"
 }
 
@@ -384,11 +438,26 @@ check_kept_unchanged() {
   echo "    ok   server/data/notes.json, .env and package.json are byte-identical after ${label}"
 }
 
+step_install_candidate() {
+  local work=$1
+  install_binary "${work}/candidate/artifact/bin/kwyckr" "${work}/prefix"
+  check_installed "${work}/candidate/artifact" "${work}/prefix"
+}
+
+step_run_candidate() {
+  local work=$1
+  local logs=$2
+  write_sample_app "${work}/prefix" "${work}/project"
+  kept_fingerprint "${work}/project" > "${work}/kept.sums"
+  cp "${work}/kept.sums" "${logs}/"
+  serve_and_check "${work}/prefix" "${work}/project" "${logs}" candidate
+  check_kept_unchanged "${work}/project" "${work}/kept.sums" "running the candidate"
+}
+
 step_upgrade() {
   local work=$1
   local logs=$2
-  install_binary "${work}/candidate/artifact/bin/kwyckr" "${work}/prefix"
-  check_installed "${work}/candidate/artifact" "${work}/prefix"
+  step_install_candidate "${work}"
   check_project_unchanged "${work}/project" "${work}/project.sums" "the upgrade"
   migrate_sample_app "${work}/prefix" "${work}/project"
   check_kept_unchanged "${work}/project" "${work}/kept.sums" "the migration"
@@ -420,6 +489,32 @@ step_uninstall() {
   echo "    ok   uninstall left nothing behind"
 }
 
+drill_without_upgrade() {
+  local candidate=$1
+  local work=$2
+  local logs=$3
+  echo "SKIPPED: the upgrade from ${RELEASE_WITHOUT_KWYCKR_ARCHIVES} and the rollback to it, because that release has no kwyckr archives"
+  run_step verify-candidate step_verify_first_candidate "${candidate}" "${work}"
+  run_step install-candidate step_install_candidate "${work}"
+  run_step run-candidate step_run_candidate "${work}" "${logs}"
+  run_step uninstall step_uninstall "${work}"
+  echo "PASS: release lifecycle drill of the candidate, without the upgrade from ${RELEASE_WITHOUT_KWYCKR_ARCHIVES}"
+}
+
+drill_with_upgrade() {
+  local from=$1
+  local candidate=$2
+  local work=$3
+  local logs=$4
+  run_step verify-candidate step_verify_candidate "${candidate}" "${work}"
+  run_step install-previous step_install_previous "${work}"
+  run_step sample-app step_sample_app "${work}" "${logs}"
+  run_step upgrade step_upgrade "${work}" "${logs}"
+  run_step rollback step_rollback "${work}" "${logs}" "${from}"
+  run_step uninstall step_uninstall "${work}"
+  echo "PASS: release lifecycle drill ${from} -> candidate -> ${from}"
+}
+
 drill() {
   local from=$1
   local candidate=$2
@@ -435,22 +530,21 @@ drill() {
     touch "${work}/from-latest"
   fi
   export TAC_CACHE_DIR="${work}/cache"
-  echo "lifecycle drill: ${from} -> candidate -> ${from} on $(platform_arch)-$(platform_os)"
+  echo "lifecycle drill: previous release ${from} on $(platform_arch)-$(platform_os)"
   echo "log: ${logs}/lifecycle-drill.log"
 
-  run_step fetch-previous fetch_previous "${from}" "${work}"
+  if [ "${from}" != "${RELEASE_WITHOUT_KWYCKR_ARCHIVES}" ]; then
+    run_step fetch-previous fetch_previous "${from}" "${work}"
+  fi
   if [ -z "${candidate}" ]; then
     run_step build-candidate build_candidate "${work}"
     candidate="${work}/candidate.tar.gz"
   fi
-  run_step verify-candidate unpack_candidate "${candidate}" "${work}"
-  run_step install-previous step_install_previous "${work}"
-  run_step sample-app step_sample_app "${work}" "${logs}"
-  run_step upgrade step_upgrade "${work}" "${logs}"
-  run_step rollback step_rollback "${work}" "${logs}" "${from}"
-  run_step uninstall step_uninstall "${work}"
-
-  echo "PASS: release lifecycle drill ${from} -> candidate -> ${from}"
+  if [ "${from}" = "${RELEASE_WITHOUT_KWYCKR_ARCHIVES}" ]; then
+    drill_without_upgrade "${candidate}" "${work}" "${logs}"
+    return
+  fi
+  drill_with_upgrade "${from}" "${candidate}" "${work}" "${logs}"
 }
 
 main() {
