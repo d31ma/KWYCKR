@@ -147,8 +147,9 @@ This file is a standard web app manifest:
   `tac.config.js` and no `tachyon.json`; a build refuses both and says where
   each value moved.
 
-The whole file is public. KWYCKR publishes it at `/manifest.webmanifest`.
-Never put a secret in it, including in `tac.application`.
+Treat the whole file as public. KWYCKR publishes it at
+`/manifest.webmanifest`, without the build settings of `tac`. Never put a
+secret in it, including in `tac.application`.
 
 | Member | Meaning | Read by |
 | --- | --- | --- |
@@ -590,9 +591,9 @@ The Client configuration is the `tac` member of `client/manifest.json`.
 
 - Discovery validates it with the same key rules as `server/application.json`.
   It also rejects names that look like secrets, in the same way.
-- The build publishes the manifest, including the `tac` member, at
-  `/manifest.webmanifest`. Every page links to it, so a browser can install the
-  app from it.
+- The build publishes the manifest at `/manifest.webmanifest`. It leaves out
+  the build settings of `tac`. Every page links to the published manifest, so a
+  browser can install the app from it.
 - Web bundles and staged native bundles carry the same file.
 - The manifest's own members (`name`, `icons`, `start_url`) belong to the
   browser. They are not configuration. Only `tac` binds.
@@ -601,10 +602,10 @@ The Client configuration is the `tac` member of `client/manifest.json`.
   `suggest` switches, `python`, `go`, `dotnet` and the others) are build
   settings. When KWYCKR checks the names and the size of your own settings, it
   leaves these members out.
-- The published manifest still holds these members, because KWYCKR publishes
-  the file as you wrote it. A service that loads the manifest and binds it can
-  read their text, number and true/false values with `Settings` and `Setting`.
-  Never put private data in them.
+- The published manifest leaves these members out, except `origin`, `outgoing`
+  and `yon`, which a server reads from the built bundle. Your own values stay.
+  A service that loads the manifest finds no other build setting in it. Never
+  put private data in the manifest.
 - No profile overlays it.
 - Compilation never opens `.env` or a Server profile. It never publishes the
   `yon` namespace.
@@ -636,9 +637,9 @@ class SettingsClient {
 - The manifest binds as it is, for
   `Behaviors.properties(PublicSettings, application)` or
   `Behaviors.values(PublicValues, application)`.
-- Every name inside `tac` must start with a lower-case letter and hold only
-  lower-case letters and digits. With any other name, such as
-  `blockingScripts`, both calls fail with the code `configuration-properties`.
+- Every name of your own inside `tac` must start with a lower-case letter and
+  hold only lower-case letters and digits. With any other name, both calls
+  fail with the code `configuration-properties`.
 - Native services keep a platform loader that they own explicitly, or a public
   snapshot that is supplied to them.
 - KWYCKR adds no implicit synchronous filesystem or network access. It adds no

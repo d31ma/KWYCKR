@@ -12,6 +12,12 @@ own, independent major versions.
 
 ### Changed
 
+- **The published manifest holds no build settings.** `/manifest.webmanifest`
+  no longer holds the members of `tac` that only the build reads, such as
+  `html`, `frames`, `budgets` and `browserApis`. `origin`, `outgoing`, `yon`
+  and your own values stay. A service that read a build setting from the
+  published manifest no longer finds it: put that value in a member of your
+  own.
 - **`bundle` and `migrate check` open your files less often.** `bundle` finds
   the files of the app once, where it did so twice before each build. `migrate
   check` no longer opens a script again for each of its own checks. In a small
@@ -718,6 +724,11 @@ own, independent major versions.
 
 ### Fixed
 
+- **A page waits for the first build after a start.** `serve` and `preview`
+  answered while the first build still ran, so a new page gave 404 and an old
+  page showed old text and then reloaded. Now a request for a page waits for
+  that build. The first answer tells a test that the site is ready. When the
+  build fails, the last good page is shown.
 - **The settings docs show the real model.** A secret is a `${NAME}`
   placeholder in `server/application.json` or a profile, and its value comes
   from the environment or from `.env`. `--profile <name>` selects
