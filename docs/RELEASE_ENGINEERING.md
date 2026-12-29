@@ -341,4 +341,4 @@ steps in the guide of that release.
 
 Rolling back the binary does not roll back source changes. If you ran
 `yckr --kw migrate fix --write` after the upgrade, revert those source changes,
-for example with `git checkout`, before you run the older `ty`.
+for example with `git checkout`, before you run the older program.
