@@ -38,12 +38,12 @@ own, independent major versions.
 - **`YC1314` also reads Lua and Groovy.** A decision or a loop in a public Lua
   function or Groovy method of a service, a controller or a shared utility now
   stops the build. Move it into a private function, whose name starts with `_`.
+  `if not note then return nil, err end` only returns an error and is allowed.
+  A Ruby method that `private_class_method` hides counts as private.
 - **A method of a private Swift extension or a private Kotlin class counts as
   private (`YC1314`).** It may hold one decision or one loop. In Kotlin this
   also holds for a private object, and for a method that says `public`. The
   check for a public member that nothing uses no longer reports it.
-  `if not note then return nil, err end` only returns an error and is allowed.
-  A Ruby method that `private_class_method` hides counts as private.
 - **`tac.html` and `tac.frames` are no longer service settings.** The build
   checked their values with the rules for the settings of a service, so an
   `html` attribute with the value `${name}` stopped it with `YC2010`. A native
