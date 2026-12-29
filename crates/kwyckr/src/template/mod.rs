@@ -94,6 +94,9 @@ mod slotted_children;
 #[allow(clippy::expect_used)]
 mod stored_field_limit_tests;
 mod view_expression_check;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod view_limit_tests;
 mod view_member_check;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
