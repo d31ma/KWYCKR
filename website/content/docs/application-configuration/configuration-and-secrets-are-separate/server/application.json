@@ -5,7 +5,14 @@
   },
   "datasource": {
     "driver": "postgresql",
-    "url": "postgresql://localhost:5432/catalog"
+    "url": "postgresql://localhost:5432/catalog",
+    "username": "${DATABASE_USER}",
+    "password": "${DATABASE_PASSWORD}"
+  },
+  "auth": {
+    "signing": {
+      "key": "${AUTH_SIGNING_KEY}"
+    }
   },
   "catalog": {
     "page": {

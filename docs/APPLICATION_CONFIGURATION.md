@@ -39,7 +39,7 @@ The `fylo` driver ([ADR 0032](adr/0032-fylo-datasource.md)) has special rules:
 - Its root directory must already exist, and the path must be written in
   canonical form.
 - It runs a local `fylo` subprocess. It does not connect to a database server.
-- So `YON_DATASOURCE_USERNAME` and `YON_DATASOURCE_PASSWORD` do not apply to it.
+- So it takes no `username` and no `password`.
 - Its collections are created by the application with
   `dataSource.createCollection(name)`, not by this file. See
   [MANAGED_STORAGE](MANAGED_STORAGE.md#byckr) for names, documents, scroll and
@@ -60,23 +60,30 @@ this file:
 }
 ```
 
-`server/application.json` is the Server configuration. It holds no secrets:
+`server/application.json` is the Server configuration. It holds no secret
+values. Where a property needs a secret, its value is a placeholder, `${NAME}`:
 
 ```json
 {
   "server": { "host": "127.0.0.1", "port": 8080 },
-  "datasource": { "driver": "postgresql", "url": "postgresql://localhost:5432/catalog" },
+  "datasource": {
+    "driver": "postgresql",
+    "url": "postgresql://localhost:5432/catalog",
+    "username": "${DATABASE_USER}",
+    "password": "${DATABASE_PASSWORD}"
+  },
+  "auth": { "signing": { "key": "${AUTH_SIGNING_KEY}" } },
   "catalog": { "page": { "size": 20 } }
 }
 ```
 
-`.env` holds secrets. The values below are example placeholders. They are never
+`.env` holds the secret values. The values below are examples. They are never
 real credentials:
 
 ```dotenv
-YON_DATASOURCE_USERNAME=replace-me
-YON_DATASOURCE_PASSWORD=replace-me
-YON_AUTH_SIGNING_KEY=replace-me
+DATABASE_USER=replace-me
+DATABASE_PASSWORD=replace-me
+AUTH_SIGNING_KEY=replace-me
 ```
 
 Rules for `.env`:
@@ -88,56 +95,45 @@ Rules for `.env`:
   same checks as other private configuration inputs: it must be a regular file,
   and KYCKR does not follow links to it.
 
-Each underscore in a name starts another nested key:
-
-| Application name | Canonical path |
-| --- | --- |
-| TAC_API_URL | tac.api.url |
-| YON_SERVER_PORT | yon.server.port |
-| YON_CATALOG_PAGE_SIZE | yon.catalog.page.size |
-| YON_DATASOURCE_PASSWORD | yon.datasource.password |
-| YON_AUTH_SIGNING_KEY | yon.auth.signing.key |
-
 Path rules:
 
 - A JSON path segment starts with a lowercase ASCII letter. The rest is
   lowercase letters or digits.
 - Underscores, dots and empty segments are never literal JSON keys.
-- Arrays are values. Environment names cannot index into an array.
-- Numbers and booleans stay typed JSON values. A `.env` value is a string,
-  unless the JSON configuration declares the type of its path (see
-  [Typed `.env` overrides](#typed-env-overrides)).
-- YCKR does not silently pick one value when paths conflict. These cases
-  fail:
-  - one path is a scalar and another path needs an object at the same place;
-  - a `.env` name tries to replace a list or an object from the JSON
-    configuration.
+- Arrays are values. A path cannot index into an array.
+- Numbers and booleans stay typed JSON values.
 
-### Typed `.env` overrides
+An annotation may write a path as one name in capitals. Each underscore then
+starts another nested key:
 
-A `.env` name may replace a single value of `server/application.json` or the
-selected profile. The JSON value declares the type, and KYCKR converts the
-`.env` text to it (ADR 0026, amendment 2026-11-11):
+| Name in an annotation | Canonical path |
+| --- | --- |
+| TAC_API_URL | tac.api.url |
+| YON_SERVER_PORT | yon.server.port |
+| YON_CATALOG_PAGE_SIZE | yon.catalog.page.size |
 
-| Value in the JSON configuration | The `.env` value must be | It becomes |
-| --- | --- | --- |
-| none | anything | a string |
-| a string or `null` | anything | a string |
-| `true` or `false` | exactly `true` or `false` | a boolean |
-| a whole number, such as `60` | a whole JSON number, such as `90` | a number |
-| a number with a fraction, such as `0.5` | any JSON number | a number |
-| a list or an object | refused | - |
+These names are only another way to write a path. They are not environment
+variables: a line such as `YON_CATALOG_PAGE_SIZE=40` in `.env` changes no
+property.
 
-For example, with `{"mailout": {"directenabled": false, "maxageminutes":
-7200}}` in `server/application.json`, the `.env` lines
-`YON_MAILOUT_DIRECTENABLED=true` and `YON_MAILOUT_MAXAGEMINUTES=60` give
-handlers `true` and `60`, so a Go `bool` or a Java `int` field decodes them.
+### Secret placeholders
 
-A value that does not fit stops `yckr --k serve --production` with `TY2010`.
-The message names the `.env` name and the expected type. It never shows the
-value, because a `.env` value may be a secret. `TRUE`, `yes` and `1` are not
-booleans, and `12.5` is not a whole number. Declare a default in the JSON file
-for every setting that an operator may set from `.env`.
+A `${NAME}` placeholder in `server/application.json` or in a profile takes its
+value from a secret:
+
+- KYCKR looks for `NAME` in the environment of `yckr` first, then in `.env`.
+- When neither has it, the Server stops with `YC2010`. The message names the
+  secret and the property. It never shows a value.
+- The placeholder is the whole value. Text around it, such as
+  `"prefix-${TOKEN}"`, is refused with `YC2010`.
+- The value is always text. For a number or a boolean, write the value itself
+  in the JSON file or in a profile.
+- The name starts with an uppercase letter and holds only uppercase letters,
+  digits and underscores, at most 128 bytes.
+- `client/manifest.json` is public, so it cannot hold a placeholder.
+
+`.env` never replaces a property by itself. To give one environment another
+value, use a [profile](#profiles-and-precedence).
 
 ## Field reference
 
@@ -407,10 +403,10 @@ only host, port, hosts, origins, proxies, environment, maxbody and workers."
 | `datasource.slowcall` | The time in milliseconds after which a store call of a Server handler writes a `handler.storage_slow` line to the standard error of `yckr`, a whole number from 1 to 60000. Default 1000. Every driver, and Redis commands too (ADR 0128, amendment 4). |
 | `datasource.startup` | BYCKR only: the extra time in milliseconds that start-up requests may take beyond `timeout`, per handler answer in all, a whole number from 1000 to 120000. Default 20000. After each start of a BYCKR process, the first request for each collection or topic is a start-up request (ADR 0128, amendment 4). Keep `timeout` plus `startup` below the request limit of the platform, such as a Lambda function's timeout. |
 | `datasource.logcalls` | `true` writes a `handler.storage_call` line for every store call that is not slow. Default `false`. For debugging only. |
-| `datasource.username` | The database user. Usually it is `YON_DATASOURCE_USERNAME` in `.env`, next to `YON_DATASOURCE_PASSWORD`. Only `.env` may hold the password. SQLite and BYCKR take neither. |
+| `datasource.username`, `datasource.password` | The database user and password. The password must be a placeholder, such as `"${DATABASE_PASSWORD}"`; the user may be one too (see [Secret placeholders](#secret-placeholders)). SQLite and BYCKR take neither. |
 | `datasource.tls.ca` | Absolute path of a CA (certificate authority) certificate to trust. |
 | `redis.url` | `redis://`, or `rediss://` for TLS. |
-| `redis.username` | The Redis user. Usually it is `YON_REDIS_USERNAME` in `.env`, next to `YON_REDIS_PASSWORD`. Only `.env` may hold the password. |
+| `redis.username`, `redis.password` | The Redis user and password. The password must be a placeholder, such as `"${REDIS_PASSWORD}"`; the user may be one too. |
 | `topics.directory` | The folder of the topic logs (ADR 0061). `data/topics` unless set. A plain path inside the project, such as `storage/events`, or an absolute path with no symbolic link in it. A path with `..`, a path inside `.tachyon`, and a folder that a symbolic link leads out of the project stop the server (`KY1303`). |
 | `outgoing.hosts` | The hosts that Server code may send requests to (`yon.outgoing.hosts`), such as `["api.example.com"]`: names without scheme or port, or `*.example.com`. The build refuses a request to another host (`YC1326`), and at run time handler processes send their requests through a local guard that answers 403 to other hosts. With no list, every outgoing request is refused (ADR 0068). |
 | `outgoing.private` | Lets a listed name reach a service on a private network (`yon.outgoing.private`), such as a container name on a Docker network: `[{"host": "keycloak", "networks": ["172.16.0.0/12"]}]`. Each entry has only `host`, one exact name that is also in `outgoing.hosts` (no wildcard, IP address or localhost name), and `networks`, IP addresses or CIDR ranges inside `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10` or `fc00::/7`. The guard then connects the name to the addresses it resolves inside those networks, and to public addresses. Loopback, link-local (`169.254.169.254` included) and the metadata addresses `100.100.100.200` and `fd00:ec2::254` stay refused for every name. A bad entry stops the server with `YC2010`. Empty by default, so every private address of a name is refused (ADR 0094, amendment of 2026-11-11). |
@@ -421,7 +417,7 @@ only host, port, hosts, origins, proxies, environment, maxbody and workers."
 | `tests.check` | `false` turns off the test-case rule (`YC1339`) for Server code. Use it only while you migrate. |
 | `simplify.suggest` | `false` hides the simpler-form suggestions for Server code. |
 | `names.words` | Words of your domain that Server names may use (`YC1328`, ADR 0069), for example `["fylo"]`. Lowercase. |
-| anything else | The application's own settings. For example, `catalog.page.size` is `yon.catalog.page.size` and `YON_CATALOG_PAGE_SIZE`. |
+| anything else | The application's own settings. For example, `catalog.page.size` is the path `yon.catalog.page.size`, and an annotation may write it as `YON_CATALOG_PAGE_SIZE`. |
 
 Keys use lowercase letters and digits. A file holds at most 128 keys, 16
 levels and 64 KiB.
@@ -430,20 +426,22 @@ levels and 64 KiB.
 
 ### Which secrets are allowed
 
-- `.env` accepts only YON_ secret names. KYCKR rejects TAC_ secrets.
+- A secret in `.env` has any uppercase name, such as `DATABASE_PASSWORD`. It
+  reaches the Server only where a `${NAME}` placeholder names it.
 - `yckr --k serve --production` stops with `YC2010` on a name in `.env` that
-  is not a `YON_` name, or on a `YON_` name that sets the framework's
-  transport, profile, endpoint, runtime or isolation, such as `YON_PORT`,
+  has another form, such as `database_url`, or that is reserved for the
+  Server's own endpoint, transport, runtime or isolation, such as `YON_PORT`,
   `YON_HOST` or `YON_SKIP_BUNDLE`. `yckr --kw migrate check` lists each one
   (`environment.env_name`) with the name or setting to use instead, and
   `yckr --kw migrate fix --write` renames them in `.env.example` only.
 - Treat everything that goes to a browser or a native client as public.
-- Application JSON rejects recognized credential keys and URLs that contain
-  credentials. The recognized keys are: password, passwd, secret/secrets,
+- Application JSON refuses a plain value under a recognized credential key, and
+  a URL that contains credentials. Both must be a placeholder. The recognized
+  keys are: password, passwd, secret/secrets,
   token/tokens, credential/credentials, privatekey, signingkey, apikey,
   accesskey, clientsecret and private/signing/api/access.key.
 - KYCKR cannot recognize every unusual secret name by its spelling.
-  Developers must still put those values in `.env`.
+  Developers must still write a placeholder for those values.
 
 ### How KYCKR reads `.env`
 
@@ -460,7 +458,7 @@ Parsing rules:
 - An unquoted # is literal data. It does not start an inline comment.
 - It does not run a shell, run an export command, interpolate variables, read
   multiline secrets or change the process environment.
-- JSON environment placeholders are no longer supported.
+- A name appears once, and the file holds at most 128 names.
 - Reserved supervisor names and deployment-policy names cannot be secret
   assignments.
 
@@ -485,8 +483,9 @@ Server language as ordinary environment variables (`process.env`, `os.environ`,
 in the environment of `yckr`: they are never written to the configuration, to
 logs or to diagnostics. A refused entry names the entry, never a value.
 Settings that belong to the application itself, such as a database password,
-still go in `.env` as `YON_` names and reach handlers through the
-configuration snapshot.
+do not go in this list. Name them with a placeholder in
+`server/application.json`; they reach handlers through the configuration
+snapshot.
 
 ### Request body limit
 
@@ -523,8 +522,8 @@ them off in the profile of that host only:
 }
 ```
 
-Save it as, for example, `server/application-lambda.json` and select it with
-`YON_PROFILE=lambda`. Then:
+Save it as, for example, `server/application.lambda.json` and select it with
+`yckr --k serve --production --profile lambda`. Then:
 
 - `yckr --k serve --production` starts no scheduled worker. It prints
   `Scheduled workers are off (yon.server.workers is false): <n> @Schedule
@@ -546,7 +545,7 @@ JSON files reject:
 - a `yon` or `tac` root key;
 - comments and trailing commas;
 - invalid key segments;
-- secret fields;
+- a plain value in a secret field;
 - too large a size, depth or key count.
 
 Inputs are limited to 64 KiB. The resolved transport is limited to 16 KiB.
@@ -555,8 +554,12 @@ resolved snapshot.
 
 ## Profiles and precedence
 
-- The Server selects one `server/application-<profile>.json` file through the
-  `YON_PROFILE` variable of the parent process.
+- `--profile <name>` selects the file `server/application.<name>.json`. No
+  environment variable selects a profile.
+- `--profile production,eu` selects two files. When both set a value, the later
+  one wins.
+- A profile file with a hyphen, such as `server/application-production.json`,
+  is the old form. It stops the Server with `YC2010`; rename it to use a dot.
 - The profile name is bounded and safe to use in a path.
 - If you explicitly select a profile file and it is missing, the Server fails.
 - Objects merge recursively. Arrays replace each other.
@@ -570,9 +573,8 @@ Endpoint precedence, from highest to lowest:
 
 Other rules:
 
-- Application variables in the parent process, such as YON_PORT and
-  YON_DATASOURCE_PASSWORD, do not override file settings. They do not supply
-  secrets either.
+- Variables of the parent process, such as `YON_PORT`, never override a file
+  setting. The Server reads one only when a `${NAME}` placeholder names it.
 - The operator's environment policy for runtime and isolation is separate. It
   does not change.
 - Exposure on an address that is not loopback still requires
@@ -1165,7 +1167,7 @@ combines `Settings`, `Setting`, `Setup`, `WhenProfile` and
 `WhenSetting`. The profile name is itself a property, so the selected
 file determines which Setup is active. The handler reads no environment
 variable except the reserved snapshot. Select the production file with
-`YON_PROFILE=production`.
+`--profile production`.
 
 ### `server/application.json`
 
@@ -1192,7 +1194,7 @@ variable except the reserved snapshot. Select the production file with
 }
 ```
 
-### `server/application-production.json`
+### `server/application.production.json`
 
 ```json
 {
@@ -1282,7 +1284,7 @@ What happens:
 - With the base file, `Behaviors.create` fails with `inactive-configuration`
   before `configure` runs. The reason: the profile is `development` and the
   cache is off.
-- Under `YON_PROFILE=production`, both conditions pass. `endpoint.port` is 9000.
+- With `--profile production`, both conditions pass. `endpoint.port` is 9000.
   `catalog.pageSize` is still 20, from the base file.
 - The handler reads nothing from the process environment except the reserved
   snapshot. Nothing in this example returns the snapshot itself.
@@ -1316,8 +1318,9 @@ See [ADR 0014](adr/0014-environment-selected-yon-isolation.md) and
 
 ## Migration from v2
 
-1. Move `application.json` and every `application-<profile>.json` from the
-   project root into `server/`.
+1. Move `application.json` from the project root into `server/`. Move every
+   `application-<profile>.json` there too, and rename it to
+   `application.<profile>.json`, with a dot.
 2. Move a root `manifest.json` into `client/`.
    If a file stays at the root, the build stops and says where the file
    belongs.
@@ -1327,14 +1330,16 @@ See [ADR 0014](adr/0014-environment-selected-yon-isolation.md) and
 4. Move the `tac` section of `application.json` into `client/manifest.json` as
    its `tac` member. If the project has no manifest, create one. `name` and
    `start_url` are enough to start.
-5. `.env` stays in the project root.
+5. `.env` stays in the project root. Its names no longer set properties. Write
+   a placeholder in the JSON file for each secret, such as
+   `"password": "${YON_DATASOURCE_PASSWORD}"`.
 6. Change any client that loaded `/.tachyon/application.json` to load
    `/manifest.webmanifest`.
 
 `yckr --kw migrate` reports each of these moves.
 
-These do not change: paths such as `yon.server.port`, `TAC_`/`YON_` names,
-`Setting` expressions and the snapshot that handlers receive.
+These do not change: paths such as `yon.server.port`, `TAC_`/`YON_` names in
+annotations, `Setting` expressions and the snapshot that handlers receive.
 
 See [ADR 0034](adr/0034-tac-configuration-is-the-web-app-manifest.md) and the
 v3 schema (YCKR at rev ebbb54b2, folder `api/application-config/v3/`).
@@ -1344,7 +1349,7 @@ v3 schema (YCKR at rev ebbb54b2, folder `api/application-config/v3/`).
 1. Move server/datasource/redis into the yon namespace.
 2. Convert properties.TAC_*/YON_* to nested paths.
 3. Move secrets into .env.
-4. Remove JSON placeholders.
+4. Write each secret property as a `${NAME}` placeholder that is the whole value.
 5. Update Setting paths.
 6. Pass the canonical snapshot to explicit property binding.
 

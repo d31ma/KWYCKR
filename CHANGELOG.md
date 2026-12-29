@@ -172,6 +172,12 @@ own, independent major versions.
 
 ### Added
 
+- **Page requests can carry cookies to the page's own origin.** Set
+  `tac.outgoing.credentials` in `client/manifest.json` to `"same-origin"`, and
+  an `HttpOnly` session cookie works in a web app. The default stays `"omit"`:
+  no cookies. Requests to another origin and `@Cached` reads never carry
+  cookies. Any other value stops the build with `KW1601`. The property changes
+  nothing in a native app, and a native build says so.
 - **The manifest sets fixed attributes on the `<html>` element.**
   `tac.html.attributes` lists up to 16 of them, such as
   `[{ "name": "w-theme", "value": "auto" }]` for a component library that reads
@@ -712,6 +718,12 @@ own, independent major versions.
 
 ### Fixed
 
+- **The settings docs show the real model.** A secret is a `${NAME}`
+  placeholder in `server/application.json` or a profile, and its value comes
+  from the environment or from `.env`. `--profile <name>` selects
+  `server/application.<name>.json`. The configuration guide and the settings
+  pages of the site no longer show `YON_PROFILE`, a profile file with a hyphen,
+  or `YON_` names in `.env` that map to a path.
 - **`preview` no longer reports an error for an app without client tests.** It
   printed `KW2023` about a missing coverage record, but `yckr --kw test` cannot
   write a passing record without a test. It now prints one note and serves. An

@@ -51,10 +51,10 @@ datasource.url
   BYCKR store's root folder, which must already exist (a page
   reads at most the first 10,000 matching documents).
 
-datasource.username
-  The database user, usually YON_DATASOURCE_USERNAME in .env beside
-  YON_DATASOURCE_PASSWORD, which only .env may hold. SQLite and FYLO
-  take neither.
+datasource.username, datasource.password
+  The database user and password. The password is a placeholder,
+  such as "${DATABASE_PASSWORD}", and the user may be one too.
+  SQLite and BYCKR take neither.
 
 datasource.tls.ca
   Absolute path of a CA certificate to trust.
@@ -62,9 +62,9 @@ datasource.tls.ca
 redis.url
   The Redis server: redis://, or rediss:// for TLS.
 
-redis.username
-  The Redis user, usually YON_REDIS_USERNAME in .env beside
-  YON_REDIS_PASSWORD, which only .env may hold.
+redis.username, redis.password
+  The Redis user and password. The password is a placeholder,
+  such as "${REDIS_PASSWORD}", and the user may be one too.
 
 topics.directory
   The folder of the topic logs; data/topics unless set. A plain
@@ -74,7 +74,7 @@ topics.directory
 anything else
   The application's own settings. catalog.page.size is
   yon.catalog.page.size, and YON_CATALOG_PAGE_SIZE names it in
-  Settings.
+  Settings. That name is not an environment variable.
 
 With any other member of server, the server does not start.
 
