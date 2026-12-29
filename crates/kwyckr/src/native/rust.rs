@@ -98,7 +98,8 @@ impl RustCompanion {
         yckr_source::shared_runtimes::SharedRuntimes::RUST_NATIVE_HTTP_STUB;
     const BEHAVIOR_HTTP: &str = concat!(
         include_str!("tac_native_http/behavior_native_http.rs"),
-        include_str!("tac_native_http/behavior_native_http_request.rs")
+        include_str!("tac_native_http/behavior_native_http_request.rs"),
+        include_str!("tac_native_http/behavior_request_path.rs")
     );
     const VALUE_TYPES_START: &str = "#[derive(Clone, Default)]\npub enum TacValue";
     const LISTENER_TYPE_START: &str = "pub struct TacListener";

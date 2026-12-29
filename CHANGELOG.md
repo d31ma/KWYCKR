@@ -722,6 +722,14 @@ own, independent major versions.
 
 ### Fixed
 
+- **An address carries names with other letters.** The HTTP hosts of the browser
+  and of the native apps write a space and each letter outside ASCII in a request
+  path percent-encoded, once. A part that is already encoded, such as `%20`,
+  stays as it is; the hosts refused it before. A Kotlin client on Android sent
+  `/café` unencoded. A broken `%`, an encoded slash or backslash, a control
+  character, and `.` or `..` as a part, also when encoded, still answer
+  `HTTP_ORIGIN`. The shared client code of YCKR still refuses a path with a space
+  before it reaches these hosts.
 - **The settings docs show the real model.** A secret is a `${NAME}`
   placeholder in `server/application.json` or a profile, and its value comes
   from the environment or from `.env`. `--profile <name>` selects

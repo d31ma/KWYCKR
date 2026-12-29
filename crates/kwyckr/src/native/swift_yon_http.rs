@@ -3,7 +3,10 @@ use yckr_core::quoted_string_escape::quoted_string_escape;
 pub(super) struct SwiftYonHttp;
 
 impl SwiftYonHttp {
-    const TRANSPORT: &'static str = include_str!("swift_yon_http/BehaviorYonHttp.swift");
+    const TRANSPORT: &'static str = concat!(
+        include_str!("swift_yon_http/BehaviorYonHttp.swift"),
+        include_str!("swift_yon_http/BehaviorRequestPath.swift")
+    );
     const ORIGIN_PLACEHOLDER: &'static str = "__TAC_YON_ORIGIN__";
     const NETWORK_IMPORT: &'static str =
         "#if canImport(FoundationNetworking)\nimport FoundationNetworking\n#endif\n";

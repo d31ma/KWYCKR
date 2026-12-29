@@ -2,7 +2,6 @@ internal sealed class TacNativeHttpRequest
 {
     private const int RequestLimit = 1048576;
     private const int ResponseLimit = 1048576;
-    private const int PathLimit = 2048;
     private const int AddressLimit = 8192;
     private const int QueryNameLimit = 256;
     private const int TextLimit = 8192;
@@ -10,7 +9,6 @@ internal sealed class TacNativeHttpRequest
     private const int HeaderNameLimit = 128;
     private const long DeadlineReach = 60000;
     private const string HeaderNameMarks = "!#$%&'*+.^_`|~-";
-    private const string RefusedPathMarks = "\\?#%\uFEFF";
     private const string FormSafeMarks = "*-._";
     private static readonly string[] Methods = { "GET", "HEAD", "POST", "PUT", "PATCH", "DELETE" };
     private static readonly string[] Keys =
@@ -102,8 +100,7 @@ internal sealed class TacNativeHttpRequest
 
     private static string ReadAddress(JsonObject request, string origin)
     {
-        var path = Text(request["path"]);
-        CheckPath(path);
+        var path = TacRequestPath.Written(Text(request["path"])) ?? throw new TacNativeHttpFailure("HTTP_ORIGIN");
         var query = ReadQuery(request["query"]);
         var written = query.Length == 0 ? origin + path : origin + path + "?" + query;
         string address;
@@ -111,14 +108,6 @@ internal sealed class TacNativeHttpRequest
         catch (UriFormatException) { throw new TacNativeHttpFailure("HTTP_ORIGIN"); }
         if (Encoding.UTF8.GetByteCount(address) > AddressLimit) throw new TacNativeHttpFailure("HTTP_QUERY");
         return address;
-    }
-
-    private static void CheckPath(string path)
-    {
-        if (path == null || !path.StartsWith('/') || path.StartsWith("//")) throw new TacNativeHttpFailure("HTTP_ORIGIN");
-        var refusedMark = path.Any(character => char.IsWhiteSpace(character) || RefusedPathMarks.Contains(character));
-        var dotPart = path.Split('/').Any(part => part == "." || part == "..");
-        if (refusedMark || dotPart || Encoding.UTF8.GetByteCount(path) > PathLimit) throw new TacNativeHttpFailure("HTTP_ORIGIN");
     }
 
     private static string ReadQuery(JsonNode query)

@@ -150,6 +150,7 @@ impl WindowsHostGenerator {
         include_str!("csharp_native/TacOwnerContext.cs"),
         include_str!("csharp_native/TacNativeHttp.cs"),
         include_str!("csharp_native/TacNativeHttpRequest.cs"),
+        include_str!("csharp_native/TacRequestPath.cs"),
         include_str!("csharp_native/TacNativeHttpExchange.cs"),
         include_str!("csharp_native/TacNativeHttpFailure.cs"),
         include_str!("csharp_native/TacNativeJson.cs")
