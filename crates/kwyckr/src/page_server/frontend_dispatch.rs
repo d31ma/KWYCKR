@@ -39,6 +39,8 @@ pub(crate) struct FrontendDispatch {
 }
 
 impl FrontendDispatch {
+    const STOPPING: &'static str = "The server is stopping.";
+
     pub(crate) async fn handle(
         State(dispatch): State<Self>,
         request: Request<Body>,
@@ -304,6 +306,14 @@ impl FrontendDispatch {
     }
 
     async fn serve_static(self, request: Request<Body>) -> Response<Body> {
+        let first_build = self.hot_updates.first_build();
+        if first_build.finished_before(&self.cancellation).await {
+            return self.serve_built_file(request).await;
+        }
+        ServerResponse::text(StatusCode::SERVICE_UNAVAILABLE, Self::STOPPING)
+    }
+
+    async fn serve_built_file(self, request: Request<Body>) -> Response<Body> {
         let response = StaticFiles::serve(&self.files, &self.page_routes, request).await;
         let script_tag = self.watch.then(|| self.hot_updates.script_tag());
         LiveReload::static_answer(response, script_tag).await
