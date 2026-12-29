@@ -72,6 +72,11 @@ describe('the site speaks of one family of tools and names no company', () => {
     expect(provenance.package).toBe('site-ui')
   })
 
+  test('the build record names the origin of the neutral words in the SDK notes', () => {
+    const { source } = JSON.parse(FamilyTexts.text(FamilyTexts.PROVENANCE)).build
+    expect(source).toContain('with neutral text in sdk/NEEDS.md from DuVay commit 7f27d872')
+  })
+
   test('the removed name is found in any letter case and inside longer words', () => {
     expect(FamilyTexts.found(FamilyTexts.REMOVED_NAME.toUpperCase())).toBe(true)
     expect(FamilyTexts.found(`${FamilyTexts.REMOVED_NAME}-ui`)).toBe(true)
