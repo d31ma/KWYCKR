@@ -112,7 +112,7 @@ describe('the start limit of verify-snippets', () => {
   })
 
   test('covers the first answer of a tool, which had its own fixed 15 seconds', () => {
-    expect(StartSources.snippets).toContain('[versionFlag(tool)], { timeout: Settings.startLimit.milliseconds() }')
+    expect(StartSources.snippets).toContain('new ToolChecks(runCommand, Settings.startLimit)')
   })
 
   test('covers each syntax, scaffold and type command, which had fixed limits of 30 and 60 seconds', () => {

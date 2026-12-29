@@ -14,6 +14,7 @@ import { checkConfigurationBrowser, configurationTestFiles } from './verify-conf
 import { CommandExampleRun } from './command-example-run.mjs'
 import { CommandExamples } from './command-examples.mjs'
 import { NativeCoverage } from './native-coverage.mjs'
+import { LateCommand } from './late-command.mjs'
 import { LoadFailures } from './load-failures.mjs'
 import { DocumentStoreStaging } from './document-store-staging.mjs'
 import { SiteContent } from './site-content.mjs'
@@ -30,6 +31,7 @@ import { RunnableExamples } from './runnable-examples.mjs'
 import { SnippetShard } from './snippet-shard.mjs'
 import { SnippetStartLimit } from './snippet-start-limit.mjs'
 import { TestUnitProjects } from './test-unit-projects.mjs'
+import { ToolChecks } from './tool-checks.mjs'
 import { ToolchainFingerprint } from './toolchain-fingerprint.mjs'
 import { TypeCheckProjects } from './type-check-projects.mjs'
 import { MachineToolchains } from '../../scripts/machine-toolchains.mjs'
@@ -154,8 +156,7 @@ class Toolchains {
   static serverTools = {
     '.hpp': ['clang++'],
   }
-  /** @type {Map<string,Promise<boolean>>} */
-  static checks = new Map()
+  static checks = new ToolChecks(runCommand, Settings.startLimit)
   /** @type {Map<string,Promise<boolean>>} */
   static webTargets = new Map()
   static loadFailures = new LoadFailures(Settings.loadFailureLimit)
@@ -493,23 +494,23 @@ function runCommand(command, args, { cwd = Settings.repo, timeout = Settings.sta
         else if (child.pid) process.kill(-child.pid, signal)
       } catch {}
     }
-    /** @param {string} message */
-    const terminate = message => {
+    /** @param {Error} problem */
+    const terminate = problem => {
       if (failure) return
-      failure = new Error(message)
+      failure = problem
       sendSignal('SIGTERM')
       killTimer = setTimeout(() => sendSignal('SIGKILL'), 2000)
     }
-    const timeoutTimer = setTimeout(() => terminate(`${command}: exceeded ${timeout}ms`), timeout)
+    const timeoutTimer = setTimeout(() => terminate(new LateCommand(command, timeout)), timeout)
     child.stdout.on('data', chunk => {
       if (failure) return
       stdout += chunk
-      if (Buffer.byteLength(stdout) > Limits.outputBytes) terminate(`${command}: stdout limit exceeded`)
+      if (Buffer.byteLength(stdout) > Limits.outputBytes) terminate(new Error(`${command}: stdout limit exceeded`))
     })
     child.stderr.on('data', chunk => {
       if (failure) return
       stderr += chunk
-      if (Buffer.byteLength(stderr) > Limits.outputBytes) terminate(`${command}: stderr limit exceeded`)
+      if (Buffer.byteLength(stderr) > Limits.outputBytes) terminate(new Error(`${command}: stderr limit exceeded`))
     })
     child.once('error', error => { failure = error })
     child.once('close', code => {
@@ -526,23 +527,6 @@ function runCommand(command, args, { cwd = Settings.repo, timeout = Settings.sta
       resolve(stdout)
     })
   })
-}
-
-/** @param {string} tool */
-function versionFlag(tool) {
-  if (tool === 'javac' || tool === 'kotlinc' || tool === 'kotlinc-js') return '-version'
-  if (tool === 'go') return 'version'
-  if (tool === 'lua' || tool === 'luac') return '-v'
-  return '--version'
-}
-
-/** @param {string} tool */
-function isToolAvailable(tool) {
-  const cached = Toolchains.checks.get(tool)
-  if (cached) return cached
-  const check = runCommand(tool, [versionFlag(tool)], { timeout: Settings.startLimit.milliseconds() }).then(() => true, () => false)
-  Toolchains.checks.set(tool, check)
-  return check
 }
 
 /**
@@ -604,17 +588,20 @@ async function canRun(label, name, extraTools = []) {
     return false
   }
   if (stopAfterRepeatedLoadFailures(label, extension)) return false
-  const missing = []
-  for (const tool of [...tools, ...extraTools]) {
-    if (!await isToolAvailable(tool)) missing.push(tool)
-  }
-  if (missing.length === 0) return true
-  if (Settings.requireToolchains) {
-    fail(label, new Error(`Required toolchain unavailable or failed its bounded startup probe: ${missing.join(', ')}`))
-    return false
-  }
-  skip(label, `toolchain unavailable or failed its bounded startup probe: ${missing.join(', ')}`)
+  const report = await Toolchains.checks.report([...tools, ...extraTools])
+  if (!report) return true
+  reportUnreadyTools(label, report, Settings.requireToolchains)
   return false
+}
+
+/**
+ * @param {string} label
+ * @param {import('./tool-checks.mjs').ToolReport} report
+ * @param {boolean} required
+ */
+function reportUnreadyTools(label, report, required) {
+  if (report.late || required) fail(label, new Error(report.reason))
+  else skip(label, report.reason)
 }
 
 /**
@@ -762,13 +749,13 @@ async function bundleProject(label, files, withPlaceholders = false, webOnly = f
   const clientFiles = files.filter(file => !file.name.startsWith('server/') && !isNativeAlternative(file))
   await bundleNativeAlternatives(label, clientFiles, files.filter(isNativeAlternative))
   for (const extension of extensionsToBundle(clientFiles)) {
-    const nativeTarget = hostTarget ?? await nativeTargetWithoutWebToolchain(extension, webOnly)
     const languageTag = extension ? ` [${extension.slice(1)}]` : ''
     if (PythonWebRuntime.isMissing(extension)) {
       reportMissingPythonRuntime(`${label}${languageTag}`)
       continue
     }
     await inStagingDirectory(`${label}${languageTag}`, async root => {
+      const nativeTarget = hostTarget ?? await nativeTargetWithoutWebToolchain(extension, webOnly)
       const selectedFiles = PythonWebRuntime.withOptIn(filesForTacLanguage(clientFiles, extension), extension)
       for (const file of selectedFiles) writeSnippetFile(root, file.name, file.code)
       if (withPlaceholders) addPlaceholderComponents(root, selectedFiles)
@@ -871,8 +858,9 @@ function testUnitExtensions(files) {
 async function canRunTestUnits(label, extension, folder) {
   if (extension !== '.swift') return canRun(label, `${folder}/unit${extension}`)
   if (stopAfterRepeatedLoadFailures(label, extension)) return false
-  if (await isToolAvailable('swiftc')) return true
-  skip(label, 'toolchain unavailable or failed its bounded startup probe: swiftc')
+  const report = await Toolchains.checks.report(['swiftc'])
+  if (!report) return true
+  reportUnreadyTools(label, report, false)
   return false
 }
 
@@ -1595,15 +1583,15 @@ function reportMissingWebToolchain(label, extension) {
 
 /** @param {string} extension */
 function hasWebTarget(extension) {
-  if (!Toolchains.webTargets.has(extension)) Toolchains.webTargets.set(extension, findWebTarget(extension).catch(() => false))
+  if (!Toolchains.webTargets.has(extension)) Toolchains.webTargets.set(extension, findWebTarget(extension).catch(ToolChecks.falseUnlessLate))
   return /** @type {Promise<boolean>} */ (Toolchains.webTargets.get(extension))
 }
 
 /** @param {string} extension */
 async function findWebTarget(extension) {
-  if (extension === '.swift') return MachineToolchains.path('swiftWasmSdk') !== undefined && await isToolAvailable(MachineToolchains.path('swiftWasmCompiler') ?? 'swiftc')
-  if (extension === '.kt') return MachineToolchains.path('kotlinWasmStdlib') !== undefined && await isToolAvailable('kotlinc-js')
-  if (extension === '.java') return MachineToolchains.path('teavmHome') !== undefined && await isToolAvailable('javac')
+  if (extension === '.swift') return MachineToolchains.path('swiftWasmSdk') !== undefined && await Toolchains.checks.isReady(MachineToolchains.path('swiftWasmCompiler') ?? 'swiftc')
+  if (extension === '.kt') return MachineToolchains.path('kotlinWasmStdlib') !== undefined && await Toolchains.checks.isReady('kotlinc-js')
+  if (extension === '.java') return MachineToolchains.path('teavmHome') !== undefined && await Toolchains.checks.isReady('javac')
   if (extension === '.rs') {
     const targets = await runCommand('rustup', ['target', 'list', '--installed'])
     return targets.split('\n').includes('wasm32-unknown-unknown')
@@ -1872,10 +1860,10 @@ async function typeCheckProject(project, scaffoldFiles) {
 async function verifyTypeChecks() {
   console.log('== bun check over every JavaScript and TypeScript example project')
   const label = 'JavaScript and TypeScript example projects'
-  if (!await isToolAvailable('bun')) {
-    const missing = new Error('bun is not installed; install Bun 1.4.3 or later for bun check')
-    if (Settings.requireToolchains) fail(label, missing)
-    else skip(label, missing.message)
+  const report = await Toolchains.checks.report(['bun'])
+  if (report) {
+    const missing = { late: false, reason: 'bun is not installed; install Bun 1.4.3 or later for bun check' }
+    reportUnreadyTools(label, report.late ? report : missing, Settings.requireToolchains)
     return
   }
   const filter = { name: Settings.onlyFeature ?? Settings.onlySection, language: Settings.onlyLanguage }
