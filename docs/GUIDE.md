@@ -833,9 +833,10 @@ always goes exactly to `dist/web`, `dist/macos`, `dist/ios`, `dist/android`,
 `dist/linux`, and `dist/windows`. `--out-dir` selects another output root.
 The target and the output root come only from these flags: the old
 `TAC_BUNDLE_TARGET`, `TAC_PREVIEW_TARGET`, `TAC_TARGET` and `TAC_DIST_PATH`
-variables have no effect. Existing automation can still use `YON_HOST`,
-`YON_HOSTNAME` and `YON_PORT`. `YON_SKIP_BUNDLE` has no effect: use
-`--no-bundle`.
+variables have no effect. `YON_HOST`, `YON_HOSTNAME`, `YON_PORT` and
+`YON_SKIP_BUNDLE` have no effect either. Set the address with `--host` and
+`--port`, or with `server.host` and `server.port` in
+`server/application.json`. To skip the bundle, use `--no-bundle`.
 `--render-mode` is rejected. Native hosts run the
 same Client document in their platform web view and do not select a rendering
 mode.
