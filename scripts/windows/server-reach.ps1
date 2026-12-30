@@ -60,7 +60,7 @@ function Resolve-Kwyckr {
 }
 
 function Resolve-WholeApp([string] $fixture, [int] $port) {
-    $program = "import { ProductBinaries } from './scripts/product-binaries.mjs'; const app = ProductBinaries.wholeApp('debug'); const rest = ['--no-watch', '--port', process.argv[2]]; console.log(JSON.stringify({ binary: app.binary, cache: app.environment.YCKR_CACHE_DIR, arguments: ProductBinaries.wholeAppArguments('serve', process.argv[1], rest) }))"
+    $program = "import { ProductBinaries } from './scripts/product-binaries.mjs'; const app = ProductBinaries.wholeApp('debug'); const rest = ['--no-watch', '--port', process.argv[2]]; console.log(JSON.stringify({ binary: app.binary, cache: app.environment.XDG_CACHE_HOME, arguments: ProductBinaries.wholeAppArguments('serve', process.argv[1], rest) }))"
     $answer = node --input-type=module -e $program $fixture "$port"
     if ($LASTEXITCODE -ne 0) { throw 'could not prepare the yckr launcher and its engines' }
     return ($answer | Out-String | ConvertFrom-Json)
@@ -103,7 +103,7 @@ function Start-Yon([string] $fixture, [int] $port, [string] $logs) {
     $app = Resolve-WholeApp $fixture $port
     $arguments = @($app.arguments | ForEach-Object { ConvertTo-ProcessArgument $_ })
     Remove-Item Env:YCKR_RELEASE_BASE -ErrorAction SilentlyContinue
-    $env:YCKR_CACHE_DIR = $app.cache
+    $env:XDG_CACHE_HOME = $app.cache
     $script:yon = Start-Process -FilePath $app.binary -ArgumentList $arguments -PassThru -NoNewWindow `
         -RedirectStandardOutput (Join-Path $logs 'yon.out.log') -RedirectStandardError (Join-Path $logs 'yon.err.log')
     $until = [DateTime]::UtcNow.AddSeconds(120)
