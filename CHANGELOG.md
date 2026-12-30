@@ -733,6 +733,10 @@ own, independent major versions.
   2 minutes for it instead of 30 seconds. A compiler that is still too slow is
   reported as slow. The message no longer tells you to install TypeScript when
   it is installed.
+- **`yckr --kw test` checks the pages of a project without test units.** It
+  printed "No test units found" and passed, also when a page could not be
+  built. Now such a page stops the command, as it does in a project with test
+  units.
 - **The settings docs show the real model.** A secret is a `${NAME}`
   placeholder in `server/application.json` or a profile, and its value comes
   from the environment or from `.env`. `--profile <name>` selects
