@@ -384,3 +384,14 @@ test('the whole app gives yckr the staged engine cache through XDG_CACHE_HOME', 
   assert.equal(result.status, 0, result.stderr)
   assert.equal(result.stdout, '/staged')
 })
+
+test('the Windows reach script gives yckr the engine cache folder of the whole app', () => {
+  const folder = WholeAppRun.folder()
+  const text = readFileSync(new URL('./windows/server-reach.ps1', import.meta.url), 'utf8')
+  const program = text.match(/\$program = "(.+)"/)?.[1] ?? ''
+  const environment = { ...process.env, KWYCKR_BIN: join(folder, 'frontend'), KYCKR_BIN: join(folder, 'backend'), YCKR_BIN: join(folder, 'launcher'), HOME: folder, CARGO_TARGET_DIR: join(folder, 'target') }
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', program, 'fixture', '8080'], { cwd: new URL('..', import.meta.url), env: environment, encoding: 'utf8' })
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(JSON.parse(result.stdout).cache, join(folder, 'target', 'yckr-engines', 'debug'))
+  assert.match(text, /\$env:XDG_CACHE_HOME = \$app\.cache/)
+})
