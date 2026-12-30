@@ -1,7 +1,6 @@
 use crate::ScanError;
 use crate::rust_tokens::RustTokens;
 use crate::source_files::SourceFiles;
-use std::fs;
 use std::path::Path;
 use syn::File;
 use yckr_duplication::{Duplicate, DuplicateFinder, SourceFile};
@@ -12,9 +11,8 @@ pub(crate) struct ParsedFile {
 }
 
 impl ParsedFile {
-    pub(crate) fn read(root: &Path, path: &Path) -> Result<Self, ScanError> {
-        let source = fs::read_to_string(path).map_err(|error| ScanError::new(path, &error))?;
-        let syntax = syn::parse_file(&source).map_err(|error| ScanError::new(path, &error))?;
+    pub(crate) fn parse(root: &Path, path: &Path, text: &str) -> Result<Self, ScanError> {
+        let syntax = syn::parse_file(text).map_err(|error| ScanError::new(path, &error))?;
         Ok(Self {
             relative: SourceFiles::relative(root, path),
             syntax,
