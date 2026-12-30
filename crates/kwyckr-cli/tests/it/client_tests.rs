@@ -1,6 +1,6 @@
 use std::error::Error;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Output};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
@@ -40,6 +40,17 @@ impl ClientTestProject {
         assert_ne!(output.status.code(), Some(0), "{stderr}");
         assert!(stderr.contains(code), "{stderr}");
         Ok(())
+    }
+
+    fn without_units(files: &[(&str, &str)]) -> Result<Output, Box<dyn Error>> {
+        let project = tempfile::tempdir()?;
+        for (relative, contents) in files {
+            Self::write(project.path(), relative, contents)?;
+        }
+        Ok(Command::new(env!("CARGO_BIN_EXE_kwyckr"))
+            .arg("test")
+            .arg(project.path())
+            .output()?)
     }
 
     fn node_available() -> bool {
@@ -106,4 +117,35 @@ fn a_service_with_its_own_network_call_fails_the_test_command() -> TestResult {
         ),
     ];
     ClientTestProject::refused(&files, "YC1361")
+}
+
+#[test]
+fn a_page_that_cannot_be_built_fails_a_project_without_test_units() -> TestResult {
+    let output = ClientTestProject::without_units(&[
+        ("client/pages/view.html", "<menu-panel />"),
+        (
+            "client/components/menu/panel/view.html",
+            "<button :aria-pressed=\"String(1 === 1)\">Menu</button>",
+        ),
+    ])?;
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(1), "{stderr}");
+    assert!(stderr.contains("KW1311"), "{stderr}");
+    Ok(())
+}
+
+#[test]
+fn a_good_project_without_test_units_passes_and_says_so() -> TestResult {
+    let output = ClientTestProject::without_units(&[
+        ("client/pages/view.html", "<menu-panel />"),
+        (
+            "client/components/menu/panel/view.html",
+            "<button>Menu</button>",
+        ),
+    ])?;
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{stdout}\n{stderr}");
+    assert!(stdout.contains("No test units found."), "{stdout}");
+    Ok(())
 }
