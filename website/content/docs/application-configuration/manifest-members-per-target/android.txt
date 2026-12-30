@@ -238,7 +238,7 @@ tac.recorder
   run owed: the page records with MediaRecorder in the web view on https://appassets.tachyon.local (one AudioContext mix, a 1280x720 canvas for the chosen video) and writes the file through the save picker or the private file system (ADR NNNN); still to run: a recording made in the built app and opened in a normal player; the native save dialog comes in slice M5b
 
 tac.yon
-  honored: the page and its linked Kotlin and Rust HTTP clients reach tac.yon.origin from https://appassets.tachyon.local, the app asks for the INTERNET permission, and a local http origin may use cleartext to that one host only; run by scripts/android/yon-origin-test.mjs and rust-services-test.mjs on the Android 15 emulator, also on its Google Play production image (ADR 0103)
+  honored: the page and its linked Kotlin and Rust HTTP clients reach tac.yon.origin from https://appassets.tachyon.local, the app asks for the INTERNET permission, and a local http origin may use cleartext to that one host only; run by scripts/android/server-origin-test.mjs and rust-services-test.mjs on the Android 15 emulator, also on its Google Play production image (ADR 0103)
 
 tac.go
   honored: the same Go WebAssembly build in the web view; a Go page service answered a click on the Android 15 emulator (MA2)
@@ -325,7 +325,7 @@ Content-Security-Policy
   honored: the native host policy, which also allows the host's bridge script by its hash
 
 reaching the server
-  adapted: The Android app's pages load from https://appassets.tachyon.local, so same-origin requests reach no server. HTTP calls, streams, sockets and topics from pages, and linked Kotlin and Rust HTTP clients, reach the server at tac.yon.origin, run on the Android 15 emulator by scripts/android/yon-origin-test.mjs and rust-services-test.mjs (NET2, MR2). The page also holds a linked Kotlin service's stream and socket clients and delivers their messages to it (LS1); TAC_YON_SERVICES=kotlin yon-reach-test.mjs ran that on the Android 15 emulator (MA2). The page holds a linked Rust service's stream and socket clients and delivers their messages to it too; TAC_YON_SERVICES=rust yon-reach-test.mjs ran that on the Android 15 emulator (MA9). WebAssembly Swift and C# services reach it through HTTPClient in the Android app (scripts/native/wasm-features-app-test.mjs, MA9).
+  adapted: The Android app's pages load from https://appassets.tachyon.local, so same-origin requests reach no server. HTTP calls, streams, sockets and topics from pages, and linked Kotlin and Rust HTTP clients, reach the server at tac.yon.origin, run on the Android 15 emulator by scripts/android/server-origin-test.mjs and rust-services-test.mjs (NET2, MR2). The page also holds a linked Kotlin service's stream and socket clients and delivers their messages to it (LS1); TAC_YON_SERVICES=kotlin server-reach-test.mjs ran that on the Android 15 emulator (MA2). The page holds a linked Rust service's stream and socket clients and delivers their messages to it too; TAC_YON_SERVICES=rust server-reach-test.mjs ran that on the Android 15 emulator (MA9). WebAssembly Swift and C# services reach it through HTTPClient in the Android app (scripts/native/wasm-features-app-test.mjs, MA9).
 
 natively linked service languages
   honored: Kotlin and Rust services are linked into the app, with Kotlin chosen when a service has both; other languages run in the page

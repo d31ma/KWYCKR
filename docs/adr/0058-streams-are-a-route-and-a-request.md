@@ -319,22 +319,22 @@ which stays as the history of this decision.
   language may be async, so a message from a held stream or socket can reach
   an async listener too.
 - "Runs inside the macOS, iOS, Android and Windows apps are still owed." On
-  2026-10-24 (SD1) `scripts/windows/yon-reach.ps1` passed inside WebView2 on a
+  2026-10-24 (SD1) `scripts/windows/server-reach.ps1` passed inside WebView2 on a
   signed-in Windows 11 ARM64 desktop: the page held a linked C# service's
   stream (three ticks) and socket (an echo) clients (ADR 0103 amendment).
 
-On 2026-10-25 (MA1) `TAC_YON_SERVICES=swift scripts/native/yon-reach-test.mjs`
+On 2026-10-25 (MA1) `TAC_YON_SERVICES=swift scripts/native/server-reach-test.mjs`
 ran linked Swift `realtime` and `sockets` services, which hold their stream
 and socket clients, in the macOS app and on the iOS 26.5 simulator over
 `http` and `https`, and a linked Rust async `@OnEvent` listener ran in the
 macOS app and on the simulator (ADR 0105).
 
-On 2026-10-25 (MA2) `TAC_YON_SERVICES=kotlin scripts/native/yon-reach-test.mjs
+On 2026-10-25 (MA2) `TAC_YON_SERVICES=kotlin scripts/native/server-reach-test.mjs
 --target=android` ran linked Kotlin `realtime` and `sockets` services, which
 hold their stream and socket clients, on the Android 15 emulator, and a linked
 Rust async `@OnEvent` listener ran in the Android app (ADR 0105).
 
-On 2026-10-25 (SW1) `scripts/windows/yon-reach.ps1` held a linked Rust
+On 2026-10-25 (SW1) `scripts/windows/server-reach.ps1` held a linked Rust
 service's stream and socket clients from the page inside WebView2 on the
 signed-in Windows desktop, and a linked Rust service heard a topic there;
 `scripts/windows/async-listener-native-test.mjs` ran a linked Rust async

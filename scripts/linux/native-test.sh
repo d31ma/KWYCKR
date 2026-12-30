@@ -169,7 +169,7 @@ reach_yon() {
   for services in javascript rust; do
     echo "==> reaching Yon on its declared origin from the packaged Linux app (${services} services)"
     KWYCKR_BIN="$KWYCKR_BIN" KYCKR_BIN="$KYCKR_BIN" TAC_YON_SERVICES="$services" \
-      timeout 600s node scripts/linux/yon-origin-native-test.mjs
+      timeout 600s node scripts/linux/server-origin-native-test.mjs
   done
 }
 
