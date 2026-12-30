@@ -17,14 +17,14 @@ whole app: the yckr launcher pinned in Cargo.lock starts the installed kwyckr
 with the kyckr backend that node scripts/ci/install-kyckr.mjs installs.
 
   --from VERSION       Published release to start from and roll back to.
-                       Defaults to TAC_DRILL_FROM, else the latest published release.
+                       Defaults to DRILL_FROM, else the latest published release.
   --candidate ARCHIVE  Candidate release archive (kwyckr-<version>-<arch>-<os>.tar.gz).
                        Without it, scripts/release/build-artifact.sh builds the
                        candidate twice from this checkout and checks it is reproducible.
   --log-dir DIR        Where the drill log and server logs go.
                        Defaults to \$LOG_ROOT/KWYCKR/lifecycle-drill-<UTC time>.
 
-TAC_DRILL_RELEASE_URL overrides the download folder of the --from release.
+DRILL_RELEASE_URL overrides the download folder of the --from release.
 
 Release ${RELEASE_WITHOUT_KWYCKR_ARCHIVES} has no kwyckr archives. Only when VERSION is ${RELEASE_WITHOUT_KWYCKR_ARCHIVES}, the drill
 prints SKIPPED, leaves out the upgrade and the rollback, and still checks,
@@ -119,7 +119,7 @@ kept_fingerprint() {
 fetch_previous() {
   local version=$1
   local work=$2
-  local base="${TAC_DRILL_RELEASE_URL:-${RELEASES_URL}/download/v${version}}"
+  local base="${DRILL_RELEASE_URL:-${RELEASES_URL}/download/v${version}}"
   local name
   name="kwyckr-${version}-$(platform_arch)-$(platform_os)"
   echo "    fetching ${base}/${name}.tar.gz"
@@ -548,7 +548,7 @@ drill() {
 }
 
 main() {
-  local from="${TAC_DRILL_FROM:-}"
+  local from="${DRILL_FROM:-}"
   local candidate=""
   local logs=""
   while [ $# -gt 0 ]; do
