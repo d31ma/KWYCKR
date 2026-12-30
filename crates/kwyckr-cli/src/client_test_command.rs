@@ -31,11 +31,11 @@ impl ClientTestCommand {
         other: &OtherRealm,
         coverage: bool,
     ) -> Result<(), Failure> {
+        Self::check_pages(project)?;
         if units.is_empty() {
             println!("{}", Self::NO_UNITS);
             return Ok(());
         }
-        Self::check_pages(project)?;
         let results = Self::run_all(project, units);
         results.finish(project, other, coverage)
     }
