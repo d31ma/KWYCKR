@@ -1,10 +1,12 @@
 mod file_name;
+mod file_tree;
 mod function;
 mod function_scanner;
 mod parsed_file;
 mod rust_tokens;
 mod source_files;
 mod structure;
+mod text_files;
 
 use file_name::FileName;
 use function::Function;
@@ -16,8 +18,10 @@ use std::collections::BTreeSet;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+pub use file_tree::FileTree;
 pub use function::{Construct, Found, Violation};
 pub use structure::Structure;
+pub use text_files::TextFiles;
 
 #[derive(Debug)]
 pub struct ScanError {
@@ -185,9 +189,11 @@ pub struct Scan;
 impl Scan {
     pub fn repository(root: &Path) -> Result<Report, ScanError> {
         let paths = SourceFiles::under(root)?;
+        let texts = TextFiles::read(&paths)?;
         let parsed = paths
             .iter()
-            .map(|path| ParsedFile::read(root, path))
+            .zip(&texts)
+            .map(|(path, text)| ParsedFile::parse(root, path, text))
             .collect::<Result<Vec<ParsedFile>, ScanError>>()?;
         let files = parsed.iter().map(Self::file).collect();
         Ok(Report::new(files, ParsedFile::duplicates(&parsed)))
