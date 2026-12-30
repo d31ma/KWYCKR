@@ -7,6 +7,10 @@ use std::path::Path;
 use yckr_core::external_command::{ToolError, ToolOutput, run as run_tool};
 use yckr_core::failure::diagnostic;
 
+#[cfg(all(test, unix))]
+mod compiler_start_tests;
+#[cfg(test)]
+mod start_error_tests;
 #[cfg(test)]
 mod tests;
 
@@ -14,8 +18,13 @@ pub(crate) struct TypeScriptCompiler;
 
 impl TypeScriptCompiler {
     const TOOL_OUTPUT_BYTES: usize = 64 * 1_024;
-    const DEADLINE: std::time::Duration = std::time::Duration::from_secs(30);
+    const DEADLINE: std::time::Duration = std::time::Duration::from_mins(2);
     const MAX_DETAIL_BYTES: usize = 512;
+    const INSTALL_HELP: &'static str = "yckr --kw compiles TypeScript services with the \
+        TypeScript compiler. Install typescript 6 or newer as a project dependency or on PATH.";
+    const LATE_HELP: &'static str = "The compiler was found, but it was too slow. The usual \
+        cause is a slow disk, such as a network disk, or a busy computer. Run the command \
+        again, or keep the project and its node_modules folder on a local disk.";
 
     pub(super) async fn transpile(
         tools_root: &Path,
@@ -79,7 +88,6 @@ impl TypeScriptCompiler {
         portable_source: &str,
         source_bytes: &[u8],
     ) -> Result<Vec<u8>, Failure> {
-        Self::check_version(program, portable_source).await?;
         let bytes =
             Self::emit_in_stage(program, project_root, source, portable_source, source_bytes)
                 .await?;
@@ -174,8 +182,7 @@ impl TypeScriptCompiler {
         let output = run_tool(&mut command, Self::DEADLINE, Self::TOOL_OUTPUT_BYTES)
             .await
             .map_err(|error| Self::start_error(portable_source, program, &error))?;
-        let detail = Self::failure_detail(&output);
-        Self::check_emitted(output.status.success(), &detail, portable_source)
+        Self::check_emitted(program, &output, portable_source).await
     }
 
     fn failure_detail(output: &ToolOutput) -> String {
@@ -186,10 +193,16 @@ impl TypeScriptCompiler {
         stdout.into_owned()
     }
 
-    fn check_emitted(success: bool, detail: &str, portable_source: &str) -> Result<(), Failure> {
-        if success {
+    async fn check_emitted(
+        program: &Path,
+        output: &ToolOutput,
+        portable_source: &str,
+    ) -> Result<(), Failure> {
+        if output.status.success() {
             return Ok(());
         }
+        Self::check_version(program, portable_source).await?;
+        let detail = Self::failure_detail(output);
         let detail = detail.trim();
         Err(Self::error(
             portable_source,
@@ -198,6 +211,9 @@ impl TypeScriptCompiler {
     }
 
     fn start_error(portable_source: &str, program: &Path, error: &ToolError) -> Failure {
+        if matches!(error, ToolError::TimedOut(_)) {
+            return Self::late_error(portable_source, program);
+        }
         Self::error(
             portable_source,
             &format!(
@@ -208,14 +224,24 @@ impl TypeScriptCompiler {
         )
     }
 
+    fn late_error(portable_source: &str, program: &Path) -> Failure {
+        let detail = format!(
+            "the TypeScript compiler '{}' did not finish within {} seconds.",
+            program.display(),
+            Self::DEADLINE.as_secs()
+        );
+        Self::failure(portable_source, &detail, Self::LATE_HELP)
+    }
+
     fn error(source: &str, detail: &str) -> Failure {
+        Self::failure(source, detail, Self::INSTALL_HELP)
+    }
+
+    fn failure(source: &str, detail: &str, help: &str) -> Failure {
         Failure::one(diagnostic(
             KwyckrCode::from_number(1009),
             format!("Cannot compile TypeScript companion '{source}': {detail}"),
-            Some(String::from(
-                "yckr --kw compiles TypeScript services with the TypeScript compiler. Install \
-                 typescript 6 or newer as a project dependency or on PATH.",
-            )),
+            Some(String::from(help)),
             None,
         ))
     }
