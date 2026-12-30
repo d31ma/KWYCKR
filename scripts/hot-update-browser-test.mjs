@@ -113,6 +113,20 @@ async function checkHotUpdates(page, address, paths, originalTemplate) {
   assert.deepEqual(errors, [], `browser errors: ${errors.join(' | ')}`)
 }
 
+async function checkPlaceWithoutTheList(page, paths, originalTemplate) {
+  await page.route('**/.tachyon/diagnostics', (route) => route.fulfill({ body: 'not a list' }))
+  writeFileSync(paths.templatePath, HotUpdateTest.brokenTemplate)
+  await page.locator('#tachyon-hot-diagnostics').waitFor()
+  assert.match(
+    await page.textContent('#tachyon-hot-diagnostics'),
+    /at client\/components\/hot-counter\/view\.html:4:\d+/,
+    'the box must name the line and the column when the page cannot read the list',
+  )
+  writeFileSync(paths.templatePath, originalTemplate)
+  await page.locator('#tachyon-hot-diagnostics').waitFor({ state: 'detached' })
+  await page.unroute('**/.tachyon/diagnostics')
+}
+
 async function stopServer(server) {
   if (server.exitCode !== null) return
   const exited = once(server, 'exit')
@@ -140,6 +154,7 @@ async function main() {
     browser = await chromium.launch({ headless: true })
     const page = await browser.newPage()
     await checkHotUpdates(page, address, paths, originalTemplate)
+    await checkPlaceWithoutTheList(page, paths, originalTemplate)
     console.log('PASS: semantic hot-update browser gate')
   } finally {
     if (browser) await browser.close()

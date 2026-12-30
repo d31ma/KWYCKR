@@ -176,12 +176,14 @@ impl HotUpdateHub {
     }
 
     pub(crate) fn diagnostics_response(&self) -> Response<Body> {
-        let entries = serde_json::to_string(&self.current_diagnostics())
-            .unwrap_or_else(|_| String::from("[]"));
         Response::builder()
             .header(CONTENT_TYPE, "application/json")
-            .body(Body::from(entries))
+            .body(Body::from(self.diagnostics_json()))
             .unwrap_or_else(|_| Response::new(Body::empty()))
+    }
+
+    fn diagnostics_json(&self) -> String {
+        serde_json::to_string(&self.current_diagnostics()).unwrap_or_else(|_| String::from("[]"))
     }
 
     pub(crate) fn stream(
@@ -259,9 +261,17 @@ impl HotUpdateHub {
 
     fn broadcast(&self, update: &HotUpdate, first_build_id: Option<String>) {
         if let Ok(payload) = serde_json::to_string(update) {
-            let frame = Self::sse_frame(update, &payload);
+            let hot_event = Self::sse_frame(update, &payload);
+            let frame = format!("{}{hot_event}", self.diagnostics_event(update));
             let _unused = self.sender.send(HotFrame::new(frame, first_build_id));
         }
+    }
+
+    fn diagnostics_event(&self, update: &HotUpdate) -> String {
+        if update.kind != HotUpdateKind::Diagnostics {
+            return String::new();
+        }
+        format!("event: diagnostics\ndata: {}\n\n", self.diagnostics_json())
     }
 
     fn rebuild_kind(action: SourceAction) -> (HotUpdateKind, Vec<String>) {

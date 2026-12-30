@@ -33,6 +33,9 @@ and Next.js keep serving and show the error in the page instead.
    it too.
    The line and column come from the byte span of the diagnostic and the file
    on disk; the hot-update contract does not change.
+   The hot-update stream sends the same list as a `diagnostics` event before
+   each `diagnostics` message, so the overlay also names the line and the
+   column when the page cannot read that address.
 4. The overlay is an `alertdialog` with a heading, one item per problem and a
    Dismiss button (Escape works too). The next good build removes it.
 5. When the project fails at start, the preview binds the same address and
