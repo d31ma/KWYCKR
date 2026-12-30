@@ -47,6 +47,9 @@ own, independent major versions.
   `serve` and `preview` show `client/components/shop/cart/view.html:4:3` where
   they showed `client/components/shop/cart/view.html:4`. An error about a whole
   file names only the file.
+- **The problem box names the line and the column without the list too.** When
+  an open page of `serve` or `preview` cannot read the problem list, its box
+  shows them now. It showed only the file.
 - **`YC1314` also reads Lua and Groovy.** A decision or a loop in a public Lua
   function or Groovy method of a service, a controller or a shared utility now
   stops the build. Move it into a private function, whose name starts with `_`.
