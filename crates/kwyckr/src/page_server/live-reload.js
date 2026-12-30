@@ -94,22 +94,15 @@ const showEntries = (entries) => {
   document.documentElement.dataset.tachyonHot = 'diagnostics'
 }
 
-const reportEntries = (report) => (report?.diagnostics || []).map((item) => ({
-  code: item.code,
-  message: item.message,
-  locations: (item.spans || []).map((span) => span.file),
-  help: item.help
-}))
-
 const currentEntries = async () => {
   const response = await fetch(diagnosticsEndpoint, { cache: 'no-store' })
   if (!response.ok) throw new Error(`Cannot read ${diagnosticsEndpoint}`)
   return response.json()
 }
 
-const showDiagnostics = async (report) => {
-  const entries = await currentEntries().catch(() => reportEntries(report))
-  showEntries(entries.length ? entries : reportEntries(report))
+const showDiagnostics = async (sent) => {
+  const entries = await currentEntries().catch(() => sent)
+  showEntries(entries.length ? entries : sent)
 }
 
 const replaceStyles = async (buildId) => {
@@ -132,10 +125,10 @@ const updateIslands = async (message) => {
   await tac.hotUpdate(message.boundaries || [], message.build_id || String(message.sequence))
 }
 
-const apply = async (message) => {
+const apply = async (message, sent) => {
   if (message.contract_version !== 2) { location.reload(); return }
   if (message.kind === 'diagnostics' && errorPage) { location.reload(); return }
-  if (message.kind === 'diagnostics') { await showDiagnostics(message.diagnostics); return }
+  if (message.kind === 'diagnostics') { await showDiagnostics(sent); return }
   clearDiagnostics()
   if (message.kind === 'css') await replaceStyles(message.build_id)
   else if (message.kind === 'island') await updateIslands(message)
@@ -148,14 +141,17 @@ document.addEventListener('focusin', keepFocus)
 if (!errorPage) currentEntries().then(showEntries).catch(() => {})
 
 let connectionLost = false
+let sentEntries = []
 const source = new EventSource(endpoint)
 source.addEventListener('error', () => { connectionLost = true })
 source.addEventListener('open', () => { if (connectionLost && errorPage) location.reload() })
+source.addEventListener('diagnostics', (event) => { sentEntries = JSON.parse(event.data) })
 source.addEventListener('hot', (event) => {
+  const sent = sentEntries
   let message
   try { message = JSON.parse(event.data) }
   catch { location.reload(); return }
-  applying = applying.then(() => apply(message)).catch((error) => {
+  applying = applying.then(() => apply(message, sent)).catch((error) => {
     console.error('[hot update]', error)
     location.reload()
   })

@@ -1,11 +1,37 @@
 #![allow(clippy::expect_used)]
 
-use super::{HotUpdateHub, StaticFiles};
-use axum::body::to_bytes;
-use axum::http::StatusCode;
+use super::{HotUpdateHub, ProducerTasks, StaticFiles};
+use crate::{Failure, KwyckrCode};
+use axum::body::{Body, to_bytes};
+use axum::http::{Request, Response, StatusCode};
+use futures_util::StreamExt as _;
 use sha2::{Digest, Sha256};
+use std::time::Duration;
 use tempfile::TempDir;
+use tokio_util::sync::CancellationToken;
 use yckr_core::content_digest::hex_digest;
+use yckr_core::failure::{diagnostic, source_span};
+
+struct HotStream;
+
+impl HotStream {
+    const HOT_EVENT: &'static str = "event: hot";
+    const LIMIT: Duration = Duration::from_mins(1);
+
+    async fn read_to_the_hot_event(response: Response<Body>) -> String {
+        let mut chunks = response.into_body().into_data_stream();
+        let mut received = String::new();
+        while !received.contains(Self::HOT_EVENT) {
+            let chunk = tokio::time::timeout(Self::LIMIT, chunks.next())
+                .await
+                .expect("a hot event within the limit")
+                .expect("an open stream")
+                .expect("a stream chunk");
+            received.push_str(&String::from_utf8_lossy(&chunk));
+        }
+        received
+    }
+}
 
 #[tokio::test]
 async fn hot_update_script_serves_the_event_connection_and_document_lifecycle() {
@@ -20,10 +46,38 @@ async fn hot_update_script_serves_the_event_connection_and_document_lifecycle() 
         .expect("hot update script");
     let source = std::str::from_utf8(&body).expect("JavaScript source");
     assert_eq!(source, HotUpdateHub::LIVE_RELOAD_CLIENT);
-    assert_eq!(body.len(), 6811);
+    assert_eq!(body.len(), 6708);
     assert_eq!(
         hex_digest(Sha256::digest(&body)),
-        "f17b9926ba3365e16605520f19def9a3f14df718e95ac7e9d3dc2ca74d7b6165"
+        "b0677f85242c39b4dcacde4f78776b77863f19e9dcb41678802d8b70666ff10f"
+    );
+}
+
+#[tokio::test]
+async fn the_stream_sends_the_place_of_each_problem_before_the_hot_event() {
+    let root = TempDir::new().expect("project root");
+    std::fs::write(root.path().join("view.html"), "<main>\n<p>\n").expect("source");
+    let failure = Failure::one(diagnostic(
+        KwyckrCode::from_number(1002),
+        "The paragraph is not closed.",
+        None,
+        source_span("view.html", 7, 10),
+    ));
+    let hub = HotUpdateHub::new(None, root.path());
+    let producers = ProducerTasks::new();
+    let cancellation = CancellationToken::new();
+    let response = hub.stream(&Request::new(Body::empty()), &producers, &cancellation);
+    hub.publish_diagnostics(Vec::new(), &failure);
+    let received = HotStream::read_to_the_hot_event(response).await;
+    cancellation.cancel();
+    let (before, _hot) = received
+        .split_once(HotStream::HOT_EVENT)
+        .expect("a hot event");
+    assert!(
+        before.contains(
+            "event: diagnostics\ndata: [{\"code\":\"KW1002\",\"message\":\"The paragraph is not closed.\",\"locations\":[\"view.html:2:1\"],\"help\":null}]\n\n"
+        ),
+        "{received}"
     );
 }
 
