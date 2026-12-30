@@ -1,4 +1,5 @@
 use crate::Failure;
+use crate::kotlin_web_compiler::KotlinWebCompiler;
 use crate::wasm_release_note::WasmReleaseNote;
 use crate::wasm_release_step::WasmReleaseStep;
 use crate::web_services::WebProgramBuild;
@@ -13,7 +14,7 @@ pub(super) struct KotlinWasmProgram {
 }
 
 impl KotlinWasmProgram {
-    const COMPILER: &'static str = "kotlinc-js";
+    const COMPILER: &'static str = KotlinWebCompiler::PROGRAM;
     const TARGET: [&'static str; 2] = ["-Xwasm", "-Xwasm-target=wasm-js"];
     const LIBRARY_FOLDER: &'static str = "library";
     const OUTPUT_FOLDER: &'static str = "program";
@@ -210,11 +211,31 @@ impl KotlinWasmProgram {
 
     fn read(folder: &Path, made_smaller: bool) -> std::io::Result<Self> {
         Ok(Self {
-            binary: std::fs::read(folder.join(Self::BINARY))?,
-            entry: std::fs::read_to_string(folder.join(Self::ENTRY))?,
-            loader: std::fs::read_to_string(folder.join(Self::LOADER))?,
+            binary: Self::output(&folder.join(Self::BINARY), std::fs::read)?,
+            entry: Self::output(&folder.join(Self::ENTRY), std::fs::read_to_string)?,
+            loader: Self::output(&folder.join(Self::LOADER), std::fs::read_to_string)?,
             made_smaller,
         })
+    }
+
+    fn output<'path, Contents>(
+        path: &'path Path,
+        read: fn(&'path Path) -> std::io::Result<Contents>,
+    ) -> std::io::Result<Contents> {
+        read(path).map_err(|error| {
+            std::io::Error::new(
+                error.kind(),
+                format!("{}: {error}. {}", path.display(), Self::version_help()),
+            )
+        })
+    }
+
+    fn version_help() -> String {
+        let needed = KotlinWebCompiler::NEEDED_VERSION;
+        format!(
+            "yckr --kw reads the files that Kotlin {needed} writes, and another version can write other files. Put {} {needed} first on PATH and set toolchains.kotlinWasmStdlib in application.local.json to its library",
+            Self::COMPILER
+        )
     }
 }
 
@@ -242,5 +263,24 @@ mod tests {
             loader.contains("process.release?.name === 'node'"),
             "{loader}"
         );
+    }
+
+    #[test]
+    fn a_missing_output_file_is_named_with_the_kotlin_version_that_writes_it() -> std::io::Result<()>
+    {
+        let folder = tempfile::tempdir()?;
+        std::fs::write(folder.path().join(KotlinWasmProgram::BINARY), [])?;
+        std::fs::write(folder.path().join(KotlinWasmProgram::ENTRY), "")?;
+        let missing = folder.path().join(KotlinWasmProgram::LOADER);
+        let problem = KotlinWasmProgram::read(folder.path(), true)
+            .err()
+            .map(|error| error.to_string())
+            .unwrap_or_default();
+        assert!(
+            problem.contains(&missing.display().to_string()),
+            "{problem}"
+        );
+        assert!(problem.contains("Kotlin 2.1.10"), "{problem}");
+        Ok(())
     }
 }

@@ -43,6 +43,9 @@ pub mod go;
 pub mod hot_update;
 pub mod kotlin_header;
 pub mod kotlin_members;
+mod kotlin_web_compiler;
+#[cfg(test)]
+mod kotlin_web_compiler_tests;
 #[cfg(test)]
 mod kotlin_web_tools;
 #[cfg(test)]
