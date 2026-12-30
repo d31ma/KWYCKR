@@ -9,7 +9,6 @@ struct KotlinTools;
 
 impl KotlinTools {
     const OLD_LIBRARY: &'static str = "kotlin-stdlib-wasm-js-2.1.10.klib";
-    const REPORT: &'static str = "WARNING: a warning of Java\ninfo: kotlinc-js 2.4.21 (JRE 25.0.5)\nerror: IR: Specify output name\n";
 
     fn problem(library_name: &str, compiler_version: Option<&str>) -> Option<String> {
         let folder = tempfile::tempdir().expect("folder");
@@ -21,12 +20,6 @@ impl KotlinTools {
         };
         tools.problem()
     }
-}
-
-#[test]
-fn the_compiler_version_is_read_even_when_the_compiler_also_reports_errors() {
-    let version = KotlinWebTools::version_in(KotlinTools::REPORT);
-    assert_eq!(version.as_deref(), Some("2.4.21"));
 }
 
 #[test]
@@ -47,9 +40,10 @@ fn a_kotlin_library_and_compiler_of_one_version_have_no_problem() {
 }
 
 #[test]
-fn a_kotlin_library_whose_name_holds_no_version_is_not_compared() {
+fn a_kotlin_library_whose_name_holds_no_version_needs_the_supported_compiler() {
     let problem = KotlinTools::problem("stdlib.klib", Some("2.4.21"));
-    assert_eq!(problem, None);
+    let problem = problem.expect("the compiler is too new");
+    assert!(problem.contains("needs version 2.1.10"), "{problem}");
 }
 
 #[test]

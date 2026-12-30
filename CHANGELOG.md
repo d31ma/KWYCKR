@@ -737,6 +737,12 @@ own, independent major versions.
 
 ### Fixed
 
+- **A failed build of Kotlin web services names the missing file.** Kotlin
+  2.1.10 and 2.4.21 write different files, and `yckr --kw` reads the files of
+  2.1.10. With 2.4.21, error `KW1605` said only "No such file or directory".
+  Now it gives the path of the file and the Kotlin version to install.
+  `yckr --kw doctor` called an installed Kotlin 2.4.21 missing. Now it shows
+  the installed version and the version that is required.
 - **A TypeScript service compiles on a slow disk.** `yckr --kw` starts the
   TypeScript compiler once for each file, where it started it twice, and waits
   2 minutes for it instead of 30 seconds. A compiler that is still too slow is
