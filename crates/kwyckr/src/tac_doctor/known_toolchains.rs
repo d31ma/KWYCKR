@@ -146,15 +146,16 @@ impl KnownToolchains {
             .ok()
             .and_then(crate::MachineToolchains::kotlin_wasm_stdlib);
         let has_library = library.is_some_and(|path| path.is_file());
+        let compiler = has_library.then(crate::kotlin_web_compiler::KotlinWebCompiler::state);
         let state = match (
-            has_library,
+            compiler,
             crate::wasm_optimizer::WasmOptimizer::is_installed(),
         ) {
-            (false, _) => ToolchainState::Missing,
-            (true, false) => ToolchainState::Incomplete(String::from(
+            (None, _) => ToolchainState::Missing,
+            (Some(ToolchainState::Ready(_)), false) => ToolchainState::Incomplete(String::from(
                 "wasm-opt (Binaryen) was not found, so release builds ship Kotlin about 3x larger. Install Binaryen or put Emscripten on PATH",
             )),
-            (true, true) => CommandProbe::version_state("kotlinc-js", &["-version"]),
+            (Some(compiler), _) => compiler,
         };
         Toolchain {
             requirement: String::from("Kotlin services on the web"),

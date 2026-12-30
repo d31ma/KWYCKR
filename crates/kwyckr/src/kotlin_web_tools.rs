@@ -1,8 +1,7 @@
 use crate::MachineToolchains;
+use crate::kotlin_web_compiler::KotlinWebCompiler;
 use crate::local_toolchain_advice::LocalToolchainAdvice;
-use crate::program_probe::ProgramProbe;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 use std::sync::OnceLock;
 
 pub(crate) struct KotlinWebTools {
@@ -11,8 +10,6 @@ pub(crate) struct KotlinWebTools {
 }
 
 impl KotlinWebTools {
-    const COMPILER: &'static str = "kotlinc-js";
-    const VERSION_FLAG: &'static str = "-version";
     const LIBRARY_KEY: &'static str = "kotlinWasmStdlib";
     const LIBRARY_EXAMPLE: &'static str = "<folder>/kotlin-stdlib-wasm-js-2.1.10.klib";
     const LIBRARY_PREFIX: &'static str = "kotlin-stdlib-wasm-js-";
@@ -31,24 +28,8 @@ impl KotlinWebTools {
     }
 
     fn installed_compiler_version() -> Option<String> {
-        ProgramProbe::commands(Self::COMPILER).find_map(Self::reported_version)
-    }
-
-    fn reported_version(mut command: Command) -> Option<String> {
-        let output = command
-            .arg(Self::VERSION_FLAG)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::piped())
-            .output()
-            .ok()?;
-        Self::version_in(&String::from_utf8_lossy(&output.stderr))
-    }
-
-    pub(crate) fn version_in(report: &str) -> Option<String> {
-        let mut words = report.split_whitespace();
-        words.find(|word| *word == Self::COMPILER)?;
-        words.next().map(String::from)
+        let line = KotlinWebCompiler::installed_version_line()?;
+        KotlinWebCompiler::version_in(&line).map(String::from)
     }
 
     pub(crate) fn problem(&self) -> Option<String> {
@@ -73,22 +54,21 @@ impl KotlinWebTools {
     }
 
     fn compiler_problem(&self, library: &Path) -> Option<String> {
-        let needed = Self::library_version(library);
-        let wanted = needed.unwrap_or("the version of the library");
+        let wanted = Self::library_version(library).unwrap_or(KotlinWebCompiler::NEEDED_VERSION);
         let Some(found) = &self.compiler_version else {
             return Some(format!(
                 "{} {wanted} is not on PATH, and {} needs it",
-                Self::COMPILER,
+                KotlinWebCompiler::PROGRAM,
                 library.display()
             ));
         };
-        let differs = needed.is_some_and(|needed| needed != found);
+        let differs = wanted != found;
         differs.then(|| {
             format!(
                 "{} is version {found}, but {} needs version {wanted}. Put {} {wanted} first on PATH, or set toolchains.{} to the library of version {found}",
-                Self::COMPILER,
+                KotlinWebCompiler::PROGRAM,
                 library.display(),
-                Self::COMPILER,
+                KotlinWebCompiler::PROGRAM,
                 Self::LIBRARY_KEY
             )
         })
