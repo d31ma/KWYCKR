@@ -562,22 +562,19 @@ fn preview_restarts_itself_when_kwyckr_changes_on_disk() -> TestResult {
     let mut preview = SignalLifecycle::copied_preview()?;
     let mut updates = SignalLifecycle::connected_updates(&preview)?;
     SignalLifecycle::replace_executable(&preview.executable, &SignalLifecycle::own_binary()?)?;
-    let notice = SignalLifecycle::read_until(&mut updates, SignalLifecycle::RESTARTING)?;
+    let notice = SignalLifecycle::read_until(&mut updates, SignalLifecycle::DIAGNOSTICS_KIND)?;
     let restarting = preview
         .process
         .wait_for(SignalLifecycle::RESTARTING, SignalLifecycle::EVENT_WAIT)?;
     let ready_again = preview.process.ready(SignalLifecycle::PREVIEW_READY)?;
-    let last_seen = SignalLifecycle::event_id_before(&notice, SignalLifecycle::RESTARTING)?;
+    let last_seen = SignalLifecycle::event_id_before(&notice, SignalLifecycle::DIAGNOSTICS_KIND)?;
     let mut reconnected = SignalLifecycle::open_hot_updates(
         &preview.address,
         &SignalLifecycle::resume_header(&last_seen),
     )?;
     let reload = SignalLifecycle::read_until(&mut reconnected, SignalLifecycle::RELOAD_KIND)?;
     let status = SignalLifecycle::page_status(&preview.address)?;
-    assert!(
-        notice.contains(SignalLifecycle::DIAGNOSTICS_KIND),
-        "{notice}"
-    );
+    assert!(notice.contains(SignalLifecycle::RESTARTING), "{notice}");
     assert!(
         restarting.contains(SignalLifecycle::RESTARTING),
         "{restarting}"
