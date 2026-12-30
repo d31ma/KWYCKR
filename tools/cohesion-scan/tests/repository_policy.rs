@@ -1,3 +1,4 @@
+use cohesion_scan::{FileTree, TextFiles};
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -14,28 +15,20 @@ fn repository_root() -> PathBuf {
 }
 
 fn collect_files(root: &Path, extension: &str) -> Result<Vec<PathBuf>, std::io::Error> {
+    collect_files_of(root, &[extension])
+}
+
+fn collect_files_of(root: &Path, extensions: &[&str]) -> Result<Vec<PathBuf>, std::io::Error> {
     let mut files = all_files(root)?;
-    files.retain(|path| path.extension().and_then(|value| value.to_str()) == Some(extension));
+    files.retain(|path| {
+        let extension = path.extension().and_then(|value| value.to_str());
+        extension.is_some_and(|value| extensions.contains(&value))
+    });
     Ok(files)
 }
 
 fn all_files(root: &Path) -> Result<Vec<PathBuf>, std::io::Error> {
-    let mut pending = vec![root.to_path_buf()];
-    let mut files = Vec::new();
-
-    while let Some(directory) = pending.pop() {
-        for entry in fs::read_dir(directory)? {
-            let path = entry?.path();
-            if path.is_dir() {
-                pending.push(path);
-            } else {
-                files.push(path);
-            }
-        }
-    }
-
-    files.sort();
-    Ok(files)
+    FileTree::files(root).map_err(std::io::Error::other)
 }
 
 fn relative_markdown_links(contents: &str) -> Vec<&str> {
@@ -397,21 +390,19 @@ fn no_workflow_script_or_document_names_the_old_tachyon_site_zip()
 -> Result<(), Box<dyn std::error::Error>> {
     let root = repository_root();
     let mut files = Vec::new();
-    for (folder, extension) in [
-        (".github", "yml"),
-        (".github", "json"),
-        ("scripts", "mjs"),
-        ("scripts", "js"),
-        ("scripts", "sh"),
-        ("docs", "md"),
-    ] {
-        files.extend(collect_files(&root.join(folder), extension)?);
+    let folders: [(&str, &[&str]); 3] = [
+        (".github", &["yml", "json"]),
+        ("scripts", &["mjs", "js", "sh"]),
+        ("docs", &["md"]),
+    ];
+    for (folder, extensions) in folders {
+        files.extend(collect_files_of(&root.join(folder), extensions)?);
     }
     files.push(root.join("README.md"));
     files.push(root.join("CONTRIBUTING.md"));
     let mut offenders = Vec::new();
-    for file in files {
-        let contents = fs::read_to_string(&file)?;
+    let texts = TextFiles::read(&files)?;
+    for (file, contents) in files.iter().zip(&texts) {
         for (index, line) in contents.lines().enumerate() {
             let without_role = line.replace("tachyon-site-deploy-production", "");
             if without_role.contains("tachyon-site") {
@@ -613,10 +604,16 @@ fn project_environment_variables_use_domain_namespaces() -> Result<(), Box<dyn s
     let root = repository_root();
     let mut files = Vec::new();
     for directory in [".github", "crates", "scripts", "website/tests"] {
-        for extension in ["js", "mjs", "ps1", "rs", "sh", "ts", "yaml", "yml"] {
-            files.extend(collect_files(&root.join(directory), extension)?);
-        }
+        files.extend(collect_files_of(
+            &root.join(directory),
+            &["js", "mjs", "ps1", "rs", "sh", "ts", "yaml", "yml"],
+        )?);
     }
+    files.retain(|file| {
+        !file
+            .components()
+            .any(|component| component.as_os_str() == "fixtures")
+    });
 
     let old_namespace = ["TACH", "YON_"].concat();
     let removed_data_namespace = ["FY", "LO_"].concat();
@@ -633,14 +630,8 @@ fn project_environment_variables_use_domain_namespaces() -> Result<(), Box<dyn s
         format!("${{{old_namespace}"),
     ];
     let mut violations = Vec::new();
-    for file in files {
-        if file
-            .components()
-            .any(|component| component.as_os_str() == "fixtures")
-        {
-            continue;
-        }
-        let contents = fs::read_to_string(&file)?;
+    let texts = TextFiles::read(&files)?;
+    for (file, contents) in files.iter().zip(&texts) {
         for (index, line) in contents.lines().enumerate() {
             let workflow_environment = line
                 .trim_start()
@@ -738,12 +729,12 @@ fn the_clients_folder_is_named_only_where_it_stays_an_alias()
     let mut files = collect_files(&root.join("crates"), "rs")?;
     files.extend(collect_files(&root.join("scripts"), "mjs")?);
     let mut stale = Vec::new();
-    for file in files {
+    let texts = TextFiles::read(&files)?;
+    for (file, contents) in files.iter().zip(&texts) {
         let relative = file
             .strip_prefix(&root)?
             .to_string_lossy()
             .replace('\\', "/");
-        let contents = fs::read_to_string(&file)?;
         let names_old_folder =
             contents.contains("client/clients") || contents.contains("server/clients");
         if names_old_folder && !allowed.contains(&relative.as_str()) {
@@ -1456,11 +1447,11 @@ fn native_host_code_holds_no_retired_shared_name() -> Result<(), Box<dyn std::er
         "scripts/linux",
         "scripts/windows",
     ] {
-        for path in all_files(&root.join(folder))? {
-            let bytes = fs::read(&path)?;
-            let contents = String::from_utf8_lossy(&bytes);
+        let paths = all_files(&root.join(folder))?;
+        let texts = TextFiles::read_lossy(&paths)?;
+        for (path, contents) in paths.iter().zip(&texts) {
             for name in names.lines() {
-                if holds_whole_word(&contents, name) {
+                if holds_whole_word(contents, name) {
                     found.push(format!("{}: {name}", path.display()));
                 }
             }

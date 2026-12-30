@@ -1,3 +1,4 @@
+use cohesion_scan::{FileTree, TextFiles};
 use std::collections::BTreeSet;
 use std::error::Error;
 use std::path::{Path, PathBuf};
@@ -131,61 +132,39 @@ impl StdioRules {
 
     fn production_files() -> Result<Vec<(String, String)>, Box<dyn Error>> {
         let root = Self::root();
-        let mut found = Vec::new();
+        let mut paths = Vec::new();
         for name in Self::CRATES {
-            Self::walk(
-                &root,
-                &root.join("crates").join(name).join("src"),
-                &mut found,
-            )?;
+            let source = root.join("crates").join(name).join("src");
+            paths.extend(Self::production_paths(&source)?);
         }
-        Ok(found)
+        let texts = TextFiles::read(&paths)?;
+        paths
+            .iter()
+            .zip(&texts)
+            .map(|(path, text)| Ok((Self::relative(&root, path)?, Self::production(text))))
+            .collect()
     }
 
-    fn walk(
-        root: &Path,
-        folder: &Path,
-        found: &mut Vec<(String, String)>,
-    ) -> Result<(), Box<dyn Error>> {
-        for entry in std::fs::read_dir(folder)? {
-            let path = entry?.path();
-            Self::visit(root, &path, found)?;
-        }
-        Ok(())
+    fn production_paths(source: &Path) -> Result<Vec<PathBuf>, Box<dyn Error>> {
+        let mut paths = FileTree::files(source)?;
+        paths.retain(|path| Self::is_production_path(path.strip_prefix(source).unwrap_or(path)));
+        Ok(paths)
     }
 
-    fn visit(
-        root: &Path,
-        path: &Path,
-        found: &mut Vec<(String, String)>,
-    ) -> Result<(), Box<dyn Error>> {
-        let name = path
-            .file_name()
-            .map(|name| name.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        if path.is_dir() {
-            return Self::folder(root, path, &name, found);
-        }
-        if Self::is_production_file(&name) {
-            let relative = path
-                .strip_prefix(root)?
-                .to_string_lossy()
-                .replace('\\', "/");
-            found.push((relative, Self::production(&std::fs::read_to_string(path)?)));
-        }
-        Ok(())
+    fn is_production_path(path: &Path) -> bool {
+        let folders = path.parent().into_iter().flat_map(Path::components);
+        let skipped = folders
+            .map(|folder| folder.as_os_str().to_string_lossy())
+            .any(|folder| Self::SKIPPED_FOLDERS.contains(&folder.as_ref()));
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        !skipped && Self::is_production_file(&name)
     }
 
-    fn folder(
-        root: &Path,
-        path: &Path,
-        name: &str,
-        found: &mut Vec<(String, String)>,
-    ) -> Result<(), Box<dyn Error>> {
-        if Self::SKIPPED_FOLDERS.contains(&name) {
-            return Ok(());
-        }
-        Self::walk(root, path, found)
+    fn relative(root: &Path, path: &Path) -> Result<String, Box<dyn Error>> {
+        Ok(path
+            .strip_prefix(root)?
+            .to_string_lossy()
+            .replace('\\', "/"))
     }
 
     fn is_production_file(name: &str) -> bool {

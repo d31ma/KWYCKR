@@ -1,4 +1,5 @@
 use crate::ScanError;
+use crate::file_tree::FileTree;
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -54,25 +55,8 @@ impl SourceFiles {
     fn collect_sources(members: &[PathBuf], files: &mut Vec<PathBuf>) -> Result<(), ScanError> {
         let sources = members.iter().map(|member| member.join("src"));
         for source in sources.filter(|source| source.is_dir()) {
-            Self::walk(&source, files)?;
+            files.extend(FileTree::files(&source)?);
         }
-        Ok(())
-    }
-
-    fn walk(folder: &Path, files: &mut Vec<PathBuf>) -> Result<(), ScanError> {
-        let mut children = Vec::new();
-        Self::add_children(folder, &mut children)?;
-        for child in children {
-            Self::add_entry(child, files)?;
-        }
-        Ok(())
-    }
-
-    fn add_entry(path: PathBuf, files: &mut Vec<PathBuf>) -> Result<(), ScanError> {
-        if path.is_dir() {
-            return Self::walk(&path, files);
-        }
-        files.push(path);
         Ok(())
     }
 
