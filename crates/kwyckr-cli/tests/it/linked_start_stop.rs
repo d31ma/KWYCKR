@@ -1,3 +1,4 @@
+use crate::process_guard::ProcessGuard;
 use std::error::Error;
 use std::io::Read as _;
 use std::os::unix::fs::PermissionsExt as _;
@@ -104,6 +105,7 @@ fn a_stop_during_the_linked_start_ends_kwyckr_serve_quietly_and_ends_tsc()
 -> Result<(), Box<dyn Error>> {
     let project = LinkedStop::create()?;
     let mut server = project.serve()?;
+    let _guard = ProcessGuard::watch(server.id())?;
     let tsc = LinkedStop::slow_tsc(server.id())?;
     std::thread::sleep(Duration::from_secs(2));
     let sent = Command::new("/bin/kill")

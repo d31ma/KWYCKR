@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 
 use super::fake_backend::FakeBackend;
 use super::outside_engine::OutsideEngine;
+use super::process_guard::ProcessGuard;
 
 pub(crate) type TestResult = Result<(), Box<dyn Error>>;
 
@@ -152,6 +153,7 @@ pub(crate) struct RunningProcess {
     child: Child,
     lines: Receiver<String>,
     seen: Vec<String>,
+    _guard: ProcessGuard,
 }
 
 impl RunningProcess {
@@ -160,6 +162,7 @@ impl RunningProcess {
 
     pub(crate) fn start(mut command: Command) -> Result<Self, Box<dyn Error>> {
         let mut child = command.spawn()?;
+        let guard = ProcessGuard::watch(child.id())?;
         let (sender, lines) = mpsc::channel();
         Self::forward(child.stdout.take().ok_or("no stdout")?, sender.clone());
         Self::forward(child.stderr.take().ok_or("no stderr")?, sender);
@@ -167,6 +170,7 @@ impl RunningProcess {
             child,
             lines,
             seen: Vec::new(),
+            _guard: guard,
         })
     }
 
@@ -174,6 +178,7 @@ impl RunningProcess {
         mut command: Command,
     ) -> Result<(Self, std::process::ChildStdin, std::process::ChildStdout), Box<dyn Error>> {
         let mut child = command.spawn()?;
+        let guard = ProcessGuard::watch(child.id())?;
         let (sender, lines) = mpsc::channel();
         let stdin = child.stdin.take().ok_or("no stdin")?;
         let stdout = child.stdout.take().ok_or("no stdout")?;
@@ -182,6 +187,7 @@ impl RunningProcess {
             child,
             lines,
             seen: Vec::new(),
+            _guard: guard,
         };
         Ok((process, stdin, stdout))
     }
