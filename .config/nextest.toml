@@ -16,6 +16,7 @@ setup = "pinned-typescript"
 serial = { max-threads = 1 }
 heavy = { max-threads = 2 }
 dotnet-web = { max-threads = 2 }
+repository-files = { max-threads = 1 }
 
 [[profile.default.overrides]]
 filter = 'test(/reads_the_clock_and_secure_random_from_the_page$/)'
@@ -44,6 +45,13 @@ slow-timeout = { period = "60s", terminate-after = 15 }
 [[profile.default.overrides]]
 filter = 'test(pinned_python_tac_services_async_models_and_offline_reload_use_the_real_compiler)'
 slow-timeout = { period = "60s", terminate-after = 16 }
+
+# Several of these tests read every file of the repository. On a slow or network disk they slow each other down, so they
+# run one after another; one reading of the whole tree can still take some minutes there.
+[[profile.default.overrides]]
+filter = 'package(cohesion-scan)'
+test-group = 'repository-files'
+slow-timeout = { period = "60s", terminate-after = 15 }
 
 # The longest tests start first, so none of them starts late and runs alone at the end of the run.
 [[profile.default.overrides]]
