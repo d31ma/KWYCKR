@@ -229,7 +229,7 @@ no App Transport Security exception, because App Transport Security does
 not cover IP addresses and unqualified host names. Any other Yon origin is
 `https`, as this ADR already requires.
 
-`scripts/native/yon-reach-test.mjs` checks this on the host. It builds one
+`scripts/native/server-reach-test.mjs` checks this on the host. It builds one
 app whose page calls Yon on another origin over HTTP, a CORS preflight, a
 stream, a socket, a topic, a `@Check` 422 problem and a `SignedIn` route,
 and it records the `Origin` that Yon received. It runs the macOS app, the
@@ -334,7 +334,7 @@ declared Yon origin.
   header is sent.
 - Unit tests cover the request interception, the network security file and
   the manifest attribute.
-- `scripts/android/yon-origin-test.mjs` runs the packaged app on the
+- `scripts/android/server-origin-test.mjs` runs the packaged app on the
   Android emulator against a Yon on the build machine. It covers an HTTP
   route, a stream, a socket, a topic, a `@Check` 422, a `SignedIn` route and
   a linked Kotlin client. It passed on 2026-10-19 on the Android 15 (API 35,
@@ -433,13 +433,13 @@ Not yet run:
 - the MSVC and NativeAOT build of the Windows app;
 - WebView2 from `https://tachyon.local`.
 
-`scripts/windows/yon-reach.ps1` builds the fixture for Windows, starts Yon
+`scripts/windows/server-reach.ps1` builds the fixture for Windows, starts Yon
 on `http://localhost`, and clicks every path, including the linked Rust and
 C# ones, through UI Automation. It is owed on the Windows test machine, run with
 N1. One open question is whether WebView2 asks for local network access
 before a page on `https://tachyon.local` may call `http://localhost`. If it
 does, the run shows it, and that run decides the answer. (Superseded: the
-MSVC and NativeAOT build ran in RW1, and `scripts/windows/yon-reach.ps1` ran
+MSVC and NativeAOT build ran in RW1, and `scripts/windows/server-reach.ps1` ran
 inside WebView2 on the signed-in desktop in SD1; see those amendments
 below.)
 
@@ -449,7 +449,7 @@ The packaged Linux app now reaches Yon on `tac.yon.origin`. WebKitGTK sends
 `Origin: tachyon://app` from the registered, CORS-enabled scheme, so Yon
 matches it against `server.origins` and no forwarder is needed in the host.
 
-`scripts/linux/yon-origin-native-test.mjs` proves each path. It builds one
+`scripts/linux/server-origin-native-test.mjs` proves each path. It builds one
 example with an HTTP route (read and write), a `@SignedIn` route that needs an
 `Authorization` header and a preflight, a topic, a `@Check` 422, a stream and
 a socket. Then it opens the app under Xvfb and reads each answer through the
@@ -515,11 +515,11 @@ The run found two faults, both fixed:
   now deletes them after it links the Rust companion.
 
 The app was not launched here: WebView2 from `https://tachyon.local` needs the
-signed-in desktop, with `scripts/windows/yon-reach.ps1`.
+signed-in desktop, with `scripts/windows/server-reach.ps1`.
 
 ## Amendment (2026-10-24): the Windows app reaches Yon on the desktop (SD1)
 
-`scripts/windows/desktop-run.ps1` ran `scripts/windows/yon-reach.ps1` from SSH
+`scripts/windows/desktop-run.ps1` ran `scripts/windows/server-reach.ps1` from SSH
 in the signed-in desktop session of the same Windows 11 ARM64 machine. The
 page reached Yon from `https://tachyon.local` with HTTP, a stream, a socket,
 a topic, a `@Check` 422 and a signed-in route; the linked Rust and C#
@@ -535,7 +535,7 @@ This amendment supersedes two statements above, which stay as the history
 of this decision.
 
 - "Not run yet: the Linux app on WSL" (the NET4 amendment).
-  `scripts/linux/yon-origin-native-test.mjs` passed on WSL Ubuntu 24.04.5
+  `scripts/linux/server-origin-native-test.mjs` passed on WSL Ubuntu 24.04.5
   (aarch64) in RL1, with JavaScript page services and with linked Rust
   services (`docs/SUPPORT_TIERS.md`, the Yon reach table). A Wayland desktop
   is still not run.
@@ -565,7 +565,7 @@ macOS, which stays as the history of this decision.
 - So a linked Rust `HTTPClient`, an async linked Rust method or listener,
   and a linked Rust service's page-held stream and socket clients work on
   both Apple hosts.
-- Runs: `scripts/native/yon-reach-test.mjs` with `TAC_YON_SERVICES=rust`
+- Runs: `scripts/native/server-reach-test.mjs` with `TAC_YON_SERVICES=rust`
   passed on macOS 26.6.2 and on the iOS 26.5 simulator over `http` and
   `https` (Xcode 27.1, Swift 6.4.1, branch `0ba1079e`), with the Swift
   services passing again. `native_rust_apple_host_tests` builds the shim
@@ -574,7 +574,7 @@ macOS, which stays as the history of this decision.
 
 ## Amendment (2026-10-24): Yon reach on a Google Play production image
 
-`scripts/android/yon-origin-test.mjs` and `rust-services-test.mjs` passed on
+`scripts/android/server-origin-test.mjs` and `rust-services-test.mjs` passed on
 the Google Play image of the Android 15 emulator (`user` build,
 `ro.debuggable=0`) on 2026-10-24 (RM3, `docs/SUPPORT_TIERS.md`, "Android runs owed, RM3"): the page, a linked Kotlin
 client and a linked Rust client reached `tac.yon.origin`. This is a
@@ -586,13 +586,13 @@ The Yon reach probe now holds the stream and socket clients of a linked
 service in each native app, not only those of the page:
 
 - macOS and the iOS 26.5 simulator, Swift (MA1, 2026-10-25):
-  `TAC_YON_SERVICES=swift scripts/native/yon-reach-test.mjs` linked the
+  `TAC_YON_SERVICES=swift scripts/native/server-reach-test.mjs` linked the
   `realtime` and `sockets` services as Swift, over `http` and `https`; the
   page held their stream and socket and the services showed the ticks and
   the chat echo.
 - Android 15 emulator, Kotlin (MA2, 2026-10-25): the same script with
   `TAC_YON_SERVICES=kotlin` and `--target=android`.
-- Windows, Rust (SW1, 2026-10-25): `scripts/windows/yon-reach.ps1` inside
+- Windows, Rust (SW1, 2026-10-25): `scripts/windows/server-reach.ps1` inside
   WebView2 on the signed-in desktop held a linked Rust service's stream and
   socket, and a linked Rust service heard a topic. Linked C# clients ran
   there in SD1.

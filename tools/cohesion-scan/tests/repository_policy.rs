@@ -1052,14 +1052,10 @@ fn only_the_waiting_scripts_hold_an_old_tool_name() -> Result<(), Box<dyn std::e
     Ok(())
 }
 
-fn scripts_waiting_for_a_new_name() -> [&'static str; 6] {
+fn scripts_waiting_for_a_new_name() -> [&'static str; 2] {
     [
-        "scripts/android/yon-origin-test.mjs",
         "scripts/ci/install-fylo.mjs",
         "scripts/ci/install-fylo.test.mjs",
-        "scripts/linux/yon-origin-native-test.mjs",
-        "scripts/native/yon-reach-test.mjs",
-        "scripts/windows/yon-reach.ps1",
     ]
 }
 
