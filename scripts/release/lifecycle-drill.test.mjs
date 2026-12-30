@@ -80,11 +80,11 @@ export class ProductBinaries {
     this.#shell('shasum -a 256 *.tar.gz > SHA256SUMS', path.dirname(archive))
   }
 
-  /** @param {{from?: string, latest?: string, confined?: boolean}} run */
-  drill({ from, latest = 'none', confined = true }) {
+  /** @param {{from?: string, latest?: string, confined?: boolean, settings?: Record<string, string>}} run */
+  drill({ from, latest = 'none', confined = true, settings = {} }) {
     const start = from === undefined ? [] : ['--from', from]
-    const { TAC_DRILL_FROM: _from, TAC_DRILL_RELEASE_URL: _url, ...inherited } = process.env
-    const environment = { ...inherited, STAGE: this.root, LATEST_RELEASE: latest, NO_CONFINEMENT: confined ? '' : 'yes', TMPDIR: path.join(this.root, 'work'), PATH: `${path.join(this.root, 'tools')}${path.delimiter}${process.env.PATH}` }
+    const { DRILL_FROM: _from, DRILL_RELEASE_URL: _url, ...inherited } = process.env
+    const environment = { ...inherited, ...settings, STAGE: this.root, LATEST_RELEASE: latest, NO_CONFINEMENT: confined ? '' : 'yes', TMPDIR: path.join(this.root, 'work'), PATH: `${path.join(this.root, 'tools')}${path.delimiter}${process.env.PATH}` }
     const script = path.join(this.root, 'scripts/release/lifecycle-drill.sh')
     const result = spawnSync('bash', [script, ...start, '--candidate', this.candidate, '--log-dir', path.join(this.root, 'logs')], { env: environment, encoding: 'utf8' })
     const requests = path.join(this.root, 'requests')
@@ -152,6 +152,20 @@ test('the drill skips the upgrade when 26.46.02 is the latest published release'
   assert.equal(run.status, 0, run.output)
   assert.match(run.output, /^SKIPPED: .*26\.46\.02/m)
   assert.deepEqual(run.requests, [`${DrillStage.releasesPage}/latest`])
+})
+
+test('DRILL_FROM chooses the release to start from when --from is missing', () => {
+  const run = new DrillStage().drill({ settings: { DRILL_FROM: '26.46.02' } })
+  assert.equal(run.status, 0, run.output)
+  assert.match(run.output, /^SKIPPED: .*26\.46\.02/m)
+  assert.deepEqual(run.requests, [])
+})
+
+test('DRILL_RELEASE_URL replaces the download folder of the release to start from', () => {
+  const folder = 'https://mirror.example/kept'
+  const run = new DrillStage().drill({ from: '26.46.03', settings: { DRILL_RELEASE_URL: folder } })
+  assert.notEqual(run.status, 0, run.output)
+  assert.deepEqual(run.requests, [`${folder}/${DrillStage.archiveName('26.46.03')}.tar.gz`])
 })
 
 test('the drill runs the app with egress enforcement proxy on a host that cannot confine handlers', () => {
