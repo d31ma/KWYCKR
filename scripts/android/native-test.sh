@@ -16,7 +16,7 @@ step native-test.mjs "$@"
 step window-controls-test.mjs
 step window-settings-test.mjs
 step browser-apis-test.mjs
-step yon-origin-test.mjs
+step server-origin-test.mjs
 step rust-services-test.mjs
 step menus-test.mjs
 step application-lifetime-test.mjs

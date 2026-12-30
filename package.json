@@ -26,7 +26,7 @@
     "test:server-reach-fixture": "node scripts/server-reach-fixture-test.mjs",
     "test:server-reads-browser": "node scripts/server-reads-browser-test.mjs",
     "test:server-reads-web-browser": "node scripts/server-reads-web-browser-test.mjs",
-    "test:server-reach-browser": "node scripts/native/yon-reach-test.mjs --target=web",
+    "test:server-reach-browser": "node scripts/native/server-reach-test.mjs --target=web",
     "test:service-worker-browser": "node scripts/service-worker-browser-test.mjs",
     "test:preview-offline-browser": "node scripts/preview-offline-browser-gate.mjs",
     "test:pwa-install-browser": "node scripts/pwa-install-browser-gate.mjs",

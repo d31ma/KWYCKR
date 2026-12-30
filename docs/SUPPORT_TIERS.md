@@ -57,7 +57,7 @@ only after the same gate passes on its download. No target is `preview` or
 | iOS WKWebView | simulator-tested | isolated iPhone SE (3rd generation), iOS 26.5. Passed: Swift calls, publish, input/focus, assets and route state `7 -> 9 -> 7`. On 2026-10-19 the same gate also linked a Rust service (`aarch64-apple-ios-sim` static library, beside the two Swift services): its start hook wrote a file from the app's own process and its rendered count doubled after a page click (MR1) | exact release artifact; support on physical devices is still not claimed |
 | Android WebView | simulator-tested (emulator) | Android 15 emulator. Passed: Kotlin calls, publish, input/focus per character with a delayed setter, service-worker retirement, packaged dynamic routes, window controls (granted minimize, resize and title act; ungranted maximize, fullscreen and close are refused, 2026-10-18), and a `@LocalState` field set by a Kotlin method kept across navigation and reload. Browser APIs (clipboard, share, notifications through the host; geolocation through the web view with the host's location question, 2026-10-19): `scripts/android/browser-apis-test.mjs` passed end to end on 2026-10-24 (RM3), with geolocation fed by `fused`, `network` and `gps` test providers. RM3 also ran granted maximize, fullscreen and close, background and foreground, external links, offline Server reads, preference strings after a relaunch and a Python service, and the Server reach, linked Rust and release checks on a Google Play production image ("Android runs owed, RM3" below) | exact release artifact; support on physical devices is still not claimed |
 | Linux WebKitGTK | native-tested (candidate), from a live desktop session on WSL aarch64 (LD1), not a physical machine: AT-SPI read the page roles and names and activated page controls there, as the Phase 5 rule in `PROJECT_PLAN.md` requires | Rust native service compiles. The shared route/security probe passes. On 2026-10-18 `scripts/linux/native-test.sh` ran the GTK 4 / WebKitGTK host under Xvfb with an AT-SPI (Linux accessibility bus) session, in a cloud Linux VM (Ubuntu 24.04, GTK 4.14.5) and in the pinned Debian trixie image (GTK 4.18.6). Passed: the window name, the menu bar and its item names, page roles and names (landmark, heading, button, link), AT-SPI activation of Rust calls and route changes, and the lifecycle log. RL1 (2026-10-19) added headless Wayland (mutter), a compositing window manager and WSL (aarch64) runs. On 2026-10-28 (LD1) the six Linux gates ran in a signed-in desktop session, two of them passing after test-script fixes (one only for its picker steps): Ubuntu GNOME on X11 through xrdp, in WSL Ubuntu 24.04 (aarch64) on the Windows test machine, under GNOME's own window manager, notification server, tray host (the AppIndicator extension) and desktop portal. `scripts/linux/native-test.sh` with its AT-SPI probe, the release packages and Server reach, the host tests of `compositor-test.sh --desktop`, `desktop-services-test.sh`, `desktop-links-test.sh`, `page-services-native-test.mjs` and `deb-install-test.sh` as root with a start by desktop file id (see Linux in a live desktop session below). LD2 (2026-10-28) ran the whole page-services gate there with no wrapper, and ran the compositor and desktop-services gates in a headless GNOME Shell 46 Wayland session (see Linux page services and GNOME Shell on Wayland below). WL1 (2026-10-28) ran `desktop-services-test.sh` and `compositor-test.sh --desktop` in a GNOME Shell 46 Wayland session that a person opened and signed in to, a remote login through GNOME Remote Desktop opened with FreeRDP from the macOS test machine, on the same WSL; GNOME Shell ran there without a GPU and showed nothing on a local display (see A Wayland desktop session a person opens below). CI3 (2026-10-29) ran the `linux-native` job locally: `native-test.sh` and the application-state steps in Docker on that WSL, and the icon gate in a linux/arm64 container on the macOS test machine | exact release artifact; Linux native GUI CI on the current head; a physical Linux desktop (x86_64), because WSL is an ARM64 VM, which would also give a local Wayland session with a GPU (WL1's was remote and had none) |
-| Windows WebView2 | native-tested (candidate), from signed-in arm64 desktop runs: UI Automation exposed semantic roles of page controls (SD1), as the Phase 5 rule in `PROJECT_PLAN.md` requires | generated C compiles with the official software development kit (SDK). Real C# protocol/OS execution. On 2026-10-19, on the signed-in desktop of a Windows 11 ARM64 Surface, `scripts/windows/native-test.ps1 -Msix` built a release MSIX package, installed it and launched it (PKG4). WebView2 rendered the page, UI Automation found the page controls by name and invoked one, the native Rust, OS and publish calls answered, and the WebView2 data was in the package's LocalState folder. On the same desktop, links opened the built app and the installed package at their routes (LK2). On 2026-10-24 the SD1 gates ran there from SSH through `scripts/windows/desktop-run.ps1`: both routes of `scripts/windows/native-test.ps1`, `scripts/windows/yon-reach.ps1` (NET3, LS1), the menus, Edit commands and Minimize/Maximize, the tray, the caption color, page window controls, background and foreground, web storage across relaunch, external links, the browser APIs, page services and an x64 build under emulation (see Windows on the signed-in desktop below). CI2's run 40705121906 (old repository, removed) (2026-10-28, develop `a62ab084`) passed the Windows WebView2 native gate, `scripts/windows/native-test.ps1`, on GitHub's x64 `windows-latest`; CI3 (2026-10-29) did not run that job locally, because PowerShell scripts are not allowed for the Windows test machine's user | exact release artifact; Windows native GUI CI on the current head (CI2's pass was on `a62ab084`); the SD1 gates other than `native-test.ps1` on an x64 machine |
+| Windows WebView2 | native-tested (candidate), from signed-in arm64 desktop runs: UI Automation exposed semantic roles of page controls (SD1), as the Phase 5 rule in `PROJECT_PLAN.md` requires | generated C compiles with the official software development kit (SDK). Real C# protocol/OS execution. On 2026-10-19, on the signed-in desktop of a Windows 11 ARM64 Surface, `scripts/windows/native-test.ps1 -Msix` built a release MSIX package, installed it and launched it (PKG4). WebView2 rendered the page, UI Automation found the page controls by name and invoked one, the native Rust, OS and publish calls answered, and the WebView2 data was in the package's LocalState folder. On the same desktop, links opened the built app and the installed package at their routes (LK2). On 2026-10-24 the SD1 gates ran there from SSH through `scripts/windows/desktop-run.ps1`: both routes of `scripts/windows/native-test.ps1`, `scripts/windows/server-reach.ps1` (NET3, LS1), the menus, Edit commands and Minimize/Maximize, the tray, the caption color, page window controls, background and foreground, web storage across relaunch, external links, the browser APIs, page services and an x64 build under emulation (see Windows on the signed-in desktop below). CI2's run 40705121906 (old repository, removed) (2026-10-28, develop `a62ab084`) passed the Windows WebView2 native gate, `scripts/windows/native-test.ps1`, on GitHub's x64 `windows-latest`; CI3 (2026-10-29) did not run that job locally, because PowerShell scripts are not allowed for the Windows test machine's user | exact release artifact; Windows native GUI CI on the current head (CI2's pass was on `a62ab084`); the SD1 gates other than `native-test.ps1` on an x64 machine |
 
 Android release packages (2026-10-18, ADR 0104): `ty bundle --target android
 --release` was built in an x86_64 Linux cloud container (Android SDK platform
@@ -688,7 +688,7 @@ MSVC 14.44 ARM64 tools, Windows SDK 10.0.26100.0, WebView2 SDK
 
 - `scripts/windows/native-test.ps1`, both routes, with the native Rust and
   C# calls and publish;
-- `scripts/windows/yon-reach.ps1` (NET3, LS1): HTTP, a stream, a socket, a
+- `scripts/windows/server-reach.ps1` (NET3, LS1): HTTP, a stream, a socket, a
   topic, a `@Check` 422 and a signed-in route from the page, Rust and C#
   `HTTPClient` reads, and a linked C# service's stream (three ticks) and
   socket (an echo) clients held by the page. No local network prompt
@@ -862,7 +862,7 @@ The same day, on the same container:
   does not embed it in the window's tree there.
 - After their display session moved into
   `scripts/linux/linux-display-session.mjs`,
-  `scripts/linux/yon-origin-native-test.mjs` passed again under Xvfb and
+  `scripts/linux/server-origin-native-test.mjs` passed again under Xvfb and
   under Wayland, and `scripts/linux/dev-loop-native-test.mjs` passed again
   under Xvfb.
 
@@ -910,7 +910,7 @@ The same day, on the same emulator:
   `https://appassets.tachyon.local`. The largest modules were 46,850 bytes
   (Dart), 1,101,033 (Ruby), 174,238 (Lua), 77,943 (C++) and 7,207,788
   (F#, `dotnet.native.wasm`).
-- `TAC_YON_SERVICES=rust scripts/native/yon-reach-test.mjs
+- `TAC_YON_SERVICES=rust scripts/native/server-reach-test.mjs
   --target=android`: the page held the linked Rust services' stream and
   socket clients and delivered their messages, and the page and a linked Rust
   HTTP client reached the Server.
@@ -999,7 +999,7 @@ install in an x86_64 Ubuntu 24.04 cloud container (GTK 4.14.5, WebKitGTK
   `org.tachyon.linux_host_check` started, allowed by the agent at accuracy
   level 8), and dunst showed the page's notification "Order / Shipped" from
   `LinuxHostCheck`. It needs no root.
-- `TAC_LINUX_DISPLAY=wayland node scripts/linux/yon-origin-native-test.mjs`
+- `TAC_LINUX_DISPLAY=wayland node scripts/linux/server-origin-native-test.mjs`
   ran the packaged app in a headless mutter Wayland session and passed with
   JavaScript and with linked Rust services (HTTP, a preflighted signed-in
   request, a topic, a `@Check` 422, a stream and a socket). Under Wayland,
@@ -1114,7 +1114,7 @@ Production-image stand-ins for a physical device: the macOS test machine has no 
 device, so a second AVD, `tachyon-play`, runs the Google Play image
 (`system-images;android-35;google_apis_playstore;arm64-v8a`, `user` build
 `AE3A.240806.036`, `release-keys`, `ro.debuggable=0`), on the same port in
-turn. On it `yon-origin-test.mjs` (Server reach from the page and a linked
+turn. On it `server-origin-test.mjs` (Server reach from the page and a linked
 Kotlin client) and `rust-services-test.mjs` (linked Rust, and the signed
 release APK installed and run) passed, and `native-test.mjs` passed with its
 release check asserting, not skipping: the release APK opened no
@@ -1253,20 +1253,20 @@ cell is `honored`. Still owed: an Intel Mac.
 ADR 0103 adds `tac.yon.origin` in `client/manifest.json` and `server.origins`
 in `server/application.json`. The contract is unit-tested in the cloud, and
 `scripts/server-origin-browser-test.mjs` runs a web page on one port against
-the Server on another in Chromium, and `scripts/native/yon-reach-test.mjs
+the Server on another in Chromium, and `scripts/native/server-reach-test.mjs
 --target=web` runs the probe that the native apps run. On 2026-10-19 it ran the
 macOS app and the iOS simulator on a Mac, the packaged Android app on the
 Android 15 emulator (NET2), and the packaged Linux app under Xvfb (NET4). The
-Windows app ran `scripts/windows/yon-reach.ps1` inside WebView2 on the
+Windows app ran `scripts/windows/server-reach.ps1` inside WebView2 on the
 signed-in desktop on 2026-10-24 (SD1, the Windows row below).
 
 | Host | Server calls from the packaged app | Evidence |
 | --- | --- | --- |
 | Web | implemented | page transports, CORS, preflight, socket origin and `connect-src` unit tests; Chromium cross-port run, and cross-port offline reads in Chromium, Firefox and WebKit (NET8, below) |
-| macOS, iOS | run on the host | `scripts/native/yon-reach-test.mjs` passed on 2026-10-19 for the macOS app (macOS 26.6.2, Xcode 27.1) and the iOS 26.5 simulator (iPhone 17 Pro) over `http` and over `https` through a local TLS proxy. In all three runs the Server received `Origin: tachyon-app://bundle`, and the page reached it with HTTP, a CORS preflight, a stream, a socket, a topic, a 422 problem and a signed-in route. The linked Swift `@HTTPClient` read reached the origin through `URLSession` too; it is also unit-tested against a local server. On 2026-10-24 (LR1, branch `0ba1079e`, macOS 26.6.2, Xcode 27.1, Swift 6.4.1, iOS 26.5 simulator) the same script passed with `TAC_YON_SERVICES=rust` on macOS and on the simulator over `http` and `https`: a linked Rust `HTTPClient` read reached the Server through the host's `URLSession` sender, and linked Rust chat and stream services held their socket and stream through the page. The Swift services passed again on macOS and the simulator. `native_rust_apple_host_tests` links the Apple Rust shim with a Rust companion and passed on that Mac and in an x86_64 Linux container (Swift 6.2) |
-| Android | run on the emulator; an `https` origin, or a local `http` origin with cleartext to that one host | `scripts/android/yon-origin-test.mjs` passed on 2026-10-19 on the Android 15 (API 35, arm64) emulator against `ty serve` on the macOS test machine through `adb reverse`. The packaged app reached the Server from `https://appassets.tachyon.local` with an HTTP read, a cross-origin write, a stream, a socket, a topic, a `@Check` 422 and a signed-in route (401 without a token, then with an `Authorization` header). A linked Kotlin `HTTPClient` reached the Server through the native transport in the app's own process. The transport is also tested on the JVM against a real HTTP server (`android_yon_http_tests`). The same script passed on the Google Play image (`tachyon-play`, above), and on 2026-10-25 a linked Kotlin service's stream and socket clients were held by the page (MA2, below). Not run: a physical device |
-| Windows | run on the signed-in desktop; linked Rust and C# `HTTPClient` calls reach it too | 2026-10-19 cloud runs and the MSVC and NativeAOT build on Windows 11 ARM64 (below); on 2026-10-24 `scripts/windows/yon-reach.ps1` passed inside WebView2 on the signed-in desktop of that machine: HTTP, a stream, a socket, a topic, a `@Check` 422 and a signed-in route from the page, Rust and C# `HTTPClient` reads, and a linked C# service's stream and socket clients held by the page (NET3, LS1); on 2026-10-25 a linked Rust service's stream and socket clients held by the page and a topic heard by a linked Rust service (SW1) |
-| Linux | run under Xvfb | `scripts/linux/yon-origin-native-test.mjs` built the packaged app with GTK 4.14.5, WebKitGTK 2.52.6 and libsoup 3.4.4 in an x86_64 Ubuntu 24.04 cloud container and drove it through AT-SPI. It reached the Server on `http://127.0.0.1` and `https://localhost`, once with JavaScript page services and once with linked Rust services: HTTP read and write, a preflighted `@SignedIn` call (401 without a token), a topic, a `@Check` 422, a stream and a socket. The Linux gate runs both. Both also passed on WSL Ubuntu 24.04.5 (aarch64) in RL1, on `19a95a65`. LX1 ran both again in a headless mutter 46.2 Wayland session (`TAC_LINUX_DISPLAY=wayland`), in the cloud and on WSL (aarch64), reading the page from the web process's own accessibility tree because GTK did not embed it in the window there. Not run: a Wayland desktop session |
+| macOS, iOS | run on the host | `scripts/native/server-reach-test.mjs` passed on 2026-10-19 for the macOS app (macOS 26.6.2, Xcode 27.1) and the iOS 26.5 simulator (iPhone 17 Pro) over `http` and over `https` through a local TLS proxy. In all three runs the Server received `Origin: tachyon-app://bundle`, and the page reached it with HTTP, a CORS preflight, a stream, a socket, a topic, a 422 problem and a signed-in route. The linked Swift `@HTTPClient` read reached the origin through `URLSession` too; it is also unit-tested against a local server. On 2026-10-24 (LR1, branch `0ba1079e`, macOS 26.6.2, Xcode 27.1, Swift 6.4.1, iOS 26.5 simulator) the same script passed with `TAC_YON_SERVICES=rust` on macOS and on the simulator over `http` and `https`: a linked Rust `HTTPClient` read reached the Server through the host's `URLSession` sender, and linked Rust chat and stream services held their socket and stream through the page. The Swift services passed again on macOS and the simulator. `native_rust_apple_host_tests` links the Apple Rust shim with a Rust companion and passed on that Mac and in an x86_64 Linux container (Swift 6.2) |
+| Android | run on the emulator; an `https` origin, or a local `http` origin with cleartext to that one host | `scripts/android/server-origin-test.mjs` passed on 2026-10-19 on the Android 15 (API 35, arm64) emulator against `ty serve` on the macOS test machine through `adb reverse`. The packaged app reached the Server from `https://appassets.tachyon.local` with an HTTP read, a cross-origin write, a stream, a socket, a topic, a `@Check` 422 and a signed-in route (401 without a token, then with an `Authorization` header). A linked Kotlin `HTTPClient` reached the Server through the native transport in the app's own process. The transport is also tested on the JVM against a real HTTP server (`android_yon_http_tests`). The same script passed on the Google Play image (`tachyon-play`, above), and on 2026-10-25 a linked Kotlin service's stream and socket clients were held by the page (MA2, below). Not run: a physical device |
+| Windows | run on the signed-in desktop; linked Rust and C# `HTTPClient` calls reach it too | 2026-10-19 cloud runs and the MSVC and NativeAOT build on Windows 11 ARM64 (below); on 2026-10-24 `scripts/windows/server-reach.ps1` passed inside WebView2 on the signed-in desktop of that machine: HTTP, a stream, a socket, a topic, a `@Check` 422 and a signed-in route from the page, Rust and C# `HTTPClient` reads, and a linked C# service's stream and socket clients held by the page (NET3, LS1); on 2026-10-25 a linked Rust service's stream and socket clients held by the page and a topic heard by a linked Rust service (SW1) |
+| Linux | run under Xvfb | `scripts/linux/server-origin-native-test.mjs` built the packaged app with GTK 4.14.5, WebKitGTK 2.52.6 and libsoup 3.4.4 in an x86_64 Ubuntu 24.04 cloud container and drove it through AT-SPI. It reached the Server on `http://127.0.0.1` and `https://localhost`, once with JavaScript page services and once with linked Rust services: HTTP read and write, a preflighted `@SignedIn` call (401 without a token), a topic, a `@Check` 422, a stream and a socket. The Linux gate runs both. Both also passed on WSL Ubuntu 24.04.5 (aarch64) in RL1, on `19a95a65`. LX1 ran both again in a headless mutter 46.2 Wayland session (`TAC_LINUX_DISPLAY=wayland`), in the cloud and on WSL (aarch64), reading the page from the web process's own accessibility tree because GTK did not embed it in the window there. Not run: a Wayland desktop session |
 
 On 2026-10-24 (LS1, ADR 0058 and 0060 amendments) linked Swift, Kotlin and
 C# services started to hold stream and socket clients through the page, as
@@ -1275,14 +1275,14 @@ cloud container (Swift 6.3.3, Kotlin 2.2.20 on the JVM, .NET 9): each
 described the `realtime` and `sockets` clients, heard a tick and a chat
 message through `event`, and sent through the page. On 2026-10-24 (SD1)
 the Windows app held a linked C# service's stream and socket clients from
-the page in `scripts/windows/yon-reach.ps1` (the Windows row above). On
+the page in `scripts/windows/server-reach.ps1` (the Windows row above). On
 2026-10-25 (MA1, branch `100f335e`, macOS 26.6.2, Xcode 27.1, Swift 6.4,
-iOS 26.5 simulator) `TAC_YON_SERVICES=swift scripts/native/yon-reach-test.mjs`
+iOS 26.5 simulator) `TAC_YON_SERVICES=swift scripts/native/server-reach-test.mjs`
 passed in the macOS app and on the simulator over `http` and `https` with
 the `realtime` and `sockets` services linked as Swift (the script checks
 `tachyon.host.json`): the page held their stream and socket and the
 services showed the ticks and the chat echo. On 2026-10-25 (MA2, Android
-15 emulator) `TAC_YON_SERVICES=kotlin scripts/native/yon-reach-test.mjs
+15 emulator) `TAC_YON_SERVICES=kotlin scripts/native/server-reach-test.mjs
 --target=android` passed with the same services linked as Kotlin, after the
 model order fix below ("Android service runs, MA2").
 
@@ -1367,7 +1367,7 @@ The app was not launched. The run found two faults, now fixed: the
 fixture's linked services broke the Client method rule (`YC1314`), and the
 build left the Rust companion's `.dll.lib` and `.dll.exp` in `bin`.
 
-`scripts/windows/yon-reach.ps1` runs every path from the packaged app on a
+`scripts/windows/server-reach.ps1` runs every path from the packaged app on a
 Windows desktop. It passed inside WebView2 on the signed-in desktop on
 2026-10-24 (SD1, the Windows row above), and WebView2 showed no local
 network access prompt before the page on `https://tachyon.local` called
@@ -3054,7 +3054,7 @@ naming the run that would move it back:
 | `tac.go`, macOS and Android | a Go service in the macOS app (MA1) and on the emulator (MA2, below), so both are `honored` again | none |
 | `tac.browserApis` geolocation, macOS | the location prompt with the manifest reason, answered Don't Allow (RM1) | none: the prompt was allowed and a position reached the page (MA3, below), so the cell is `honored` again |
 | background and foreground signal, Windows | the page and a linked Rust service (SD1) | none: a linked C# listener heard it (SW1, below), so the cell is `honored` again |
-| reaching the Server, Windows | HTTP from the page and linked Rust and C# services, and a linked C# service's held stream and socket clients (NET3, LS1) | none: a linked Rust service's held stream and socket clients ran in `scripts/windows/yon-reach.ps1` (SW1, below), so the cell is `honored` again (`adapted` since DOC5, below, like the other native targets) |
+| reaching the Server, Windows | HTTP from the page and linked Rust and C# services, and a linked C# service's held stream and socket clients (NET3, LS1) | none: a linked Rust service's held stream and socket clients ran in `scripts/windows/server-reach.ps1` (SW1, below), so the cell is `honored` again (`adapted` since DOC5, below, like the other native targets) |
 
 The Android window controls stay `adapted`; their note now says that Swift
 and C# WebAssembly callers have not run on the emulator; MA2 (below) ran
@@ -3196,7 +3196,7 @@ with its WebAssembly SDK:
   app.
 - `TAC_ANDROID_LISTENER_LANGUAGE=rs scripts/native/async-listener-app-test.mjs
   --target=android`: the linked Rust async listener (above).
-- `TAC_YON_SERVICES=kotlin scripts/native/yon-reach-test.mjs
+- `TAC_YON_SERVICES=kotlin scripts/native/server-reach-test.mjs
   --target=android` and `scripts/native/async-listener-app-test.mjs
   --check=shared-setup --target=android` failed on the first run. The
   linked Kotlin companion filled a model's constructor in the order
@@ -3445,7 +3445,7 @@ session, each started through `scripts/windows/desktop-run.ps1` and
   service heard `foreground` (replayed), `background` after the focus moved
   away, `foreground` again and `background` after a minimize, beside the
   page and the linked Rust service.
-- `scripts/windows/yon-reach.ps1` passed in 61 s. Besides the earlier page,
+- `scripts/windows/server-reach.ps1` passed in 61 s. Besides the earlier page,
   HTTP and C# paths, the page held a linked Rust service's stream (`Rust
   stream ok 3`) and socket (`Rust socket rust-echo`) clients, and a linked
   Rust service heard the `ReachNews` topic (`Rust topic heard 1`). The same
