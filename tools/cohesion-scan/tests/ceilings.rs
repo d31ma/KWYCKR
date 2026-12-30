@@ -20,6 +20,27 @@ impl Ceilings {
         Ok(Scan::repository(&Self::tool_folder().join("../.."))?)
     }
 
+    fn counts(report: &Report) -> [(&'static str, usize, &'static str); 4] {
+        [
+            ("cohesion violations", report.total, Self::TOTAL),
+            (
+                "duplicated blocks",
+                report.duplication_total,
+                Self::DUPLICATION,
+            ),
+            (
+                "structure violations",
+                report.structure_total,
+                Self::STRUCTURE,
+            ),
+            (
+                "file name violations",
+                report.file_name_total,
+                Self::FILE_NAME,
+            ),
+        ]
+    }
+
     fn ceiling(file: &str) -> Result<usize, Box<dyn Error>> {
         let path: &Path = &Self::tool_folder().join(file);
         Ok(std::fs::read_to_string(path)?.trim().parse()?)
@@ -27,45 +48,15 @@ impl Ceilings {
 }
 
 #[test]
-fn cohesion_violations_stay_at_or_below_their_ceiling() -> TestResult {
-    let ceiling = Ceilings::ceiling(Ceilings::TOTAL)?;
-    let total = Ceilings::report()?.total;
-    assert!(
-        total <= ceiling,
-        "{total} cohesion violations, ceiling {ceiling}"
-    );
-    Ok(())
-}
-
-#[test]
-fn duplicated_blocks_stay_at_or_below_their_ceiling() -> TestResult {
-    let ceiling = Ceilings::ceiling(Ceilings::DUPLICATION)?;
-    let total = Ceilings::report()?.duplication_total;
-    assert!(
-        total <= ceiling,
-        "{total} duplicated blocks, ceiling {ceiling}"
-    );
-    Ok(())
-}
-
-#[test]
-fn structure_violations_stay_at_or_below_their_ceiling() -> TestResult {
-    let ceiling = Ceilings::ceiling(Ceilings::STRUCTURE)?;
-    let total = Ceilings::report()?.structure_total;
-    assert!(
-        total <= ceiling,
-        "{total} structure violations, ceiling {ceiling}"
-    );
-    Ok(())
-}
-
-#[test]
-fn file_name_violations_stay_at_or_below_their_ceiling() -> TestResult {
-    let ceiling = Ceilings::ceiling(Ceilings::FILE_NAME)?;
-    let total = Ceilings::report()?.file_name_total;
-    assert!(
-        total <= ceiling,
-        "{total} file name violations, ceiling {ceiling}"
-    );
+fn every_count_of_one_scan_stays_at_or_below_its_ceiling() -> TestResult {
+    let report = Ceilings::report()?;
+    let mut over = Vec::new();
+    for (name, count, file) in Ceilings::counts(&report) {
+        let ceiling = Ceilings::ceiling(file)?;
+        if count > ceiling {
+            over.push(format!("{count} {name}, ceiling {ceiling}"));
+        }
+    }
+    assert!(over.is_empty(), "{}", over.join("; "));
     Ok(())
 }
