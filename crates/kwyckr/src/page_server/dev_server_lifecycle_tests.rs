@@ -248,6 +248,7 @@ async fn watching_rebuilds_and_survives_a_broken_source() {
     );
     tokio::time::sleep(DevServerLifecycle::SETTLE).await;
     assert!(reloaded.contains("event: hot"), "{reloaded}");
+    assert!(!reloaded.contains("event: diagnostics"), "{reloaded}");
     assert!(reloaded.contains(DevServerLifecycle::VIEW), "{reloaded}");
     assert!(
         rebuilt.contains(DevServerLifecycle::SECOND),
