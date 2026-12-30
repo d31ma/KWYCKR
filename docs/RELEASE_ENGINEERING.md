@@ -313,14 +313,14 @@ that happens, the drill logs the refusal and starts the backend again with
 `egress.enforcement` to `proxy`. It removes that file after the run. Each run logs
 which enforcement it used.
 
-`--from` defaults to `TAC_DRILL_FROM`, or else to the latest published release.
+`--from` defaults to `DRILL_FROM`, or else to the latest published release.
 Its tag must be a version that `scripts/release/release-version.mjs` accepts, such
 as `v26.12.05.01`.
 The drill needs `node` 24.5 or later on `PATH` for the sample app's route, and
 `bun`, because `yckr --k serve --production` runs the sample app's JavaScript
 with Bun (KY2112 when it is missing). Every job that runs the drill installs
 both at the pinned versions. The drill also needs `git` to revert the
-migration. `TAC_DRILL_RELEASE_URL` replaces the download folder of the `--from`
+migration. `DRILL_RELEASE_URL` replaces the download folder of the `--from`
 release.
 
 The drill does not cover Windows; `install.ps1` has its own backup and restore
