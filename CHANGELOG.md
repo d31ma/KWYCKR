@@ -728,6 +728,11 @@ own, independent major versions.
 
 ### Fixed
 
+- **A TypeScript service compiles on a slow disk.** `yckr --kw` starts the
+  TypeScript compiler once for each file, where it started it twice, and waits
+  2 minutes for it instead of 30 seconds. A compiler that is still too slow is
+  reported as slow. The message no longer tells you to install TypeScript when
+  it is installed.
 - **An address carries names with other letters.** The HTTP hosts of the browser
   and of the native apps write a space and each letter outside ASCII in a request
   path percent-encoded, once. A part that is already encoded, such as `%20`,
