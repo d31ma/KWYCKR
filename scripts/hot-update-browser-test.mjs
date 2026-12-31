@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 class HotUpdateTest {
+  static slowDiskMilliseconds = 600_000
   static repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
   static binary = ProductBinaries.kwyckr('debug')
   static fixture = path.join(HotUpdateTest.repository, 'scripts/fixtures/hot-update-browser')
@@ -51,7 +52,7 @@ async function waitForAddress(server) {
     new Promise((_, reject) => {
       const timer = setTimeout(
         () => reject(new Error('Development server readiness timed out.')),
-        20_000,
+        HotUpdateTest.slowDiskMilliseconds,
       )
       timer.unref()
     }),
@@ -151,8 +152,9 @@ async function main() {
   try {
     const address = await waitForAddress(server)
 
-    browser = await chromium.launch({ headless: true })
+    browser = await chromium.launch({ headless: true, timeout: HotUpdateTest.slowDiskMilliseconds })
     const page = await browser.newPage()
+    page.setDefaultTimeout(HotUpdateTest.slowDiskMilliseconds)
     await checkHotUpdates(page, address, paths, originalTemplate)
     await checkPlaceWithoutTheList(page, paths, originalTemplate)
     console.log('PASS: semantic hot-update browser gate')

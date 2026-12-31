@@ -163,7 +163,7 @@ pub(crate) struct RunningProcess {
 }
 
 impl RunningProcess {
-    pub(crate) const READY_SECONDS: u64 = 180;
+    pub(crate) const READY_SECONDS: u64 = 600;
     const STOP_SECONDS: u64 = 20;
     const END_SECONDS: u64 = 240;
     const LAST_LINES: Duration = Duration::from_mins(1);

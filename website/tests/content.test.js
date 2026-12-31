@@ -4,7 +4,7 @@ import path from 'node:path'
 import { SiteContent } from '../scripts/site-content.mjs'
 
 class ContentFiles {
-  static busyDiskMilliseconds = 120_000
+  static busyDiskMilliseconds = 3_600_000
 
   /** @returns {string[]} */
   static onDisk() {

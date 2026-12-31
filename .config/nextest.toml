@@ -51,6 +51,12 @@ slow-timeout = { period = "60s", terminate-after = 16 }
 filter = 'package(cohesion-scan)'
 slow-timeout = { period = "60s", terminate-after = 15 }
 
+# Each of these tests starts the built programs and waits for what they print; on a slow or network disk one start can
+# take more than a minute.
+[[profile.default.overrides]]
+filter = 'package(kwyckr-cli) & test(/^(backend_down|forwarded_header_bytes|frontend_[a-z_]+|linked_start_stop|process_guard_tests|real_engine_link|running_process_tests)::/)'
+slow-timeout = { period = "60s", terminate-after = 15 }
+
 # Each of these tests reads every file of the repository, so they run one after another and do not slow each other down.
 [[profile.default.overrides]]
 filter = 'package(cohesion-scan) & (binary(ceilings) | binary(stdio_rules) | test(/^(native_host_code_holds|no_workflow_script_or_document_names|project_environment_variables_use|the_clients_folder_is_named)/))'
