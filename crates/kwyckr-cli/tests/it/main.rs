@@ -71,6 +71,10 @@ mod phase7_cli;
 #[cfg(unix)]
 mod preview_resilience;
 #[cfg(unix)]
+mod process_guard;
+#[cfg(unix)]
+mod process_guard_tests;
+#[cfg(unix)]
 mod process_tree;
 #[cfg(unix)]
 mod real_engine_link;
