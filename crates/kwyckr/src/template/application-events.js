@@ -124,7 +124,7 @@ class TacApplicationEvents {
     try {
       await Promise.race([
         value,
-        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Application event work timed out.')), 10000) }),
+        new Promise((_, reject) => { timer = setTimeout(() => { reject(new Error('Application event work timed out.')); this.drawLate(value, state) }, 10000) }),
         new Promise((_, reject) => {
           cancel = () => reject(new Error('Application owner disposed.'))
           if (state.controller.signal.aborted) cancel()
@@ -136,6 +136,11 @@ class TacApplicationEvents {
       state.controller.signal.removeEventListener('abort', cancel)
       this.pending -= 1
     }
+  }
+
+  drawLate(work, state) {
+    const draw = () => { if (!state.disposed) this.changed() }
+    void Promise.resolve(work).then(draw, draw)
   }
 
   deliver(listener, value) {
@@ -441,7 +446,7 @@ class TacApplicationEvents {
     if (method && state.initialized) {
       try {
         const result = owner[method]()
-        if (typeof result?.then === 'function') void this.settle(result, { controller: new AbortController() }).catch(() => this.failed())
+        if (typeof result?.then === 'function') void this.settle(result, { controller: new AbortController(), disposed: true }).catch(() => this.failed())
       } catch { this.failed() }
     }
   }
