@@ -19,19 +19,13 @@ impl FrontendStart {
     const LINKED: &'static str = ", linked to kyckr ";
     const BACKEND_NAME: &'static str = "kyckr";
     const JSON: &'static str = "application/json";
-    const EXIT_SECONDS: u64 = 60;
     const BUNDLE_SECONDS: u64 = 600;
 
     fn refused(arguments: &[&str]) -> Result<(ExitStatus, Vec<String>), Box<dyn Error>> {
         let project = FrontendProject::new()?;
         let mut command = project.kwyckr("start", &["--port", "0"])?;
         command.args(arguments);
-        let mut process = RunningProcess::start(command)?;
-        let status = process
-            .exit_within(Duration::from_secs(Self::EXIT_SECONDS))?
-            .ok_or("kwyckr start did not exit")?;
-        let lines = process.collect_for(Duration::from_millis(200));
-        Ok((status, lines))
+        RunningProcess::start(command)?.finish()
     }
 
     fn linked() -> Result<Self, Box<dyn Error>> {

@@ -1,14 +1,12 @@
 use crate::frontend_support::{FrontendProject, RunningProcess, TestResult};
 use std::error::Error;
 use std::process::ExitStatus;
-use std::time::Duration;
 
 struct KeyFileRefusal;
 
 impl KeyFileRefusal {
     const BACKEND: &'static str = "http://127.0.0.1:9";
     const REFUSED: &'static str = "was refused";
-    const EXIT_SECONDS: u64 = 60;
 
     fn refused(arguments: &[&str]) -> Result<(ExitStatus, String), Box<dyn Error>> {
         let project = FrontendProject::new()?;
@@ -19,10 +17,7 @@ impl KeyFileRefusal {
 
     fn finished(command: std::process::Command) -> Result<(ExitStatus, String), Box<dyn Error>> {
         let mut process = RunningProcess::start(command)?;
-        let status = process
-            .exit_within(Duration::from_secs(Self::EXIT_SECONDS))?
-            .ok_or("kwyckr serve did not exit")?;
-        let lines = process.collect_for(Duration::from_millis(200));
+        let (status, lines) = process.finish()?;
         Ok((status, lines.join("\n")))
     }
 

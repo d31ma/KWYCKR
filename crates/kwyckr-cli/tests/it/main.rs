@@ -81,6 +81,8 @@ mod real_engine_link;
 mod reconciled_templates;
 mod refusal_places;
 mod release_cli;
+#[cfg(unix)]
+mod running_process_tests;
 mod scaffold_upgrade_cli;
 #[cfg(unix)]
 mod server_exposure_cli;

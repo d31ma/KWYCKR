@@ -14,7 +14,6 @@ impl BindCase {
     const GOOD_CONFIG: &'static str = "{}\n";
     const PAGE_TEXT: &'static str = "Ready";
     const HTML: &'static str = "text/html";
-    const EXIT_SECONDS: u64 = 30;
     const FIX_SECONDS: u64 = 120;
     const RELEASE_AFTER: Duration = Duration::from_millis(400);
 
@@ -55,10 +54,7 @@ fn a_port_that_stays_busy_ends_preview_with_the_bind_error_and_no_problems_page(
     let project = FrontendProject::new()?;
     let (_held, port) = BindCase::held_port()?;
     let mut preview = BindCase::preview(&project, port)?;
-    let exited = preview
-        .exit_within(Duration::from_secs(BindCase::EXIT_SECONDS))?
-        .ok_or("preview did not exit on a busy port")?;
-    let lines = preview.collect_for(Duration::from_millis(200));
+    let (exited, lines) = preview.finish()?;
     assert_eq!(exited.code(), Some(1), "{lines:?}");
     assert!(BindCase::holds(&lines, BindCase::BIND_TEXT), "{lines:?}");
     assert!(BindCase::holds(&lines, BindCase::BIND_CODE), "{lines:?}");

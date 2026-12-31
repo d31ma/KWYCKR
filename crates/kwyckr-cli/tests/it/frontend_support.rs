@@ -159,6 +159,8 @@ pub(crate) struct RunningProcess {
 impl RunningProcess {
     pub(crate) const READY_SECONDS: u64 = 180;
     const STOP_SECONDS: u64 = 20;
+    const END_SECONDS: u64 = 240;
+    const LAST_LINES: Duration = Duration::from_mins(1);
 
     pub(crate) fn start(mut command: Command) -> Result<Self, Box<dyn Error>> {
         let mut child = command.spawn()?;
@@ -265,6 +267,13 @@ impl RunningProcess {
             std::thread::sleep(Duration::from_millis(50));
         }
         Ok(None)
+    }
+
+    pub(crate) fn finish(&mut self) -> Result<(ExitStatus, Vec<String>), Box<dyn Error>> {
+        let status = self
+            .exit_within(Duration::from_secs(Self::END_SECONDS))?
+            .ok_or("the process did not exit")?;
+        Ok((status, self.collect_for(Self::LAST_LINES)))
     }
 
     pub(crate) fn stop(&mut self) -> Result<ExitStatus, Box<dyn Error>> {

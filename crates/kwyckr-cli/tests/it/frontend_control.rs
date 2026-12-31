@@ -121,8 +121,7 @@ impl ControlledFrontend {
         command.args(extra);
         let mut process = RunningProcess::start(command)?;
         let stdin = process.stdin()?;
-        let status = Self::exit(&mut process)?;
-        let lines = process.collect_for(Duration::from_millis(200));
+        let (status, lines) = process.finish()?;
         Ok((status, lines, stdin))
     }
 
@@ -317,8 +316,7 @@ fn a_launcher_that_refuses_the_token_stops_kwyckr_with_exit_one() -> TestResult 
             LauncherErrorCode::BadToken,
             "the control token does not match",
         )))?;
-    let exited = ControlledFrontend::exit(&mut frontend.process)?;
-    let lines = frontend.process.collect_for(Duration::from_millis(200));
+    let (exited, lines) = frontend.process.finish()?;
     assert_eq!(exited.code(), Some(1), "{lines:?}");
     assert!(
         ControlledFrontend::holds(&lines, ControlledFrontend::CONNECTION_FAILED),
@@ -363,8 +361,7 @@ fn a_launcher_that_closes_stdin_before_ready_ends_kwyckr_with_exit_one_before_it
     let mut frontend = ControlledFrontend::start(&project)?;
     let _hello = frontend.connection.receive()?;
     frontend.connection.close();
-    let exited = ControlledFrontend::exit(&mut frontend.process)?;
-    let lines = frontend.process.collect_for(Duration::from_millis(200));
+    let (exited, lines) = frontend.process.finish()?;
     assert_eq!(exited.code(), Some(1), "{lines:?}");
     assert!(
         ControlledFrontend::holds(&lines, ControlledFrontend::CONNECTION_FAILED),
