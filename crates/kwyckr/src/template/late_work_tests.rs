@@ -52,6 +52,23 @@ report.repeatedLate = await steps(repeated, passLimit, finish)
 report.closedLate = await steps(await start({ pre_destroy: 'slow' }), leave, passLimit, finish)
 console.log(JSON.stringify(report))
 ";
+    const START: &'static str = r"
+const slowStart = { post_construct: 'slow', timers: [{ method: 'tick', every: 1000 }] }
+const opened = async (...actions) => {
+  const earlier = intervals.length
+  const page = await start(slowStart)
+  const states = await steps(page, ...actions)
+  return { start: await page.started, states, timers: intervals.length - earlier }
+}
+console.log(JSON.stringify({
+  waiting: await opened(passLimit),
+  finishedLate: await opened(passLimit, finish),
+  refusedLate: await opened(passLimit, refuse),
+  leftLate: await opened(passLimit, leave, finish),
+  finishedInTime: await opened(finish, passLimit),
+  refusedInTime: await opened(refuse, passLimit),
+}))
+";
 
     fn run(steps: &str) -> Value {
         let source = format!("{}{}{steps}", Self::EVENTS, Self::PAGE);
@@ -84,6 +101,25 @@ fn work_that_ends_after_the_limit_draws_the_page_again_while_its_owner_exists() 
             "refusedInTime": [[0, 1], [0, 1]],
             "repeatedLate": [[0, 1], [1, 1]],
             "closedLate": [[0, 0], [0, 1], [0, 1]],
+        })
+    );
+}
+
+#[test]
+fn a_start_that_passes_the_limit_keeps_the_component_and_draws_it_when_the_work_ends() {
+    if !NodeDriver::available() {
+        eprintln!("skipping: node is unavailable");
+        return;
+    }
+    assert_eq!(
+        LateWorkDriver::run(LateWorkDriver::START),
+        json!({
+            "waiting": { "start": "kept", "states": [[0, 1]], "timers": 0 },
+            "finishedLate": { "start": "kept", "states": [[0, 1], [1, 1]], "timers": 1 },
+            "refusedLate": { "start": "kept", "states": [[0, 1], [1, 1]], "timers": 0 },
+            "leftLate": { "start": "kept", "states": [[0, 1], [0, 1], [0, 1]], "timers": 0 },
+            "finishedInTime": { "start": "kept", "states": [[0, 0], [0, 0]], "timers": 1 },
+            "refusedInTime": { "start": "removed", "states": [[0, 0], [0, 0]], "timers": 0 },
         })
     );
 }
