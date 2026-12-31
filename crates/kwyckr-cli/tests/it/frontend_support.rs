@@ -22,6 +22,7 @@ impl FrontendProject {
     pub(crate) const VALID_KEY: &'static str = "fixture_token_not_a_secret_0000000000000000";
     pub(crate) const RECORD_FILE: &'static str = "backend.json";
     const KEY_FILE: &'static str = "backend.key";
+    const PROGRAM: &'static str = env!("CARGO_BIN_EXE_kwyckr");
     #[cfg(target_os = "macos")]
     const CACHE_BASE: &'static str = "Library/Caches";
     #[cfg(not(target_os = "macos"))]
@@ -99,10 +100,15 @@ impl FrontendProject {
         subcommand: &str,
         arguments: &[&str],
     ) -> Result<Command, Box<dyn Error>> {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_kwyckr"));
+        Self::load_program()?;
+        let mut command = Command::new(Self::PROGRAM);
         command.arg(subcommand).arg(self.root()?).args(arguments);
         self.isolate(&mut command);
         Ok(command)
+    }
+
+    fn load_program() -> std::io::Result<Vec<u8>> {
+        std::fs::read(Self::PROGRAM)
     }
 
     pub(crate) fn record_secret(&self) -> Result<String, Box<dyn Error>> {

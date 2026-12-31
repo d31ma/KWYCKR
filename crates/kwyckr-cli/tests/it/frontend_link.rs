@@ -9,11 +9,11 @@ impl FrontendLink {
     const BACKEND_READY: &'static str = "yckr: kyckr ";
     const READY_AT: &'static str = "ready at ";
     const LINKED: &'static str = ", linked to kyckr ";
+    const LINKED_AT_ANY_TIME: &'static str = "linked to kyckr ";
     const NO_BACKEND: &'static str = ", no backend: start it with yckr --k serve ";
     const NOT_ANSWERING: &'static str = "yckr: backend not answering status";
     const JSON: &'static str = "application/json";
     const HTML: &'static str = "text/html";
-    const STATUS_SECONDS: u64 = 20;
     const QUIET_SECONDS: u64 = 11;
 
     fn backend(command: std::process::Command) -> Result<(RunningProcess, String), Box<dyn Error>> {
@@ -146,15 +146,11 @@ fn kwyckr_serve_links_to_a_backend_given_by_address_and_key_file() -> TestResult
 fn the_status_poll_reports_once_when_the_linked_backend_stops() -> TestResult {
     let project = FrontendProject::new()?;
     let (mut backend, _backend_address) = FrontendLink::backend(project.kyckr(&[])?)?;
-    let (mut frontend, _address) = FrontendLink::frontend(
-        project.kwyckr("serve", &["--port", "0", "--no-watch"])?,
-        FrontendLink::LINKED,
-    )?;
+    let mut frontend =
+        RunningProcess::start(project.kwyckr("serve", &["--port", "0", "--no-watch"])?)?;
+    frontend.ready(FrontendLink::LINKED_AT_ANY_TIME)?;
     let backend_status = backend.stop()?;
-    frontend.wait_for(
-        FrontendLink::NOT_ANSWERING,
-        Duration::from_secs(FrontendLink::STATUS_SECONDS),
-    )?;
+    frontend.ready(FrontendLink::NOT_ANSWERING)?;
     let lines = frontend.collect_for(Duration::from_secs(FrontendLink::QUIET_SECONDS));
     let status = frontend.stop()?;
     assert!(backend_status.success(), "{backend_status}");

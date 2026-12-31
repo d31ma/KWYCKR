@@ -16,6 +16,7 @@ impl FrontendStart {
     const BACKEND: &'static str = "http://127.0.0.1:9";
     const BACKEND_READY: &'static str = "yckr: kyckr ";
     const READY_AT: &'static str = "ready at ";
+    const STARTED: &'static str = "yckr: kwyckr ";
     const LINKED: &'static str = ", linked to kyckr ";
     const BACKEND_NAME: &'static str = "kyckr";
     const JSON: &'static str = "application/json";
@@ -51,7 +52,8 @@ impl FrontendStart {
                 key_text.as_str(),
             ],
         )?)?;
-        let line = frontend.ready(Self::LINKED)?;
+        let line = frontend.ready(Self::STARTED)?;
+        assert!(line.contains(Self::LINKED), "{line}");
         let address = HttpAnswer::address_after(&line, Self::READY_AT)?;
         let items = HttpAnswer::get(&address, "/items", Self::JSON)?;
         let dumps = Self::dumps(frontend.pid())?;

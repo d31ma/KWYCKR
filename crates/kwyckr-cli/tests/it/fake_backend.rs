@@ -1,6 +1,6 @@
 use std::error::Error;
 use std::io::{BufRead as _, BufReader, Read as _, Write as _};
-use std::net::{TcpListener, TcpStream};
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::Path;
 use std::process::Command;
 use yckr_contracts::{ProductIdentity, ProductName, ProductState};
@@ -73,6 +73,9 @@ impl FakeBackend {
         let identity = Self::identity();
         let record = BackendRecord::new(&identity, address.to_string(), &secret);
         record.write(&RendezvousFolder::for_project(root)?)?;
+        let expected = secret.text().to_owned();
+        std::thread::spawn(move || Self::accept(&listener, &expected, refuse));
+        Self::first_answer(address, secret.text())?;
         let mut stdout = std::io::stdout();
         writeln!(
             stdout,
@@ -80,11 +83,22 @@ impl FakeBackend {
             Self::VERSION
         )?;
         stdout.flush()?;
-        let expected = secret.text().to_owned();
-        std::thread::spawn(move || Self::accept(&listener, &expected, refuse));
         Self::wait_for_stop()?;
         BackendRecord::remove(&RendezvousFolder::for_project(root)?)?;
         std::process::exit(0)
+    }
+
+    fn first_answer(address: SocketAddr, secret: &str) -> Result<(), Box<dyn Error>> {
+        let mut stream = TcpStream::connect(address)?;
+        write!(
+            stream,
+            "GET {} HTTP/1.1\r\n{} {secret}\r\n\r\n",
+            StatusRoute::PATH,
+            Self::SECRET_HEADER_START
+        )?;
+        let mut answer = String::new();
+        stream.read_to_string(&mut answer)?;
+        Ok(())
     }
 
     fn accept(listener: &TcpListener, expected: &str, refuse: bool) {
