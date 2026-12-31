@@ -1,5 +1,6 @@
 class TacApplicationEvents {
   static mostBytes = 393216
+  static tooLate = new Error('Application event work timed out.')
   constructor({ changed, failed, calling = (owner, work) => work(), announced = () => {} }) {
     this.changed = changed
     this.failed = failed
@@ -124,7 +125,7 @@ class TacApplicationEvents {
     try {
       await Promise.race([
         value,
-        new Promise((_, reject) => { timer = setTimeout(() => { reject(new Error('Application event work timed out.')); this.drawLate(value, state) }, 10000) }),
+        new Promise((_, reject) => { timer = setTimeout(() => { reject(TacApplicationEvents.tooLate); this.drawLate(value, state) }, 10000) }),
         new Promise((_, reject) => {
           cancel = () => reject(new Error('Application owner disposed.'))
           if (state.controller.signal.aborted) cancel()
@@ -303,10 +304,22 @@ class TacApplicationEvents {
     }
     for (const stream of state.metadata.streams || []) stream.topic ? this.topic(state, stream) : this.stream(owner, state, stream)
     const method = state.metadata.post_construct
-    if (method) await this.settle(Promise.resolve().then(() => {
+    const repeat = () => { if (!state.disposed) this.repeat(owner, state) }
+    if (method) await this.begin(Promise.resolve().then(() => {
       if (!state.disposed) return owner[method]()
-    }), state)
-    if (!state.disposed) this.repeat(owner, state)
+    }), state, repeat)
+    else repeat()
+  }
+
+  async begin(work, state, repeat) {
+    try {
+      await this.settle(work, state)
+      repeat()
+    } catch (error) {
+      if (error !== TacApplicationEvents.tooLate) throw error
+      this.failed()
+      void work.then(repeat).catch(() => {})
+    }
   }
 
   topic(state, stream) {
