@@ -50,6 +50,9 @@ mod fixed_text_tests;
 mod frontend;
 mod go_page_models;
 mod html_names;
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod late_work_tests;
 mod model;
 #[cfg(test)]
 #[allow(clippy::expect_used)]
