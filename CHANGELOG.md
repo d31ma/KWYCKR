@@ -12,6 +12,12 @@ own, independent major versions.
 
 ### Changed
 
+- **A component with a slow start stays on the page.** When an `@OnStart` method
+  takes more than 10 seconds, the page still sets its error mark, but it keeps
+  the component and draws it again when the work ends. Before, such a component
+  stayed dead until a reload. Its repeated methods start when the work ends
+  well. A listener or a repeated method that ends after 10 seconds now also
+  draws the page again.
 - **A new project names the settings that the server reads.** Its README and
   `.env.example` still described an environment variable that selects a profile,
   and secrets that become settings through their name. Now they show
