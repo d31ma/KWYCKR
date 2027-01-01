@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { SiteContent } from '../scripts/site-content.mjs'
@@ -66,13 +66,15 @@ class PageData {
   }
 }
 
+setDefaultTimeout(ContentFiles.busyDiskMilliseconds)
+
 describe('site data is generated from website/content', () => {
   test('every generated file matches website/content; edit website/content, then run bun run content', () => {
     const staleFiles = SiteContent.generatedFiles()
       .filter(file => ContentFiles.readOrEmpty(SiteContent.outputPath(file)) !== SiteContent.render(file))
       .map(file => file.output)
     expect(staleFiles).toEqual([])
-  }, ContentFiles.busyDiskMilliseconds)
+  })
 
   test('every file under website/content is part of a generated file', () => {
     const referenced = ContentFiles.referenced()

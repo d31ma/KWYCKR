@@ -2,7 +2,7 @@ use crate::frontend_support::{FrontendProject, RunningProcess, TestResult};
 use std::error::Error;
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::PathBuf;
-use std::process::{Command, ExitStatus};
+use std::process::{Command, ExitStatus, Stdio};
 use std::time::{Duration, Instant};
 
 type ProcessRow = (u32, u32, String);
@@ -28,10 +28,11 @@ impl FirstBuildStop {
     const LATE_COMPILER: &'static str = "#!/bin/sh\nsleep 2\ncase \"$1\" in --version) echo 'Version 7.0.2'; exit 0;; esac\nprintf 'export default class SlowService {\\n  initialize() {\\n    console.log(\"started\")\\n  }\\n}\\n' > \"$3/SlowService.js\"\n";
     const TOOL_MODE: u32 = 0o755;
     const PROBE_WAIT: Duration = Duration::from_mins(1);
-    const STARTUP_BOUND: Duration = Duration::from_mins(1);
     const GONE_WAIT: Duration = Duration::from_secs(1);
     const LATER: Duration = Duration::from_secs(5);
-    const LAST_LINES: Duration = Duration::from_millis(500);
+    const LATE_PROGRAM: &'static str = "trap '(sleep 2; echo last line) & exit 0' TERM\necho started\nwhile :; do sleep 0.1; done\n";
+    const STARTED: &'static str = "started";
+    const LAST_LINE: &'static str = "last line";
     const SHUTDOWN_EVENT: &'static str = "\"event\":\"runtime.shutdown_requested\"";
 
     fn create() -> Result<Self, Box<dyn Error>> {
@@ -42,6 +43,16 @@ impl FirstBuildStop {
         std::fs::write(&tool, Self::LATE_COMPILER)?;
         std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(Self::TOOL_MODE))?;
         Ok(Self { project, tools })
+    }
+
+    fn late_program() -> Command {
+        let mut command = Command::new("sh");
+        command
+            .args(["-c", Self::LATE_PROGRAM])
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        command
     }
 
     fn path_value(&self) -> Result<std::ffi::OsString, Box<dyn Error>> {
@@ -69,14 +80,15 @@ impl FirstBuildStop {
         let mut process = RunningProcess::start(command)?;
         let found = Self::child_running(process.pid(), &self.tools_text());
         Self::send_term(process.pid())?;
-        let status = process
-            .exit_within(Self::STARTUP_BOUND)?
-            .ok_or("kwyckr did not exit after the stop")?;
-        let lines = process.collect_for(Self::LAST_LINES).join("\n");
+        Self::ended(&mut process, found?)
+    }
+
+    fn ended(process: &mut RunningProcess, tool: u32) -> Result<StoppedRun, Box<dyn Error>> {
+        let (status, lines) = process.finish()?;
         Ok(StoppedRun {
             status,
-            lines,
-            tool: found?,
+            lines: lines.join("\n"),
+            tool,
         })
     }
 
@@ -192,4 +204,20 @@ fn a_stop_during_the_first_static_preview_build_ends_it_after_the_build() -> Tes
         ],
     )?;
     stop.assert_ended_after_the_build(&ended, FirstBuildStop::PREVIEW)
+}
+
+#[test]
+fn the_last_lines_of_a_stopped_program_are_read_until_its_output_closes() -> TestResult {
+    let mut process = RunningProcess::start(FirstBuildStop::late_program())?;
+    process.ready(FirstBuildStop::STARTED)?;
+    let tool = process.pid();
+    FirstBuildStop::send_term(tool)?;
+    let ended = FirstBuildStop::ended(&mut process, tool)?;
+    assert!(ended.status.success(), "{:?}", ended.status);
+    assert!(
+        ended.lines.contains(FirstBuildStop::LAST_LINE),
+        "{}",
+        ended.lines
+    );
+    Ok(())
 }
