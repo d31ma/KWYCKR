@@ -93,13 +93,15 @@ describe('the toolchain fingerprint names every setting that changes a result', 
   test('framework settings count and run-only settings do not', () => {
     const settings = ToolchainFingerprint.settings({
       TAC_STORAGE_REQUIRE_TOOLCHAINS: '1',
-      TAC_SNIPPETS_CONCURRENCY: '4',
+      SNIPPETS_REQUIRE_TOOLCHAINS: '1',
+      SNIPPETS_CONCURRENCY: '4',
+      SNIPPETS_SCRATCH: '/scratch',
       KWYCKR_BIN: '/kwyckr',
       KYCKR_BIN: '/kyckr',
       RUSTUP_TOOLCHAIN: '1.90',
       HOME: '/home',
     })
-    expect(settings).toEqual(['RUSTUP_TOOLCHAIN=1.90', 'TAC_STORAGE_REQUIRE_TOOLCHAINS=1'])
+    expect(settings).toEqual(['RUSTUP_TOOLCHAIN=1.90', 'SNIPPETS_REQUIRE_TOOLCHAINS=1', 'TAC_STORAGE_REQUIRE_TOOLCHAINS=1'])
   })
 
   test('each product binary adds one line with its name and digest', async () => {

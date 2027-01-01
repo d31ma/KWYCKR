@@ -360,9 +360,9 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires pinned core Wasm; set TAC_PYTHON_CORE to the verified local directory"]
+    #[ignore = "requires pinned core Wasm; set KWYCKR_TEST_PYTHON_CORE to the verified local directory"]
     fn only_verified_pinned_wasm_receives_the_explicit_decoded_body_ceiling() {
-        let root = std::env::var_os("TAC_PYTHON_CORE")
+        let root = std::env::var_os("KWYCKR_TEST_PYTHON_CORE")
             .unwrap_or_else(|| panic!("explicit runtime assets"));
         let bytes = std::fs::read(Path::new(&root).join("pyodide.asm.wasm"))
             .unwrap_or_else(|error| panic!("pinned Wasm: {error:?}"));

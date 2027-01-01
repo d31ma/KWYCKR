@@ -12,8 +12,8 @@ export class ToolchainFingerprint {
   static versionOutputBytes = 1024 * 1024
   static unavailable = 'unavailable'
   static missing = 'missing'
-  static ignoredSettings = new Set(['KWYCKR_BIN', 'KYCKR_BIN', 'YCKR_BIN', 'TAC_SNIPPETS_CONCURRENCY', 'TAC_SNIPPETS_SCRATCH'])
-  static settingPrefixes = ['TAC_', 'YON_']
+  static ignoredSettings = new Set(['KWYCKR_BIN', 'KYCKR_BIN', 'YCKR_BIN', 'SNIPPETS_CONCURRENCY', 'SNIPPETS_SCRATCH'])
+  static settingPrefixes = ['SNIPPETS_', 'TAC_', 'YON_']
   static otherSettings = ['RUSTUP_TOOLCHAIN', 'JAVA_HOME', 'DOTNET_ROOT', 'GOROOT', 'EM_CONFIG']
   static inputFiles = [
     'Cargo.lock',

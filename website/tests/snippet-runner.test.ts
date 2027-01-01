@@ -55,7 +55,7 @@ afterEach(async () => {
 describe('the snippet runner launcher commands', () => {
   test('the backend starts through yckr as a production kyckr with the key file', () => {
     const settings = new RunnerSettings()
-    expect(LauncherCommand.backend(settings, '/opt/example', '/tmp/example/backend.key')).toEqual([
+    expect(LauncherCommand.backend(settings, '/opt/example', '/tmp/example/backend.key', [])).toEqual([
       'yckr', '--k', '--k-version', '0.0.0-local', 'serve', '/opt/example',
       '--production', '--key-file', '/tmp/example/backend.key', '--port', '0',
     ])
@@ -127,7 +127,7 @@ describe('the snippet runner launcher commands', () => {
   })
 
   test('the website runs from the image folder on port 8000 by default', () => {
-    expect(RunnerProgram.websiteTarget({})).toEqual({ project: '/opt/tachyon/website', port: '8000' })
+    expect(RunnerProgram.websiteTarget({})).toEqual({ project: '/opt/snippet-host/website', port: '8000' })
   })
 })
 
@@ -145,7 +145,14 @@ describe('the example server pair', () => {
     expect(answer.backend.arguments).toEqual([
       '--k', '--k-version', '0.0.0-local', 'serve', path.join(server.folder, 'project'),
       '--production', '--key-file', answer.keyFile, '--port', '0',
+      '--profile', 'runner', '--isolation-floor', 'process',
     ])
+  })
+
+  test('the profile of the runner gives every request of an example a fresh process', async () => {
+    const server = await RunnerFixture.start(undefined)
+    const profile = JSON.parse(readFileSync(path.join(server.folder, 'project', 'server', 'application.runner.json'), 'utf8'))
+    expect(profile).toEqual({ handlers: { isolation: { mode: 'process' } } })
   })
 
   test('the key file is readable only by its owner and holds one 32-byte secret', async () => {

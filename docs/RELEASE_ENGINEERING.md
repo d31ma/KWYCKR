@@ -145,7 +145,7 @@ public, the `site-release` job attests the zip and attaches it and its
 
 The site's Run buttons show the recorded runs in `website/runs/`, and the
 bundle publishes only those. So before the release branch is cut, record the
-examples on the release commit (`TAC_SNIPPETS_RECORD=1 bun run
+examples on the release commit (`SNIPPETS_RECORD=1 bun run
 verify:snippets`, with every server toolchain and Redis) and commit the
 recordings to `develop`, replacing the contents of `website/runs/`. A
 recording whose example files changed since it was recorded is left out of the

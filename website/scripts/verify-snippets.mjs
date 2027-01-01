@@ -68,13 +68,13 @@ class Settings {
   static commandRun = new CommandExampleRun(Settings.binary, Settings.products, Settings.scratchRoot, Settings.startLimit)
   static cache = new SnippetCache(path.join(Settings.scratchRoot, SnippetCache.folderName), !process.argv.includes('--no-cache'), '')
   static concurrency = chooseConcurrency()
-  static requireToolchains = process.env.TAC_SNIPPETS_REQUIRE_TOOLCHAINS === '1'
-  static recordRuns = process.env.TAC_SNIPPETS_RECORD === '1'
+  static requireToolchains = process.env.SNIPPETS_REQUIRE_TOOLCHAINS === '1'
+  static recordRuns = process.env.SNIPPETS_RECORD === '1'
   static recordedRuns = RecordedRuns.forSite(RecordedRuns.scratchFolder(Settings.scratchRoot))
   static serverTool = ''
-  static runnableFolder = process.env.TAC_SNIPPETS_STAGE_RUNNABLE ? path.resolve(process.env.TAC_SNIPPETS_STAGE_RUNNABLE) : undefined
+  static runnableFolder = process.env.SNIPPETS_STAGE_RUNNABLE ? path.resolve(process.env.SNIPPETS_STAGE_RUNNABLE) : undefined
   static identityToken = 'ada-token'
-  static loadFailureLimit = Number(process.env.TAC_SNIPPETS_READINESS_BUDGET ?? 2)
+  static loadFailureLimit = Number(process.env.SNIPPETS_READINESS_BUDGET ?? 2)
 }
 
 class SiteData {
@@ -251,7 +251,7 @@ function removeOldCacheEntries() {
 }
 
 function chooseConcurrency() {
-  const configured = Number(process.env.TAC_SNIPPETS_CONCURRENCY)
+  const configured = Number(process.env.SNIPPETS_CONCURRENCY)
   if (Number.isFinite(configured) && configured >= 1) return Math.floor(configured)
   const idleCores = cpus().length - loadavg()[0]
   return Math.min(4, Math.max(1, Math.floor(idleCores / 2)))

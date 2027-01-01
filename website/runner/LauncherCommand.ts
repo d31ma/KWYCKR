@@ -9,7 +9,7 @@ export class LauncherCommand {
   static readonly KEY_FILE = '--key-file'
   static readonly PORT = '--port'
 
-  static backend(settings: RunnerSettings, project: string, keyFile: string): string[] {
+  static backend(settings: RunnerSettings, project: string, keyFile: string, options: string[]): string[] {
     return [
       ...settings.launcherCommand,
       LauncherCommand.BACKEND,
@@ -22,6 +22,7 @@ export class LauncherCommand {
       keyFile,
       LauncherCommand.PORT,
       LauncherCommand.ANY_PORT,
+      ...options,
     ]
   }
 

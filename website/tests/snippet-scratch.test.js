@@ -49,25 +49,25 @@ describe('verify-snippets cleans only a scratch folder that it made itself', () 
   })
 
   test('the variable names the root', () => {
-    expect(SnippetScratch.root({ TAC_SNIPPETS_SCRATCH: 'relative/scratch' })).toBe(path.resolve('relative/scratch'))
+    expect(SnippetScratch.root({ SNIPPETS_SCRATCH: 'relative/scratch' })).toBe(path.resolve('relative/scratch'))
   })
 
-  test('without TAC_SNIPPETS_SCRATCH there is no root', () => {
-    expect(() => SnippetScratch.root({})).toThrow('Set TAC_SNIPPETS_SCRATCH')
-    expect(() => SnippetScratch.root({ TAC_SNIPPETS_SCRATCH: '' })).toThrow('Set TAC_SNIPPETS_SCRATCH')
+  test('without SNIPPETS_SCRATCH there is no root', () => {
+    expect(() => SnippetScratch.root({})).toThrow('Set SNIPPETS_SCRATCH')
+    expect(() => SnippetScratch.root({ SNIPPETS_SCRATCH: '' })).toThrow('Set SNIPPETS_SCRATCH')
   })
 
-  test('without TAC_SNIPPETS_SCRATCH the gate stops at once and writes nothing to the temporary folder', () => {
+  test('without SNIPPETS_SCRATCH the gate stops at once and writes nothing to the temporary folder', () => {
     const temporary = ScratchFolders.path('system-temporary')
     mkdirSync(temporary)
-    const { TAC_SNIPPETS_SCRATCH: _scratch, KWYCKR_BIN: _frontend, KYCKR_BIN: _backend, ...environment } = process.env
+    const { SNIPPETS_SCRATCH: _scratch, KWYCKR_BIN: _frontend, KYCKR_BIN: _backend, ...environment } = process.env
     const result = spawnSync('node', [ScratchFolders.gate, '--suite=commands'], {
       env: { ...environment, TMPDIR: temporary, CARGO_TARGET_DIR: ScratchFolders.path('no-target') },
       encoding: 'utf8',
       timeout: 60_000,
     })
     expect(result.status).toBe(2)
-    expect(result.stderr).toContain('Set TAC_SNIPPETS_SCRATCH')
+    expect(result.stderr).toContain('Set SNIPPETS_SCRATCH')
     expect(readdirSync(temporary)).toEqual([])
   })
 })

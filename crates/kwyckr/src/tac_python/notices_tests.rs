@@ -88,9 +88,9 @@ fn the_runtime_notices_name_every_license_in_the_pinned_runtime() {
 }
 
 #[tokio::test]
-#[ignore = "requires pinned five-file core assets; set TAC_PYTHON_CORE to the verified local directory and cache.dir in ~/.yckr/config.json of a scratch HOME to a scratch cache"]
+#[ignore = "requires pinned five-file core assets; set KWYCKR_TEST_PYTHON_CORE to the verified local directory and cache.dir in ~/.yckr/config.json of a scratch HOME to a scratch cache"]
 async fn a_built_python_app_ships_the_runtime_notices_beside_the_runtime() {
-    let core = std::env::var_os("TAC_PYTHON_CORE")
+    let core = std::env::var_os("KWYCKR_TEST_PYTHON_CORE")
         .unwrap_or_else(|| panic!("explicit pinned asset directory"));
     assert!(
         yckr_core::machine_config::MachineConfig::load()

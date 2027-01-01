@@ -1093,8 +1093,8 @@ jobs:
         run: node website/scripts/verify-snippets.mjs --shard=${{ matrix.shard }}
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
-          TAC_SNIPPETS_SCRATCH: ${{ runner.temp }}/kwyckr-snippets
-          TAC_SNIPPETS_REQUIRE_TOOLCHAINS: '1'
+          SNIPPETS_SCRATCH: ${{ runner.temp }}/kwyckr-snippets
+          SNIPPETS_REQUIRE_TOOLCHAINS: '1'
 
       - name: Verify website typing through custom elements on desktop and mobile
         if: matrix.part == 'gates'

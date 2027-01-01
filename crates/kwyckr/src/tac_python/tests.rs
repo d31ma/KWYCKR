@@ -95,9 +95,9 @@ fn equal_length_corruption_and_unregistered_names_fail_hash_validation() {
 }
 
 #[test]
-#[ignore = "requires pinned five-file core assets; set TAC_PYTHON_CORE to the verified local directory"]
+#[ignore = "requires pinned five-file core assets; set KWYCKR_TEST_PYTHON_CORE to the verified local directory"]
 fn pinned_local_inventory_qualifies_the_profile_and_all_route_dependencies() {
-    let root = std::env::var_os("TAC_PYTHON_CORE")
+    let root = std::env::var_os("KWYCKR_TEST_PYTHON_CORE")
         .unwrap_or_else(|| panic!("explicit pinned asset directory"));
     let files = RuntimeAssets::read(std::path::Path::new(&root))
         .unwrap_or_else(|error| panic!("pinned assets: {error:?}"));

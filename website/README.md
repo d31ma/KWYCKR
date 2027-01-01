@@ -69,11 +69,11 @@ build is worse than no example.
 `verify:snippets` remembers each build, test-unit and type-check step that
 passed. The next run skips a step when all of its inputs are the same: the
 example's files, the `kwyckr`, `kyckr` and `yckr` binaries, the lock files, the verifier scripts, the
-`TAC_*` settings and the version of every toolchain (`rustc`, `dotnet`,
+`SNIPPETS_*` and `TAC_*` settings and the version of every toolchain (`rustc`, `dotnet`,
 `swiftc`, `go`, `tinygo`, `emcc`, `dart`, `kotlinc`, TeaVM and the others).
 A skipped step shows `(cached)`. HTTP and browser checks always run. A step that failed
 is never remembered. The cache lives in `.step-cache` inside the staging
-folder, never in the repository. Set `TAC_SNIPPETS_SCRATCH` to that folder,
+folder, never in the repository. Set `SNIPPETS_SCRATCH` to that folder,
 on a build disk: without it `verify:snippets` stops at once with exit code 2,
 and it never uses the system temporary folder.
 When `verify:snippets` creates the folder itself, it writes a
@@ -103,7 +103,7 @@ setup step installed there, such as Pyodide, is the one the examples use.
 Client Rust, Swift, Kotlin and C# examples are compiled for the web, the way the
 site ships them. When a language's web toolchain is missing, the verifier
 stages native source instead and says so; with
-`TAC_SNIPPETS_REQUIRE_TOOLCHAINS=1` the missing toolchain is a failure. Each
+`SNIPPETS_REQUIRE_TOOLCHAINS=1` the missing toolchain is a failure. Each
 example keeps its `dist` folder between runs, so `yckr --kw bundle` reuses the
 compressed files of a runtime that did not change.
 
@@ -159,8 +159,8 @@ from its own origin.
 The recordings are refreshed and committed at each release. They live in
 `runs/`, at each controller's path under `content/`:
 
-1. `TAC_SNIPPETS_RECORD=1 bun run verify:snippets` records each controller
-   that passes to `.runs/` in the staging folder (`TAC_SNIPPETS_SCRATCH`), at its path under
+1. `SNIPPETS_RECORD=1 bun run verify:snippets` records each controller
+   that passes to `.runs/` in the staging folder (`SNIPPETS_SCRATCH`), at its path under
    `content/`. Each recording keeps a SHA-256 hash of every example file the
    run used, and the version of the server engine that gave the answers. The release gates run this on the release commit, with every
    server toolchain, Redis and a `kwyckr` built with all storage features.
@@ -226,8 +226,11 @@ standard error). Stopping a server stops both processes.
    on a fresh machine, such as a new AWS Lambda environment, the language's
    files may still be loading.
 3. For each example, the host starts the example's own pair on first use, from a copy in a temporary folder, with a cleared environment and
-   `YON_ISOLATION=process`, so every request gets a fresh process under the
-   operating system's egress confinement. From its own environment the host
+   the profile file `server/application.runner.json`, which sets
+   `handlers.isolation.mode` to `process`, so every request gets a fresh
+   process under the operating system's egress confinement. The backend also
+   starts with `--isolation-floor process`, so an example that asks for a
+   weaker mode does not start. From its own environment the host
    passes on only `PATH`, the toolchain folders (`DOTNET_ROOT`, `JAVA_HOME`,
    `RUSTUP_HOME`, `CARGO_HOME`, `GOROOT`) and
    `YON_EGRESS_ENFORCEMENT`. The example's key file is in its temporary
@@ -239,7 +242,7 @@ standard error). Stopping a server stops both processes.
    (ADR 0113). An example server that has been
    idle for 60 seconds stops and its folder is deleted; at most 4 run at once.
 
-`TAC_SNIPPETS_STAGE_RUNNABLE=<folder> bun run verify:snippets` writes each
+`SNIPPETS_STAGE_RUNNABLE=<folder> bun run verify:snippets` writes each
 controller that passes to `<folder>/<id>/project`, with `runnable.json`
 (its source, language and route templates). Examples that need the document store are
 left out. `node scripts/stage-runner-image.mjs --out <context> --yckr <Linux yckr>
@@ -262,7 +265,7 @@ release as the toolchain image:
   libraries Ruby and .NET load.
 - It adds the AWS Lambda Web Adapter, the `yckr` launcher, the website and
   the staged examples. `kwyckr` and `kyckr` are staged in
-  `/opt/tachyon/yckr-engines/<kw|k>/<version>/linux-<arch>/` with their
+  `/opt/snippet-host/yckr-engines/<kw|k>/<version>/linux-<arch>/` with their
   SHA-256 files, at the version in `ENGINE_VERSION` (`0.0.0-local` by
   default, the version `scripts/product-binaries.mjs` stages local builds
   at). The container links them into `SNIPPET_HOST_ENGINES`

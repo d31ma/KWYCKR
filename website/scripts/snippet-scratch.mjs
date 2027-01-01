@@ -2,11 +2,11 @@ import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } f
 import path from 'node:path'
 
 export class SnippetScratch {
-  static variable = 'TAC_SNIPPETS_SCRATCH'
+  static variable = 'SNIPPETS_SCRATCH'
   static markerName = '.snippets-scratch'
   static markerText = 'This folder was created by website/scripts/verify-snippets.mjs. It removes its own folders here after 7 days.\n'
   static folderLifetimeMilliseconds = 7 * 24 * 60 * 60 * 1000
-  static missingMessage = 'Set TAC_SNIPPETS_SCRATCH to the folder for the build output of this run, on a build disk. verify-snippets never uses the system temporary folder.'
+  static missingMessage = 'Set SNIPPETS_SCRATCH to the folder for the build output of this run, on a build disk. verify-snippets never uses the system temporary folder.'
 
   /**
    * @param {NodeJS.ProcessEnv} environment

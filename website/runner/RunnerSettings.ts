@@ -3,7 +3,7 @@ import path from 'node:path'
 
 export class RunnerSettings {
   static readonly DEFAULT_PORT = 8100
-  static readonly DEFAULT_PROJECTS = '/opt/tachyon/snippets'
+  static readonly DEFAULT_PROJECTS = '/opt/snippet-host/snippets'
   static readonly DEFAULT_LAUNCHER = 'yckr'
   static readonly DEFAULT_ENGINE_VERSION = '0.0.0-local'
   static readonly DEFAULT_PATH = '/usr/local/bin:/usr/bin:/bin'

@@ -180,11 +180,11 @@ fn missing_python_runtime_dependencies_fail_without_bypassing_route_checks() {
 }
 
 #[test]
-#[ignore = "requires pinned five-file core assets; set TAC_PYTHON_CORE to the verified local directory"]
+#[ignore = "requires pinned five-file core assets; set KWYCKR_TEST_PYTHON_CORE to the verified local directory"]
 fn real_runtime_reports_auxiliary_bytes_and_keeps_the_wasm_transfer_budget() {
     let root = project(r#"{"tac":{"python":{"runtime":"pyodide-314.0.7","profile":"offline"}}}"#);
-    let asset_root =
-        std::env::var_os("TAC_PYTHON_CORE").unwrap_or_else(|| panic!("explicit runtime assets"));
+    let asset_root = std::env::var_os("KWYCKR_TEST_PYTHON_CORE")
+        .unwrap_or_else(|| panic!("explicit runtime assets"));
     let names = [
         "pyodide.mjs",
         "pyodide.asm.mjs",

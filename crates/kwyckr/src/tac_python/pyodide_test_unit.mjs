@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 
 class PyodideTestUnit {
   static async main() {
-    const core = path.join(process.env.TAC_PYTHON_CORE, path.sep)
+    const core = path.join(process.env.KWYCKR_TEST_PYTHON_CORE, path.sep)
     const loader = await import(pathToFileURL(path.join(core, 'pyodide.mjs')).href)
     const runtime = await loader.loadPyodide({
       indexURL: core,

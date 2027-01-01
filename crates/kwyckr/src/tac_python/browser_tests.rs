@@ -76,7 +76,7 @@ impl PythonTacFixture {
     fn read() -> Self {
         Self {
             root: PathBuf::from(Self::required("TAC_PYTHON_FIXTURE_OUT")),
-            core: PathBuf::from(Self::required("TAC_PYTHON_CORE")),
+            core: PathBuf::from(Self::required("KWYCKR_TEST_PYTHON_CORE")),
             binary: crate::explicit_compiler::ExplicitCompiler::path(
                 crate::explicit_compiler::ExplicitCompiler::VARIABLE,
             ),

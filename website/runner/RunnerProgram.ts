@@ -4,7 +4,7 @@ import { ServerPair } from './ServerPair.ts'
 import { SnippetHost } from './SnippetHost.ts'
 
 export class RunnerProgram {
-  static readonly DEFAULT_WEBSITE = '/opt/tachyon/website'
+  static readonly DEFAULT_WEBSITE = '/opt/snippet-host/website'
   static readonly DEFAULT_WEBSITE_PORT = '8000'
   static readonly LANGUAGE = 'C.UTF-8'
   static readonly SIGNALS: NodeJS.Signals[] = ['SIGTERM', 'SIGINT']
@@ -31,6 +31,7 @@ export class RunnerProgram {
       settings,
       ...RunnerProgram.websiteTarget(environment),
       folder: settings.temporaryFolder,
+      backendOptions: [],
       environment: RunnerProgram.websiteEnvironment(settings),
       milliseconds: settings.websiteStartMilliseconds,
     })

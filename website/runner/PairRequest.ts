@@ -5,6 +5,7 @@ export interface PairRequest {
   project: string
   folder: string
   port: string
+  backendOptions: string[]
   environment: Record<string, string>
   milliseconds: number
 }

@@ -82,10 +82,10 @@ describe('the snippet host', () => {
     expect((await HostFixture.answerOf(response)).path).toBe('/items/42')
   })
 
-  test('the example server gets a cleared environment with process isolation', async () => {
+  test('the example server gets a cleared environment', async () => {
     const host = HostFixture.host()
     const answer = await HostFixture.answerOf(await HostFixture.run(host, HostFixture.ECHO, { method: 'POST', path: '/echo' }))
-    expect(answer.environment).toEqual(['HOME', 'LANG', 'PATH', 'TMPDIR', 'YON_ISOLATION'])
+    expect(answer.environment).toEqual(['HOME', 'LANG', 'PATH', 'TMPDIR'])
   })
 
   test('the example server gets the egress enforcement the operator set for the runner', async () => {

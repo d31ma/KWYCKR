@@ -18,7 +18,7 @@ RUN set -eu \
  && sdk_major=$(ls dotnet/sdk | sort -V | tail -1 | cut -d. -f1) \
  && find dotnet/shared/Microsoft.NETCore.App dotnet/shared/Microsoft.AspNetCore.App -mindepth 1 -maxdepth 1 ! -name "$sdk_major.*" -exec rm -rf {} + \
  && sed -e 's# RUSTC_WRAPPER=sccache SCCACHE_CACHE_SIZE=10G##' -e 's#\$HOME/tachyon-ci/emscripten/emsdk/upstream/emscripten:##' \
-      -e 's#CARGO_TARGET_DIR=\$HOME/tachyon-ci/target#CARGO_TARGET_DIR=/tmp/tachyon-runner-cargo-target#' ci-env.sh > runner-env.sh \
+      -e 's#CARGO_TARGET_DIR=\$HOME/tachyon-ci/target#CARGO_TARGET_DIR=/tmp/runner-cargo-target#' ci-env.sh > runner-env.sh \
  && dpkg-query -W -f '${db:Status-Abbrev}${Package}\n' 'php*-cgi' 'lua5.*' 'openjdk-*-jdk-headless' | sed -n 's/^ii *//p' > /opt/tachyon/apt-packages \
  && test "$(wc -l < /opt/tachyon/apt-packages)" -eq 3 \
  && cp /etc/os-release /opt/tachyon/toolchain-os-release
@@ -56,15 +56,15 @@ RUN set -eu \
 COPY --from=toolchains --chown=ci:ci /opt/tachyon /opt/tachyon
 COPY --from=adapter /lambda-adapter /opt/extensions/lambda-adapter
 COPY --chmod=755 yckr /usr/local/bin/yckr
-COPY --from=engines /yckr-engines /opt/tachyon/yckr-engines
-COPY --chown=ci website /opt/tachyon/website
-COPY --chown=ci runnable /opt/tachyon/snippets
-RUN mkdir -p /opt/tachyon/cache && chown ci /opt/tachyon/cache
+COPY --from=engines /yckr-engines /opt/snippet-host/yckr-engines
+COPY --chown=ci website /opt/snippet-host/website
+COPY --chown=ci runnable /opt/snippet-host/snippets
+RUN mkdir -p /opt/snippet-host/cache && chown ci /opt/snippet-host/cache
 USER ci
-ENV HOME=/tmp TMPDIR=/tmp SNIPPET_HOST_CACHE=/opt/tachyon/cache \
-    SNIPPET_HOST_PROJECTS=/opt/tachyon/snippets SNIPPET_HOST_WEBSITE=/opt/tachyon/website \
+ENV HOME=/tmp TMPDIR=/tmp SNIPPET_HOST_CACHE=/opt/snippet-host/cache \
+    SNIPPET_HOST_PROJECTS=/opt/snippet-host/snippets SNIPPET_HOST_WEBSITE=/opt/snippet-host/website \
     SNIPPET_HOST_YCKR=/usr/local/bin/yckr SNIPPET_HOST_ENGINE_VERSION=${ENGINE_VERSION} \
-    YCKR_ENGINES=/opt/tachyon/yckr-engines SNIPPET_HOST_ENGINES=/tmp/yckr-engines WEBSITE_PORT=8000 \
+    YCKR_ENGINES=/opt/snippet-host/yckr-engines SNIPPET_HOST_ENGINES=/tmp/yckr-engines WEBSITE_PORT=8000 \
     AWS_LWA_PORT=8000 AWS_LWA_READINESS_CHECK_PATH=/
-RUN bash -c 'set -eo pipefail; mkdir -p /tmp/.yckr; printf "{\"format\":1,\"cache\":{\"dir\":\"%s\"}}" "$SNIPPET_HOST_CACHE" > /tmp/.yckr/config.json; source /opt/tachyon/runner-env.sh; export KWYCKR=$(ls $YCKR_ENGINES/kw/$SNIPPET_HOST_ENGINE_VERSION/linux-*/kwyckr); ls -d /opt/tachyon/snippets/*/project | xargs -P 4 -I {} sh -c "cd {} && \"\$KWYCKR\" bundle . > /dev/null"; rm -rf /opt/tachyon/cache/runtime/handlers-v1 /tmp/* /tmp/.cache /tmp/.yckr; du -sh /opt/tachyon/snippets /opt/tachyon/cache'
-CMD ["bash", "-c", "source /opt/tachyon/runner-env.sh && mkdir -p \"$SNIPPET_HOST_ENGINES\" && cp -rsf \"$YCKR_ENGINES\"/. \"$SNIPPET_HOST_ENGINES\"/ && exec bun /opt/tachyon/website/runner/main.ts"]
+RUN bash -c 'set -eo pipefail; mkdir -p /tmp/.yckr; printf "{\"format\":1,\"cache\":{\"dir\":\"%s\"}}" "$SNIPPET_HOST_CACHE" > /tmp/.yckr/config.json; source /opt/tachyon/runner-env.sh; export KWYCKR=$(ls $YCKR_ENGINES/kw/$SNIPPET_HOST_ENGINE_VERSION/linux-*/kwyckr); ls -d /opt/snippet-host/snippets/*/project | xargs -P 4 -I {} sh -c "cd {} && \"\$KWYCKR\" bundle . > /dev/null"; rm -rf /opt/snippet-host/cache/runtime/handlers-v1 /tmp/* /tmp/.cache /tmp/.yckr; du -sh /opt/snippet-host/snippets /opt/snippet-host/cache'
+CMD ["bash", "-c", "source /opt/tachyon/runner-env.sh && mkdir -p \"$SNIPPET_HOST_ENGINES\" && cp -rsf \"$YCKR_ENGINES\"/. \"$SNIPPET_HOST_ENGINES\"/ && exec bun /opt/snippet-host/website/runner/main.ts"]

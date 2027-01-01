@@ -1,6 +1,7 @@
 import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import path from 'node:path'
 import { LauncherCommand } from './LauncherCommand.ts'
+import { ProcessIsolation } from './ProcessIsolation.ts'
 import type { RunnerSettings } from './RunnerSettings.ts'
 import { ServerPair } from './ServerPair.ts'
 
@@ -8,7 +9,6 @@ export class ExampleServer {
   static readonly PROJECT = 'project'
   static readonly TEMPORARY = 'tmp'
   static readonly LANGUAGE = 'C.UTF-8'
-  static readonly ISOLATION = 'process'
 
   lastUsed = 0
   activeRuns = 0
@@ -27,6 +27,7 @@ export class ExampleServer {
       project: path.join(folder, ExampleServer.PROJECT),
       folder,
       port: LauncherCommand.ANY_PORT,
+      backendOptions: ProcessIsolation.BACKEND_OPTIONS,
       environment: ExampleServer.environment(folder, settings),
       milliseconds: settings.startMilliseconds,
     }).catch(error => ExampleServer.abandon(folder, error))
@@ -43,6 +44,7 @@ export class ExampleServer {
     const folder = mkdtempSync(path.join(temporaryFolder, 'example-'))
     cpSync(projectFolder, path.join(folder, ExampleServer.PROJECT), { recursive: true })
     mkdirSync(path.join(folder, ExampleServer.TEMPORARY))
+    ProcessIsolation.write(path.join(folder, ExampleServer.PROJECT))
     return folder
   }
 
@@ -53,7 +55,6 @@ export class ExampleServer {
       LANG: ExampleServer.LANGUAGE,
       HOME: folder,
       TMPDIR: path.join(folder, ExampleServer.TEMPORARY),
-      YON_ISOLATION: ExampleServer.ISOLATION,
     }
   }
 
