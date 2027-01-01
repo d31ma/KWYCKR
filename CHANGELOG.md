@@ -1086,7 +1086,10 @@ own, independent major versions.
   request for `/docs/%2e%2e` matches no route and gets 404. Before, the page
   opened or the method got the value.
 - **The shared crates and the backend have new pins.** YCKR is pinned at
-  `869f6edf` and the `kyckr` engine at `d1d30f87`. This backend gives a
+  `e11ba235` and the `kyckr` engine at `d1d30f87`. This YCKR repairs the answer
+  of a C# or F# controller method that returns a `Task` or a `ValueTask`: the
+  answer waits for the result. The pinned engine still holds an older YCKR, so
+  a server gets this repair with the next engine pin. This backend gives a
   handler its settings in `APPLICATION_JSON`. It accepts a project that has
   only `view.<ext>` page files. It also refuses a number that
   does not fit the type of its field. An answer to `HEAD` has a
