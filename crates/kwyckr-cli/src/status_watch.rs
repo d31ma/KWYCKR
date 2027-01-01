@@ -1,6 +1,6 @@
 use crate::frontend_life::FrontendLife;
+use crate::link_follow::LinkFollow;
 use crate::peer_link::PeerLink;
-use crate::record_follow::RecordFollow;
 use crate::status_call::StatusCall;
 use kwyckr::BackendSwitch;
 use std::sync::Arc;
@@ -12,7 +12,7 @@ pub struct StatusWatch {
     pub switch: BackendSwitch,
     pub link: Option<PeerLink>,
     pub answering: bool,
-    pub follow: Option<RecordFollow>,
+    pub follow: Option<LinkFollow>,
     pub life: Arc<FrontendLife>,
 }
 
@@ -34,7 +34,7 @@ impl StatusWatch {
 
     async fn check(&mut self) {
         self.check_current().await;
-        let found = self.follow_record().await;
+        let found = self.follow_backend().await;
         self.adopt(found);
     }
 
@@ -48,7 +48,7 @@ impl StatusWatch {
         self.answering = now;
     }
 
-    async fn follow_record(&mut self) -> Option<PeerLink> {
+    async fn follow_backend(&mut self) -> Option<PeerLink> {
         let follow = self.follow.as_mut()?;
         follow.next(self.link.as_ref()).await
     }

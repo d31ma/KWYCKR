@@ -743,6 +743,11 @@ own, independent major versions.
 
 ### Fixed
 
+- **`serve --backend` and `start --backend` link a slow backend.** They asked
+  the backend for its status once, at the start, and waited 2 seconds. A backend
+  that answered later stayed unlinked until a restart, so every API call gave
+  503. Now they ask again every 5 seconds, up to 60 times, while the pages are
+  already served. After the last try, a line says to start the command again.
 - **A failed build of Kotlin web services names the missing file.** Kotlin
   2.1.10 and 2.4.21 write different files, and `yckr --kw` reads the files of
   2.1.10. With 2.4.21, error `KW1605` said only "No such file or directory".
