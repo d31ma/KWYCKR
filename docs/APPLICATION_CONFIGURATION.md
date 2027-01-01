@@ -1333,7 +1333,7 @@ See [ADR 0014](adr/0014-environment-selected-yon-isolation.md) and
    `start_url` are enough to start.
 5. `.env` stays in the project root. Its names no longer set properties. Write
    a placeholder in the JSON file for each secret, such as
-   `"password": "${YON_DATASOURCE_PASSWORD}"`.
+   `"password": "${DATABASE_PASSWORD}"`, and use the same name in `.env`.
 6. Change any client that loaded `/.tachyon/application.json` to load
    `/manifest.webmanifest`.
 
