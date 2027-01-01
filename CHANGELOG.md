@@ -1086,7 +1086,7 @@ own, independent major versions.
   request for `/docs/%2e%2e` matches no route and gets 404. Before, the page
   opened or the method got the value.
 - **The shared crates and the backend have new pins.** YCKR is pinned at
-  `c428d180` and the `kyckr` engine at `45a30262`, which holds the same YCKR.
+  `c428d180` and the `kyckr` engine at `95ade489`, which holds the same YCKR.
   This YCKR repairs C# and F# server methods that return a `Task` or a
   `ValueTask`, and a server now gets these repairs too. The answer of a
   controller method or a `HandlesError` method waits for the result. A worker
@@ -1098,6 +1098,13 @@ own, independent major versions.
   of the job input. The build and the server refused this before, with `YC1504`
   for a route and `YC1505` for a scheduled worker. The job starts with the value
   of the task. A task that fails starts no job.
+  Every handler process now gets `KYCKR_HANDLER_PROTOCOL=2`, and a Firecracker
+  driver gets `--protocol handler-v2`. Both said version 1 before, but the
+  messages already had version 2 and do not change. A driver that accepts only
+  `handler-v1`, or a program that compares the variable with `1`, must accept
+  the new value. When the disk cannot lock the job folder, the server stops with
+  `KY2232` and the error of the system. Before, it said that another server used
+  the folder (`KY2231`).
   This backend gives a handler its settings in `APPLICATION_JSON`. It accepts a
   project that has only `view.<ext>` page files. It also refuses a number that
   does not fit the type of its field. An answer to `HEAD` has a
