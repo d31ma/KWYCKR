@@ -2,7 +2,7 @@ use crate::Failure;
 use crate::kotlin_web_compiler::KotlinWebCompiler;
 use crate::wasm_release_note::WasmReleaseNote;
 use crate::wasm_release_step::WasmReleaseStep;
-use crate::web_services::WebProgramBuild;
+use crate::web_services::{WebProgramBuild, WebProgramOutput};
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 
@@ -211,22 +211,19 @@ impl KotlinWasmProgram {
 
     fn read(folder: &Path, made_smaller: bool) -> std::io::Result<Self> {
         Ok(Self {
-            binary: Self::output(&folder.join(Self::BINARY), std::fs::read)?,
-            entry: Self::output(&folder.join(Self::ENTRY), std::fs::read_to_string)?,
-            loader: Self::output(&folder.join(Self::LOADER), std::fs::read_to_string)?,
+            binary: Self::output(&folder.join(Self::BINARY), WebProgramOutput::bytes)?,
+            entry: Self::output(&folder.join(Self::ENTRY), WebProgramOutput::text)?,
+            loader: Self::output(&folder.join(Self::LOADER), WebProgramOutput::text)?,
             made_smaller,
         })
     }
 
-    fn output<'path, Contents>(
-        path: &'path Path,
-        read: fn(&'path Path) -> std::io::Result<Contents>,
+    fn output<Contents>(
+        path: &Path,
+        read: fn(&Path) -> std::io::Result<Contents>,
     ) -> std::io::Result<Contents> {
         read(path).map_err(|error| {
-            std::io::Error::new(
-                error.kind(),
-                format!("{}: {error}. {}", path.display(), Self::version_help()),
-            )
+            std::io::Error::new(error.kind(), format!("{error}. {}", Self::version_help()))
         })
     }
 

@@ -1,5 +1,6 @@
 use super::failure;
 use crate::Failure;
+use crate::web_services::WebProgramOutput;
 use std::path::Path;
 use std::time::Duration;
 use yckr_core::external_command::{ToolOutput, run as run_tool};
@@ -116,9 +117,9 @@ impl WasmProgram {
 
     fn read(folder: &Path) -> std::io::Result<Self> {
         Ok(Self {
-            binary: std::fs::read(folder.join(Self::BINARY))?,
-            loader: std::fs::read_to_string(folder.join(Self::LOADER))?,
-            support: std::fs::read_to_string(folder.join(Self::SUPPORT))?,
+            binary: WebProgramOutput::bytes(&folder.join(Self::BINARY))?,
+            loader: WebProgramOutput::text(&folder.join(Self::LOADER))?,
+            support: WebProgramOutput::text(&folder.join(Self::SUPPORT))?,
         })
     }
 
@@ -215,6 +216,20 @@ mod tests {
             .output()
             .is_ok_and(|output| output.status.success());
         crate::required_toolchain::RequiredToolchain::checked("dart", found)
+    }
+
+    #[test]
+    fn a_missing_output_file_of_the_dart_compiler_is_named() {
+        let folder = tempfile::tempdir().expect("folder");
+        std::fs::write(folder.path().join(WasmProgram::BINARY), []).expect("binary");
+        std::fs::write(folder.path().join(WasmProgram::LOADER), "").expect("loader");
+        let missing = folder.path().join(WasmProgram::SUPPORT);
+        let problem = WasmProgram::read(folder.path()).err().expect("a problem");
+        let problem = problem.to_string();
+        assert!(
+            problem.contains(&missing.display().to_string()),
+            "{problem}"
+        );
     }
 
     #[tokio::test]

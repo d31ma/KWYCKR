@@ -746,6 +746,10 @@ own, independent major versions.
 - **The problem box closes when the problem is already fixed.** An open page of
   `serve` or `preview` reads the problem list after each problem. When that list
   was empty, the page showed the old problem again. Now it shows no box.
+- **A failed build of Dart, Java, Swift and C++ web services names the missing
+  file.** When a compiler ended well but did not write a file, the error said
+  only "No such file or directory". Now it gives the path of the file, as it
+  does for Kotlin.
 - **`serve --backend` and `start --backend` link a slow backend.** They asked
   the backend for its status once, at the start, and waited 2 seconds. A backend
   that answered later stayed unlinked until a restart, so every API call gave

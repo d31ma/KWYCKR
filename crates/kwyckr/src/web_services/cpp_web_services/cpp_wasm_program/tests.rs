@@ -83,3 +83,20 @@ fn the_cpp_cache_key_follows_the_compiler_the_level_and_the_program() {
         CppWasmProgram::cache_key(b"emcc 6.0.10", "-Oz", "int main() { return 1; }")
     );
 }
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_missing_program_of_the_cpp_compiler_is_named() {
+    let cache = tempfile::tempdir().expect("cache");
+    let problem = CppWasmProgram::built(
+        std::ffi::OsStr::new("true"),
+        CppWasmProgram::DEVELOPMENT_LEVEL,
+        "",
+        &cache.path().join("entry"),
+    )
+    .await
+    .err()
+    .expect("a problem");
+    let problem = problem.to_string();
+    assert!(problem.contains(CppWasmProgram::BINARY), "{problem}");
+}

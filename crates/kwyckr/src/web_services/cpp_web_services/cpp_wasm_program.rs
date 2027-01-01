@@ -1,4 +1,5 @@
 use super::super::web_program_build::WebProgramBuild;
+use super::super::web_program_output::WebProgramOutput;
 use crate::Failure;
 use crate::wasm_release_note::WasmReleaseNote;
 use sha2::{Digest, Sha256};
@@ -106,7 +107,7 @@ impl CppWasmProgram {
             .stdin(std::process::Stdio::null());
         Self::BUILD.run(&mut command, staged.path()).await?;
         let _ = WebProgramBuild::save(staged.path(), &[Self::BINARY], cached);
-        let binary = std::fs::read(staged.path().join(Self::BINARY))
+        let binary = WebProgramOutput::bytes(&staged.path().join(Self::BINARY))
             .map_err(|error| Self::BUILD.failure(&error.to_string()))?;
         Ok(Self { binary })
     }
