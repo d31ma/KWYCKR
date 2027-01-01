@@ -22,7 +22,7 @@ export class ServerPair {
 
   static async start(request: PairRequest): Promise<ServerPair> {
     const keyFile = ServerPair.writeKey(request.folder)
-    MachineSettings.write(request.folder, request.settings.cacheFolder)
+    MachineSettings.write(request.folder, request.settings)
     const backend = ServerPair.spawn(LauncherCommand.backend(request.settings, request.project, keyFile), request.environment)
     const address = await ReadyLine.wait(backend, ServerPair.BACKEND_READY, ServerPair.BACKEND, request.milliseconds).catch(error => ServerPair.abandon([backend], error))
     const link: BackendLink = { url: `http://${address}`, keyFile }

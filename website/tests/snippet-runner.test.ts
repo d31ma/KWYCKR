@@ -102,11 +102,24 @@ describe('the snippet runner launcher commands', () => {
   test('each example server finds the cache folder in the machine settings of its own home folder', async () => {
     const server = await RunnerFixture.start(undefined)
     const settings = JSON.parse(readFileSync(path.join(server.folder, '.yckr', 'config.json'), 'utf8'))
-    expect(settings).toEqual({ format: 1, cache: { dir: new RunnerSettings().cacheFolder } })
+    expect(settings).toEqual({ format: 1, cache: { dir: new RunnerSettings().cacheFolder }, launcher: {} })
   })
 
-  test('the runner passes the staged engine cache to the launcher', () => {
-    expect(RunnerSettings.fromEnvironment({ YCKR_CACHE_DIR: '/tmp/yckr-cache' }).passedEnvironment).toEqual({ YCKR_CACHE_DIR: '/tmp/yckr-cache' })
+  test('SNIPPET_HOST_ENGINES names the folder of the staged engines', () => {
+    expect(RunnerSettings.fromEnvironment({ SNIPPET_HOST_ENGINES: '/tmp/yckr-engines' }).engineFolder).toBe('/tmp/yckr-engines')
+  })
+
+  test('the launcher finds the staged engines in the machine settings of each example server', async () => {
+    const settings = RunnerFixture.settings(undefined)
+    settings.engineFolder = '/tmp/yckr-engines'
+    const server = await ExampleServer.start(RunnerFixture.project(), settings)
+    RunnerFixture.servers.push(server)
+    const written = JSON.parse(readFileSync(path.join(server.folder, '.yckr', 'config.json'), 'utf8'))
+    expect(written.launcher).toEqual({ engineCacheDir: '/tmp/yckr-engines' })
+  })
+
+  test('the runner passes no engine folder in the environment, because the launcher does not read one there', () => {
+    expect(RunnerSettings.fromEnvironment({ YCKR_CACHE_DIR: '/tmp/yckr-cache' }).passedEnvironment).toEqual({})
   })
 
   test('the website runs from SNIPPET_HOST_WEBSITE on WEBSITE_PORT', () => {

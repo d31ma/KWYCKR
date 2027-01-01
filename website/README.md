@@ -229,10 +229,11 @@ standard error). Stopping a server stops both processes.
    `YON_ISOLATION=process`, so every request gets a fresh process under the
    operating system's egress confinement. From its own environment the host
    passes on only `PATH`, the toolchain folders (`DOTNET_ROOT`, `JAVA_HOME`,
-   `RUSTUP_HOME`, `CARGO_HOME`, `GOROOT`), `YCKR_CACHE_DIR` and
+   `RUSTUP_HOME`, `CARGO_HOME`, `GOROOT`) and
    `YON_EGRESS_ENFORCEMENT`. The example's key file is in its temporary
    folder and is deleted with it. The host also writes `.yckr/config.json`
-   there, with the shared cache folder from `SNIPPET_HOST_CACHE`. Set
+   there, with the shared cache folder from `SNIPPET_HOST_CACHE` and the
+   folder of the staged engines from `SNIPPET_HOST_ENGINES`. Set
    `YON_EGRESS_ENFORCEMENT=proxy` only where the platform already blocks
    outgoing traffic, such as a Lambda function with no network rules
    (ADR 0113). An example server that has been
@@ -264,9 +265,9 @@ release as the toolchain image:
   `/opt/tachyon/yckr-engines/<kw|k>/<version>/linux-<arch>/` with their
   SHA-256 files, at the version in `ENGINE_VERSION` (`0.0.0-local` by
   default, the version `scripts/product-binaries.mjs` stages local builds
-  at). The container links them into `YCKR_CACHE_DIR` (`/tmp/yckr-cache`,
-  which stays writable on Lambda) before it starts, so `yckr` never
-  downloads an engine. The build bundles every example with `kwyckr bundle .`
+  at). The container links them into `SNIPPET_HOST_ENGINES`
+  (`/tmp/yckr-engines`, which stays writable on Lambda, because `yckr` locks
+  an engine's folder) before it starts, so `yckr` never downloads an engine. The build bundles every example with `kwyckr bundle .`
   and then deletes the shared copy of each compiled handler, since
   each example keeps its own.
 
@@ -286,7 +287,7 @@ refusal check needs a name that is not local.
 To try it on this machine, stage some examples, run `kwyckr bundle .` in
 each `project` folder, build the site, and run
 `SNIPPET_HOST_PROJECTS=<folder> SNIPPET_HOST_YCKR=<yckr>
-YCKR_CACHE_DIR=<engine cache> SNIPPET_HOST_WEBSITE=$PWD WEBSITE_PORT=8040
+SNIPPET_HOST_ENGINES=<engine folder> SNIPPET_HOST_WEBSITE=$PWD WEBSITE_PORT=8040
 bun runner/main.ts`; the site and its API are then at
 `http://localhost:8040`. `SNIPPET_HOST_ENGINE_VERSION` picks the engine
 version (default `0.0.0-local`). The old name `SNIPPET_HOST_TY` still

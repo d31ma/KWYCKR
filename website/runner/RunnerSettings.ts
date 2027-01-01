@@ -9,7 +9,7 @@ export class RunnerSettings {
   static readonly DEFAULT_PATH = '/usr/local/bin:/usr/bin:/bin'
   static readonly SECONDS = 1000
   static readonly MINUTE = 60 * RunnerSettings.SECONDS
-  static readonly PASSED_NAMES = ['DOTNET_ROOT', 'JAVA_HOME', 'RUSTUP_HOME', 'CARGO_HOME', 'GOROOT', 'YON_EGRESS_ENFORCEMENT', 'YCKR_CACHE_DIR']
+  static readonly PASSED_NAMES = ['DOTNET_ROOT', 'JAVA_HOME', 'RUSTUP_HOME', 'CARGO_HOME', 'GOROOT', 'YON_EGRESS_ENFORCEMENT']
 
   port = RunnerSettings.DEFAULT_PORT
   projectsFolder = RunnerSettings.DEFAULT_PROJECTS
@@ -18,6 +18,7 @@ export class RunnerSettings {
   engineVersion = RunnerSettings.DEFAULT_ENGINE_VERSION
   childPath = RunnerSettings.DEFAULT_PATH
   cacheFolder = path.join(tmpdir(), 'snippet-cache')
+  engineFolder: string | undefined = undefined
   passedEnvironment: Record<string, string> = {}
   runsPerMinute = 10
   runsPerDay = 200
@@ -40,6 +41,7 @@ export class RunnerSettings {
     settings.engineVersion = RunnerSettings.engineVersionOf(environment)
     settings.childPath = environment.PATH ?? RunnerSettings.DEFAULT_PATH
     settings.cacheFolder = environment.SNIPPET_HOST_CACHE ?? settings.cacheFolder
+    settings.engineFolder = environment.SNIPPET_HOST_ENGINES
     settings.passedEnvironment = RunnerSettings.passedValues(environment)
     return settings
   }
