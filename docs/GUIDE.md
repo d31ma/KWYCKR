@@ -951,12 +951,16 @@ The old `YON_EGRESS_ENFORCEMENT` variable has no effect either. The setting is
 now `egress.enforcement` in `server/application.json`. See
 [Security boundary](#security-boundary).
 
+The old `TAC_HANDLER_LOG_LEVEL` variable has no effect either. The setting is
+now `handlers.loglevel` in `server/application.json`. It is the lowest `YonLog`
+level that the server writes as a `handler.log` line: `debug`, `info` (the
+default), `warn`, `error` or `off`. An unknown value means `info`.
+
 | Variable | What it changes |
 | --- | --- |
 | `TAC_HANDLER_COMPILE_SECONDS` | How long one Server handler compile may run. Default 60, at most 900. `0` or a value that is not a whole number keeps the default. |
 | `TAC_SHUTDOWN_GRACE_SECONDS` | How long `serve`, `start` and `preview` let running requests finish after a shutdown signal. Default 10, at most 300. `0` cancels them at once, and a value that is not a whole number keeps the default. |
 | `TAC_HANDLER_STDERR` | `1` or `true` writes each handler call's standard error to `yckr`'s standard error as `{"event":"handler.stderr","request_id","route","handler","stderr","truncated"}`. It covers every kind of call, including streams, sockets and calls that fail, and leaves out `YonLog` lines, which are written as `handler.log`. The event holds the handler's own output, so turn it on only where that output may be logged. Off by default. |
-| `TAC_HANDLER_LOG_LEVEL` | The lowest `YonLog` level that `yckr` writes as a `handler.log` line: `debug`, `info` (the default), `warn`, `error` or `off`. Any other value keeps the default. |
 | `TAC_CPP_TEST_COMPILER` | The compiler for C++ test units. Default `clang++`. |
 
 `yckr --kw doctor` and `yckr --k doctor` name the tools that a project still

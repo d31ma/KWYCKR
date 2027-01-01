@@ -178,3 +178,11 @@ not scan log lines for secrets.
   `HandlerLogLevel`, and `tachyon-cli`'s `tests/it/handler_logs.rs`: one case
   per Yon language through `ty handler invoke`, the level setting, a test unit
   under `ty test`, and a request to `ty start`.
+
+## Amendment (2027-01-01): the level is a setting in application.json
+
+The server reads the lowest level only from `handlers.loglevel` in
+`server/application.json`: `debug`, `info` (the default), `warn`, `error` or
+`off`. An unknown value means `info`. The variable `TAC_HANDLER_LOG_LEVEL` in
+this record has no effect and has no alias. The text above stays as it was
+decided.
