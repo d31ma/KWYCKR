@@ -1,8 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 export class MachineConfig {
+  static format = 1
   static folder = '.yckr'
   static fileName = 'config.json'
   static shownFile = '~/.yckr/config.json'
@@ -33,6 +34,34 @@ export class MachineConfig {
   static cacheRoot() {
     const cache = MachineConfig.#object(MachineConfig.#settings(MachineConfig.file())[MachineConfig.cacheKey])
     return MachineConfig.#textOr(cache[MachineConfig.cacheFolderKey], MachineConfig.#defaultCacheRoot())
+  }
+
+  /** @param {string} home @param {string} cache @returns {NodeJS.ProcessEnv} */
+  static privateEnvironment(home, cache) {
+    const settings = MachineConfig.#settings(MachineConfig.file())
+    const cacheSettings = { ...MachineConfig.#object(settings[MachineConfig.cacheKey]), [MachineConfig.cacheFolderKey]: cache }
+    const folder = join(home, MachineConfig.folder)
+    mkdirSync(folder, { recursive: true })
+    writeFileSync(join(folder, MachineConfig.fileName), JSON.stringify({ format: MachineConfig.format, ...settings, [MachineConfig.cacheKey]: cacheSettings }))
+    return { ...MachineConfig.#toolFolders(homedir()), ...process.env, HOME: home, USERPROFILE: home }
+  }
+
+  /** @param {string} home @returns {NodeJS.ProcessEnv} */
+  static #toolFolders(home) {
+    return {
+      CARGO_HOME: join(home, '.cargo'),
+      RUSTUP_HOME: join(home, '.rustup'),
+      DOTNET_CLI_HOME: home,
+      NUGET_PACKAGES: join(home, '.nuget', 'packages'),
+      PLAYWRIGHT_BROWSERS_PATH: MachineConfig.#browserFolder(home)
+    }
+  }
+
+  /** @param {string} home @returns {string} */
+  static #browserFolder(home) {
+    if (process.platform === 'darwin') return join(home, 'Library', 'Caches', 'ms-playwright')
+    if (process.platform === 'win32') return join(process.env.LOCALAPPDATA || join(home, 'AppData', 'Local'), 'ms-playwright')
+    return join(process.env.XDG_CACHE_HOME || join(home, '.cache'), 'ms-playwright')
   }
 
   /** @returns {string} */

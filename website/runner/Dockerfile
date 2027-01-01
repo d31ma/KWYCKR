@@ -61,10 +61,10 @@ COPY --chown=ci website /opt/tachyon/website
 COPY --chown=ci runnable /opt/tachyon/snippets
 RUN mkdir -p /opt/tachyon/cache && chown ci /opt/tachyon/cache
 USER ci
-ENV HOME=/tmp TMPDIR=/tmp TAC_CACHE_DIR=/opt/tachyon/cache \
+ENV HOME=/tmp TMPDIR=/tmp SNIPPET_HOST_CACHE=/opt/tachyon/cache \
     SNIPPET_HOST_PROJECTS=/opt/tachyon/snippets SNIPPET_HOST_WEBSITE=/opt/tachyon/website \
     SNIPPET_HOST_YCKR=/usr/local/bin/yckr SNIPPET_HOST_ENGINE_VERSION=${ENGINE_VERSION} \
     YCKR_ENGINES=/opt/tachyon/yckr-engines YCKR_CACHE_DIR=/tmp/yckr-cache WEBSITE_PORT=8000 \
     AWS_LWA_PORT=8000 AWS_LWA_READINESS_CHECK_PATH=/
-RUN bash -c 'set -eo pipefail; source /opt/tachyon/runner-env.sh; export KWYCKR=$(ls $YCKR_ENGINES/kw/$SNIPPET_HOST_ENGINE_VERSION/linux-*/kwyckr); ls -d /opt/tachyon/snippets/*/project | xargs -P 4 -I {} sh -c "cd {} && \"\$KWYCKR\" bundle . > /dev/null"; rm -rf /opt/tachyon/cache/runtime/handlers-v1 /tmp/* /tmp/.cache; du -sh /opt/tachyon/snippets /opt/tachyon/cache'
+RUN bash -c 'set -eo pipefail; mkdir -p /tmp/.yckr; printf "{\"format\":1,\"cache\":{\"dir\":\"%s\"}}" "$SNIPPET_HOST_CACHE" > /tmp/.yckr/config.json; source /opt/tachyon/runner-env.sh; export KWYCKR=$(ls $YCKR_ENGINES/kw/$SNIPPET_HOST_ENGINE_VERSION/linux-*/kwyckr); ls -d /opt/tachyon/snippets/*/project | xargs -P 4 -I {} sh -c "cd {} && \"\$KWYCKR\" bundle . > /dev/null"; rm -rf /opt/tachyon/cache/runtime/handlers-v1 /tmp/* /tmp/.cache /tmp/.yckr; du -sh /opt/tachyon/snippets /opt/tachyon/cache'
 CMD ["bash", "-c", "source /opt/tachyon/runner-env.sh && mkdir -p \"$YCKR_CACHE_DIR\" && cp -rsf \"$YCKR_ENGINES\"/. \"$YCKR_CACHE_DIR\"/ && exec bun /opt/tachyon/website/runner/main.ts"]

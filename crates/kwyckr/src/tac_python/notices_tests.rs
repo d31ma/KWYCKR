@@ -88,13 +88,16 @@ fn the_runtime_notices_name_every_license_in_the_pinned_runtime() {
 }
 
 #[tokio::test]
-#[ignore = "requires pinned five-file core assets; set TAC_PYTHON_CORE to the verified local directory and TAC_CACHE_DIR to a scratch cache"]
+#[ignore = "requires pinned five-file core assets; set TAC_PYTHON_CORE to the verified local directory and cache.dir in ~/.yckr/config.json of a scratch HOME to a scratch cache"]
 async fn a_built_python_app_ships_the_runtime_notices_beside_the_runtime() {
     let core = std::env::var_os("TAC_PYTHON_CORE")
         .unwrap_or_else(|| panic!("explicit pinned asset directory"));
     assert!(
-        std::env::var_os("TAC_CACHE_DIR").is_some(),
-        "set TAC_CACHE_DIR to a scratch cache; the test never writes the global cache"
+        yckr_core::machine_config::MachineConfig::load()
+            .unwrap_or_else(|failure| panic!("machine config: {failure}"))
+            .cache_dir()
+            .is_some(),
+        "set cache.dir in ~/.yckr/config.json of a scratch HOME to a scratch cache; the test never writes the global cache"
     );
     BuiltPythonApp::stage_runtime(Path::new(&core));
     let project = tempfile::tempdir().unwrap_or_else(|error| panic!("project: {error:?}"));

@@ -4,6 +4,7 @@ import { mkdtempSync, realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { MachineConfig } from './machine-config.mjs'
 import { ProductBinaries } from './product-binaries.mjs'
 
 /** @typedef {{name:string,group:string,prefix:string,tests:string[]}} GateFamily */
@@ -138,10 +139,9 @@ class IgnoredBrowserGates {
   static environment(family, commit) {
     const root = realpathSync(mkdtempSync(path.join(tmpdir(), `tachyon-${family.name}-`)))
     return {
-      ...process.env,
+      ...MachineConfig.privateEnvironment(path.join(root, 'home'), path.join(root, 'cache')),
       KWYCKR_BIN: ProductBinaries.kwyckr('debug'),
       KYCKR_BIN: ProductBinaries.kyckr(),
-      TAC_CACHE_DIR: path.join(root, 'cache'),
       [`${family.prefix}_FIXTURE_OUT`]: root,
       [`${family.prefix}_SOURCE_COMMIT`]: commit
     }

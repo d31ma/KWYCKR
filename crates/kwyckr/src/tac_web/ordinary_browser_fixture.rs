@@ -29,7 +29,7 @@ impl OrdinaryBrowserFixture {
         assert_eq!(
             yckr_core::cache::root().unwrap_or_else(|failure| panic!("cache root: {failure}")),
             self.root.join("cache"),
-            "TAC_CACHE_DIR must select the fixture's isolated cache"
+            "cache.dir in ~/.yckr/config.json must select the fixture's isolated cache"
         );
     }
 

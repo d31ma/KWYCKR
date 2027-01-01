@@ -53,7 +53,6 @@ export class ExampleServer {
       LANG: ExampleServer.LANGUAGE,
       HOME: folder,
       TMPDIR: path.join(folder, ExampleServer.TEMPORARY),
-      TAC_CACHE_DIR: settings.cacheFolder,
       YON_ISOLATION: ExampleServer.ISOLATION,
     }
   }

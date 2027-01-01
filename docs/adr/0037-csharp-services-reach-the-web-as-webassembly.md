@@ -110,8 +110,9 @@ page and import one method back.
 ## Amendment (2026-10-03): compiled Yon handlers share the user cache
 
 The cached web builds (C# here, and the Kotlin, Swift, Rust, Go, Dart and Java
-web builds) already live in the cache that `TAC_CACHE_DIR` selects, keyed by
-their inputs. Compiled Yon handlers now use the same cache.
+web builds) already live in the user cache, keyed by their inputs. The setting
+`cache.dir` in `~/.yckr/config.json` selects another folder for it. Compiled
+Yon handlers now use the same cache.
 
 - After Yon builds a Kotlin, Rust, Dart, Go or Groovy handler into the
   project's `.tachyon/handlers` cache, it also writes a copy to

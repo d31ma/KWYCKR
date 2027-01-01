@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ProductBinaries } from '../../scripts/product-binaries.mjs'
@@ -93,6 +93,16 @@ describe('the snippet runner launcher commands', () => {
 
   test('SNIPPET_HOST_ENGINE_VERSION picks the engine version', () => {
     expect(RunnerSettings.fromEnvironment({ SNIPPET_HOST_ENGINE_VERSION: '26.49.05' }).engineVersion).toBe('26.49.05')
+  })
+
+  test('SNIPPET_HOST_CACHE names the cache folder', () => {
+    expect(RunnerSettings.fromEnvironment({ SNIPPET_HOST_CACHE: '/opt/example/cache' }).cacheFolder).toBe('/opt/example/cache')
+  })
+
+  test('each example server finds the cache folder in the machine settings of its own home folder', async () => {
+    const server = await RunnerFixture.start(undefined)
+    const settings = JSON.parse(readFileSync(path.join(server.folder, '.yckr', 'config.json'), 'utf8'))
+    expect(settings).toEqual({ format: 1, cache: { dir: new RunnerSettings().cacheFolder } })
   })
 
   test('the runner passes the staged engine cache to the launcher', () => {

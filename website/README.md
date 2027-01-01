@@ -231,7 +231,8 @@ standard error). Stopping a server stops both processes.
    passes on only `PATH`, the toolchain folders (`DOTNET_ROOT`, `JAVA_HOME`,
    `RUSTUP_HOME`, `CARGO_HOME`, `GOROOT`), `YCKR_CACHE_DIR` and
    `YON_EGRESS_ENFORCEMENT`. The example's key file is in its temporary
-   folder and is deleted with it. Set
+   folder and is deleted with it. The host also writes `.yckr/config.json`
+   there, with the shared cache folder from `SNIPPET_HOST_CACHE`. Set
    `YON_EGRESS_ENFORCEMENT=proxy` only where the platform already blocks
    outgoing traffic, such as a Lambda function with no network rules
    (ADR 0113). An example server that has been

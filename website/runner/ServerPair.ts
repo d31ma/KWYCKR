@@ -4,6 +4,7 @@ import path from 'node:path'
 import type { Subprocess } from 'bun'
 import type { BackendLink } from './BackendLink.ts'
 import { LauncherCommand } from './LauncherCommand.ts'
+import { MachineSettings } from './MachineSettings.ts'
 import type { PairRequest } from './PairRequest.ts'
 import { ReadyLine } from './ReadyLine.ts'
 
@@ -21,6 +22,7 @@ export class ServerPair {
 
   static async start(request: PairRequest): Promise<ServerPair> {
     const keyFile = ServerPair.writeKey(request.folder)
+    MachineSettings.write(request.folder, request.settings.cacheFolder)
     const backend = ServerPair.spawn(LauncherCommand.backend(request.settings, request.project, keyFile), request.environment)
     const address = await ReadyLine.wait(backend, ServerPair.BACKEND_READY, ServerPair.BACKEND, request.milliseconds).catch(error => ServerPair.abandon([backend], error))
     const link: BackendLink = { url: `http://${address}`, keyFile }

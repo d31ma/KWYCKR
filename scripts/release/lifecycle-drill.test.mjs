@@ -29,9 +29,10 @@ while [ $# -gt 0 ]; do [ "$1" = -o ] && cp "$file" "$2"; shift; done
 `
 
   static launcher = `#!/usr/bin/env node
-import { readFileSync, statSync } from 'node:fs'
+import { appendFileSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 const [engine, pathFlag, program, command, project, ...rest] = process.argv.slice(2)
+appendFileSync(process.env.STAGE + '/caches', JSON.parse(readFileSync(process.env.HOME + '/.yckr/config.json', 'utf8')).cache.dir + '\\n')
 const option = (name) => rest[rest.indexOf(name) + 1]
 const key = readFileSync(option('--key-file'), 'utf8').trim()
 if ((statSync(option('--key-file')).mode & 0o777) !== 0o600 || key.length < 32) throw new Error('the key file is not private')
@@ -91,6 +92,11 @@ export class ProductBinaries {
     return { status: result.status, output: result.stdout + result.stderr, requests: existsSync(requests) ? readFileSync(requests, 'utf8').trim().split('\n') : [] }
   }
 
+  /** @param {string} name @returns {string[]} */
+  lines(name) {
+    return readFileSync(path.join(this.root, name), 'utf8').trim().split('\n')
+  }
+
   damageCandidate() {
     const folder = path.join(this.root, 'candidate')
     this.#shell('tar -xzf *.tar.gz && rm *.tar.gz && printf damaged >> */bin/kwyckr && tar -czf damaged.tar.gz kwyckr-*', folder)
@@ -115,7 +121,7 @@ set -euo pipefail
 case "$1" in
   --version) echo "${version} (stand-in)" ;;
   init) mkdir -p "$2/client/pages" "$2/server/controllers" "$2/server/data"; echo '<main />' > "$2/client/pages/view.html"; echo '{}' > "$2/package.json" ;;
-  bundle) mkdir -p "$2/dist"; echo ${version} > "$2/dist/index.html" ;;
+  bundle) node -p 'JSON.parse(require("node:fs").readFileSync(process.env.HOME + "/.yckr/config.json", "utf8")).cache.dir' >> "$STAGE/caches"; cp "$2/.env" "$STAGE/sample.env"; mkdir -p "$2/dist"; echo ${version} > "$2/dist/index.html" ;;
   migrate) test ! -e "$3/server/routes" ;;
 esac
 `
@@ -145,6 +151,23 @@ test('the drill skips the upgrade from 26.46.02, says so, and still runs the can
   assert.doesNotMatch(run.output, /=== (fetch-previous|upgrade|rollback) /)
   assert.match(run.output, /^PASS: .*without the upgrade/m)
   assert.deepEqual(run.requests, [])
+})
+
+test('every program of the sample app uses the cache folder of the drill', () => {
+  const stage = new DrillStage()
+  const run = stage.drill({ from: '26.46.02' })
+  assert.equal(run.status, 0, run.output)
+  const caches = stage.lines('caches')
+  assert.equal(caches.length, 3)
+  assert.equal(new Set(caches).size, 1)
+  assert.match(caches[0], /\/work\/kwyckr-lifecycle-[^/]+\/cache$/)
+})
+
+test('the sample app keeps a secret with a neutral name', () => {
+  const stage = new DrillStage()
+  const run = stage.drill({ from: '26.46.02' })
+  assert.equal(run.status, 0, run.output)
+  assert.deepEqual(stage.lines('sample.env'), ['DRILL_SECRET=kept'])
 })
 
 test('the drill skips the upgrade when 26.46.02 is the latest published release', () => {
