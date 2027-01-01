@@ -101,8 +101,7 @@ const currentEntries = async () => {
 }
 
 const showDiagnostics = async (sent) => {
-  const entries = await currentEntries().catch(() => sent)
-  showEntries(entries.length ? entries : sent)
+  showEntries(await currentEntries().catch(() => sent))
 }
 
 const replaceStyles = async (buildId) => {

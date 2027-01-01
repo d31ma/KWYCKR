@@ -743,6 +743,9 @@ own, independent major versions.
 
 ### Fixed
 
+- **The problem box closes when the problem is already fixed.** An open page of
+  `serve` or `preview` reads the problem list after each problem. When that list
+  was empty, the page showed the old problem again. Now it shows no box.
 - **`serve --backend` and `start --backend` link a slow backend.** They asked
   the backend for its status once, at the start, and waited 2 seconds. A backend
   that answered later stayed unlinked until a restart, so every API call gave

@@ -89,6 +89,9 @@ mod listener_retry;
 mod listener_retry_tests;
 mod live_reload;
 #[cfg(test)]
+#[allow(clippy::expect_used)]
+mod live_reload_page_tests;
+#[cfg(test)]
 mod middleware_wiring_tests;
 mod operator_path;
 #[cfg(test)]
