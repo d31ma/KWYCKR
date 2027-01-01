@@ -1086,7 +1086,7 @@ own, independent major versions.
   request for `/docs/%2e%2e` matches no route and gets 404. Before, the page
   opened or the method got the value.
 - **The shared crates and the backend have new pins.** YCKR is pinned at
-  `c428d180` and the `kyckr` engine at `972dc924`, which holds an older YCKR.
+  `c428d180` and the `kyckr` engine at `45a30262`, which holds the same YCKR.
   This YCKR repairs C# and F# server methods that return a `Task` or a
   `ValueTask`, and a server now gets these repairs too. The answer of a
   controller method or a `HandlesError` method waits for the result. A worker
@@ -1095,8 +1095,9 @@ own, independent major versions.
   none of its events are sent. The server now refuses a worker that gives its
   request parameter another name than `request` (`YC1504`), as the build does.
   A C# or F# method with `StartsJob` may now return a `Task` or a `ValueTask`
-  of the job input. The build refused this before, with `YC1504` for a route
-  and `YC1505` for a scheduled worker. The pinned server still refuses it.
+  of the job input. The build and the server refused this before, with `YC1504`
+  for a route and `YC1505` for a scheduled worker. The job starts with the value
+  of the task. A task that fails starts no job.
   This backend gives a handler its settings in `APPLICATION_JSON`. It accepts a
   project that has only `view.<ext>` page files. It also refuses a number that
   does not fit the type of its field. An answer to `HEAD` has a
