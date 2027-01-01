@@ -1,7 +1,7 @@
 use crate::Failure;
 use crate::wasm_release_note::WasmReleaseNote;
 use crate::wasm_release_step::WasmReleaseStep;
-use crate::web_services::WebProgramBuild;
+use crate::web_services::{WebProgramBuild, WebProgramOutput};
 use sha2::{Digest, Sha256};
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
@@ -92,11 +92,8 @@ impl SwiftWasmProgram {
         cached: &Path,
     ) -> Result<Self, Failure> {
         let (_, _, release) = build;
-        if let Ok(binary) = std::fs::read(cached.join(Self::BINARY)) {
-            return Ok(Self {
-                binary,
-                made_smaller: release.will_shrink(),
-            });
+        if let Ok(program) = Self::read(cached, release.will_shrink()) {
+            return Ok(program);
         }
         Self::built(build, program, cached).await
     }
@@ -112,10 +109,13 @@ impl SwiftWasmProgram {
         let binary = staged.path().join(Self::BINARY);
         let made_smaller = release.shrink(&binary, &Self::RELEASE_FLAGS).await;
         Self::keep(staged.path(), cached, made_smaller == release.will_shrink());
-        let binary =
-            std::fs::read(&binary).map_err(|error| Self::BUILD.failure(&error.to_string()))?;
+        Self::read(staged.path(), made_smaller)
+            .map_err(|error| Self::BUILD.failure(&error.to_string()))
+    }
+
+    fn read(folder: &Path, made_smaller: bool) -> std::io::Result<Self> {
         Ok(Self {
-            binary,
+            binary: WebProgramOutput::bytes(&folder.join(Self::BINARY))?,
             made_smaller,
         })
     }
@@ -167,6 +167,10 @@ impl SwiftWasmProgram {
 #[cfg(test)]
 mod tests {
     use super::SwiftWasmProgram;
+    #[cfg(unix)]
+    use crate::wasm_release_step::WasmReleaseStep;
+    #[cfg(unix)]
+    use std::ffi::OsStr;
     use std::path::Path;
 
     #[test]
@@ -174,5 +178,20 @@ mod tests {
         let program = "final class LongService {}\n".repeat(4_000);
         let key = SwiftWasmProgram::cache_key(b"swift 6.3.3", Path::new("/sdk"), b"", &program);
         assert_eq!(key.len(), 64, "{key}");
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_missing_program_of_the_swift_compiler_is_named() -> std::io::Result<()> {
+        let cache = tempfile::tempdir()?;
+        let release = WasmReleaseStep::prepare(crate::BuildProfile::Development).await;
+        let build = (OsStr::new("true"), Path::new("/sdk"), &release);
+        let problem = SwiftWasmProgram::built(build, "", &cache.path().join("entry"))
+            .await
+            .err()
+            .map(|failure| failure.to_string())
+            .unwrap_or_default();
+        assert!(problem.contains(SwiftWasmProgram::BINARY), "{problem}");
+        Ok(())
     }
 }

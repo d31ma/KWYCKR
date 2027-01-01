@@ -1,4 +1,5 @@
 use super::super::web_program_build::WebProgramBuild;
+use super::super::web_program_output::WebProgramOutput;
 use super::tea_vm_runtime::TeaVmRuntime;
 use super::tea_vm_toolchain::TeaVmToolchain;
 use crate::Failure;
@@ -130,19 +131,19 @@ impl JavaWasmProgram {
 
     fn read(folder: &Path, made_smaller: bool) -> std::io::Result<Self> {
         Ok(Self {
-            binary: std::fs::read(folder.join(Self::BINARY))?,
-            runtime: std::fs::read(folder.join(Self::RUNTIME))?,
+            binary: WebProgramOutput::bytes(&folder.join(Self::BINARY))?,
+            runtime: WebProgramOutput::bytes(&folder.join(Self::RUNTIME))?,
             made_smaller,
         })
     }
 
     fn with_runtime(folder: &Path) -> Result<PathBuf, Failure> {
         let output = folder.join(Self::FOLDERS[1]);
-        let runtime = std::fs::read_to_string(folder.join(Self::RUNTIME_ENTRY))
+        let runtime = WebProgramOutput::text(&folder.join(Self::RUNTIME_ENTRY))
             .map_err(|error| Self::BUILD.failure(&error.to_string()))?;
         let allowed = TeaVmRuntime::without_code_from_text(&runtime)
             .ok_or_else(|| Self::BUILD.failure(Self::UNKNOWN_RUNTIME))?;
-        std::fs::write(output.join(Self::RUNTIME), allowed)
+        WebProgramOutput::write(&output.join(Self::RUNTIME), &allowed)
             .map_err(|error| Self::BUILD.failure(&error.to_string()))?;
         Ok(output)
     }
@@ -238,6 +239,31 @@ mod tests {
     use super::super::JavaWebServices;
     use super::{JavaWasmProgram, TeaVmToolchain, WasmReleaseStep};
     use std::path::PathBuf;
+
+    #[test]
+    fn a_missing_program_of_the_java_translator_is_named() {
+        let folder = tempfile::tempdir().expect("folder");
+        let missing = folder.path().join(JavaWasmProgram::BINARY);
+        let problem = JavaWasmProgram::read(folder.path(), false)
+            .err()
+            .expect("a problem");
+        let problem = problem.to_string();
+        assert!(
+            problem.contains(&missing.display().to_string()),
+            "{problem}"
+        );
+    }
+
+    #[test]
+    fn a_missing_runtime_of_the_java_translator_is_named() {
+        let folder = tempfile::tempdir().expect("folder");
+        let problem = JavaWasmProgram::with_runtime(folder.path()).expect_err("a problem");
+        let problem = problem.to_string();
+        assert!(
+            problem.contains(JavaWasmProgram::RUNTIME_ENTRY),
+            "{problem}"
+        );
+    }
 
     #[tokio::test]
     async fn a_repeated_java_build_writes_the_same_bytes() {
