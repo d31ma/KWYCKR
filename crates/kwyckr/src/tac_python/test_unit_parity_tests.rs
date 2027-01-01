@@ -114,7 +114,7 @@ impl PyodideTestParity {
 }
 
 #[tokio::test]
-#[ignore = "requires the pinned five-file core; set KWYCKR_TEST_PYTHON_CORE to the verified local directory and put Node 24 on PATH"]
+#[ignore = "requires the pinned five-file core; set KWYCKR_TEST_PYTHON_CORE to the verified local directory and put Node 24 or Node 26 on PATH"]
 async fn the_scaffold_python_test_unit_reports_the_same_cases_in_cpython_and_pinned_pyodide() {
     PyodideTestParity::verified_core();
     let project = PyodideTestParity::project();
