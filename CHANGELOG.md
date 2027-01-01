@@ -1086,15 +1086,16 @@ own, independent major versions.
   request for `/docs/%2e%2e` matches no route and gets 404. Before, the page
   opened or the method got the value.
 - **The shared crates and the backend have new pins.** YCKR is pinned at
-  `c9803df5` and the `kyckr` engine at `d1d30f87`. This YCKR repairs C# and F#
-  server methods that return a `Task` or a `ValueTask`. The answer of a
+  `c9803df5` and the `kyckr` engine at `972dc924`, which holds the same YCKR.
+  This YCKR repairs C# and F# server methods that return a `Task` or a
+  `ValueTask`, and a server now gets these repairs too. The answer of a
   controller method or a `HandlesError` method waits for the result. A worker
   beside an `OnEvent` method finishes before its events are sent, so an event
   that it publishes after a wait is no longer lost. When such a worker fails,
-  none of its events are sent. The pinned engine still holds an older YCKR, so
-  a server gets these repairs with the next engine pin. This backend gives a
-  handler its settings in `APPLICATION_JSON`. It accepts a project that has
-  only `view.<ext>` page files. It also refuses a number that
+  none of its events are sent. The server now refuses a worker that gives its
+  request parameter another name than `request` (`YC1504`), as the build does.
+  This backend gives a handler its settings in `APPLICATION_JSON`. It accepts a
+  project that has only `view.<ext>` page files. It also refuses a number that
   does not fit the type of its field. An answer to `HEAD` has a
   `Content-Length` of 0 only when the handler declares it, and a 304 answer
   has a `Content-Type` only when the handler sets it. A 304 answer is sent

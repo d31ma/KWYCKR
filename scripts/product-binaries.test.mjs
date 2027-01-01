@@ -360,7 +360,7 @@ test('the kyckr engine comes from KYCKR at one full pinned commit with the shipp
 })
 
 test('the pinned kyckr engine is a version that gives a handler its settings in APPLICATION_JSON', () => {
-  assert.equal(ProductBinaries.backendRevision, 'd1d30f87a84c428cb8d587329ee7ad0ebce0fd0e')
+  assert.equal(ProductBinaries.backendRevision, '972dc92411bba02f0da2eb6fa19c0aa340c19877')
 })
 
 test('installing kyckr runs cargo install once and stops with the pinned commit when it fails', WholeAppRun.shellRecorder, () => {
