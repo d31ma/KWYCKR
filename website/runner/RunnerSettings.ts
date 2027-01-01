@@ -17,7 +17,7 @@ export class RunnerSettings {
   launcherCommand: string[] = [RunnerSettings.DEFAULT_LAUNCHER]
   engineVersion = RunnerSettings.DEFAULT_ENGINE_VERSION
   childPath = RunnerSettings.DEFAULT_PATH
-  cacheFolder = path.join(tmpdir(), 'tac-cache')
+  cacheFolder = path.join(tmpdir(), 'snippet-cache')
   passedEnvironment: Record<string, string> = {}
   runsPerMinute = 10
   runsPerDay = 200
@@ -39,7 +39,7 @@ export class RunnerSettings {
     settings.launcherCommand = [RunnerSettings.launcherPath(environment)]
     settings.engineVersion = RunnerSettings.engineVersionOf(environment)
     settings.childPath = environment.PATH ?? RunnerSettings.DEFAULT_PATH
-    settings.cacheFolder = environment.TAC_CACHE_DIR ?? settings.cacheFolder
+    settings.cacheFolder = environment.SNIPPET_HOST_CACHE ?? settings.cacheFolder
     settings.passedEnvironment = RunnerSettings.passedValues(environment)
     return settings
   }

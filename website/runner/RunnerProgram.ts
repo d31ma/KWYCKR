@@ -43,7 +43,6 @@ export class RunnerProgram {
       LANG: RunnerProgram.LANGUAGE,
       HOME: settings.temporaryFolder,
       TMPDIR: settings.temporaryFolder,
-      TAC_CACHE_DIR: settings.cacheFolder,
     }
   }
 

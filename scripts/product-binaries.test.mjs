@@ -181,6 +181,19 @@ test('the whole app stops when engines.kyckr in the machine config names a missi
   assert.equal(result.staged, false)
 })
 
+test('a private environment chooses its cache folder in its own machine config and keeps the other settings', WholeAppRun.shellRecorder, () => {
+  const folder = WholeAppRun.folder()
+  const backend = WholeAppRun.configuredBackend(folder, join(folder, 'kyckr'))
+  const home = join(folder, 'private')
+  const script = `import { MachineConfig } from ${JSON.stringify(new URL('./machine-config.mjs', import.meta.url).href)}; console.log(JSON.stringify(MachineConfig.privateEnvironment(${JSON.stringify(home)}, '/chosen/cache')))`
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { env: { HOME: folder, CARGO_HOME: '/chosen/cargo' }, encoding: 'utf8' })
+  assert.equal(result.status, 0, result.stderr)
+  const environment = JSON.parse(result.stdout)
+  assert.deepEqual([environment.HOME, environment.USERPROFILE], [home, home])
+  assert.deepEqual([environment.CARGO_HOME, environment.RUSTUP_HOME], ['/chosen/cargo', join(folder, '.rustup')])
+  assert.deepEqual(JSON.parse(readFileSync(join(home, '.yckr', 'config.json'), 'utf8')), { format: 1, engines: { kyckr: backend }, cache: { dir: '/chosen/cache' } })
+})
+
 test('the whole app stops with the file name when the machine config is not valid JSON', WholeAppRun.shellRecorder, () => {
   const folder = WholeAppRun.folder()
   mkdirSync(join(folder, '.yckr'))

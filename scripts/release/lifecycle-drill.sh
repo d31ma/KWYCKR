@@ -232,12 +232,19 @@ check_installed() {
   echo "    ok   installed ${installed} ($(checksum "${prefix}/bin/kwyckr" | cut -c1-12))"
 }
 
+write_machine_settings() {
+  local work=$1
+  mkdir -p "${work}/home/.yckr"
+  node -p 'JSON.stringify({ format: 1, cache: { dir: process.argv[1] } })' "${work}/cache" > "${work}/home/.yckr/config.json"
+  SAMPLE_HOME="${work}/home"
+}
+
 write_sample_app() {
   local prefix=$1
   local project=$2
-  "${prefix}/bin/kwyckr" init "${project}" --name "Lifecycle Drill"
+  HOME="${SAMPLE_HOME}" "${prefix}/bin/kwyckr" init "${project}" --name "Lifecycle Drill"
   printf '{"notes":["written before the upgrade"],"schema":1}\n' > "${project}/server/data/notes.json"
-  printf 'YON_DRILL_SECRET=kept\n' > "${project}/.env"
+  printf 'DRILL_SECRET=kept\n' > "${project}/.env"
   cat > "${project}/server/controllers/HomeController.js" <<'EOF'
 @RequestRoute("/")
 @Public
@@ -262,8 +269,8 @@ commit_sample_app() {
 migrate_sample_app() {
   local prefix=$1
   local project=$2
-  "${prefix}/bin/kwyckr" migrate check "${project}" || fail "the candidate's kwyckr migrate check failed"
-  "${prefix}/bin/kwyckr" migrate fix "${project}" --write || fail "the candidate's kwyckr migrate fix --write failed"
+  HOME="${SAMPLE_HOME}" "${prefix}/bin/kwyckr" migrate check "${project}" || fail "the candidate's kwyckr migrate check failed"
+  HOME="${SAMPLE_HOME}" "${prefix}/bin/kwyckr" migrate fix "${project}" --write || fail "the candidate's kwyckr migrate fix --write failed"
   [ ! -e "${project}/server/routes" ] || fail "kwyckr migrate fix --write left server/routes behind"
   [ -f "${project}/server/controllers/HomeController.js" ] || fail "kwyckr migrate fix --write lost the app's controller"
   [ "$(ls -A "${project}/client/pages")" = "view.html" ] || fail "kwyckr migrate fix --write left more than view.html in client/pages"
@@ -332,7 +339,7 @@ serve_and_check() {
   local project=$2
   local logs=$3
   local label=$4
-  "${prefix}/bin/kwyckr" bundle "${project}" || fail "${label} cannot bundle the sample app"
+  HOME="${SAMPLE_HOME}" "${prefix}/bin/kwyckr" bundle "${project}" || fail "${label} cannot bundle the sample app"
   local page
   page="$(find "${project}/dist" -name index.html -type f | head -1)"
   [ -n "${page}" ] || fail "${label} published no index.html"
@@ -350,7 +357,7 @@ serve_and_check() {
   local enforcement=os
   local proxy_profile="${project}/server/application.drill.json"
   local backend
-  "${start_backend[@]}" > "${backend_log}" 2>&1 &
+  HOME="${SAMPLE_HOME}" "${start_backend[@]}" > "${backend_log}" 2>&1 &
   backend=$!
   trap 'stop_server '"${backend}"' || true' EXIT
   if ! await_backend "${backend}" "${backend_log}"; then
@@ -360,7 +367,7 @@ serve_and_check() {
     enforcement=proxy
     printf '{"egress":{"enforcement":"proxy"}}\n' > "${proxy_profile}"
     backend_log="${logs}/start-${label}-backend-proxy.log"
-    "${start_backend[@]}" --profile drill --egress-floor proxy > "${backend_log}" 2>&1 &
+    HOME="${SAMPLE_HOME}" "${start_backend[@]}" --profile drill --egress-floor proxy > "${backend_log}" 2>&1 &
     backend=$!
     trap 'stop_server '"${backend}"' || true' EXIT
     if ! await_backend "${backend}" "${backend_log}"; then
@@ -373,7 +380,7 @@ serve_and_check() {
   port="$(free_port)"
   local log="${logs}/start-${label}.log"
   local server
-  "${launcher}" --kw --kw-path "${prefix}/bin/kwyckr" start "${project}" --backend "http://127.0.0.1:${backend_port}" --key-file "${key}" --port "${port}" > "${log}" 2>&1 &
+  HOME="${SAMPLE_HOME}" "${launcher}" --kw --kw-path "${prefix}/bin/kwyckr" start "${project}" --backend "http://127.0.0.1:${backend_port}" --key-file "${key}" --port "${port}" > "${log}" 2>&1 &
   server=$!
   trap 'stop_server '"${server}"' || true; stop_server '"${backend}"' || true' EXIT
   local body
@@ -529,7 +536,7 @@ drill() {
     from="$(latest_release)"
     touch "${work}/from-latest"
   fi
-  export TAC_CACHE_DIR="${work}/cache"
+  write_machine_settings "${work}"
   echo "lifecycle drill: previous release ${from} on $(platform_arch)-$(platform_os)"
   echo "log: ${logs}/lifecycle-drill.log"
 

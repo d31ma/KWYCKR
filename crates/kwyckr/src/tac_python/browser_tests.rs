@@ -97,7 +97,7 @@ impl PythonTacFixture {
         assert_eq!(
             yckr_core::cache::root().unwrap_or_else(|failure| panic!("cache root: {failure}")),
             self.root.join("cache"),
-            "set TAC_CACHE_DIR to the explicit fixture's cache; the probe never writes the global cache"
+            "set cache.dir in ~/.yckr/config.json of a scratch HOME to the explicit fixture's cache; the probe never writes the global cache"
         );
         assert!(self.binary.is_file(), "explicit preview binary must exist");
     }
