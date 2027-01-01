@@ -110,3 +110,16 @@ impl KotlinTypeValues {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::KotlinTypeValues;
+    use yckr_core::shape::Shape;
+
+    #[test]
+    fn the_page_reads_a_date_and_a_time_as_text() {
+        for shape in [Shape::DateTime, Shape::Date, Shape::Time] {
+            assert_eq!(KotlinTypeValues::rendered(&shape), "string", "{shape:?}");
+        }
+    }
+}
