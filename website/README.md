@@ -231,15 +231,14 @@ standard error). Stopping a server stops both processes.
    process under the operating system's egress confinement. The backend also
    starts with `--isolation-floor process`, so an example that asks for a
    weaker mode does not start. From its own environment the host
-   passes on only `PATH`, the toolchain folders (`DOTNET_ROOT`, `JAVA_HOME`,
-   `RUSTUP_HOME`, `CARGO_HOME`, `GOROOT`) and
-   `YON_EGRESS_ENFORCEMENT`. The example's key file is in its temporary
+   passes on only `PATH` and the toolchain folders (`DOTNET_ROOT`, `JAVA_HOME`,
+   `RUSTUP_HOME`, `CARGO_HOME`, `GOROOT`). The example's key file is in its temporary
    folder and is deleted with it. The host also writes `.yckr/config.json`
    there, with the shared cache folder from `SNIPPET_HOST_CACHE` and the
-   folder of the staged engines from `SNIPPET_HOST_ENGINES`. Set
-   `YON_EGRESS_ENFORCEMENT=proxy` only where the platform already blocks
-   outgoing traffic, such as a Lambda function with no network rules
-   (ADR 0113). An example server that has been
+   folder of the staged engines from `SNIPPET_HOST_ENGINES`.
+   The host has no setting that changes the egress enforcement: it is always
+   `os`. On a platform where the operating system cannot confine a handler, the
+   example's backend does not start and reports `KY2113` (ADR 0113). An example server that has been
    idle for 60 seconds stops and its folder is deleted; at most 4 run at once.
 
 `SNIPPETS_STAGE_RUNNABLE=<folder> bun run verify:snippets` writes each

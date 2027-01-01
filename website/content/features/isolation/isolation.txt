@@ -1,27 +1,33 @@
-How a handler runs
+How a handler runs, set in server/application.json
 
-  YON_ISOLATION=warm          one supervised process per controller,
-                              kept warm for later requests. The
-                              default.
+  handlers.isolation.mode
 
-    YON_WARM_MAX_REQUESTS       requests before a fresh process
-    YON_WARM_IDLE_SECONDS       idle time before the process stops
+    warm          one supervised process per controller, kept
+                  warm for later requests. The default.
+    process       one supervised child process per request.
+    firecracker   hand each request to a Firecracker control
+                  program instead.
 
-  YON_ISOLATION=process       one supervised child process per
-                              request.
+  handlers.isolation.warm
 
-  YON_ISOLATION=firecracker   hand each request to a Firecracker
-                              control program instead.
+    maxrequests   requests before a fresh process
+    idleseconds   idle time before the process stops
 
-    YON_FIRECRACKER_DRIVER      the control program to run
-    YON_FIRECRACKER_POOL        how many microVMs to keep
-    YON_FIRECRACKER_VCPUS       vCPUs per microVM
-    YON_FIRECRACKER_MEMORY_MIB  memory per microVM
-    YON_FIRECRACKER_EGRESS      what a handler may reach
+  handlers.isolation.firecracker
 
-Read from the environment rather than a config file, because
-which isolation a deployment wants is a property of where it
-runs, not of the source — the same build runs either way.
+    driver        the control program to run
+    pool          the pool of microVMs to use
+    vcpus         vCPUs per microVM
+    memorymib     memory per microVM
+    egress        what a handler may reach: only deny
+
+No environment variable changes the mode. The person who runs
+the server sets the weakest mode allowed with a flag:
+
+  yckr --k serve --isolation-floor process
+
+A project with a weaker mode then fails as KY2010, and the
+server does not start.
 
 An invalid or half-declared policy fails as KY2010 before a
 handler runs, rather than falling back to something weaker than

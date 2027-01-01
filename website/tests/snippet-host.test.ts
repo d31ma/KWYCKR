@@ -88,18 +88,18 @@ describe('the snippet host', () => {
     expect(answer.environment).toEqual(['HOME', 'LANG', 'PATH', 'TMPDIR'])
   })
 
-  test('the example server gets the egress enforcement the operator set for the runner', async () => {
-    const host = HostFixture.host(settings => { settings.passedEnvironment = { YON_EGRESS_ENFORCEMENT: 'proxy' } })
+  test('the example server gets the tool folders that the runner passes', async () => {
+    const host = HostFixture.host(settings => { settings.passedEnvironment = { DOTNET_ROOT: '/opt/dotnet' } })
     const answer = await HostFixture.answerOf(await HostFixture.run(host, HostFixture.ECHO, { method: 'POST', path: '/echo' }))
-    expect(answer.environment).toContain('YON_EGRESS_ENFORCEMENT')
+    expect(answer.environment).toContain('DOTNET_ROOT')
   })
 
-  test('the runner passes the egress enforcement and tool folders from its environment, and nothing else', () => {
+  test('the runner passes the tool folders from its environment, and nothing else', () => {
     const settings = RunnerSettings.fromEnvironment({ YON_EGRESS_ENFORCEMENT: 'proxy', DOTNET_ROOT: '/opt/dotnet', AWS_SECRET_ACCESS_KEY: 'secret', YON_OTHER: 'x' })
-    expect(settings.passedEnvironment).toEqual({ YON_EGRESS_ENFORCEMENT: 'proxy', DOTNET_ROOT: '/opt/dotnet' })
+    expect(settings.passedEnvironment).toEqual({ DOTNET_ROOT: '/opt/dotnet' })
   })
 
-  test('the runner passes no egress enforcement when the operator set none', () => {
+  test('the runner passes nothing when its environment names no tool folder', () => {
     expect(RunnerSettings.fromEnvironment({}).passedEnvironment).toEqual({})
   })
 

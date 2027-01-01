@@ -418,8 +418,10 @@ Status: transport boundary complete on 2026-08-09. The decision and security
 limits are recorded in
 [`adr/0014-environment-selected-yon-isolation.md`](adr/0014-environment-selected-yon-isolation.md).
 
-Operators select the backend only through the parent environment. The choices
-are the default process backend or a Firecracker control driver. HTTP
+`handlers.isolation.mode` in `server/application.json` selects the backend, and
+the operator's `--isolation-floor` flag sets the weakest mode allowed. The
+choices are the default warm backend, one process for each request, or a
+Firecracker control driver. HTTP
 handlers, middleware, workers, and explicit invocation use that policy. Builds
 never execute Server.
 

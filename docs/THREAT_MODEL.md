@@ -134,7 +134,7 @@ operator-owned Firecracker driver qualify as production isolation.
 | Shell or argument injection | direct process spawning, fixed argv boundaries, no shell interpolation |
 | Handler denial of service | bounded frames, deadlines, cancellation, concurrency limits, process memory/CPU policy, forced termination |
 | Handler protocol desynchronization | four-byte length framing, maximum frame, strict schema, request IDs, stderr separation |
-| Isolation downgrade by application source | parent-environment-only selection; no project or request override; invalid and partial policy fails closed |
+| Isolation downgrade by application source | the project file sets the mode, and the operator's `--isolation-floor` flag sets the weakest mode allowed (default `warm`, so without the flag a project can choose any mode); no request override; invalid and partial policy fails closed |
 | False Firecracker assurance | control-program path must be absolute, a regular file, not a symlink, and not writable by group or others; bounded policy arguments; hardware-isolation claims require separate driver and host evidence |
 | Environment secret disclosure | allowlisted environment that configuration, not code, decides (`server.environment` names and `PREFIX_*` patterns; `*` and YCKR's own `TAC_*`, `TACHYON_*`, `YON_*` and proxy variables are refused), redacted diagnostics that name variables but never values, secret-canary tests; relay programs and Gateway commands never receive `APPLICATION_JSON` or `YON_RESOURCE_*`. This scrubbing stops accidental inheritance only. It is not a sandbox: a program that runs as the same operating-system user can still read its parent's environment (for example `/proc/<parent>/environ` on Linux) and the project's files |
 | Cross-language call confusion (`@Gateway`) | build-declared keys only, per-invocation bearer capability on a loopback endpoint, bounded JSON (1 MiB, depth 32, 10,000 values, 32 arguments), 64 calls and 4 concurrent calls per invocation, separate process pool, one hop, fixed error kinds with no target messages, refusal under Firecracker |
@@ -504,8 +504,10 @@ separate cybersecurity review for this reconciliation.
   stdout between requests, a timeout, a cancellation, a stderr overflow or the
   request limit replaces it, and an idle limit stops it. Module-level state can
   cross from one request to a later request of the same handler in the same
-  process; it never crosses handlers. An operator who needs a fresh process
-  for every request sets `YON_ISOLATION=process`. Tests prove crash isolation,
+  process; it never crosses handlers. A project that needs a fresh process
+  for every request sets `handlers.isolation.mode` to `process`, and an operator
+  who requires it starts the server with `--isolation-floor process`. The old
+  variable `YON_ISOLATION` is not read. Tests prove crash isolation,
   successful recovery through a new child, and forced termination of an
   infinite loop in both modes.
 - **Adversarial tests.** Tests with real processes cover:
@@ -566,10 +568,11 @@ The app's dependency review is the control: read every `vendor/` diff, and
 run `go mod vendor` with `git diff --exit-code`, `go mod verify` and
 `govulncheck` in CI where a module cache exists.
 
-## Environment-Selected Isolation Evidence
+## Selected Isolation Evidence
 
-- `process` stays the default, for compatibility. `firecracker` requires a
-  complete environment policy and an absolute control-program path that
+- `handlers.isolation.mode` in `server/application.json` selects the mode.
+  `warm` is the default (ADR 0111). `firecracker` requires a complete policy
+  under `handlers.isolation.firecracker` and an absolute control-program path that
   KYCKR runs directly. An invalid mode, path, pool, CPU, memory or egress
   setting fails as `KY2010`.
 - The control program receives a length-prefixed Handler Protocol v1 request,

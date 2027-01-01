@@ -576,8 +576,8 @@ Other rules:
 
 - Variables of the parent process, such as `YON_PORT`, never override a file
   setting. The Server reads one only when a `${NAME}` placeholder names it.
-- The operator's environment policy for runtime and isolation is separate. It
-  does not change.
+- No environment variable sets handler isolation or egress enforcement. The
+  operator limits both with `--isolation-floor` and `--egress-floor`.
 - Exposure on an address that is not loopback still requires
   --allow-non-loopback.
 - The behavior context activates WhenProfile annotations explicitly. Selecting a
@@ -1294,15 +1294,16 @@ What happens:
 
 Application files cannot select any of these:
 
-- `YON_ISOLATION`
-- a Firecracker driver
-- a runtime executable
 - whether handlers inherit the environment
 - native capabilities
 - host security policy
 
 These stay explicit deployment decisions. Application configuration gives no
-authority.
+authority. A project can ask for weaker handler isolation
+(`handlers.isolation.mode`) or weaker egress enforcement
+(`egress.enforcement`), but the operator's `yckr --k serve --isolation-floor`
+and `--egress-floor` flags set the weakest it may have. The old `YON_ISOLATION`
+variable has no effect.
 
 In Firecracker mode:
 

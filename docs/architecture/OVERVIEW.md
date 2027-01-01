@@ -234,14 +234,14 @@ does not replace live schedules.
 
 ### Isolation backends
 
-The supervisor chooses its isolation backend only from the environment of the
-parent process:
+`handlers.isolation.mode` in `server/application.json` chooses the isolation
+backend. The operator's `--isolation-floor` flag sets the weakest mode allowed:
 
 - Warm mode, the default, keeps a language child process for each handler and
   sends it one request at a time. The supervisor replaces the process after a
   crash, a protocol error, stray output, a timeout, a cancellation, a failed
-  relay or `YON_WARM_MAX_REQUESTS` requests, and stops it after
-  `YON_WARM_IDLE_SECONDS` without a request. A language whose runner does not speak the warm protocol
+  relay or `handlers.isolation.warm.maxrequests` requests, and stops it after
+  `handlers.isolation.warm.idleseconds` seconds without a request. A language whose runner does not speak the warm protocol
   runs in process mode. See ADR 0111.
 - Process mode starts one language child process per request.
 - Firecracker mode starts a trusted control client. For JavaScript and Python,

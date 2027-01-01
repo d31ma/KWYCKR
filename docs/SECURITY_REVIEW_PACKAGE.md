@@ -48,7 +48,7 @@ that used it was retired on 2026-12-06.
 | Project source discovery and reuse | `project.rs`, `handler/source.rs`, `compiler.rs`, `native/compiler.rs` | One retained capability root; deterministic, bounded traversal that does not follow symlinks; captured bytes for pages, components, shared, config, and server; owned working roots for the compiler and for execution; regression tests for ambient whole-root swaps |
 | Untrusted child-process output | `handler/frame.rs` | Length-prefixed protocol; fuzzed for 4.4M (million) executions |
 | Handler process lifetime and environment | `handler/process.rs` | Spawned as a process group, never through a shell; environment denied by default; deadlines; cancellation; bounded drain settlement; descendant reaping |
-| Environment-selected Firecracker control plane | `handler/isolation.rs` | Complete policy parsing that fails closed; a fixed driver invocation contract for JavaScript/Python; prepared language artifacts rejected before spawn; bounded CPU, memory, and pool values; egress (outgoing traffic) always denied |
+| Firecracker control plane, selected in `server/application.json` | `handler/isolation.rs` | Complete policy parsing that fails closed; a fixed driver invocation contract for JavaScript/Python; prepared language artifacts rejected before spawn; bounded CPU, memory, and pool values; egress (outgoing traffic) always denied |
 | Generated output path handling | `compiler.rs`, `native/host.rs` | Output contained in the project; symlinks rejected; atomic publication |
 | Web content inside a native host | `native/{macos,ios,linux,windows,android}.rs` | Per-application web data store kept on disk for the signed-in user (ADR 0059 amendment of 2026-10-18; browser storage is not a secret store); navigation policy; no bridge of any kind |
 | Native capability surface | `CapabilityManifest` | Denied by default; `remote_content_bridge` is false |
@@ -72,7 +72,7 @@ that used it was retired on 2026-12-06.
 6. Are these acceptable at the tiers claimed for them: the deliberate
    reductions in `PHASE_5_SPEC.md` §6, and the deferred decisions in
    `CONTEXT.md`?
-7. Can a partial or conflicting `YON_FIRECRACKER_*` environment configuration
+7. Can a partial or conflicting `handlers.isolation.firecracker` configuration
    downgrade silently? Can the external driver exceed the bounded contract
    that the supervisor passes to it?
 

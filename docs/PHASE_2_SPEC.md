@@ -162,9 +162,9 @@ GET and HEAD.
 - An allowlist name that is invalid or not Unicode causes a failure. KYCKR
   does not continue with it.
 - KYCKR never logs environment values.
-- `YON_EGRESS_ENFORCEMENT` is read from the environment of `ty` only, never
-  from a project file, and handlers never receive it. `os`, the default, has
-  the operating system confine handler network access to the outgoing
+- `egress.enforcement` in `server/application.json` sets the egress
+  enforcement; the old `YON_EGRESS_ENFORCEMENT` variable has no effect. `os`,
+  the default, has the operating system confine handler network access to the outgoing
   request guard and the resource endpoint; `proxy` keeps only the guard
   (ADR 0113).
 
@@ -182,8 +182,8 @@ back to another language or to a shell command.
   during the readiness check, or in the race when the process is spawned after
   readiness. KYCKR hides (redacts) configured executable paths.
 - `KY2113`: the operating system cannot confine handler network access, so
-  `ty start` does not start, or `YON_EGRESS_ENFORCEMENT` is neither `os` nor
-  `proxy` (ADR 0113).
+  `ty start` does not start, `egress.enforcement` is neither `os` nor `proxy`,
+  or it is weaker than the operator's `--egress-floor` (ADR 0113).
 - `KY2201`–`KY2209`: handler authoring or execution failures that the adapter
   reports. `KY2205` ("Input breaks a Checked rule.") carries the broken rules
   of a `@Check` parameter in the optional `violations` member of the v1 error

@@ -9,7 +9,7 @@ export class RunnerSettings {
   static readonly DEFAULT_PATH = '/usr/local/bin:/usr/bin:/bin'
   static readonly SECONDS = 1000
   static readonly MINUTE = 60 * RunnerSettings.SECONDS
-  static readonly PASSED_NAMES = ['DOTNET_ROOT', 'JAVA_HOME', 'RUSTUP_HOME', 'CARGO_HOME', 'GOROOT', 'YON_EGRESS_ENFORCEMENT']
+  static readonly PASSED_NAMES = ['DOTNET_ROOT', 'JAVA_HOME', 'RUSTUP_HOME', 'CARGO_HOME', 'GOROOT']
 
   port = RunnerSettings.DEFAULT_PORT
   projectsFolder = RunnerSettings.DEFAULT_PROJECTS

@@ -689,6 +689,63 @@ fn test_and_script_settings_use_no_old_tool_name() -> Result<(), Box<dyn std::er
     Ok(())
 }
 
+#[test]
+fn guides_teach_no_protection_setting_that_the_server_ignores()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = repository_root();
+    let mut paths = collect_files_of(&root.join("website/content"), &["json", "sh", "txt"])?;
+    paths.extend(collect_files(&root.join("docs"), "md")?);
+    paths.retain(|path| !is_dated_record(path));
+    paths.extend(["CONTEXT.md", "README.md", "website/README.md"].map(|name| root.join(name)));
+    let texts = TextFiles::read(&paths)?;
+    let found: Vec<String> = paths
+        .iter()
+        .zip(&texts)
+        .filter(|(_, contents)| contents.split("\n\n").any(teaches_an_ignored_protection))
+        .map(|(path, _)| path.display().to_string())
+        .collect();
+    assert!(
+        found.is_empty(),
+        "the server reads isolation and egress settings from server/application.json only: {found:#?}"
+    );
+    Ok(())
+}
+
+fn is_dated_record(path: &Path) -> bool {
+    let name = path.file_name().and_then(|value| value.to_str());
+    path.components().any(|part| part.as_os_str() == "adr")
+        || name.is_some_and(|value| value == "SUPPORT_TIERS.md" || value.ends_with("_EVIDENCE.md"))
+}
+
+fn teaches_an_ignored_protection(paragraph: &str) -> bool {
+    let ignored = [
+        "YON_ISOLATION",
+        "YON_EGRESS_ENFORCEMENT",
+        "YON_WARM_",
+        "YON_FIRECRACKER_",
+    ];
+    let true_today = [
+        "no effect",
+        "is not read",
+        "A .env file that sets a name of the Server's own processes is refused",
+    ];
+    ignored.iter().any(|name| paragraph.contains(name))
+        && !true_today.iter().any(|words| paragraph.contains(words))
+}
+
+#[test]
+fn the_ignored_protection_check_reads_whole_paragraphs() {
+    assert!(teaches_an_ignored_protection(
+        "export YON_ISOLATION=process"
+    ));
+    assert!(!teaches_an_ignored_protection(
+        "The old `YON_ISOLATION` variable\nhas no effect."
+    ));
+    assert!(!teaches_an_ignored_protection(
+        "Set `handlers.isolation.mode`."
+    ));
+}
+
 fn old_setting_names<'text>(
     contents: &'text str,
     prefixes: &'text [&'text str],

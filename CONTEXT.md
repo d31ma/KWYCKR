@@ -355,8 +355,9 @@ and the sitemap values. `tac.config.js` and `tachyon.json` are removed and
 stop the build; the build writes `sitemap.xml` and `robots.txt` itself. The
 manifest is public, so none of these values may be secret.
 
-ADR 0111 keeps Server handler processes warm by default. `YON_ISOLATION` selects
-`warm` (the default), `process` (a new process for every request) or
+ADR 0111 keeps Server handler processes warm by default. `handlers.isolation.mode`
+in `server/application.json` selects `warm` (the default), `process` (a new
+process for every request) or
 `firecracker`. A warm process belongs to one handler snapshot, serves one
 request at a time, and is replaced after any failure.
 
