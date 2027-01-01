@@ -30,7 +30,7 @@ class LogicControlsBrowserGate {
   static async run() {
     const binary = LogicControlsBrowserGate.#binary()
     const engines = LogicControlsBrowserGate.#selectedEngines()
-    const retainedRoot = process.env.TAC_LOGIC_CONTROLS_FIXTURE_OUT
+    const retainedRoot = process.env.KWYCKR_TEST_LOGIC_CONTROLS_FIXTURE_OUT
     const root = retainedRoot ? path.resolve(retainedRoot) : await mkdtemp(path.join(tmpdir(), 'tac-logic-controls-'))
     try {
       await cp(path.join(LogicControlsBrowserGate.#repository, LogicControlsBrowserGate.#fixture), root, { recursive: true })
@@ -39,7 +39,7 @@ class LogicControlsBrowserGate {
       const run = {
         root,
         retained: Boolean(retainedRoot),
-        sourceCommit: process.env.TAC_LOGIC_CONTROLS_SOURCE_COMMIT ?? await LogicControlsBrowserGate.#headCommit(),
+        sourceCommit: process.env.KWYCKR_TEST_LOGIC_CONTROLS_SOURCE_COMMIT ?? await LogicControlsBrowserGate.#headCommit(),
         compilerSha256: createHash('sha256').update(await readFile(binary)).digest('hex'),
       }
       await withServer(binary, ['preview', root, '--static', '--out-dir', 'dist', '--port', '0'], async request => {
@@ -82,7 +82,7 @@ class LogicControlsBrowserGate {
 
   /** @returns {LogicEngine[]} */
   static #selectedEngines() {
-    const requested = process.env.TAC_LOGIC_CONTROLS_BROWSERS
+    const requested = process.env.KWYCKR_TEST_LOGIC_CONTROLS_BROWSERS
     if (!requested) return /** @type {LogicEngine[]} */ (LogicControlsBrowserGate.#engines)
     const engines = requested.split(',')
     for (const engine of engines) assert.ok(LogicControlsBrowserGate.#engines.includes(engine), `unknown browser ${engine}`)

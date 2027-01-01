@@ -145,7 +145,7 @@ export class WebDriverSession {
   /** @param {string} method @param {string} route @param {unknown} [body] @param {boolean} [inSession] */
   async command(method, route, body, inSession = true) {
     const url = `${this.base}${inSession ? `/session/${this.id}` : ''}${route}`
-    if (process.env.TAC_BRANDED_TRACE) console.error(`branded: ${method} ${route}`)
+    if (process.env.KWYCKR_TEST_BRANDED_TRACE) console.error(`branded: ${method} ${route}`)
     const response = await fetch(url, { method, headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })
     const answer = await response.json().catch(() => ({ value: { error: 'unreadable answer', message: `HTTP ${response.status}` } }))
     if (!response.ok || answer.value?.error) throw new Error(`${method} ${route}: ${answer.value?.error ?? response.status}: ${answer.value?.message ?? ''}`.trim())

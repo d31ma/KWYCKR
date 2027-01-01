@@ -20,7 +20,7 @@ impl DocumentTitleBrowserFixture {
 
     async fn run() {
         let fixture = Self {
-            root: Self::required_path("TAC_DOCUMENT_TITLE_FIXTURE_OUT"),
+            root: Self::required_path("KWYCKR_TEST_DOCUMENT_TITLE_FIXTURE_OUT"),
             binary: crate::explicit_compiler::ExplicitCompiler::path(
                 crate::explicit_compiler::ExplicitCompiler::VARIABLE,
             ),
@@ -31,7 +31,7 @@ impl DocumentTitleBrowserFixture {
             "explicit compiler binary must exist"
         );
         assert!(
-            std::env::var_os("TAC_DOCUMENT_TITLE_SOURCE_COMMIT").is_some(),
+            std::env::var_os("KWYCKR_TEST_DOCUMENT_TITLE_SOURCE_COMMIT").is_some(),
             "compiler source commit must be explicit"
         );
         assert_eq!(
@@ -85,7 +85,7 @@ impl DocumentTitleBrowserFixture {
         command.arg(Self::repository().join("scripts/document-title-browser-gate.mjs"));
         command
             .env("KWYCKR_BIN", &self.binary)
-            .env("TAC_DOCUMENT_TITLE_FIXTURE_OUT", &self.root);
+            .env("KWYCKR_TEST_DOCUMENT_TITLE_FIXTURE_OUT", &self.root);
         command.current_dir(Self::repository());
         command
     }

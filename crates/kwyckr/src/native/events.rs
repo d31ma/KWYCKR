@@ -1515,7 +1515,7 @@ mod tests {
     #[test]
     fn native_event_owner_units_are_emitted() {
         let captured = tempfile::tempdir().expect("fixture directory");
-        let output = std::env::var_os("TAC_NATIVE_EVENT_FIXTURES").map(PathBuf::from);
+        let output = std::env::var_os("KWYCKR_TEST_NATIVE_EVENT_FIXTURES").map(PathBuf::from);
         for (extension, language, authored, prelude) in owner_fixtures() {
             let unit = emit_owner_unit(captured.path(), extension, language, authored);
             assert_owner_unit(&unit);

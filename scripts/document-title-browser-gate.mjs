@@ -9,11 +9,11 @@ import { ProductBinaries } from './product-binaries.mjs'
 
 class DocumentTitleBrowserGate {
   static async run() {
-    const root = path.resolve(DocumentTitleBrowserGate.required('TAC_DOCUMENT_TITLE_FIXTURE_OUT'))
+    const root = path.resolve(DocumentTitleBrowserGate.required('KWYCKR_TEST_DOCUMENT_TITLE_FIXTURE_OUT'))
     const binary = path.resolve(ProductBinaries.kwyckr('debug'))
-    const sourceCommit = DocumentTitleBrowserGate.required('TAC_DOCUMENT_TITLE_SOURCE_COMMIT')
+    const sourceCommit = DocumentTitleBrowserGate.required('KWYCKR_TEST_DOCUMENT_TITLE_SOURCE_COMMIT')
     const compilerSha256 = createHash('sha256').update(await readFile(binary)).digest('hex')
-    const diagnostics = { phase: 'starting-preview', sourceCommit, fixtureSourceCommit: process.env.TAC_DOCUMENT_TITLE_FIXTURE_SOURCE_COMMIT ?? 'not supplied', compilerSha256, errors: [], failedRequests: [], externalRequests: [] }
+    const diagnostics = { phase: 'starting-preview', sourceCommit, fixtureSourceCommit: process.env.KWYCKR_TEST_DOCUMENT_TITLE_FIXTURE_SOURCE_COMMIT ?? 'not supplied', compilerSha256, errors: [], failedRequests: [], externalRequests: [] }
     const started = performance.now()
     try {
       const result = await withServer(binary, ['preview', root, '--static', '--out-dir', 'dist', '--port', '0'], async request => {

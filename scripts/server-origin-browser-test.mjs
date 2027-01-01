@@ -14,7 +14,7 @@ class YonOriginTest {
   /** @type {'debug'|'release'} */
   static profile = 'release'
   static binary = ProductBinaries.kwyckr(YonOriginTest.profile)
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'yon-origin-'))
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'yon-origin-'))
   static timeout = 15000
 
   static freePort() {

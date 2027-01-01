@@ -169,14 +169,14 @@ document.getElementById('action').addEventListener('click', () => { globalThis._
 async fn macos_integrated_title_bar_keeps_buttons_insets_drag_regions_and_full_screen() {
     for variant in TitleBarHostTests::variants() {
         let root = tempfile::tempdir().expect("fixture");
-        let screenshots = std::env::var("TAC_TITLE_BAR_SCREENSHOTS")
+        let screenshots = std::env::var("KWYCKR_TEST_TITLE_BAR_SCREENSHOTS")
             .unwrap_or_else(|_| root.path().display().to_string());
         let executable = TitleBarHostTests::compile(root.path(), &variant).await;
         let output = super::host::run_tool_with(
             executable.to_str().expect("binary"),
             &["-AppleActionOnDoubleClick", "Maximize"],
             None,
-            &[("TAC_TITLE_BAR_SCREENSHOTS", screenshots.as_str())],
+            &[("KWYCKR_TEST_TITLE_BAR_SCREENSHOTS", screenshots.as_str())],
         )
         .await
         .expect("actual generated host title bar");

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 pub struct RequiredToolchain;
 
 impl RequiredToolchain {
-    const REQUIREMENT: &'static str = "TAC_TEST_UNITS_REQUIRE_TOOLCHAINS";
+    const REQUIREMENT: &'static str = "KWYCKR_TEST_UNITS_REQUIRE_TOOLCHAINS";
     const CONTINUOUS_INTEGRATION: &'static str = "CI";
 
     #[must_use]

@@ -13,10 +13,10 @@ import { SharedSimulator } from './shared-simulator.mjs'
 class IosBrowserPromptsTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   static binary = ProductBinaries.kwyckr('debug')
-  static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'ios-browser-prompts-'))
+  static root = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'ios-browser-prompts-'))
   static project = path.join(IosBrowserPromptsTest.root, 'project')
   static deviceSet = SharedSimulator.deviceSet(path.join(IosBrowserPromptsTest.root, 'simulator-devices'))
-  static evidence = process.env.TAC_IOS_BROWSER_PROMPTS_EVIDENCE ?? path.join(IosBrowserPromptsTest.repository, 'target/ios-browser-prompts-evidence')
+  static evidence = process.env.KWYCKR_TEST_IOS_BROWSER_PROMPTS_EVIDENCE ?? path.join(IosBrowserPromptsTest.repository, 'target/ios-browser-prompts-evidence')
   static tapper = path.join(IosBrowserPromptsTest.root, 'simulator-tap')
   static reader = path.join(IosBrowserPromptsTest.root, 'screenshot-text')
   static application = 'PromptCheck'
@@ -323,7 +323,7 @@ final class PromptCheckService {
     } finally {
       writeFileSync(path.join(this.evidence, 'report.json'), JSON.stringify(report, null, 2) + '\n')
       this.shutdownSimulator()
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
     }
     assert.ok(report.location.prompt.found, `the location prompt did not show the manifest reason: ${report.location.prompt.text.join(' | ')}`)
     assert.equal(report.location.note, `place:${this.place.latitude.toFixed(4)}, ${this.place.longitude.toFixed(4)}`, 'the page got the simulated position')

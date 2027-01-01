@@ -16,13 +16,13 @@ class LinuxYonOriginTest {
   /** @type {'debug'|'release'} */
   static profile = 'debug'
   static binary = ProductBinaries.kwyckr(LinuxYonOriginTest.profile)
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'linux-yon-origin-'))
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'linux-yon-origin-'))
   static application = 'YonReach'
   static pageOrigin = 'tachyon://app'
   static features = ['sockets', 'realtime']
-  static language = process.env.TAC_YON_SERVICES ?? 'javascript'
+  static language = process.env.KWYCKR_TEST_SERVER_SERVICES ?? 'javascript'
   static extensions = { javascript: '.js', rust: '.rs' }
-  static display = process.env.TAC_LINUX_DISPLAY ?? 'x11'
+  static display = process.env.KWYCKR_TEST_LINUX_DISPLAY ?? 'x11'
   static probeSteps = [
     ['wait', ['Welcome to the room', 'ANVIL-1 · 3']],
     ['click', 'Say hello'],
@@ -456,7 +456,7 @@ timeout 240s python3 "$PROBE" "$STEPS"`
       APP: app,
       PROBE: probe,
       STEPS: JSON.stringify(this.probeSteps),
-      TAC_PROBE_APPLICATION: this.application,
+      KWYCKR_TEST_PROBE_APPLICATION: this.application,
       XDG_STATE_HOME: state,
       XDG_DATA_HOME: path.join(this.fixture, 'data'),
       GTK_A11Y: 'atspi',
@@ -469,7 +469,7 @@ timeout 240s python3 "$PROBE" "$STEPS"`
   }
 
   static tlsFiles() {
-    const [cert, key] = [process.env.TAC_YON_TLS_CERT, process.env.TAC_YON_TLS_KEY]
+    const [cert, key] = [process.env.KWYCKR_TEST_SERVER_TLS_CERT, process.env.KWYCKR_TEST_SERVER_TLS_KEY]
     return cert && key ? { cert, key } : null
   }
 

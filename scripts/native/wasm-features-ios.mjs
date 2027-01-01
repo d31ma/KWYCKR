@@ -14,7 +14,7 @@ export class IosWasmApp {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   static proofFile = 'tachyon-wasm-probe.json'
   static recorderService = 'Swift wasmRecorder'
-  static verdictFrom = process.env.TAC_IOS_WASM_VERDICT ?? 'recorder'
+  static verdictFrom = process.env.KWYCKR_TEST_IOS_WASM_VERDICT ?? 'recorder'
   static linkedRecorder = {
     'client/services/WasmRecorderService.swift': `import Foundation
 
@@ -38,8 +38,8 @@ final class WasmRecorderService {
 
   static recorder = IosWasmApp.verdictFrom === 'screen' ? undefined : IosWasmApp.linkedRecorder
   static chosenDevice = SharedSimulator.udid('iPhone')
-  static runtimeVersion = process.env.TAC_IOS_RUNTIME ?? ''
-  static evidence = process.env.TAC_IOS_WASM_FEATURES_EVIDENCE ?? path.join(IosWasmApp.repository, 'target/ios-wasm-features-evidence')
+  static runtimeVersion = process.env.KWYCKR_TEST_IOS_RUNTIME ?? ''
+  static evidence = process.env.KWYCKR_TEST_IOS_WASM_FEATURES_EVIDENCE ?? path.join(IosWasmApp.repository, 'target/ios-wasm-features-evidence')
   static waitMilliseconds = 360000
   static installMilliseconds = 900000
   static retapMilliseconds = 8000
@@ -74,7 +74,7 @@ final class WasmRecorderService {
 
   /** @param {string} root */
   static prepare(root) {
-    assert.ok(['recorder', 'screen'].includes(this.verdictFrom), `TAC_IOS_WASM_VERDICT is recorder or screen, not ${this.verdictFrom}`)
+    assert.ok(['recorder', 'screen'].includes(this.verdictFrom), `KWYCKR_TEST_IOS_WASM_VERDICT is recorder or screen, not ${this.verdictFrom}`)
     this.root = root
     mkdirSync(this.evidence, { recursive: true })
     this.tapper = path.join(root, 'simulator-tap')
@@ -207,7 +207,7 @@ final class WasmRecorderService {
     const bundle = path.join(output, `${staged.application}.app`)
     const modules = WasmFeaturesFixture.assertWebAssembly(output, path.join(bundle, 'WebBundle'), this.recorder ? [this.recorderService] : [])
     const minimum = this.tool('/usr/bin/plutil', ['-extract', 'MinimumOSVersion', 'raw', path.join(bundle, 'Info.plist')])
-    assert.ok(this.bootedVersion.localeCompare(minimum, undefined, { numeric: true }) >= 0, `the app's MinimumOSVersion is ${minimum}, above the booted iOS ${this.bootedVersion}; pick a runtime with TAC_IOS_RUNTIME`)
+    assert.ok(this.bootedVersion.localeCompare(minimum, undefined, { numeric: true }) >= 0, `the app's MinimumOSVersion is ${minimum}, above the booted iOS ${this.bootedVersion}; pick a runtime with KWYCKR_TEST_IOS_RUNTIME`)
     this.slowSimctl('install', this.device, bundle)
     try {
       const launched = this.slowSimctl('launch', this.device, staged.id)

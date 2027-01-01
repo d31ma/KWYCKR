@@ -18,8 +18,8 @@ impl MacOsMenuFixture {
 
     #[cfg(target_os = "macos")]
     fn retained_root() -> std::path::PathBuf {
-        let output = std::env::var_os("TAC_NATIVE_MENU_OUT")
-            .expect("Set TAC_NATIVE_MENU_OUT to an absolute retained evidence directory");
+        let output = std::env::var_os("KWYCKR_TEST_NATIVE_MENU_OUT")
+            .expect("Set KWYCKR_TEST_NATIVE_MENU_OUT to an absolute retained evidence directory");
         let output = std::path::PathBuf::from(output);
         assert!(
             output.is_absolute(),
@@ -85,7 +85,7 @@ fn macos_menus_are_installed_after_the_owned_window_without_changing_bridge_life
 
 #[tokio::test]
 #[cfg(target_os = "macos")]
-#[ignore = "Requires explicit AppKit window/focus permission and TAC_NATIVE_MENU_OUT evidence path"]
+#[ignore = "Requires explicit AppKit window/focus permission and KWYCKR_TEST_NATIVE_MENU_OUT evidence path"]
 async fn macos_menus_compile_and_execute_native_roles_and_responder_actions() {
     let root = MacOsMenuFixture::retained_root();
     let original = MacOsMenuFixture::host(&root);
@@ -134,7 +134,7 @@ async fn macos_menus_compile_and_execute_native_roles_and_responder_actions() {
 
 #[tokio::test]
 #[cfg(target_os = "macos")]
-#[ignore = "Requires an AppKit window and TAC_NATIVE_MENU_OUT evidence path"]
+#[ignore = "Requires an AppKit window and KWYCKR_TEST_NATIVE_MENU_OUT evidence path"]
 async fn macos_view_menu_goes_back_and_forward_through_the_web_view_history() {
     let root = MacOsMenuFixture::retained_root();
     let original = MacOsMenuFixture::host(&root);

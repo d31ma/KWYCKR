@@ -13,12 +13,12 @@ import { SharedSimulator } from './shared-simulator.mjs'
 export class IosAccessibilityAuditTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   static binary = ProductBinaries.kwyckr('debug')
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'ios-accessibility-'))
-  static evidence = process.env.TAC_IOS_ACCESSIBILITY_EVIDENCE ?? path.join(IosAccessibilityAuditTest.repository, 'target/ios-accessibility-evidence')
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'ios-accessibility-'))
+  static evidence = process.env.KWYCKR_TEST_IOS_ACCESSIBILITY_EVIDENCE ?? path.join(IosAccessibilityAuditTest.repository, 'target/ios-accessibility-evidence')
   static applicationId = 'dev.kwyckr.accessibility-audit'
   static auditTarget = 'AccessibilityAudit'
   static auditBundleId = 'dev.kwyckr.accessibility-audit-tests'
-  static marker = 'TACHYON_ACCESSIBILITY_REPORT '
+  static marker = 'KWYCKR_TEST_ACCESSIBILITY_REPORT '
   static reportFile = path.join(tmpdir(), `ios-accessibility-report-${randomUUID()}.json`)
   static excused = []
   static device = ''
@@ -106,7 +106,7 @@ export class IosAccessibilityAuditTest {
   static boot() {
     if (SharedSimulator.udid('iPhone')) return this.useShared()
     const runtimes = JSON.parse(this.simctl('list', 'runtimes', '--json')).runtimes
-    const runtime = runtimes.filter((item) => item.isAvailable && item.identifier.includes(process.env.TAC_IOS_RUNTIME ?? '.iOS-'))
+    const runtime = runtimes.filter((item) => item.isAvailable && item.identifier.includes(process.env.KWYCKR_TEST_IOS_RUNTIME ?? '.iOS-'))
       .sort((a, b) => b.version.localeCompare(a.version, undefined, { numeric: true }))[0]
     assert.ok(runtime, 'an installed iOS simulator runtime is required')
     const phone = (runtime.supportedDeviceTypes ?? []).find((item) => item.name === 'iPhone 17 Pro')
@@ -134,7 +134,7 @@ export class IosAccessibilityAuditTest {
       '-destination', `platform=iOS Simulator,id=${this.device}`, '-derivedDataPath', path.join(this.fixture, 'derived'),
       '-resultBundlePath', path.join(this.fixture, 'audit.xcresult')], {
       cwd: this.fixture, encoding: 'utf8', timeout: 1200000, maxBuffer: 64 * 1024 * 1024,
-      env: { ...process.env, TEST_RUNNER_TACHYON_AUDIT_APP: this.applicationId, TEST_RUNNER_TACHYON_AUDIT_NAMES: JSON.stringify(names), TEST_RUNNER_TACHYON_AUDIT_REPORT: file },
+      env: { ...process.env, TEST_RUNNER_KWYCKR_TEST_AUDIT_APP: this.applicationId, TEST_RUNNER_KWYCKR_TEST_AUDIT_NAMES: JSON.stringify(names), TEST_RUNNER_KWYCKR_TEST_AUDIT_REPORT: file },
     })
     const output = `${result.stdout}${result.stderr}`
     writeFileSync(path.join(this.evidence, 'xcodebuild.log'), output)

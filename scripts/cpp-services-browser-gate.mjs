@@ -46,7 +46,7 @@ class CppServicesBrowserGate {
 
   /** @returns {string[]} */
   static selected() {
-    const wanted = process.env.TAC_BROWSER_ENGINES
+    const wanted = process.env.KWYCKR_TEST_BROWSER_ENGINES
     return wanted ? wanted.split(',') : Object.keys(CppServicesBrowserGate.engines)
   }
 

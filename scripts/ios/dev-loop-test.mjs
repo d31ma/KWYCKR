@@ -16,10 +16,10 @@ class IosDevLoopTest {
   /** @type {'debug'|'release'} */
   static profile = 'debug'
   static chosenSimulator = parseArgs({ options: { simulator: { type: 'string' } } }).values.simulator
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'ios-dev-loop-'))
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'ios-dev-loop-'))
   static reader = path.join(IosDevLoopTest.fixture, 'screenshot-text')
   static tapper = path.join(IosDevLoopTest.fixture, 'simulator-tap')
-  static log = process.env.TAC_DEV_LOOP_LOG ?? path.join(IosDevLoopTest.fixture, 'preview.log')
+  static log = process.env.KWYCKR_TEST_DEV_LOOP_LOG ?? path.join(IosDevLoopTest.fixture, 'preview.log')
   static deviceSet = path.join(homedir(), 'Library/Developer/CoreSimulator/Devices')
   static executable = `${DevLoopFixture.application}.app/${DevLoopFixture.application}`
   static opened = 'Opened the ios app'
@@ -196,7 +196,7 @@ class IosDevLoopTest {
       spawnSync('/usr/bin/xcrun', ['simctl', 'uninstall', this.device, DevLoopFixture.identifier], { stdio: 'ignore', timeout: 120_000 })
       this.shutdownSimulator()
       console.log(`preview log: ${this.log}`)
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1' && existsSync(this.fixture)) rmSync(this.fixture, { recursive: true, force: true })
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1' && existsSync(this.fixture)) rmSync(this.fixture, { recursive: true, force: true })
     }
     console.log(`PASS: ty preview --target ios installed the app on simulator ${this.device} against http://127.0.0.1:${port}; its Yon calls reached the development server, a style edit arrived without a reload, a page edit reached the app, a manifest edit reinstalled it, and stopping ty preview closed it.`)
   }

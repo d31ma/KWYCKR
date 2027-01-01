@@ -54,7 +54,7 @@ class ScaffoldBrowserGate {
 
   /** @returns {ScaffoldEngine[]} */
   static _selectedEngines() {
-    const requested = process.env.TAC_SCAFFOLD_BROWSERS
+    const requested = process.env.KWYCKR_TEST_SCAFFOLD_BROWSERS
     if (!requested) return /** @type {ScaffoldEngine[]} */ (ScaffoldBrowserGate._engines)
     const engines = requested.split(',')
     for (const engine of engines) assert.ok(ScaffoldBrowserGate._engines.includes(engine), `unknown browser ${engine}`)

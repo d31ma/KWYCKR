@@ -36,7 +36,7 @@ impl DoctorProject {
     const JAVA_REQUIREMENT: &'static str = "Java services on the web";
     const KOTLIN_WEB_REQUIREMENT: &'static str = "Kotlin services on the web";
     const KOTLIN_WEB_COMMAND: &'static str = "kotlinc-js + toolchains.kotlinWasmStdlib";
-    const KOTLIN_WEB_REQUIRED: &'static str = "TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS";
+    const KOTLIN_WEB_REQUIRED: &'static str = "KWYCKR_TEST_KOTLIN_WEB_REQUIRE_TOOLCHAINS";
     const SWIFT_SDK: &'static str = "toolchains.swiftWasmSdk";
     const EMSCRIPTEN: &'static str = "emcc";
     const BUILT_LUA_RUNTIME: &'static str = "lua-runtime.wasm";

@@ -161,7 +161,7 @@ class PageAppsBrowserGate {
 
   /** @returns {AppsEngine[]} */
   static _selectedEngines() {
-    const requested = process.env.TAC_PAGE_APPS_BROWSERS
+    const requested = process.env.KWYCKR_TEST_PAGE_APPS_BROWSERS
     if (!requested) return /** @type {AppsEngine[]} */ (PageAppsBrowserGate._engines)
     const engines = requested.split(',')
     for (const engine of engines) assert.ok(PageAppsBrowserGate._engines.includes(engine), `unknown browser ${engine}`)

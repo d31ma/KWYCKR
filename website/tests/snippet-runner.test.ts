@@ -78,13 +78,8 @@ describe('the snippet runner launcher commands', () => {
     expect(RunnerSettings.fromEnvironment({ SNIPPET_HOST_YCKR: '/usr/local/bin/yckr' }).launcherCommand).toEqual(['/usr/local/bin/yckr'])
   })
 
-  test('SNIPPET_HOST_TY still names the launcher, so older settings keep working', () => {
-    expect(RunnerSettings.fromEnvironment({ SNIPPET_HOST_TY: '/opt/old/yckr' }).launcherCommand).toEqual(['/opt/old/yckr'])
-  })
-
-  test('SNIPPET_HOST_YCKR wins over SNIPPET_HOST_TY', () => {
-    const settings = RunnerSettings.fromEnvironment({ SNIPPET_HOST_YCKR: '/usr/local/bin/yckr', SNIPPET_HOST_TY: '/opt/old/ty' })
-    expect(settings.launcherCommand).toEqual(['/usr/local/bin/yckr'])
+  test('SNIPPET_HOST_TY is an old name and has no effect', () => {
+    expect(RunnerSettings.fromEnvironment({ SNIPPET_HOST_TY: '/opt/old/yckr' }).launcherCommand).toEqual(['yckr'])
   })
 
   test('without a setting the launcher is yckr on the PATH', () => {

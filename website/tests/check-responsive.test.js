@@ -27,7 +27,7 @@ module.exports.chromium = { async launch(options) {
     const folder = path.join(FakeBrowserPackage.folder, 'playwright')
     mkdirSync(folder, { recursive: true })
     writeFileSync(path.join(folder, 'index.js'), FakeBrowserPackage.program)
-    const environment = { ...process.env, TAC_BROWSER_DEPENDENCIES: FakeBrowserPackage.folder, SITE_WIDTHS: '320', SITE_THEMES: 'dark', SITE_PATHS: '/' }
+    const environment = { ...process.env, KWYCKR_TEST_BROWSER_DEPENDENCIES: FakeBrowserPackage.folder, SITE_WIDTHS: '320', SITE_THEMES: 'dark', SITE_PATHS: '/' }
     const result = spawnSync('node', [FakeBrowserPackage.script, ...options], { encoding: 'utf8', env: environment })
     return result.stdout + result.stderr
   }

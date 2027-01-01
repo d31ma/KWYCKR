@@ -23,7 +23,7 @@ export class ProcessControls {
     const { appendFileSync } = require('node:fs');
     const http = require('node:http');
     const [file, marker, mode, role = 'leader'] = process.argv.slice(2);
-    const LINGER = Number(process.env.TAC_CONTROLS_LINGER_MS || 300);
+    const LINGER = Number(process.env.KWYCKR_TEST_LINGER_MS || 300);
     appendFileSync(file, JSON.stringify({ pid: process.pid, marker, role, started: Date.now() }) + '\\n');
     setTimeout(() => process.exit(0), 8000);
     if (mode !== 'server' && mode !== 'server-exit') process.on('SIGTERM', () => {});
@@ -137,8 +137,8 @@ export class ProcessControls {
   }
 
   static async harnessControls() {
-    process.env.TAC_NATIVE_WINDOW_TIMEOUT_MS = '400'
-    process.env.TAC_BROWSER_TIMEOUT_MS = '400'
+    process.env.KWYCKR_TEST_NATIVE_WINDOW_TIMEOUT_MS = '400'
+    process.env.KWYCKR_TEST_BROWSER_TIMEOUT_MS = '400'
     const native = await ProcessControls.harness('NativeWindowExamples')
     const browser = await ProcessControls.harness('BrowserGate')
     for (const mode of ['healthy', 'failed', 'orphan', 'hang']) {
@@ -301,7 +301,7 @@ export class ProcessControls {
       const fixture = ProcessControls.fixture('linger')
       const started = Date.now()
       try {
-        const result = await SupervisedCommand.run(process.execPath, fixture.args, { timeoutMilliseconds: 5000, terminationMilliseconds: 100, cleanupMilliseconds: 2000, env: { ...process.env, TAC_CONTROLS_LINGER_MS: String(ProcessControls.lingerMilliseconds) } })
+        const result = await SupervisedCommand.run(process.execPath, fixture.args, { timeoutMilliseconds: 5000, terminationMilliseconds: 100, cleanupMilliseconds: 2000, env: { ...process.env, KWYCKR_TEST_LINGER_MS: String(ProcessControls.lingerMilliseconds) } })
         ProcessControls.evidence('runner linger', started, fixture, { ...result, error: result.error?.message })
         assert.equal(result.error, undefined)
         assert.equal(result.status, 0)
@@ -325,7 +325,7 @@ export class ProcessControls {
       const fixture = ProcessControls.fixture('linger')
       const started = Date.now()
       try {
-        const result = await SupervisedCommand.run(process.execPath, fixture.args, { timeoutMilliseconds: 5000, terminationMilliseconds: 100, cleanupMilliseconds: 2000, exitGraceMilliseconds: 0, env: { ...process.env, TAC_CONTROLS_LINGER_MS: String(ProcessControls.lingerMilliseconds) } })
+        const result = await SupervisedCommand.run(process.execPath, fixture.args, { timeoutMilliseconds: 5000, terminationMilliseconds: 100, cleanupMilliseconds: 2000, exitGraceMilliseconds: 0, env: { ...process.env, KWYCKR_TEST_LINGER_MS: String(ProcessControls.lingerMilliseconds) } })
         ProcessControls.evidence('runner linger without grace', started, fixture, { ...result, error: result.error?.message })
         assert.match(result.error?.message ?? '', /descendant/)
         assert.equal(result.cleanupConfirmed, true)

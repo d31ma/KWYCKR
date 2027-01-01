@@ -21,7 +21,7 @@ class PyodideTestUnit {
   static receipt(runtime) {
     const platform = runtime.runPython('import sys\nsys.platform')
     const receipt = { platform, pyodide: runtime.version }
-    writeFileSync(process.env.TAC_PYTHON_UNIT_RECEIPT, JSON.stringify(receipt))
+    writeFileSync(process.env.KWYCKR_TEST_PYTHON_UNIT_RECEIPT, JSON.stringify(receipt))
   }
 }
 

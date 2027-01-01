@@ -11,9 +11,9 @@ import { ProductBinaries } from '../product-binaries.mjs'
 class AndroidRustCrateTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   static binary = ProductBinaries.kwyckr('debug')
-  static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'android-rust-crate-'))
+  static root = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'android-rust-crate-'))
   static project = path.join(AndroidRustCrateTest.root, 'project')
-  static evidence = process.env.TAC_ANDROID_RUST_CRATE_EVIDENCE ?? path.join(AndroidRustCrateTest.repository, 'target/android-rust-crate-evidence')
+  static evidence = process.env.KWYCKR_TEST_ANDROID_RUST_CRATE_EVIDENCE ?? path.join(AndroidRustCrateTest.repository, 'target/android-rust-crate-evidence')
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT
   static adb = path.join(AndroidRustCrateTest.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb')
   static application = 'Greeter'
@@ -168,7 +168,7 @@ impl GreetingService {
       if (port) spawnSync(this.adb, ['forward', '--remove', `tcp:${port}`], { timeout: 30000 })
       spawnSync(this.adb, ['shell', 'am', 'force-stop', this.packageName], { timeout: 30000 })
       spawnSync(this.adb, ['uninstall', this.packageName], { timeout: 60000, stdio: 'ignore' })
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
     }
     console.log(`PASS: a Rust service using vendored crates (tiny-greeting, and tiny-platform for Android only) answered "${report.after}" in the Android ${report.release} emulator app (${report.abi}, process ${report.pid}).`)
   }

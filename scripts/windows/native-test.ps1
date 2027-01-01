@@ -430,7 +430,7 @@ function Assert-MsixPackage([string] $package, $certificate) {
 }
 
 function Skip-InstalledMsix([string] $reason) {
-    if ($env:TAC_WINDOWS_REQUIRE_MSIX -eq '1') { throw "TAC_WINDOWS_REQUIRE_MSIX is set, but $reason" }
+    if ($env:KWYCKR_TEST_WINDOWS_REQUIRE_MSIX -eq '1') { throw "KWYCKR_TEST_WINDOWS_REQUIRE_MSIX is set, but $reason" }
     Write-Host "SKIP: $reason"
 }
 

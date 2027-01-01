@@ -13,9 +13,9 @@ class AndroidDevLoopTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   /** @type {'debug'|'release'} */
   static profile = 'debug'
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'android-dev-loop-'))
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'android-dev-loop-'))
   static reader = path.join(AndroidDevLoopTest.fixture, 'screenshot-text')
-  static log = process.env.TAC_DEV_LOOP_LOG ?? path.join(AndroidDevLoopTest.fixture, 'preview.log')
+  static log = process.env.KWYCKR_TEST_DEV_LOOP_LOG ?? path.join(AndroidDevLoopTest.fixture, 'preview.log')
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT ?? ''
   static adb = AndroidDevLoopTest.sdk === '' ? 'adb' : path.join(AndroidDevLoopTest.sdk, 'platform-tools/adb')
   static packageName = DevLoopFixture.identifier.replaceAll('-', '_')
@@ -178,7 +178,7 @@ class AndroidDevLoopTest {
       if (this.preview.exited !== true) await this.preview.stop()
       spawnSync(this.adb, ['uninstall', this.packageName], { stdio: 'ignore', timeout: 120_000 })
       console.log(`preview log: ${this.log}`)
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1' && existsSync(this.fixture)) rmSync(this.fixture, { recursive: true, force: true })
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1' && existsSync(this.fixture)) rmSync(this.fixture, { recursive: true, force: true })
     }
     console.log(`PASS: ty preview --target android installed the app on ${process.env.ANDROID_SERIAL ?? 'the emulator'} against port ${port} through adb reverse; its Yon calls reached the development server, a style edit arrived without a reload, a page edit reached the app, a manifest edit reinstalled it, and stopping ty preview closed it.`)
   }

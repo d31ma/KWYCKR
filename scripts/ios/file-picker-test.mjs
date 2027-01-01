@@ -14,12 +14,12 @@ import { SharedSimulator } from './shared-simulator.mjs'
 class IosFilePickerTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   static binary = ProductBinaries.kwyckr('debug')
-  static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'ios-file-picker-'))
-  static deviceSet = process.env.TAC_IOS_SIMULATOR_SET ?? SharedSimulator.deviceSet(SharedSimulator.DEFAULT_SET)
-  static evidence = process.env.TAC_IOS_FILE_PICKER_EVIDENCE ?? path.join(IosFilePickerTest.repository, 'target/ios-file-picker-evidence')
+  static root = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'ios-file-picker-'))
+  static deviceSet = process.env.KWYCKR_TEST_IOS_SIMULATOR_SET ?? SharedSimulator.deviceSet(SharedSimulator.DEFAULT_SET)
+  static evidence = process.env.KWYCKR_TEST_IOS_FILE_PICKER_EVIDENCE ?? path.join(IosFilePickerTest.repository, 'target/ios-file-picker-evidence')
   static tapper = path.join(IosFilePickerTest.root, 'simulator-tap')
   static reader = path.join(IosFilePickerTest.root, 'screenshot-text')
-  static languages = PageServicesFixture.list('TAC_IOS_PICKER_CALLERS', 'js,swift,rs,cs,kt')
+  static languages = PageServicesFixture.list('KWYCKR_TEST_IOS_PICKER_CALLERS', 'js,swift,rs,cs,kt')
   static linked = ['swift', 'rs']
   static fileName = 'tachyon-fp4-notes'
   static localStorage = 'group.com.apple.FileProvider.LocalStorage'
@@ -244,7 +244,7 @@ class IosFilePickerTest {
     } finally {
       if (report.seeded) rmSync(report.seeded, { force: true })
       this.shutdownSimulator()
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
     }
     assert.deepEqual(report.failures.map(({ language }) => language), [], 'some FilePicker callers failed; see the report')
     console.log(`PASS: on the iOS ${report.runtime} simulator (${report.device}) FilePicker callers (${this.languages.join(', ')}) chose and read a file through the document picker and answered cancelled after Cancel. Report: ${path.join(this.evidence, 'report.json')}`)

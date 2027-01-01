@@ -16,7 +16,7 @@ class WebsiteTest {
 
   /** @returns {import('playwright').BrowserType} */
   static browser() {
-    const dependencies = process.env.TAC_BROWSER_DEPENDENCIES;
+    const dependencies = process.env.KWYCKR_TEST_BROWSER_DEPENDENCIES;
     const load = createRequire(import.meta.url);
     return load(dependencies ? path.resolve(dependencies, 'playwright') : 'playwright').chromium;
   }
@@ -190,7 +190,7 @@ async function checkViewport(activeBrowser, origin, width) {
 }
 
 async function main() {
-  const retained = process.env.TAC_WEBSITE_OUTPUT;
+  const retained = process.env.KWYCKR_TEST_WEBSITE_OUTPUT;
   const output = retained ? realpathSync(path.resolve(retained)) : mkdtempSync(path.join(tmpdir(), 'kwyckr-website-input-'));
   assert.ok(statSync(output).isDirectory(), 'Website output is a real directory');
   /** @type {import('playwright').Browser | undefined} */

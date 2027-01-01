@@ -60,8 +60,8 @@ final class AccessibilityAudit: XCTestCase {
     func publish() {
         let environment = ProcessInfo.processInfo.environment
         guard let data = try? JSONEncoder().encode(report), let text = String(data: data, encoding: .utf8) else { return }
-        print("TACHYON_ACCESSIBILITY_REPORT " + text)
-        if let file = environment["TACHYON_AUDIT_REPORT"] {
+        print("KWYCKR_TEST_ACCESSIBILITY_REPORT " + text)
+        if let file = environment["KWYCKR_TEST_AUDIT_REPORT"] {
             try? data.write(to: URL(fileURLWithPath: file))
         }
     }
@@ -69,9 +69,9 @@ final class AccessibilityAudit: XCTestCase {
     @MainActor
     func testPageReachesTheAccessibilityApi() throws {
         let environment = ProcessInfo.processInfo.environment
-        let names = environment["TACHYON_AUDIT_NAMES"].flatMap { $0.data(using: .utf8) }
+        let names = environment["KWYCKR_TEST_AUDIT_NAMES"].flatMap { $0.data(using: .utf8) }
             .flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
-        let app = XCUIApplication(bundleIdentifier: environment["TACHYON_AUDIT_APP"] ?? "")
+        let app = XCUIApplication(bundleIdentifier: environment["KWYCKR_TEST_AUDIT_APP"] ?? "")
         defer { publish() }
         app.launch()
         let web = app.webViews["tachyon-application"]

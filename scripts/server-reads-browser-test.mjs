@@ -15,9 +15,9 @@ class YonReadsTest {
   static repository = fileURLToPath(new URL('..', import.meta.url))
   /** @type {'debug'|'release'} */
   static profile = 'release'
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'yon-reads-'))
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'yon-reads-'))
   static browsers = [['chromium', chromium], ['firefox', firefox], ['webkit', webkit]]
-  static selected = (process.env.TAC_YON_READS_BROWSERS ?? 'chromium,firefox,webkit').split(',')
+  static selected = (process.env.KWYCKR_TEST_SERVER_READS_BROWSERS ?? 'chromium,firefox,webkit').split(',')
   static rules = JSON.stringify([{ pattern: '^/api/[^?]*$', policy: 'network-first' }])
   static files = {
     'client/pages/view.html': '<page-notes />\n',

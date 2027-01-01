@@ -32,9 +32,9 @@ class WebsiteLuaGate {
 
   static async #execute() {
     const binary = RunInputs.binary()
-    const fixture = await RunInputs.folder('TAC_WEBSITE_LUA_OUT', 'tac-website-lua-')
-    if (!process.env.TAC_WEBSITE_LUA_OUT) WebsiteLuaGate.#bundle(binary, fixture)
-    const sourceCommit = RunInputs.sourceCommit('TAC_WEBSITE_SOURCE_COMMIT')
+    const fixture = await RunInputs.folder('KWYCKR_TEST_WEBSITE_LUA_OUT', 'tac-website-lua-')
+    if (!process.env.KWYCKR_TEST_WEBSITE_LUA_OUT) WebsiteLuaGate.#bundle(binary, fixture)
+    const sourceCommit = RunInputs.sourceCommit('KWYCKR_TEST_WEBSITE_SOURCE_COMMIT')
     const compilerSha256 = createHash('sha256').update(await readFile(binary)).digest('hex')
     const diagnostics = { status: 'starting', sourceCommit, compilerSha256, errors: [], routes: [] }
     try {

@@ -9,9 +9,9 @@ class AndroidChainState {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT ?? '';
   static adb = path.join(AndroidChainState.sdk, 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
-  static root = process.env.TAC_ANDROID_CHAIN_STATE ?? path.join(AndroidChainState.repo, 'target/android-chain-state');
+  static root = process.env.KWYCKR_TEST_ANDROID_CHAIN_STATE ?? path.join(AndroidChainState.repo, 'target/android-chain-state');
   static pointer = path.join(AndroidChainState.root, 'current');
-  static settles = process.env.TAC_ANDROID_CHAIN_SETTLE !== '0';
+  static settles = process.env.KWYCKR_TEST_ANDROID_CHAIN_SETTLE !== '0';
   static gatePackages = /^(dev\.tachyon\.|com\.example\.catalog$)/;
   static strayTools = /uiautomator|AccessibilityProbe|app_process \/system\/bin/;
   static errorWindows = /Application Not Responding|Application Error|isn't responding|keeps stopping|has stopped/i;

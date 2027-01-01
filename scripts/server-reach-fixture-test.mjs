@@ -15,8 +15,8 @@ class ServerReachFixtureTest {
   /** @type {'debug'|'release'} */
   static profile = 'release'
   static binary = ProductBinaries.kwyckr(ServerReachFixtureTest.profile)
-  static python = process.env.TAC_PYTHON ?? 'python3'
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'yon-reach-'))
+  static python = process.env.KWYCKR_TEST_PYTHON ?? 'python3'
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'yon-reach-'))
   static timeout = 15000
   static invalidOrder = JSON.stringify({ name: '', level: 0 })
   static token = 'Bearer reach'

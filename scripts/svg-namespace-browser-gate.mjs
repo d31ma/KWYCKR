@@ -28,7 +28,7 @@ class SvgNamespaceBrowserGate {
   static async run() {
     const binary = SvgNamespaceBrowserGate.#binary()
     const engines = SvgNamespaceBrowserGate.#selectedEngines()
-    const retainedRoot = process.env.TAC_SVG_NAMESPACE_FIXTURE_OUT
+    const retainedRoot = process.env.KWYCKR_TEST_SVG_NAMESPACE_FIXTURE_OUT
     const root = retainedRoot ? path.resolve(retainedRoot) : await mkdtemp(path.join(tmpdir(), 'tac-svg-namespace-'))
     try {
       await cp(path.join(SvgNamespaceBrowserGate.#repository, SvgNamespaceBrowserGate.#fixture), root, { recursive: true })
@@ -37,7 +37,7 @@ class SvgNamespaceBrowserGate {
       const run = {
         root,
         retained: Boolean(retainedRoot),
-        sourceCommit: process.env.TAC_SVG_NAMESPACE_SOURCE_COMMIT ?? await SvgNamespaceBrowserGate.#headCommit(),
+        sourceCommit: process.env.KWYCKR_TEST_SVG_NAMESPACE_SOURCE_COMMIT ?? await SvgNamespaceBrowserGate.#headCommit(),
         compilerSha256: createHash('sha256').update(await readFile(binary)).digest('hex'),
       }
       await withServer(binary, ['preview', root, '--static', '--out-dir', 'dist', '--port', '0'], async request => {
@@ -80,7 +80,7 @@ class SvgNamespaceBrowserGate {
 
   /** @returns {SvgEngine[]} */
   static #selectedEngines() {
-    const requested = process.env.TAC_SVG_NAMESPACE_BROWSERS
+    const requested = process.env.KWYCKR_TEST_SVG_NAMESPACE_BROWSERS
     if (!requested) return /** @type {SvgEngine[]} */ (SvgNamespaceBrowserGate.#engines)
     const engines = requested.split(',')
     for (const engine of engines) assert.ok(SvgNamespaceBrowserGate.#engines.includes(engine), `unknown browser ${engine}`)

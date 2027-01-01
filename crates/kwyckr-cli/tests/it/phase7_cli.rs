@@ -247,7 +247,7 @@ fn a_read_only_output_directory_fails_closed() {
 
 #[test]
 fn sustained_rebuilds_do_not_leak_descriptors_or_slow_down() {
-    let iterations: usize = std::env::var("TAC_SOAK_ITERATIONS")
+    let iterations: usize = std::env::var("KWYCKR_TEST_SOAK_ITERATIONS")
         .ok()
         .and_then(|value| value.parse().ok())
         .unwrap_or(24);

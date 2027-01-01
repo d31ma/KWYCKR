@@ -31,11 +31,11 @@ class DotnetTaskBrowserGate {
 
   /** @returns {Promise<Fixture>} */
   static async #read() {
-    const root = path.resolve(DotnetTaskBrowserGate.#required('TAC_DOTNET_TASK_FIXTURE_OUT'))
+    const root = path.resolve(DotnetTaskBrowserGate.#required('KWYCKR_TEST_DOTNET_TASK_FIXTURE_OUT'))
     const binary = path.resolve(ProductBinaries.kwyckr('debug'))
-    const sourceCommit = DotnetTaskBrowserGate.#required('TAC_DOTNET_TASK_SOURCE_COMMIT')
+    const sourceCommit = DotnetTaskBrowserGate.#required('KWYCKR_TEST_DOTNET_TASK_SOURCE_COMMIT')
     const compilerSha256 = createHash('sha256').update(await readFile(binary)).digest('hex')
-    return { root, binary, diagnostics: { phase: 'starting-preview', sourceCommit, compilerSha256, fixtureSourceCommit: process.env.TAC_DOTNET_TASK_FIXTURE_SOURCE_COMMIT ?? 'not supplied', errors: [], failedRequests: [], externalRequests: [] } }
+    return { root, binary, diagnostics: { phase: 'starting-preview', sourceCommit, compilerSha256, fixtureSourceCommit: process.env.KWYCKR_TEST_DOTNET_TASK_FIXTURE_SOURCE_COMMIT ?? 'not supplied', errors: [], failedRequests: [], externalRequests: [] } }
   }
 
   /** @param {Fixture} fixture @returns {Promise<void>} */

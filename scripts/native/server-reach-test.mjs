@@ -17,7 +17,7 @@ class YonReachTest {
   static profile = 'release'
   static binary = ProductBinaries.kwyckr(YonReachTest.profile)
   static targets = YonReachTest.chosenTargets()
-  static services = process.env.TAC_YON_SERVICES ?? 'swift'
+  static services = process.env.KWYCKR_TEST_SERVER_SERVICES ?? 'swift'
   static serviceNames = { swift: 'Swift', rust: 'Rust', kotlin: 'Kotlin' }
   static androidOrigin = 'https://appassets.tachyon.local'
   static androidPackage = ServerReachFixture.applicationId.replaceAll('-', '_')
@@ -53,7 +53,7 @@ class YonReachTest {
 
   /** @param {(origin: string) => Promise<void>} body @param {{appOrigins: string[], native: boolean, target: string}} options */
   static async withYon(body, { appOrigins, native, target }, yonOrigin) {
-    const fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'yon-reach-'))
+    const fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'yon-reach-'))
     try {
       const yonPort = await this.freePort()
       const origin = yonOrigin ?? `http://127.0.0.1:${yonPort}`
@@ -66,7 +66,7 @@ class YonReachTest {
         await body({ fixture, yonPort })
       }, { env: app.environment })
     } finally {
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1') rmSync(fixture, { recursive: true, force: true })
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1') rmSync(fixture, { recursive: true, force: true })
     }
   }
 
@@ -196,7 +196,7 @@ class YonReachTest {
   }
 
   static async android() {
-    assert.notEqual(this.services, 'swift', 'the Android app links Kotlin or Rust services; set TAC_YON_SERVICES=kotlin or rust')
+    assert.notEqual(this.services, 'swift', 'the Android app links Kotlin or Rust services; set KWYCKR_TEST_SERVER_SERVICES=kotlin or rust')
     const { chromium } = await import('playwright')
     const adb = this.adb()
     this.run(adb, ['wait-for-device'])
@@ -271,7 +271,7 @@ class YonReachTest {
   }
 
   static async main() {
-    assert.ok(this.serviceNames[this.services], `unknown TAC_YON_SERVICES ${this.services}; use swift, rust or kotlin`)
+    assert.ok(this.serviceNames[this.services], `unknown KWYCKR_TEST_SERVER_SERVICES ${this.services}; use swift, rust or kotlin`)
     const checks = { web: () => this.web(), macos: () => this.macos(), ios: () => this.ios(false), 'ios-tls': () => this.ios(true), android: () => this.android() }
     for (const target of this.targets) {
       assert.ok(checks[target], `unknown target ${target}; use web, macos, ios, ios-tls or android`)

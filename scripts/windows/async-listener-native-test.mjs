@@ -6,7 +6,7 @@ import { PageServicesFixture } from '../native/page-services-fixture.mjs'
 import { WindowsGate } from './windows-gate.mjs'
 
 class WindowsAsyncListenerTest {
-  static languages = PageServicesFixture.list('TAC_WINDOWS_LISTENER_LANGUAGES', 'cs,rs')
+  static languages = PageServicesFixture.list('KWYCKR_TEST_WINDOWS_LISTENER_LANGUAGES', 'cs,rs')
   static names = { cs: 'CSharp', rs: 'Rust' }
   static companions = { cs: 'C#', rs: 'Rust' }
   static listenerPause = 400

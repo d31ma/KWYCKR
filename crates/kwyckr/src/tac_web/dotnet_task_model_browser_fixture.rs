@@ -4,9 +4,9 @@ struct DotnetTaskModelBrowserFixture;
 
 impl DotnetTaskModelBrowserFixture {
     const ENVIRONMENT: [&'static str; 3] = [
-        "TAC_DOTNET_HTTP_FIXTURE_OUT",
+        "KWYCKR_TEST_DOTNET_HTTP_FIXTURE_OUT",
         "KWYCKR_BIN",
-        "TAC_DOTNET_HTTP_SOURCE_COMMIT",
+        "KWYCKR_TEST_DOTNET_HTTP_SOURCE_COMMIT",
     ];
     const SOURCE: &'static str = "crates/kwyckr/tests/fixtures/tac-csharp-task-models";
     const APPLICATION_FILES: [&'static str; 5] = [

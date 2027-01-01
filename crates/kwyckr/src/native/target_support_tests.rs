@@ -24,7 +24,7 @@ impl TargetSupportTests {
     ];
     const TAB_FOLDER: &'static str =
         "../../website/content/docs/application-configuration/manifest-members-per-target";
-    const WRITE_TABS: &'static str = "TACHYON_WRITE_TARGET_SUPPORT";
+    const WRITE_TABS: &'static str = "KWYCKR_TEST_WRITE_TARGET_SUPPORT";
     const NATIVE_VIEWS: &'static str = "tac.nativeViews";
     const APPS: [(AppTarget, NativeTarget); 5] = [
         (AppTarget::Macos, NativeTarget::Macos),

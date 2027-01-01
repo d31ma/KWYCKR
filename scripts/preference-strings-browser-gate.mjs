@@ -9,11 +9,11 @@ import { ProductBinaries } from './product-binaries.mjs'
 
 class PreferenceStringsBrowserGate {
   static async run() {
-    const root = path.resolve(PreferenceStringsBrowserGate.required('TAC_PREFERENCE_FIXTURE_OUT'))
+    const root = path.resolve(PreferenceStringsBrowserGate.required('KWYCKR_TEST_PREFERENCE_FIXTURE_OUT'))
     const binary = path.resolve(ProductBinaries.kwyckr('debug'))
-    const sourceCommit = PreferenceStringsBrowserGate.required('TAC_PREFERENCE_SOURCE_COMMIT')
+    const sourceCommit = PreferenceStringsBrowserGate.required('KWYCKR_TEST_PREFERENCE_SOURCE_COMMIT')
     const compilerSha256 = createHash('sha256').update(await readFile(binary)).digest('hex')
-    const diagnostics = { phase: 'starting-preview', sourceCommit, fixtureSourceCommit: process.env.TAC_PREFERENCE_FIXTURE_SOURCE_COMMIT ?? 'not supplied', compilerSha256, errors: [], failedRequests: [], externalRequests: [] }
+    const diagnostics = { phase: 'starting-preview', sourceCommit, fixtureSourceCommit: process.env.KWYCKR_TEST_PREFERENCE_FIXTURE_SOURCE_COMMIT ?? 'not supplied', compilerSha256, errors: [], failedRequests: [], externalRequests: [] }
     const started = performance.now()
     try {
       const result = await withServer(binary, ['preview', root, '--static', '--out-dir', 'dist', '--port', '0'], async request => {

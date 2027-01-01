@@ -24,18 +24,18 @@ use_private_folders() {
 }
 
 in_the_live_desktop() {
-  [[ ${TAC_LINUX_DISPLAY:-x11} == desktop ]]
+  [[ ${KWYCKR_TEST_LINUX_DISPLAY:-x11} == desktop ]]
 }
 
 use_the_live_desktop() {
   local exports
   exports=$(node "$(dirname "$0")/linux-display-session.mjs" desktop-env)
   eval "$exports"
-  echo "==> running in the live $XDG_SESSION_TYPE desktop session (${XDG_CURRENT_DESKTOP:-unnamed desktop} on ${WAYLAND_DISPLAY:-$DISPLAY}, desktop services: ${TAC_DESKTOP_SERVICES:-none})"
+  echo "==> running in the live $XDG_SESSION_TYPE desktop session (${XDG_CURRENT_DESKTOP:-unnamed desktop} on ${WAYLAND_DISPLAY:-$DISPLAY}, desktop services: ${KWYCKR_TEST_DESKTOP_SERVICES:-none})"
 }
 
 desktop_has() {
-  [[ " ${TAC_DESKTOP_SERVICES:-} " == *" $1 "* ]]
+  [[ " ${KWYCKR_TEST_DESKTOP_SERVICES:-} " == *" $1 "* ]]
 }
 
 find_geoclue() {
@@ -143,8 +143,8 @@ check_the_desktop_notification() {
 }
 
 take_screenshot() {
-  if [[ -z "${TAC_LINUX_SCREENSHOTS:-}" ]]; then return; fi
-  node "$(dirname "$0")/linux-display-session.mjs" screenshot "$TAC_LINUX_SCREENSHOTS/services-$1.png"
+  if [[ -z "${KWYCKR_TEST_LINUX_SCREENSHOTS:-}" ]]; then return; fi
+  node "$(dirname "$0")/linux-display-session.mjs" screenshot "$KWYCKR_TEST_LINUX_SCREENSHOTS/services-$1.png"
 }
 
 write_tray_fixture() {

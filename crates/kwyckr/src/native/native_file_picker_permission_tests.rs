@@ -17,8 +17,8 @@ impl FilePickerPermissionCheck {
     const OUTPUT_LIMIT: usize = 65_536;
 
     fn new() -> Self {
-        let output = std::env::var_os("TAC_NATIVE_PICKER_OUT")
-            .expect("Set TAC_NATIVE_PICKER_OUT to an absolute retained evidence directory");
+        let output = std::env::var_os("KWYCKR_TEST_NATIVE_PICKER_OUT")
+            .expect("Set KWYCKR_TEST_NATIVE_PICKER_OUT to an absolute retained evidence directory");
         let output = PathBuf::from(output);
         assert!(
             output.is_absolute(),
@@ -218,7 +218,7 @@ impl FilePickerPermissionCheck {
 }
 
 #[tokio::test]
-#[ignore = "Opens a real AppKit picker; needs TAC_NATIVE_PICKER_OUT and existing Accessibility access"]
+#[ignore = "Opens a real AppKit picker; needs KWYCKR_TEST_NATIVE_PICKER_OUT and existing Accessibility access"]
 async fn a_selected_file_handle_is_revoked_through_a_swift_service() {
     FilePickerPermissionCheck::new().run().await;
 }

@@ -56,7 +56,7 @@ Use a release `kwyckr` for tier 3
 | `template/tac-code-scanner.js`, `template/vendor/jsQR.js` | `test:code-scanner-browser` |
 | `template/tac-{files,blobs,transfer,sha256,random-id}.js` | `test:blobs-browser` |
 | `template/tac-web.js` | `test:focus-browser`, `test:crypto-browser`, `test:passkeys-browser`, `test:code-scanner-browser`, `test:blobs-browser` |
-| `template/tac-peers.js` | `test:peers-browser` with `TAC_PEERS_REQUIRE_TOOLCHAINS=1` (needs coturn, a local TURN relay server) |
+| `template/tac-peers.js` | `test:peers-browser` with `KWYCKR_TEST_PEERS_REQUIRE_TOOLCHAINS=1` (needs coturn, a local TURN relay server) |
 
 ## Tier 3: needs a built `kwyckr` and Playwright (run the matching gate)
 

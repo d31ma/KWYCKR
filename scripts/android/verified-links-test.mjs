@@ -11,7 +11,7 @@ class AndroidVerifiedLinksGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
   static adb = path.join(AndroidVerifiedLinksGate.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
-  static host = process.env.TAC_LINKS_HOST ?? 'd31ma.github.io';
+  static host = process.env.KWYCKR_TEST_LINKS_HOST ?? 'd31ma.github.io';
   static packageName = 'dev.kwyckr.link_gate';
 
   static run(command, args, options = {}) {

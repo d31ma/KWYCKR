@@ -14,16 +14,16 @@ assert.equal(process.platform, 'darwin', 'The macOS page-service check needs mac
 class MacOsPageServicesTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   static binary = ProductBinaries.kwyckr('debug')
-  static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'macos-page-services-'))
+  static root = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'macos-page-services-'))
   static probe = path.join(MacOsPageServicesTest.root, 'page-checks-macos-probe')
   static bounds = path.join(MacOsPageServicesTest.root, 'window-grant-bounds')
   static panelKeys = path.join(MacOsPageServicesTest.repository, 'scripts/native/MacOsOpenPanelKeys.applescript')
   static features = path.join(MacOsPageServicesTest.repository, 'website/content/features')
-  static serviceLanguages = PageServicesFixture.list('TAC_MACOS_SERVICE_LANGUAGES', 'py,dart,kt,java,go,rb,lua,hpp,fs')
-  static windowCallers = PageServicesFixture.list('TAC_MACOS_WINDOW_CALLERS', 'cs,kt,swift,rs')
-  static pickerCallers = PageServicesFixture.list('TAC_MACOS_PICKER_CALLERS', 'rs,swift')
-  static windowRefusal = process.env.TAC_MACOS_WINDOW_REFUSAL !== '0'
-  static scopedStyle = process.env.TAC_MACOS_SCOPED_STYLE !== '0'
+  static serviceLanguages = PageServicesFixture.list('KWYCKR_TEST_MACOS_SERVICE_LANGUAGES', 'py,dart,kt,java,go,rb,lua,hpp,fs')
+  static windowCallers = PageServicesFixture.list('KWYCKR_TEST_MACOS_WINDOW_CALLERS', 'cs,kt,swift,rs')
+  static pickerCallers = PageServicesFixture.list('KWYCKR_TEST_MACOS_PICKER_CALLERS', 'rs,swift')
+  static windowRefusal = process.env.KWYCKR_TEST_MACOS_WINDOW_REFUSAL !== '0'
+  static scopedStyle = process.env.KWYCKR_TEST_MACOS_SCOPED_STYLE !== '0'
   static linkedLanguages = { swift: 'Swift', rs: 'Rust' }
   static callerFolders = { swift: 'native' }
   static resizedWidth = 1280

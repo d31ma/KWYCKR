@@ -169,4 +169,4 @@ class DesktopTrayProbe:
 
 
 if __name__ == "__main__":
-    DesktopTrayProbe(int(sys.argv[1]), sys.argv[2], os.environ.get("TAC_LINUX_SCREENSHOTS", "")).main()
+    DesktopTrayProbe(int(sys.argv[1]), sys.argv[2], os.environ.get("KWYCKR_TEST_LINUX_SCREENSHOTS", "")).main()

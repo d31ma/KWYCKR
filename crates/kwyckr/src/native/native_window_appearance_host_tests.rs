@@ -155,14 +155,17 @@ impl WindowAppearanceHostTests {
 async fn macos_window_takes_theme_color_background_color_and_fullscreen_display() {
     for variant in WindowAppearanceHostTests::variants() {
         let root = tempfile::tempdir().expect("fixture");
-        let screenshots = std::env::var("TAC_WINDOW_APPEARANCE_SCREENSHOTS")
+        let screenshots = std::env::var("KWYCKR_TEST_WINDOW_APPEARANCE_SCREENSHOTS")
             .unwrap_or_else(|_| root.path().display().to_string());
         let executable = WindowAppearanceHostTests::compile(root.path(), &variant).await;
         let output = super::host::run_tool_with(
             executable.to_str().expect("binary"),
             &[],
             None,
-            &[("TAC_WINDOW_APPEARANCE_SCREENSHOTS", screenshots.as_str())],
+            &[(
+                "KWYCKR_TEST_WINDOW_APPEARANCE_SCREENSHOTS",
+                screenshots.as_str(),
+            )],
         )
         .await
         .expect("actual generated host window appearance");

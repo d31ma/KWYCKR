@@ -21,9 +21,9 @@ final class SystemBack: XCTestCase {
     @MainActor
     func testEdgeSwipesGoBackAndForwardThroughThePageHistory() throws {
         let environment = ProcessInfo.processInfo.environment
-        let names = environment["TACHYON_BACK_NAMES"].flatMap { $0.data(using: .utf8) }
+        let names = environment["KWYCKR_TEST_BACK_NAMES"].flatMap { $0.data(using: .utf8) }
             .flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
-        let app = XCUIApplication(bundleIdentifier: environment["TACHYON_BACK_APP"] ?? "")
+        let app = XCUIApplication(bundleIdentifier: environment["KWYCKR_TEST_BACK_APP"] ?? "")
         app.launch()
         let web = app.webViews["tachyon-application"]
         XCTAssertTrue(web.waitForExistence(timeout: Self.wait), "the Tachyon web view is on screen")
@@ -33,14 +33,14 @@ final class SystemBack: XCTestCase {
         web.links[names["link", default: ""]].tap()
         XCTAssertTrue(about.waitForExistence(timeout: Self.wait), "the link opened the second route")
         let wentBack = swipe(web, from: 0.01, to: 0.85, until: home)
-        print("TACHYON_APP_BACK=\(wentBack)")
+        print("KWYCKR_TEST_APP_BACK=\(wentBack)")
         if wentBack {
             XCTAssertTrue(swipe(web, from: 0.99, to: 0.15, until: about), "a swipe from the right edge went forward to the second route")
             return
         }
         web.buttons[names["back", default: ""]].tap()
         let historyBack = home.waitForExistence(timeout: Self.wait)
-        print("TACHYON_HISTORY_BACK=\(historyBack)")
+        print("KWYCKR_TEST_HISTORY_BACK=\(historyBack)")
         XCTAssertTrue(historyBack, "the page's history.back() went back to the first route")
     }
 }

@@ -19,10 +19,10 @@ class MacOsReleaseTest {
   static options = parseArgs({ options: { 'apple-team-id': { type: 'string' }, 'notary-profile': { type: 'string' } } }).values
   static team = MacOsReleaseTest.options['apple-team-id'] ?? ''
   static profile = MacOsReleaseTest.options['notary-profile'] ?? ''
-  static scratch = process.env.TAC_PROBE_DIR ?? path.join(MacOsReleaseTest.repository, 'target')
+  static scratch = process.env.KWYCKR_TEST_PROBE_DIR ?? path.join(MacOsReleaseTest.repository, 'target')
   static root = MacOsReleaseTest.folder(MacOsReleaseTest.scratch)
-  static evidence = process.env.TAC_MACOS_RELEASE_EVIDENCE ?? path.join(MacOsReleaseTest.repository, 'target/macos-release-evidence')
-  static compare = process.env.TAC_MACOS_RELEASE_COMPARE !== '0'
+  static evidence = process.env.KWYCKR_TEST_MACOS_RELEASE_EVIDENCE ?? path.join(MacOsReleaseTest.repository, 'target/macos-release-evidence')
+  static compare = process.env.KWYCKR_TEST_MACOS_RELEASE_COMPARE !== '0'
   static feature = path.join(MacOsReleaseTest.repository, 'website/content/features/web-assembly-services/client')
   static probe = path.join(MacOsReleaseTest.root, 'page-checks-macos-probe')
   static architecture = path.join(MacOsReleaseTest.root, 'macos-running-architecture')
@@ -235,7 +235,7 @@ class MacOsReleaseTest {
       }
       this.write(report)
     } finally {
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
     }
     console.log(`PASS: a universal Developer ID release of a C# page service with tac.dotnet.aot was notarized, stapled and accepted by Gatekeeper, and both its arm64 and x86_64 slices answered a click from the mounted disk image. Report: ${path.join(this.evidence, 'report.json')}`)
   }

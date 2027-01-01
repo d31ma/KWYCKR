@@ -21,7 +21,7 @@ impl HeldClientFixture {
         include_str!("../../tests/fixtures/native-kotlin-held-clients/HeldClientsCaller.kt");
     const PREFERENCES: &'static str =
         include_str!("../../tests/fixtures/native-kotlin-held-clients/SharedPreferences.kt");
-    const JSON_JAR: &'static str = "TAC_ORG_JSON_JAR";
+    const JSON_JAR: &'static str = "KWYCKR_TEST_ORG_JSON_JAR";
 
     fn staged(root: &Path) -> PathBuf {
         for (feature, file) in Self::FILES {
@@ -119,7 +119,7 @@ fn a_linked_kotlin_service_describes_its_clients_for_the_page_to_hold() {
 #[test]
 fn a_linked_kotlin_service_hears_the_page_and_sends_on_its_socket_through_it() {
     let Some(json) = HeldClientFixture::json_jar() else {
-        eprintln!("skipping: kotlinc, java or TAC_ORG_JSON_JAR is unavailable");
+        eprintln!("skipping: kotlinc, java or KWYCKR_TEST_ORG_JSON_JAR is unavailable");
         return;
     };
     let root = tempfile::tempdir().expect("project");

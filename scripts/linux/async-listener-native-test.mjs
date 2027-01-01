@@ -10,7 +10,7 @@ import { SupervisedCommand } from '../supervised-command.mjs'
 class LinuxAsyncListenerTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   static binary = ProductBinaries.kwyckr('debug')
-  static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'linux-async-listener-'))
+  static root = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'linux-async-listener-'))
   static application = 'AsyncListenerRust'
   static listenerPause = 400
   static screen = '1280x900x24'
@@ -122,7 +122,7 @@ timeout 300s python3 "$PROBE" "$STEPS"`
       APP: app,
       PROBE: path.join(this.repository, 'scripts/linux/page-steps-probe.py'),
       STEPS: JSON.stringify(this.steps),
-      TAC_PROBE_APPLICATION: this.application,
+      KWYCKR_TEST_PROBE_APPLICATION: this.application,
       XDG_STATE_HOME: path.join(project, 'state'),
       XDG_DATA_HOME: path.join(project, 'data'),
       XDG_CACHE_HOME: path.join(project, 'cache'),

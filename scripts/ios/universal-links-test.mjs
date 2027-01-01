@@ -15,7 +15,7 @@ class IosUniversalLinksGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   static project = mkdtempSync(path.join(tmpdir(), 'tachyon-ios-universal-links-'));
   static deviceSet = SharedSimulator.deviceSet(path.join(IosUniversalLinksGate.project, 'simulator-devices'));
-  static host = process.env.TAC_LINKS_HOST ?? 'd31ma.github.io';
+  static host = process.env.KWYCKR_TEST_LINKS_HOST ?? 'd31ma.github.io';
   static team = parseArgs({ options: { 'apple-team-id': { type: 'string' } } }).values['apple-team-id'];
   static appId = 'dev.kwyckr.link-gate';
   static devices = [];

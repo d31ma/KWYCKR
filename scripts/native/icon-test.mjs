@@ -188,8 +188,8 @@ class IconFixture {
 class IconGate {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   static binary = ProductBinaries.kwyckr('debug')
-  static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'icon-gate-'))
-  static tolerance = Number(process.env.TAC_ICON_TOLERANCE ?? 40)
+  static root = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'icon-gate-'))
+  static tolerance = Number(process.env.KWYCKR_TEST_ICON_TOLERANCE ?? 40)
   static screen = process.argv.includes('--screen')
   static release = process.argv.includes('--release')
   static keep = process.argv.includes('--keep')
@@ -305,7 +305,7 @@ class IconGate {
     } finally {
       if (!this.keep) rmSync(this.root, { recursive: true, force: true })
     }
-    const receipt = process.env.TAC_ICON_GATE_RECEIPT
+    const receipt = process.env.KWYCKR_TEST_ICON_GATE_RECEIPT
     if (receipt) writeFileSync(receipt, JSON.stringify({ targets, screen: this.screen, release: this.release, results: this.results }, null, 2))
     const failed = this.results.filter((result) => result.status === 'fail')
     console.log(`icon gate: ${this.results.length - failed.length} passed, ${failed.length} failed`)
@@ -367,8 +367,8 @@ class MacOsIcons {
 }
 
 class IosIcons {
-  static deviceSet = process.env.TAC_IOS_DEVICE_SET ?? ''
-  static device = process.env.TAC_IOS_DEVICE ?? ''
+  static deviceSet = process.env.KWYCKR_TEST_IOS_DEVICE_SET ?? ''
+  static device = process.env.KWYCKR_TEST_IOS_DEVICE ?? ''
 
   static build() {
     return IconGate.bundle('ios')
@@ -779,7 +779,7 @@ xprop -id "$window" -notype -f _NET_WM_ICON 32c _NET_WM_ICON > "$ICON_PROPERTY" 
       GTK_A11Y: 'none',
       NO_AT_BRIDGE: '1',
     }
-    const live = process.env.TAC_LINUX_DISPLAY === 'desktop'
+    const live = process.env.KWYCKR_TEST_LINUX_DISPLAY === 'desktop'
     const command = live ? ['bash', ['-c', script]] : ['xvfb-run', ['--auto-servernum', '--server-args=-screen 0 1280x900x24', 'dbus-run-session', '--', 'bash', '-c', script]]
     const output = await IconGate.run(command[0], command[1], { env, timeoutMilliseconds: 300000 })
     const events = output.split('\n').filter((line) => line.startsWith('{')).map((line) => JSON.parse(line).event)

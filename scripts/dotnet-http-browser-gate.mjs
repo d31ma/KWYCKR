@@ -39,8 +39,8 @@ export class DotnetHttpBrowserGate {
 
   /** @returns {HttpBrowserEngine} */
   static #engine() {
-    const engine = process.env.TAC_DOTNET_HTTP_BROWSER ?? 'chromium'
-    assert.ok(engine === 'chromium' || engine === 'firefox' || engine === 'webkit', 'TAC_DOTNET_HTTP_BROWSER must be chromium, firefox or webkit')
+    const engine = process.env.KWYCKR_TEST_DOTNET_HTTP_BROWSER ?? 'chromium'
+    assert.ok(engine === 'chromium' || engine === 'firefox' || engine === 'webkit', 'KWYCKR_TEST_DOTNET_HTTP_BROWSER must be chromium, firefox or webkit')
     return engine
   }
 
@@ -56,10 +56,10 @@ export class DotnetHttpBrowserGate {
   /** @returns {Promise<HttpFixture>} */
   static async #read() {
     const browserEngine = DotnetHttpBrowserGate.#engine()
-    const root = path.resolve(DotnetHttpBrowserGate.#required('TAC_DOTNET_HTTP_FIXTURE_OUT'))
+    const root = path.resolve(DotnetHttpBrowserGate.#required('KWYCKR_TEST_DOTNET_HTTP_FIXTURE_OUT'))
     const binary = path.resolve(ProductBinaries.kwyckr(DotnetHttpBrowserGate.compilerProfile))
     const app = ProductBinaries.wholeApp(DotnetHttpBrowserGate.compilerProfile)
-    const sourceCommit = DotnetHttpBrowserGate.#required('TAC_DOTNET_HTTP_SOURCE_COMMIT')
+    const sourceCommit = DotnetHttpBrowserGate.#required('KWYCKR_TEST_DOTNET_HTTP_SOURCE_COMMIT')
     const compilerSha256 = createHash('sha256').update(await readFile(binary)).digest('hex')
     const receipt = `dotnet-http-browser-${browserEngine}-${randomUUID()}.json`
     return { root, binary, app, diagnostics: { phase: 'starting', sourceCommit, compilerSha256, browserEngine, receipt, errors: [], failedRequests: [], externalRequests: [], requests: [] } }

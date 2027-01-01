@@ -18,9 +18,9 @@ class IosPageChecksTest {
   /** @type {'debug'|'release'} */
   static profile = 'debug'
   static binary = ProductBinaries.kwyckr(IosPageChecksTest.profile)
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'ios-page-checks-'))
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'ios-page-checks-'))
   static deviceSet = SharedSimulator.deviceSet(path.join(IosPageChecksTest.fixture, 'simulator-devices'))
-  static evidence = process.env.TAC_IOS_PAGE_CHECKS_EVIDENCE ?? path.join(IosPageChecksTest.repository, 'target/ios-page-checks-evidence')
+  static evidence = process.env.KWYCKR_TEST_IOS_PAGE_CHECKS_EVIDENCE ?? path.join(IosPageChecksTest.repository, 'target/ios-page-checks-evidence')
   static application = 'PageChecks'
   static applicationId = 'dev.kwyckr.ios-page-checks'
   static pageOrigin = 'tachyon-app://bundle'
@@ -643,7 +643,7 @@ class FreshController {
       writeFileSync(path.join(this.evidence, 'report.json'), JSON.stringify(report, null, 2) + '\n')
       this.shutdownSimulator()
       await new Promise((resolve) => undeclared.server.close(resolve))
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.fixture, { recursive: true, force: true })
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.fixture, { recursive: true, force: true })
     }
     console.log(JSON.stringify({ state: report.state, links: report.links.map(({ name, expected, leftTheApp }) => ({ name, expected, leftTheApp })), relaunch: report.relaunch }, null, 2))
     console.log(`PASS: on the iOS ${report.runtime} simulator (${report.device}), a @SessionState field was kept across a navigation to another page and back and was gone after a relaunch; connect-src refused ${undeclared.origin} while the Yon origin answered; network-first and cache-first Yon reads answered from the kept copy with Yon stopped; a preference string survived a terminate and relaunch (${report.seconds} s). Report: ${path.join(this.evidence, 'report.json')}`)

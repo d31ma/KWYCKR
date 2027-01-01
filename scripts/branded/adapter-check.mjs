@@ -4,7 +4,7 @@ import { createServer } from 'node:http'
 import playwright from 'playwright'
 
 class AdapterCheck {
-  static browsers = (process.env.TAC_ADAPTER_BROWSERS ?? 'chromium').split(',')
+  static browsers = (process.env.KWYCKR_TEST_ADAPTER_BROWSERS ?? 'chromium').split(',')
   static page = `<!doctype html><title>Adapter check</title><body>
 <label for="name">Name</label><input id="name"><button>Save</button><ul></ul>
 <shadow-host></shadow-host><p id="out">start</p>

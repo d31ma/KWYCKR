@@ -47,9 +47,9 @@ fn main() {
 }
 
 #[tokio::test]
-#[ignore = "requires the three actual checkpoint07 packages; set TAC_PACKAGED_RUST_UTILITY_ROOT"]
+#[ignore = "requires the three actual checkpoint07 packages; set KWYCKR_TEST_PACKAGED_RUST_UTILITY_ROOT"]
 async fn packaged_rust_utilities_execute_the_actual_generated_native_bridge() {
-    let root = std::env::var_os("TAC_PACKAGED_RUST_UTILITY_ROOT")
+    let root = std::env::var_os("KWYCKR_TEST_PACKAGED_RUST_UTILITY_ROOT")
         .expect("explicit copied monitor reproduction root");
     let root = Path::new(&root);
     for project in [

@@ -8,8 +8,8 @@ import { MobileAccessibilityFixture } from '../native/mobile-accessibility-fixtu
 import { IosAccessibilityAuditTest } from './accessibility-audit-test.mjs'
 
 class IosSystemBackTest extends IosAccessibilityAuditTest {
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'ios-system-back-'))
-  static evidence = process.env.TAC_IOS_SYSTEM_BACK_EVIDENCE ?? path.join(IosAccessibilityAuditTest.repository, 'target/ios-system-back-evidence')
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'ios-system-back-'))
+  static evidence = process.env.KWYCKR_TEST_IOS_SYSTEM_BACK_EVIDENCE ?? path.join(IosAccessibilityAuditTest.repository, 'target/ios-system-back-evidence')
   static auditTarget = 'SystemBack'
   static auditBundleId = 'dev.kwyckr.system-back-tests'
   static BACK_BUTTON = 'Go back'
@@ -41,7 +41,7 @@ export default class PageHistoryService {
       '-destination', `platform=iOS Simulator,id=${this.device}`, '-derivedDataPath', path.join(this.fixture, 'derived'),
       '-resultBundlePath', path.join(this.fixture, 'system-back.xcresult')], {
       cwd: this.fixture, encoding: 'utf8', timeout: 1200000, maxBuffer: 64 * 1024 * 1024,
-      env: { ...process.env, TEST_RUNNER_TACHYON_BACK_APP: this.applicationId, TEST_RUNNER_TACHYON_BACK_NAMES: JSON.stringify(names) },
+      env: { ...process.env, TEST_RUNNER_KWYCKR_TEST_BACK_APP: this.applicationId, TEST_RUNNER_KWYCKR_TEST_BACK_NAMES: JSON.stringify(names) },
     })
     const output = `${result.stdout}${result.stderr}`
     writeFileSync(path.join(this.evidence, 'xcodebuild.log'), output)
@@ -64,11 +64,11 @@ export default class PageHistoryService {
       this.simctl('install', this.device, application)
       const output = this.swipe(project)
       const where = `the iOS ${target.runtime} simulator (${target.device})`
-      if (/TACHYON_APP_BACK=true/.test(output)) {
+      if (/KWYCKR_TEST_APP_BACK=true/.test(output)) {
         console.log(`PASS: on ${where}, a swipe from the left edge went back to the previous route and a swipe from the right edge went forward again. Log: ${path.join(this.evidence, 'xcodebuild.log')}`)
         return 0
       }
-      assert.match(output, /TACHYON_HISTORY_BACK=true/, 'the page\'s history.back() did not go back')
+      assert.match(output, /KWYCKR_TEST_HISTORY_BACK=true/, 'the page\'s history.back() did not go back')
       console.log(`LIMITED: on ${where}, no injected edge swipe completed WebKit's back gesture in three tries, so this run does not prove the swipe.`)
       console.log('LIMITED: the page\'s history.back() button went back to the first route, so back navigation itself works. The simulator\'s own edge gesture took this app back on iOS 26.5 in a manual check (ui-gates, 2026-11-01, ~/Library/Logs/TACHYON/ui-gates-ios-manual-1025/FINDINGS.md), and the gate passed on the iOS 18.0 simulator (ADR 0109).')
       return this.LIMITED

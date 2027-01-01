@@ -18,7 +18,7 @@ class StorageGate {
   static binary = ProductBinaries.kwyckr('release');
   static host = 'tachyon.test';
   static hostRule = `--host-resolver-rules=MAP ${StorageGate.host} 127.0.0.1`;
-  static browsers = (process.env.TAC_STORAGE_BROWSERS ?? 'chromium,firefox,webkit').split(',');
+  static browsers = (process.env.KWYCKR_TEST_STORAGE_BROWSERS ?? 'chromium,firefox,webkit').split(',');
   static settleCaches = () => globalThis[Symbol.for('tachyon.tac.storage')].settled();
   static withCSharp = csharpWebAvailable();
   static withKotlin = kotlinWebAvailable();
@@ -1723,7 +1723,7 @@ async function main() {
   if (!StorageGate.withLua) console.log('skipping the Lua SessionState check: emcc is missing');
   if (!StorageGate.withCpp) console.log('skipping the C++ SessionState check: emcc is missing');
   const missing = [['Kotlin', StorageGate.withKotlin], ['Swift', StorageGate.withSwift], ['Java', StorageGate.withJava], ['Lua', StorageGate.withLua], ['C++', StorageGate.withCpp]].filter(([, present]) => !present).map(([name]) => name);
-  if (process.env.TAC_BROWSER_REQUIRE_TOOLCHAINS && missing.length) fail(`TAC_BROWSER_REQUIRE_TOOLCHAINS is set, but the toolchains for ${missing.join(', ')} are missing`);
+  if (process.env.KWYCKR_TEST_BROWSER_REQUIRE_TOOLCHAINS && missing.length) fail(`KWYCKR_TEST_BROWSER_REQUIRE_TOOLCHAINS is set, but the toolchains for ${missing.join(', ')} are missing`);
   let project;
   let server;
   let browser;

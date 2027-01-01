@@ -47,7 +47,7 @@ export class RunnerSettings {
   }
 
   private static launcherPath(environment: Record<string, string | undefined>): string {
-    return environment.SNIPPET_HOST_YCKR ?? environment.SNIPPET_HOST_TY ?? RunnerSettings.DEFAULT_LAUNCHER
+    return environment.SNIPPET_HOST_YCKR ?? RunnerSettings.DEFAULT_LAUNCHER
   }
 
   private static engineVersionOf(environment: Record<string, string | undefined>): string {

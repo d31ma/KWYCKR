@@ -44,7 +44,7 @@ class BrowserGate {
 
   /** @returns {number} */
   static mostAtOnceSetting() {
-    const configured = Number(BrowserGate.option('--jobs=') ?? process.env.TAC_BROWSER_JOBS)
+    const configured = Number(BrowserGate.option('--jobs=') ?? process.env.KWYCKR_TEST_BROWSER_JOBS)
     if (Number.isFinite(configured) && configured >= 1) return Math.floor(configured)
     const byCores = Math.max(1, Math.floor(cpus().length / 3))
     return Math.min(BrowserGate.mostAtOnce, byCores)
@@ -89,7 +89,7 @@ class BrowserGate {
     })
     let passed = false
     try {
-      const timeoutMilliseconds = Number(BrowserGate.option('--timeout-ms=') ?? process.env.TAC_BROWSER_TIMEOUT_MS ?? SupervisedCommand.defaultTimeoutMilliseconds)
+      const timeoutMilliseconds = Number(BrowserGate.option('--timeout-ms=') ?? process.env.KWYCKR_TEST_BROWSER_TIMEOUT_MS ?? SupervisedCommand.defaultTimeoutMilliseconds)
       command = await SupervisedCommand.start(process.execPath, [script.file], { cwd: BrowserGate.repo, timeoutMilliseconds })
       command.child.stdout.pipe(output, { end: false })
       command.child.stderr.pipe(output, { end: false })

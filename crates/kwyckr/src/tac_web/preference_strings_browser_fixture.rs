@@ -6,9 +6,9 @@ struct PreferenceStringsBrowserFixture {
 
 impl PreferenceStringsBrowserFixture {
     const ENVIRONMENT: [&'static str; 3] = [
-        "TAC_PREFERENCE_FIXTURE_OUT",
+        "KWYCKR_TEST_PREFERENCE_FIXTURE_OUT",
         "KWYCKR_BIN",
-        "TAC_PREFERENCE_SOURCE_COMMIT",
+        "KWYCKR_TEST_PREFERENCE_SOURCE_COMMIT",
     ];
     const FILES: [(&'static str, &'static str); 4] = [
         (

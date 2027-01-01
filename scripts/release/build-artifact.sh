@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-TARGET="${TAC_RELEASE_TARGET:-}"
+TARGET="${KWYCKR_RELEASE_TARGET:-}"
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-0}"
 
 read_toolchain() {
@@ -43,7 +43,7 @@ build_binary() {
   if [[ -n "${TARGET}" ]]; then
     build_args+=(--target "${TARGET}")
   fi
-  if [[ "${TAC_AUDITABLE:-0}" == "1" ]]; then
+  if [[ "${KWYCKR_RELEASE_AUDITABLE:-0}" == "1" ]]; then
     cargo auditable "${build_args[@]}"
     return
   fi

@@ -178,8 +178,8 @@ pub(super) fn kotlin_web_ready() -> bool {
     let problem = crate::kotlin_web_tools::KotlinWebTools::installed_problem().or_else(no_node);
     if let Some(problem) = &problem {
         assert!(
-            std::env::var_os("TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS").is_none(),
-            "TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS is set, so this Kotlin web test must run, but {problem}"
+            std::env::var_os("KWYCKR_TEST_KOTLIN_WEB_REQUIRE_TOOLCHAINS").is_none(),
+            "KWYCKR_TEST_KOTLIN_WEB_REQUIRE_TOOLCHAINS is set, so this Kotlin web test must run, but {problem}"
         );
     }
     problem.is_none_or(|problem| {

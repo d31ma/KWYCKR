@@ -15,7 +15,7 @@ class BrowserHttpGate {
   static binary = ProductBinaries.kwyckr(BrowserHttpGate.profile)
   static examples = fileURLToPath(new URL('../website/content/docs/calling-the-server/', import.meta.url))
   static launchers = { chromium, firefox, webkit }
-  static browsers = (process.env.TAC_BROWSER_HTTP_BROWSERS ?? 'chromium,firefox,webkit').split(',')
+  static browsers = (process.env.KWYCKR_TEST_BROWSER_HTTP_BROWSERS ?? 'chromium,firefox,webkit').split(',')
   static languages = {
     dart: { folder: 'browser-http-dart', factory: true, label: 'compiled Dart' },
     rust: { folder: 'browser-http-rust', factory: false, label: 'compiled Rust' },

@@ -304,11 +304,11 @@ function buildSignedApps(binary) {
     NativeSettings.setSigning(IosGate.project, 'ios', { provisioningProfile: path.resolve(deviceProfile) });
     run(binary, ['bundle', IosGate.project, '--target', 'ios', '--device'], 300000);
     const bundle = checkSignedApp(output, 'iPhoneOS');
-    if (process.env.TAC_IOS_DEVICE) {
-      run('/usr/bin/xcrun', ['devicectl', 'device', 'install', 'app', '--device', process.env.TAC_IOS_DEVICE, bundle], 300000);
-      run('/usr/bin/xcrun', ['devicectl', 'device', 'process', 'launch', '--device', process.env.TAC_IOS_DEVICE, IosGate.appId], 120000);
+    if (process.env.KWYCKR_TEST_IOS_DEVICE) {
+      run('/usr/bin/xcrun', ['devicectl', 'device', 'install', 'app', '--device', process.env.KWYCKR_TEST_IOS_DEVICE, bundle], 300000);
+      run('/usr/bin/xcrun', ['devicectl', 'device', 'process', 'launch', '--device', process.env.KWYCKR_TEST_IOS_DEVICE, IosGate.appId], 120000);
     } else {
-      console.log('SKIP: device install; set TAC_IOS_DEVICE to a paired device identifier');
+      console.log('SKIP: device install; set KWYCKR_TEST_IOS_DEVICE to a paired device identifier');
     }
   }
   const storeProfile = IosGate.signing['app-store-profile'];

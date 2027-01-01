@@ -13,7 +13,7 @@ private final class WindowAppearanceCheck {
 
     init(_ delegate: AppDelegate) {
         self.delegate = delegate
-        screenshots = ProcessInfo.processInfo.environment["TAC_WINDOW_APPEARANCE_SCREENSHOTS"] ?? NSTemporaryDirectory()
+        screenshots = ProcessInfo.processInfo.environment["KWYCKR_TEST_WINDOW_APPEARANCE_SCREENSHOTS"] ?? NSTemporaryDirectory()
     }
 
     func run() async throws {

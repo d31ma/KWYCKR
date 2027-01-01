@@ -62,7 +62,7 @@ class DomKeepBrowserGate {
 
   /** @returns {KeepEngine[]} */
   static _selectedEngines() {
-    const requested = process.env.TAC_DOM_KEEP_BROWSERS
+    const requested = process.env.KWYCKR_TEST_DOM_KEEP_BROWSERS
     if (!requested) return /** @type {KeepEngine[]} */ (DomKeepBrowserGate._engines)
     const engines = requested.split(',')
     for (const engine of engines) assert.ok(DomKeepBrowserGate._engines.includes(engine), `unknown browser ${engine}`)

@@ -69,21 +69,21 @@ echo "$(mutter --version | head -n 1) is the Wayland compositor on $WAYLAND_DISP
    */
   static of(display, script, size, folder) {
     const sessions = { x11: () => this.x11(script, size), wayland: () => this.wayland(script, size, folder), desktop: () => this.desktop(script) }
-    assert.ok(sessions[display], `TAC_LINUX_DISPLAY must be x11, wayland or desktop, not ${display}`)
+    assert.ok(sessions[display], `KWYCKR_TEST_LINUX_DISPLAY must be x11, wayland or desktop, not ${display}`)
     return sessions[display]()
   }
 
   static desktopUser() {
-    const name = process.env.TAC_LINUX_DESKTOP_USER
+    const name = process.env.KWYCKR_TEST_LINUX_DESKTOP_USER
     if (!name) return process.getuid?.() ?? 0
     const found = spawnSync('id', ['-u', name], { encoding: 'utf8' })
-    assert.equal(found.status, 0, `TAC_LINUX_DESKTOP_USER names no user: ${name}`)
+    assert.equal(found.status, 0, `KWYCKR_TEST_LINUX_DESKTOP_USER names no user: ${name}`)
     return Number(found.stdout.trim())
   }
 
   /** @param {string} command @param {string[]} args */
   static asDesktopUser(command, args) {
-    const name = process.env.TAC_LINUX_DESKTOP_USER
+    const name = process.env.KWYCKR_TEST_LINUX_DESKTOP_USER
     if (!name || process.getuid?.() !== 0) return [command, args]
     return ['runuser', ['-u', name, '--', command, ...args]]
   }
@@ -109,14 +109,14 @@ echo "$(mutter --version | head -n 1) is the Wayland compositor on $WAYLAND_DISP
 
   /** @param {Record<string, string>} environment */
   static belongsToDesktop(environment) {
-    const wanted = process.env.TAC_LINUX_DESKTOP_SESSION
+    const wanted = process.env.KWYCKR_TEST_LINUX_DESKTOP_SESSION
     const shown = Boolean(environment.DISPLAY || environment.WAYLAND_DISPLAY)
     const typed = this.desktopTypes.includes(environment.XDG_SESSION_TYPE)
     return typed && shown && Boolean(environment.DBUS_SESSION_BUS_ADDRESS) && (!wanted || environment.XDG_SESSION_ID === wanted)
   }
 
   static desktopProcesses() {
-    const pinned = process.env.TAC_LINUX_DESKTOP_PID
+    const pinned = process.env.KWYCKR_TEST_LINUX_DESKTOP_PID
     if (pinned) return [this.environmentOf(pinned)]
     const user = this.desktopUser()
     const pids = readdirSync('/proc').filter(name => /^\d+$/.test(name) && this.ownedBy(name, user))
@@ -141,13 +141,13 @@ echo "$(mutter --version | head -n 1) is the Wayland compositor on $WAYLAND_DISP
   static liveDesktop() {
     const environments = this.desktopProcesses()
     const sessions = [...new Set(environments.map(environment => environment.XDG_SESSION_ID).filter(Boolean))]
-    assert.ok(environments.length > 0, 'no x11 or wayland desktop session is running for this user; sign in through the Windows App or the console first, or set TAC_LINUX_DESKTOP_PID to a process of that session')
-    assert.ok(sessions.length <= 1, `more than one desktop session is running (${sessions.join(', ')}); set TAC_LINUX_DESKTOP_SESSION to one of them`)
+    assert.ok(environments.length > 0, 'no x11 or wayland desktop session is running for this user; sign in through the Windows App or the console first, or set KWYCKR_TEST_LINUX_DESKTOP_PID to a process of that session')
+    assert.ok(sessions.length <= 1, `more than one desktop session is running (${sessions.join(', ')}); set KWYCKR_TEST_LINUX_DESKTOP_SESSION to one of them`)
     const env = Object.fromEntries(this.desktopKeys.map(key => [key, this.commonValue(environments, key)]).filter(([, value]) => value))
     env.XDG_SESSION_TYPE ??= env.WAYLAND_DISPLAY ? 'wayland' : 'x11'
     env.GDK_BACKEND = env.XDG_SESSION_TYPE
     this.checkSockets(env)
-    env.TAC_DESKTOP_SERVICES = this.servicesOn(env).join(' ')
+    env.KWYCKR_TEST_DESKTOP_SERVICES = this.servicesOn(env).join(' ')
     return { env }
   }
 

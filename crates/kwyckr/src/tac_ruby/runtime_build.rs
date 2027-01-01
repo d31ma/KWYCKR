@@ -100,7 +100,7 @@ impl RubyRuntimeBuild {
             .arg("all")
             .current_dir(work.join("mruby"))
             .env("MRUBY_CONFIG", configuration)
-            .env("TAC_RUBY_BUILD_DIR", Self::build_folder(work));
+            .env("KWYCKR_RUBY_BUILD_DIR", Self::build_folder(work));
         RubyRuntimeSources::SOURCES
             .step
             .run(&mut command, "the mruby build", Self::COMPILE_LIMIT)

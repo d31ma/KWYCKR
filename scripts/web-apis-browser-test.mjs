@@ -26,7 +26,7 @@ export class WebApiGate {
   static optionalLanguages = ['java', 'fs', 'cs', 'kt']
   static ownRuntimeLanguages = ['fs', 'cs']
   static engines = { chromium, firefox, webkit }
-  static otherEngines = (process.env.TAC_WEB_APIS_BROWSERS ?? 'firefox,webkit').split(',').filter((name) => name !== 'chromium').map((name) => WebApiGate.engines[name])
+  static otherEngines = (process.env.KWYCKR_TEST_WEB_APIS_BROWSERS ?? 'firefox,webkit').split(',').filter((name) => name !== 'chromium').map((name) => WebApiGate.engines[name])
   static aotManifest = '{"tac":{"browserApis":["clipboard","share","notifications","geolocation"],"dotnet":{"aot":true},"names":{"words":["cs"]},"visibility":{"check":false}}}\n'
   static aotNote = 'C#: .NET compiled ahead of time to WebAssembly'
   static permissions = ['clipboard-read', 'clipboard-write', 'geolocation', 'notifications']
@@ -1129,7 +1129,7 @@ class KtStampService {
 
   static requireEveryLanguage() {
     const missing = WebApiGate.optionalLanguages.filter((language) => !WebApiGate.languages.includes(language))
-    if (process.env.TAC_BROWSER_REQUIRE_TOOLCHAINS && missing.length) throw new Error(`TAC_BROWSER_REQUIRE_TOOLCHAINS is set, but the toolchains for ${missing.join(', ')} are missing`)
+    if (process.env.KWYCKR_TEST_BROWSER_REQUIRE_TOOLCHAINS && missing.length) throw new Error(`KWYCKR_TEST_BROWSER_REQUIRE_TOOLCHAINS is set, but the toolchains for ${missing.join(', ')} are missing`)
   }
 
   static async main() {

@@ -32,8 +32,8 @@ class FirstAppDartBrowserGate {
 
   /** @returns {Promise<void>} */
   static async #dispatch() {
-    const staged = process.env.TAC_FIRST_APP_DART_PROJECT
-    const project = await RunInputs.folder('TAC_FIRST_APP_DART_PROJECT', 'tac-first-app-dart-')
+    const staged = process.env.KWYCKR_TEST_FIRST_APP_DART_PROJECT
+    const project = await RunInputs.folder('KWYCKR_TEST_FIRST_APP_DART_PROJECT', 'tac-first-app-dart-')
     if (process.argv.includes('--stage-only')) return FirstAppDartBrowserGate.stage(project)
     if (!staged) {
       await FirstAppDartBrowserGate.stage(project)
@@ -101,7 +101,7 @@ class FirstAppDartBrowserGate {
    */
   static async probe(project) {
     const binary = RunInputs.binary()
-    const sourceCommit = RunInputs.sourceCommit('TAC_FIRST_APP_DART_SOURCE_COMMIT')
+    const sourceCommit = RunInputs.sourceCommit('KWYCKR_TEST_FIRST_APP_DART_SOURCE_COMMIT')
     const compilerSha256 = createHash('sha256').update(await readFile(binary)).digest('hex')
     /** @type {FirstAppReceipt} */
     const receipt = { status: 'starting', sourceCommit, compilerSha256, browsers: [] }

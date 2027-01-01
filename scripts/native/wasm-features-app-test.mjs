@@ -44,7 +44,7 @@ timeout ${this.waitSeconds + 120}s python3 "$PROBE" "$STEPS"`
       APP: app,
       PROBE: path.join(WasmFeaturesAppTest.repository, 'scripts/linux/page-steps-probe.py'),
       STEPS: JSON.stringify(this.steps(staged.gestures)),
-      TAC_PROBE_APPLICATION: staged.application,
+      KWYCKR_TEST_PROBE_APPLICATION: staged.application,
       XDG_STATE_HOME: path.join(project, 'state'),
       XDG_DATA_HOME: path.join(project, 'data'),
       XDG_CACHE_HOME: path.join(project, 'cache'),
@@ -71,8 +71,8 @@ class MacOsWasmApp {
   static gestureSeconds = 180
   static escapeSeconds = 60
   static lines = ['ok - ', 'not ok - ']
-  static gesture = process.env.TAC_MACOS_GESTURE ?? 'press'
-  static allowNotifications = process.env.TAC_MACOS_NOTIFY_ALLOW !== '0'
+  static gesture = process.env.KWYCKR_TEST_MACOS_GESTURE ?? 'press'
+  static allowNotifications = process.env.KWYCKR_TEST_MACOS_NOTIFY_ALLOW !== '0'
   static after = { 'Ask to notify': 'allow', 'Share a link': 'escape' }
   static websiteData = ['WebKit', 'Caches', 'HTTPStorages']
   static probe = ''
@@ -80,7 +80,7 @@ class MacOsWasmApp {
   /** @param {string} root */
   static async prepare(root) {
     assert.equal(process.platform, 'darwin', 'the macOS in-app WebAssembly features gate needs macOS')
-    assert.ok(['press', 'click'].includes(this.gesture), `TAC_MACOS_GESTURE is press (an Accessibility press) or click (a real pointer click), not ${this.gesture}`)
+    assert.ok(['press', 'click'].includes(this.gesture), `KWYCKR_TEST_MACOS_GESTURE is press (an Accessibility press) or click (a real pointer click), not ${this.gesture}`)
     this.probe = path.join(root, 'page-checks-macos-probe')
     const source = path.join(WasmFeaturesAppTest.repository, 'scripts/native/page-checks-macos-probe.swift')
     await WasmFeaturesAppTest.run('/usr/bin/xcrun', ['swiftc', '-warnings-as-errors', '-O', '-framework', 'AppKit', source, '-o', this.probe], { timeoutMilliseconds: 600000 })
@@ -144,7 +144,7 @@ class AndroidWasmApp {
   static origin = 'https://appassets.tachyon.local'
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT
   static adbPath = path.join(AndroidWasmApp.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb')
-  static evidence = process.env.TAC_ANDROID_WASM_EVIDENCE ?? fileURLToPath(new URL('../../target/android-wasm-features-evidence', import.meta.url))
+  static evidence = process.env.KWYCKR_TEST_ANDROID_WASM_EVIDENCE ?? fileURLToPath(new URL('../../target/android-wasm-features-evidence', import.meta.url))
   static allowButtons = ['com.android.permissioncontroller:id/permission_allow_button', 'com.android.permissioncontroller:id/permission_allow_foreground_only_button']
   static shareSheet = /Chooser|Resolver/
   static after = { 'Ask to notify': 'allow', 'Share a link': 'back' }
@@ -324,13 +324,13 @@ class WasmFeaturesAppTest {
   /** @type {'debug'|'release'} */
   static profile = 'debug'
   static binary = ProductBinaries.kwyckr(WasmFeaturesAppTest.profile)
-  static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'wasm-features-app-'))
+  static root = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'wasm-features-app-'))
   static hosts = { linux: LinuxWasmApp, macos: MacOsWasmApp, android: AndroidWasmApp, ios: IosWasmApp, windows: WindowsWasmApp }
   static target = WasmFeaturesAppTest.option('target', 'linux')
   static checks = WasmFeaturesAppTest.option('check', Object.keys(WasmFeaturesFixture.checks).join(',')).split(',')
-  static languages = (process.env.TAC_WASM_FEATURE_LANGUAGES ?? '').split(',').filter(Boolean)
-  static gestures = process.env.TAC_WASM_FEATURE_GESTURES !== 'false'
-  static receipt = process.env.TAC_WASM_FEATURES_RECEIPT
+  static languages = (process.env.KWYCKR_TEST_WASM_FEATURE_LANGUAGES ?? '').split(',').filter(Boolean)
+  static gestures = process.env.KWYCKR_TEST_WASM_FEATURE_GESTURES !== 'false'
+  static receipt = process.env.KWYCKR_TEST_WASM_FEATURES_RECEIPT
 
   /** @param {string} name @param {string} fallback */
   static option(name, fallback) {
@@ -409,7 +409,7 @@ class WasmFeaturesAppTest {
       writeFileSync(this.receipt, `${JSON.stringify({ target: this.target, results }, null, 2)}\n`)
     }
     console.table(results.map(({ check, language, status, seconds }) => ({ check, language, status, seconds })))
-    if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
+    if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
     const failed = results.filter((result) => result.status !== 'pass')
     assert.deepEqual(failed.map(({ check, language }) => `${check} ${language}`), [], 'every in-app WebAssembly feature check passed')
     console.log(`PASS: ${results.length} WebAssembly feature checks ran inside the packaged ${this.target} app: ${results.map(({ check, language }) => `${check} ${language}`).join(', ')}`)

@@ -22,13 +22,13 @@ class IgnoredBrowserGates {
     {
       name: 'dotnet-http',
       group: 'dotnet',
-      prefix: 'TAC_DOTNET_HTTP',
+      prefix: 'KWYCKR_TEST_DOTNET_HTTP',
       tests: ['dotnet_http_browser_fixture::dotnet_default_http_uses_real_yon_and_captured_browser_owners']
     },
     {
       name: 'dotnet-http-cache',
       group: 'dotnet',
-      prefix: 'TAC_DOTNET_HTTP',
+      prefix: 'KWYCKR_TEST_DOTNET_HTTP',
       tests: [
         'dotnet_http_cache_browser_fixture::dotnet_cached_http_client_uses_public_yon_and_revalidates_after_clear',
         'dotnet_http_cache_browser_fixture::dotnet_cached_http_client_existing_build_uses_public_yon_and_child_cancellation',
@@ -39,13 +39,13 @@ class IgnoredBrowserGates {
     {
       name: 'dotnet-task',
       group: 'dotnet',
-      prefix: 'TAC_DOTNET_TASK',
+      prefix: 'KWYCKR_TEST_DOTNET_TASK',
       tests: ['dotnet_task_browser_fixture::dotnet_tasks_use_the_ordinary_compiler_and_real_browser_continuations']
     },
     {
       name: 'dotnet-task-model',
       group: 'dotnet',
-      prefix: 'TAC_DOTNET_HTTP',
+      prefix: 'KWYCKR_TEST_DOTNET_HTTP',
       tests: [
         'dotnet_task_model_browser_fixture::dotnet_registered_task_models_use_real_yon_and_owned_client_disposal',
         'dotnet_task_model_browser_fixture::dotnet_registered_task_models_existing_build_uses_real_yon_and_owned_disposal'
@@ -54,7 +54,7 @@ class IgnoredBrowserGates {
     {
       name: 'dotnet-task-collection',
       group: 'dotnet',
-      prefix: 'TAC_DOTNET_HTTP',
+      prefix: 'KWYCKR_TEST_DOTNET_HTTP',
       tests: [
         'dotnet_task_collection_browser_fixture::dotnet_registered_task_collection_fields_use_real_yon_and_owned_disposal',
         'dotnet_task_collection_browser_fixture::dotnet_registered_task_collection_existing_build_uses_real_yon_and_owned_disposal'
@@ -63,13 +63,13 @@ class IgnoredBrowserGates {
     {
       name: 'dotnet-task-result',
       group: 'dotnet',
-      prefix: 'TAC_DOTNET_HTTP',
+      prefix: 'KWYCKR_TEST_DOTNET_HTTP',
       tests: ['dotnet_task_result_browser_fixture::dotnet_task_lists_values_nested_records_and_value_tasks_use_real_yon']
     },
     {
       name: 'first-app-csharp',
       group: 'dotnet',
-      prefix: 'TAC_DOTNET_HTTP',
+      prefix: 'KWYCKR_TEST_DOTNET_HTTP',
       tests: [
         'first_app_csharp_browser_fixture::first_app_csharp_cumulative_step_four_uses_published_yon',
         'first_app_csharp_browser_fixture::first_app_csharp_existing_build_uses_published_yon'
@@ -78,7 +78,7 @@ class IgnoredBrowserGates {
     {
       name: 'first-app-csharp-tests',
       group: 'dotnet',
-      prefix: 'TAC_DOTNET_HTTP',
+      prefix: 'KWYCKR_TEST_DOTNET_HTTP',
       tests: [
         'first_app_csharp_browser_fixture::first_app_csharp_cumulative_step_five_uses_owned_typed_fake',
         'first_app_csharp_browser_fixture::first_app_csharp_post_step_five_browser_uses_published_yon'
@@ -87,13 +87,13 @@ class IgnoredBrowserGates {
     {
       name: 'first-app-fsharp',
       group: 'dotnet',
-      prefix: 'TAC_DOTNET_HTTP',
+      prefix: 'KWYCKR_TEST_DOTNET_HTTP',
       tests: ['first_app_csharp_browser_fixture::first_app_fsharp_cumulative_step_four_uses_published_yon']
     },
     {
       name: 'first-app-fsharp-tests',
       group: 'dotnet',
-      prefix: 'TAC_DOTNET_HTTP',
+      prefix: 'KWYCKR_TEST_DOTNET_HTTP',
       tests: [
         'first_app_csharp_browser_fixture::first_app_fsharp_cumulative_step_five_uses_owned_typed_fake',
         'first_app_csharp_browser_fixture::first_app_fsharp_post_step_five_browser_uses_published_yon'
@@ -102,19 +102,19 @@ class IgnoredBrowserGates {
     {
       name: 'fsharp-http',
       group: 'dotnet',
-      prefix: 'TAC_DOTNET_HTTP',
+      prefix: 'KWYCKR_TEST_DOTNET_HTTP',
       tests: ['fsharp_http_browser_fixture::fsharp_browser_http_uses_existing_task_host_and_real_yon']
     },
     {
       name: 'document-title',
       group: 'kotlin',
-      prefix: 'TAC_DOCUMENT_TITLE',
+      prefix: 'KWYCKR_TEST_DOCUMENT_TITLE',
       tests: ['document_title_browser_fixture::document_title_uses_the_ordinary_kotlin_compiler_and_real_browser_activation']
     },
     {
       name: 'preference-strings',
       group: 'java',
-      prefix: 'TAC_PREFERENCE',
+      prefix: 'KWYCKR_TEST_PREFERENCE',
       tests: ['preference_strings_browser_fixture::java_preference_strings_use_the_ordinary_compiler_and_real_browser_activation']
     }
   ]

@@ -16,7 +16,7 @@ class ProbeLimits:
     MAX_TEXT_LENGTH = 512
     WAIT_SECONDS = 20
     LAUNCH_WAIT_SECONDS = 90
-    APPLICATION = os.environ.get("TAC_PROBE_APPLICATION", "NativeGate")
+    APPLICATION = os.environ.get("KWYCKR_TEST_PROBE_APPLICATION", "NativeGate")
     POLL_SECONDS = 0.2
 
 

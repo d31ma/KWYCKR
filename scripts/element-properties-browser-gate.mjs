@@ -77,7 +77,7 @@ class ElementPropertiesBrowserGate {
 
   /** @returns {PropertyEngine[]} */
   static _selectedEngines() {
-    const requested = process.env.TAC_ELEMENT_PROPERTIES_BROWSERS
+    const requested = process.env.KWYCKR_TEST_ELEMENT_PROPERTIES_BROWSERS
     if (!requested) return /** @type {PropertyEngine[]} */ (ElementPropertiesBrowserGate._engines)
     const engines = requested.split(',')
     for (const engine of engines) assert.ok(ElementPropertiesBrowserGate._engines.includes(engine), `unknown browser ${engine}`)

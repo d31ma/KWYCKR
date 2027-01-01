@@ -13,15 +13,15 @@ assert.equal(process.platform, 'darwin', 'The macOS geolocation check needs macO
 class MacOsGeolocationTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   static binary = ProductBinaries.kwyckr('debug')
-  static root = path.join(process.env.TAC_PROBE_DIR ?? path.join(MacOsGeolocationTest.repository, 'target'), `macos-geolocation-${process.pid}`)
+  static root = path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? path.join(MacOsGeolocationTest.repository, 'target'), `macos-geolocation-${process.pid}`)
   static project = path.join(MacOsGeolocationTest.root, 'project')
   static probe = path.join(MacOsGeolocationTest.root, 'page-checks-macos-probe')
   static application = 'PlaceCheck'
   static identifier = `dev.kwyckr.macos-geolocation.r${Date.now().toString(36)}`
   static reason = 'MA3 checks that a position reaches the page'
   static promptButtons = ['Allow While Using App', 'Allow Once', 'Allow']
-  static waitMilliseconds = Number(process.env.TAC_MACOS_LOCATION_WAIT_SECONDS ?? 600) * 1000
-  static allowItself = process.env.TAC_MACOS_LOCATION_ALLOW !== '0'
+  static waitMilliseconds = Number(process.env.KWYCKR_TEST_MACOS_LOCATION_WAIT_SECONDS ?? 600) * 1000
+  static allowItself = process.env.KWYCKR_TEST_MACOS_LOCATION_ALLOW !== '0'
 
   static files = {
     'client/pages/view.html': '<place-panel hydrate="load" />\n',
@@ -169,7 +169,7 @@ export default class PlaceCheckService {
     } finally {
       spawnSync('/usr/bin/pkill', ['-f', path.join(this.app(), 'Contents/MacOS')])
       this.forgetWebsiteData()
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1' && existsSync(this.root)) rmSync(this.root, { recursive: true, force: true })
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1' && existsSync(this.root)) rmSync(this.root, { recursive: true, force: true })
     }
     const seconds = Math.round((Date.now() - started) / 1000)
     const answeredBy = outcome.allowed ? `the gate (${outcome.allowed})` : 'a person'

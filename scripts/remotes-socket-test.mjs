@@ -11,7 +11,7 @@ import { RunInputs } from './run-inputs.mjs'
 
 class RemotesSocketTest {
   static repository = fileURLToPath(new URL('..', import.meta.url))
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'remotes-socket-'))
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'remotes-socket-'))
 
   static write(name, text) {
     const target = path.join(this.fixture, name)

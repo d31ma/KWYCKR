@@ -4,9 +4,9 @@ struct DotnetHttpBrowserFixture;
 
 impl DotnetHttpBrowserFixture {
     const ENVIRONMENT: [&'static str; 3] = [
-        "TAC_DOTNET_HTTP_FIXTURE_OUT",
+        "KWYCKR_TEST_DOTNET_HTTP_FIXTURE_OUT",
         "KWYCKR_BIN",
-        "TAC_DOTNET_HTTP_SOURCE_COMMIT",
+        "KWYCKR_TEST_DOTNET_HTTP_SOURCE_COMMIT",
     ];
     const CLIENT_FILES: [(&'static str, &'static str); 6] = [
         (

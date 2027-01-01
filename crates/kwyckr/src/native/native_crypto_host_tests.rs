@@ -73,7 +73,7 @@ return results.join(',');";
     #[cfg(target_os = "macos")]
     const IOS_APPLICATION: &str = "CryptoCheck.app";
     #[cfg(target_os = "macos")]
-    const IOS_DEVICE: &str = "TAC_IOS_DEVICE";
+    const IOS_DEVICE: &str = "KWYCKR_TEST_IOS_DEVICE";
 
     fn kept(_store: &str) -> String {
         String::from("kept:ok")
@@ -316,10 +316,10 @@ fn the_ios_crypto_fixture_finds_the_web_view_through_the_window_scene() {
 
 #[cfg(target_os = "macos")]
 #[tokio::test]
-#[ignore = "Requires a booted iOS simulator named by TAC_IOS_DEVICE; run only inside a mac-heavy --vm=ios job"]
+#[ignore = "Requires a booted iOS simulator named by KWYCKR_TEST_IOS_DEVICE; run only inside a mac-heavy --vm=ios job"]
 async fn ios_crypto_keeps_keys_in_the_simulator_keychain_across_a_relaunch() {
     let device = std::env::var(CryptoHostTests::IOS_DEVICE)
-        .expect("TAC_IOS_DEVICE names a booted simulator");
+        .expect("KWYCKR_TEST_IOS_DEVICE names a booted simulator");
     let root = tempfile::tempdir().expect("fixture");
     let bundle = CryptoHostTests::ios_compile(root.path()).await;
     CryptoHostTests::ios_install(&device, &bundle).await;

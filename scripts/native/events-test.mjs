@@ -9,10 +9,10 @@ import { fileURLToPath } from 'node:url';
 
 class NativeEventsTest {
   static root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-  static emitted = process.env.TAC_NATIVE_EVENT_FIXTURES;
+  static emitted = process.env.KWYCKR_TEST_NATIVE_EVENT_FIXTURES;
 }
 
-assert.ok(NativeEventsTest.emitted, 'Set TAC_NATIVE_EVENT_FIXTURES to the emitted native owner fixture directory.');
+assert.ok(NativeEventsTest.emitted, 'Set KWYCKR_TEST_NATIVE_EVENT_FIXTURES to the emitted native owner fixture directory.');
 
 class Owners {
   static first = '00000000-0000-4000-8000-000000000001';
@@ -49,7 +49,7 @@ function run(scratch, program, args, options = {}) {
 }
 
 function verify(result, language) {
-  if (process.env.TAC_NATIVE_EVENT_DEBUG) console.error(result.stdout + result.stderr);
+  if (process.env.KWYCKR_TEST_NATIVE_EVENT_DEBUG) console.error(result.stdout + result.stderr);
   const records = result.stdout.trim().split('\n');
   const answers = records.filter(line=>line.startsWith('R')).map(line=>JSON.parse(line.slice(1)));
   const events = records.filter(line=>line.startsWith('E')).map(line=>JSON.parse(line.slice(1)));
@@ -125,7 +125,7 @@ async function buildOwner(scratch, language, unit, prelude) {
 }
 
 async function main() {
-  const scratch = await mkdtemp(join(process.env.TAC_NATIVE_EVENT_TEST_ROOT || tmpdir(), 'tachyon-native-events-'));
+  const scratch = await mkdtemp(join(process.env.KWYCKR_TEST_NATIVE_EVENT_TEST_ROOT || tmpdir(), 'tachyon-native-events-'));
   const languages = process.argv.slice(2);
   const selected = languages.length ? languages : ['rs', 'swift', 'kt', 'cs'];
   try {

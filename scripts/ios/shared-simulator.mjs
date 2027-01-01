@@ -12,10 +12,10 @@ import path from 'node:path'
 
 export class SharedSimulator {
   static DEFAULT_SET = path.join(homedir(), 'Library/Developer/CoreSimulator/Devices')
-  static VARIABLES = { iPhone: 'TAC_IOS_DEVICE', iPad: 'TAC_IOS_TABLET_DEVICE' }
+  static VARIABLES = { iPhone: 'KWYCKR_TEST_IOS_DEVICE', iPad: 'KWYCKR_TEST_IOS_TABLET_DEVICE' }
   static LIST_MILLISECONDS = 120000
   static CLEANUP_MILLISECONDS = 60000
-  static FAMILIES_VARIABLE = 'TAC_IOS_FAMILIES'
+  static FAMILIES_VARIABLE = 'KWYCKR_TEST_IOS_FAMILIES'
 
   /** @param {string} family @returns {string} */
   static udid(family) {
@@ -55,7 +55,7 @@ export class SharedSimulator {
 
   /** @param {string} privateSet @returns {string} */
   static deviceSet(privateSet) {
-    return process.env.TAC_IOS_DEVICE_SET ?? SharedSimulator.setWhenNotNamed(privateSet)
+    return process.env.KWYCKR_TEST_IOS_DEVICE_SET ?? SharedSimulator.setWhenNotNamed(privateSet)
   }
 
   /** @param {string} privateSet @returns {string} */
@@ -66,7 +66,7 @@ export class SharedSimulator {
 
   /** @param {{ identifier: string, version: string }} runtime @returns {boolean} */
   static wantedRuntime(runtime) {
-    const wanted = process.env.TAC_IOS_RUNTIME ?? ''
+    const wanted = process.env.KWYCKR_TEST_IOS_RUNTIME ?? ''
     return `${runtime.version}.`.startsWith(`${wanted}.`) || runtime.identifier.includes(wanted)
   }
 
@@ -94,7 +94,7 @@ export class SharedSimulator {
     assert.ok(found, `${variable} ${device} is not in the device set ${deviceSet}`)
     assert.equal(found.state, 'Booted', `${variable} ${device} must already be booted`)
     const runtime = SharedSimulator.list(deviceSet, ['runtimes']).runtimes.find((item) => item.identifier === identifier)
-    assert.ok(runtime && SharedSimulator.wantedRuntime(runtime), `${variable} ${device} runs ${identifier}, not iOS ${process.env.TAC_IOS_RUNTIME}`)
+    assert.ok(runtime && SharedSimulator.wantedRuntime(runtime), `${variable} ${device} runs ${identifier}, not iOS ${process.env.KWYCKR_TEST_IOS_RUNTIME}`)
     const type = SharedSimulator.list(deviceSet, ['devicetypes']).devicetypes.find((item) => item.identifier === found.deviceTypeIdentifier)
     assert.equal(type?.productFamily, family, `${variable} ${device} must be an ${family}`)
     console.log(`==> using booted ${type.name} with iOS ${runtime.version} (${variable})`)

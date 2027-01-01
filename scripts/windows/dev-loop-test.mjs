@@ -13,9 +13,9 @@ import { WindowsGate } from './windows-gate.mjs'
 class WindowsDevLoopTest {
   static fixture = WindowsGate.fixture('windows-dev-loop-')
   static handshake = path.join(WindowsDevLoopTest.fixture, 'handshake')
-  static log = process.env.TAC_DEV_LOOP_LOG ?? path.join(WindowsDevLoopTest.fixture, 'preview.log')
+  static log = process.env.KWYCKR_TEST_DEV_LOOP_LOG ?? path.join(WindowsDevLoopTest.fixture, 'preview.log')
   static launcher = fileURLToPath(new URL('./process-group.py', import.meta.url))
-  static python = process.env.TAC_PYTHON ?? 'python'
+  static python = process.env.KWYCKR_TEST_PYTHON ?? 'python'
   static opened = 'Opened the windows app'
   static clickAttempts = 6
   static clickWaitSeconds = 5
@@ -70,7 +70,7 @@ class WindowsDevLoopTest {
     const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', WindowsGate.probe, '-Executable', this.executable(),
       '-StepsFile', file, '-WaitSeconds', String(waitSeconds)]
     const result = await WindowsCommand.run('powershell', args, {
-      cwd: WindowsGate.repository, env: { ...process.env, TAC_PROBE_HANDSHAKE: this.handshake }, timeoutMilliseconds: 300_000,
+      cwd: WindowsGate.repository, env: { ...process.env, KWYCKR_TEST_PROBE_HANDSHAKE: this.handshake }, timeoutMilliseconds: 300_000,
     })
     return { passed: result.status === 0 && !result.error, output: `${result.stdout}${result.stderr}` }
   }
@@ -169,7 +169,7 @@ class WindowsDevLoopTest {
       await this.forceStop()
       console.log(`preview log: ${this.log}`)
     }
-    if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1') WindowsGate.remove(this.fixture)
+    if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1') WindowsGate.remove(this.fixture)
     console.log(`PASS: kwyckr preview --target windows opened the app (WebView2) against http://127.0.0.1:${port}; its Yon calls reached the development server, a style edit arrived without a reload, a page edit reached the app, a manifest edit reopened it, and stopping kwyckr preview closed it.`)
   }
 }

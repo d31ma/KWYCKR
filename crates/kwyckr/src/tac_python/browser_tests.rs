@@ -75,13 +75,13 @@ impl PythonTacFixture {
 
     fn read() -> Self {
         Self {
-            root: PathBuf::from(Self::required("TAC_PYTHON_FIXTURE_OUT")),
+            root: PathBuf::from(Self::required("KWYCKR_TEST_PYTHON_FIXTURE_OUT")),
             core: PathBuf::from(Self::required("KWYCKR_TEST_PYTHON_CORE")),
             binary: crate::explicit_compiler::ExplicitCompiler::path(
                 crate::explicit_compiler::ExplicitCompiler::VARIABLE,
             ),
             repo: Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
-            source: Self::required("TAC_PYTHON_SOURCE_COMMIT")
+            source: Self::required("KWYCKR_TEST_PYTHON_SOURCE_COMMIT")
                 .to_string_lossy()
                 .into_owned(),
         }
@@ -175,8 +175,8 @@ impl PythonTacFixture {
         command
             .arg(self.repo.join("scripts/python-browser-test.mjs"))
             .current_dir(&self.repo)
-            .env("TAC_PYTHON_FIXTURE_OUT", &self.root)
-            .env("TAC_PYTHON_SOURCE_COMMIT", &self.source)
+            .env("KWYCKR_TEST_PYTHON_FIXTURE_OUT", &self.root)
+            .env("KWYCKR_TEST_PYTHON_SOURCE_COMMIT", &self.source)
             .env("KWYCKR_BIN", &self.binary);
         let output =
             yckr_core::node_driver::NodeDriver::run_within(&mut command, Duration::from_mins(16))

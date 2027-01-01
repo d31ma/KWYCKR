@@ -8,8 +8,8 @@ import { MobileAccessibilityFixture } from '../native/mobile-accessibility-fixtu
 import { AndroidAccessibilityTest } from './accessibility-test.mjs'
 
 class AndroidSystemBackTest extends AndroidAccessibilityTest {
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'android-system-back-'))
-  static evidence = process.env.TAC_ANDROID_SYSTEM_BACK_EVIDENCE ?? path.join(AndroidAccessibilityTest.repository, 'target/android-system-back-evidence')
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'android-system-back-'))
+  static evidence = process.env.KWYCKR_TEST_ANDROID_SYSTEM_BACK_EVIDENCE ?? path.join(AndroidAccessibilityTest.repository, 'target/android-system-back-evidence')
   static gestureNavigation = '2'
 
   static resumed() {

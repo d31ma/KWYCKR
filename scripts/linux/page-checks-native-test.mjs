@@ -15,7 +15,7 @@ class LinuxPageChecksTest {
   /** @type {'debug'|'release'} */
   static profile = 'debug'
   static binary = ProductBinaries.kwyckr(LinuxPageChecksTest.profile)
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'linux-page-checks-'))
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'linux-page-checks-'))
   static application = PageChecksFixture.application
   static pageOrigin = 'tachyon://app'
   static stopRequest = PageChecksFixture.stopRequest
@@ -82,8 +82,8 @@ timeout 120s python3 "$PROBE" "$SECOND_STEPS"`
       PROBE: path.join(this.repository, 'scripts/linux/page-checks-probe.py'),
       FIRST_STEPS: JSON.stringify(this.firstLaunchSteps),
       SECOND_STEPS: JSON.stringify(this.secondLaunchSteps),
-      TAC_PROBE_APPLICATION: this.application,
-      TAC_PROBE_HANDSHAKE: path.join(this.fixture, 'handshake'),
+      KWYCKR_TEST_PROBE_APPLICATION: this.application,
+      KWYCKR_TEST_PROBE_HANDSHAKE: path.join(this.fixture, 'handshake'),
       XDG_RUNTIME_DIR: this.runtimeFolder(),
       XDG_STATE_HOME: path.join(this.fixture, 'state'),
       XDG_DATA_HOME: path.join(this.fixture, 'data'),
@@ -93,7 +93,7 @@ timeout 120s python3 "$PROBE" "$SECOND_STEPS"`
       LIBGL_ALWAYS_SOFTWARE: '1',
       WEBKIT_DMABUF_RENDERER_FORCE_SHM: '1',
     }
-    mkdirSync(env.TAC_PROBE_HANDSHAKE, { recursive: true })
+    mkdirSync(env.KWYCKR_TEST_PROBE_HANDSHAKE, { recursive: true })
     const args = ['--auto-servernum', '--server-args=-screen 0 1024x1400x24', 'dbus-run-session', '--', 'bash', '-c', this.launchScript()]
     return await SupervisedCommand.start('xvfb-run', args, {
       cwd: this.repository, env, timeoutMilliseconds: 480000,

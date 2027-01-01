@@ -45,7 +45,7 @@ class AuthoredNodeBrowserGate {
 
   /** @returns {RetentionEngine[]} */
   static _selectedEngines() {
-    const requested = process.env.TAC_AUTHORED_NODE_BROWSERS
+    const requested = process.env.KWYCKR_TEST_AUTHORED_NODE_BROWSERS
     if (!requested) return /** @type {RetentionEngine[]} */ (AuthoredNodeBrowserGate._engines)
     const engines = requested.split(',')
     for (const engine of engines) assert.ok(AuthoredNodeBrowserGate._engines.includes(engine), `unknown browser ${engine}`)

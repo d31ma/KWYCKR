@@ -20,7 +20,7 @@ class IosWindowSettingsGate {
   static appId = 'dev.kwyckr.window-settings';
   static refusalId = 'dev.kwyckr.window-refusal';
   static reader = path.join(IosWindowSettingsGate.root, 'screenshot-text');
-  static evidence = process.env.TAC_IOS_WINDOW_EVIDENCE ?? path.join(IosWindowSettingsGate.repo, 'target/ios-window-settings-evidence');
+  static evidence = process.env.KWYCKR_TEST_IOS_WINDOW_EVIDENCE ?? path.join(IosWindowSettingsGate.repo, 'target/ios-window-settings-evidence');
   static devices = [];
   static usedDevices = [];
   static styles = { default: 0, lightContent: 1, darkContent: 3 };

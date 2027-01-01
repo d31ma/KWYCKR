@@ -13,12 +13,12 @@ import { MachineToolchains } from './machine-toolchains.mjs'
 
 class WindowControlsGate {
   static binary = ProductBinaries.kwyckr('release')
-  static browsers = (process.env.TAC_WINDOW_BROWSERS ?? 'chromium,firefox,webkit').split(',')
+  static browsers = (process.env.KWYCKR_TEST_WINDOW_BROWSERS ?? 'chromium,firefox,webkit').split(',')
   static launchers = { chromium, firefox, webkit }
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' }
   static withJava = MachineToolchains.exists('teavmHome')
   static allLanguages = ['js', 'ts', 'rust', 'go', 'csharp', 'fsharp', 'kotlin', 'dart', 'ruby', 'swift', ...(WindowControlsGate.withJava ? ['java'] : [])]
-  static languages = process.env.TAC_WINDOW_LANGUAGES?.split(',') ?? WindowControlsGate.allLanguages
+  static languages = process.env.KWYCKR_TEST_WINDOW_LANGUAGES?.split(',') ?? WindowControlsGate.allLanguages
   static grants = ['minimize', 'resize', 'title']
   static notGranted = 'The close window control is not granted. Add "close" to tac.application.window.controls in client/manifest.json.'
   static noWindow = 'The minimize window control needs the native app window.'
@@ -503,7 +503,7 @@ final class JavaWindowService {
   }
 
   static async main() {
-    if (process.env.TAC_BROWSER_REQUIRE_TOOLCHAINS && !WindowControlsGate.withJava) throw new Error('TAC_BROWSER_REQUIRE_TOOLCHAINS is set, but application.local.json names no toolchains.teavmHome with the TeaVM jars for Java')
+    if (process.env.KWYCKR_TEST_BROWSER_REQUIRE_TOOLCHAINS && !WindowControlsGate.withJava) throw new Error('KWYCKR_TEST_BROWSER_REQUIRE_TOOLCHAINS is set, but application.local.json names no toolchains.teavmHome with the TeaVM jars for Java')
     const project = mkdtempSync(path.join(tmpdir(), 'tachyon-window-controls-'))
     const server = createServer(WindowControlsGate.handler(project))
     try {

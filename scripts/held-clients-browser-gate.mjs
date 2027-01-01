@@ -18,8 +18,8 @@ class HeldClientsGate {
   static profile = 'release'
   static binary = ProductBinaries.kwyckr(HeldClientsGate.profile)
   static engines = { chromium, firefox, webkit }
-  static browsers = (process.env.TAC_HELD_CLIENT_BROWSERS ?? 'chromium,firefox,webkit').split(',')
-  static languages = (process.env.TAC_HELD_CLIENT_LANGUAGES ?? 'rs,go,dart,swift,kt,java,cs,fs,hpp').split(',')
+  static browsers = (process.env.KWYCKR_TEST_HELD_CLIENT_BROWSERS ?? 'chromium,firefox,webkit').split(',')
+  static languages = (process.env.KWYCKR_TEST_HELD_CLIENT_LANGUAGES ?? 'rs,go,dart,swift,kt,java,cs,fs,hpp').split(',')
   static manifest = { tac: { visibility: { check: false }, duplication: { check: false } } }
   static page = '<chat-room hydrate="load" />\n<ticks-stream hydrate="load" />\n'
   static buildTimeout = 900_000

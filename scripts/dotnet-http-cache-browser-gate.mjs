@@ -23,7 +23,7 @@ class DotnetHttpCacheBrowserGate {
 
   /** @returns {Promise<void>} */
   static async #secure() {
-    assert.equal(process.env.TAC_DOTNET_HTTP_BROWSER ?? 'chromium', 'chromium', 'the named secure-origin mapping is explicitly Chromium-only')
+    assert.equal(process.env.KWYCKR_TEST_DOTNET_HTTP_BROWSER ?? 'chromium', 'chromium', 'the named secure-origin mapping is explicitly Chromium-only')
     const network = new DotnetHttpCacheTestOrigin()
     await DotnetHttpBrowserGate.run((page, origin, diagnostics) => DotnetHttpCacheBrowserGate.#secureProbe(page, origin, diagnostics, network), 'ordinary C# cached HTTPClient with real Yon and real controlling service-worker CacheStorage, POST eviction and no-cache override; Chromium local TLS test identity only', {
       origin: (upstream, fixture, probe) => network.run(upstream, fixture, probe),

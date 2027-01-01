@@ -5,7 +5,7 @@ import { BrandedUnsupported } from './webdriver-browser.mjs'
 import { ShareSheet } from './share-sheet.mjs'
 
 export class AndroidChrome {
-  static package = process.env.TAC_BRANDED_ANDROID_PACKAGE ?? 'com.android.chrome'
+  static package = process.env.KWYCKR_TEST_BRANDED_ANDROID_PACKAGE ?? 'com.android.chrome'
   static activity = 'com.google.android.apps.chrome.Main'
   static socket = 'chrome_devtools_remote'
   static flags = '_ --disable-fre --no-default-browser-check --no-first-run --disable-features=SigninPromo'
@@ -23,7 +23,7 @@ export class AndroidChrome {
   /** @param {string[]} args */
   static async adb(args) {
     const serial = process.env.ANDROID_SERIAL ? ['-s', process.env.ANDROID_SERIAL] : []
-    const { stdout } = await promisify(execFile)(process.env.TAC_BRANDED_ADB ?? 'adb', [...serial, ...args], { timeout: 60_000 })
+    const { stdout } = await promisify(execFile)(process.env.KWYCKR_TEST_BRANDED_ADB ?? 'adb', [...serial, ...args], { timeout: 60_000 })
     return stdout.trim()
   }
 

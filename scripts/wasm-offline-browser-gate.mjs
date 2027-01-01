@@ -23,7 +23,7 @@ class WasmOfflineGate {
   static engines = ['chromium', 'firefox', 'webkit']
   /** @type {Record<string, BrowserType>} */
   static launchers = { chromium, firefox, webkit }
-  static selected = (process.env.TAC_WASM_OFFLINE_BROWSERS ?? WasmOfflineGate.engines.join(',')).split(',')
+  static selected = (process.env.KWYCKR_TEST_WASM_OFFLINE_BROWSERS ?? WasmOfflineGate.engines.join(',')).split(',')
   static emulatedOffline = ['chromium', 'firefox']
   static offlineNote = /^Offline: .*$/gm
   static browserRequests = ['/favicon.ico']
@@ -35,7 +35,7 @@ class WasmOfflineGate {
 
   /** @returns {string[]} */
   static languages() {
-    const chosen = process.env.TAC_WASM_OFFLINE_LANGUAGES?.split(',')
+    const chosen = process.env.KWYCKR_TEST_WASM_OFFLINE_LANGUAGES?.split(',')
     const present = readdirSync(WasmOfflineGate.fixtures).filter(name => existsSync(path.join(WasmOfflineGate.fixtures, name, 'expected.json')))
     const unknown = (chosen ?? []).filter(name => !present.includes(name))
     if (unknown.length) throw new Error(`no page program fixture for ${unknown.join(', ')}; the fixtures are ${present.join(', ')}`)

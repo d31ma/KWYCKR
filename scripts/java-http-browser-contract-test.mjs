@@ -282,10 +282,10 @@ class ${name} {
     assert.ok(phases.length <= 1, 'choose one fixture phase')
     const phase = phases[0]?.slice('--phase='.length) ?? 'all'
     const binary = ProductBinaries.chosenKwyckr()
-    const output = process.env.TAC_JAVA_HTTP_ARTIFACT_ROOT
+    const output = process.env.KWYCKR_TEST_JAVA_HTTP_ARTIFACT_ROOT
     assert.ok(binary && path.isAbsolute(binary), 'KWYCKR_BIN must name the coordinator-qualified compiler')
-    assert.ok(output && path.isAbsolute(output), 'TAC_JAVA_HTTP_ARTIFACT_ROOT must name an external retained output folder')
-    assert.ok(process.env.TAC_COMPILER_SOURCE_SHA?.match(/^[a-f0-9]{40}$/), 'record the actual compiler source SHA in TAC_COMPILER_SOURCE_SHA')
+    assert.ok(output && path.isAbsolute(output), 'KWYCKR_TEST_JAVA_HTTP_ARTIFACT_ROOT must name an external retained output folder')
+    assert.ok(process.env.KWYCKR_TEST_COMPILER_SOURCE_SHA?.match(/^[a-f0-9]{40}$/), 'record the actual compiler source SHA in KWYCKR_TEST_COMPILER_SOURCE_SHA')
     return { phase, binary, output }
   }
 
@@ -522,7 +522,7 @@ class ${name} {
       })
       await writeFile(path.join(options.output, 'suite.log'), result.stdout + result.stderr)
       await JavaHttpContract.record(options.output, 'suite-receipt', {
-        fixtureSourcePin: JavaHttpContract.sourcePin, compilerSource: process.env.TAC_COMPILER_SOURCE_SHA,
+        fixtureSourcePin: JavaHttpContract.sourcePin, compilerSource: process.env.KWYCKR_TEST_COMPILER_SOURCE_SHA,
         scriptSha256: createHash('sha256').update(await readFile(script)).digest('hex'),
         compilerSourceIsCallerSupplied: true, phase: options.phase, runtimeAttempted: true,
         acceptanceScope: options.phase === 'all' ? 'complete-contract' : 'diagnostic-stage',
@@ -541,7 +541,7 @@ class ${name} {
     const rows = []
     for (const phase of phases) rows.push(await JavaHttpContract.phase(options, phase))
     await JavaHttpContract.record(options.output, 'results', {
-      fixtureSourcePin: JavaHttpContract.sourcePin, compilerSource: process.env.TAC_COMPILER_SOURCE_SHA,
+      fixtureSourcePin: JavaHttpContract.sourcePin, compilerSource: process.env.KWYCKR_TEST_COMPILER_SOURCE_SHA,
       defaultBudgets: true, rows,
     })
   }

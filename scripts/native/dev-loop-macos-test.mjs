@@ -14,9 +14,9 @@ class MacOsDevLoopTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   /** @type {'debug'|'release'} */
   static profile = 'debug'
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'macos-dev-loop-'))
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'macos-dev-loop-'))
   static probe = path.join(MacOsDevLoopTest.fixture, 'page-checks-macos-probe')
-  static log = process.env.TAC_DEV_LOOP_LOG ?? path.join(MacOsDevLoopTest.fixture, 'preview.log')
+  static log = process.env.KWYCKR_TEST_DEV_LOOP_LOG ?? path.join(MacOsDevLoopTest.fixture, 'preview.log')
   static opened = 'Opened the macos app'
   static waitAttempts = 2
   static clickAttempts = 6
@@ -171,7 +171,7 @@ class MacOsDevLoopTest {
       if (executables !== '') spawnSync('/usr/bin/pkill', ['-f', executables])
       this.forgetWebsiteData()
       console.log(`preview log: ${this.log}`)
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1' && existsSync(this.fixture)) rmSync(this.fixture, { recursive: true, force: true })
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1' && existsSync(this.fixture)) rmSync(this.fixture, { recursive: true, force: true })
     }
     console.log(`PASS: ty preview --target macos opened the app against http://127.0.0.1:${port}; its Yon calls reached the development server, a style edit arrived without a reload, a page edit reached the app, a manifest edit reopened it, and stopping ty preview closed it.`)
   }

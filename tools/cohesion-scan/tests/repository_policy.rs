@@ -600,7 +600,7 @@ fn assert_pinned_actions(root: &Path, workflow: &Path, contents: &str) {
 }
 
 #[test]
-fn project_environment_variables_use_domain_namespaces() -> Result<(), Box<dyn std::error::Error>> {
+fn removed_environment_namespaces_do_not_return() -> Result<(), Box<dyn std::error::Error>> {
     let root = repository_root();
     let mut files = Vec::new();
     for directory in [".github", "crates", "scripts", "website/tests"] {
@@ -649,9 +649,64 @@ fn project_environment_variables_use_domain_namespaces() -> Result<(), Box<dyn s
 
     assert!(
         violations.is_empty(),
-        "project environment variables must start with TAC_ or YON_, and removed namespaces must not return: {violations:?}"
+        "removed namespaces of environment variables must not return: {violations:?}"
     );
     Ok(())
+}
+
+#[test]
+fn test_and_script_settings_use_no_old_tool_name() -> Result<(), Box<dyn std::error::Error>> {
+    let root = repository_root();
+    let kept = fs::read_to_string(root.join("tools/cohesion-scan/tests/kept_setting_names.txt"))?;
+    let kept: BTreeSet<&str> = kept.lines().collect();
+    let every_old_name: &[&str] = &["TAC_", "TACHYON_", "SNIPPET_HOST_TY"];
+    let mut found = Vec::new();
+    for (folder, prefixes) in [
+        (".github", every_old_name),
+        ("crates", &["TAC_"]),
+        ("runtimes", every_old_name),
+        ("scripts", every_old_name),
+        ("website/runner", every_old_name),
+        ("website/scripts", every_old_name),
+        ("website/tests", every_old_name),
+    ] {
+        let paths = collect_files_of(
+            &root.join(folder),
+            &[
+                "js", "json", "mjs", "ps1", "py", "rb", "rs", "sh", "swift", "ts", "yaml", "yml",
+            ],
+        )?;
+        let texts = TextFiles::read(&paths)?;
+        for (path, contents) in paths.iter().zip(&texts) {
+            let names = old_setting_names(contents, prefixes, &kept);
+            found.extend(names.map(|name| format!("{}: {name}", path.display())));
+        }
+    }
+    assert!(
+        found.is_empty(),
+        "a test or script setting starts with KWYCKR_, not with an old tool name: {found:#?}"
+    );
+    Ok(())
+}
+
+fn old_setting_names<'text>(
+    contents: &'text str,
+    prefixes: &'text [&'text str],
+    kept: &'text BTreeSet<&str>,
+) -> impl Iterator<Item = &'text str> {
+    contents
+        .split(|character: char| !is_name_character(character))
+        .map(|word| word.trim_start_matches("TEST_RUNNER_"))
+        .filter(move |word| prefixes.iter().any(|prefix| word.starts_with(prefix)))
+        .filter(move |word| !kept.contains(word))
+}
+
+#[test]
+fn the_old_setting_check_reads_whole_names() {
+    let kept = BTreeSet::from(["TAC_KEPT"]);
+    let text = "TEST_RUNNER_TAC_ONE=1 ${TAC_TWO:-x} process.env.TAC_KEPT STAC_K KWYCKR_TEST_TAC_X";
+    let names: Vec<&str> = old_setting_names(text, &["TAC_"], &kept).collect();
+    assert_eq!(names, ["TAC_ONE", "TAC_TWO"]);
 }
 
 #[test]
@@ -1373,8 +1428,8 @@ fn ci_runs_the_browser_gates_that_exist() -> Result<(), Box<dyn std::error::Erro
         "node website/scripts/check-responsive.mjs",
         "node website/scripts/check-migration.mjs",
         "node scripts/ignored-browser-gates.mjs --groups=dotnet,kotlin,java",
-        "TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS: \"1\"",
-        "TAC_BROWSER_REQUIRE_TOOLCHAINS: \"1\"",
+        "KWYCKR_TEST_KOTLIN_WEB_REQUIRE_TOOLCHAINS: \"1\"",
+        "KWYCKR_TEST_BROWSER_REQUIRE_TOOLCHAINS: \"1\"",
         "run: bun run test:${{ matrix.gate }}",
     ] {
         assert!(workflow.contains(step), "CI does not run `{step}`");

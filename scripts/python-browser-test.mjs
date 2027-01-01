@@ -16,9 +16,9 @@ class PythonTacGate {
   static offlineFiles = [...PythonTacGate.assets.map(name => `/.tachyon/services/python/314.0.7/${name}`), '/.tachyon/services/CounterService.js', '/.tachyon/services/AuditService.js', '/.tachyon/services/LibraryService.js']
 
   static async run() {
-    const fixture = path.resolve(PythonTacGate.required('TAC_PYTHON_FIXTURE_OUT'))
+    const fixture = path.resolve(PythonTacGate.required('KWYCKR_TEST_PYTHON_FIXTURE_OUT'))
     const binary = path.resolve(ProductBinaries.kwyckr('release'))
-    const sourceCommit = PythonTacGate.required('TAC_PYTHON_SOURCE_COMMIT')
+    const sourceCommit = PythonTacGate.required('KWYCKR_TEST_PYTHON_SOURCE_COMMIT')
     const compilerSha256 = createHash('sha256').update(await readFile(binary)).digest('hex')
     const engines = PythonTacGate.selectedEngines()
     const run = { fixture, sourceCommit, compilerReferenceBinary: binary, compilerReferenceBinarySha256: compilerSha256 }
@@ -28,7 +28,7 @@ class PythonTacGate {
   }
 
   static selectedEngines() {
-    const requested = process.env.TAC_PYTHON_BROWSERS
+    const requested = process.env.KWYCKR_TEST_PYTHON_BROWSERS
     if (!requested) return PythonTacGate.engines
     const engines = requested.split(',')
     for (const engine of engines) assert.ok(PythonTacGate.engines.includes(engine), `unknown browser ${engine}`)

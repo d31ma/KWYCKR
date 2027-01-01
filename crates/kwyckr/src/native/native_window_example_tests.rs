@@ -173,7 +173,7 @@ impl NativeWindowExampleCheck {
 #[tokio::test]
 #[ignore = "requires staged native website examples and macOS/.NET/Android SDKs"]
 async fn staged_native_window_examples_use_supervised_tools() {
-    let root =
-        std::env::var_os("TAC_NATIVE_WINDOW_OUT").expect("explicit staged example root required");
+    let root = std::env::var_os("KWYCKR_TEST_NATIVE_WINDOW_OUT")
+        .expect("explicit staged example root required");
     NativeWindowExampleCheck::run(&PathBuf::from(root)).await;
 }

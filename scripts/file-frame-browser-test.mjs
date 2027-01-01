@@ -14,7 +14,7 @@ class FileFrameBrowserTest {
   /** @type {'debug'|'release'} */
   static profile = 'release'
   static binary = ProductBinaries.kwyckr(FileFrameBrowserTest.profile)
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'file-frame-'))
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'file-frame-'))
   static browsers = { chromium, firefox, webkit }
   static timeout = 15000
   static loadWait = 3000

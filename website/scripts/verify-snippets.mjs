@@ -54,7 +54,7 @@ class Settings {
   static binary = findCheckedFrontend(Settings.products.frontend.path)
   /** @type {{binary: string, environment: NodeJS.ProcessEnv} | undefined} */
   static wholeApp = undefined
-  static bun = process.env.TAC_BUN ?? 'bun'
+  static bun = process.env.KWYCKR_TEST_BUN ?? 'bun'
   static {
     prepareToolEnvironment(Settings.repo, Settings.bun)
   }

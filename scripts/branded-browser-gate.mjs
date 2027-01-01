@@ -19,9 +19,9 @@ class BrandedBrowserGate {
   static webdriver = ['safari', 'ios-safari', 'webkitgtk-webdriver']
   static browsers = { safari: 'webkit', 'ios-safari': 'webkit', chrome: 'chromium', msedge: 'chromium', 'android-chrome': 'chromium', 'webkitgtk-webdriver': 'webkit' }
   static engineVariables = [
-    'TAC_PAGE_PROGRAM_BROWSERS', 'TAC_ASYNC_LISTENER_BROWSERS', 'TAC_HELD_CLIENT_BROWSERS', 'TAC_WINDOW_BROWSERS', 'TAC_CACHED_CLIENT_BROWSERS',
-    'TAC_WEB_APIS_BROWSERS', 'TAC_STORAGE_BROWSERS', 'TAC_COMPONENT_SCOPE_BROWSERS', 'TAC_LOGIC_CONTROLS_BROWSERS', 'TAC_SVG_NAMESPACE_BROWSERS',
-    'TAC_SCAFFOLD_BROWSERS', 'TAC_WASM_OFFLINE_BROWSERS', 'TAC_ADAPTER_BROWSERS', 'TAC_AUTHORED_NODE_BROWSERS', 'TAC_OFFLINE_BROWSERS', 'TAC_YON_READS_BROWSERS', 'TAC_BROWSER_HTTP_BROWSERS', 'TAC_PYTHON_BROWSERS',
+    'KWYCKR_TEST_PAGE_PROGRAM_BROWSERS', 'KWYCKR_TEST_ASYNC_LISTENER_BROWSERS', 'KWYCKR_TEST_HELD_CLIENT_BROWSERS', 'KWYCKR_TEST_WINDOW_BROWSERS', 'KWYCKR_TEST_CACHED_CLIENT_BROWSERS',
+    'KWYCKR_TEST_WEB_APIS_BROWSERS', 'KWYCKR_TEST_STORAGE_BROWSERS', 'KWYCKR_TEST_COMPONENT_SCOPE_BROWSERS', 'KWYCKR_TEST_LOGIC_CONTROLS_BROWSERS', 'KWYCKR_TEST_SVG_NAMESPACE_BROWSERS',
+    'KWYCKR_TEST_SCAFFOLD_BROWSERS', 'KWYCKR_TEST_WASM_OFFLINE_BROWSERS', 'KWYCKR_TEST_ADAPTER_BROWSERS', 'KWYCKR_TEST_AUTHORED_NODE_BROWSERS', 'KWYCKR_TEST_OFFLINE_BROWSERS', 'KWYCKR_TEST_SERVER_READS_BROWSERS', 'KWYCKR_TEST_BROWSER_HTTP_BROWSERS', 'KWYCKR_TEST_PYTHON_BROWSERS',
   ]
 
   /** @type {BrandedGate[]} */
@@ -74,7 +74,7 @@ class BrandedBrowserGate {
   static environment(browser, engine, receipt) {
     const engines = Object.fromEntries(BrandedBrowserGate.engineVariables.map((name) => [name, engine]))
     const compilers = { KWYCKR_BIN: ProductBinaries.kwyckr(BrandedBrowserGate.profile), KYCKR_BIN: ProductBinaries.kyckr() }
-    return { ...compilers, ...process.env, ...engines, TAC_BRANDED_BROWSER: browser, TAC_BRANDED_RECEIPT: receipt }
+    return { ...compilers, ...process.env, ...engines, KWYCKR_TEST_BRANDED_BROWSER: browser, KWYCKR_TEST_BRANDED_RECEIPT: receipt }
   }
 
   /** @param {string} receipt @returns {string[]} */
@@ -110,7 +110,7 @@ class BrandedBrowserGate {
   }
 
   static async main() {
-    const browser = BrandedBrowserGate.option('--browser=') ?? process.env.TAC_BRANDED_BROWSER ?? ''
+    const browser = BrandedBrowserGate.option('--browser=') ?? process.env.KWYCKR_TEST_BRANDED_BROWSER ?? ''
     if (!(browser in BrandedBrowserGate.browsers)) throw new Error(`--browser= must be one of ${Object.keys(BrandedBrowserGate.browsers).join(', ')}`)
     const logs = path.resolve(BrandedBrowserGate.option('--logs=') ?? path.join(tmpdir(), `tachyon-branded-${browser}`))
     mkdirSync(logs, { recursive: true })

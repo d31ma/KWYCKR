@@ -24,7 +24,7 @@ private final class TitleBarCheck {
 
     init(_ delegate: AppDelegate) {
         self.delegate = delegate
-        screenshots = ProcessInfo.processInfo.environment["TAC_TITLE_BAR_SCREENSHOTS"] ?? NSTemporaryDirectory()
+        screenshots = ProcessInfo.processInfo.environment["KWYCKR_TEST_TITLE_BAR_SCREENSHOTS"] ?? NSTemporaryDirectory()
     }
 
     func run() async throws {

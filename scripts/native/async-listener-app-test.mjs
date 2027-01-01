@@ -550,12 +550,12 @@ export default class SharedProbeService {
 
 class AsyncListenerAppTest {
   static binary = ProductBinaries.kwyckr('debug')
-  static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'async-listener-app-'))
+  static root = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'async-listener-app-'))
   static checks = { listener: AsyncListenerApp, 'shared-setup': SharedSetupApp }
   static check = process.argv.find((argument) => argument.startsWith('--check='))?.slice('--check='.length) ?? 'listener'
   static fixture = AsyncListenerAppTest.checks[AsyncListenerAppTest.check]
-  static appleLanguage = process.env.TAC_LISTENER_LANGUAGE ?? 'swift'
-  static androidLanguage = process.env.TAC_ANDROID_LISTENER_LANGUAGE ?? 'kt'
+  static appleLanguage = process.env.KWYCKR_TEST_LISTENER_LANGUAGE ?? 'swift'
+  static androidLanguage = process.env.KWYCKR_TEST_ANDROID_LISTENER_LANGUAGE ?? 'kt'
   static linuxLanguage = 'rs'
   static windowsLanguage = 'rs'
   static linuxScreen = '1280x900x24'
@@ -769,15 +769,15 @@ exit 1`
 
   static async main() {
     assert.ok(this.fixture, `unknown --check=${this.check}; use ${Object.keys(this.checks).join(' or ')}`)
-    assert.ok(['swift', 'rs'].includes(this.appleLanguage), `unknown TAC_LISTENER_LANGUAGE ${this.appleLanguage}; use swift or rs`)
-    assert.ok(['kt', 'rs'].includes(this.androidLanguage), `unknown TAC_ANDROID_LISTENER_LANGUAGE ${this.androidLanguage}; use kt or rs`)
+    assert.ok(['swift', 'rs'].includes(this.appleLanguage), `unknown KWYCKR_TEST_LISTENER_LANGUAGE ${this.appleLanguage}; use swift or rs`)
+    assert.ok(['kt', 'rs'].includes(this.androidLanguage), `unknown KWYCKR_TEST_ANDROID_LISTENER_LANGUAGE ${this.androidLanguage}; use kt or rs`)
     try {
       for (const target of this.targets) {
         assert.ok(['macos', 'ios', 'android', 'linux', 'windows'].includes(target), `unknown target ${target}; use macos, ios, android, linux or windows`)
         await this[target]()
       }
     } finally {
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
     }
   }
 }

@@ -19,7 +19,7 @@ class MacOsPageChecksTest {
   /** @type {'debug'|'release'} */
   static profile = 'debug'
   static binary = ProductBinaries.kwyckr(MacOsPageChecksTest.profile)
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'macos-page-checks-'))
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'macos-page-checks-'))
   static probe = path.join(MacOsPageChecksTest.fixture, 'page-checks-macos-probe')
   static application = 'PageChecks'
   static identifier = 'dev.kwyckr.page-checks-macos'
@@ -433,7 +433,7 @@ class FreshController {
       await new Promise((resolve) => undeclared.server.close(resolve))
       if (front.server.listening) await this.stopFront(front)
       this.forgetWebsiteData()
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1' && existsSync(this.fixture)) rmSync(this.fixture, { recursive: true, force: true })
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1' && existsSync(this.fixture)) rmSync(this.fixture, { recursive: true, force: true })
     }
     const seconds = Math.round((Date.now() - started) / 1000)
     console.log(`PASS: in the packaged macOS app (WKWebView), connect-src refused ${undeclared.origin} (it saw no request) while the Yon origin answered; Yon answered both network-first reads and only the first cache-first read; with Yon stopped, both reads answered from the page's kept copies while a no-store read failed; a @SessionState field was kept across a navigation to another page and back; the _param route /items/7/ opened with its own native state (root 7, item 9, root 7 again from a fresh owner); a @LocalState field set by a Swift method was read after a reload; a preference string and the Swift-set field survived a quit and restart while the @SessionState field did not (${seconds} s).`)

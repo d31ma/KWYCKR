@@ -13,8 +13,8 @@ export class AndroidAccessibilityTest {
   static binary = ProductBinaries.kwyckr('debug')
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT
   static adb = path.join(AndroidAccessibilityTest.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb')
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'android-accessibility-'))
-  static evidence = process.env.TAC_ANDROID_ACCESSIBILITY_EVIDENCE ?? path.join(AndroidAccessibilityTest.repository, 'target/android-accessibility-evidence')
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'android-accessibility-'))
+  static evidence = process.env.KWYCKR_TEST_ANDROID_ACCESSIBILITY_EVIDENCE ?? path.join(AndroidAccessibilityTest.repository, 'target/android-accessibility-evidence')
   static applicationId = 'dev.kwyckr.accessibility_audit'
   static probeClass = 'AccessibilityProbe'
   static probeDevicePath = '/data/local/tmp/tachyon-accessibility-probe.dex'

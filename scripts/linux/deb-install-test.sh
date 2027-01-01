@@ -16,12 +16,12 @@ need_root() {
 }
 
 in_the_live_desktop() {
-  [[ ${TAC_LINUX_DISPLAY:-x11} == desktop ]]
+  [[ ${KWYCKR_TEST_LINUX_DISPLAY:-x11} == desktop ]]
 }
 
 use_the_live_desktop() {
-  if [[ -z "${TAC_LINUX_DESKTOP_USER:-}" ]]; then
-    echo 'TAC_LINUX_DISPLAY=desktop needs TAC_LINUX_DESKTOP_USER, the user signed in to the desktop, because apt runs as root and the app runs as that user' >&2
+  if [[ -z "${KWYCKR_TEST_LINUX_DESKTOP_USER:-}" ]]; then
+    echo 'KWYCKR_TEST_LINUX_DISPLAY=desktop needs KWYCKR_TEST_LINUX_DESKTOP_USER, the user signed in to the desktop, because apt runs as root and the app runs as that user' >&2
     exit 1
   fi
   local exports
@@ -30,15 +30,15 @@ use_the_live_desktop() {
   local folder
   for folder in "$XDG_STATE_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME"; do
     mkdir -p "$folder"
-    chown "$TAC_LINUX_DESKTOP_USER" "$folder"
+    chown "$KWYCKR_TEST_LINUX_DESKTOP_USER" "$folder"
   done
   chmod 711 "$WORK"
-  echo "==> starting the installed app as $TAC_LINUX_DESKTOP_USER in the live $XDG_SESSION_TYPE desktop session (${XDG_CURRENT_DESKTOP:-unnamed desktop} on ${WAYLAND_DISPLAY:-$DISPLAY})"
+  echo "==> starting the installed app as $KWYCKR_TEST_LINUX_DESKTOP_USER in the live $XDG_SESSION_TYPE desktop session (${XDG_CURRENT_DESKTOP:-unnamed desktop} on ${WAYLAND_DISPLAY:-$DISPLAY})"
 }
 
 beside_display() {
   if in_the_live_desktop; then
-    LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 timeout 150s runuser -u "$TAC_LINUX_DESKTOP_USER" -- "$@"
+    LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 timeout 150s runuser -u "$KWYCKR_TEST_LINUX_DESKTOP_USER" -- "$@"
     return
   fi
   GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 \
@@ -158,7 +158,7 @@ main() {
   launch_until_mounted "its installed .desktop file" gio launch "$DESKTOP_FILE"
   if in_the_live_desktop; then launch_from_the_desktop_menu; fi
   purge_deb
-  echo "PASS: apt installed the release .deb as root, the app started from PATH and from its installed .desktop file (display: ${TAC_LINUX_DISPLAY:-x11}), and apt purge removed it"
+  echo "PASS: apt installed the release .deb as root, the app started from PATH and from its installed .desktop file (display: ${KWYCKR_TEST_LINUX_DISPLAY:-x11}), and apt purge removed it"
 }
 
 main "$@"

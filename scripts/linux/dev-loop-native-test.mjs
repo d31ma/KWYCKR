@@ -13,9 +13,9 @@ class LinuxDevLoopTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   /** @type {'debug'|'release'} */
   static profile = 'debug'
-  static fixture = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'linux-dev-loop-'))
+  static fixture = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'linux-dev-loop-'))
   static application = DevLoopFixture.application
-  static display = process.env.TAC_LINUX_DISPLAY ?? 'x11'
+  static display = process.env.KWYCKR_TEST_LINUX_DISPLAY ?? 'x11'
   static sessionScript = `set -euo pipefail
 mapfile -t preview_arguments <<<"$PREVIEW_ARGUMENTS"
 "$YCKR" "\${preview_arguments[@]}" >"$DEV_LOOP_LOG" 2>&1 &
@@ -45,7 +45,7 @@ exit 1`
       APP: path.join(this.fixture, 'dist/preview/linux', this.application, 'bin', this.application),
       DEV_LOOP_PROJECT: this.fixture,
       DEV_LOOP_LOG: log,
-      TAC_PROBE_APPLICATION: this.application,
+      KWYCKR_TEST_PROBE_APPLICATION: this.application,
       XDG_STATE_HOME: path.join(this.fixture, 'state'),
       XDG_DATA_HOME: path.join(this.fixture, 'data'),
       GTK_A11Y: 'atspi',

@@ -325,7 +325,7 @@ Content-Security-Policy
   honored: the native host policy; connect-src refused an undeclared host in the macOS app (RM1)
 
 reaching the server
-  adapted: The macOS app's pages load from tachyon-app://bundle, so same-origin requests reach no server. Pages and linked Swift and Rust HTTP clients reach the server at tac.yon.origin, run on macOS by scripts/native/server-reach-test.mjs (NET1, LR1). The page holds a linked Rust service's stream and socket clients, and that run reached the server through them too (LR1). The page holds a linked Swift service's stream and socket clients and delivers their messages to it (LS1); TAC_YON_SERVICES=swift server-reach-test.mjs ran that on macOS (MA1). WebAssembly Kotlin and C# services reach it through HTTPClient in the macOS app too (scripts/native/wasm-features-app-test.mjs, MA7).
+  adapted: The macOS app's pages load from tachyon-app://bundle, so same-origin requests reach no server. Pages and linked Swift and Rust HTTP clients reach the server at tac.yon.origin, run on macOS by scripts/native/server-reach-test.mjs (NET1, LR1). The page holds a linked Rust service's stream and socket clients, and that run reached the server through them too (LR1). The page holds a linked Swift service's stream and socket clients and delivers their messages to it (LS1); KWYCKR_TEST_SERVER_SERVICES=swift server-reach-test.mjs ran that on macOS (MA1). WebAssembly Kotlin and C# services reach it through HTTPClient in the macOS app too (scripts/native/wasm-features-app-test.mjs, MA7).
 
 natively linked service languages
   honored: Rust and Swift services are linked into the app; other languages run in the page

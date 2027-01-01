@@ -12,11 +12,11 @@ class AndroidFilePickerGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
   static adb = path.join(AndroidFilePickerGate.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
-  static languages = PageServicesFixture.list('TAC_ANDROID_PICKER_CALLERS', 'js,kt,rs,swift,cs');
+  static languages = PageServicesFixture.list('KWYCKR_TEST_ANDROID_PICKER_CALLERS', 'js,kt,rs,swift,cs');
   static linked = ['kt', 'rs'];
   static fileName = 'tachyon-fp2-notes.txt';
   static device = `/sdcard/Download/${AndroidFilePickerGate.fileName}`;
-  static evidence = process.env.TAC_ANDROID_PICKER_EVIDENCE ?? path.join(AndroidFilePickerGate.repo, 'target/android-file-picker-evidence');
+  static evidence = process.env.KWYCKR_TEST_ANDROID_PICKER_EVIDENCE ?? path.join(AndroidFilePickerGate.repo, 'target/android-file-picker-evidence');
   static pickerPackages = ['com.google.android.documentsui', 'com.android.documentsui'];
   static waitAttempts = 120;
 
@@ -167,7 +167,7 @@ class AndroidFilePickerGate {
       if (port) spawnSync(gate.adb, ['forward', '--remove', `tcp:${port}`], { timeout: 30000 });
       spawnSync(gate.adb, ['shell', 'am', 'force-stop', packageName], { timeout: 30000 });
       spawnSync(gate.adb, ['uninstall', packageName], { timeout: 60000 });
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1') rmSync(project, { recursive: true, force: true });
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1') rmSync(project, { recursive: true, force: true });
     }
   }
 

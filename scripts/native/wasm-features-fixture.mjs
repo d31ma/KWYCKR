@@ -500,8 +500,8 @@ export class WasmFeaturesFixture {
   static idleYon = 'http://127.0.0.1:9'
   static passed = 'Probe passed'
   static failed = 'Probe failed'
-  static diagnose = process.env.TAC_WASM_PROBE_DIAGNOSE === '1'
-  static recorderFirst = process.env.TAC_WASM_RECORDER_FIRST === '1'
+  static diagnose = process.env.KWYCKR_TEST_WASM_PROBE_DIAGNOSE === '1'
+  static recorderFirst = process.env.KWYCKR_TEST_WASM_RECORDER_FIRST === '1'
 
   /** @param {string} project @param {string} name @param {string} text */
   static write(project, name, text) {

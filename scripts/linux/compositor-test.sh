@@ -32,16 +32,16 @@ build_tests() {
 in_mutter() {
   dbus-run-session -- bash -c '
     set -euo pipefail
-    mutter --headless --wayland --no-x11 --wayland-display="$TAC_WAYLAND_DISPLAY_NAME" --virtual-monitor 1280x900 >"$STATE/mutter.log" 2>&1 &
+    mutter --headless --wayland --no-x11 --wayland-display="$KWYCKR_TEST_WAYLAND_DISPLAY_NAME" --virtual-monitor 1280x900 >"$STATE/mutter.log" 2>&1 &
     compositor=$!
     trap '\''kill "$compositor" 2>/dev/null || true; wait "$compositor" 2>/dev/null || true'\'' EXIT
     for _ in $(seq 60); do
-      if [[ -S "$XDG_RUNTIME_DIR/$TAC_WAYLAND_DISPLAY_NAME" ]]; then break; fi
+      if [[ -S "$XDG_RUNTIME_DIR/$KWYCKR_TEST_WAYLAND_DISPLAY_NAME" ]]; then break; fi
       kill -0 "$compositor" 2>/dev/null || { cat "$STATE/mutter.log" >&2; exit 1; }
       sleep 0.5
     done
     unset DISPLAY
-    export WAYLAND_DISPLAY="$TAC_WAYLAND_DISPLAY_NAME" GDK_BACKEND=wayland
+    export WAYLAND_DISPLAY="$KWYCKR_TEST_WAYLAND_DISPLAY_NAME" GDK_BACKEND=wayland
     export LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 GDK_DEBUG=no-portals
     export GIO_USE_VFS=local GIO_USE_VOLUME_MONITOR=unix
     filter=$1
@@ -57,7 +57,7 @@ title_bar_tests() {
 
 run_in_mutter() {
   echo '==> running the Linux host tests in a headless mutter Wayland session'
-  export TAC_WAYLAND_DISPLAY_NAME=tachyon-wayland
+  export KWYCKR_TEST_WAYLAND_DISPLAY_NAME=tachyon-wayland
   mutter --version
   in_mutter native::linux_ --skip linux_browser_apis_reach_geoclue_and_the_notification_server --skip linux_package_tests \
     --skip linux_title_bar_tests --skip linux_screen_sharing_needs_the_screen_grant_and_a_screen_cast_portal
@@ -72,7 +72,7 @@ run_in_mutter() {
 }
 
 run_in_wslg() {
-  local socket="${TAC_WSLG_WAYLAND_SOCKET:-/mnt/wslg/runtime-dir/wayland-0}"
+  local socket="${KWYCKR_TEST_WSLG_WAYLAND_SOCKET:-/mnt/wslg/runtime-dir/wayland-0}"
   echo "==> running the Linux host tests in the WSLg Wayland session ($socket)"
   test -S "$socket" || { echo "WSLg has no Wayland socket at $socket" >&2; exit 1; }
   dbus-run-session -- env -u DISPLAY WAYLAND_DISPLAY="$socket" GDK_BACKEND=wayland \
@@ -114,12 +114,12 @@ use_the_live_desktop() {
 }
 
 run_in_desktop() {
-  echo "==> running the Linux host tests in the live $XDG_SESSION_TYPE desktop session (${XDG_CURRENT_DESKTOP:-unnamed desktop} on ${WAYLAND_DISPLAY:-$DISPLAY}, desktop services: ${TAC_DESKTOP_SERVICES:-none})"
+  echo "==> running the Linux host tests in the live $XDG_SESSION_TYPE desktop session (${XDG_CURRENT_DESKTOP:-unnamed desktop} on ${WAYLAND_DISPLAY:-$DISPLAY}, desktop services: ${KWYCKR_TEST_DESKTOP_SERVICES:-none})"
   local skipped=(--skip linux_browser_apis_reach_geoclue_and_the_notification_server --skip linux_package_tests)
   DESKTOP_GAPS=
   if [[ $XDG_SESSION_TYPE == x11 ]]; then
     echo "_NET_WM_CM_S0 owner (0 when the desktop does not composite): $(compositor_owner)"
-  elif [[ " $TAC_DESKTOP_SERVICES " != *' remote-desktop '* ]]; then
+  elif [[ " $KWYCKR_TEST_DESKTOP_SERVICES " != *' remote-desktop '* ]]; then
     echo '==> this Wayland desktop has no Mutter RemoteDesktop, so the browser API, file dialog and title bar tests, which press keys and the pointer through it, do not run'
     skipped+=(--skip linux_browser_api_tests --skip linux_file_picker_tests --skip linux_recorder_tests --skip linux_title_bar_tests)
     DESKTOP_GAPS=' (not run: the browser API, file dialog and title bar tests, because the desktop has no Mutter RemoteDesktop)'

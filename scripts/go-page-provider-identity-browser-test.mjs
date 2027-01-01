@@ -257,9 +257,9 @@ func (service *${className}) Stop() { service.Release() }
   }
 
   static async run() {
-    const output = await RunInputs.folder('TAC_GO_PAGE_OUT', 'tac-go-page-')
+    const output = await RunInputs.folder('KWYCKR_TEST_GO_PAGE_OUT', 'tac-go-page-')
     const binary = RunInputs.binary()
-    const sourceCommit = RunInputs.sourceCommit('TAC_GO_PAGE_SOURCE_COMMIT')
+    const sourceCommit = RunInputs.sourceCommit('KWYCKR_TEST_GO_PAGE_SOURCE_COMMIT')
     const chosen = GoPageProviderIdentity.option('--engine')
     const engines = chosen ? [chosen] : GoPageProviderIdentity.engines
     assert.ok(engines.every(engine => GoPageProviderIdentity.engines.includes(engine)), 'unknown engine; nothing was run')

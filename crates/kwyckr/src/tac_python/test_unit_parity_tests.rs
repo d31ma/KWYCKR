@@ -78,8 +78,11 @@ impl PyodideTestParity {
             .args([Self::CHILD, "--exact", "--ignored", "--nocapture"])
             .arg("--test-threads=1")
             .env("YON_PYTHON_RUNTIME", Self::launcher(scratch))
-            .env("TAC_PYTHON_UNIT_PROJECT", project)
-            .env("TAC_PYTHON_UNIT_RECEIPT", scratch.join("receipt.json"));
+            .env("KWYCKR_TEST_PYTHON_UNIT_PROJECT", project)
+            .env(
+                "KWYCKR_TEST_PYTHON_UNIT_RECEIPT",
+                scratch.join("receipt.json"),
+            );
         let output =
             yckr_core::external_command::run(&mut command, Duration::from_mins(2), 1_048_576)
                 .await
@@ -126,7 +129,7 @@ async fn the_scaffold_python_test_unit_reports_the_same_cases_in_cpython_and_pin
 #[ignore = "runs only as the child of the Pyodide parity test, which sets YON_PYTHON_RUNTIME"]
 fn pyodide_child_prints_the_scaffold_test_report() {
     PyodideTestParity::required("YON_PYTHON_RUNTIME");
-    let project = PyodideTestParity::required("TAC_PYTHON_UNIT_PROJECT");
+    let project = PyodideTestParity::required("KWYCKR_TEST_PYTHON_UNIT_PROJECT");
     let report = crate::client_tests::run(&project, Path::new(PyodideTestParity::UNIT))
         .unwrap_or_else(|error| panic!("Pyodide test unit: {error:?}"));
     println!("{}{report:?}", PyodideTestParity::REPORT);

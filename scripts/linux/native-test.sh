@@ -48,7 +48,7 @@ PY
 }
 
 in_the_live_desktop() {
-  [[ ${TAC_LINUX_DISPLAY:-x11} == desktop ]]
+  [[ ${KWYCKR_TEST_LINUX_DISPLAY:-x11} == desktop ]]
 }
 
 use_the_live_desktop() {
@@ -168,7 +168,7 @@ reach_yon() {
   local services
   for services in javascript rust; do
     echo "==> reaching Yon on its declared origin from the packaged Linux app (${services} services)"
-    KWYCKR_BIN="$KWYCKR_BIN" KYCKR_BIN="$KYCKR_BIN" TAC_YON_SERVICES="$services" \
+    KWYCKR_BIN="$KWYCKR_BIN" KYCKR_BIN="$KYCKR_BIN" KWYCKR_TEST_SERVER_SERVICES="$services" \
       timeout 600s node scripts/linux/server-origin-native-test.mjs
   done
 }
@@ -221,7 +221,7 @@ main() {
   check_release_packages "$FIXTURE"
   reach_yon
   preview_against_the_dev_server
-  echo "PASS: Linux WebView, shared JS/CSS, native ABI, publish, dynamic routes, route isolation, the AppImage and .deb release packages, Yon reach, and ty preview against the dev server (display: ${TAC_LINUX_DISPLAY:-x11})"
+  echo "PASS: Linux WebView, shared JS/CSS, native ABI, publish, dynamic routes, route isolation, the AppImage and .deb release packages, Yon reach, and ty preview against the dev server (display: ${KWYCKR_TEST_LINUX_DISPLAY:-x11})"
 }
 
 main "$@"

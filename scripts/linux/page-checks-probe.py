@@ -98,7 +98,7 @@ class PageChecksProbe:
 
     @staticmethod
     def ask(name):
-        folder = Path(os.environ["TAC_PROBE_HANDSHAKE"])
+        folder = Path(os.environ["KWYCKR_TEST_PROBE_HANDSHAKE"])
         (folder / f"{name}.asked").write_text("asked\n")
         deadline = time.monotonic() + PageChecksProbe.REQUEST_SECONDS
         while time.monotonic() < deadline:

@@ -13,16 +13,16 @@ import { SharedSimulator } from './shared-simulator.mjs'
 class IosRustCrateTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   static binary = ProductBinaries.kwyckr('debug')
-  static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'ios-rust-crate-'))
+  static root = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'ios-rust-crate-'))
   static project = path.join(IosRustCrateTest.root, 'project')
   static deviceSet = SharedSimulator.deviceSet(path.join(IosRustCrateTest.root, 'simulator-devices'))
-  static evidence = process.env.TAC_IOS_RUST_CRATE_EVIDENCE ?? path.join(IosRustCrateTest.repository, 'target/ios-rust-crate-evidence')
+  static evidence = process.env.KWYCKR_TEST_IOS_RUST_CRATE_EVIDENCE ?? path.join(IosRustCrateTest.repository, 'target/ios-rust-crate-evidence')
   static application = 'Greeter'
   static applicationId = 'dev.kwyckr.ios-rust-crate'
   static waitMilliseconds = 120000
   static pollMilliseconds = 250
   static device = ''
-  static runtimeVersion = process.env.TAC_IOS_RUNTIME ?? ''
+  static runtimeVersion = process.env.KWYCKR_TEST_IOS_RUNTIME ?? ''
 
   static files = {
     'client/services/GreetingService.rs': `#[Service]
@@ -212,7 +212,7 @@ final class GreeterProbeService {
     } finally {
       writeFileSync(path.join(this.evidence, 'report.json'), JSON.stringify(report, null, 2) + '\n')
       this.shutdownSimulator()
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
     }
     console.log(`PASS: a Rust service using vendored crates (tiny-greeting, and tiny-platform for iOS only) answered "${report.proof.after}" in the iOS ${report.runtime} simulator app (${report.device}).`)
   }

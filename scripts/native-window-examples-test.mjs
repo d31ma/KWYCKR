@@ -10,14 +10,14 @@ import { SupervisedCommand } from './supervised-command.mjs'
 class NativeWindowExamples {
   static binary = ProductBinaries.kwyckr('debug')
   static repo = fileURLToPath(new URL('../', import.meta.url))
-  static testRepo = process.env.TAC_NATIVE_WINDOW_TEST_REPO ?? NativeWindowExamples.repo
+  static testRepo = process.env.KWYCKR_TEST_NATIVE_WINDOW_TEST_REPO ?? NativeWindowExamples.repo
   static feature = path.join(NativeWindowExamples.repo, 'website/content/features/window-controls')
   static cases = { rs: 'macos', swift: 'macos', cs: 'windows', kt: 'android' }
   static serviceFolders = { rs: 'client/services' }
   static noBuildServers = { UseSharedCompilation: 'false', MSBUILDDISABLENODEREUSE: '1', DOTNET_CLI_USE_MSBUILD_SERVER: '0' }
 
   static async command(tool, args, cwd, environment = process.env) {
-    const timeoutMilliseconds = Number(process.env.TAC_NATIVE_WINDOW_TIMEOUT_MS ?? SupervisedCommand.defaultTimeoutMilliseconds)
+    const timeoutMilliseconds = Number(process.env.KWYCKR_TEST_NATIVE_WINDOW_TIMEOUT_MS ?? SupervisedCommand.defaultTimeoutMilliseconds)
     const result = await SupervisedCommand.run(tool, args, { cwd, env: environment, timeoutMilliseconds, failOnOutputLimit: true })
     assert.equal(result.error, undefined, `${result.error?.message ?? ''}\n${result.stderr}\n${result.stdout}`)
     assert.equal(result.cleanupConfirmed, true, 'native command family cleanup must be confirmed')
@@ -39,12 +39,12 @@ class NativeWindowExamples {
 
   static async run() {
     assert.equal(process.platform, 'darwin', 'native window example matrix requires macOS')
-    const root = path.resolve(process.env.TAC_NATIVE_WINDOW_OUT ?? mkdtempSync(path.join(tmpdir(), 'tachyon-native-window-examples-')))
+    const root = path.resolve(process.env.KWYCKR_TEST_NATIVE_WINDOW_OUT ?? mkdtempSync(path.join(tmpdir(), 'tachyon-native-window-examples-')))
     mkdirSync(root, { recursive: true })
     console.log(`retained native example artifacts: ${root}`)
     for (const [extension, target] of Object.entries(NativeWindowExamples.cases)) await NativeWindowExamples.stage(root, extension, target)
     const test = 'native::native_window_example_tests::staged_native_window_examples_use_supervised_tools'
-    const output = await NativeWindowExamples.command('cargo', ['test', '-p', 'kwyckr', '--lib', '--all-features', test, '--locked', '--', '--exact', '--ignored', '--nocapture', '--test-threads=1'], NativeWindowExamples.testRepo, { ...process.env, ...NativeWindowExamples.noBuildServers, TAC_NATIVE_WINDOW_OUT: root })
+    const output = await NativeWindowExamples.command('cargo', ['test', '-p', 'kwyckr', '--lib', '--all-features', test, '--locked', '--', '--exact', '--ignored', '--nocapture', '--test-threads=1'], NativeWindowExamples.testRepo, { ...process.env, ...NativeWindowExamples.noBuildServers, KWYCKR_TEST_NATIVE_WINDOW_OUT: root })
     assert.match(output, /test result: ok\. 1 passed; 0 failed;/, 'exact supervised verification test must execute')
     console.log(output.trim())
   }

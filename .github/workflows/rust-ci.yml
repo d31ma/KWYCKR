@@ -492,7 +492,7 @@ jobs:
       - name: Connect peers through the page's WebRTC, directly and through a TURN relay
         run: bun run test:peers-browser
         env:
-          TAC_PEERS_REQUIRE_TOOLCHAINS: "1"
+          KWYCKR_TEST_PEERS_REQUIRE_TOOLCHAINS: "1"
 
       - name: Scan a QR code through the page's camera view
         run: bun run test:code-scanner-browser
@@ -628,14 +628,14 @@ jobs:
       - name: Hold the website to its script budget and migration acceptance
         run: |
           set -euo pipefail
-          ./target/release/kwyckr build website --out-dir "${TAC_WEBSITE_OUTPUT}"
+          ./target/release/kwyckr build website --out-dir "${KWYCKR_TEST_WEBSITE_OUTPUT}"
           node website/scripts/check-migration.mjs
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
-          TAC_WEBSITE_OUTPUT: ${{ runner.temp }}/kwyckr-migration-site
-          TAC_WEBSITE_ACCEPTANCE_RECEIPT: ${{ runner.temp }}/website-acceptance-receipt.json
-          TAC_WEBSITE_SOURCE_COMMIT: ${{ github.sha }}
-          TAC_BROWSER_DEPENDENCIES: ${{ github.workspace }}/node_modules
+          KWYCKR_TEST_WEBSITE_OUTPUT: ${{ runner.temp }}/kwyckr-migration-site
+          KWYCKR_TEST_WEBSITE_ACCEPTANCE_RECEIPT: ${{ runner.temp }}/website-acceptance-receipt.json
+          KWYCKR_TEST_WEBSITE_SOURCE_COMMIT: ${{ github.sha }}
+          KWYCKR_TEST_BROWSER_DEPENDENCIES: ${{ github.workspace }}/node_modules
 
       - name: Verify every claim in the parity ledger
         run: bash scripts/compat/verify-ledger.sh
@@ -797,7 +797,7 @@ jobs:
         run: bun run test:${{ matrix.gate }}
         env:
           KWYCKR_BIN: ${{ github.workspace }}/target/release/kwyckr
-          TAC_BROWSER_REQUIRE_TOOLCHAINS: "1"
+          KWYCKR_TEST_BROWSER_REQUIRE_TOOLCHAINS: "1"
 
   macos-native:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',macos-native,'))
@@ -1032,7 +1032,7 @@ jobs:
             tac_web::kotlin_tests:: model_sources::tests::a_kotlin_web_assembly_service_uses_a_model \
             --test-threads=1
         env:
-          TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS: "1"
+          KWYCKR_TEST_KOTLIN_WEB_REQUIRE_TOOLCHAINS: "1"
 
       - name: Build the debug kwyckr engine and install kyckr from KYCKR for the ignored browser gates
         if: matrix.part == 'gates'
@@ -1054,8 +1054,8 @@ jobs:
           cargo test --locked -p kwyckr --lib native::events::tests::native_event_owner_units_are_emitted -- --exact
           node scripts/native/events-test.mjs rs swift kt cs
         env:
-          TAC_NATIVE_EVENT_FIXTURES: ${{ runner.temp }}/native-event-owners
-          TAC_NATIVE_EVENT_TEST_ROOT: ${{ runner.temp }}
+          KWYCKR_TEST_NATIVE_EVENT_FIXTURES: ${{ runner.temp }}/native-event-owners
+          KWYCKR_TEST_NATIVE_EVENT_TEST_ROOT: ${{ runner.temp }}
 
       - name: Run the migrated website acceptance suite
         if: matrix.part == 'gates'
@@ -1381,8 +1381,6 @@ jobs:
     name: Phase 7 sanitizers
     runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/heads/') && vars.TACHYON_SELF_HOSTED == 'true') && fromJSON('["self-hosted","tachyon","linux"]') || 'ubuntu-24.04' }}
     timeout-minutes: 90
-    env:
-      TAC_TEST_TIME_SCALE: "20"
 
     steps:
       - name: Check out source
@@ -1523,7 +1521,7 @@ jobs:
         run: |
           cargo test --locked -p kwyckr-cli --test it -- phase7_cli:: --test-threads=1
         env:
-          TAC_SOAK_ITERATIONS: "200"
+          KWYCKR_TEST_SOAK_ITERATIONS: "200"
 
   provenance:
     if: (github.event_name != 'pull_request' || github.head_ref == 'develop' || startsWith(github.head_ref, 'release/')) && (!inputs.jobs || contains(format(',{0},', inputs.jobs), ',provenance,'))

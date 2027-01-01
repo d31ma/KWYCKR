@@ -61,7 +61,7 @@ relative dependency imports. Empty controller-owned server markers contain no im
 | `bun run styles` | Refreshes each component's generated Tailwind region. Run it after you change a template. |
 | `bun run styles:check` | Checks generated component regions and shared variable registrations without writing files. |
 | `bun run check:responsive` | Checks the layout at many screen widths. Takes `--start-limit=<seconds>` too. |
-| `node scripts/check-migration.mjs` | Runs an extra browser check on a website build you made before with `kwyckr bundle website --out-dir <dir>`. Set these environment variables first: `KWYCKR_BIN` (the `kwyckr` that made the build), `TAC_WEBSITE_OUTPUT` (the build folder), `TAC_WEBSITE_SOURCE_COMMIT` (the commit you built), `TAC_WEBSITE_ACCEPTANCE_RECEIPT` (where to write the JSON result) and `TAC_BROWSER_DEPENDENCIES` (a `node_modules` folder with Playwright). Takes `--start-limit=<seconds>` too. |
+| `node scripts/check-migration.mjs` | Runs an extra browser check on a website build you made before with `kwyckr bundle website --out-dir <dir>`. Set these environment variables first: `KWYCKR_BIN` (the `kwyckr` that made the build), `KWYCKR_TEST_WEBSITE_OUTPUT` (the build folder), `KWYCKR_TEST_WEBSITE_SOURCE_COMMIT` (the commit you built), `KWYCKR_TEST_WEBSITE_ACCEPTANCE_RECEIPT` (where to write the JSON result) and `KWYCKR_TEST_BROWSER_DEPENDENCIES` (a `node_modules` folder with Playwright). Takes `--start-limit=<seconds>` too. |
 
 `verify:snippets` runs before the site is published. An example that does not
 build is worse than no example.
@@ -293,8 +293,7 @@ each `project` folder, build the site, and run
 SNIPPET_HOST_ENGINES=<engine folder> SNIPPET_HOST_WEBSITE=$PWD WEBSITE_PORT=8040
 bun runner/main.ts`; the site and its API are then at
 `http://localhost:8040`. `SNIPPET_HOST_ENGINE_VERSION` picks the engine
-version (default `0.0.0-local`). The old name `SNIPPET_HOST_TY` still
-names the launcher when `SNIPPET_HOST_YCKR` is not set.
+version (default `0.0.0-local`).
 
 ## Styles
 
@@ -337,7 +336,7 @@ their component. The site loads no shared utility stylesheet and no script that
 makes styles.
 
 If this machine keeps dependencies outside the source folder, set
-`TAC_WEBSITE_DEPENDENCIES` to the website's `node_modules` folder when you
+`KWYCKR_TEST_WEBSITE_DEPENDENCIES` to the website's `node_modules` folder when you
 run the generator. You do not need a dependency link inside the synced source.
 
 The theme is dark until the visitor picks another one. `site.css` gives the

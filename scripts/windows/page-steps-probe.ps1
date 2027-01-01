@@ -828,8 +828,8 @@ function Invoke-HistoryButton([string] $direction) {
 }
 
 function Request-Answer([string] $name) {
-    $folder = $env:TAC_PROBE_HANDSHAKE
-    if (-not $folder) { throw 'Set TAC_PROBE_HANDSHAKE to the handshake folder' }
+    $folder = $env:KWYCKR_TEST_PROBE_HANDSHAKE
+    if (-not $folder) { throw 'Set KWYCKR_TEST_PROBE_HANDSHAKE to the handshake folder' }
     Set-Content -LiteralPath (Join-Path $folder "$name.asked") -Value 'asked'
     $done = Join-Path $folder "$name.done"
     $deadline = [DateTime]::UtcNow.AddSeconds($RequestSeconds)

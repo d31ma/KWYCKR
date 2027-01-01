@@ -41,7 +41,7 @@ class ComponentScopeBrowserGate {
   static async run() {
     const binary = ComponentScopeBrowserGate.#binary()
     const engines = ComponentScopeBrowserGate.#selectedEngines()
-    const retainedRoot = process.env.TAC_COMPONENT_SCOPE_FIXTURE_OUT
+    const retainedRoot = process.env.KWYCKR_TEST_COMPONENT_SCOPE_FIXTURE_OUT
     const root = retainedRoot ? path.resolve(retainedRoot) : await mkdtemp(path.join(tmpdir(), 'tac-component-scope-'))
     try {
       await cp(path.join(ComponentScopeBrowserGate.#repository, ComponentScopeBrowserGate.#fixture), root, { recursive: true })
@@ -50,7 +50,7 @@ class ComponentScopeBrowserGate {
       const run = {
         root,
         retained: Boolean(retainedRoot),
-        sourceCommit: process.env.TAC_COMPONENT_SCOPE_SOURCE_COMMIT ?? await ComponentScopeBrowserGate.#headCommit(),
+        sourceCommit: process.env.KWYCKR_TEST_COMPONENT_SCOPE_SOURCE_COMMIT ?? await ComponentScopeBrowserGate.#headCommit(),
         compilerSha256: createHash('sha256').update(await readFile(binary)).digest('hex'),
       }
       await withServer(binary, ['preview', root, '--static', '--out-dir', 'dist', '--port', '0'], async request => {
@@ -93,7 +93,7 @@ class ComponentScopeBrowserGate {
 
   /** @returns {ScopeEngine[]} */
   static #selectedEngines() {
-    const requested = process.env.TAC_COMPONENT_SCOPE_BROWSERS
+    const requested = process.env.KWYCKR_TEST_COMPONENT_SCOPE_BROWSERS
     if (!requested) return /** @type {ScopeEngine[]} */ (ComponentScopeBrowserGate.#engines)
     const engines = requested.split(',')
     for (const engine of engines) assert.ok(ComponentScopeBrowserGate.#engines.includes(engine), `unknown browser ${engine}`)

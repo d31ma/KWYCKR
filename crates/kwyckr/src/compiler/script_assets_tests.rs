@@ -241,9 +241,9 @@ async fn script_assets_managed_javascript_graph_preserves_module_and_ambient_uti
 }
 
 #[tokio::test]
-#[ignore = "requires TAC_SCRIPT_ASSET_BUNDLE pointing to a completed CLI web bundle"]
+#[ignore = "requires KWYCKR_TEST_SCRIPT_ASSET_BUNDLE pointing to a completed CLI web bundle"]
 async fn script_assets_completed_native_bundle_executes_authored_utility() {
-    let root = std::env::var_os("TAC_SCRIPT_ASSET_BUNDLE").expect("completed bundle path");
+    let root = std::env::var_os("KWYCKR_TEST_SCRIPT_ASSET_BUNDLE").expect("completed bundle path");
     let mut command = yckr_core::node_driver::NodeDriver::async_command();
     command.args([
         "--input-type=module",
@@ -366,9 +366,10 @@ fn script_assets_refuse_unchecked_mjs_utilities() {
 }
 
 #[tokio::test]
-#[ignore = "requires TAC_MONITOR_SCRIPT_BUNDLE pointing to a completed copied monitor fixture bundle"]
+#[ignore = "requires KWYCKR_TEST_MONITOR_SCRIPT_BUNDLE pointing to a completed copied monitor fixture bundle"]
 async fn script_assets_completed_monitor_bundle_executes_dependency_and_utility_module() {
-    let source = std::env::var_os("TAC_MONITOR_SCRIPT_BUNDLE").expect("completed bundle path");
+    let source =
+        std::env::var_os("KWYCKR_TEST_MONITOR_SCRIPT_BUNDLE").expect("completed bundle path");
     let copied = tempfile::tempdir().expect("probe bundle copy");
     ScriptAssetFixture::copy_bundle(Path::new(&source), copied.path());
     ScriptAssetFixture::write(copied.path(), "package.json", "{\"type\":\"module\"}");

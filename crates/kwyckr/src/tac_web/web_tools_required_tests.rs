@@ -12,8 +12,8 @@ impl WebToolsRequired {
     const CONTINUOUS_INTEGRATION: &'static str = "CI";
     const REQUIREMENTS: [&'static str; 3] = [
         Self::CONTINUOUS_INTEGRATION,
-        "TAC_TEST_UNITS_REQUIRE_TOOLCHAINS",
-        "TAC_KOTLIN_WEB_REQUIRE_TOOLCHAINS",
+        "KWYCKR_TEST_UNITS_REQUIRE_TOOLCHAINS",
+        "KWYCKR_TEST_KOTLIN_WEB_REQUIRE_TOOLCHAINS",
     ];
     const USER_FOLDERS: [&'static str; 4] =
         ["HOME", "USERPROFILE", "LOCALAPPDATA", "XDG_CACHE_HOME"];

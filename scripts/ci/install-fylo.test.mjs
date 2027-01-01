@@ -77,7 +77,7 @@ class PinnedBuildFixture {
     try {
       const output = execFileSync(process.execPath, [fixture.script, argument], {
         encoding: 'utf8',
-        env: { ...process.env, TAC_FYLOBUILDS: fixture.builds },
+        env: { ...process.env, KWYCKR_TEST_STORAGE_BUILDS: fixture.builds },
         stdio: ['ignore', 'pipe', 'pipe'],
       });
       return { ok: true, text: output };

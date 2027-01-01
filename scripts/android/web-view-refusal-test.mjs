@@ -10,7 +10,7 @@ class AndroidWebViewRefusalGate {
   static repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT;
   static adb = path.join(AndroidWebViewRefusalGate.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb');
-  static evidence = process.env.TAC_ANDROID_WEB_VIEW_REFUSAL_EVIDENCE ?? path.join(AndroidWebViewRefusalGate.repo, 'target/android-web-view-refusal-evidence');
+  static evidence = process.env.KWYCKR_TEST_ANDROID_WEB_VIEW_REFUSAL_EVIDENCE ?? path.join(AndroidWebViewRefusalGate.repo, 'target/android-web-view-refusal-evidence');
   static name = 'RefusalGate';
   static applicationId = 'dev.kwyckr.refusal-gate';
   static packageName = 'dev.kwyckr.refusal_gate';
@@ -70,13 +70,13 @@ class AndroidWebViewRefusalGate {
 
   static listener(webView) {
     const { lastWithoutListener, firstWithListener } = AndroidWebViewRefusalGate;
-    const named = process.env.TAC_ANDROID_WEB_MESSAGE_LISTENER;
+    const named = process.env.KWYCKR_TEST_ANDROID_WEB_MESSAGE_LISTENER;
     if (named) {
-      assert.ok(['absent', 'present'].includes(named), 'TAC_ANDROID_WEB_MESSAGE_LISTENER is absent or present');
+      assert.ok(['absent', 'present'].includes(named), 'KWYCKR_TEST_ANDROID_WEB_MESSAGE_LISTENER is absent or present');
       return named === 'present';
     }
     assert.ok(webView.major <= lastWithoutListener || webView.major >= firstWithListener,
-      `WebView ${webView.versionName} may or may not have WEB_MESSAGE_LISTENER; set TAC_ANDROID_WEB_MESSAGE_LISTENER=absent|present`);
+      `WebView ${webView.versionName} may or may not have WEB_MESSAGE_LISTENER; set KWYCKR_TEST_ANDROID_WEB_MESSAGE_LISTENER=absent|present`);
     return webView.major >= firstWithListener;
   }
 
@@ -172,7 +172,7 @@ class AndroidWebViewRefusalGate {
     const gate = AndroidWebViewRefusalGate;
     assert.ok(gate.sdk, 'ANDROID_HOME or ANDROID_SDK_ROOT is required');
     mkdirSync(gate.evidence, { recursive: true });
-    const project = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'tachyon-android-refusal-'));
+    const project = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'tachyon-android-refusal-'));
     try {
       const webView = gate.webView();
       writeFileSync(path.join(gate.evidence, 'webviewupdate.txt'), webView.update + '\n');

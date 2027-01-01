@@ -12,14 +12,14 @@ import { PageServicesFixture } from '../native/page-services-fixture.mjs'
 class AndroidPageServicesTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   static binary = ProductBinaries.kwyckr('debug')
-  static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'android-page-services-'))
-  static evidence = process.env.TAC_ANDROID_PAGE_SERVICES_EVIDENCE ?? path.join(AndroidPageServicesTest.repository, 'target/android-page-services-evidence')
+  static root = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'android-page-services-'))
+  static evidence = process.env.KWYCKR_TEST_ANDROID_PAGE_SERVICES_EVIDENCE ?? path.join(AndroidPageServicesTest.repository, 'target/android-page-services-evidence')
   static sdk = process.env.ANDROID_HOME ?? process.env.ANDROID_SDK_ROOT
   static adb = path.join(AndroidPageServicesTest.sdk ?? '', 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb')
   static appOrigin = 'https://appassets.tachyon.local'
-  static languages = PageServicesFixture.list('TAC_ANDROID_SERVICE_LANGUAGES', 'go,cs')
-  static windowCallers = PageServicesFixture.list('TAC_ANDROID_WINDOW_CALLERS', 'swift,cs')
-  static aheadOfTime = process.env.TAC_ANDROID_DOTNET_AOT !== 'false'
+  static languages = PageServicesFixture.list('KWYCKR_TEST_ANDROID_SERVICE_LANGUAGES', 'go,cs')
+  static windowCallers = PageServicesFixture.list('KWYCKR_TEST_ANDROID_WINDOW_CALLERS', 'swift,cs')
+  static aheadOfTime = process.env.KWYCKR_TEST_ANDROID_DOTNET_AOT !== 'false'
   static waitMilliseconds = 300000
   static pollMilliseconds = 250
 
@@ -206,7 +206,7 @@ class AndroidPageServicesTest {
         writeFileSync(path.join(this.evidence, 'report.json'), JSON.stringify(report, null, 2) + '\n')
       }
     } finally {
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
     }
     assert.deepEqual(report.failures.map(({ check, language }) => `${check} ${language}`), [], 'some page services failed; see the report')
     console.log(`PASS: Android ${report.release} (${report.abi}) page services (${this.languages.join(', ')}${this.aheadOfTime ? ', C# ahead of time' : ''}) answered in the app's web view, and WebAssembly WindowControls callers (${this.windowCallers.join(', ')}) set the title, resized and minimised the app. Report: ${path.join(this.evidence, 'report.json')}`)

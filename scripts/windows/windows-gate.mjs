@@ -26,7 +26,7 @@ export class WindowsGate {
 
   /** @param {string} prefix */
   static fixture(prefix) {
-    return mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), prefix))
+    return mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), prefix))
   }
 
   /** @param {string} root @param {string} name @param {string} text */
@@ -96,7 +96,7 @@ export class WindowsGate {
     writeFileSync(file, JSON.stringify(steps))
     const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', this.probe, '-ProcessId', String(pid), '-StepsFile', file, '-WaitSeconds', String(waitSeconds)]
     return WindowsCommand.start('powershell', args, {
-      cwd: this.repository, env: { ...env, TAC_PROBE_HANDSHAKE: folder }, timeoutMilliseconds: 600_000,
+      cwd: this.repository, env: { ...env, KWYCKR_TEST_PROBE_HANDSHAKE: folder }, timeoutMilliseconds: 600_000,
       onStdout: chunk => process.stdout.write(chunk), onStderr: chunk => process.stderr.write(chunk),
     })
   }

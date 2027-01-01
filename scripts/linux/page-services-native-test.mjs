@@ -13,16 +13,16 @@ import { LinuxDisplaySession } from './linux-display-session.mjs'
 class LinuxPageServicesTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   static binary = ProductBinaries.kwyckr('debug')
-  static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'linux-page-services-'))
-  static serviceLanguages = PageServicesFixture.list('TAC_LINUX_SERVICE_LANGUAGES', 'go,cs,fs,swift,kt,java,dart,rb,lua,hpp,py')
-  static windowCallers = PageServicesFixture.list('TAC_LINUX_WINDOW_CALLERS', 'swift,cs,kt')
-  static pickerCallers = PageServicesFixture.list('TAC_LINUX_PICKER_CALLERS', 'swift,cs,kt')
-  static aheadOfTimeLanguages = PageServicesFixture.list('TAC_LINUX_AOT_LANGUAGES', 'cs')
-  static storedField = process.env.TAC_LINUX_STORED_FIELD !== 'false'
+  static root = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'linux-page-services-'))
+  static serviceLanguages = PageServicesFixture.list('KWYCKR_TEST_LINUX_SERVICE_LANGUAGES', 'go,cs,fs,swift,kt,java,dart,rb,lua,hpp,py')
+  static windowCallers = PageServicesFixture.list('KWYCKR_TEST_LINUX_WINDOW_CALLERS', 'swift,cs,kt')
+  static pickerCallers = PageServicesFixture.list('KWYCKR_TEST_LINUX_PICKER_CALLERS', 'swift,cs,kt')
+  static aheadOfTimeLanguages = PageServicesFixture.list('KWYCKR_TEST_LINUX_AOT_LANGUAGES', 'cs')
+  static storedField = process.env.KWYCKR_TEST_LINUX_STORED_FIELD !== 'false'
   static webAssemblySizes = {}
   static tallySteps = PageServicesFixture.tallySteps
   static reportSteps = PageServicesFixture.reportSteps
-  static display = process.env.TAC_LINUX_DISPLAY ?? 'x11'
+  static display = process.env.KWYCKR_TEST_LINUX_DISPLAY ?? 'x11'
   static screen = '1600x1200'
 
   /** @param {string} command @param {string[]} args @param {import('../supervised-command.mjs').CommandOptions} options */
@@ -54,7 +54,7 @@ echo "MEMORY: $(ps -o rss= -p "$(echo $tree | tr ' ' ',')" | awk '{ total += $1 
       APP: app,
       PROBE: path.join(this.repository, 'scripts/linux/page-steps-probe.py'),
       STEPS: JSON.stringify(steps),
-      TAC_PROBE_APPLICATION: application,
+      KWYCKR_TEST_PROBE_APPLICATION: application,
       XDG_STATE_HOME: path.join(project, 'state'),
       XDG_DATA_HOME: path.join(project, 'data'),
       XDG_CACHE_HOME: path.join(project, 'cache'),
@@ -164,7 +164,7 @@ echo "MEMORY: $(ps -o rss= -p "$(echo $tree | tr ' ' ',')" | awk '{ total += $1 
   }
 
   static async main() {
-    if (process.env.TAC_LINUX_SCOPED_STYLE !== 'false') await this.checkScopedStyle()
+    if (process.env.KWYCKR_TEST_LINUX_SCOPED_STYLE !== 'false') await this.checkScopedStyle()
     for (const language of this.serviceLanguages) await this.checkService(language)
     for (const language of this.windowCallers) await this.checkWindowCaller(language)
     for (const language of this.pickerCallers) await this.checkPickerCaller(language)

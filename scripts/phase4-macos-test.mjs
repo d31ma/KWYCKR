@@ -567,7 +567,7 @@ async function main() {
       await new Promise((resolveClose) => server.close(resolveClose))
     }
     if (applicationStarted) stopApplication()
-    if (process.env.TAC_KEEP_NATIVE_FIXTURE === '1') console.error(`Native fixture retained: ${Phase4Evidence.project}`)
+    if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE === '1') console.error(`Native fixture retained: ${Phase4Evidence.project}`)
     else removeTemporaryData()
   }
 }

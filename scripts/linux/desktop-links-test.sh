@@ -71,14 +71,14 @@ use_the_x11_display_only() {
 }
 
 in_the_live_desktop() {
-  [[ ${TAC_LINUX_DISPLAY:-x11} == desktop ]]
+  [[ ${KWYCKR_TEST_LINUX_DISPLAY:-x11} == desktop ]]
 }
 
 use_the_live_desktop() {
   local exports
   exports=$(node "$(dirname "$SCRIPT")/linux-display-session.mjs" desktop-env)
   eval "$exports"
-  echo "==> running in the live $XDG_SESSION_TYPE desktop session (${XDG_CURRENT_DESKTOP:-unnamed desktop} on ${WAYLAND_DISPLAY:-$DISPLAY}, desktop services: ${TAC_DESKTOP_SERVICES:-none})"
+  echo "==> running in the live $XDG_SESSION_TYPE desktop session (${XDG_CURRENT_DESKTOP:-unnamed desktop} on ${WAYLAND_DISPLAY:-$DISPLAY}, desktop services: ${KWYCKR_TEST_DESKTOP_SERVICES:-none})"
 }
 
 read_desktop_default_apps() {
@@ -185,7 +185,7 @@ run_in_desktop_session() {
 probe() {
   local application=$1
   local steps=$2
-  TAC_PROBE_APPLICATION="$application" timeout 120s python3 "$PROBE" "$steps"
+  KWYCKR_TEST_PROBE_APPLICATION="$application" timeout 120s python3 "$PROBE" "$steps"
 }
 
 wait_for_portal_calls() {
@@ -249,7 +249,7 @@ open_external_links() {
   wait_for_links "$path" "$bus_log" 2
   probe LinkGate '[["wait",["Home route","Open example","Write mail"]]]'
   kill -0 "$host"
-  if [[ -n "${TAC_LINUX_SCREENSHOTS:-}" ]]; then node "$(dirname "$SCRIPT")/linux-display-session.mjs" screenshot "$TAC_LINUX_SCREENSHOTS/links-$path.png"; fi
+  if [[ -n "${KWYCKR_TEST_LINUX_SCREENSHOTS:-}" ]]; then node "$(dirname "$SCRIPT")/linux-display-session.mjs" screenshot "$KWYCKR_TEST_LINUX_SCREENSHOTS/links-$path.png"; fi
   if [[ $path != desktop-portal ]]; then test "$(cat "$RECORDS")" = $'https://example.com/a?b=1\nmailto:someone@example.com'; fi
   test -f "$log"
   if grep -q '"event":"link.external.failed"' "$log"; then echo 'the host recorded a failed launch' >&2; exit 1; fi
@@ -357,7 +357,7 @@ main() {
   use_private_desktop_folders "$FIXTURE"
   install_link_recorder "$FIXTURE"
   install_app_desktop_file "$FIXTURE"
-  if in_the_live_desktop && [[ " $TAC_DESKTOP_SERVICES " == *' portal '* ]]; then
+  if in_the_live_desktop && [[ " $KWYCKR_TEST_DESKTOP_SERVICES " == *' portal '* ]]; then
     open_links_through_the_desktop_portal
     echo "PASS: in the live $XDG_SESSION_TYPE desktop session (${XDG_CURRENT_DESKTOP:-unnamed desktop}) GtkUriLauncher handed https and mailto links to the desktop's OpenURI portal and its default apps ($DESKTOP_DEFAULT_APPS), and the installed .desktop file opened linkgate:// links in one running app over the desktop's session bus ($((SECONDS - started)) s)"
     return

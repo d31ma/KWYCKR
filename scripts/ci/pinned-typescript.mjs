@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 class PinnedTypeScript {
   static programs = ['tsc', 'tsc.exe', 'tsc.cmd']
-  static strictVariables = ['CI', 'TAC_TEST_UNITS_REQUIRE_TOOLCHAINS']
+  static strictVariables = ['CI', 'KWYCKR_TEST_UNITS_REQUIRE_TOOLCHAINS']
   static defaultFolder = fileURLToPath(new URL('../../node_modules/.bin', import.meta.url))
 
   static main() {

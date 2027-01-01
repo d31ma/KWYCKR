@@ -14,11 +14,11 @@ import { MachineToolchains } from './machine-toolchains.mjs'
 
 export class CachedClientGate {
   static binary = ProductBinaries.kwyckr('release')
-  static browsers = (process.env.TAC_CACHED_CLIENT_BROWSERS ?? 'chromium,firefox,webkit').split(',')
+  static browsers = (process.env.KWYCKR_TEST_CACHED_CLIENT_BROWSERS ?? 'chromium,firefox,webkit').split(',')
   static launchers = { chromium, firefox, webkit }
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' }
   static withJava = MachineToolchains.exists('teavmHome')
-  static languages = process.env.TAC_CACHED_CLIENT_LANGUAGES?.split(',') ?? ['js', 'ts', 'go', 'kt', 'dart', 'swift', 'fs', 'rs', 'cs', 'rb', ...(CachedClientGate.withJava ? ['java'] : [])]
+  static languages = process.env.KWYCKR_TEST_CACHED_CLIENT_LANGUAGES?.split(',') ?? ['js', 'ts', 'go', 'kt', 'dart', 'swift', 'fs', 'rs', 'cs', 'rb', ...(CachedClientGate.withJava ? ['java'] : [])]
   static settleTimeout = 10_000
   static settleStep = 50
   static readyTimeout = 60_000
@@ -557,7 +557,7 @@ class JavaStampService {
   }
 
   static async main() {
-    if (process.env.TAC_BROWSER_REQUIRE_TOOLCHAINS && !CachedClientGate.withJava) throw new Error('TAC_BROWSER_REQUIRE_TOOLCHAINS is set, but application.local.json names no toolchains.teavmHome with the TeaVM jars for Java')
+    if (process.env.KWYCKR_TEST_BROWSER_REQUIRE_TOOLCHAINS && !CachedClientGate.withJava) throw new Error('KWYCKR_TEST_BROWSER_REQUIRE_TOOLCHAINS is set, but application.local.json names no toolchains.teavmHome with the TeaVM jars for Java')
     const project = mkdtempSync(path.join(tmpdir(), 'tachyon-cached-client-'))
     const server = createServer(CachedClientGate.handler(project))
     try {

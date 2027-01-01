@@ -13,14 +13,14 @@ import { SharedSimulator } from './shared-simulator.mjs'
 class IosPageServicesTest {
   static repository = fileURLToPath(new URL('../..', import.meta.url))
   static binary = ProductBinaries.kwyckr('debug')
-  static root = mkdtempSync(path.join(process.env.TAC_PROBE_DIR ?? tmpdir(), 'ios-page-services-'))
+  static root = mkdtempSync(path.join(process.env.KWYCKR_TEST_PROBE_DIR ?? tmpdir(), 'ios-page-services-'))
   static chosenDevice = SharedSimulator.udid('iPhone')
   static deviceSet = SharedSimulator.deviceSet(path.join(IosPageServicesTest.root, 'simulator-devices'))
-  static evidence = process.env.TAC_IOS_PAGE_SERVICES_EVIDENCE ?? path.join(IosPageServicesTest.repository, 'target/ios-page-services-evidence')
+  static evidence = process.env.KWYCKR_TEST_IOS_PAGE_SERVICES_EVIDENCE ?? path.join(IosPageServicesTest.repository, 'target/ios-page-services-evidence')
   static feature = path.join(IosPageServicesTest.repository, 'website/content/features/web-assembly-services')
-  static languages = (process.env.TAC_IOS_SERVICE_LANGUAGES ?? 'py,cs,kt,dart,java,go,rb,lua,hpp,fs,rs').split(',').map((item) => item.trim()).filter(Boolean)
+  static languages = (process.env.KWYCKR_TEST_IOS_SERVICE_LANGUAGES ?? 'py,cs,kt,dart,java,go,rb,lua,hpp,fs,rs').split(',').map((item) => item.trim()).filter(Boolean)
   static laterFloors = { dart: '18.4', kt: '18.2', java: '18.4' }
-  static aheadOfTime = process.env.TAC_IOS_DOTNET_AOT !== 'false'
+  static aheadOfTime = process.env.KWYCKR_TEST_IOS_DOTNET_AOT !== 'false'
   static linked = ['rs', 'swift']
   static scopedColor = 'rgb(10, 20, 30)'
   static waitMilliseconds = 300000
@@ -281,7 +281,7 @@ final class ServicesProbeService {
       }
     } finally {
       this.shutdownSimulator()
-      if (process.env.TAC_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
+      if (process.env.KWYCKR_TEST_KEEP_NATIVE_FIXTURE !== '1') rmSync(this.root, { recursive: true, force: true })
     }
     assert.deepEqual(report.failures.map(({ language }) => language), [], 'some page services failed; see the report')
     const refused = report.results.filter((result) => result.refused).map(({ language }) => language)

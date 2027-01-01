@@ -19,8 +19,8 @@ class IosLifetimeGate {
   static tapper = path.join(IosLifetimeGate.project, 'simulator-tap');
   static reader = path.join(IosLifetimeGate.project, 'screenshot-text');
   static cardSize = 0.4;
-  static evidence = process.env.TAC_IOS_LIFETIME_EVIDENCE ?? path.join(IosLifetimeGate.repo, 'target/ios-lifetime-evidence');
-  static topEdge = process.env.TAC_IOS_TOP_EDGE ?? '0';
+  static evidence = process.env.KWYCKR_TEST_IOS_LIFETIME_EVIDENCE ?? path.join(IosLifetimeGate.repo, 'target/ios-lifetime-evidence');
+  static topEdge = process.env.KWYCKR_TEST_IOS_TOP_EDGE ?? '0';
   static appId = ApplicationLifetimeFixture.applicationId;
   static keys = { k: '0xE3,0x0E', one: '0xE3,0x1E', two: '0xE3,0x1F', guide: '0xE3,0x20' };
   static devices = [];

@@ -13,9 +13,9 @@ class AsyncListenerGate {
   static example = fileURLToPath(new URL('../website/content/docs/cookbook/signal-driven-ui/', import.meta.url))
   static binary = ProductBinaries.kwyckr('release')
   static engines = ['chromium', 'firefox', 'webkit']
-  static browsers = (process.env.TAC_ASYNC_LISTENER_BROWSERS ?? AsyncListenerGate.engines.join(',')).split(',')
+  static browsers = (process.env.KWYCKR_TEST_ASYNC_LISTENER_BROWSERS ?? AsyncListenerGate.engines.join(',')).split(',')
   static extensions = { swift: '.swift', rust: '.rs', kotlin: '.kt', csharp: '.cs', fsharp: '.fs' }
-  static languages = (process.env.TAC_ASYNC_LISTENER_LANGUAGES ?? Object.keys(AsyncListenerGate.extensions).join(',')).split(',')
+  static languages = (process.env.KWYCKR_TEST_ASYNC_LISTENER_LANGUAGES ?? Object.keys(AsyncListenerGate.extensions).join(',')).split(',')
   static mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm' }
   static manifest = { tac: { duplication: { check: false } } }
   static buildTimeout = 900_000

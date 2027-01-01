@@ -31,7 +31,7 @@ class PreviewOfflineGate {
   static green = 'rgb(0, 128, 0)'
   /** @type {Array<[string, BrowserType]>} */
   static browsers = [['chromium', chromium], ['firefox', firefox], ['webkit', webkit]]
-  static selected = (process.env.TAC_OFFLINE_BROWSERS ?? 'chromium,firefox,webkit').split(',')
+  static selected = (process.env.KWYCKR_TEST_OFFLINE_BROWSERS ?? 'chromium,firefox,webkit').split(',')
   static networkDown = false
   /** @type {string[]} */
   static offlineAttempts = []

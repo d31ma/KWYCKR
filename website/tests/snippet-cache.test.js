@@ -92,7 +92,7 @@ describe('the snippet cache remembers only passed steps with the same inputs', (
 describe('the toolchain fingerprint names every setting that changes a result', () => {
   test('framework settings count and run-only settings do not', () => {
     const settings = ToolchainFingerprint.settings({
-      TAC_STORAGE_REQUIRE_TOOLCHAINS: '1',
+      KWYCKR_TEST_STORAGE_REQUIRE_TOOLCHAINS: '1',
       SNIPPETS_REQUIRE_TOOLCHAINS: '1',
       SNIPPETS_CONCURRENCY: '4',
       SNIPPETS_SCRATCH: '/scratch',
@@ -101,7 +101,7 @@ describe('the toolchain fingerprint names every setting that changes a result', 
       RUSTUP_TOOLCHAIN: '1.90',
       HOME: '/home',
     })
-    expect(settings).toEqual(['RUSTUP_TOOLCHAIN=1.90', 'SNIPPETS_REQUIRE_TOOLCHAINS=1', 'TAC_STORAGE_REQUIRE_TOOLCHAINS=1'])
+    expect(settings).toEqual(['KWYCKR_TEST_STORAGE_REQUIRE_TOOLCHAINS=1', 'RUSTUP_TOOLCHAIN=1.90', 'SNIPPETS_REQUIRE_TOOLCHAINS=1'])
   })
 
   test('each product binary adds one line with its name and digest', async () => {

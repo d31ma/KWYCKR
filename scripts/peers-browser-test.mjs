@@ -12,7 +12,7 @@ class PeersBrowserCheck {
   static turnSecret = randomBytes(24).toString('hex')
   static mostMessage = 32768
   static transferBytes = 10 * 1024 * 1024
-  static requireToolchain = process.env.TAC_PEERS_REQUIRE_TOOLCHAINS === '1'
+  static requireToolchain = process.env.KWYCKR_TEST_PEERS_REQUIRE_TOOLCHAINS === '1'
   static launchOptions = {
     chromium: { args: ['--disable-features=WebRtcHideLocalIpsWithMdns'] },
     firefox: { firefoxUserPrefs: { 'media.peerconnection.ice.obfuscate_host_addresses': false, 'media.peerconnection.ice.loopback': true } },
@@ -111,7 +111,7 @@ class PeersBrowserCheck {
   static startTurn() {
     const found = spawnSync('turnserver', ['--version'], { encoding: 'utf8' })
     if (found.status === 0) return spawn('turnserver', ['-n', '--listening-ip=127.0.0.1', '--relay-ip=127.0.0.1', `--listening-port=${PeersBrowserCheck.turnPort}`, '--min-port=49400', '--max-port=49500', '--use-auth-secret', `--static-auth-secret=${PeersBrowserCheck.turnSecret}`, '--realm=tachyon.test', '--no-tls', '--allow-loopback-peers', '--no-multicast-peers', '--log-file=stdout'], { stdio: 'ignore' })
-    assert.ok(!PeersBrowserCheck.requireToolchain, 'TAC_PEERS_REQUIRE_TOOLCHAINS=1 needs coturn (turnserver) on PATH')
+    assert.ok(!PeersBrowserCheck.requireToolchain, 'KWYCKR_TEST_PEERS_REQUIRE_TOOLCHAINS=1 needs coturn (turnserver) on PATH')
     console.log('peers: skipping the relay checks: coturn (turnserver) is not on PATH')
     return null
   }

@@ -184,8 +184,8 @@ jobs:
       - name: Build a deterministic auditable archive
         shell: bash
         env:
-          TAC_AUDITABLE: "1"
-          TAC_RELEASE_TARGET: ${{ matrix.target }}
+          KWYCKR_RELEASE_AUDITABLE: "1"
+          KWYCKR_RELEASE_TARGET: ${{ matrix.target }}
         run: |
           set -euo pipefail
           SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
@@ -719,7 +719,7 @@ jobs:
         if: matrix.os == 'linux-x64'
         shell: bash
         env:
-          TAC_BROWSER_REQUIRE_TOOLCHAINS: "1"
+          KWYCKR_TEST_BROWSER_REQUIRE_TOOLCHAINS: "1"
         run: |
           set -euo pipefail
           bun install --frozen-lockfile
@@ -727,7 +727,7 @@ jobs:
           bun run test:storage-browser
           bun run test:runtime-browser
           "${KWYCKR_BIN}" build website --out-dir "${RUNNER_TEMP}/kwyckr-website"
-          TAC_WEBSITE_OUTPUT="${RUNNER_TEMP}/kwyckr-website" bun run test:website-browser
+          KWYCKR_TEST_WEBSITE_OUTPUT="${RUNNER_TEMP}/kwyckr-website" bun run test:website-browser
 
       - name: Bundle and package the website for Amplify
         id: site
