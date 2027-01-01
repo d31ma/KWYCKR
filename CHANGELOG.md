@@ -12,6 +12,18 @@ own, independent major versions.
 
 ### Changed
 
+- **A job worker must call its request parameter `request`.** The build refuses
+  another name, such as `POST(HttpExchange exchange)` or
+  `def POST(incoming: urllib.request.Request)`, with `YC1504`. Before, such a
+  request counted as the input of the job. A worker without `@Job` that takes
+  the request under another name is refused too. To repair it, rename the
+  parameter.
+- **A component may call a service that its view gets as a property.** With
+  `:files="composer"`, the call `files.retryUpload()` in the component now
+  counts as a use of `retryUpload`, so `YC1333` no longer asks to make it
+  private.
+- **An error at the end of a file shows its line and column.** Before, it showed
+  only the file.
 - **A component with a slow start stays on the page.** When an `@OnStart` method
   takes more than 10 seconds, the page still sets its error mark, but it keeps
   the component and draws it again when the work ends. Before, such a component
@@ -776,8 +788,9 @@ own, independent major versions.
   stays as it is; the hosts refused it before. A Kotlin client on Android sent
   `/café` unencoded. A broken `%`, an encoded slash or backslash, a control
   character, and `.` or `..` as a part, also when encoded, still answer
-  `HTTP_ORIGIN`. The shared client code of YCKR still refuses a path with a space
-  before it reaches these hosts.
+  `HTTP_ORIGIN`. The shared client code of YCKR follows the same rule now, in
+  every language. A path variable may also hold spaces and other letters: write
+  the plain text, such as `My first é`, and do not encode it yourself.
 - **A page waits for the first build after a start.** `serve` and `preview`
   answered while the first build still ran, so a new page gave 404 and an old
   page showed old text and then reloaded. Now a request for a page waits for
@@ -1073,7 +1086,7 @@ own, independent major versions.
   request for `/docs/%2e%2e` matches no route and gets 404. Before, the page
   opened or the method got the value.
 - **The shared crates and the backend have new pins.** YCKR is pinned at
-  `6401de90` and the `kyckr` engine at `d1d30f87`. This backend gives a
+  `869f6edf` and the `kyckr` engine at `d1d30f87`. This backend gives a
   handler its settings in `APPLICATION_JSON`. It accepts a project that has
   only `view.<ext>` page files. It also refuses a number that
   does not fit the type of its field. An answer to `HEAD` has a

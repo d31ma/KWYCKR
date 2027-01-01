@@ -101,12 +101,25 @@ impl KotlinTypeValues {
     fn render_shape(shape: &Shape) -> String {
         match shape {
             Shape::Any => String::from("unknown"),
-            Shape::Text => String::from("string"),
+            Shape::Text | Shape::DateTime | Shape::Date | Shape::Time => String::from("string"),
             Shape::Integer | Shape::Number => String::from("number"),
             Shape::Boolean => String::from("boolean"),
             Shape::List(inner) => format!("Array<{}>", Self::render_shape(inner)),
             Shape::Optional(inner) => format!("{} | null", Self::render_shape(inner)),
             Shape::Model(name) => format!("__TachyonKotlinModels.{name}"),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::KotlinTypeValues;
+    use yckr_core::shape::Shape;
+
+    #[test]
+    fn the_page_reads_a_date_and_a_time_as_text() {
+        for shape in [Shape::DateTime, Shape::Date, Shape::Time] {
+            assert_eq!(KotlinTypeValues::rendered(&shape), "string", "{shape:?}");
         }
     }
 }

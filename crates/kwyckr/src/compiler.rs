@@ -50,6 +50,8 @@ mod html_member;
 mod included_folder_tests;
 #[cfg(test)]
 mod inert_handler_bundle_tests;
+#[cfg(test)]
+mod job_worker_request_tests;
 mod manifest_json;
 mod module_code;
 mod mounted_app;
