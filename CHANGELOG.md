@@ -1092,7 +1092,7 @@ own, independent major versions.
   request for `/docs/%2e%2e` matches no route and gets 404. Before, the page
   opened or the method got the value.
 - **The shared crates and the backend have new pins.** YCKR is pinned at
-  `c428d180` and the `kyckr` engine at `95ade489`, which holds the same YCKR.
+  `9b6207b1` and the `kyckr` engine at `95ade489`, which holds an older YCKR.
   This YCKR repairs C# and F# server methods that return a `Task` or a
   `ValueTask`, and a server now gets these repairs too. The answer of a
   controller method or a `HandlesError` method waits for the result. A worker
@@ -1104,6 +1104,10 @@ own, independent major versions.
   of the job input. The build and the server refused this before, with `YC1504`
   for a route and `YC1505` for a scheduled worker. The job starts with the value
   of the task. A task that fails starts no job.
+  The newer YCKR of the build also accepts two more things, which the pinned
+  server still refuses. A C# or F# route with `StopsJob` may return a
+  `Task<string>` or a `ValueTask<string>`. A Python route may read a `date`, a
+  `datetime` or a `time` from the path, the query, a header or a cookie.
   Every handler process now gets `KYCKR_HANDLER_PROTOCOL=2`, and a Firecracker
   driver gets `--protocol handler-v2`. Both said version 1 before, but the
   messages already had version 2 and do not change. A driver that accepts only
