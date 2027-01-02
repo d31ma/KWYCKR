@@ -1097,7 +1097,7 @@ own, independent major versions.
   request for `/docs/%2e%2e` matches no route and gets 404. Before, the page
   opened or the method got the value.
 - **The shared crates and the backend have new pins.** YCKR is pinned at
-  `9b6207b1` and the `kyckr` engine at `7764ca69`, which holds an older YCKR.
+  `9b6207b1` and the `kyckr` engine at `5f7c93e0`, which holds the same YCKR.
   This YCKR repairs C# and F# server methods that return a `Task` or a
   `ValueTask`, and a server now gets these repairs too. The answer of a
   controller method or a `HandlesError` method waits for the result. A worker
@@ -1109,10 +1109,10 @@ own, independent major versions.
   of the job input. The build and the server refused this before, with `YC1504`
   for a route and `YC1505` for a scheduled worker. The job starts with the value
   of the task. A task that fails starts no job.
-  The newer YCKR of the build also accepts two more things, which the pinned
-  server still refuses. A C# or F# route with `StopsJob` may return a
-  `Task<string>` or a `ValueTask<string>`. A Python route may read a `date`, a
-  `datetime` or a `time` from the path, the query, a header or a cookie.
+  The build and the server also accept two more things. A C# or F# route with
+  `StopsJob` may return a `Task<string>` or a `ValueTask<string>`. A Python
+  route may read a `date`, a `datetime` or a `time` from the path, the query, a
+  header or a cookie.
   Every handler process now gets `KYCKR_HANDLER_PROTOCOL=2`, and a Firecracker
   driver gets `--protocol handler-v2`. Both said version 1 before, but the
   messages already had version 2 and do not change. A driver that accepts only
@@ -1124,8 +1124,9 @@ own, independent major versions.
   real Python value, also in a stream, a socket message and the input of a job.
   Such fields need Python 3.11 or later. `outgoing.sockets` in
   `server/application.json` can name one Unix socket on the same computer, on
-  macOS and Linux. This version only checks it: a wrong one stops the start with
-  `KY2244`, and a handler cannot call the service yet.
+  macOS and Linux. A wrong one stops the start with `KY2244`. A handler gives
+  one line to the server, and the server sends it to the service and gives back
+  one line. A handler cannot open the socket itself.
   This backend gives a handler its settings in `APPLICATION_JSON`. It accepts a
   project that has only `view.<ext>` page files. It also refuses a number that
   does not fit the type of its field. An answer to `HEAD` has a
