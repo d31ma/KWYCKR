@@ -475,8 +475,8 @@ private fun tacHandle(request: String): String {
             check(TacPageServices.admits(route, service, owner)) { "Too many native services." }
             val props = tacObject(parsed["props"])
             val (node, fresh) = try { TacPageServices.obtain(route, service, owner, props) }
-                catch (_: Exception) { return "{\"error\":\"Native service is missing a required property or it has the wrong type.\",\"code\":\"TY_NATIVE_REQUIRED\"}" }
-                ?: return "{\"error\":\"Unknown native service.\",\"code\":\"TY_NATIVE_SERVICE\"}"
+                catch (_: Exception) { return "{\"error\":\"Native service is missing a required property or it has the wrong type.\",\"code\":\"NATIVE_REQUIRED\"}" }
+                ?: return "{\"error\":\"Unknown native service.\",\"code\":\"NATIVE_SERVICE\"}"
             val activation = TacActivation(route, service, owner, node.members)
             TacNativeState.activations[owner] = activation; TacNativeState.executing = activation
             try { tacAssignProperties(activation, props); node.start(); tacDrain(activation) }

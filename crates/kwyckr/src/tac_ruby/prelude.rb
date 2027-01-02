@@ -244,9 +244,9 @@ class TacServices
   end
 
   def self.identity_problem(request)
-    return { "error" => "Missing companion route.", "code" => "TY_NATIVE_ROUTE" } unless present?(request["route"])
-    return { "error" => "Missing companion name.", "code" => "TY_NATIVE_SERVICE" } unless present?(request["service"])
-    return { "error" => "Missing native owner identity.", "code" => "TY_NATIVE_OWNER" } unless owner_id?(request["owner"])
+    return { "error" => "Missing companion route.", "code" => "NATIVE_ROUTE" } unless present?(request["route"])
+    return { "error" => "Missing companion name.", "code" => "NATIVE_SERVICE" } unless present?(request["service"])
+    return { "error" => "Missing native owner identity.", "code" => "NATIVE_OWNER" } unless owner_id?(request["owner"])
     nil
   end
 
@@ -272,7 +272,7 @@ class TacServices
       return failed if failed
     end
     owner = @owners[request["owner"]]
-    return { "error" => "Stale native owner.", "code" => "TY_NATIVE_OWNER" } unless owner && owner.matches?(request)
+    return { "error" => "Stale native owner.", "code" => "NATIVE_OWNER" } unless owner && owner.matches?(request)
     if operation == "dispose"
       dispose_owner(owner.id)
       return TacAnswer.value(nil)
@@ -291,7 +291,7 @@ class TacServices
     return nil if existing && existing.matches?(request)
     dispose_owner(request["owner"]) if existing
     registered = @services[request["service"]]
-    return { "error" => "Unknown native service.", "code" => "TY_NATIVE_SERVICE" } unless registered
+    return { "error" => "Unknown native service.", "code" => "NATIVE_SERVICE" } unless registered
     return TacAnswer.failure("Too many native activations.") if @owners.size >= MAX_OWNERS
     service_class, metadata = registered
     owner = TacOwner.new(request, service_class.new, metadata)

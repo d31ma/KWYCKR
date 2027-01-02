@@ -440,7 +440,7 @@ func (service *${className}) Stop() { service.Release() }
       } finally { fresh.__tachyonDispose() }
     })
     diagnostics.observations.exited = proof
-    assert.ok(proof.stale.every(error => /disposed|Stale native owner|TY_NATIVE_OWNER/.test(`${error.code} ${error.message}`)))
+    assert.ok(proof.stale.every(error => /disposed|Stale native owner|NATIVE_OWNER/.test(`${error.code} ${error.message}`)))
     assert.notEqual(proof.identity, identity, 'page exit releases the last configured provider')
     assert.equal(proof.count, 0)
     await GoPageProviderIdentity.waitEvents(diagnostics, 'first', 'dispose-context', 6)

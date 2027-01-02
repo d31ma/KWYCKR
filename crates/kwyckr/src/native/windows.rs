@@ -1221,7 +1221,7 @@ static char *kwyckr_handle(const char *capability, const char *payload) {
     if (route->language == 0) return _strdup(kwyckr_payload_string_matches(payload, "op", "init")
       ? "{\"value\":{\"fields\":[],\"methods\":[]}}" : "{\"error\":\"No native companion for this route.\"}");
     int language = kwyckr_service_companion(payload);
-    if (language == 0) return _strdup("{\"error\":\"Unknown native service.\",\"code\":\"TY_NATIVE_SERVICE\"}");
+    if (language == 0) return _strdup("{\"error\":\"Unknown native service.\",\"code\":\"NATIVE_SERVICE\"}");
     if (g_companion_invoke[language] == NULL) return _strdup("{\"error\":\"This application has no native companion.\"}");
     const char *answer = g_companion_invoke[language](payload);
     char *copy = _strdup(answer == NULL ? KWYCKR_EMPTY_REPLY
@@ -2108,7 +2108,7 @@ mod tests {
         ));
         assert!(source.contains("if (!operation || route == NULL"));
         assert!(source.contains("int language = kwyckr_service_companion(payload);"));
-        assert!(!source.contains("TY_NATIVE_SERVICE\\\"\") != NULL"));
+        assert!(!source.contains("NATIVE_SERVICE\\\"\") != NULL"));
         assert!(source.contains("TachyonRustCompanion.dll"));
         assert!(source.contains("CoInitializeEx"));
         assert!(!source.contains("file:///"));

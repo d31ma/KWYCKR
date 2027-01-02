@@ -283,7 +283,7 @@ fn write_native_probe(probe: &Path) {
   let fresh = try count("nativeSecond", ownerB)
   expect("singleton ends with the page", fresh, fresh["value"] as? Int == 0)
   let unknown = try invoke("nativeMissing", ownerC, "init")
-  expect("unknown service", unknown, unknown["code"] as? String == "TY_NATIVE_SERVICE")
+  expect("unknown service", unknown, unknown["code"] as? String == "NATIVE_SERVICE")
   print("Swift native prototype isolation, page singleton sharing, coexistence and stale-owner rejection passed")
  }
 }
