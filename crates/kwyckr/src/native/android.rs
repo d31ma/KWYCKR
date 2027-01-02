@@ -1537,7 +1537,7 @@ mod tests {
         local.outgoing = yckr_core::native_outgoing_hosts::NativeOutgoingHosts::default()
             .with_yon_origin(Some(String::from("http://localhost:8080")));
         assert!(android_manifest(&local, false).contains(
-            "android:usesCleartextTraffic=\"false\"\n      android:networkSecurityConfig=\"@xml/tachyon_network_security\""
+            "android:usesCleartextTraffic=\"false\"\n      android:networkSecurityConfig=\"@xml/kwyckr_network_security\""
         ));
     }
 
@@ -1785,7 +1785,7 @@ mod tests {
         assert!(manifest.contains("android:usesCleartextTraffic=\"false\""));
         assert!(manifest.contains("android:enableOnBackInvokedCallback=\"true\""));
         assert!(manifest.contains(
-            "android:allowBackup=\"false\"\n      android:dataExtractionRules=\"@xml/tachyon_data_extraction_rules\""
+            "android:allowBackup=\"false\"\n      android:dataExtractionRules=\"@xml/kwyckr_data_extraction_rules\""
         ));
         assert!(manifest.contains("android.intent.category.LAUNCHER"));
         assert!(!manifest.contains("android:icon"));

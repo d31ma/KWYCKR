@@ -91,6 +91,42 @@ fn a_failed_client_case_gets_a_hint_without_a_handler_command() -> TestResult {
     Ok(())
 }
 
+#[cfg(unix)]
+#[test]
+fn the_machine_settings_name_the_program_that_runs_script_units() -> TestResult {
+    use std::os::unix::fs::PermissionsExt;
+    let project = tempfile::tempdir()?;
+    let files = [
+        ("client/tests/ViewTestSetup.js", ClientTestProject::SETUP),
+        ("client/tests/ViewTest.js", ClientTestProject::PASSING),
+        (
+            "application.local.json",
+            r#"{"toolchains": {"javascriptRuntime": "tools/node"}}"#,
+        ),
+        (
+            "tools/node",
+            "#!/bin/sh\necho '{\"unit\":\"ViewTest\",\"failure\":\"the chosen program ran\"}'\n",
+        ),
+    ];
+    for (relative, contents) in files {
+        ClientTestProject::write(project.path(), relative, contents)?;
+    }
+    let program = project.path().join("tools/node");
+    std::fs::set_permissions(program, std::fs::Permissions::from_mode(0o755))?;
+    let output = Command::new(env!("CARGO_BIN_EXE_kwyckr"))
+        .arg("test")
+        .arg(project.path())
+        .current_dir(project.path())
+        .output()?;
+    let printed = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(printed.contains("the chosen program ran"), "{printed}");
+    Ok(())
+}
+
 #[test]
 fn a_page_that_cannot_be_built_fails_the_test_command() -> TestResult {
     let page = [

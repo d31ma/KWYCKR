@@ -79,16 +79,16 @@ fn linux_and_windows_answer_an_oversized_reply_with_a_paging_hint_instead_of_an_
     let invoke =
         NativePageCallContractTests::section(&linux, "static gchar *kwyckr_companion_invoke(");
     assert!(invoke.contains("<= KWYCKR_MESSAGE_LIMIT ? answer : KWYCKR_REPLY_TOO_LARGE"));
-    let handle = NativePageCallContractTests::section(&windows, "static char *tachyon_handle(");
+    let handle = NativePageCallContractTests::section(&windows, "static char *kwyckr_handle(");
     assert!(handle.contains("<= KWYCKR_MESSAGE_LIMIT ? answer : KWYCKR_REPLY_TOO_LARGE"));
 }
 
 #[test]
 fn windows_answers_a_request_that_grows_past_the_limit_when_narrowed_instead_of_timing_out() {
     let windows = NativePageCallContractTests::windows();
-    let message = NativePageCallContractTests::section(&windows, "static void tachyon_on_message(");
+    let message = NativePageCallContractTests::section(&windows, "static void kwyckr_on_message(");
     assert!(message.contains(
-        "strlen(payload) > KWYCKR_MESSAGE_LIMIT ? _strdup(TACHYON_REQUEST_TOO_LARGE) : tachyon_handle(message, payload)"
+        "strlen(payload) > KWYCKR_MESSAGE_LIMIT ? _strdup(KWYCKR_REQUEST_TOO_LARGE) : kwyckr_handle(message, payload)"
     ));
     assert!(
         !message.contains("strlen(payload + 1) > KWYCKR_MESSAGE_LIMIT) { free(message); return; }")

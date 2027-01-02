@@ -16,7 +16,7 @@ impl<'origin> DevelopmentPages<'origin> {
     const JAVA_NONE: &'static str = "  private WebResourceResponse developmentResponse(String name, Uri target) { return null; }\n";
 
     const WINDOWS: &'static str = include_str!("windows_development_pages.c");
-    const WINDOWS_NONE: &'static str = "static BOOL tachyon_development_response(ICoreWebView2WebResourceRequestedEventArgs *arguments, const char *uri, const char *relative) { (void)arguments; (void)uri; (void)relative; return FALSE; }\n";
+    const WINDOWS_NONE: &'static str = "static BOOL kwyckr_development_response(ICoreWebView2WebResourceRequestedEventArgs *arguments, const char *uri, const char *relative) { (void)arguments; (void)uri; (void)relative; return FALSE; }\n";
 
     #[cfg(test)]
     pub(super) const fn none() -> Self {

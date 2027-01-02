@@ -7,7 +7,7 @@ impl SwiftYonHttp {
         include_str!("swift_yon_http/BehaviorYonHttp.swift"),
         include_str!("swift_yon_http/BehaviorRequestPath.swift")
     );
-    const ORIGIN_PLACEHOLDER: &'static str = "__TAC_YON_ORIGIN__";
+    const ORIGIN_PLACEHOLDER: &'static str = "__KWYCKR_SERVER_ORIGIN__";
     const NETWORK_IMPORT: &'static str =
         "#if canImport(FoundationNetworking)\nimport FoundationNetworking\n#endif\n";
 

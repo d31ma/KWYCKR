@@ -146,7 +146,7 @@ impl BehaviorNativeHttpRequest {
     }
 
     fn origin() -> Result<&'static str, &'static str> {
-        Some(TAC_YON_ORIGIN)
+        Some(KWYCKR_SERVER_ORIGIN)
             .filter(|origin| !origin.is_empty())
             .ok_or(Self::MISSING)
     }

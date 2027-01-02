@@ -59,7 +59,7 @@ impl CppClientUnit {
             })?;
         Self::succeeded(relative, &compiled)?;
         let ran = Command::new(staged.path().join(Self::BINARY))
-            .env("TAC_TEST_UNIT", "1")
+            .env("KWYCKR_TEST_UNIT", "1")
             .output()
             .map_err(|error| Self::failure(relative, &error.to_string()))?;
         Self::succeeded(relative, &ran)?;

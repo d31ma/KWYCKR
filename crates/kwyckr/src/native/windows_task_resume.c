@@ -1,4 +1,4 @@
-#define TACHYON_WM_RESUME (WM_APP + 2)
+#define KWYCKR_WM_RESUME (WM_APP + 2)
 
 typedef void (*TachyonTaskDispatch)(void);
 typedef void (*TachyonCompanionSetDispatch)(TachyonTaskDispatch);
@@ -9,10 +9,10 @@ static BOOL g_task_bound[3] = {FALSE, FALSE, FALSE};
 static void kwyckr_task_dispatch(void) {
   HWND window = (HWND)InterlockedCompareExchangePointer(&g_publish_window, NULL, NULL);
   if (window == NULL || InterlockedExchange(&g_resume_posted, 1) == 1) return;
-  if (!PostMessageW(window, TACHYON_WM_RESUME, 0, 0)) InterlockedExchange(&g_resume_posted, 0);
+  if (!PostMessageW(window, KWYCKR_WM_RESUME, 0, 0)) InterlockedExchange(&g_resume_posted, 0);
 }
 
-static void tachyon_task_bind(HMODULE library, int language) {
+static void kwyckr_task_bind(HMODULE library, int language) {
   TachyonCompanionSetDispatch set_dispatch =
       (TachyonCompanionSetDispatch)(void (*)(void))GetProcAddress(library, "tac_native_set_dispatch");
   if (set_dispatch == NULL) return;

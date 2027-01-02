@@ -436,9 +436,9 @@ fn the_windows_host_gives_webview2_the_package_folder_only_when_packaged() {
         routes: Vec::new(),
     };
     let host = super::windows::c_source(&application, &index, &[]);
-    assert!(host.contains("static wchar_t *tachyon_package_data_folder(void) {"));
+    assert!(host.contains("static wchar_t *kwyckr_package_data_folder(void) {"));
     assert!(host.contains(
-        "  wchar_t *data_folder = tachyon_package_data_folder();\n  CreateCoreWebView2EnvironmentWithOptions(\n      NULL, data_folder, NULL,"
+        "  wchar_t *data_folder = kwyckr_package_data_folder();\n  CreateCoreWebView2EnvironmentWithOptions(\n      NULL, data_folder, NULL,"
     ));
     assert!(!host.contains("__PACKAGE_DATA__"));
 }
@@ -453,7 +453,7 @@ fn the_package_folder_helper_runs_unpackaged_under_wine() {
     let harness = format!(
         "#include <windows.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <wchar.h>\n{}\n{}",
         super::windows::WindowsHostGenerator::PACKAGE_DATA,
-        "int main(void) {\n  SetEnvironmentVariableW(L\"LOCALAPPDATA\", L\"C:\\\\Users\\\\me\\\\AppData\\\\Local\");\n  wchar_t *folder = tachyon_package_folder_for(L\"Notes_8wekyb3d8bbwe\");\n  wprintf(L\"%ls\\n\", folder);\n  free(folder);\n  wprintf(L\"%ls\\n\", tachyon_package_data_folder() == NULL ? L\"unpackaged\" : L\"packaged\");\n  return 0;\n}\n"
+        "int main(void) {\n  SetEnvironmentVariableW(L\"LOCALAPPDATA\", L\"C:\\\\Users\\\\me\\\\AppData\\\\Local\");\n  wchar_t *folder = kwyckr_package_folder_for(L\"Notes_8wekyb3d8bbwe\");\n  wprintf(L\"%ls\\n\", folder);\n  free(folder);\n  wprintf(L\"%ls\\n\", kwyckr_package_data_folder() == NULL ? L\"unpackaged\" : L\"packaged\");\n  return 0;\n}\n"
     );
     std::fs::write(&source, harness).expect("source");
     WindowsPackageTests::run(

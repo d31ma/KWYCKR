@@ -408,7 +408,7 @@ fn required_declaration(language: NativeCompanion, required: &[String]) -> Strin
     }
     let required = quoted.join(", ");
     match language {
-        NativeCompanion::Rust => format!("pub const TAC_REQUIRED: &[&str] = &[{required}];\n"),
+        NativeCompanion::Rust => format!("pub const KWYCKR_REQUIRED: &[&str] = &[{required}];\n"),
         NativeCompanion::CSharp => format!(
             "internal static class TacServiceInfo {{ internal static readonly string[] Required = {{ {required} }}; }}\n"
         ),
@@ -509,7 +509,7 @@ fn rust_dispatch(services: &[(String, String)], entries: &str) -> String {
     let mut required = String::new();
     for (service, namespace) in services {
         let service = quoted_service(service);
-        let _ = writeln!(required, "{service} => {namespace}::TAC_REQUIRED,");
+        let _ = writeln!(required, "{service} => {namespace}::KWYCKR_REQUIRED,");
     }
     format!(
         "\nfn tac_service_members(service: &str) -> Option<Vec<(&'static str, TacMember)>> {{\nmatch service {{\n{entries}_ => None\n}}\n}}\n\

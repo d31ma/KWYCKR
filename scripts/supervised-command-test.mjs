@@ -17,7 +17,7 @@ export class ProcessControls {
   static deadlineBoundMilliseconds = 4000
   static lingerMilliseconds = 300
   static windowsExitGraceMilliseconds = 0
-  static root = mkdtempSync(path.join(tmpdir(), 'tachyon-supervision-controls-'))
+  static root = mkdtempSync(path.join(tmpdir(), 'kwyckr-supervision-controls-'))
   static source = `
     const { spawn } = require('node:child_process');
     const { appendFileSync } = require('node:fs');
@@ -113,7 +113,7 @@ export class ProcessControls {
     const directory = path.join(ProcessControls.root, name)
     mkdirSync(path.join(directory, 'scripts'), { recursive: true })
     const sourceRoot = path.dirname(fileURLToPath(import.meta.url))
-    for (const file of ['cargo-artifacts.mjs', 'product-binaries.mjs', 'supervised-command.mjs']) {
+    for (const file of ['cargo-artifacts.mjs', 'machine-config.mjs', 'product-binaries.mjs', 'supervised-command.mjs']) {
       if (existsSync(path.join(sourceRoot, file))) copyFileSync(path.join(sourceRoot, file), path.join(directory, 'scripts', file))
     }
     const file = name === 'BrowserGate' ? 'browser-gate.mjs' : 'native-window-examples-test.mjs'

@@ -13,6 +13,7 @@ pub struct MachineToolchains {
     teavm_home: Option<PathBuf>,
     webview2_sdk: Option<PathBuf>,
     makemsix: Option<PathBuf>,
+    javascript_runtime: Option<PathBuf>,
     #[serde(skip)]
     folder: PathBuf,
 }
@@ -71,6 +72,11 @@ impl MachineToolchains {
     #[must_use]
     pub fn makemsix(&self) -> Option<PathBuf> {
         self.resolved(self.makemsix.as_deref())
+    }
+
+    #[must_use]
+    pub fn javascript_runtime(&self) -> Option<PathBuf> {
+        self.resolved(self.javascript_runtime.as_deref())
     }
 
     fn loaded() -> &'static OnceLock<Result<Self, String>> {

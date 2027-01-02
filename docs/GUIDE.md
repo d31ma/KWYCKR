@@ -979,7 +979,8 @@ path is read from the file's folder. Unknown keys are refused.
     "swiftWasmSdk": "/opt/swift-wasm-sdk",
     "swiftWasmCompiler": "/opt/swift/usr/bin/swiftc",
     "kotlinWasmStdlib": "/opt/kotlin-wasm/kotlin-stdlib-wasm-js.klib",
-    "teavmHome": "/opt/teavm"
+    "teavmHome": "/opt/teavm",
+    "javascriptRuntime": "/opt/node/bin/node"
   }
 }
 ```
@@ -991,6 +992,7 @@ path is read from the file's folder. Unknown keys are refused.
 | `swiftWasmCompiler` | The `swiftc` for Swift services on the web. Default `swiftc`. |
 | `kotlinWasmStdlib` | The Kotlin/Wasm standard library (`kotlin-stdlib-wasm-js` `.klib`, the same version as `kotlinc`), for Kotlin services on the web. |
 | `teavmHome` | The folder of the TeaVM 0.15.0 jars, for Java services. Without it, the tool can install TeaVM into its cache. |
+| `javascriptRuntime` | The `node`, `bun` or `deno` program that runs JavaScript and TypeScript client test units. It is tried first. Without it, `node`, `bun` and `deno` on `PATH` are tried in this order. |
 
 When the manifest sets `tac.origin`, the build writes `sitemap.xml` and
 `robots.txt` itself. The sitemap lists every page route without a path

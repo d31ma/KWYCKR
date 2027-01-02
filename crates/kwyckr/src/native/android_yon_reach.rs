@@ -15,9 +15,9 @@ impl AndroidYonReach {
         include_str!("android_request_path.kt")
     );
     const KOTLIN_TASK_IMPORT: &'static str = "import kotlin.coroutines.startCoroutine\n";
-    const NETWORK_SECURITY_FILE: &'static str = "app/src/main/res/xml/tachyon_network_security.xml";
+    const NETWORK_SECURITY_FILE: &'static str = "app/src/main/res/xml/kwyckr_network_security.xml";
     const NETWORK_SECURITY_ATTRIBUTE: &'static str =
-        "\n      android:networkSecurityConfig=\"@xml/tachyon_network_security\"";
+        "\n      android:networkSecurityConfig=\"@xml/kwyckr_network_security\"";
 
     pub(super) fn declared(origin: Option<&str>) -> Self {
         Self {

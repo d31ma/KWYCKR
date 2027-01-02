@@ -206,6 +206,11 @@ own, independent major versions.
   answered with different codes.
 - **A web build note names only the native capabilities that the app lists.**
   Before, an app that listed only `loginItem` was told about `FilePicker`.
+- **The program for client test units is a property.** Set
+  `toolchains.javascriptRuntime` in `application.local.json` to the path of a
+  `node`, `bun` or `deno` program. The environment variable
+  `TAC_JAVASCRIPT_RUNTIME` has no effect any more. To upgrade, move its value
+  to the property. A relative path starts at the folder of the file.
 
 ### Added
 

@@ -12,7 +12,7 @@ STDAPI CompareBrowserVersions(PCWSTR version1, PCWSTR version2, int* result);
 
 #define KWYCKR_APP_NAME "Windows Host Check"
 
-static wchar_t *tachyon_widen(const char *value) {
+static wchar_t *kwyckr_widen(const char *value) {
   int length = MultiByteToWideChar(CP_UTF8, 0, value, -1, NULL, 0);
   wchar_t *wide = length > 0 ? malloc((size_t)length * sizeof(wchar_t)) : NULL;
   if (wide != NULL) MultiByteToWideChar(CP_UTF8, 0, value, -1, wide, length);

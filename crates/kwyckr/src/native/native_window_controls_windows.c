@@ -1,7 +1,7 @@
 __WINDOW_PAYLOAD__
 
 __WINDOW_FULLSCREEN__
-static char *tachyon_window_control(const char *capability, const char *payload) {
+static char *kwyckr_window_control(const char *capability, const char *payload) {
   (void)payload;
   if (strcmp(capability, "window.granted") == 0) {
     int granted = __WINDOW_GRANTS__;

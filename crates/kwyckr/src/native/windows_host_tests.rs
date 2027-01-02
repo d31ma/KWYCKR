@@ -179,7 +179,7 @@ fn windows_host_installs_a_menu_bar_with_accelerators_for_the_window_and_the_web
     assert!(source.contains("if (kwyckr_menus_translate(g_window, &message)) continue;"));
     assert!(source.contains("kwyckr_menus_install(g_window);"));
     assert!(source.contains("ICoreWebView2Controller_add_AcceleratorKeyPressed("));
-    let window = WindowsHostTests::section(&source, "static LRESULT CALLBACK tachyon_window_proc(");
+    let window = WindowsHostTests::section(&source, "static LRESULT CALLBACK kwyckr_window_proc(");
     assert!(window.contains("case WM_INITMENUPOPUP:\n      kwyckr_menus_refresh((HMENU)wparam);"));
     assert!(window.contains("if (kwyckr_menus_command(window, LOWORD(wparam))) return 0;"));
     let command = WindowsHostTests::section(&source, "static BOOL kwyckr_menus_command(");
@@ -207,7 +207,7 @@ fn windows_host_always_shows_file_edit_and_window_menus_sent_to_the_web_view() {
         &source,
         "static BOOL kwyckr_menu_edit(const char *command) {",
     );
-    assert!(edit.contains("tachyon_web_view_focus();"));
+    assert!(edit.contains("kwyckr_web_view_focus();"));
     assert!(edit.contains("L\"Input.dispatchKeyEvent\""));
     assert!(edit.contains("\\\"commands\\\":[\\\"%hs\\\"]"));
 }
@@ -243,7 +243,7 @@ fn windows_host_starts_the_application_before_its_window_and_stops_it_once_after
                 .find("kwyckr_application_stop();\n  kwyckr_menus_destroy();")
                 .expect("stop")
     );
-    let window = WindowsHostTests::section(&source, "static LRESULT CALLBACK tachyon_window_proc(");
+    let window = WindowsHostTests::section(&source, "static LRESULT CALLBACK kwyckr_window_proc(");
     assert!(
         window.contains("if (wparam) { kwyckr_companion_dispose(); kwyckr_application_stop(); }")
     );
@@ -292,11 +292,11 @@ async fn windows_menu_code_compiles_and_links_against_the_win32_headers() {
 #[test]
 fn windows_host_sends_the_application_state_on_activation_and_minimize() {
     let source = WindowsHostTests::host(NativeMenuConfig::default());
-    let window = WindowsHostTests::section(&source, "static LRESULT CALLBACK tachyon_window_proc(");
+    let window = WindowsHostTests::section(&source, "static LRESULT CALLBACK kwyckr_window_proc(");
     assert!(window.contains("case WM_ACTIVATEAPP:\n      kwyckr_application_state_send(!wparam);"));
-    assert!(window.contains("tachyon_application_state_resized(window, wparam);"));
+    assert!(window.contains("kwyckr_application_state_resized(window, wparam);"));
     let resized =
-        WindowsHostTests::section(&source, "static void tachyon_application_state_resized(");
+        WindowsHostTests::section(&source, "static void kwyckr_application_state_resized(");
     assert!(resized.contains("if (kind == SIZE_MINIMIZED) kwyckr_application_state_send(TRUE);"));
     assert!(source.contains("L\"{\\\"applicationState\\\":\\\"background\\\"}\""));
     assert!(source.contains(
@@ -308,14 +308,14 @@ fn windows_host_sends_the_application_state_on_activation_and_minimize() {
 #[test]
 fn windows_host_moves_keyboard_focus_into_the_web_view_when_its_window_gets_focus() {
     let source = WindowsHostTests::host(NativeMenuConfig::default());
-    let window = WindowsHostTests::section(&source, "static LRESULT CALLBACK tachyon_window_proc(");
-    assert!(window.contains("case WM_SETFOCUS:\n      tachyon_web_view_focus();\n      return 0;"));
+    let window = WindowsHostTests::section(&source, "static LRESULT CALLBACK kwyckr_window_proc(");
+    assert!(window.contains("case WM_SETFOCUS:\n      kwyckr_web_view_focus();\n      return 0;"));
     let controller = WindowsHostTests::section(
         &source,
         "static HRESULT STDMETHODCALLTYPE controller_invoke(",
     );
-    assert!(controller.contains("if (GetFocus() == g_window) tachyon_web_view_focus();"));
-    let focus = WindowsHostTests::section(&source, "static void tachyon_web_view_focus(void) {");
+    assert!(controller.contains("if (GetFocus() == g_window) kwyckr_web_view_focus();"));
+    let focus = WindowsHostTests::section(&source, "static void kwyckr_web_view_focus(void) {");
     assert!(focus.contains(
         "ICoreWebView2Controller_MoveFocus(g_controller, COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);"
     ));
@@ -327,7 +327,7 @@ fn windows_host_moves_keyboard_focus_into_the_web_view_when_its_window_gets_focu
 async fn windows_application_state_code_compiles_against_the_win32_headers() {
     let root = tempfile::tempdir().expect("fixture");
     let harness = format!(
-        "#define UNICODE\n#include <windows.h>\n#include <wchar.h>\ntypedef struct ICoreWebView2 ICoreWebView2;\nstatic ICoreWebView2 *g_webview = NULL;\nstatic int g_posted = 0;\nstatic void ICoreWebView2_PostWebMessageAsJson(ICoreWebView2 *view, const wchar_t *message) {{ (void)view; g_posted += message[0] == L'{{'; }}\nstatic const char *tachyon_current_route(void) {{ return \"/\"; }}\nstatic void kwyckr_record(const char *event) {{ (void)event; }}\n{}\nint main(void) {{ tachyon_application_state_resized(NULL, SIZE_MINIMIZED); kwyckr_application_state_send(FALSE); return g_posted; }}\n",
+        "#define UNICODE\n#include <windows.h>\n#include <wchar.h>\ntypedef struct ICoreWebView2 ICoreWebView2;\nstatic ICoreWebView2 *g_webview = NULL;\nstatic int g_posted = 0;\nstatic void ICoreWebView2_PostWebMessageAsJson(ICoreWebView2 *view, const wchar_t *message) {{ (void)view; g_posted += message[0] == L'{{'; }}\nstatic const char *kwyckr_current_route(void) {{ return \"/\"; }}\nstatic void kwyckr_record(const char *event) {{ (void)event; }}\n{}\nint main(void) {{ kwyckr_application_state_resized(NULL, SIZE_MINIMIZED); kwyckr_application_state_send(FALSE); return g_posted; }}\n",
         include_str!("windows_application_state.c")
     );
     let source = root.path().join("state.c");
@@ -356,7 +356,7 @@ fn windows_release_host_turns_webview2_devtools_off_before_the_first_navigation(
     let source = WindowsHostTests::release_host(WindowsHostTests::menus());
     let dev_tools = WindowsHostTests::section(
         &source,
-        "static void tachyon_dev_tools(ICoreWebView2 *view) {",
+        "static void kwyckr_dev_tools(ICoreWebView2 *view) {",
     );
     assert!(dev_tools.contains("ICoreWebView2Settings_put_AreDevToolsEnabled(settings, FALSE);"));
     assert!(!source.contains("__DEV_TOOLS__"));
@@ -366,7 +366,7 @@ fn windows_release_host_turns_webview2_devtools_off_before_the_first_navigation(
     );
     assert!(
         controller
-            .find("tachyon_dev_tools(g_webview);")
+            .find("kwyckr_dev_tools(g_webview);")
             .expect("dev tools")
             < controller
                 .find("ICoreWebView2Controller_put_IsVisible(controller, TRUE);")
@@ -380,7 +380,7 @@ fn windows_development_host_keeps_webview2_devtools_on() {
     let source = WindowsHostTests::host(WindowsHostTests::menus());
     let dev_tools = WindowsHostTests::section(
         &source,
-        "static void tachyon_dev_tools(ICoreWebView2 *view) {",
+        "static void kwyckr_dev_tools(ICoreWebView2 *view) {",
     );
     assert!(dev_tools.contains("ICoreWebView2Settings_put_AreDevToolsEnabled(settings, TRUE);"));
 }
@@ -390,6 +390,6 @@ fn windows_host_sets_the_webview2_start_color_before_the_package_data_folder() {
     let source = WindowsHostTests::host(WindowsHostTests::menus());
     let main = WindowsHostTests::section(&source, "int WINAPI wWinMain(");
     assert!(main.contains(
-        "  tachyon_window_background_environment();\n  wchar_t *data_folder = tachyon_package_data_folder();\n  CreateCoreWebView2EnvironmentWithOptions(\n      NULL, data_folder, NULL,"
+        "  kwyckr_window_background_environment();\n  wchar_t *data_folder = kwyckr_package_data_folder();\n  CreateCoreWebView2EnvironmentWithOptions(\n      NULL, data_folder, NULL,"
     ));
 }

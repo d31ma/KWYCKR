@@ -1,6 +1,6 @@
 typedef LONG (WINAPI *TachyonPackageFamilyName)(UINT32 *length, PWSTR name);
 
-static wchar_t *tachyon_package_folder_for(const wchar_t *family) {
+static wchar_t *kwyckr_package_folder_for(const wchar_t *family) {
   wchar_t local[MAX_PATH];
   DWORD written = GetEnvironmentVariableW(L"LOCALAPPDATA", local, MAX_PATH);
   if (written == 0 || written >= MAX_PATH) return NULL;
@@ -14,7 +14,7 @@ static wchar_t *tachyon_package_folder_for(const wchar_t *family) {
   return folder;
 }
 
-static wchar_t *tachyon_package_data_folder(void) {
+static wchar_t *kwyckr_package_data_folder(void) {
   HMODULE kernel = GetModuleHandleW(L"kernel32.dll");
   if (kernel == NULL) return NULL;
   TachyonPackageFamilyName family_name =
@@ -23,5 +23,5 @@ static wchar_t *tachyon_package_data_folder(void) {
   wchar_t family[256];
   UINT32 length = 256;
   if (family_name(&length, family) != ERROR_SUCCESS) return NULL;
-  return tachyon_package_folder_for(family);
+  return kwyckr_package_folder_for(family);
 }

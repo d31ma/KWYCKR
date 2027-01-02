@@ -6,7 +6,7 @@ pub(super) struct WindowsWindowFrame;
 impl WindowsWindowFrame {
     const LIMITS_MESSAGES: [&str; 2] = [
         "",
-        "    case WM_GETMINMAXINFO:\n      tachyon_window_limits(window, (MINMAXINFO *)lparam);\n      return 0;\n",
+        "    case WM_GETMINMAXINFO:\n      kwyckr_window_limits(window, (MINMAXINFO *)lparam);\n      return 0;\n",
     ];
     const WIDTH_LIMIT: &str =
         "  if (minimum.cx > limits->ptMinTrackSize.x) limits->ptMinTrackSize.x = minimum.cx;\n";
@@ -14,7 +14,7 @@ impl WindowsWindowFrame {
         "  if (minimum.cy > limits->ptMinTrackSize.y) limits->ptMinTrackSize.y = minimum.cy;\n";
     const FULLSCREEN_OPENING: [&str; 2] = [
         "",
-        "  if (tachyon_window_toggle_fullscreen(window) && show == SW_SHOWMAXIMIZED) show = SW_SHOWNORMAL;\n",
+        "  if (kwyckr_window_toggle_fullscreen(window) && show == SW_SHOWMAXIMIZED) show = SW_SHOWNORMAL;\n",
     ];
     const CAPTION_TEXT: [u8; 2] = [255, 0];
 
@@ -42,7 +42,7 @@ impl WindowsWindowFrame {
         let width = window.min_width.map_or("", |_| Self::WIDTH_LIMIT);
         let height = window.min_height.map_or("", |_| Self::HEIGHT_LIMIT);
         let body = format!(
-            "\nstatic void tachyon_window_limits(HWND window, MINMAXINFO *limits) {{\n  SIZE minimum = tachyon_window_outer(window, {}, {});\n{width}{height}}}\n",
+            "\nstatic void kwyckr_window_limits(HWND window, MINMAXINFO *limits) {{\n  SIZE minimum = kwyckr_window_outer(window, {}, {});\n{width}{height}}}\n",
             window.min_width.unwrap_or(0),
             window.min_height.unwrap_or(0)
         );
@@ -62,7 +62,7 @@ impl WindowsWindowFrame {
     fn caption(color: NativeThemeColor) -> String {
         let text = Self::CAPTION_TEXT[usize::from(color.is_light())];
         format!(
-            "  COLORREF caption = RGB({}, {}, {}), caption_text = RGB({text}, {text}, {text});\n  DwmSetWindowAttribute(window, TACHYON_CAPTION_COLOR_ATTRIBUTE, &caption, sizeof(caption));\n  DwmSetWindowAttribute(window, TACHYON_CAPTION_TEXT_ATTRIBUTE, &caption_text, sizeof(caption_text));\n",
+            "  COLORREF caption = RGB({}, {}, {}), caption_text = RGB({text}, {text}, {text});\n  DwmSetWindowAttribute(window, KWYCKR_CAPTION_COLOR_ATTRIBUTE, &caption, sizeof(caption));\n  DwmSetWindowAttribute(window, KWYCKR_CAPTION_TEXT_ATTRIBUTE, &caption_text, sizeof(caption_text));\n",
             color.red, color.green, color.blue
         )
     }

@@ -1,7 +1,7 @@
 static BOOL g_application_background = FALSE;
 
 static void kwyckr_application_state_post(void) {
-  if (g_webview == NULL || tachyon_current_route() == NULL) return;
+  if (g_webview == NULL || kwyckr_current_route() == NULL) return;
   ICoreWebView2_PostWebMessageAsJson(g_webview, g_application_background
       ? L"{\"applicationState\":\"background\"}"
       : L"{\"applicationState\":\"foreground\"}");
@@ -14,7 +14,7 @@ static void kwyckr_application_state_send(BOOL background) {
   kwyckr_application_state_post();
 }
 
-static void tachyon_application_state_resized(HWND window, WPARAM kind) {
+static void kwyckr_application_state_resized(HWND window, WPARAM kind) {
   if (kind == SIZE_MINIMIZED) kwyckr_application_state_send(TRUE);
   else if (GetForegroundWindow() == window) kwyckr_application_state_send(FALSE);
 }

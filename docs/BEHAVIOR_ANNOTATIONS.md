@@ -443,8 +443,9 @@ use the Server route plan, because its roles are Client roles and its context is
 a Client context.
 
 - **JavaScript and TypeScript** units run under Node, Bun or Deno.
-  `TAC_JAVASCRIPT_RUNTIME` picks one. Without it, the first of the three that is
-  installed runs the unit. If a runtime is missing, the next one is tried. If a
+  `toolchains.javascriptRuntime` in `application.local.json` names the program
+  to try first. Without it, the first of the three that is installed runs the
+  unit. If a runtime is missing, the next one is tried. If a
   runtime ran and failed, its result is the answer.
 - **Swift, Kotlin, C# and Rust** each compile to one artifact that prints its
   report: a binary, a jar, and a project built the same way as a C# handler.

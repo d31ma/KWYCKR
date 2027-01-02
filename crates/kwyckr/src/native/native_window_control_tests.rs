@@ -76,10 +76,10 @@ impl NativeWindowCheck {
 
     fn local_json() -> String {
         let json = include_str!("local_bundle.h")
-            .split("static size_t tachyon_skip_space")
+            .split("static size_t kwyckr_skip_space")
             .nth(1)
             .expect("JSON field parser");
-        format!("static size_t tachyon_skip_space{json}")
+        format!("static size_t kwyckr_skip_space{json}")
     }
 
     fn windows_host(window: &WindowConfiguration) -> String {

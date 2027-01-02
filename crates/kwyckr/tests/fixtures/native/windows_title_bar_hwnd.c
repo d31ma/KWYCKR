@@ -13,7 +13,7 @@
 #include <WebView2.h>
 #define KWYCKR_APP_NAME "Title Bar Check"
 static ICoreWebView2 *g_webview = NULL;
-static const char *tachyon_current_route(void) { return NULL; }
+static const char *kwyckr_current_route(void) { return NULL; }
 static void kwyckr_record(const char *event) { (void)event; }
 __WINDOW_FRAME__
 __WINDOW_TITLE_BAR__
@@ -28,20 +28,20 @@ static void pump(void) {
 static LRESULT CALLBACK procedure(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
   switch (message) {
     case WM_NCCALCSIZE:
-      if (tachyon_title_bar_calculate(window, wparam, lparam)) return 0;
+      if (kwyckr_title_bar_calculate(window, wparam, lparam)) return 0;
       break;
     case WM_NCHITTEST: {
       BOOL handled = FALSE;
-      LRESULT hit = tachyon_title_bar_hit(window, wparam, lparam, &handled);
+      LRESULT hit = kwyckr_title_bar_hit(window, wparam, lparam, &handled);
       if (handled) return hit;
       break;
     }
     case WM_ACTIVATE:
     case WM_SIZE:
-      tachyon_title_bar_layout(window);
+      kwyckr_title_bar_layout(window);
       break;
     case WM_PAINT:
-      if (tachyon_title_bar_paint(window)) return 0;
+      if (kwyckr_title_bar_paint(window)) return 0;
       break;
     default:
       break;
@@ -51,7 +51,7 @@ static LRESULT CALLBACK procedure(HWND window, UINT message, WPARAM wparam, LPAR
 static int scaled(HWND window, int edge) { return MulDiv(edge, (int)GetDpiForWindow(window), USER_DEFAULT_SCREEN_DPI); }
 static LRESULT hit(HWND window, int x, int y) { return SendMessageW(window, WM_NCHITTEST, 0, MAKELPARAM(x, y)); }
 static int insets(int *height, int *leading, int *trailing) {
-  char *answer = tachyon_title_bar_insets();
+  char *answer = kwyckr_title_bar_insets();
   int read = answer != NULL ? sscanf(answer, "{\"height\":%d,\"leading\":%d,\"trailing\":%d}", height, leading, trailing) : 0;
   free(answer);
   return read == 3;
@@ -66,7 +66,7 @@ static BOOL in_system_menu(HWND window, const wchar_t *title) {
 }
 int main(void) {
   (void)KWYCKR_TITLE_BAR_PAGE_SCRIPT;
-  (void)tachyon_title_bar_settings;
+  (void)kwyckr_title_bar_settings;
   SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
   WNDCLASSW type = {0};
   type.lpfnWndProc = procedure;
@@ -80,12 +80,12 @@ int main(void) {
   AppendMenuW(file, MF_STRING, 0x7000, L"&Close Window\tCtrl+W");
   AppendMenuW(bar, MF_POPUP, (UINT_PTR)file, L"&File");
   SetMenu(window, bar);
-  expect(tachyon_title_bar_install(window, type.hInstance), "the title bar installs");
+  expect(kwyckr_title_bar_install(window, type.hInstance), "the title bar installs");
   expect(g_title_bar_host != NULL && GetParent(g_title_bar_host) == window, "the web view gets its own host window");
-  expect(tachyon_title_bar_web_parent(window) == g_title_bar_host, "the web view is created in the host window");
+  expect(kwyckr_title_bar_web_parent(window) == g_title_bar_host, "the web view is created in the host window");
   expect(GetMenu(window) == NULL, "the menu bar leaves the top edge");
   expect(in_system_menu(window, L"&File"), "the menus move into the window menu");
-  ShowWindow(window, tachyon_window_open(window, SW_SHOWNORMAL));
+  ShowWindow(window, kwyckr_window_open(window, SW_SHOWNORMAL));
   pump();
   RECT frame, client, host;
   POINT origin = {0, 0};
@@ -97,7 +97,7 @@ int main(void) {
   expect(client.right == scaled(window, 800) && client.bottom == scaled(window, 600), "the client area is the manifest size without a caption");
   GetWindowRect(g_title_bar_host, &host);
   expect(host.right - host.left == client.right && host.bottom - host.top == client.bottom, "the web view host fills the client area");
-  int border = tachyon_title_bar_border(window);
+  int border = kwyckr_title_bar_border(window);
   expect(hit(window, origin.x + client.right / 2, frame.top + border / 2) == HTTOP, "the top edge resizes the window");
   expect(hit(window, origin.x + 1, frame.top + border / 2) == HTTOPLEFT, "the top leading corner resizes the window");
   expect(hit(window, origin.x + client.right / 2, origin.y + client.bottom / 2) == HTCLIENT, "the page area stays client");
@@ -105,7 +105,7 @@ int main(void) {
   expect(insets(&height, &leading, &trailing), "the insets answer is JSON");
   expect(height > 0 && leading == 0 && trailing > 0 && trailing < 400, "the insets hold the caption height and the caption button width");
   RECT buttons;
-  BOOL found = tachyon_title_bar_buttons(window, &buttons);
+  BOOL found = kwyckr_title_bar_buttons(window, &buttons);
   printf("caption buttons: %ld,%ld,%ld,%ld; client right %ld; border %d\n", buttons.left, buttons.top, buttons.right, buttons.bottom, client.right, border);
   expect(found && labs(buttons.right - client.right) <= border && buttons.top <= 0, "the caption buttons sit at the trailing top corner");
   HRGN region = CreateRectRgn(0, 0, 0, 0);
@@ -131,7 +131,7 @@ int main(void) {
   pump();
   expect(insets(&height, &leading, &trailing) && height == 0 && leading == 0 && trailing == 0, "full screen has no title bar insets");
   BOOL handled = TRUE;
-  tachyon_title_bar_hit(window, 0, MAKELPARAM(10, 10), &handled);
+  kwyckr_title_bar_hit(window, 0, MAKELPARAM(10, 10), &handled);
   expect(!handled, "full screen leaves hit testing to Windows");
   SetWindowLongPtrW(window, GWL_STYLE, style);
   SetWindowPos(window, NULL, 40, 40, 400, 300, SWP_NOOWNERZORDER | SWP_FRAMECHANGED);

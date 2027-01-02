@@ -11,12 +11,12 @@
 #include <stdlib.h>
 #include <string.h>
 #define KWYCKR_MESSAGE_LIMIT 65536
-#define TACHYON_WM_RESUME (WM_APP + 2)
+#define KWYCKR_WM_RESUME (WM_APP + 2)
 static HWND g_window = NULL;
 __LOCAL_JSON__
 __WINDOW_PAYLOAD__
 __FILE_PICKER__
-static void tachyon_on_message(const wchar_t *raw);
+static void kwyckr_on_message(const wchar_t *raw);
 __PAGE_MESSAGES__
 
 static int failures;
@@ -32,7 +32,7 @@ static void expect(int condition, const char *what) {
   if (!condition) { fprintf(stderr, "FAILED: %s\n", what); failures++; }
 }
 
-static char *tachyon_narrow(const wchar_t *value) {
+static char *kwyckr_narrow(const wchar_t *value) {
   int length = WideCharToMultiByte(CP_UTF8, 0, value, -1, NULL, 0, NULL, NULL);
   char *narrow = length > 0 ? (char *)calloc((size_t)length, 1) : NULL;
   if (narrow != NULL) WideCharToMultiByte(CP_UTF8, 0, value, -1, narrow, length, NULL, NULL);
@@ -61,7 +61,7 @@ static HRESULT fake_chooser(HWND window, int types, wchar_t **path) {
 static char *call(const char *operation, const char *owner, const char *extra) {
   char payload[512];
   snprintf(payload, sizeof(payload), "{\"owner\":\"%s\"%s}", owner, extra);
-  return tachyon_file_picker(operation, payload);
+  return kwyckr_file_picker(operation, payload);
 }
 
 static int answers(const char *operation, const char *owner, const char *extra, const char *expected) {
@@ -93,8 +93,8 @@ static void write_file(const wchar_t *path, const char *data, size_t length) {
   CloseHandle(file);
 }
 
-static void tachyon_on_message(const wchar_t *raw) {
-  char *text = tachyon_narrow(raw);
+static void kwyckr_on_message(const wchar_t *raw) {
+  char *text = kwyckr_narrow(raw);
   if (text != NULL && strcmp(text, "open") == 0) {
     logged("open<");
     expect(answers("open", OWNER, ",\"types\":[]", "{\"status\":\"cancelled\"}"), "a nested open answers cancelled");
@@ -105,16 +105,16 @@ static void tachyon_on_message(const wchar_t *raw) {
 
 static HRESULT nested_chooser(HWND window, int types, wchar_t **path) {
   (void)types; (void)path;
-  tachyon_page_message_hold(L"c");
-  PostMessageW(window, TACHYON_WM_RESUME, 0, 0);
+  kwyckr_page_message_hold(L"c");
+  PostMessageW(window, KWYCKR_WM_RESUME, 0, 0);
   pump();
   logged("chooser");
   return HRESULT_FROM_WIN32(ERROR_CANCELLED);
 }
 
 static LRESULT CALLBACK procedure(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
-  if (message == TACHYON_WM_PAGE_MESSAGE) { tachyon_page_messages_run(); return 0; }
-  if (message == TACHYON_WM_RESUME) { if (!tachyon_page_resume_waits()) logged("resume"); return 0; }
+  if (message == KWYCKR_WM_PAGE_MESSAGE) { kwyckr_page_messages_run(); return 0; }
+  if (message == KWYCKR_WM_RESUME) { if (!kwyckr_page_resume_waits()) logged("resume"); return 0; }
   return DefWindowProcW(window, message, wparam, lparam);
 }
 
@@ -133,9 +133,9 @@ static void contract(const wchar_t *folder) {
   swprintf(broken, MAX_PATH, L"%ls\\broken.txt", folder);
   const char content[] = "say \"hi\"\\\n\tcaf\xc3\xa9\x01";
   write_file(text, content, sizeof(content) - 1);
-  char *bytes = (char *)malloc(TACHYON_FILE_PICKER_BYTES + 1);
-  memset(bytes, 'a', TACHYON_FILE_PICKER_BYTES + 1);
-  write_file(large, bytes, TACHYON_FILE_PICKER_BYTES);
+  char *bytes = (char *)malloc(KWYCKR_FILE_PICKER_BYTES + 1);
+  memset(bytes, 'a', KWYCKR_FILE_PICKER_BYTES + 1);
+  write_file(large, bytes, KWYCKR_FILE_PICKER_BYTES);
   write_file(broken, "\xc3\x28", 2);
   g_file_picker_choose = fake_chooser;
   g_file_picker_clock = fake_clock;
@@ -165,9 +165,9 @@ static void contract(const wchar_t *folder) {
   wcscpy_s(g_chosen, MAX_PATH, large);
   expect(opened(OWNER, handle), "the 65536-byte file opens");
   answer = call("readText", OWNER, handle_field(handle));
-  expect(answer != NULL && strncmp(answer, "{\"status\":\"read\"", 16) == 0 && strlen(answer) == TACHYON_FILE_PICKER_BYTES + 27, "65536 bytes read");
+  expect(answer != NULL && strncmp(answer, "{\"status\":\"read\"", 16) == 0 && strlen(answer) == KWYCKR_FILE_PICKER_BYTES + 27, "65536 bytes read");
   free(answer);
-  write_file(large, bytes, TACHYON_FILE_PICKER_BYTES + 1);
+  write_file(large, bytes, KWYCKR_FILE_PICKER_BYTES + 1);
   expect(answers("readText", OWNER, handle_field(handle), "{\"status\":\"tooLarge\"}"), "65537 bytes are too large");
   wcscpy_s(g_chosen, MAX_PATH, broken);
   expect(opened(OWNER, handle), "the broken file opens");
@@ -175,19 +175,19 @@ static void contract(const wchar_t *folder) {
   free(bytes);
 
   expect(answers("dispose", OWNER, "", "{\"status\":\"disposed\"}"), "an owner is disposed");
-  expect(tachyon_file_picker_count(NULL) == 0, "disposal removes the owner's handles");
+  expect(kwyckr_file_picker_count(NULL) == 0, "disposal removes the owner's handles");
   wcscpy_s(g_chosen, MAX_PATH, text);
   char owner[37];
-  for (int index = 0; index < TACHYON_FILE_PICKER_HANDLES; index++) {
-    snprintf(owner, sizeof(owner), "00000000-0000-4000-8000-%012d", index / TACHYON_FILE_PICKER_OWNER_HANDLES);
+  for (int index = 0; index < KWYCKR_FILE_PICKER_HANDLES; index++) {
+    snprintf(owner, sizeof(owner), "00000000-0000-4000-8000-%012d", index / KWYCKR_FILE_PICKER_OWNER_HANDLES);
     opened(owner, handle);
   }
-  expect(tachyon_file_picker_count(NULL) == TACHYON_FILE_PICKER_HANDLES, "the fixture fills every handle");
+  expect(kwyckr_file_picker_count(NULL) == KWYCKR_FILE_PICKER_HANDLES, "the fixture fills every handle");
   int before = g_chooser_calls;
   expect(answers("open", "00000000-0000-4000-8000-000000000099", ",\"types\":[]", "{\"status\":\"unavailable\"}"), "the handle after the limit is refused");
-  expect(g_chooser_calls == before && tachyon_file_picker_count(NULL) == TACHYON_FILE_PICKER_HANDLES, "a refused open shows no picker and adds no handle");
+  expect(g_chooser_calls == before && kwyckr_file_picker_count(NULL) == KWYCKR_FILE_PICKER_HANDLES, "a refused open shows no picker and adds no handle");
   kwyckr_file_picker_dispose_all();
-  for (int index = 0; index < TACHYON_FILE_PICKER_OWNER_HANDLES; index++) opened(OWNER, handle);
+  for (int index = 0; index < KWYCKR_FILE_PICKER_OWNER_HANDLES; index++) opened(OWNER, handle);
   expect(answers("open", OWNER, ",\"types\":[]", "{\"status\":\"unavailable\"}"), "one owner cannot pass its own limit");
   kwyckr_file_picker_dispose_all();
 
@@ -196,7 +196,7 @@ static void contract(const wchar_t *folder) {
   expect(answers("readText", OWNER, handle_field(handle), "{\"status\":\"read\",\"text\":\"say \\\"hi\\\"\\\\\\n\\tcaf\xc3\xa9\\u0001\"}"), "a handle works until its lifetime ends");
   g_now += 1;
   expect(answers("readText", OWNER, handle_field(handle), "{\"status\":\"invalid\"}"), "an expired handle is invalid");
-  expect(tachyon_file_picker_count(NULL) == 0, "an expired handle is removed");
+  expect(kwyckr_file_picker_count(NULL) == 0, "an expired handle is removed");
 
   g_chooser_result = HRESULT_FROM_WIN32(ERROR_CANCELLED);
   expect(answers("open", OWNER, ",\"types\":[]", "{\"status\":\"cancelled\"}"), "a cancelled picker answers cancelled");
@@ -207,7 +207,7 @@ static void contract(const wchar_t *folder) {
   expect(opened(OWNER, handle), "a file opens before the grant is removed");
   g_file_picker_granted = FALSE;
   expect(answers("available", OWNER, "", "{\"status\":\"denied\"}"), "a picker without the grant is denied");
-  expect(tachyon_file_picker_count(NULL) == 0, "a denied owner loses its handles");
+  expect(kwyckr_file_picker_count(NULL) == 0, "a denied owner loses its handles");
   g_file_picker_granted = TRUE;
 
   HANDLE thread = CreateThread(NULL, 0, elsewhere, NULL, 0, NULL);
@@ -222,15 +222,15 @@ static void contract(const wchar_t *folder) {
 static void queue(void) {
   g_log[0] = '\0';
   g_file_picker_choose = nested_chooser;
-  tachyon_page_message_hold(L"a");
-  tachyon_page_message_hold(L"open");
-  tachyon_page_message_hold(L"b");
+  kwyckr_page_message_hold(L"a");
+  kwyckr_page_message_hold(L"open");
+  kwyckr_page_message_hold(L"b");
   pump();
   expect(strcmp(g_log, "a open< chooser >open b c resume") == 0, "page messages wait for the picker and keep their order");
   if (strcmp(g_log, "a open< chooser >open b c resume") != 0) fprintf(stderr, "log: %s\n", g_log);
   g_log[0] = '\0';
-  tachyon_page_message_hold(L"dropped");
-  tachyon_page_messages_clear();
+  kwyckr_page_message_hold(L"dropped");
+  kwyckr_page_messages_clear();
   pump();
   expect(g_log[0] == '\0', "cleared page messages are not handled");
   printf("windows page messages passed\n");
@@ -277,8 +277,8 @@ static void dialog(const wchar_t *folder) {
   wchar_t path[MAX_PATH];
   swprintf(path, MAX_PATH, L"%ls\\chosen.txt", folder);
   write_file(path, "chosen in the dialog", 20);
-  g_file_picker_choose = tachyon_file_picker_dialog;
-  g_file_picker_clock = tachyon_file_picker_tick;
+  g_file_picker_choose = kwyckr_file_picker_dialog;
+  g_file_picker_clock = kwyckr_file_picker_tick;
   HANDLE helper = CreateThread(NULL, 0, choose_in_dialog, path, 0, NULL);
   char *answer = call("open", OWNER, ",\"types\":[\"text/plain\"]");
   InterlockedExchange(&g_dialog_answered, 1);

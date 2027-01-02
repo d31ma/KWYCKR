@@ -14,7 +14,7 @@ static void expect(int condition, const char *what) {
   if (!condition) { fprintf(stderr, "FAILED: %s\n", what); failures++; }
 }
 static void check(const char *operation, const char *request, const char *expected) {
-  char *answer = tachyon_window_control(operation, request);
+  char *answer = kwyckr_window_control(operation, request);
   if (strcmp(answer, expected) != 0) { fprintf(stderr, "FAILED: %s %s answered %s\n", operation, request, answer); failures++; }
   free(answer);
 }

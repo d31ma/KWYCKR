@@ -70,7 +70,7 @@ impl PythonUnit {
         let mut command = Command::new(runtime);
         command
             .current_dir(directory)
-            .env("TAC_TEST_UNIT", "1")
+            .env("KWYCKR_TEST_UNIT", "1")
             .env("PYTHONDONTWRITEBYTECODE", "1")
             .arg(Self::SCRIPT);
         command

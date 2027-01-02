@@ -34,7 +34,7 @@ fn tac_store_base() -> std::path::PathBuf {
 fn tac_store_path() -> std::path::PathBuf {
     tac_store_base()
         .join("tachyon")
-        .join(TAC_APPLICATION_ID)
+        .join(KWYCKR_APPLICATION_ID)
         .join("store.txt")
 }
 

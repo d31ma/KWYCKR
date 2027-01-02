@@ -1,6 +1,6 @@
-#define TACHYON_WM_CAPABILITY (WM_APP + 4)
+#define KWYCKR_WM_CAPABILITY (WM_APP + 4)
 #define KWYCKR_CAPABILITY_ROUTE "https://tachyon.local/__tachyon/capability/"
-#define TACHYON_CAPABILITY_BODY_LIMIT 65536
+#define KWYCKR_CAPABILITY_BODY_LIMIT 65536
 
 typedef struct {
   ICoreWebView2Deferral *deferral;
@@ -24,7 +24,7 @@ static void kwyckr_capability_route_answer(ICoreWebView2WebResourceRequestedEven
   if (stream != NULL) IStream_Release(stream);
 }
 
-static void tachyon_capability_route_finish(const char *answer) {
+static void kwyckr_capability_route_finish(const char *answer) {
   if (g_capability_call.deferral == NULL) return;
   kwyckr_capability_route_answer(g_capability_call.arguments, answer);
   ICoreWebView2Deferral_Complete(g_capability_call.deferral);
@@ -37,21 +37,21 @@ static void tachyon_capability_route_finish(const char *answer) {
 
 static void kwyckr_capability_route_run(void) {
   if (g_capability_call.deferral == NULL) return;
-  if (tachyon_page_busy()) { tachyon_capability_route_finish("{\"status\":\"unavailable\"}"); return; }
+  if (kwyckr_page_busy()) { kwyckr_capability_route_finish("{\"status\":\"unavailable\"}"); return; }
   size_t length = 0;
-  unsigned char *answer = tachyon_native_capability(g_capability_call.capability, g_capability_call.payload, &length);
-  tachyon_capability_route_finish(answer == NULL ? "{\"status\":\"unavailable\"}" : (const char *)answer);
-  tachyon_native_capability_free(answer, length);
-  tachyon_page_messages_resume();
+  unsigned char *answer = kwyckr_native_capability(g_capability_call.capability, g_capability_call.payload, &length);
+  kwyckr_capability_route_finish(answer == NULL ? "{\"status\":\"unavailable\"}" : (const char *)answer);
+  kwyckr_native_capability_free(answer, length);
+  kwyckr_page_messages_resume();
 }
 
-static BOOL tachyon_capability_route_header(ICoreWebView2WebResourceRequest *request, const char *capability) {
+static BOOL kwyckr_capability_route_header(ICoreWebView2WebResourceRequest *request, const char *capability) {
   ICoreWebView2HttpRequestHeaders *headers = NULL;
   LPWSTR named = NULL;
   BOOL matches = FALSE;
   if (SUCCEEDED(ICoreWebView2WebResourceRequest_get_Headers(request, &headers)) && headers != NULL) {
     if (SUCCEEDED(ICoreWebView2HttpRequestHeaders_GetHeader(headers, L"X-Tachyon-Capability", &named)) && named != NULL) {
-      char *text = tachyon_narrow(named);
+      char *text = kwyckr_narrow(named);
       matches = text != NULL && strcmp(text, capability) == 0;
       free(text);
       CoTaskMemFree(named);
@@ -66,20 +66,20 @@ static BOOL kwyckr_capability_route_allowed(ICoreWebView2WebResourceRequest *req
   BOOL posted = SUCCEEDED(ICoreWebView2WebResourceRequest_get_Method(request, &method)) && method != NULL && wcscmp(method, L"POST") == 0;
   CoTaskMemFree(method);
   return posted && strncmp(capability, "filePicker.", 11) == 0 && strnlen(capability, 65) <= 64 &&
-         tachyon_current_route() != NULL && tachyon_capability_route_header(request, capability);
+         kwyckr_current_route() != NULL && kwyckr_capability_route_header(request, capability);
 }
 
 static char *kwyckr_capability_route_body(ICoreWebView2WebResourceRequest *request) {
   IStream *content = NULL;
   if (FAILED(ICoreWebView2WebResourceRequest_get_Content(request, &content)) || content == NULL) return NULL;
-  char *buffer = calloc(TACHYON_CAPABILITY_BODY_LIMIT + 2, 1);
+  char *buffer = calloc(KWYCKR_CAPABILITY_BODY_LIMIT + 2, 1);
   ULONG total = 0, count = 0;
-  while (buffer != NULL && total <= TACHYON_CAPABILITY_BODY_LIMIT &&
-         SUCCEEDED(content->lpVtbl->Read(content, buffer + total, TACHYON_CAPABILITY_BODY_LIMIT + 1 - total, &count)) && count > 0) {
+  while (buffer != NULL && total <= KWYCKR_CAPABILITY_BODY_LIMIT &&
+         SUCCEEDED(content->lpVtbl->Read(content, buffer + total, KWYCKR_CAPABILITY_BODY_LIMIT + 1 - total, &count)) && count > 0) {
     total += count;
   }
   IStream_Release(content);
-  if (buffer != NULL && total <= TACHYON_CAPABILITY_BODY_LIMIT) return buffer;
+  if (buffer != NULL && total <= KWYCKR_CAPABILITY_BODY_LIMIT) return buffer;
   free(buffer);
   return NULL;
 }
@@ -102,6 +102,6 @@ static BOOL kwyckr_capability_route(ICoreWebView2WebResourceRequest *request, IC
   g_capability_call.arguments = arguments;
   g_capability_call.capability = name;
   g_capability_call.payload = payload;
-  PostMessageW(g_window, TACHYON_WM_CAPABILITY, 0, 0);
+  PostMessageW(g_window, KWYCKR_WM_CAPABILITY, 0, 0);
   return TRUE;
 }

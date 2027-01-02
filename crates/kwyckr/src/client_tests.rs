@@ -562,13 +562,13 @@ fn script(
     let unit_directory = directory.join(Path::new(portable).parent().unwrap_or(Path::new("")));
     let (unit, preload) = write_script_files(&unit_directory, portable, extension, lowered, name)?;
     let mut last_missing = None;
-    for program in javascript_runtimes(javascript) {
+    for program in javascript_runtimes(javascript, portable)? {
         let command = runtime_command(&program, directory, project, &unit, &preload)
             .map_err(|error| stage_failure(portable, &error))?;
         let Some(mut command) = command else {
             continue;
         };
-        command.current_dir(project).env("TAC_TEST_UNIT", "1");
+        command.current_dir(project).env("KWYCKR_TEST_UNIT", "1");
         match command.output() {
             Ok(output) => return script_output(&program, &output, portable),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
@@ -646,22 +646,22 @@ fn missing_runtime_message(last_missing: Option<PathBuf>) -> String {
         None => String::new(),
     };
     format!(
-        "No JavaScript runtime is installed{last_tried}; install Node.js, Bun or Deno, or set TAC_JAVASCRIPT_RUNTIME."
+        "No JavaScript runtime is installed{last_tried}; install Node.js, Bun or Deno, or set toolchains.javascriptRuntime in application.local.json."
     )
 }
 
-fn javascript_runtimes(preferred: Option<&Path>) -> Vec<PathBuf> {
+fn javascript_runtimes(preferred: Option<&Path>, portable: &str) -> Result<Vec<PathBuf>, Failure> {
     if let Some(preferred) = preferred {
-        return vec![preferred.to_path_buf()];
+        return Ok(vec![preferred.to_path_buf()]);
     }
-    let mut runtimes = Vec::new();
-    if let Some(configured) = std::env::var_os("TAC_JAVASCRIPT_RUNTIME") {
-        runtimes.push(PathBuf::from(configured));
-    }
-    for name in ["node", "bun", "deno"] {
-        runtimes.push(PathBuf::from(name));
-    }
-    runtimes
+    let toolchains =
+        crate::MachineToolchains::current().map_err(|problem| fail(portable, problem))?;
+    let installed = ["node", "bun", "deno"].map(PathBuf::from);
+    Ok(toolchains
+        .javascript_runtime()
+        .into_iter()
+        .chain(installed)
+        .collect())
 }
 
 fn runtime_command(
@@ -706,9 +706,9 @@ fn set_root_urls(command: &mut Command, directory: &Path, project: &Path) -> std
     let client = ModuleUrl::directory(&project.join("client"))?;
     let project = ModuleUrl::directory(project)?;
     command
-        .env("TAC_UNIT_HOOKED_URL", hooked)
-        .env("TAC_UNIT_CLIENT_URL", client)
-        .env("TAC_UNIT_PROJECT_URL", project);
+        .env("UNIT_HOOKED_URL", hooked)
+        .env("UNIT_CLIENT_URL", client)
+        .env("UNIT_PROJECT_URL", project);
     Ok(())
 }
 
@@ -1041,7 +1041,7 @@ fn execute(command: &mut Command, portable: &str) -> Result<String, Failure> {
 
 fn unit_output(command: &mut Command, portable: &str) -> Result<std::process::Output, Failure> {
     command
-        .env("TAC_TEST_UNIT", "1")
+        .env("KWYCKR_TEST_UNIT", "1")
         .output()
         .map_err(|error| fail(portable, format!("Cannot start the test unit: {error}")))
 }

@@ -1,6 +1,6 @@
 #include <stdint.h>
 
-static size_t tachyon_window_field(const char *json, const char *key) {
+static size_t kwyckr_window_field(const char *json, const char *key) {
   int depth = 0; size_t found = 0, key_length = strlen(key);
   for (size_t index = 0; json[index] != '\0' && index <= 65536; index++) {
     if (json[index] == '{' || json[index] == '[') depth++;
@@ -12,28 +12,28 @@ static size_t tachyon_window_field(const char *json, const char *key) {
         else if (json[index] == '"') break;
       }
       if (json[index] == '\0') return 0;
-      size_t next = tachyon_skip_space(json, index + 1);
+      size_t next = kwyckr_skip_space(json, index + 1);
       if (depth == 1 && json[next] == ':' && !escaped && index - start == key_length && memcmp(json + start, key, key_length) == 0) {
         if (found) return 0;
-        found = tachyon_skip_space(json, next + 1);
+        found = kwyckr_skip_space(json, next + 1);
       }
     }
   }
   return depth == 0 ? found : 0;
 }
 
-static int tachyon_window_size(const char *json, const char *key) {
-  size_t index = tachyon_window_field(json, key); int value = 0, count = 0;
+static int kwyckr_window_size(const char *json, const char *key) {
+  size_t index = kwyckr_window_field(json, key); int value = 0, count = 0;
   if (!index || json[index] == '0') return 0;
   for (; json[index] >= '0' && json[index] <= '9'; index++) {
     if (++count > 5) return 0;
     value = value * 10 + json[index] - '0';
   }
-  index = tachyon_skip_space(json, index);
+  index = kwyckr_skip_space(json, index);
   return count && (json[index] == ',' || json[index] == '}') && value >= 64 && value <= 16384 ? value : 0;
 }
 
-static int tachyon_window_hex(const char *json, size_t *index, uint32_t *value) {
+static int kwyckr_window_hex(const char *json, size_t *index, uint32_t *value) {
   *value = 0;
   for (int digit = 0; digit < 4; digit++) {
     unsigned char ch = (unsigned char)json[(*index)++];
@@ -45,8 +45,8 @@ static int tachyon_window_hex(const char *json, size_t *index, uint32_t *value) 
   return 1;
 }
 
-static int tachyon_window_text(const char *json, const char *key, uint16_t *output, size_t capacity) {
-  size_t index = tachyon_window_field(json, key), used = 0;
+static int kwyckr_window_text(const char *json, const char *key, uint16_t *output, size_t capacity) {
+  size_t index = kwyckr_window_field(json, key), used = 0;
   if (!index || json[index++] != '"') return 0;
   for (; json[index] != '"';) {
     uint32_t code = (unsigned char)json[index++];
@@ -58,10 +58,10 @@ static int tachyon_window_text(const char *json, const char *key, uint16_t *outp
         case 'b': code = 8; break; case 'f': code = 12; break;
         case 'n': code = 10; break; case 'r': code = 13; break; case 't': code = 9; break;
         case 'u':
-          if (!tachyon_window_hex(json, &index, &code) || code == 0) return 0;
+          if (!kwyckr_window_hex(json, &index, &code) || code == 0) return 0;
           if (code >= 0xD800 && code <= 0xDBFF) {
             uint32_t low;
-            if (json[index++] != '\\' || json[index++] != 'u' || !tachyon_window_hex(json, &index, &low) || low < 0xDC00 || low > 0xDFFF) return 0;
+            if (json[index++] != '\\' || json[index++] != 'u' || !kwyckr_window_hex(json, &index, &low) || low < 0xDC00 || low > 0xDFFF) return 0;
             code = 0x10000 + ((code - 0xD800) << 10) + low - 0xDC00;
           } else if (code >= 0xDC00 && code <= 0xDFFF) return 0;
           break;
@@ -89,6 +89,6 @@ static int tachyon_window_text(const char *json, const char *key, uint16_t *outp
     }
   }
   output[used] = 0;
-  index = tachyon_skip_space(json, index + 1);
+  index = kwyckr_skip_space(json, index + 1);
   return json[index] == ',' || json[index] == '}';
 }

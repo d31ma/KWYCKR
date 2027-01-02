@@ -79,7 +79,7 @@ function verify(result, language) {
 }
 
 async function buildRust(scratch, unit, prelude) {
-  const main = `\nconst TAC_APPLICATION_ID: &str = "events-fixture";\nextern "C" fn receive(raw: *const core::ffi::c_char) { let text = unsafe {std::ffi::CStr::from_ptr(raw)}.to_string_lossy(); assert!(tac_invoke_owned("{\\"op\\":\\"host-dispose\\"}").contains("busy")); println!("E{}",text); }\nfn main() { use std::io::BufRead; unsafe { tac_native_set_emit(Some(receive)); } for line in std::io::stdin().lock().lines() { println!("R{}",tac_invoke_owned(&line.unwrap())); } }\n`;
+  const main = `\nconst KWYCKR_APPLICATION_ID: &str = "events-fixture";\nextern "C" fn receive(raw: *const core::ffi::c_char) { let text = unsafe {std::ffi::CStr::from_ptr(raw)}.to_string_lossy(); assert!(tac_invoke_owned("{\\"op\\":\\"host-dispose\\"}").contains("busy")); println!("E{}",text); }\nfn main() { use std::io::BufRead; unsafe { tac_native_set_emit(Some(receive)); } for line in std::io::stdin().lock().lines() { println!("R{}",tac_invoke_owned(&line.unwrap())); } }\n`;
   await writeFile(join(scratch,'main.rs'),unit+prelude+main);
   run(scratch, 'rustc',['--edition','2024',join(scratch,'main.rs'),'-o',join(scratch,'rust-owner')]);
   return { program: join(scratch,'rust-owner'), args: [] };

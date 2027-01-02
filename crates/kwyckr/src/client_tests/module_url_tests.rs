@@ -108,17 +108,17 @@ fn every_runtime_receives_the_client_roots_by_their_file_urls() {
     for program in ["node", "bun", "deno"] {
         let command = StagedUnit::command(program, stage.path(), project.path());
         assert_eq!(
-            StagedUnit::root(&command, "TAC_UNIT_HOOKED_URL"),
+            StagedUnit::root(&command, "UNIT_HOOKED_URL"),
             stage.path().join("client"),
             "{program}"
         );
         assert_eq!(
-            StagedUnit::root(&command, "TAC_UNIT_CLIENT_URL"),
+            StagedUnit::root(&command, "UNIT_CLIENT_URL"),
             client,
             "{program}"
         );
         assert_eq!(
-            StagedUnit::root(&command, "TAC_UNIT_PROJECT_URL"),
+            StagedUnit::root(&command, "UNIT_PROJECT_URL"),
             project.path(),
             "{program}"
         );

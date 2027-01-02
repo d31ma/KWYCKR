@@ -1548,10 +1548,17 @@ fn completed_phase_acceptance_is_enforced_by_ci_and_documentation()
 }
 
 #[test]
-fn native_host_code_holds_no_retired_shared_name() -> Result<(), Box<dyn std::error::Error>> {
+fn native_host_code_holds_no_old_shared_name() -> Result<(), Box<dyn std::error::Error>> {
     let root = repository_root();
-    let names =
-        fs::read_to_string(root.join("tools/cohesion-scan/tests/retired_native_names.txt"))?;
+    let kept = BTreeSet::from([
+        "tachyon_browser_apis",
+        "tachyon_companion",
+        "libtachyon_companion",
+        "tachyon_permission_",
+        "tachyon_permission_geolocation",
+        "tachyon_permission_notifications",
+    ]);
+    let prefixes = ["tachyon_", "TACHYON_", "libtachyon_", "TAC_", "__TAC_YON_"];
     let mut found = Vec::new();
     for folder in [
         "crates/kwyckr/src/native",
@@ -1562,26 +1569,47 @@ fn native_host_code_holds_no_retired_shared_name() -> Result<(), Box<dyn std::er
         let paths = all_files(&root.join(folder))?;
         let texts = TextFiles::read_lossy(&paths)?;
         for (path, contents) in paths.iter().zip(&texts) {
-            for name in names.lines() {
-                if holds_whole_word(contents, name) {
-                    found.push(format!("{}: {name}", path.display()));
-                }
-            }
+            let names = old_setting_names(contents, &prefixes, &kept);
+            found.extend(names.map(|name| format!("{}: {name}", path.display())));
         }
     }
     assert!(
         found.is_empty(),
-        "retired native names came back: {found:?}"
+        "shared native names start with kwyckr_ or KWYCKR_: {found:#?}"
     );
     Ok(())
 }
 
-fn holds_whole_word(contents: &str, word: &str) -> bool {
-    contents.match_indices(word).any(|(start, _)| {
-        let before = contents[..start].chars().next_back();
-        let after = contents[start + word.len()..].chars().next();
-        !before.is_some_and(is_name_character) && !after.is_some_and(is_name_character)
-    })
+#[test]
+fn the_script_runtime_setting_has_no_old_tool_name() -> Result<(), Box<dyn std::error::Error>> {
+    let found = old_names_in_code_and_guides("TAC_JAVASCRIPT_RUNTIME")?;
+    assert!(
+        found.is_empty(),
+        "toolchains.javascriptRuntime names the program: {found:#?}"
+    );
+    Ok(())
+}
+
+fn old_names_in_code_and_guides(prefix: &str) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+    let root = repository_root();
+    let code = ["cs", "go", "java", "kt", "lua", "rb", "rs", "swift"];
+    let mut paths = collect_files_of(&root.join("crates"), &code)?;
+    paths.extend(collect_files_of(&root.join("scripts"), &["mjs"])?);
+    paths.extend(collect_files_of(
+        &root.join("website/content"),
+        &["json", "txt"],
+    )?);
+    paths.extend(collect_files(&root.join("docs"), "md")?);
+    paths.retain(|path| !is_dated_record(path));
+    let prefixes = [prefix];
+    let kept = BTreeSet::new();
+    let texts = TextFiles::read(&paths)?;
+    let mut found = Vec::new();
+    for (path, contents) in paths.iter().zip(&texts) {
+        let names = old_setting_names(contents, &prefixes, &kept);
+        found.extend(names.map(|name| format!("{}: {name}", path.display())));
+    }
+    Ok(found)
 }
 
 fn is_name_character(character: char) -> bool {
