@@ -80,6 +80,20 @@ fn the_windows_package_paths_are_read() {
 }
 
 #[test]
+fn the_script_runtime_path_is_read_from_the_folder_of_the_file() {
+    let machine = tempfile::tempdir().expect("machine");
+    write(
+        machine.path(),
+        r#"{"toolchains": {"javascriptRuntime": "tools/node"}}"#,
+    );
+    let toolchains = MachineToolchains::read_within(machine.path(), machine.path()).expect("read");
+    assert_eq!(
+        toolchains.javascript_runtime(),
+        Some(machine.path().join("tools/node"))
+    );
+}
+
+#[test]
 fn a_file_above_the_root_folder_is_not_read() {
     let outside = tempfile::tempdir().expect("outside");
     write(

@@ -249,7 +249,7 @@ fn main() {
     assert!(!init.contains("error"), "{init}");
     let answer = request("call");
     assert!(answer.contains("HTTP_MISSING"), "a companion without an HTTP sender for its platform answers HTTP_MISSING: {answer}");
-    assert_eq!(TAC_YON_ORIGIN, "https://yon.example.com");
+    assert_eq!(KWYCKR_SERVER_ORIGIN, "https://yon.example.com");
     println!("native Rust HTTP clients answer HTTP_MISSING without a platform sender");
 }
 "##;
@@ -500,7 +500,7 @@ async fn native_rust_http_clients_carry_the_yon_origin_and_the_windows_transport
     let source = NativeRustTaskCheck::asking(root.path());
     let staged = std::fs::read_to_string(&source).expect("staged source");
     for expected in [
-        "const TAC_YON_ORIGIN: &str = \"https://yon.example.com\";",
+        "const KWYCKR_SERVER_ORIGIN: &str = \"https://yon.example.com\";",
         "Ok(exchange) => Self::answer(exchange.await),",
         "impl TacWinHttp {",
         "#[link(name = \"winhttp\")]",

@@ -54,8 +54,8 @@ int main(void) {
   (void)kwyckr_external_link;
   int failures = 0;
   char target[KWYCKR_PATH_LIMIT];
-  for (size_t index = 0; index < sizeof(TACHYON_DEEP_LINK_CASES) / sizeof(TACHYON_DEEP_LINK_CASES[0]); index++) {
-    const char *link = TACHYON_DEEP_LINK_CASES[index][0], *expected = TACHYON_DEEP_LINK_CASES[index][1];
+  for (size_t index = 0; index < sizeof(KWYCKR_DEEP_LINK_CASES) / sizeof(KWYCKR_DEEP_LINK_CASES[0]); index++) {
+    const char *link = KWYCKR_DEEP_LINK_CASES[index][0], *expected = KWYCKR_DEEP_LINK_CASES[index][1];
     int opens = kwyckr_deep_link_target(link, target, sizeof(target));
     if (opens != (expected != NULL) || (opens && strcmp(target, expected) != 0)) {
       fprintf(stderr, "%s opened %s, expected %s\n", link, opens ? target : "nothing", expected != NULL ? expected : "nothing");
@@ -160,7 +160,7 @@ exit(failures == 0 ? 0 : 1)
             .collect::<Vec<_>>()
             .concat();
         format!(
-            "#include <stdio.h>\n#include <string.h>\n{}\n{}\n#define KWYCKR_ENTRY_ROUTE \"/\"\n{}\nstatic const char *const TACHYON_DEEP_LINK_CASES[][2] = {{\n{cases}}};\n{}",
+            "#include <stdio.h>\n#include <string.h>\n{}\n{}\n#define KWYCKR_ENTRY_ROUTE \"/\"\n{}\nstatic const char *const KWYCKR_DEEP_LINK_CASES[][2] = {{\n{cases}}};\n{}",
             super::routes::c_local_bundle(&Self::index(), &[], Self::C_ORIGIN),
             super::native_external_link::NativeExternalLink::C_HELPER,
             super::native_deep_link::NativeDeepLink::c_helper(&Self::links()),
@@ -369,7 +369,7 @@ fn desktop_hosts_register_the_schemes_and_forward_links_to_the_running_app() {
     let index = super::linux_host_tests::LinuxHostTests::index();
     let linux = super::linux::c_source(&application, &index);
     assert!(linux.contains(
-        "static const char *const TACHYON_LINK_SCHEMES[] = {\"myapp\", \"other\", NULL};"
+        "static const char *const KWYCKR_LINK_SCHEMES[] = {\"myapp\", \"other\", NULL};"
     ));
     assert!(linux.contains(
         "gtk_application_new(\"org.kwyckr.linux_host_check\", G_APPLICATION_HANDLES_OPEN)"
@@ -379,10 +379,10 @@ fn desktop_hosts_register_the_schemes_and_forward_links_to_the_running_app() {
     );
     assert!(!linux.contains("__DEEP_LINK_HELPER__"));
     let windows = super::windows::c_source(&application, &index, &[]);
-    assert!(windows.contains("if (tachyon_forward_link()) return 0;"));
+    assert!(windows.contains("if (kwyckr_forward_link()) return 0;"));
     assert!(windows.contains("RegSetKeyValueW(HKEY_CURRENT_USER, key, L\"URL Protocol\""));
-    assert!(windows.contains("tachyon_links_listen(instance);"));
-    assert!(windows.contains("FindWindowExW(HWND_MESSAGE, NULL, TACHYON_LINK_RECEIVER, bundle)"));
+    assert!(windows.contains("kwyckr_links_listen(instance);"));
+    assert!(windows.contains("FindWindowExW(HWND_MESSAGE, NULL, KWYCKR_LINK_RECEIVER, bundle)"));
     assert!(!windows.contains("__WINDOWS_DEEP_LINKS__"));
     assert!(!windows.contains("__DEEP_LINK_HELPER__"));
 }
@@ -394,9 +394,9 @@ fn hosts_without_links_claim_no_scheme() {
     );
     let index = super::linux_host_tests::LinuxHostTests::index();
     let linux = super::linux::c_source(&application, &index);
-    assert!(linux.contains("static const char *const TACHYON_LINK_SCHEMES[] = {NULL};"));
+    assert!(linux.contains("static const char *const KWYCKR_LINK_SCHEMES[] = {NULL};"));
     let windows = super::windows::c_source(&application, &index, &[]);
-    assert!(windows.contains("static const char *const TACHYON_LINK_HOSTS[] = {NULL};"));
+    assert!(windows.contains("static const char *const KWYCKR_LINK_HOSTS[] = {NULL};"));
 }
 
 #[cfg(unix)]
@@ -416,13 +416,13 @@ static HWND g_window = NULL;
 static wchar_t g_navigated[4096];
 #define ICoreWebView2_Navigate(view, uri) ((void)(view), wcscpy_s(g_navigated, 4096, (uri)))
 static void kwyckr_record(const char *event) { (void)event; }
-static wchar_t *tachyon_widen(const char *value) {
+static wchar_t *kwyckr_widen(const char *value) {
   int length = MultiByteToWideChar(CP_UTF8, 0, value, -1, NULL, 0);
   wchar_t *wide = length > 0 ? (wchar_t *)calloc((size_t)length, sizeof(wchar_t)) : NULL;
   if (wide != NULL) MultiByteToWideChar(CP_UTF8, 0, value, -1, wide, length);
   return wide;
 }
-static char *tachyon_narrow(const wchar_t *value) {
+static char *kwyckr_narrow(const wchar_t *value) {
   int length = WideCharToMultiByte(CP_UTF8, 0, value, -1, NULL, 0, NULL, NULL);
   char *narrow = length > 0 ? (char *)calloc((size_t)length, sizeof(char)) : NULL;
   if (narrow != NULL) WideCharToMultiByte(CP_UTF8, 0, value, -1, narrow, length, NULL, NULL);
@@ -434,13 +434,13 @@ static char *tachyon_narrow(const wchar_t *value) {
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR arguments, int show) {
   (void)previous; (void)arguments; (void)show;
   (void)kwyckr_bundle_path; (void)kwyckr_payload_route_matches; (void)kwyckr_external_link;
-  tachyon_read_launch_link();
-  if (tachyon_forward_link()) return 0;
-  tachyon_register_link_schemes();
-  tachyon_links_listen(instance);
+  kwyckr_read_launch_link();
+  if (kwyckr_forward_link()) return 0;
+  kwyckr_register_link_schemes();
+  kwyckr_links_listen(instance);
   wchar_t target[KWYCKR_PATH_LIMIT];
-  if (!tachyon_link_target(L"myapp://settings?tab=1", target) || wcscmp(target, L"https://tachyon.local/settings/?tab=1") != 0) return 2;
-  if (tachyon_link_target(L"https://example.org/settings", target)) return 3;
+  if (!kwyckr_link_target(L"myapp://settings?tab=1", target) || wcscmp(target, L"https://tachyon.local/settings/?tab=1") != 0) return 2;
+  if (kwyckr_link_target(L"https://example.org/settings", target)) return 3;
   wchar_t command[1024];
   DWORD size = sizeof(command);
   if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\Classes\\other\\shell\\open\\command", NULL, RRF_RT_REG_SZ, NULL, command, &size) != ERROR_SUCCESS ||

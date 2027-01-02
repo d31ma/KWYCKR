@@ -4,9 +4,9 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 class TestRoots {
-  static hooked = fileURLToPath(process.env.TAC_UNIT_HOOKED_URL)
-  static client = fileURLToPath(process.env.TAC_UNIT_CLIENT_URL)
-  static project = fileURLToPath(process.env.TAC_UNIT_PROJECT_URL)
+  static hooked = fileURLToPath(process.env.KWYCKR_UNIT_HOOKED_URL)
+  static client = fileURLToPath(process.env.KWYCKR_UNIT_CLIENT_URL)
+  static project = fileURLToPath(process.env.KWYCKR_UNIT_PROJECT_URL)
 
   static redirected(specifier) {
     if (!/^\/(?!\/)/.test(specifier) || existsSync(specifier)) return undefined

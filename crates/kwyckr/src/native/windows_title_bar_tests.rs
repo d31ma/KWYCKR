@@ -134,15 +134,15 @@ fn the_integrated_windows_host_wires_the_title_bar_into_the_window_and_the_web_v
     let source = WindowsTitleBarTests::host(NativeTitleBar::Integrated);
     assert!(source.contains("KWYCKR_TITLE_BAR_INTEGRATED = TRUE;"));
     let procedure =
-        WindowsTitleBarTests::section(&source, "static LRESULT CALLBACK tachyon_window_proc(");
+        WindowsTitleBarTests::section(&source, "static LRESULT CALLBACK kwyckr_window_proc(");
     for case in [
-        "    case WM_NCCALCSIZE:\n      if (tachyon_title_bar_calculate(window, wparam, lparam)) return 0;",
-        "      LRESULT hit = tachyon_title_bar_hit(window, wparam, lparam, &handled);\n      if (handled) return hit;",
-        "    case WM_ACTIVATE:\n      tachyon_title_bar_layout(window);",
-        "    case WM_PAINT:\n      if (tachyon_title_bar_paint(window)) return 0;",
-        "                   suggested->bottom - suggested->top, SWP_NOZORDER | SWP_NOACTIVATE);\n      tachyon_title_bar_layout(window);\n      return 0;",
-        "    case WM_SETTINGCHANGE:\n    case WM_THEMECHANGED:\n      tachyon_title_bar_layout(window);",
-        "    case WM_SIZE:\n      tachyon_title_bar_layout(window);",
+        "    case WM_NCCALCSIZE:\n      if (kwyckr_title_bar_calculate(window, wparam, lparam)) return 0;",
+        "      LRESULT hit = kwyckr_title_bar_hit(window, wparam, lparam, &handled);\n      if (handled) return hit;",
+        "    case WM_ACTIVATE:\n      kwyckr_title_bar_layout(window);",
+        "    case WM_PAINT:\n      if (kwyckr_title_bar_paint(window)) return 0;",
+        "                   suggested->bottom - suggested->top, SWP_NOZORDER | SWP_NOACTIVATE);\n      kwyckr_title_bar_layout(window);\n      return 0;",
+        "    case WM_SETTINGCHANGE:\n    case WM_THEMECHANGED:\n      kwyckr_title_bar_layout(window);",
+        "    case WM_SIZE:\n      kwyckr_title_bar_layout(window);",
         "    case WM_SYSCOMMAND:\n      if (wparam < SC_SIZE && kwyckr_menus_command(window, (UINT)wparam)) return 0;",
         "      kwyckr_menus_refresh((HMENU)wparam);\n      if (HIWORD(lparam)) break;\n      return 0;",
     ] {
@@ -152,29 +152,27 @@ fn the_integrated_windows_host_wires_the_title_bar_into_the_window_and_the_web_v
     assert!(
         main.find("kwyckr_menus_install(g_window);").expect("menus")
             < main
-                .find("if (!tachyon_title_bar_install(g_window, instance))")
+                .find("if (!kwyckr_title_bar_install(g_window, instance))")
                 .expect("title bar")
     );
     assert!(
-        main.find("tachyon_title_bar_install(").expect("title bar")
+        main.find("kwyckr_title_bar_install(").expect("title bar")
             < main
-                .find("tachyon_window_open(g_window, show)")
+                .find("kwyckr_window_open(g_window, show)")
                 .expect("open")
     );
-    assert!(source.contains("environment, tachyon_title_bar_web_parent(g_window),"));
+    assert!(source.contains("environment, kwyckr_title_bar_web_parent(g_window),"));
     let controller = WindowsTitleBarTests::section(&source, "controller_invoke(");
-    assert!(controller.contains("tachyon_title_bar_settings(g_webview);"));
+    assert!(controller.contains("kwyckr_title_bar_settings(g_webview);"));
     assert!(controller.contains("KWYCKR_NATIVE_SHIM, KWYCKR_TITLE_BAR_PAGE_SCRIPT);"));
-    let handle = WindowsTitleBarTests::section(&source, "static char *tachyon_handle(");
+    let handle = WindowsTitleBarTests::section(&source, "static char *kwyckr_handle(");
     assert!(handle.starts_with(
-        "const char *capability, const char *payload) {\n  if (strcmp(capability, \"window.titleBarInsets\") == 0) return tachyon_title_bar_insets();"
+        "const char *capability, const char *payload) {\n  if (strcmp(capability, \"window.titleBarInsets\") == 0) return kwyckr_title_bar_insets();"
     ));
-    let open = WindowsTitleBarTests::section(&source, "static SIZE tachyon_window_outer(");
+    let open = WindowsTitleBarTests::section(&source, "static SIZE kwyckr_window_outer(");
     assert!(open.contains("outer.cy = bounds.bottom - 0;"));
     assert!(source.contains("bounds.right - bounds.left, bounds.bottom, SWP_NOMOVE"));
-    assert!(
-        source.contains("if (title[0] == 0) { wchar_t *name = tachyon_widen(KWYCKR_APP_NAME);")
-    );
+    assert!(source.contains("if (title[0] == 0) { wchar_t *name = kwyckr_widen(KWYCKR_APP_NAME);"));
     assert!(!source.contains("__TITLE_BAR_"));
     assert!(!source.contains("__WINDOW_"));
 }
@@ -184,14 +182,14 @@ fn the_standard_windows_host_keeps_its_frame_menu_bar_and_window_size() {
     let source = WindowsTitleBarTests::host(NativeTitleBar::Standard);
     assert!(source.contains("KWYCKR_TITLE_BAR_INTEGRATED = FALSE;"));
     assert!(source.contains("KWYCKR_TITLE_BAR_PAGE_SCRIPT = \"\";"));
-    let open = WindowsTitleBarTests::section(&source, "static SIZE tachyon_window_outer(");
+    let open = WindowsTitleBarTests::section(&source, "static SIZE kwyckr_window_outer(");
     assert!(open.contains("outer.cy = bounds.bottom - bounds.top;"));
     assert!(source.contains("bounds.right - bounds.left, bounds.bottom - bounds.top, SWP_NOMOVE"));
     assert!(!source.contains("if (title[0] == 0) { wchar_t *name"));
     let calculate =
-        WindowsTitleBarTests::section(&source, "static BOOL tachyon_title_bar_calculate(");
+        WindowsTitleBarTests::section(&source, "static BOOL kwyckr_title_bar_calculate(");
     assert!(
-        calculate.contains("if (!wparam || !tachyon_title_bar_captioned(window)) return FALSE;")
+        calculate.contains("if (!wparam || !kwyckr_title_bar_captioned(window)) return FALSE;")
     );
 }
 

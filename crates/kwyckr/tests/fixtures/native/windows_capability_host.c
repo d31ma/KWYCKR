@@ -50,7 +50,7 @@ static int GetMonitorInfoW(void *monitor, MONITORINFO *info) { (void)monitor; in
 __LOCAL_JSON__
 __WINDOW_HOST__
 static void check(const char *operation, const char *request, const char *expected) {
-  char *answer = tachyon_window_control(operation, request);
+  char *answer = kwyckr_window_control(operation, request);
   assert(strcmp(answer, expected) == 0);
   free(answer);
 }

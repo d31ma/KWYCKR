@@ -62,7 +62,7 @@ __WINDOW_FULLSCREEN__
 __WINDOW_FRAME__
 int main(void) {
   HWND window = (HWND)1;
-  int show = tachyon_window_open(window, SW_SHOWMAXIMIZED);
+  int show = kwyckr_window_open(window, SW_SHOWMAXIMIZED);
   assert(placed_width == 1200 + 2 * 12 && placed_height == 900 + 47 + 30 + 12);
   assert(placed_flags == (SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE));
   assert(caption_attribute == 35 && caption_color == RGB(15, 108, 189));
@@ -71,10 +71,10 @@ int main(void) {
   MINMAXINFO limits = {0};
   limits.ptMinTrackSize.x = 100; limits.ptMinTrackSize.y = 5000;
   dpi = 96; menu_present = 0; style = WS_OVERLAPPEDWINDOW;
-  tachyon_window_limits(window, &limits);
+  kwyckr_window_limits(window, &limits);
   assert(limits.ptMinTrackSize.x == 480 + 16 && limits.ptMinTrackSize.y == 5000);
   limits.ptMinTrackSize.y = 0;
-  tachyon_window_limits(window, &limits);
+  kwyckr_window_limits(window, &limits);
   assert(limits.ptMinTrackSize.y == 360 + 31 + 8);
   return 0;
 }

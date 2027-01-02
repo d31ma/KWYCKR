@@ -1,7 +1,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static LRESULT CALLBACK tachyon_fixture_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
+static LRESULT CALLBACK kwyckr_fixture_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
   if (kwyckr_tray_message(window, message, wparam, lparam)) return 0;
   if (message == WM_CLOSE && kwyckr_tray_hides_window(window)) return 0;
   if (message == WM_COMMAND && kwyckr_menus_command(window, LOWORD(wparam))) return 0;
@@ -15,7 +15,7 @@ static void kwyckr_fixture_require(BOOL valid, const char *message) {
   exit(1);
 }
 
-static void tachyon_fixture_pump(void) {
+static void kwyckr_fixture_pump(void) {
   MSG message;
   while (PeekMessageW(&message, NULL, 0, 0, PM_REMOVE)) {
     if (message.message == WM_QUIT) return;
@@ -27,7 +27,7 @@ static void tachyon_fixture_pump(void) {
 int main(void) {
   WNDCLASSEXW window_class = {0};
   window_class.cbSize = sizeof(window_class);
-  window_class.lpfnWndProc = tachyon_fixture_proc;
+  window_class.lpfnWndProc = kwyckr_fixture_proc;
   window_class.hInstance = GetModuleHandleW(NULL);
   window_class.lpszClassName = L"KwyckrTrayFixture";
   RegisterClassExW(&window_class);
@@ -68,7 +68,7 @@ int main(void) {
   SendMessageW(g_window, g_tray_restarted, 0, 0);
   kwyckr_fixture_require(g_trays[0].shown, "the icon did not come back after Explorer restarted");
   SendMessageW(g_window, WM_COMMAND, MAKEWPARAM(KWYCKR_TRAY_QUIT_COMMAND, 0), 0);
-  tachyon_fixture_pump();
+  kwyckr_fixture_pump();
   kwyckr_fixture_require(!IsWindow(g_window), "Exit did not close the window");
   kwyckr_fixture_require(!g_trays[0].shown, "the icon stayed after Exit");
   (void)&kwyckr_menus_bind;

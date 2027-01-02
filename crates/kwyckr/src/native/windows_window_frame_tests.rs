@@ -123,17 +123,17 @@ fn the_windows_host_opens_at_the_manifest_size_instead_of_a_fixed_one() {
         "WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,\n                             CW_USEDEFAULT, NULL, NULL, instance, NULL);"
     ));
     assert!(!main.contains("1024, 768"));
-    assert!(main.contains("ShowWindow(g_window, tachyon_window_open(g_window, show));"));
+    assert!(main.contains("ShowWindow(g_window, kwyckr_window_open(g_window, show));"));
     assert!(
         main.find("kwyckr_menus_install(g_window);").expect("menus")
-            < main.find("tachyon_window_open(").expect("open")
+            < main.find("kwyckr_window_open(").expect("open")
     );
-    let open = WindowsWindowFrameTests::section(&source, "static int tachyon_window_open(");
-    assert!(open.contains("SIZE outer = tachyon_window_outer(window, 1024, 768);"));
+    let open = WindowsWindowFrameTests::section(&source, "static int kwyckr_window_open(");
+    assert!(open.contains("SIZE outer = kwyckr_window_outer(window, 1024, 768);"));
     assert!(!open.contains("DwmSetWindowAttribute"));
-    assert!(!open.contains("tachyon_window_toggle_fullscreen"));
-    assert!(!source.contains("tachyon_window_limits"));
-    assert!(!source.contains("static BOOL tachyon_window_toggle_fullscreen("));
+    assert!(!open.contains("kwyckr_window_toggle_fullscreen"));
+    assert!(!source.contains("kwyckr_window_limits"));
+    assert!(!source.contains("static BOOL kwyckr_window_toggle_fullscreen("));
     assert!(source.contains("#include <dwmapi.h>"));
     assert!(super::windows::WindowsHostGenerator::LINKER_ARGUMENTS.contains(&"dwmapi.lib"));
     assert!(!source.contains("__WINDOW_"));
@@ -143,31 +143,31 @@ fn the_windows_host_opens_at_the_manifest_size_instead_of_a_fixed_one() {
 fn the_windows_host_applies_the_minimum_size_caption_color_and_fullscreen_start() {
     let source =
         WindowsWindowFrameTests::host(WindowsWindowFrameTests::declared(NativeDisplay::Fullscreen));
-    let open = WindowsWindowFrameTests::section(&source, "static int tachyon_window_open(");
-    assert!(open.contains("SIZE outer = tachyon_window_outer(window, 800, 600);"));
+    let open = WindowsWindowFrameTests::section(&source, "static int kwyckr_window_open(");
+    assert!(open.contains("SIZE outer = kwyckr_window_outer(window, 800, 600);"));
     assert!(
         open.contains("COLORREF caption = RGB(15, 108, 189), caption_text = RGB(255, 255, 255);")
     );
     assert!(open.contains(
-        "DwmSetWindowAttribute(window, TACHYON_CAPTION_COLOR_ATTRIBUTE, &caption, sizeof(caption));"
+        "DwmSetWindowAttribute(window, KWYCKR_CAPTION_COLOR_ATTRIBUTE, &caption, sizeof(caption));"
     ));
     assert!(open.contains(
-        "if (tachyon_window_toggle_fullscreen(window) && show == SW_SHOWMAXIMIZED) show = SW_SHOWNORMAL;"
+        "if (kwyckr_window_toggle_fullscreen(window) && show == SW_SHOWMAXIMIZED) show = SW_SHOWNORMAL;"
     ));
     assert_eq!(
         source
-            .matches("static BOOL tachyon_window_toggle_fullscreen(")
+            .matches("static BOOL kwyckr_window_toggle_fullscreen(")
             .count(),
         1
     );
-    let limits = WindowsWindowFrameTests::section(&source, "static void tachyon_window_limits(");
-    assert!(limits.contains("SIZE minimum = tachyon_window_outer(window, 480, 360);"));
+    let limits = WindowsWindowFrameTests::section(&source, "static void kwyckr_window_limits(");
+    assert!(limits.contains("SIZE minimum = kwyckr_window_outer(window, 480, 360);"));
     assert!(limits.contains("limits->ptMinTrackSize.x = minimum.cx;"));
     assert!(limits.contains("limits->ptMinTrackSize.y = minimum.cy;"));
     let procedure =
-        WindowsWindowFrameTests::section(&source, "static LRESULT CALLBACK tachyon_window_proc(");
+        WindowsWindowFrameTests::section(&source, "static LRESULT CALLBACK kwyckr_window_proc(");
     assert!(procedure.contains(
-        "    case WM_GETMINMAXINFO:\n      tachyon_window_limits(window, (MINMAXINFO *)lparam);\n      return 0;\n    case WM_SIZE:"
+        "    case WM_GETMINMAXINFO:\n      kwyckr_window_limits(window, (MINMAXINFO *)lparam);\n      return 0;\n    case WM_SIZE:"
     ));
     assert!(!source.contains("__WINDOW_"));
 }
@@ -186,10 +186,10 @@ fn a_light_theme_color_takes_dark_caption_text_and_one_minimum_sets_one_edge() {
     };
     let source = WindowsWindowFrame::source(&window);
     assert!(source.contains("caption_text = RGB(0, 0, 0);"));
-    assert!(source.contains("SIZE minimum = tachyon_window_outer(window, 0, 300);"));
+    assert!(source.contains("SIZE minimum = kwyckr_window_outer(window, 0, 300);"));
     assert!(!source.contains("ptMinTrackSize.x"));
     assert!(source.contains("ptMinTrackSize.y = minimum.cy;"));
-    assert!(!source.contains("tachyon_window_toggle_fullscreen"));
+    assert!(!source.contains("kwyckr_window_toggle_fullscreen"));
 }
 
 #[test]

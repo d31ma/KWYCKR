@@ -74,7 +74,7 @@ impl ContractService {{
         format!(
             r###"{lowered}
 {table}
-const TAC_APPLICATION_ID: &str = "org.example.behavior.contract";
+const KWYCKR_APPLICATION_ID: &str = "org.example.behavior.contract";
 fn tac_service_members(service: &str) -> Option<Vec<(&'static str, TacMember)>> {{ (service == "contract").then(tac_create) }}
 fn tac_service_required(_service: &str) -> &'static [&'static str] {{ &[] }}
 fn tac_service_needs(_service: &str) -> &'static [&'static str] {{ &[] }}

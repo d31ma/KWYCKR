@@ -54,9 +54,9 @@ impl WindowsWindowBackgroundTests {
 fn the_windows_host_paints_background_color_before_webview2_draws_the_page() {
     let source = WindowsWindowBackgroundTests::host(NativeTitleBar::Standard);
     let main = WindowsWindowBackgroundTests::section(&source, "int WINAPI wWinMain(");
-    assert!(main.contains("window_class.hbrBackground = tachyon_window_background_brush();"));
+    assert!(main.contains("window_class.hbrBackground = kwyckr_window_background_brush();"));
     assert!(
-        main.find("tachyon_window_background_environment();")
+        main.find("kwyckr_window_background_environment();")
             .expect("environment")
             < main
                 .find("CreateCoreWebView2EnvironmentWithOptions(")
@@ -68,7 +68,7 @@ fn the_windows_host_paints_background_color_before_webview2_draws_the_page() {
     );
     assert!(
         controller
-            .find("tachyon_web_view_background(controller);")
+            .find("kwyckr_web_view_background(controller);")
             .expect("web view background")
             < controller
                 .find("ICoreWebView2Controller_put_IsVisible(controller, TRUE);")

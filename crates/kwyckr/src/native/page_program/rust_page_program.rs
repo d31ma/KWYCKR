@@ -169,7 +169,7 @@ impl RustPageProgram {
             .collect::<Vec<_>>()
             .join(", ");
         Ok(format!(
-            "#[allow(non_snake_case)]\npub(super) mod TachyonService{index} {{\nuse super::*;\n{table}pub const TAC_REQUIRED: &[&str] = &[{required}];\n}}\n"
+            "#[allow(non_snake_case)]\npub(super) mod TachyonService{index} {{\nuse super::*;\n{table}pub const KWYCKR_REQUIRED: &[&str] = &[{required}];\n}}\n"
         ))
     }
 }

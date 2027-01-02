@@ -168,14 +168,14 @@ int main(void) {
   (void)kwyckr_local_path;
   (void)kwyckr_bundle_path;
   (void)kwyckr_payload_route_matches;
-  assert(tachyon_service_companion("{\"op\":\"get\",\"route\":\"/\",\"service\":\"gateRoot\"}")==1);
-  assert(tachyon_service_companion("{\"op\":\"call\",\"service\":\"gateSecond\",\"name\":\"doubled\"}")==2);
-  assert(tachyon_service_companion("{\"op\":\"init\",\"service\":\"gateMissing\"}")==0);
-  assert(tachyon_service_companion("{\"op\":\"init\",\"service\":\"webOnly\"}")==0);
-  assert(tachyon_service_companion("{\"op\":\"init\",\"service\":\"applicationClock\"}")==0);
-  assert(tachyon_service_companion("{\"props\":{\"service\":\"gateRoot\"},\"service\":\"gateSecond\"}")==2);
-  assert(tachyon_service_companion("{\"service\":\"gateRoot\",\"service\":\"gateSecond\"}")==0);
-  assert(tachyon_service_companion("{\"service\":\"gate\\u0052oot\"}")==0);
+  assert(kwyckr_service_companion("{\"op\":\"get\",\"route\":\"/\",\"service\":\"gateRoot\"}")==1);
+  assert(kwyckr_service_companion("{\"op\":\"call\",\"service\":\"gateSecond\",\"name\":\"doubled\"}")==2);
+  assert(kwyckr_service_companion("{\"op\":\"init\",\"service\":\"gateMissing\"}")==0);
+  assert(kwyckr_service_companion("{\"op\":\"init\",\"service\":\"webOnly\"}")==0);
+  assert(kwyckr_service_companion("{\"op\":\"init\",\"service\":\"applicationClock\"}")==0);
+  assert(kwyckr_service_companion("{\"props\":{\"service\":\"gateRoot\"},\"service\":\"gateSecond\"}")==2);
+  assert(kwyckr_service_companion("{\"service\":\"gateRoot\",\"service\":\"gateSecond\"}")==0);
+  assert(kwyckr_service_companion("{\"service\":\"gate\\u0052oot\"}")==0);
   return 0;
 }
 "#

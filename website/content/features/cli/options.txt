@@ -113,8 +113,11 @@ left out of that list, but yckr --k handler --help still works.
 
 Environment variables
   NODE_ENV=production              yckr --kw serve neither builds nor watches
-  TAC_JAVASCRIPT_RUNTIME           the program that runs JavaScript and TypeScript
-                                   test units (default: node, then bun, then deno)
+
+Settings in application.local.json
+  toolchains.javascriptRuntime     the node, bun or deno program that runs JavaScript
+                                   and TypeScript test units
+                                   (default: node, then bun, then deno)
 
 Nothing here selects a rendering mode: --render-mode is rejected. The target
 and the output directory come only from --target and --out-dir.

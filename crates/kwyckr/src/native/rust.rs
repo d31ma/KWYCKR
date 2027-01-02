@@ -160,8 +160,8 @@ impl RustCompanion {
         write(
             &staged,
             format!(
-                "{authored}\nconst TAC_APPLICATION_ID: &str = {application_id:?};\n\
-                 const TAC_YON_ORIGIN: &str = {yon_origin:?};\n{}{}",
+                "{authored}\nconst KWYCKR_APPLICATION_ID: &str = {application_id:?};\n\
+                 const KWYCKR_SERVER_ORIGIN: &str = {yon_origin:?};\n{}{}",
                 Self::PRELUDE,
                 yckr_core::web_event_sources::WebEventSources::rust(
                     &super::registry::own_model_names(companions, "rs")
@@ -522,6 +522,6 @@ mod tests {
         let source = super::tac_value_source();
         assert!(source.starts_with("#[derive(Clone, Default)]\npub enum TacValue"));
         assert!(!source.contains("TacListener"));
-        assert!(!source.contains("TAC_APPLICATION_ID"));
+        assert!(!source.contains("KWYCKR_APPLICATION_ID"));
     }
 }

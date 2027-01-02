@@ -1,5 +1,5 @@
 final class BehaviorYonHttp: NSObject, URLSessionDataDelegate, @unchecked Sendable {
-    static let origin = "__TAC_YON_ORIGIN__"
+    static let origin = "__KWYCKR_SERVER_ORIGIN__"
     static let methods: Set<String> = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"]
     static let refusedHeaders: Set<String> = ["host", "connection", "content-length", "transfer-encoding", "cookie", "origin", "referer"]
     static let refusedHeaderPrefixes = ["sec-", "proxy-"]

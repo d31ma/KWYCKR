@@ -12,7 +12,7 @@ impl NativeExternalLinkTests {
     #[cfg(unix)]
     const RULE_HARNESS: &'static str = r#"
 typedef struct { const char *uri; int opens; } KwyckrLinkCase;
-static const KwyckrLinkCase TACHYON_LINK_CASES[] = {
+static const KwyckrLinkCase KWYCKR_LINK_CASES[] = {
   {"https://example.com/", 1},
   {"HTTPS://Example.com/a?b=1#c", 1},
   {"http://example.org", 1},
@@ -48,16 +48,16 @@ int main(void) {
   (void)kwyckr_bundle_path;
   (void)kwyckr_payload_route_matches;
   int failures = 0;
-  for (size_t index = 0; index < sizeof(TACHYON_LINK_CASES) / sizeof(TACHYON_LINK_CASES[0]); index++) {
-    const KwyckrLinkCase *test = &TACHYON_LINK_CASES[index];
+  for (size_t index = 0; index < sizeof(KWYCKR_LINK_CASES) / sizeof(KWYCKR_LINK_CASES[0]); index++) {
+    const KwyckrLinkCase *test = &KWYCKR_LINK_CASES[index];
     if (kwyckr_external_link(test->uri) != test->opens) { fprintf(stderr, "wrong answer for %s\n", test->uri); failures++; }
   }
   if (kwyckr_external_link(NULL)) { fprintf(stderr, "a missing link opened\n"); failures++; }
-  static char longest[TACHYON_EXTERNAL_LINK_LIMIT + 2];
+  static char longest[KWYCKR_EXTERNAL_LINK_LIMIT + 2];
   memcpy(longest, "https://example.com/", strlen("https://example.com/"));
-  memset(longest + strlen("https://example.com/"), 'a', TACHYON_EXTERNAL_LINK_LIMIT - strlen("https://example.com/"));
+  memset(longest + strlen("https://example.com/"), 'a', KWYCKR_EXTERNAL_LINK_LIMIT - strlen("https://example.com/"));
   if (!kwyckr_external_link(longest)) { fprintf(stderr, "a link at the limit stayed closed\n"); failures++; }
-  longest[TACHYON_EXTERNAL_LINK_LIMIT] = 'a';
+  longest[KWYCKR_EXTERNAL_LINK_LIMIT] = 'a';
   if (kwyckr_external_link(longest)) { fprintf(stderr, "a link over the limit opened\n"); failures++; }
   return failures == 0 ? 0 : 1;
 }
@@ -88,7 +88,7 @@ int main(void) {
     const WINDOWS_HARNESS_STUBS: &'static str = r#"
 static int g_failed_launches = 0;
 static void kwyckr_record(const char *event) { if (strcmp(event, "link.external.failed") == 0) g_failed_launches++; }
-static char *tachyon_narrow(const wchar_t *value) {
+static char *kwyckr_narrow(const wchar_t *value) {
   int length = WideCharToMultiByte(CP_UTF8, 0, value, -1, NULL, 0, NULL, NULL);
   char *narrow = length > 0 ? (char *)calloc((size_t)length, sizeof(char)) : NULL;
   if (narrow != NULL) WideCharToMultiByte(CP_UTF8, 0, value, -1, narrow, length, NULL, NULL);
@@ -98,7 +98,7 @@ static char *tachyon_narrow(const wchar_t *value) {
     #[cfg(unix)]
     const WINDOWS_HARNESS_MAIN: &'static str = r#"
 static wchar_t g_opened[1024];
-static void tachyon_fake_open(const wchar_t *uri) {
+static void kwyckr_fake_open(const wchar_t *uri) {
   if (g_opened[0] != L'\0') wcscat(g_opened, L" ");
   wcscat(g_opened, uri);
 }
@@ -107,7 +107,7 @@ int main(void) {
   (void)kwyckr_local_path;
   (void)kwyckr_bundle_path;
   (void)kwyckr_payload_route_matches;
-  g_external_launch = tachyon_fake_open;
+  g_external_launch = kwyckr_fake_open;
   const wchar_t *targets[] = {L"https://example.com/a?b=1", L"https://tachyon.local/help/", L"mailto:someone@example.com",
                               L"file:///C:/Windows/win.ini", L"ms-settings:display", L"https://example.com/caf\u00e9", L"http://example.org/"};
   for (size_t index = 0; index < sizeof(targets) / sizeof(targets[0]); index++) kwyckr_open_external(targets[index]);

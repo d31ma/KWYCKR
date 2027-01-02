@@ -11,7 +11,7 @@ impl WindowsTitleBar {
     const RESIZE_HEIGHT: &'static str = "bounds.bottom - bounds.top";
     const TITLE: &'static str = "SetWindowTextW(g_window, (const wchar_t *)title);";
     const ACTIONS: [fn(&str) -> String; 2] = [str::to_owned, Self::integrated_action];
-    const INTEGRATED_TITLE: &'static str = "if (title[0] == 0) { wchar_t *name = tachyon_widen(KWYCKR_APP_NAME); SetWindowTextW(g_window, name != NULL ? name : L\"\"); free(name); } else SetWindowTextW(g_window, (const wchar_t *)title);";
+    const INTEGRATED_TITLE: &'static str = "if (title[0] == 0) { wchar_t *name = kwyckr_widen(KWYCKR_APP_NAME); SetWindowTextW(g_window, name != NULL ? name : L\"\"); free(name); } else SetWindowTextW(g_window, (const wchar_t *)title);";
 
     pub(super) fn source(window: &WindowConfiguration) -> String {
         let integrated = window.title_bar.is_integrated();
@@ -106,9 +106,8 @@ mod tests {
         let title =
             WindowsTitleBar::action(&window, "SetWindowTextW(g_window, (const wchar_t *)title);");
         assert!(
-            title.starts_with(
-                "if (title[0] == 0) { wchar_t *name = tachyon_widen(KWYCKR_APP_NAME);"
-            )
+            title
+                .starts_with("if (title[0] == 0) { wchar_t *name = kwyckr_widen(KWYCKR_APP_NAME);")
         );
     }
 }

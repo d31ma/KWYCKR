@@ -16,8 +16,8 @@ pub struct DevelopmentOrigin {
 impl DevelopmentOrigin {
     const LOOPBACK: &'static str = "127.0.0.1";
     const EMULATOR_LOOPBACK: &'static str = "localhost";
-    const TAC_KEY: &'static str = "tac";
-    const YON_KEY: &'static str = "yon";
+    const CLIENT_KEY: &'static str = "tac";
+    const SERVER_KEY: &'static str = "yon";
     const ORIGIN_KEY: &'static str = "origin";
     const STAGED_NAME: &'static str = "manifest.json.development";
 
@@ -109,14 +109,14 @@ impl DevelopmentOrigin {
 
     fn with_origin(&self, document: Value) -> Value {
         let mut root = Self::into_object(document);
-        let mut tac = Self::into_object(root.remove(Self::TAC_KEY).unwrap_or_default());
-        let mut yon = Self::into_object(tac.remove(Self::YON_KEY).unwrap_or_default());
+        let mut tac = Self::into_object(root.remove(Self::CLIENT_KEY).unwrap_or_default());
+        let mut yon = Self::into_object(tac.remove(Self::SERVER_KEY).unwrap_or_default());
         yon.insert(
             String::from(Self::ORIGIN_KEY),
             Value::from(self.origin.clone()),
         );
-        tac.insert(String::from(Self::YON_KEY), Value::Object(yon));
-        root.insert(String::from(Self::TAC_KEY), Value::Object(tac));
+        tac.insert(String::from(Self::SERVER_KEY), Value::Object(yon));
+        root.insert(String::from(Self::CLIENT_KEY), Value::Object(tac));
         Value::Object(root)
     }
 

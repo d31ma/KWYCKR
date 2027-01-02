@@ -5,7 +5,7 @@
 
 static HINTERNET g_development_session = NULL;
 
-static BOOL tachyon_development_answer(ICoreWebView2WebResourceRequestedEventArgs *arguments, IStream *stream, DWORD status, const wchar_t *type) {
+static BOOL kwyckr_development_answer(ICoreWebView2WebResourceRequestedEventArgs *arguments, IStream *stream, DWORD status, const wchar_t *type) {
   wchar_t headers[__RESPONSE_HEADER_CAPACITY__ + 512];
   _snwprintf_s(headers, sizeof(headers) / sizeof(headers[0]), _TRUNCATE,
     L"Content-Type: %s\r\nX-Content-Type-Options: nosniff\r\nCache-Control: no-store\r\nContent-Security-Policy: __CONTENT_SECURITY_POLICY__\r\n", type);
@@ -18,16 +18,16 @@ static BOOL tachyon_development_answer(ICoreWebView2WebResourceRequestedEventArg
 }
 
 static BOOL kwyckr_development_failed(ICoreWebView2WebResourceRequestedEventArgs *arguments, const char *reason) {
-  return tachyon_development_answer(arguments, SHCreateMemStream((const BYTE *)reason, (UINT)strlen(reason)), 502, L"text/plain; charset=utf-8");
+  return kwyckr_development_answer(arguments, SHCreateMemStream((const BYTE *)reason, (UINT)strlen(reason)), 502, L"text/plain; charset=utf-8");
 }
 
-static BOOL tachyon_development_response(ICoreWebView2WebResourceRequestedEventArgs *arguments, const char *uri, const char *relative) {
+static BOOL kwyckr_development_response(ICoreWebView2WebResourceRequestedEventArgs *arguments, const char *uri, const char *relative) {
   const char *query = strchr(uri, '?');
   size_t length = strlen(KWYCKR_DEVELOPMENT_ORIGIN) + strlen(relative) + (query != NULL ? strlen(query) : 0) + 2;
   char *target = malloc(length);
   if (target == NULL) return FALSE;
   snprintf(target, length, "%s/%s%s", KWYCKR_DEVELOPMENT_ORIGIN, relative, query != NULL ? query : "");
-  wchar_t *address = tachyon_widen(target);
+  wchar_t *address = kwyckr_widen(target);
   free(target);
   if (address == NULL) return FALSE;
   URL_COMPONENTS parts; ZeroMemory(&parts, sizeof(parts)); parts.dwStructSize = sizeof(parts);
@@ -70,5 +70,5 @@ static BOOL tachyon_development_response(ICoreWebView2WebResourceRequestedEventA
   }
   IStream *stream = SHCreateMemStream(body, total);
   free(body);
-  return tachyon_development_answer(arguments, stream, status, type);
+  return kwyckr_development_answer(arguments, stream, status, type);
 }

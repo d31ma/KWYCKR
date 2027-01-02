@@ -50,13 +50,13 @@ impl WindowsFilePickerTests {
 
     fn harness() -> String {
         let json = include_str!("local_bundle.h")
-            .split("static size_t tachyon_skip_space")
+            .split("static size_t kwyckr_skip_space")
             .nth(1)
             .expect("JSON field parser");
         Self::CHECK
             .replace(
                 "__LOCAL_JSON__",
-                &format!("static size_t tachyon_skip_space{json}"),
+                &format!("static size_t kwyckr_skip_space{json}"),
             )
             .replace(
                 "__WINDOW_PAYLOAD__",
@@ -163,16 +163,14 @@ impl WindowsFilePickerTests {
 #[test]
 fn the_windows_host_routes_file_picker_calls_from_the_page_and_linked_services() {
     let source = WindowsFilePickerTests::host(&["filePicker"]);
-    let adapter = WindowsFilePickerTests::section(
-        &source,
-        "static unsigned char *tachyon_native_capability(",
-    );
+    let adapter =
+        WindowsFilePickerTests::section(&source, "static unsigned char *kwyckr_native_capability(");
     assert!(adapter.contains(
-        "else if (strncmp(capability, \"filePicker.\", 11) == 0) answer = tachyon_file_picker(capability + 11, payload);"
+        "else if (strncmp(capability, \"filePicker.\", 11) == 0) answer = kwyckr_file_picker(capability + 11, payload);"
     ));
-    let page = WindowsFilePickerTests::section(&source, "static char *tachyon_handle(");
+    let page = WindowsFilePickerTests::section(&source, "static char *kwyckr_handle(");
     assert!(page.contains(
-        "if (strncmp(capability, \"filePicker.\", 11) == 0) return tachyon_file_picker(capability + 11, payload);"
+        "if (strncmp(capability, \"filePicker.\", 11) == 0) return kwyckr_file_picker(capability + 11, payload);"
     ));
     assert!(source.contains("static BOOL g_file_picker_granted = TRUE;"));
     assert!(source.contains(
@@ -199,8 +197,8 @@ fn the_windows_host_answers_webassembly_pickers_through_the_page_route() {
             "ICoreWebView2WebResourceRequestedEventArgs_GetDeferral(arguments, &deferral)"
         )
     );
-    assert!(route.contains("PostMessageW(g_window, TACHYON_WM_CAPABILITY, 0, 0);"));
-    assert!(!route.contains("tachyon_native_capability("));
+    assert!(route.contains("PostMessageW(g_window, KWYCKR_WM_CAPABILITY, 0, 0);"));
+    assert!(!route.contains("kwyckr_native_capability("));
     let body =
         WindowsFilePickerTests::section(&source, "static char *kwyckr_capability_route_body(");
     assert!(body.contains("content->lpVtbl->Read(content, buffer + total,"));
@@ -213,18 +211,18 @@ fn the_windows_host_answers_webassembly_pickers_through_the_page_route() {
     for check in [
         "wcscmp(method, L\"POST\") == 0",
         "strncmp(capability, \"filePicker.\", 11) == 0",
-        "tachyon_current_route() != NULL",
-        "tachyon_capability_route_header(request, capability)",
+        "kwyckr_current_route() != NULL",
+        "kwyckr_capability_route_header(request, capability)",
     ] {
         assert!(allowed.contains(check), "{check}");
     }
     let run = WindowsFilePickerTests::section(&source, "static void kwyckr_capability_route_run(");
-    assert!(run.contains("if (tachyon_page_busy()) { tachyon_capability_route_finish("));
-    assert!(run.contains("tachyon_native_capability(g_capability_call.capability, g_capability_call.payload, &length);"));
+    assert!(run.contains("if (kwyckr_page_busy()) { kwyckr_capability_route_finish("));
+    assert!(run.contains("kwyckr_native_capability(g_capability_call.capability, g_capability_call.payload, &length);"));
     let procedure =
-        WindowsFilePickerTests::section(&source, "static LRESULT CALLBACK tachyon_window_proc(");
+        WindowsFilePickerTests::section(&source, "static LRESULT CALLBACK kwyckr_window_proc(");
     assert!(procedure.contains(
-        "    case TACHYON_WM_CAPABILITY:\n      kwyckr_capability_route_run();\n      return 0;"
+        "    case KWYCKR_WM_CAPABILITY:\n      kwyckr_capability_route_run();\n      return 0;"
     ));
     assert!(source.contains(
         "#define KWYCKR_CAPABILITY_ROUTE \"https://tachyon.local/__tachyon/capability/\""
@@ -237,7 +235,7 @@ fn a_windows_host_without_the_grant_denies_the_picker() {
     let source = WindowsFilePickerTests::host(&[]);
     assert!(source.contains("static BOOL g_file_picker_granted = FALSE;"));
     assert!(source.contains("globalThis.__tachyonNativeGrants=[];"));
-    let picker = WindowsFilePickerTests::section(&source, "static char *tachyon_file_picker(");
+    let picker = WindowsFilePickerTests::section(&source, "static char *kwyckr_file_picker(");
     assert!(picker.contains(
         "if (!g_file_picker_granted) { kwyckr_file_picker_dispose(owner); return kwyckr_file_picker_answer(\"denied\"); }"
     ));
@@ -250,22 +248,22 @@ fn the_windows_host_answers_page_calls_outside_webview2_events_and_disposes_pick
         &source,
         "static HRESULT STDMETHODCALLTYPE message_invoke(",
     );
-    assert!(received.contains("tachyon_page_message_hold(message);"));
-    assert!(!received.contains("tachyon_on_message("));
+    assert!(received.contains("kwyckr_page_message_hold(message);"));
+    assert!(!received.contains("kwyckr_on_message("));
     let procedure =
-        WindowsFilePickerTests::section(&source, "static LRESULT CALLBACK tachyon_window_proc(");
+        WindowsFilePickerTests::section(&source, "static LRESULT CALLBACK kwyckr_window_proc(");
     assert!(procedure.contains(
-        "    case TACHYON_WM_PAGE_MESSAGE:\n      tachyon_page_messages_run();\n      return 0;"
+        "    case KWYCKR_WM_PAGE_MESSAGE:\n      kwyckr_page_messages_run();\n      return 0;"
     ));
     assert!(procedure.contains(
-        "    case WM_DESTROY:\n      tachyon_capability_route_finish(\"{\\\"status\\\":\\\"unavailable\\\"}\");\n      tachyon_page_messages_clear();\n      kwyckr_companion_dispose();\n      kwyckr_file_picker_dispose_all();"
+        "    case WM_DESTROY:\n      kwyckr_capability_route_finish(\"{\\\"status\\\":\\\"unavailable\\\"}\");\n      kwyckr_page_messages_clear();\n      kwyckr_companion_dispose();\n      kwyckr_file_picker_dispose_all();"
     ));
     let navigation = WindowsFilePickerTests::section(
         &source,
         "static HRESULT STDMETHODCALLTYPE navigation_invoke(",
     );
     assert!(navigation.contains(
-        "} else { tachyon_page_messages_clear(); kwyckr_companion_dispose(); kwyckr_file_picker_dispose_all(); }"
+        "} else { kwyckr_page_messages_clear(); kwyckr_companion_dispose(); kwyckr_file_picker_dispose_all(); }"
     ));
     assert!(
         source.contains(

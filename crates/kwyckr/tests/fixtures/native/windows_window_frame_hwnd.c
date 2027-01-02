@@ -19,13 +19,13 @@ __WINDOW_FRAME_MESSAGES__    default:
   }
   return DefWindowProcW(window, message, wparam, lparam);
 }
-#ifndef TACHYON_EXPECT_FULLSCREEN
+#ifndef KWYCKR_EXPECT_FULLSCREEN
 static int scaled(HWND window, int edge) { return MulDiv(edge, (int)GetDpiForWindow(window), USER_DEFAULT_SCREEN_DPI); }
 #endif
 static HWND opened(const wchar_t *name, int requested, int *show) {
   HWND window = CreateWindowExW(0, L"TachyonWindowFrameCheck", name, WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, NULL, NULL, GetModuleHandleW(NULL), NULL);
   if (window == NULL) { fprintf(stderr, "FAILED: CreateWindowExW error %lu\n", GetLastError()); return NULL; }
-  *show = tachyon_window_open(window, requested);
+  *show = kwyckr_window_open(window, requested);
   ShowWindow(window, *show);
   pump();
   return window;
@@ -38,7 +38,7 @@ int main(void) {
   type.lpszClassName = L"TachyonWindowFrameCheck";
   expect(RegisterClassW(&type) != 0, "window class registers");
   int show = 0;
-#ifdef TACHYON_EXPECT_FULLSCREEN
+#ifdef KWYCKR_EXPECT_FULLSCREEN
   HWND window = opened(L"fullscreen", SW_SHOWMAXIMIZED, &show);
   if (window == NULL) return 1;
   expect(show == SW_SHOWNORMAL, "a fullscreen start shows the window normally");
@@ -48,7 +48,7 @@ int main(void) {
   GetWindowRect(window, &bounds);
   expect(EqualRect(&bounds, &monitor.rcMonitor), "a fullscreen start covers the monitor");
   expect((GetWindowLongPtrW(window, GWL_STYLE) & WS_CAPTION) == 0, "a fullscreen start has no frame");
-  expect(tachyon_window_toggle_fullscreen(window) && (GetWindowLongPtrW(window, GWL_STYLE) & WS_CAPTION) != 0, "leaving a fullscreen start brings the frame back");
+  expect(kwyckr_window_toggle_fullscreen(window) && (GetWindowLongPtrW(window, GWL_STYLE) & WS_CAPTION) != 0, "leaving a fullscreen start brings the frame back");
 #else
   HWND window = opened(L"sized", SW_SHOWNORMAL, &show);
   if (window == NULL) return 1;

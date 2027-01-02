@@ -25,7 +25,7 @@ static const char *check_invoke(const char *request) {
     #[cfg(unix)]
     const HARNESS_MAIN: &str = r#"
 static LRESULT CALLBACK check_window(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
-  if (message == TACHYON_WM_RESUME) {
+  if (message == KWYCKR_WM_RESUME) {
     kwyckr_task_resume();
     return 0;
   }
@@ -47,7 +47,7 @@ int main(void) {
   RegisterClassW(&kind);
   HWND window = CreateWindowExW(0, kind.lpszClassName, L"", 0, 0, 0, 0, 0, HWND_MESSAGE, NULL, kind.hInstance, NULL);
   InterlockedExchangePointer(&g_publish_window, window);
-  tachyon_task_bind(GetModuleHandleW(NULL), 1);
+  kwyckr_task_bind(GetModuleHandleW(NULL), 1);
   g_task_bound[1] = TRUE;
   g_companion_invoke[1] = check_invoke;
   HANDLE thread = CreateThread(NULL, 0, check_waker, NULL, 0, NULL);
@@ -55,12 +55,12 @@ int main(void) {
   MSG message;
   int posted = 0;
   while (PeekMessageW(&message, NULL, 0, 0, PM_REMOVE)) {
-    if (message.message == TACHYON_WM_RESUME) posted++;
+    if (message.message == KWYCKR_WM_RESUME) posted++;
     DispatchMessageW(&message);
   }
   kwyckr_task_dispatch();
   while (PeekMessageW(&message, NULL, 0, 0, PM_REMOVE)) {
-    if (message.message == TACHYON_WM_RESUME) posted++;
+    if (message.message == KWYCKR_WM_RESUME) posted++;
     DispatchMessageW(&message);
   }
   printf("posted=%d resumed=%d\n", posted, g_resumed);
@@ -116,19 +116,19 @@ int main(void) {
 #[test]
 fn windows_host_resumes_companion_tasks_on_its_window_thread() {
     let source = WindowsTaskResumeCheck::host();
-    assert!(source.contains("#define TACHYON_WM_RESUME (WM_APP + 2)"));
+    assert!(source.contains("#define KWYCKR_WM_RESUME (WM_APP + 2)"));
     assert!(source.contains("GetProcAddress(library, \"tac_native_set_dispatch\")"));
-    assert!(source.contains("  tachyon_task_bind(library, language);\n"));
+    assert!(source.contains("  kwyckr_task_bind(library, language);\n"));
     assert!(
         source.contains(
-            "    case TACHYON_WM_RESUME:\n      if (!tachyon_page_resume_waits()) kwyckr_task_resume();\n      return 0;\n"
+            "    case KWYCKR_WM_RESUME:\n      if (!kwyckr_page_resume_waits()) kwyckr_task_resume();\n      return 0;\n"
         )
     );
     assert!(source.contains("g_companion_invoke[language](\"{\\\"op\\\":\\\"host-resume\\\"}\")"));
     assert!(!source.contains("__TASK_RESUME__"));
-    let bind = source.find("static void tachyon_task_bind(").expect("bind");
+    let bind = source.find("static void kwyckr_task_bind(").expect("bind");
     let load = source
-        .find("static HMODULE tachyon_companion_load_one(")
+        .find("static HMODULE kwyckr_companion_load_one(")
         .expect("load");
     assert!(
         bind < load,

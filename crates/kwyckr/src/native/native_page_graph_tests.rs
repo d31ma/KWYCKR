@@ -516,7 +516,7 @@ async fn native_rust_page_graph_applies_properties_before_root_start() {
     );
     let source = root.path().join("runtime-properties.rs");
     let fixture = r#"
-const TAC_APPLICATION_ID: &str = "org.kwyckr.runtime-properties";
+const KWYCKR_APPLICATION_ID: &str = "org.kwyckr.runtime-properties";
 #[derive(Default)]
 struct LabelService { label: String, observed: String }
 fn definition() -> NativeServiceDefinition<std::rc::Rc<core::cell::RefCell<LabelService>>> {

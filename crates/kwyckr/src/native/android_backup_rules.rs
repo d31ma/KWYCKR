@@ -5,9 +5,9 @@ use std::path::Path;
 pub(super) struct AndroidBackupRules;
 
 impl AndroidBackupRules {
-    const FILE: &'static str = "app/src/main/res/xml/tachyon_data_extraction_rules.xml";
+    const FILE: &'static str = "app/src/main/res/xml/kwyckr_data_extraction_rules.xml";
     pub(super) const MANIFEST_ATTRIBUTE: &'static str =
-        "\n      android:dataExtractionRules=\"@xml/tachyon_data_extraction_rules\"";
+        "\n      android:dataExtractionRules=\"@xml/kwyckr_data_extraction_rules\"";
     const DOMAINS: [&'static str; 9] = [
         "root",
         "file",
@@ -80,12 +80,12 @@ mod tests {
         let written = std::fs::read_to_string(
             project
                 .path()
-                .join("app/src/main/res/xml/tachyon_data_extraction_rules.xml"),
+                .join("app/src/main/res/xml/kwyckr_data_extraction_rules.xml"),
         )
         .expect("written rules");
         assert_eq!(written, AndroidBackupRules::document());
         assert!(
-            AndroidBackupRules::MANIFEST_ATTRIBUTE.contains("@xml/tachyon_data_extraction_rules")
+            AndroidBackupRules::MANIFEST_ATTRIBUTE.contains("@xml/kwyckr_data_extraction_rules")
         );
     }
 }

@@ -25,12 +25,12 @@ mod tests {
         let mut application =
             NativeApplication::discover(root.path()).unwrap_or_else(|failure| panic!("{failure}"));
         let source = WindowsWebEngineCheck::source(&application);
-        assert!(source.contains(r#"#define TACHYON_WEBVIEW2_FLOOR L"118.0""#));
+        assert!(source.contains(r#"#define KWYCKR_WEBVIEW2_FLOOR L"118.0""#));
         application.minimum_system = application
             .minimum_system
             .with_floor(NativeTarget::Windows, SystemVersion::new(119, 0));
         let raised = WindowsWebEngineCheck::source(&application);
-        assert!(raised.contains(r#"#define TACHYON_WEBVIEW2_FLOOR L"119.0""#));
+        assert!(raised.contains(r#"#define KWYCKR_WEBVIEW2_FLOOR L"119.0""#));
         assert!(raised.contains("GetAvailableCoreWebView2BrowserVersionString"));
         assert!(raised.contains("CompareBrowserVersions"));
         assert!(!raised.contains("__WEBVIEW2_FLOOR__"));
@@ -110,7 +110,7 @@ mod tests {
             let harness = format!(
                 "{}{}{}{}",
                 include_str!("windows_web_engine_check_fixture.c"),
-                "\nstatic int tachyon_capture_message(HWND owner, LPCWSTR text, LPCWSTR caption, UINT type) {\n  (void)owner;\n  (void)caption;\n  (void)type;\n  wprintf(L\"message: %ls\\n\", text);\n  return IDOK;\n}\n#define MessageBoxW tachyon_capture_message\n",
+                "\nstatic int kwyckr_capture_message(HWND owner, LPCWSTR text, LPCWSTR caption, UINT type) {\n  (void)owner;\n  (void)caption;\n  (void)type;\n  wprintf(L\"message: %ls\\n\", text);\n  return IDOK;\n}\n#define MessageBoxW kwyckr_capture_message\n",
                 check,
                 "\nint WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int show) {\n  (void)instance;\n  (void)previous;\n  (void)command;\n  (void)show;\n  bool ready = kwyckr_web_engine_ready();\n  wprintf(L\"ready: %ls\\n\", ready ? L\"yes\" : L\"no\");\n  if (!ready) kwyckr_show_web_engine_message();\n  return 0;\n}\n"
             );

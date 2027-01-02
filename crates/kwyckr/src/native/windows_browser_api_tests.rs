@@ -45,14 +45,14 @@ typedef enum {
 #define KWYCKR_APP_NAME "Notes"
 static HWND g_window = NULL;
 
-static char *tachyon_narrow(const wchar_t *value) {
+static char *kwyckr_narrow(const wchar_t *value) {
   int length = WideCharToMultiByte(CP_UTF8, 0, value, -1, NULL, 0, NULL, NULL);
   char *narrow = length > 0 ? (char *)calloc((size_t)length, sizeof(char)) : NULL;
   if (narrow != NULL) WideCharToMultiByte(CP_UTF8, 0, value, -1, narrow, length, NULL, NULL);
   return narrow;
 }
 
-static wchar_t *tachyon_widen(const char *value) {
+static wchar_t *kwyckr_widen(const char *value) {
   int length = MultiByteToWideChar(CP_UTF8, 0, value, -1, NULL, 0);
   wchar_t *wide = length > 0 ? (wchar_t *)calloc((size_t)length, sizeof(wchar_t)) : NULL;
   if (wide != NULL) MultiByteToWideChar(CP_UTF8, 0, value, -1, wide, length);
@@ -107,8 +107,8 @@ static wchar_t *tachyon_widen(const char *value) {
 
     fn cases() -> [(&'static str, &'static [&'static str], &'static str); 2] {
         [
-            ("granted", &Self::ALL, "TACHYON_EXPECT_GRANTED"),
-            ("refused", &[], "TACHYON_EXPECT_REFUSED"),
+            ("granted", &Self::ALL, "KWYCKR_EXPECT_GRANTED"),
+            ("refused", &[], "KWYCKR_EXPECT_REFUSED"),
         ]
     }
 
@@ -152,17 +152,17 @@ fn the_windows_host_decides_web_view_permissions_and_answers_bridged_calls() {
     assert!(!source.contains("__NATIVE_BROWSER_APIS__"));
     assert!(!source.contains("__GRANTED_BROWSER_APIS__"));
     assert!(source.contains(
-        "if (strncmp(capability, \"browserApi.\", 11) == 0) return tachyon_browser_api(capability, payload);"
+        "if (strncmp(capability, \"browserApi.\", 11) == 0) return kwyckr_browser_api(capability, payload);"
     ));
     assert!(source.contains(
         "ICoreWebView2_add_PermissionRequested(g_webview, (ICoreWebView2PermissionRequestedEventHandler *)&g_permission_handler, &token);"
     ));
     assert!(source.contains("L\"{15e1c6a3-c72a-4df3-91d7-d097fbec6bfd}\""));
     assert!(source.contains(
-        "BOOL own_page = text != NULL && kwyckr_local_path(text, path, sizeof(path)) && tachyon_current_route() != NULL;"
+        "BOOL own_page = text != NULL && kwyckr_local_path(text, path, sizeof(path)) && kwyckr_current_route() != NULL;"
     ));
     assert!(source.contains(
-        "ICoreWebView2PermissionRequestedEventArgs_put_State(arguments, tachyon_permission_state(kind, own_page));"
+        "ICoreWebView2PermissionRequestedEventArgs_put_State(arguments, kwyckr_permission_state(kind, own_page));"
     ));
     for operation in [
         "browserApi.clipboard.writeText",
@@ -191,12 +191,11 @@ fn the_windows_host_decides_web_view_permissions_and_answers_bridged_calls() {
 fn the_share_handler_answers_the_typed_event_handler_interface_windows_computes() {
     let source = WindowsBrowserApis::SOURCE;
     assert!(
-        source.contains(
-            "#define TACHYON_SHARE_REQUESTED L\"{ec6f9cc8-46d0-5e0e-b4d2-7d7773ae37a0}\""
-        )
+        source
+            .contains("#define KWYCKR_SHARE_REQUESTED L\"{ec6f9cc8-46d0-5e0e-b4d2-7d7773ae37a0}\"")
     );
-    assert!(source.contains("_wcsicmp(identifier, TACHYON_SHARE_REQUESTED) != 0"));
-    assert!(source.contains("_wcsicmp(identifier, TACHYON_AGILE_OBJECT) != 0"));
+    assert!(source.contains("_wcsicmp(identifier, KWYCKR_SHARE_REQUESTED) != 0"));
+    assert!(source.contains("_wcsicmp(identifier, KWYCKR_AGILE_OBJECT) != 0"));
 }
 
 #[test]
@@ -205,7 +204,7 @@ fn the_browser_api_harness_fills_every_placeholder() {
         let harness = WindowsBrowserApiTests::harness(granted);
         assert!(!harness.contains("__GRANTED_BROWSER_APIS__"));
         assert!(harness.contains(
-            "static char *tachyon_browser_api(const char *capability, const char *payload) {"
+            "static char *kwyckr_browser_api(const char *capability, const char *payload) {"
         ));
     }
 }

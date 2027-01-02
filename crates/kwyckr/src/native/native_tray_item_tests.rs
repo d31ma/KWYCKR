@@ -276,7 +276,7 @@ fn windows_takes_tray_changes_only_from_the_linked_services() {
     let call = "strncmp(capability, \"tray.\", 5) == 0";
     assert_eq!(source.matches(call).count(), 1);
     let adapter = source
-        .split("static unsigned char *tachyon_native_capability(")
+        .split("static unsigned char *kwyckr_native_capability(")
         .nth(1)
         .and_then(|rest| rest.split("\n}\n").next())
         .expect("service entry");
