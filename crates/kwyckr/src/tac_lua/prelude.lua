@@ -262,13 +262,13 @@ end
 
 function TacServices.identity_problem(request)
   if not TacServices.present(request.route) then
-    return TacAnswer.coded("Missing companion route.", "TY_NATIVE_ROUTE")
+    return TacAnswer.coded("Missing companion route.", "NATIVE_ROUTE")
   end
   if not TacServices.present(request.service) then
-    return TacAnswer.coded("Missing companion name.", "TY_NATIVE_SERVICE")
+    return TacAnswer.coded("Missing companion name.", "NATIVE_SERVICE")
   end
   if type(request.owner) ~= "string" or not request.owner:match(TacLimits.OWNER_PATTERN) then
-    return TacAnswer.coded("Missing native owner identity.", "TY_NATIVE_OWNER")
+    return TacAnswer.coded("Missing native owner identity.", "NATIVE_OWNER")
   end
   return nil
 end
@@ -282,7 +282,7 @@ function TacServices.handle_owned(request, operation)
   end
   local owner = TacServices.owners[request.owner]
   if owner == nil or not owner:matches(request) then
-    return TacAnswer.coded("Stale native owner.", "TY_NATIVE_OWNER")
+    return TacAnswer.coded("Stale native owner.", "NATIVE_OWNER")
   end
   if operation == "dispose" then
     TacServices.dispose_owner(owner.id)
@@ -314,7 +314,7 @@ function TacServices.activate(request)
   end
   local registered = TacServices.services[request.service]
   if registered == nil then
-    return TacAnswer.coded("Unknown native service.", "TY_NATIVE_SERVICE")
+    return TacAnswer.coded("Unknown native service.", "NATIVE_SERVICE")
   end
   if TacServices.owner_count >= TacLimits.MAX_OWNERS then
     return TacAnswer.failure("Too many native activations.")

@@ -183,19 +183,19 @@ private func tacHandle(_ raw: String) throws -> String {
     if operation == "host-dispose" { tacDisposeAll(); return "{\"value\":null}" }
     if operation == "page-dispose" { TacServicePages.disposePage(request["route"] as? String ?? ""); return "{\"value\":null}" }
     guard let route = request["route"] as? String, let owner = request["owner"] as? String,
-          tacValidOwner(owner), !TacServicePages.reserved(owner) else { return "{\"error\":\"Missing native owner identity.\",\"code\":\"TY_NATIVE_OWNER\"}" }
+          tacValidOwner(owner), !TacServicePages.reserved(owner) else { return "{\"error\":\"Missing native owner identity.\",\"code\":\"NATIVE_OWNER\"}" }
     guard let service = request["service"] as? String else {
-        return "{\"error\":\"Missing companion name.\",\"code\":\"TY_NATIVE_SERVICE\"}"
+        return "{\"error\":\"Missing companion name.\",\"code\":\"NATIVE_SERVICE\"}"
     }
     let existing = TacNativeState.activations[owner]
     if operation == "init" && (existing == nil || existing?.route != route || existing?.service != service) {
         if existing != nil { tacDisposeOwner(owner) }
         guard tacServiceKnown(service) else {
-            return "{\"error\":\"Unknown native service.\",\"code\":\"TY_NATIVE_SERVICE\"}"
+            return "{\"error\":\"Unknown native service.\",\"code\":\"NATIVE_SERVICE\"}"
         }
         if TacNativeState.activations.count >= 256 || TacServicePages.full() { return "{\"error\":\"Too many native activations.\"}" }
         guard let node = TacServicePages.obtain(route, service, owner, request["props"] as? [String: Any] ?? [:]) else {
-            return "{\"error\":\"Native service is missing a required property or it has the wrong type.\",\"code\":\"TY_NATIVE_REQUIRED\"}"
+            return "{\"error\":\"Native service is missing a required property or it has the wrong type.\",\"code\":\"NATIVE_REQUIRED\"}"
         }
         let activation = TacActivation(route, service, owner, node.members)
         TacNativeState.activations[owner] = activation
@@ -207,7 +207,7 @@ private func tacHandle(_ raw: String) throws -> String {
         } catch { tacDisposeOwner(owner); TacServicePages.discard(route, node); throw error }
     }
     guard let activation = TacNativeState.activations[owner], activation.route == route, activation.service == service else {
-        return "{\"error\":\"Stale native owner.\",\"code\":\"TY_NATIVE_OWNER\"}"
+        return "{\"error\":\"Stale native owner.\",\"code\":\"NATIVE_OWNER\"}"
     }
     if operation == "dispose" { tacDisposeOwner(owner); return "{\"value\":null}" }
     let tac = activation.members

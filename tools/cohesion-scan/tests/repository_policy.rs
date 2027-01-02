@@ -1590,6 +1590,16 @@ fn the_script_runtime_setting_has_no_old_tool_name() -> Result<(), Box<dyn std::
     Ok(())
 }
 
+#[test]
+fn native_codes_have_no_old_tool_name() -> Result<(), Box<dyn std::error::Error>> {
+    let found = old_names_in_code_and_guides("TY_NATIVE_")?;
+    assert!(
+        found.is_empty(),
+        "a native app answers with a NATIVE_ code: {found:#?}"
+    );
+    Ok(())
+}
+
 fn old_names_in_code_and_guides(prefix: &str) -> Result<Vec<String>, Box<dyn std::error::Error>> {
     let root = repository_root();
     let code = ["cs", "go", "java", "kt", "lua", "rb", "rs", "swift"];

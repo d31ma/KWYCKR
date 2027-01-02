@@ -395,7 +395,7 @@ fn a_swift_companion_builds_its_let_fields_from_the_page_properties() {
     let printed = String::from_utf8_lossy(&output.stdout);
     assert_eq!(
         printed,
-        "{\"value\":\"Docs /docs\"}\n{\"error\":\"Native service is missing a required property or it has the wrong type.\",\"code\":\"TY_NATIVE_REQUIRED\"}\n"
+        "{\"value\":\"Docs /docs\"}\n{\"error\":\"Native service is missing a required property or it has the wrong type.\",\"code\":\"NATIVE_REQUIRED\"}\n"
     );
 }
 

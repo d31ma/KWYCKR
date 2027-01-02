@@ -164,7 +164,7 @@ func kwyckrProbe(_ event: String) { kwyckrProbeTape.append(event) }
 
     static func refusesProviderOwners() {
         let reserved = request("counter", "00000000-0000-4000-A000-000000000001", "init")
-        precondition(reserved.contains("TY_NATIVE_OWNER"), reserved)
+        precondition(reserved.contains("NATIVE_OWNER"), reserved)
         precondition(count("counter.start") == 0, "a reserved provider owner must not construct a service")
     }
 

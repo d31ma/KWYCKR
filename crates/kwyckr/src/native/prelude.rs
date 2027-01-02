@@ -676,7 +676,7 @@ fn tac_activate(
         NativePageServices::rollback(owner);
         capabilities.dispose();
         return Err(String::from(
-            "{\"error\":\"Unknown native service.\",\"code\":\"TY_NATIVE_SERVICE\"}",
+            "{\"error\":\"Unknown native service.\",\"code\":\"NATIVE_SERVICE\"}",
         ));
     };
     let activation = std::rc::Rc::new(TacActivation::new(
@@ -912,17 +912,17 @@ fn tac_handle(raw: &str) -> String {
     }
     let Some(route) = tac_entry_text(&request, "route") else {
         return String::from(
-            "{\"error\":\"Missing companion route.\",\"code\":\"TY_NATIVE_ROUTE\"}",
+            "{\"error\":\"Missing companion route.\",\"code\":\"NATIVE_ROUTE\"}",
         );
     };
     let Some(service) = tac_entry_text(&request, "service") else {
         return String::from(
-            "{\"error\":\"Missing companion name.\",\"code\":\"TY_NATIVE_SERVICE\"}",
+            "{\"error\":\"Missing companion name.\",\"code\":\"NATIVE_SERVICE\"}",
         );
     };
     let Some(owner) = tac_entry_text(&request, "owner").filter(|owner| tac_owner_id(owner)) else {
         return String::from(
-            "{\"error\":\"Missing native owner identity.\",\"code\":\"TY_NATIVE_OWNER\"}",
+            "{\"error\":\"Missing native owner identity.\",\"code\":\"NATIVE_OWNER\"}",
         );
     };
     tac_handle_owned(&request, operation, route, service, owner)
@@ -943,7 +943,7 @@ fn tac_handle_owned(
     let activation = tac_active_owner(owner)
         .filter(|active| active.route == *route && active.service == *service);
     let Some(activation) = activation else {
-        return String::from("{\"error\":\"Stale native owner.\",\"code\":\"TY_NATIVE_OWNER\"}");
+        return String::from("{\"error\":\"Stale native owner.\",\"code\":\"NATIVE_OWNER\"}");
     };
     if operation == "dispose" {
         tac_dispose_owner(owner);
