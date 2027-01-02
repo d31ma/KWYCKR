@@ -1097,7 +1097,7 @@ own, independent major versions.
   request for `/docs/%2e%2e` matches no route and gets 404. Before, the page
   opened or the method got the value.
 - **The shared crates and the backend have new pins.** YCKR is pinned at
-  `9b6207b1` and the `kyckr` engine at `95ade489`, which holds an older YCKR.
+  `9b6207b1` and the `kyckr` engine at `7764ca69`, which holds an older YCKR.
   This YCKR repairs C# and F# server methods that return a `Task` or a
   `ValueTask`, and a server now gets these repairs too. The answer of a
   controller method or a `HandlesError` method waits for the result. A worker
@@ -1120,6 +1120,12 @@ own, independent major versions.
   the new value. When the disk cannot lock the job folder, the server stops with
   `KY2232` and the error of the system. Before, it said that another server used
   the folder (`KY2231`).
+  A `datetime`, `date` or `time` field of a Python server model now holds the
+  real Python value, also in a stream, a socket message and the input of a job.
+  Such fields need Python 3.11 or later. `outgoing.sockets` in
+  `server/application.json` can name one Unix socket on the same computer, on
+  macOS and Linux. This version only checks it: a wrong one stops the start with
+  `KY2244`, and a handler cannot call the service yet.
   This backend gives a handler its settings in `APPLICATION_JSON`. It accepts a
   project that has only `view.<ext>` page files. It also refuses a number that
   does not fit the type of its field. An answer to `HEAD` has a
