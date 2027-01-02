@@ -211,6 +211,11 @@ own, independent major versions.
   `node`, `bun` or `deno` program. The environment variable
   `TAC_JAVASCRIPT_RUNTIME` has no effect any more. To upgrade, move its value
   to the property. A relative path starts at the folder of the file.
+- **The codes of a native app have new names.** A native app now answers a page
+  with `NATIVE_SERVICE`, `NATIVE_REQUIRED`, `NATIVE_OWNER` or `NATIVE_ROUTE`.
+  Before, the codes were `TY_NATIVE_SERVICE`, `TY_NATIVE_REQUIRED`,
+  `TY_NATIVE_OWNER` and `TY_NATIVE_ROUTE`. There is no alias. To upgrade,
+  change every place in your code that compares an old code.
 
 ### Added
 

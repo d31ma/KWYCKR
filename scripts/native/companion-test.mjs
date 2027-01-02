@@ -120,7 +120,7 @@ assert invoke('nativeFirst', 'call', name='processId', args=[])['value'] == os.g
 assert 'error' in invoke('nativeFirst', 'call', name='missing', args=[])
 assert 'error' in invoke('nativeFirst', 'unsupported-operation')
 assert 'error' in invoke('nativeMissing', 'call', name='doubled', args=[])
-assert invoke('nativeMissing', 'init').get('code') == 'TY_NATIVE_SERVICE', 'an unknown service must be refused, not answered with nothing'
+assert invoke('nativeMissing', 'init').get('code') == 'NATIVE_SERVICE', 'an unknown service must be refused, not answered with nothing'
 owners['nativeFirst'] = '00000000-0000-4000-8000-000000000005'
 invoke('nativeFirst', 'init')
 received = []

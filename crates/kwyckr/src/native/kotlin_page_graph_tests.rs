@@ -163,8 +163,8 @@ fun main() {
 fun failedRoutes(owner: String) {
     Probe.failConstruction = true
     for (index in 0..TacPageServices.NODE_LIMIT) {
-        check(ask("/unknown/$index", "missing", owner, "init").contains("TY_NATIVE_SERVICE")) { "an unknown service fails" }
-        check(ask("/constructor/$index", "constructor", owner, "init").contains("TY_NATIVE_REQUIRED")) { "a failed constructor refuses the owner" }
+        check(ask("/unknown/$index", "missing", owner, "init").contains("NATIVE_SERVICE")) { "an unknown service fails" }
+        check(ask("/constructor/$index", "constructor", owner, "init").contains("NATIVE_REQUIRED")) { "a failed constructor refuses the owner" }
     }
     Probe.failConstruction = false
     expect(TacPageServices.size, 0, "failed construction retains no nodes")
@@ -176,7 +176,7 @@ fun failedRoutes(owner: String) {
 fun rejectedCapability(route: String, service: String, owner: String) {
     val answer = ask(route, service, owner, "init")
     println("Kotlin real capability capacity rejection for $service: $answer")
-    check(answer.contains("TY_NATIVE_REQUIRED")) { "the existing generic constructor error reports capability capacity: $answer" }
+    check(answer.contains("NATIVE_REQUIRED")) { "the existing generic constructor error reports capability capacity: $answer" }
 }
 
 fun retainedCapacity(owner: String, second: String) {

@@ -182,13 +182,13 @@ func handle(text string) string {
 		return `{"value":null}`
 	}
 	if request.route == "" {
-		return `{"error":"Missing companion route.","code":"TY_NATIVE_ROUTE"}`
+		return `{"error":"Missing companion route.","code":"NATIVE_ROUTE"}`
 	}
 	if request.service == "" {
-		return `{"error":"Missing companion name.","code":"TY_NATIVE_SERVICE"}`
+		return `{"error":"Missing companion name.","code":"NATIVE_SERVICE"}`
 	}
 	if !isOwnerID(request.owner) {
-		return `{"error":"Missing native owner identity.","code":"TY_NATIVE_OWNER"}`
+		return `{"error":"Missing native owner identity.","code":"NATIVE_OWNER"}`
 	}
 	return handleOwned(request)
 }
@@ -219,7 +219,7 @@ func handleOwned(request *companionRequest) string {
 	}
 	activation := owners[request.owner]
 	if activation == nil || activation.route != request.route || activation.service != request.service {
-		return `{"error":"Stale native owner.","code":"TY_NATIVE_OWNER"}`
+		return `{"error":"Stale native owner.","code":"NATIVE_OWNER"}`
 	}
 	if request.operation == "dispose" {
 		disposeOwner(request.owner)
@@ -266,7 +266,7 @@ func activate(request *companionRequest) string {
 	}
 	known, isKnown := services[request.service]
 	if !isKnown {
-		return `{"error":"Unknown native service.","code":"TY_NATIVE_SERVICE"}`
+		return `{"error":"Unknown native service.","code":"NATIVE_SERVICE"}`
 	}
 	if len(owners) >= 256 {
 		return `{"error":"Too many native activations."}`

@@ -5,8 +5,8 @@ final class TacBridge {
     private static final int DEEPEST = 64;
     private static final int OWNER_LENGTH = 36;
     private static final String NOTHING = "{\"value\":null}";
-    private static final String MISSING_REQUIRED = "{\"error\":\"Native service is missing a required property or it has the wrong type.\",\"code\":\"TY_NATIVE_REQUIRED\"}";
-    private static final String UNKNOWN_SERVICE = "{\"error\":\"Unknown native service.\",\"code\":\"TY_NATIVE_SERVICE\"}";
+    private static final String MISSING_REQUIRED = "{\"error\":\"Native service is missing a required property or it has the wrong type.\",\"code\":\"NATIVE_REQUIRED\"}";
+    private static final String UNKNOWN_SERVICE = "{\"error\":\"Unknown native service.\",\"code\":\"NATIVE_SERVICE\"}";
     private static final java.util.Map<String, TacActivation> ACTIVATIONS = new java.util.LinkedHashMap<>();
     private static boolean handling;
 

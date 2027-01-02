@@ -643,7 +643,7 @@ public partial class Tac
             var owner = parsed?["owner"]?.GetValue<string>() ?? "";
             if (!Guid.TryParseExact(owner, "D", out _) || ReservedOwner(owner)) throw new ArgumentException("Missing native owner identity.");
             var service = parsed?["service"]?.GetValue<string>() ?? "";
-            if (service.Length == 0) return "{\"error\":\"Missing companion name.\",\"code\":\"TY_NATIVE_SERVICE\"}";
+            if (service.Length == 0) return "{\"error\":\"Missing companion name.\",\"code\":\"NATIVE_SERVICE\"}";
             Activations.TryGetValue(owner, out var existing);
             if (operation == "init" && (existing == null || existing.Route != route || existing.Service != service)) {
                 if (existing != null) DisposeOwner(owner);
@@ -655,7 +655,7 @@ public partial class Tac
                 try { node = ObtainNode(route, service, owner, lifetime, out created); }
                 catch { lifetime.Cancel(); lifetime.Dispose(); throw; }
                 finally { CreatingProps = null; }
-                if (node == null) { lifetime.Cancel(); lifetime.Dispose(); return "{\"error\":\"Unknown native service.\",\"code\":\"TY_NATIVE_SERVICE\"}"; }
+                if (node == null) { lifetime.Cancel(); lifetime.Dispose(); return "{\"error\":\"Unknown native service.\",\"code\":\"NATIVE_SERVICE\"}"; }
                 var activation = new Activation(route, service, owner, node.Members, lifetime) { Needs = NeededNames(node) };
                 Activations[owner] = activation; Executing = activation;
                 try {
