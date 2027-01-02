@@ -13,15 +13,15 @@ publish = false
 test-support = []
 
 [dependencies]
-yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "c428d180802b4e4a408518b1b02c2bbed5c2046b" }
-yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "c428d180802b4e4a408518b1b02c2bbed5c2046b" }
+yckr-core = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "9b6207b17c29a7c790a36571ced08339ee890871" }
+yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "9b6207b17c29a7c790a36571ced08339ee890871" }
 kwyckr.workspace = true
 html5gum = { version = "0.8.4", default-features = false }
 serde_json.workspace = true
-yckr-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "c428d180802b4e4a408518b1b02c2bbed5c2046b" }
+yckr-diagnostics = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "9b6207b17c29a7c790a36571ced08339ee890871" }
 
 [dev-dependencies]
-yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "c428d180802b4e4a408518b1b02c2bbed5c2046b", features = ["test-support"] }
+yckr-source = { version = "=0.0.0-phase4", git = "https://github.com/d31ma/YCKR", rev = "9b6207b17c29a7c790a36571ced08339ee890871", features = ["test-support"] }
 tempfile.workspace = true
 
 [lints]
